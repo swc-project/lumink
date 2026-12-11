@@ -3,6 +3,7 @@ use lumink_core::{
     StyledDocument, StyledSpan, SyntaxMode, Theme, VscodeSelector, render_ansi, render_html,
 };
 use lumink_language_markdown::Markdown;
+use lumink_language_rust::{Rust, RustSession};
 use lumink_language_typescript::{JavaScript, Json, Jsonc, Jsx, Tsx, TypeScript};
 
 fn theme(syntax: SyntaxMode) -> Theme<'static> {
@@ -92,6 +93,42 @@ fn clipped(document: &StyledDocument<'_>, range: std::ops::Range<usize>) -> Vec<
             })
         })
         .collect()
+}
+
+#[test]
+fn rust_fences_share_analysis_without_sharing_declarations() {
+    let source = concat!(
+        "~~~rust\r\nfn 名称() {}\r\nfn f() { 名称(); }\r\n~~~\r\n\r\n",
+        "~~~rust\nfn f() { 名称(); }\n~~~\n",
+    );
+    for syntax in [SyntaxMode::Zed, SyntaxMode::Vscode] {
+        let theme = theme(syntax);
+        let embedded = || {
+            EmbeddedHighlighter::new(Highlighter::new(Markdown, &theme, Mode::Combined).unwrap())
+        };
+        let mut isolated = embedded();
+        isolated
+            .register(Highlighter::new(Rust, &theme, Mode::Combined).unwrap())
+            .unwrap();
+        let mut shared = embedded();
+        shared
+            .register(Highlighter::new(RustSession::default(), &theme, Mode::Combined).unwrap())
+            .unwrap();
+        let expected = isolated.highlight(source).unwrap();
+        let actual = shared.highlight(source).unwrap();
+        assert_eq!(expected.layers().len(), 3);
+        assert_eq!(actual.layers().len(), expected.layers().len());
+        for (layer, reference) in actual.layers().iter().zip(expected.layers()) {
+            assert_eq!(layer.range(), reference.range());
+            let (a, b) = (layer.tokens(), reference.tokens());
+            assert_eq!(a.semantic_tokens(), b.semantic_tokens());
+            assert_eq!(a.captures(), b.captures());
+            if let Some(scopes) = b.vscode_syntax() {
+                assert!(a.vscode_syntax().unwrap().runs().eq(scopes.runs()));
+            }
+        }
+        assert_eq!(render_html(actual.styled()), render_html(expected.styled()));
+    }
 }
 
 #[test]

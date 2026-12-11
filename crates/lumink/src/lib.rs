@@ -16,6 +16,27 @@
 //! # #[cfg(not(all(feature = "go", feature = "builtin_themes")))]
 //! # fn main() {}
 //! ```
+//!
+//! To share Rust analysis across fenced blocks, register one session per
+//! Markdown document. Each block still replaces the entire virtual file.
+//!
+//! ```
+//! # #[cfg(all(feature = "markdown", feature = "rust", feature = "builtin_themes"))]
+//! # fn main() -> Result<(), Box<dyn std::error::Error>> {
+//! use lumink::{EmbeddedHighlighter, Highlighter, Mode, Theme, render_html, themes};
+//! use lumink::{markdown::Markdown, rust::RustSession};
+//!
+//! let theme = Theme::from_bytes(themes::github_dark())?;
+//! let mut markdown = EmbeddedHighlighter::new(Highlighter::new(Markdown, &theme, Mode::Combined)?);
+//! markdown.register(Highlighter::new(RustSession::default(), &theme, Mode::Combined)?)?;
+//! let doc = markdown.highlight("~~~rust\nfn one() {}\n~~~\n\n~~~rust\nfn two() {}\n~~~\n")?;
+//! let html = render_html(doc.styled());
+//! # assert_eq!(doc.layers().len(), 3);
+//! # Ok(())
+//! # }
+//! # #[cfg(not(all(feature = "markdown", feature = "rust", feature = "builtin_themes")))]
+//! # fn main() {}
+//! ```
 
 pub use lumink_core::*;
 
