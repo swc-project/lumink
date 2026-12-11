@@ -13,7 +13,7 @@ use crate::walk::Pass;
 
 pub(crate) struct Collector<'a, 'ast> {
     ast: &'a Ast<'ast>,
-    index: TokenIndex,
+    index: TokenIndex<'a>,
     projection: Projection<'a, 'ast>,
 }
 
@@ -34,7 +34,7 @@ pub(crate) struct Projection<'a, 'ast> {
 impl<'a, 'ast> Collector<'a, 'ast> {
     pub(crate) fn new(
         ast: &'a Ast<'ast>,
-        tokens: &[Token],
+        tokens: &'a [Token],
         profile: Profile,
         map: SourceMap,
     ) -> Self {

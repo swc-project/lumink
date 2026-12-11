@@ -34,6 +34,7 @@ mod jsx;
 mod lexical;
 mod plan;
 mod structure;
+mod token_index;
 
 use std::collections::HashMap;
 
@@ -50,11 +51,12 @@ use swc_next_ecma_parser::{Token, TokenTag};
 use crate::collect::{SyntaxCollector, TokenProjection};
 use crate::input::{Profile, SourceMap};
 use plan::{Plan, Scopes};
+use token_index::TokenIndex;
 
 impl<'a, 'ast> Collector<'a, 'ast> {
     pub(super) fn new(
         ast: &'a Ast<'ast>,
-        tokens: &[Token],
+        tokens: &'a [Token],
         profile: Profile,
         map: SourceMap,
     ) -> Self {
@@ -156,34 +158,9 @@ impl TokenProjection for Projection<'_, '_> {
     }
 }
 
-#[derive(Default)]
-struct TokenIndex {
-    before: HashMap<u32, Token>,
-    after: HashMap<u32, Token>,
-}
-
-impl TokenIndex {
-    fn new(tokens: &[Token]) -> Self {
-        let mut result = Self::default();
-        for pair in tokens.windows(2) {
-            result.before.insert(pair[1].span().start, pair[0]);
-            result.after.insert(pair[0].span().end, pair[1]);
-        }
-        result
-    }
-
-    fn after(&self, end: u32) -> Option<Token> {
-        self.after.get(&end).copied()
-    }
-
-    fn before(&self, start: u32) -> Option<Token> {
-        self.before.get(&start).copied()
-    }
-}
-
 pub(super) struct Collector<'a, 'ast> {
     ast: &'a Ast<'ast>,
-    index: TokenIndex,
+    index: TokenIndex<'a>,
     plan: Plan,
     leaves: HashMap<Span, Scopes>,
     annotations: HashMap<Span, (Span, Scopes)>,
