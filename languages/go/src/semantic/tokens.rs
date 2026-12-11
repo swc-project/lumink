@@ -68,21 +68,20 @@ impl<'a> Projection<'a> {
             Token::Literal(_, _) => push(&mut self.output, start, end, 12, 0),
             Token::Comment(_) => comment(&mut self.output, self.source, start, end, self.facts),
             Token::Operator(op)
-                if self.facts.operators.contains(&token.start)
-                    && !self.facts.suppressed_operators.contains(&token.start)
-                    && !matches!(
-                        op,
-                        Operator::ParenLeft
-                            | Operator::ParenRight
-                            | Operator::BarackLeft
-                            | Operator::BarackRight
-                            | Operator::BraceLeft
-                            | Operator::BraceRight
-                            | Operator::Comma
-                            | Operator::Colon
-                            | Operator::Dot
-                            | Operator::SemiColon
-                    ) =>
+                if !matches!(
+                    op,
+                    Operator::ParenLeft
+                        | Operator::ParenRight
+                        | Operator::BarackLeft
+                        | Operator::BarackRight
+                        | Operator::BraceLeft
+                        | Operator::BraceRight
+                        | Operator::Comma
+                        | Operator::Colon
+                        | Operator::Dot
+                        | Operator::SemiColon
+                ) && self.facts.operators.contains(&token.start)
+                    && !self.facts.suppressed_operators.contains(&token.start) =>
             {
                 push(&mut self.output, start, end, 13, 0)
             }

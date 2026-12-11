@@ -1627,7 +1627,7 @@ impl<'a> Analysis<'a> {
                 builtin: symbol.builtin,
             })
             .collect();
-        let mut marks = HashMap::new();
+        let mut marks = HashMap::with_capacity(self.occurrences.len() + self.fallback.len());
         for (pos, occurrence) in &self.occurrences {
             let mut classification = classifications[occurrence.symbol];
             if let Some(typ) = occurrence.typ {
