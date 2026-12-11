@@ -1,3 +1,5 @@
+use std::ops::Range;
+
 use super::StyledDocument;
 use crate::Style;
 
@@ -16,20 +18,51 @@ pub fn render_html(document: &StyledDocument<'_>) -> String {
     };
     write_style(&mut html, base, Style::default());
     html.push_str("><code>");
+    let mut tags = SpanTags::default();
     for (text, style) in document.segments() {
-        let span = html.len();
-        html.push_str("<span");
-        if write_style(&mut html, style, base) {
-            html.push('>');
-            escape_text(&mut html, text);
+        let wrapped = tags.open(&mut html, style, base);
+        escape_text(&mut html, text);
+        if wrapped {
             html.push_str("</span>");
-        } else {
-            html.truncate(span);
-            escape_text(&mut html, text);
         }
     }
     html.push_str("</code></pre>");
     html
+}
+
+// Reuse opening tags already in this fragment. Ranges survive reallocations
+// and the inherited style is constant for the entire document.
+#[derive(Default)]
+struct SpanTags {
+    slots: [Option<(Style, Range<usize>)>; 16],
+}
+
+impl SpanTags {
+    fn open(&mut self, html: &mut String, style: Style, base: Style) -> bool {
+        if style == base {
+            return false;
+        }
+
+        // Foreground selects a slot, but only the full style identifies a tag.
+        let [r, g, b, _] = style.foreground.unwrap_or_default();
+        let slot = &mut self.slots[usize::from(r ^ g ^ b) % self.slots.len()];
+        if let Some((cached, range)) = slot
+            && *cached == style
+        {
+            html.extend_from_within(range.clone());
+            return true;
+        }
+
+        let start = html.len();
+        html.push_str("<span");
+        if !write_style(html, style, base) {
+            html.truncate(start);
+            return false;
+        }
+        html.push('>');
+        *slot = Some((style, start..html.len()));
+        true
+    }
 }
 
 fn write_style(html: &mut String, style: Style, inherited: Style) -> bool {

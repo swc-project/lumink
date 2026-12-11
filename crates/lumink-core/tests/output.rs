@@ -95,6 +95,45 @@ fn html_uses_two_hex_digits_per_channel_and_omits_only_opaque_alpha() {
 }
 
 #[test]
+fn repeated_html_tags_require_the_entire_style_to_match() {
+    let mut language = Fixture(Some(TokenStreams::Combined {
+        captures: vec![
+            capture(0, 1, 0),
+            capture(2, 3, 0),
+            capture(3, 4, 1),
+            capture(4, 5, 0),
+        ],
+        semantic: vec![],
+    }));
+    let doc = tokenize(&mut language, "a &bc", Mode::Combined).unwrap();
+    let mut theme = Theme::default();
+    let plain = Style {
+        foreground: Some([1, 2, 3, 255]),
+        ..Style::default()
+    };
+    let emphasis = Style {
+        background: Some([1, 2, 3, 127]),
+        italic: Some(true),
+        ..plain
+    };
+    theme.styles.insert("variable", plain.into());
+    theme.styles.insert("variable.parameter", emphasis.into());
+    let styled = theme
+        .prepare(doc.metadata())
+        .compose_document(&doc)
+        .unwrap();
+    assert_eq!(
+        render_html(&styled),
+        concat!(
+            "<pre><code><span style=\"color:#010203;\">a</span> ",
+            "<span style=\"color:#010203;\">&amp;</span>",
+            "<span style=\"color:#010203;background-color:#0102037f;font-style:italic;\">b</span>",
+            "<span style=\"color:#010203;\">c</span></code></pre>"
+        )
+    );
+}
+
+#[test]
 fn encodes_mixed_line_endings_blank_lines_and_negotiated_units() {
     let source = "😀中x\r\n\r\n界\ry";
     let mut language = Fixture(Some(TokenStreams::Standalone {
