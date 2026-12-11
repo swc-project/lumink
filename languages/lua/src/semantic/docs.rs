@@ -349,9 +349,6 @@ impl Projection {
         tokens
     }
 
-    pub fn needs_tokens(&self) -> bool {
-        !self.comments.is_empty()
-    }
     fn comment_lines(&mut self, comment: &LuaComment, source: &str) -> Vec<std::ops::Range<usize>> {
         let range = comment.get_range();
         let start = usize::from(range.start());

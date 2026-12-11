@@ -30,20 +30,17 @@ fn run<S: SyntaxCollector>(
     syntax: S,
 ) -> Result<TokenStreams, LuaError> {
     let mut passes = (semantic::Preparation::new(source, version), syntax);
-    walk::collect(root, &mut passes);
+    let tokens = walk::collect(root, &mut passes);
     let (semantic, syntax) = passes;
     let mut syntax = syntax.into_projection();
     // Annotation identities precede annotation values; those values precede
     // execution-ordered scopes. Neither prerequisite can be fused into that walk.
     let mut semantic = semantic.resolve(root);
-    if semantic.needs_tokens() || syntax.needs_tokens() {
-        for token in root
-            .descendants_with_tokens()
-            .filter_map(|element| element.into_token())
-        {
-            semantic.token(&token);
-            syntax.token(&token);
-        }
+    // Reuse the original leaves in source order without rebuilding their
+    // parent cursors in a second traversal.
+    for token in tokens {
+        semantic.token(&token);
+        syntax.token(&token);
     }
     syntax.finish(source, semantic.finish())
 }
@@ -54,9 +51,6 @@ trait SyntaxCollector: walk::Pass {
 }
 
 trait TokenProjection {
-    fn needs_tokens(&self) -> bool {
-        true
-    }
     fn token(&mut self, _token: &LuaSyntaxToken) {}
     fn finish(self, source: &str, semantic: Vec<SemanticToken>) -> Result<TokenStreams, LuaError>;
 }
@@ -68,9 +62,6 @@ impl SyntaxCollector for () {
 }
 
 impl TokenProjection for () {
-    fn needs_tokens(&self) -> bool {
-        false
-    }
     fn finish(self, _: &str, semantic: Vec<SemanticToken>) -> Result<TokenStreams, LuaError> {
         Ok(TokenStreams::Standalone { semantic })
     }
@@ -134,6 +125,17 @@ mod tests {
 
     use super::*;
     use crate::Lua;
+
+    #[test]
+    fn standalone_replays_only_comment_leaves() {
+        let source = "local x = 1\r\n---@type string\r\nlocal 名 = '😀'\r\n";
+        let tree = Lua::default().parse(source).unwrap();
+        let root = tree.get_red_root();
+        let mut passes = (semantic::Preparation::new(source, LuaVersion::Lua54), ());
+        let tokens = walk::collect(&root, &mut passes);
+        let comment: String = tokens.iter().map(|token| token.text()).collect();
+        assert_eq!(comment, "---@type string");
+    }
 
     #[test]
     fn semantic_requests_select_no_syntax_collector() {

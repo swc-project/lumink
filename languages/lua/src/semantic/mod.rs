@@ -181,8 +181,13 @@ impl crate::walk::Pass for Preparation<'_> {
         }
     }
 
-    fn token(&mut self, token: &LuaSyntaxToken) {
+    fn prepare_token(&mut self, token: &LuaSyntaxToken) -> bool {
+        // Only documentation needs original leaves after name resolution.
+        if u32::from(token.text_range().start()) < self.recovery.comment_end {
+            return true;
+        }
         self.recovery.token(token);
+        false
     }
 }
 
@@ -191,9 +196,6 @@ pub(super) struct Projection {
 }
 
 impl Projection {
-    pub fn needs_tokens(&self) -> bool {
-        self.docs.needs_tokens()
-    }
     pub fn token(&mut self, token: &LuaSyntaxToken) {
         self.docs.token(token);
     }
@@ -216,9 +218,6 @@ struct Recovery {
 
 impl Recovery {
     fn token(&mut self, token: &LuaSyntaxToken) {
-        if u32::from(token.text_range().start()) < self.comment_end {
-            return;
-        }
         let kind = token.kind().to_token();
         if matches!(kind, T::TkWhitespace | T::TkEndOfLine) {
             return;
