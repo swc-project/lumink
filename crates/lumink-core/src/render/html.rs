@@ -1,5 +1,3 @@
-use std::fmt::Write;
-
 use super::StyledDocument;
 use crate::Style;
 
@@ -42,11 +40,10 @@ fn write_style(html: &mut String, style: Style, inherited: Style) -> bool {
         ("color", style.foreground, inherited.foreground),
         ("background-color", style.background, inherited.background),
     ] {
-        if let Some([r, g, b, a]) = color.filter(|_| color != base) {
-            write!(html, "{name}:#{r:02x}{g:02x}{b:02x}").unwrap();
-            if a != 255 {
-                write!(html, "{a:02x}").unwrap();
-            }
+        if let Some(color) = color.filter(|_| color != base) {
+            html.push_str(name);
+            html.push_str(":#");
+            write_color(html, color);
             html.push(';');
         }
     }
@@ -79,6 +76,15 @@ fn write_style(html: &mut String, style: Style, inherited: Style) -> bool {
     } else {
         html.push('"');
         true
+    }
+}
+
+fn write_color(html: &mut String, rgba: [u8; 4]) {
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    let len = if rgba[3] == 255 { 3 } else { 4 };
+    for &channel in &rgba[..len] {
+        html.push(HEX[usize::from(channel >> 4)] as char);
+        html.push(HEX[usize::from(channel & 0x0f)] as char);
     }
 }
 

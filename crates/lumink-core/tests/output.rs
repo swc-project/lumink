@@ -72,6 +72,29 @@ fn one_analysis_feeds_both_renderers_and_the_independent_encoder() {
 }
 
 #[test]
+fn html_uses_two_hex_digits_per_channel_and_omits_only_opaque_alpha() {
+    let mut language = Fixture(Some(TokenStreams::Standalone { semantic: vec![] }));
+    let doc = tokenize(&mut language, "x", Mode::Standalone).unwrap();
+    let theme = Theme {
+        document_style: Style {
+            foreground: Some([0x0a, 0xbc, 0xde, 0xff]),
+            background: Some([0xf0, 0x01, 0x02, 0x00]),
+            ..Style::default()
+        }
+        .into(),
+        ..Theme::default()
+    };
+    let styled = theme
+        .prepare(doc.metadata())
+        .compose_document(&doc)
+        .unwrap();
+    assert_eq!(
+        render_html(&styled),
+        "<pre style=\"color:#0abcde;background-color:#f0010200;\"><code>x</code></pre>"
+    );
+}
+
+#[test]
 fn encodes_mixed_line_endings_blank_lines_and_negotiated_units() {
     let source = "😀中x\r\n\r\n界\ry";
     let mut language = Fixture(Some(TokenStreams::Standalone {
