@@ -18,8 +18,11 @@ macro_rules! vocabulary {
 mod collect;
 mod defaults;
 mod semantic;
+mod session;
 mod syntax;
 mod vscode;
+
+pub use session::RustSession;
 
 static METADATA: LanguageMetadata = LanguageMetadata {
     language: "rust",
@@ -30,6 +33,7 @@ static METADATA: LanguageMetadata = LanguageMetadata {
 };
 
 /// Rust 2024 highlighting from an isolated native rust-analyzer database.
+/// For repeated edits or a document's Rust code blocks, see [`RustSession`].
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Rust;
 
@@ -72,17 +76,14 @@ impl Language for Rust {
     }
 
     fn collect_tokens(&mut self, source: &str, mode: Mode) -> Result<TokenStreams, Self::Error> {
-        let request = match mode {
-            Mode::Combined => collect::Request::Combined(SyntaxMode::Zed),
-            Mode::Standalone => collect::Request::Semantic,
-        };
-        collect::tokens(source, request)
+        collect::tokens(source, mode.into(), None)
     }
 
     fn collect_vscode_tokens(&mut self, source: &str) -> Option<Result<TokenStreams, Self::Error>> {
         Some(collect::tokens(
             source,
             collect::Request::Combined(SyntaxMode::Vscode),
+            None,
         ))
     }
 }

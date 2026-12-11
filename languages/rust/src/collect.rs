@@ -1,15 +1,23 @@
 //! Select native queries, then project their owned results outside the database.
 
-use lumink_core::{SyntaxMode, TokenStreams};
-use ra_ap_ide::{Analysis, HlRange};
+use lumink_core::{Mode, SyntaxMode, TokenStreams};
+use ra_ap_ide::HlRange;
 use ra_ap_syntax::ast;
-use triomphe::Arc;
 
-use crate::{RustError, semantic, syntax, vscode};
+use crate::{RustError, RustSession, semantic, session, syntax, vscode};
 
 pub(super) enum Request {
     Semantic,
     Combined(SyntaxMode),
+}
+
+impl From<Mode> for Request {
+    fn from(mode: Mode) -> Self {
+        match mode {
+            Mode::Combined => Self::Combined(SyntaxMode::Zed),
+            Mode::Standalone => Self::Semantic,
+        }
+    }
 }
 
 enum SyntaxInput {
@@ -23,8 +31,13 @@ struct Native {
     syntax: SyntaxInput,
 }
 
-pub(super) fn tokens(source: &str, request: Request) -> Result<TokenStreams, RustError> {
-    let Native { highlights, syntax } = analyze(source, request)?;
+pub(super) fn tokens(
+    source: &str,
+    request: Request,
+    session: Option<&mut RustSession>,
+) -> Result<TokenStreams, RustError> {
+    u32::try_from(source.len()).map_err(|_| RustError::SourceTooLarge)?;
+    let Native { highlights, syntax } = analyze(source, request, session)?;
     let semantic = semantic::collect(source, highlights);
     Ok(match syntax {
         SyntaxInput::None => TokenStreams::Standalone { semantic },
@@ -39,21 +52,20 @@ pub(super) fn tokens(source: &str, request: Request) -> Result<TokenStreams, Rus
     })
 }
 
-fn analyze(source: &str, request: Request) -> Result<Native, RustError> {
-    u32::try_from(source.len()).map_err(|_| RustError::SourceTooLarge)?;
-    let virtual_root = if cfg!(windows) { "C:\\" } else { "/" };
-    let root = virtual_root
-        .try_into()
-        .map_err(|_| RustError::InvalidVirtualRoot)?;
-    let (analysis, file) = Analysis::from_single_file(source.to_owned(), Arc::new(root));
+fn analyze(
+    source: &str,
+    request: Request,
+    session: Option<&mut RustSession>,
+) -> Result<Native, RustError> {
+    let (analysis, file) = session::snapshot(source, session)?;
     let highlights = analysis
         .highlight(semantic::highlight_config(), file)
         .map_err(|_| RustError::AnalysisCancelled)?;
     let syntax = match request {
         Request::Semantic => SyntaxInput::None,
         Request::Combined(mode) => {
-            // This retrieves the native database's cached parse. Keep its CST
-            // for local syntax collection without retaining HIR/query caches.
+            // Reuse the cached parse. Only the CST and highlight ranges need
+            // to outlive this snapshot for projection.
             let parsed = analysis
                 .parse(file)
                 .map_err(|_| RustError::AnalysisCancelled)?;

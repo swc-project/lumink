@@ -11,6 +11,8 @@ include = ["src/**", "licenses/**", "LICENSE-MIT", "LICENSE-APACHE"]
 
 [dependencies]
 lumink-core.workspace = true
+ra_ap_base_db = { version = "=0.0.370", default-features = false }
+ra_ap_hir = { version = "=0.0.370", default-features = false }
 ra_ap_ide = { version = "=0.0.370", default-features = false }
 ra_ap_syntax = { version = "=0.0.370", default-features = false }
 # Keep Salsa and its macro rules on the same patch for matching interned type IDs.
