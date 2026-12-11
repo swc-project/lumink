@@ -1,7 +1,9 @@
 //! Project concrete token roles without resolving a schema or binding names.
 
-use apollo_parser::{SyntaxKind, SyntaxNode, SyntaxToken};
-use lumink_core::{Capture, CaptureId};
+use apollo_parser::{SyntaxKind, SyntaxNode};
+use lumink_core::{ByteRange, Capture, CaptureId};
+
+use crate::walk::{self, Owner};
 
 #[repr(u32)]
 #[derive(Clone, Copy)]
@@ -45,35 +47,33 @@ pub(super) const CAPTURE_NAMES: &[&str] = &[
 
 pub(super) fn collect(root: &SyntaxNode) -> Vec<Capture> {
     let mut captures = Vec::new();
-    for element in root.descendants_with_tokens() {
-        let Some(token) = element.into_token() else {
-            continue;
-        };
-        let Some(kind) = classify(&token) else {
-            continue;
-        };
-        let range = token.text_range();
-        if !range.is_empty() {
-            captures.push(Capture {
-                range: u32::from(range.start())..u32::from(range.end()),
-                kind: CaptureId(kind as u32),
-            });
-        }
-    }
+    walk::project(root, &mut captures);
     captures
 }
 
-fn classify(token: &SyntaxToken) -> Option<Kind> {
-    let parent = token.parent()?;
-    if parent.kind() == SyntaxKind::NAME {
-        return classify_name(&parent);
+impl walk::Projection for Vec<Capture> {
+    fn token(&mut self, kind: SyntaxKind, span: ByteRange, _: &str, owner: Owner) {
+        if !span.is_empty()
+            && let Some(role) = classify(kind, owner)
+        {
+            self.push(Capture {
+                range: span,
+                kind: CaptureId(role as u32),
+            });
+        }
     }
-    if parent.kind() == SyntaxKind::DIRECTIVE_LOCATION {
+}
+
+fn classify(token: SyntaxKind, owner: Owner) -> Option<Kind> {
+    if owner.kind == SyntaxKind::NAME {
+        return classify_name(owner.parent?, owner.grandparent);
+    }
+    if owner.kind == SyntaxKind::DIRECTIVE_LOCATION {
         return Some(Kind::BuiltinType);
     }
-    match token.kind() {
+    match token {
         SyntaxKind::COMMENT => Some(Kind::Comment),
-        SyntaxKind::STRING => Some(if parent.parent()?.kind() == SyntaxKind::DESCRIPTION {
+        SyntaxKind::STRING => Some(if owner.parent? == SyntaxKind::DESCRIPTION {
             Kind::Comment
         } else {
             Kind::String
@@ -82,11 +82,13 @@ fn classify(token: &SyntaxToken) -> Option<Kind> {
         SyntaxKind::FLOAT => Some(Kind::Float),
         SyntaxKind::true_KW | SyntaxKind::false_KW => Some(Kind::Boolean),
         SyntaxKind::null_KW => Some(Kind::BuiltinConstant),
-        SyntaxKind::IDENT => classify_name(&parent),
-        SyntaxKind::DOLLAR if parent.kind() == SyntaxKind::VARIABLE => variable_kind(&parent),
+        SyntaxKind::IDENT => classify_name(owner.parent?, owner.grandparent),
+        SyntaxKind::DOLLAR if owner.kind == SyntaxKind::VARIABLE => {
+            Some(variable_kind(owner.parent?))
+        }
         SyntaxKind::AT
             if matches!(
-                parent.kind(),
+                owner.kind,
                 SyntaxKind::DIRECTIVE | SyntaxKind::DIRECTIVE_DEFINITION
             ) =>
         {
@@ -106,9 +108,8 @@ fn classify(token: &SyntaxToken) -> Option<Kind> {
     }
 }
 
-fn classify_name(name: &SyntaxNode) -> Option<Kind> {
-    let context = name.parent()?;
-    match context.kind() {
+fn classify_name(context: SyntaxKind, outer: Option<SyntaxKind>) -> Option<Kind> {
+    match context {
         SyntaxKind::NAMED_TYPE
         | SyntaxKind::SCALAR_TYPE_DEFINITION
         | SyntaxKind::OBJECT_TYPE_DEFINITION
@@ -130,20 +131,20 @@ fn classify_name(name: &SyntaxNode) -> Option<Kind> {
         | SyntaxKind::FIELD_DEFINITION
         | SyntaxKind::ENUM_VALUE => Some(Kind::Property),
         SyntaxKind::ARGUMENT => Some(Kind::Parameter),
-        SyntaxKind::INPUT_VALUE_DEFINITION => match context.parent()?.kind() {
+        SyntaxKind::INPUT_VALUE_DEFINITION => match outer? {
             SyntaxKind::ARGUMENTS_DEFINITION => Some(Kind::Parameter),
             SyntaxKind::INPUT_FIELDS_DEFINITION => Some(Kind::Property),
             _ => None,
         },
-        SyntaxKind::VARIABLE => variable_kind(&context),
+        SyntaxKind::VARIABLE => Some(variable_kind(outer?)),
         SyntaxKind::OPERATION_DEFINITION | SyntaxKind::FRAGMENT_NAME => Some(Kind::Variable),
         _ => None,
     }
 }
 
-fn variable_kind(variable: &SyntaxNode) -> Option<Kind> {
-    match variable.parent()?.kind() {
-        SyntaxKind::VARIABLE_DEFINITION => Some(Kind::Parameter),
-        _ => Some(Kind::Variable),
+fn variable_kind(parent: SyntaxKind) -> Kind {
+    match parent {
+        SyntaxKind::VARIABLE_DEFINITION => Kind::Parameter,
+        _ => Kind::Variable,
     }
 }

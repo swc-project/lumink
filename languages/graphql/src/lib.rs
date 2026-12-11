@@ -6,6 +6,7 @@ use lumink_core::{
 
 mod collect;
 mod vscode;
+mod walk;
 mod zed;
 
 static METADATA: LanguageMetadata = LanguageMetadata::new(

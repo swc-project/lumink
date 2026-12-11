@@ -12,6 +12,7 @@ include = ["src/**", "licenses/**", "LICENSE-MIT", "LICENSE-APACHE"]
 [dependencies]
 apollo-parser = "=0.8.7"
 lumink-core.workspace = true
+rowan = "0.16"
 
 [dev-dependencies]
 insta.workspace = true

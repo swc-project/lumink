@@ -1,7 +1,9 @@
 //! Native CST projection into the official source.graphql scope vocabulary.
 
-use apollo_parser::{SyntaxKind as K, SyntaxNode, SyntaxToken};
+use apollo_parser::{SyntaxKind as K, SyntaxNode};
 use lumink_core::{ByteRange, VscodeSyntaxBuilder};
+
+use crate::walk::{self, Node, Owner};
 
 type Scopes = &'static [&'static str];
 
@@ -11,13 +13,7 @@ pub(super) fn collect(root: &SyntaxNode, source: &str) -> VscodeSyntaxBuilder {
         builder: VscodeSyntaxBuilder::new(),
     };
     plan.layer(0..source.len() as u32, &["source.graphql"]);
-    for element in root.descendants_with_tokens() {
-        if let Some(node) = element.as_node() {
-            plan.node(node);
-        } else if let Some(token) = element.into_token() {
-            plan.token(&token);
-        }
-    }
+    walk::project(root, &mut plan);
     plan.builder
 }
 
@@ -26,18 +22,13 @@ struct Plan<'source> {
     builder: VscodeSyntaxBuilder,
 }
 
-impl Plan<'_> {
-    fn layer(&mut self, range: ByteRange, scopes: Scopes) {
-        self.builder.push_layer(range, scopes);
-    }
-    fn node(&mut self, node: &SyntaxNode) {
+impl walk::Projection for Plan<'_> {
+    fn node(&mut self, node: Node<'_>, parent: Option<Node<'_>>) {
         let scopes: Scopes = match node.kind() {
             K::SELECTION_SET => &["meta.selectionset.graphql"],
             K::ARGUMENTS => &["meta.arguments.graphql"],
             K::VARIABLE_DEFINITION | K::INPUT_VALUE_DEFINITION
-                if node
-                    .parent()
-                    .is_some_and(|parent| parent.kind() != K::INPUT_FIELDS_DEFINITION) =>
+                if parent.is_some_and(|parent| parent.kind() != K::INPUT_FIELDS_DEFINITION) =>
             {
                 &["meta.variables.graphql"]
             }
@@ -57,11 +48,8 @@ impl Plan<'_> {
             }
             K::VARIABLE => {
                 self.layer(
-                    bounds(node),
-                    if node
-                        .parent()
-                        .is_some_and(|parent| parent.kind() == K::VARIABLE_DEFINITION)
-                    {
+                    node.range(),
+                    if parent.is_some_and(|parent| parent.kind() == K::VARIABLE_DEFINITION) {
                         &["variable.parameter.graphql"]
                     } else {
                         &["variable.graphql"]
@@ -72,13 +60,11 @@ impl Plan<'_> {
             _ => &[],
         };
         if !scopes.is_empty() {
-            let mut span = bounds(node);
+            let mut span = node.range();
             if node.kind() == K::LIST_TYPE
-                && let Some(parent) = node
-                    .parent()
-                    .filter(|parent| parent.kind() == K::NON_NULL_TYPE)
+                && let Some(parent) = parent.filter(|parent| parent.kind() == K::NON_NULL_TYPE)
             {
-                span.end = bounds(&parent).end;
+                span.end = parent.range().end;
             }
             if matches!(
                 node.kind(),
@@ -86,18 +72,15 @@ impl Plan<'_> {
                     | K::INTERFACE_TYPE_DEFINITION
                     | K::INPUT_OBJECT_TYPE_DEFINITION
                     | K::ENUM_TYPE_DEFINITION
-            ) && let Some(keyword) = node
-                .children_with_tokens()
-                .filter_map(|child| child.into_token())
-                .find(|token| token.kind().is_keyword())
+            ) && let Some((_, keyword)) = node.children().find(|(kind, _)| kind.is_keyword())
             {
-                span.start = u32::from(keyword.text_range().start());
+                span.start = keyword.start;
             }
             let implements_body = node.kind() == K::FIELDS_DEFINITION
-                && node.parent().is_some_and(|parent| {
+                && parent.is_some_and(|parent| {
                     parent
                         .children()
-                        .any(|child| child.kind() == K::IMPLEMENTS_INTERFACES)
+                        .any(|(kind, _)| kind == K::IMPLEMENTS_INTERFACES)
                 });
             self.layer(
                 if implements_body {
@@ -109,14 +92,9 @@ impl Plan<'_> {
             );
         }
         if matches!(node.kind(), K::DIRECTIVE | K::DIRECTIVE_DEFINITION) {
-            let start = node
-                .children_with_tokens()
-                .filter_map(|child| child.into_token())
-                .find(|token| token.kind() == K::AT);
-            let name = node.children().find(|child| child.kind() == K::NAME);
-            if let (Some(start), Some(name)) = (start, name) {
-                let at = token_bounds(&start);
-                let name = bounds(&name);
+            let start = node.children().find(|(kind, _)| *kind == K::AT);
+            let name = node.children().find(|(kind, _)| *kind == K::NAME);
+            if let (Some((_, at)), Some((_, name))) = (start, name) {
                 let gap = &self.source.as_bytes()[at.end as usize..name.start as usize];
                 if gap.iter().all(|byte| matches!(byte, b' ' | b'\t')) {
                     self.layer(
@@ -130,13 +108,10 @@ impl Plan<'_> {
             }
         }
     }
-    fn token(&mut self, token: &SyntaxToken) {
-        let Some(parent) = token.parent() else {
-            return;
-        };
-        let span = token_bounds(token);
+
+    fn token(&mut self, kind: K, span: ByteRange, text: &str, owner: Owner) {
         if matches!(
-            parent.kind(),
+            owner.kind,
             K::DIRECTIVE_LOCATION
                 | K::EXECUTABLE_DIRECTIVE_LOCATION
                 | K::TYPE_SYSTEM_DIRECTIVE_LOCATION
@@ -144,10 +119,9 @@ impl Plan<'_> {
             self.layer(span, &["support.type.location.graphql"]);
             return;
         }
-        if parent.kind() == K::NAME {
-            let context = parent.parent().map(|node| node.kind());
-            let scope = name_scopes(&parent, token.text());
-            let span = if matches!(context, Some(K::ENUM_VALUE | K::ENUM_VALUE_DEFINITION)) {
+        if owner.kind == K::NAME {
+            let scope = name_scopes(owner, text);
+            let span = if matches!(owner.parent, Some(K::ENUM_VALUE | K::ENUM_VALUE_DEFINITION)) {
                 self.leading(span)
             } else {
                 span
@@ -155,7 +129,7 @@ impl Plan<'_> {
             self.layer(span, scope);
             return;
         }
-        let scope: Scopes = match token.kind() {
+        let scope: Scopes = match kind {
             K::WHITESPACE | K::DOLLAR | K::AT => &[],
             K::COMMENT => {
                 let whole = self.leading(span.clone());
@@ -167,7 +141,7 @@ impl Plan<'_> {
                 return;
             }
             K::STRING => {
-                self.string(token, &parent);
+                self.string(span, text, owner.parent == Some(K::DESCRIPTION));
                 return;
             }
             K::INT | K::FLOAT => &["constant.numeric.float.graphql"],
@@ -175,13 +149,13 @@ impl Plan<'_> {
             K::null_KW => &["constant.language.null.graphql"],
             K::EQ => &["punctuation.assignment.graphql"],
             K::COLON => {
-                if parent.kind() == K::OBJECT_FIELD {
+                if owner.kind == K::OBJECT_FIELD {
                     &["punctuation.graphql"]
                 } else {
                     &["punctuation.colon.graphql"]
                 }
             }
-            K::COMMA => match parent.kind() {
+            K::COMMA => match owner.kind {
                 K::VARIABLE_DEFINITIONS | K::ARGUMENTS_DEFINITION => {
                     &["meta.variables.graphql", "punctuation.comma.graphql"]
                 }
@@ -190,18 +164,18 @@ impl Plan<'_> {
             },
             K::BANG => &["keyword.operator.nulltype.graphql"],
             K::AMP => &["keyword.operator.logical.graphql"],
-            K::PIPE if parent.kind() == K::DIRECTIVE_LOCATIONS => &[],
+            K::PIPE if owner.kind == K::DIRECTIVE_LOCATIONS => &[],
             K::PIPE => &["punctuation.or.graphql"],
             K::SPREAD => &["keyword.operator.spread.graphql"],
             K::L_CURLY | K::R_CURLY => {
-                if parent.kind() == K::OBJECT_VALUE {
+                if owner.kind == K::OBJECT_VALUE {
                     &["meta.brace.curly.graphql"]
                 } else {
                     &["punctuation.operation.graphql"]
                 }
             }
             K::L_PAREN | K::R_PAREN => {
-                if parent.kind() == K::ARGUMENTS {
+                if owner.kind == K::ARGUMENTS {
                     &["meta.brace.round.directive.graphql"]
                 } else {
                     &["meta.brace.round.graphql"]
@@ -209,28 +183,23 @@ impl Plan<'_> {
             }
             K::L_BRACK | K::R_BRACK => &["meta.brace.square.graphql"],
             kind if kind.is_keyword() => {
-                if parent
-                    .parent()
-                    .is_some_and(|node| node.kind() == K::ROOT_OPERATION_TYPE_DEFINITION)
-                {
+                if owner.parent == Some(K::ROOT_OPERATION_TYPE_DEFINITION) {
                     &["variable.arguments.graphql"]
                 } else {
-                    keyword_scopes(token.text())
+                    keyword_scopes(text)
                 }
-            }
-            _ if matches!(
-                parent.kind(),
-                K::DIRECTIVE_LOCATION
-                    | K::EXECUTABLE_DIRECTIVE_LOCATION
-                    | K::TYPE_SYSTEM_DIRECTIVE_LOCATION
-            ) =>
-            {
-                &["support.type.location.graphql"]
             }
             _ => &[],
         };
         self.layer(span, scope);
     }
+}
+
+impl Plan<'_> {
+    fn layer(&mut self, range: ByteRange, scopes: Scopes) {
+        self.builder.push_layer(range, scopes);
+    }
+
     fn leading(&self, span: ByteRange) -> ByteRange {
         let bytes = self.source.as_bytes();
         let mut start = span.start as usize;
@@ -239,12 +208,8 @@ impl Plan<'_> {
         }
         start as u32..span.end
     }
-    fn string(&mut self, token: &SyntaxToken, parent: &SyntaxNode) {
-        let span = token_bounds(token);
-        let raw = token.text();
-        let description = parent
-            .parent()
-            .is_some_and(|node| node.kind() == K::DESCRIPTION);
+
+    fn string(&mut self, span: ByteRange, raw: &str, description: bool) {
         let triple = raw.starts_with("\"\"\"");
         if description {
             self.layer(
@@ -331,20 +296,11 @@ impl Plan<'_> {
     }
 }
 
-fn bounds(node: &SyntaxNode) -> ByteRange {
-    let range = node.text_range();
-    u32::from(range.start())..u32::from(range.end())
-}
-fn token_bounds(token: &SyntaxToken) -> ByteRange {
-    let range = token.text_range();
-    u32::from(range.start())..u32::from(range.end())
-}
-
-fn name_scopes(name: &SyntaxNode, text: &str) -> Scopes {
-    let Some(parent) = name.parent() else {
+fn name_scopes(owner: Owner, text: &str) -> Scopes {
+    let Some(context) = owner.parent else {
         return &[];
     };
-    match parent.kind() {
+    match context {
         K::VARIABLE | K::DIRECTIVE | K::DIRECTIVE_DEFINITION => &[],
         K::NAMED_TYPE => {
             if matches!(text, "Int" | "Float" | "String" | "Boolean" | "ID") {
@@ -364,10 +320,7 @@ fn name_scopes(name: &SyntaxNode, text: &str) -> Scopes {
         | K::INPUT_OBJECT_TYPE_EXTENSION
         | K::UNION_TYPE_EXTENSION => &["support.type.graphql"],
         K::FRAGMENT_NAME => {
-            if parent
-                .parent()
-                .is_some_and(|node| node.kind() == K::FRAGMENT_DEFINITION)
-            {
+            if owner.grandparent == Some(K::FRAGMENT_DEFINITION) {
                 &["entity.name.fragment.graphql"]
             } else {
                 &["variable.fragment.graphql"]
@@ -378,10 +331,7 @@ fn name_scopes(name: &SyntaxNode, text: &str) -> Scopes {
         K::ALIAS => &["string.unquoted.alias.graphql"],
         K::ARGUMENT => &["variable.parameter.graphql"],
         K::INPUT_VALUE_DEFINITION => {
-            if parent
-                .parent()
-                .is_some_and(|node| node.kind() == K::INPUT_FIELDS_DEFINITION)
-            {
+            if owner.grandparent == Some(K::INPUT_FIELDS_DEFINITION) {
                 &["variable.graphql"]
             } else {
                 &["variable.parameter.graphql"]
