@@ -1123,31 +1123,65 @@ impl<'a> Analysis<'a> {
         }
         let function = self.expr(&call.func);
         let conversion = self.is_type_expression(&call.func);
-        if let E::Ident(name) = call.func.as_ref()
+        let callee = match call.func.as_ref() {
+            E::Ident(name) => Some(name),
+            E::Selector(selector) => Some(&selector.sel),
+            _ => None,
+        };
+        if let Some(name) = callee
             && !self.occurrences.contains_key(&name.pos)
         {
             self.mark_fallback(name.pos, Kind::Function, 0);
         }
-        if let E::Selector(sel) = call.func.as_ref()
-            && !self.occurrences.contains_key(&sel.sel.pos)
-        {
-            self.mark_fallback(sel.sel.pos, Kind::Function, 0);
+
+        let base = self.base(function);
+        // All arguments contribute name and operator facts. Only an inferred
+        // generic call needs to retain their types beyond the first argument.
+        let infer =
+            matches!(&self.types[base], Type::Signature { generics, .. } if !generics.is_empty());
+        let mut args = Vec::new();
+        let mut first = 0;
+        for (index, arg) in call.args.iter().enumerate() {
+            let typ = self.expr(arg);
+            if index == 0 {
+                first = typ;
+            }
+            if infer {
+                args.push(typ);
+            }
         }
-        let args: Vec<_> = call.args.iter().map(|e| self.expr(e)).collect();
         if conversion {
             return function;
         }
-        let signature = self.base(function);
-        let signature = if let Type::Instance { base, .. } = &self.types[signature] {
-            self.base(*base)
-        } else {
-            signature
+        if matches!(call.func.as_ref(), E::Ident(_))
+            && let Type::Symbol(id) = self.types[function]
+            && self.symbols[id].builtin
+        {
+            return match self.symbols[id].name {
+                "new" => self.add_type(Type::Pointer(first)),
+                "make" | "append" => first,
+                "len" | "cap" | "copy" => self.add_type(Type::Basic(NUMBER)),
+                "complex" | "real" | "imag" | "min" | "max" => self.default_type(first),
+                "recover" => self.add_type(Type::Basic(INTERFACE)),
+                _ => 0,
+            };
+        }
+        let signature = match self.types[base] {
+            Type::Signature { .. } => base,
+            Type::Instance { base, .. } => self.base(base),
+            Type::Named { .. } => return function,
+            _ => return 0,
         };
-        if let Type::Signature {
+        let Type::Signature {
             params,
-            variadic: true,
-            ..
+            results,
+            generics,
+            variadic,
         } = &self.types[signature]
+        else {
+            return function;
+        };
+        if *variadic
             && let Some(index) = params.len().checked_sub(2)
             && let Some(E::BasicLit(literal)) = call.args.get(index)
             && literal.kind == LitKind::String
@@ -1155,76 +1189,40 @@ impl<'a> Analysis<'a> {
         {
             self.strings.insert(literal.pos, StringRole::Format(ranges));
         }
-        if let E::Ident(name) = call.func.as_ref()
-            && let Some(id) = self.lookup(&name.name)
-        {
-            let symbol = &self.symbols[id];
-            if symbol.builtin {
-                let first = args.first().copied().unwrap_or(0);
-                return match symbol.name {
-                    "new" => self.add_type(Type::Pointer(first)),
-                    "make" | "append" => first,
-                    "len" | "cap" | "copy" => self.add_type(Type::Basic(NUMBER)),
-                    "complex" | "real" | "imag" | "min" | "max" => self.default_type(first),
-                    "recover" => self.add_type(Type::Basic(INTERFACE)),
-                    _ => 0,
-                };
-            }
+        if generics.is_empty() {
+            return match results.as_slice() {
+                [result] => *result,
+                _ => self.add_type(Type::Tuple(results.clone())),
+            };
         }
-        let base = self.base(function);
-        match &self.types[base] {
-            Type::Named { .. } => function,
-            Type::Signature {
-                params,
-                results,
-                generics,
-                ..
-            } => {
-                let params = params.clone();
-                let results = results.clone();
-                let generics = generics.clone();
-                let generics: HashSet<_> = generics.into_iter().collect();
-                let mut substitutions = HashMap::new();
-                for (param, arg) in params.into_iter().zip(args) {
-                    let param = self.base(param);
-                    if generics.contains(&param) {
-                        substitutions.insert(param, self.default_type(arg));
-                    }
-                }
-                let results: Vec<_> = results
-                    .into_iter()
-                    .map(|t| self.substitute(t, &substitutions))
-                    .collect();
-                if results.len() == 1 {
-                    results[0]
-                } else {
-                    self.add_type(Type::Tuple(results))
+
+        let mut results = results.clone();
+        let substitutions = if let Type::Instance { arguments, .. } = &self.types[base] {
+            generics
+                .iter()
+                .copied()
+                .zip(arguments.iter().copied())
+                .collect()
+        } else {
+            let generics: HashSet<_> = generics.iter().copied().collect();
+            let mut inferred = HashMap::new();
+            for (&param, arg) in params.iter().zip(args) {
+                let param = self.base(param);
+                if generics.contains(&param) {
+                    inferred.insert(param, arg);
                 }
             }
-            Type::Instance { base, arguments } => {
-                let base = self.base(*base);
-                let arguments = arguments.clone();
-                if let Type::Signature {
-                    results, generics, ..
-                } = &self.types[base]
-                {
-                    let substitutions: HashMap<_, _> =
-                        generics.iter().copied().zip(arguments).collect();
-                    let results = results.clone();
-                    let results: Vec<_> = results
-                        .into_iter()
-                        .map(|t| self.substitute(t, &substitutions))
-                        .collect();
-                    if results.len() == 1 {
-                        results[0]
-                    } else {
-                        self.add_type(Type::Tuple(results))
-                    }
-                } else {
-                    function
-                }
+            for arg in inferred.values_mut() {
+                *arg = self.default_type(*arg);
             }
-            _ => 0,
+            inferred
+        };
+        for result in &mut results {
+            *result = self.substitute(*result, &substitutions);
+        }
+        match results.as_slice() {
+            [result] => *result,
+            _ => self.add_type(Type::Tuple(results)),
         }
     }
 
@@ -1744,5 +1742,30 @@ Value] [Alias.Value] */
         assert_eq!(facts.doc_links.len(), 1);
         let link = &facts.doc_links[0];
         assert_eq!(&source[link.start..link.end], "B");
+    }
+
+    #[test]
+    fn ordinary_and_generic_calls_preserve_tuple_result_types() {
+        let source = r#"package p
+func pair() (int, string) { return 1, "" }
+func swap[T, U any](a T, b U) (U, T) { return b, a }
+func use() {
+    n1, s1 := pair()
+    s2, n2 := swap(n1, s1)
+    s3, n3 := swap[int, string](n1, s1)
+    _, _, _, _ = s2, n2, s3, n3
+}"#;
+        let facts = facts(source);
+        for (name, flag) in [
+            ("n1", NUMBER),
+            ("s1", STRING),
+            ("s2", STRING),
+            ("n2", NUMBER),
+            ("s3", STRING),
+            ("n3", NUMBER),
+        ] {
+            let mark = facts.marks[&source.find(name).unwrap()];
+            assert_eq!(mark.modifiers, DEFINITION | flag, "{name}");
+        }
     }
 }
