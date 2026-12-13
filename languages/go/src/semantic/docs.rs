@@ -3,7 +3,7 @@
 use gosyn::TokenSpan;
 use gosyn::token::TokenKind;
 
-use super::{Analysis, Classification, Kind, SymbolId, Type};
+use super::{Analysis, Classification, Kind, SymbolId, Type, TypeId};
 
 // After visiting the file, the universe, package and file scopes remain.
 const PACKAGE_SCOPE: usize = 1;
@@ -20,6 +20,7 @@ impl Analysis<'_> {
         &self,
         source: &str,
         tokens: &[TokenSpan],
+        underlying: &[TypeId],
         classifications: &[Classification],
     ) -> Vec<Mark> {
         let mut marks = Vec::new();
@@ -43,7 +44,7 @@ impl Analysis<'_> {
             for (offset, name) in links(text) {
                 let start = token.byte_start + offset;
                 if let Some((owner, member)) = name.split_once('.') {
-                    let Some((parent, child)) = self.doc_member(owner, member) else {
+                    let Some((parent, child)) = self.doc_member(owner, member, underlying) else {
                         continue;
                     };
                     mark(start, owner, parent);
@@ -58,7 +59,12 @@ impl Analysis<'_> {
         marks
     }
 
-    fn doc_member(&self, owner: &str, member: &str) -> Option<(SymbolId, SymbolId)> {
+    fn doc_member(
+        &self,
+        owner: &str,
+        member: &str,
+        underlying: &[TypeId],
+    ) -> Option<(SymbolId, SymbolId)> {
         if let Some(&id) = self.scopes[FILE_SCOPE].get(owner)
             && let Type::Namespace(members) = &self.types[self.symbols[id].typ]
             && let Some(&item) = members.get(member)
@@ -78,7 +84,7 @@ impl Analysis<'_> {
         {
             return Some((id, method));
         }
-        let fields = match &self.types[self.underlying(typ)] {
+        let fields = match &self.types[underlying[typ]] {
             Type::Struct(fields) | Type::Interface(fields) => fields,
             _ => return None,
         };

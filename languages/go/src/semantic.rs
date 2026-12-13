@@ -938,14 +938,21 @@ impl<'a> Analysis<'a> {
         0
     }
 
+    fn underlying_step(&self, typ: TypeId) -> Option<TypeId> {
+        match self.types[typ] {
+            Type::Symbol(symbol) => Some(self.symbols[symbol].typ),
+            Type::Named { underlying, .. } => Some(underlying),
+            Type::Instance { base, .. } => Some(base),
+            _ => None,
+        }
+    }
+
     fn underlying(&self, mut typ: TypeId) -> TypeId {
         for _ in 0..self.types.len() {
-            typ = self.base(typ);
-            match &self.types[typ] {
-                Type::Named { underlying, .. } => typ = *underlying,
-                Type::Instance { base, .. } => typ = *base,
-                _ => return typ,
-            }
+            let Some(next) = self.underlying_step(typ) else {
+                return typ;
+            };
+            typ = next;
         }
         0
     }
@@ -1583,50 +1590,52 @@ impl<'a> Analysis<'a> {
         self.leave();
     }
 
-    fn flags(&self, typ: TypeId, cache: &mut [Option<u32>], active: &mut HashSet<TypeId>) -> u32 {
-        let mut current = typ;
+    // Once bindings are final, modifiers and documentation links can share
+    // the same underlying type for every path through named types and aliases.
+    fn underlying_types(&self) -> Vec<TypeId> {
+        const UNRESOLVED: TypeId = usize::MAX;
+        let mut resolved = vec![UNRESOLVED; self.types.len()];
         let mut path = Vec::new();
-        let flags = loop {
-            if let Some(flags) = cache[current] {
-                break flags;
+        for id in 0..self.types.len() {
+            let mut current = id;
+            while resolved[current] == UNRESOLVED {
+                let Some(next) = self.underlying_step(current) else {
+                    resolved[current] = current;
+                    break;
+                };
+                // Revisiting a pending path resolves a cycle to the unknown type.
+                resolved[current] = 0;
+                path.push(current);
+                current = next;
             }
-            if !active.insert(current) {
-                break 0;
+            for id in path.drain(..) {
+                resolved[id] = resolved[current];
             }
-            path.push(current);
-            current = match &self.types[current] {
-                Type::Symbol(id) => self.symbols[*id].typ,
-                Type::Named { underlying, .. } => *underlying,
-                Type::Instance { base, .. } => *base,
-                Type::Basic(flags) => break *flags,
-                Type::Untyped(NUMBER) => break NUMBER,
-                Type::Pointer(_) => break POINTER,
-                Type::Array(_) => break ARRAY,
-                Type::Slice(_) => break SLICE,
-                Type::Map(_, _) => break MAP,
-                Type::Channel(_) => break CHAN,
-                Type::Struct(_) => break STRUCT,
-                Type::Interface(_) => break INTERFACE,
-                Type::Signature { .. } => break SIGNATURE,
-                _ => break 0,
-            };
-        };
-        for typ in path {
-            active.remove(&typ);
-            cache[typ] = Some(flags);
         }
-        flags
+        resolved
     }
 
     fn finish(self, source: &str, tokens: &[TokenSpan]) -> (Facts, TypeContext) {
-        let mut cache = vec![None; self.types.len()];
-        let mut active = HashSet::new();
+        let underlying = self.underlying_types();
+        let flags = |typ: TypeId| match self.types[underlying[typ]] {
+            Type::Basic(flags) => flags,
+            Type::Untyped(NUMBER) => NUMBER,
+            Type::Pointer(_) => POINTER,
+            Type::Array(_) => ARRAY,
+            Type::Slice(_) => SLICE,
+            Type::Map(_, _) => MAP,
+            Type::Channel(_) => CHAN,
+            Type::Struct(_) => STRUCT,
+            Type::Interface(_) => INTERFACE,
+            Type::Signature { .. } => SIGNATURE,
+            _ => 0,
+        };
         let classifications: Vec<_> = self
             .symbols
             .iter()
             .map(|symbol| Classification {
                 kind: symbol.kind,
-                modifiers: symbol.modifiers | self.flags(symbol.typ, &mut cache, &mut active),
+                modifiers: symbol.modifiers | flags(symbol.typ),
                 builtin: symbol.builtin,
             })
             .collect();
@@ -1634,13 +1643,12 @@ impl<'a> Analysis<'a> {
         for (pos, occurrence) in &self.occurrences {
             let mut classification = classifications[occurrence.symbol];
             if let Some(typ) = occurrence.typ {
-                classification.modifiers = self.symbols[occurrence.symbol].modifiers
-                    | self.flags(typ, &mut cache, &mut active);
+                classification.modifiers = self.symbols[occurrence.symbol].modifiers | flags(typ);
             }
             classification.modifiers |= occurrence.modifiers;
             marks.insert(*pos, classification);
         }
-        let doc_links = self.doc_links(source, tokens, &classifications);
+        let doc_links = self.doc_links(source, tokens, &underlying, &classifications);
         marks.extend(self.fallback);
         let facts = Facts {
             marks,
@@ -1723,5 +1731,18 @@ Value] [Alias.Value] */
                 ("Value", "property"),
             ]
         );
+    }
+
+    #[test]
+    fn cyclic_type_names_resolve_to_unknown_without_hiding_valid_links() {
+        let source = "package p\ntype A B\ntype B A\nvar v A\n// [A.Missing] [B]\n";
+        let facts = facts(source);
+        assert_eq!(
+            facts.marks[&source.find("v A").unwrap()].modifiers,
+            DEFINITION | STATIC
+        );
+        assert_eq!(facts.doc_links.len(), 1);
+        let link = &facts.doc_links[0];
+        assert_eq!(&source[link.start..link.end], "B");
     }
 }
