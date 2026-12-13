@@ -124,8 +124,8 @@ enum Type<'a> {
     Tuple(Vec<TypeId>),
 }
 
-struct Symbol<'a> {
-    name: &'a str,
+struct Symbol {
+    reference: Option<TypeId>,
     kind: Kind,
     typ: TypeId,
     modifiers: u32,
@@ -216,7 +216,7 @@ struct Analysis<'a> {
     type_context: TypeContext,
     scopes: Vec<Scope<'a>>,
     bindings: HashMap<&'a str, Vec<SymbolId>>,
-    symbols: Vec<Symbol<'a>>,
+    symbols: Vec<Symbol>,
     types: Vec<Type<'a>>,
     occurrences: HashMap<usize, Occurrence>,
     fallback: HashMap<usize, Classification>,
@@ -272,7 +272,7 @@ impl<'a> Analysis<'a> {
             ("error", INTERFACE),
         ] {
             let typ = result.add_type(Type::Basic(flag));
-            let symbol = result.add_builtin(name, Kind::Type, typ, 0);
+            let symbol = result.add_builtin(Kind::Type, typ, 0);
             result.bind(name, symbol);
         }
         let string = result.add_type(Type::Basic(STRING));
@@ -282,7 +282,7 @@ impl<'a> Analysis<'a> {
             generics: Vec::new(),
             variadic: false,
         });
-        let error_method = result.add_builtin("Error", Kind::Method, error_method, 0);
+        let error_method = result.add_builtin(Kind::Method, error_method, 0);
         let error_type = result.add_type(Type::Interface(HashMap::from([("Error", error_method)])));
         if let Some(symbol) = result.lookup("error") {
             result.symbols[symbol].typ = error_type;
@@ -291,7 +291,7 @@ impl<'a> Analysis<'a> {
             "append", "cap", "clear", "close", "complex", "copy", "delete", "imag", "len", "make",
             "max", "min", "new", "panic", "print", "println", "real", "recover",
         ] {
-            let symbol = result.add_builtin(name, Kind::Function, 0, 0);
+            let symbol = result.add_builtin(Kind::Function, 0, 0);
             result.bind(name, symbol);
         }
         for (name, flag) in [
@@ -301,7 +301,7 @@ impl<'a> Analysis<'a> {
             ("iota", NUMBER),
         ] {
             let typ = result.add_type(Type::Untyped(flag));
-            let symbol = result.add_builtin(name, Kind::Variable, typ, READONLY);
+            let symbol = result.add_builtin(Kind::Variable, typ, READONLY);
             result.bind(name, symbol);
         }
         result.enter(HashMap::new());
@@ -314,10 +314,10 @@ impl<'a> Analysis<'a> {
         id
     }
 
-    fn add_symbol(&mut self, name: &'a str, kind: Kind, typ: TypeId, modifiers: u32) -> SymbolId {
+    fn add_symbol(&mut self, kind: Kind, typ: TypeId, modifiers: u32) -> SymbolId {
         let id = self.symbols.len();
         self.symbols.push(Symbol {
-            name,
+            reference: None,
             kind,
             typ,
             modifiers,
@@ -326,8 +326,8 @@ impl<'a> Analysis<'a> {
         id
     }
 
-    fn add_builtin(&mut self, name: &'a str, kind: Kind, typ: TypeId, modifiers: u32) -> SymbolId {
-        let id = self.add_symbol(name, kind, typ, modifiers);
+    fn add_builtin(&mut self, kind: Kind, typ: TypeId, modifiers: u32) -> SymbolId {
+        let id = self.add_symbol(kind, typ, modifiers);
         self.symbols[id].builtin = true;
         id
     }
@@ -393,7 +393,7 @@ impl<'a> Analysis<'a> {
         shadow: bool,
     ) -> SymbolId {
         let shadowing = shadow && self.lookup(&name.name).is_some();
-        let id = self.add_symbol(&name.name, kind, typ, modifiers);
+        let id = self.add_symbol(kind, typ, modifiers);
         self.bind(&name.name, id);
         self.mark(name, id, DEFINITION | if shadowing { SHADOWING } else { 0 });
         id
@@ -411,13 +411,19 @@ impl<'a> Analysis<'a> {
     }
 
     fn use_ident(&mut self, name: &'a ast::Ident, fallback: Kind) -> TypeId {
-        if let Some(id) = self.lookup(&name.name) {
-            self.mark(name, id, 0);
-            self.add_type(Type::Symbol(id))
-        } else {
+        let Some(id) = self.lookup(&name.name) else {
             self.mark_fallback(name.pos, fallback, 0);
-            0
+            return 0;
+        };
+        self.mark(name, id, 0);
+        // All uses share one indirection so forward references follow the
+        // final binding even when the declaration has no type yet.
+        if let Some(reference) = self.symbols[id].reference {
+            return reference;
         }
+        let reference = self.add_type(Type::Symbol(id));
+        self.symbols[id].reference = Some(reference);
+        reference
     }
 
     fn file(&mut self, file: &'a ast::File) {
@@ -429,7 +435,6 @@ impl<'a> Analysis<'a> {
                 ast::Declaration::Function(f) => {
                     let shadowing = f.recv.is_none() && self.lookup(&f.name.name).is_some();
                     let id = self.add_symbol(
-                        &f.name.name,
                         if f.recv.is_some() {
                             Kind::Method
                         } else {
@@ -489,17 +494,13 @@ impl<'a> Analysis<'a> {
                         }
                     }
                 } else if name.name != "_" {
-                    let symbol = self.add_symbol(
-                        &name.name,
-                        Kind::Namespace,
-                        known.map_or(0, |(_, typ)| typ),
-                        0,
-                    );
+                    let symbol =
+                        self.add_symbol(Kind::Namespace, known.map_or(0, |(_, typ)| typ), 0);
                     self.bind(&name.name, symbol);
                     self.mark(name, symbol, 0);
                 }
             } else if let Some((name, typ)) = known {
-                let symbol = self.add_symbol(name, Kind::Namespace, typ, 0);
+                let symbol = self.add_symbol(Kind::Namespace, typ, 0);
                 self.bind(name, symbol);
                 implicit_name = literal.rfind(name).map(|start| start..start + name.len());
             }
@@ -610,7 +611,7 @@ impl<'a> Analysis<'a> {
                 generics: Vec::new(),
                 variadic: true,
             });
-            let id = self.add_symbol(name, Kind::Function, typ, 0);
+            let id = self.add_symbol(Kind::Function, typ, 0);
             members.insert(name, id);
         }
         let typ = self.add_type(Type::Namespace(members));
@@ -812,14 +813,14 @@ impl<'a> Analysis<'a> {
                 for field in &x.fields {
                     let typ = self.type_expr(&field.typ);
                     for name in &field.name {
-                        let id = self.add_symbol(&name.name, Kind::Property, typ, 0);
+                        let id = self.add_symbol(Kind::Property, typ, 0);
                         self.mark(name, id, DEFINITION);
                         members.insert(name.name.as_str(), id);
                     }
                     if field.name.is_empty()
                         && let Some(name) = embedded_ident(&field.typ)
                     {
-                        let id = self.add_symbol(&name.name, Kind::Property, typ, 0);
+                        let id = self.add_symbol(Kind::Property, typ, 0);
                         self.mark(name, id, DEFINITION);
                         members.insert(name.name.as_str(), id);
                         embedded.push(typ);
@@ -835,7 +836,7 @@ impl<'a> Analysis<'a> {
                 for field in &x.methods.list {
                     let typ = self.type_expr(&field.typ);
                     for name in &field.name {
-                        let id = self.add_symbol(&name.name, Kind::Method, typ, 0);
+                        let id = self.add_symbol(Kind::Method, typ, 0);
                         self.mark(name, id, DEFINITION);
                         methods.insert(name.name.as_str(), id);
                     }
@@ -1153,11 +1154,11 @@ impl<'a> Analysis<'a> {
         if conversion {
             return function;
         }
-        if matches!(call.func.as_ref(), E::Ident(_))
+        if let E::Ident(name) = call.func.as_ref()
             && let Type::Symbol(id) = self.types[function]
             && self.symbols[id].builtin
         {
-            return match self.symbols[id].name {
+            return match name.name.as_str() {
                 "new" => self.add_type(Type::Pointer(first)),
                 "make" | "append" => first,
                 "len" | "cap" | "copy" => self.add_type(Type::Basic(NUMBER)),
@@ -1283,7 +1284,7 @@ impl<'a> Analysis<'a> {
         for stmt in statements {
             match stmt {
                 S::Label(x) => {
-                    let id = self.add_symbol(&x.name.name, Kind::Label, 0, 0);
+                    let id = self.add_symbol(Kind::Label, 0, 0);
                     self.labels
                         .last_mut()
                         .expect("function label scope exists")
@@ -1577,7 +1578,7 @@ impl<'a> Analysis<'a> {
             };
             self.enter(HashMap::new());
             if let Some(name) = binding {
-                let id = self.add_symbol(&name.name, Kind::Variable, typ, 0);
+                let id = self.add_symbol(Kind::Variable, typ, 0);
                 self.bind(&name.name, id);
             }
             for stmt in clause.body.iter() {
@@ -1686,6 +1687,37 @@ mod tests {
     fn facts(source: &str) -> Facts {
         let (file, tokens) = gosyn::parse_source_with_tokens(source).unwrap();
         analyze(&file, source, &tokens).0
+    }
+
+    #[test]
+    fn references_follow_their_own_declaration_across_forward_uses_and_shadowing() {
+        let source = r#"package p
+var first = value
+var second = value
+var value int
+func f(value string) {
+    a, b := value, value
+    _, _ = a, b
+}"#;
+        let file = gosyn::parse_source(source).unwrap();
+        let mut analysis = Analysis::new();
+        analysis.file(&file);
+        let reference = |name: &str| {
+            let symbol = analysis.occurrences[&source.find(name).unwrap()].symbol;
+            analysis.symbols[symbol].typ
+        };
+        let outer = reference("first");
+        let inner = reference("a, b");
+        assert_eq!(outer, reference("second"));
+        assert_eq!(inner, reference("b :="));
+        assert!(matches!(
+            analysis.types[analysis.base(outer)],
+            Type::Basic(NUMBER)
+        ));
+        assert!(matches!(
+            analysis.types[analysis.base(inner)],
+            Type::Basic(STRING)
+        ));
     }
 
     #[test]

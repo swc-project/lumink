@@ -6,7 +6,7 @@ use super::{Symbol, Type, TypeId};
 
 pub(super) fn apply(
     types: &mut Vec<Type<'_>>,
-    symbols: &[Symbol<'_>],
+    symbols: &[Symbol],
     typ: TypeId,
     substitutions: &HashMap<TypeId, TypeId>,
 ) -> TypeId {
@@ -100,7 +100,7 @@ pub(super) fn apply(
 
 fn canonical(
     types: &[Type<'_>],
-    symbols: &[Symbol<'_>],
+    symbols: &[Symbol],
     typ: TypeId,
     aliases: &mut HashMap<TypeId, TypeId>,
 ) -> TypeId {
