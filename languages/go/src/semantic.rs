@@ -179,7 +179,6 @@ pub(super) struct Facts {
     marks: HashMap<usize, Classification>,
     doc_links: Vec<docs::Mark>,
     strings: HashMap<usize, StringRole>,
-    suppressed_operators: HashSet<usize>,
     operators: HashSet<usize>,
 }
 
@@ -232,7 +231,6 @@ struct Analysis<'a> {
     signatures: HashMap<usize, Scope<'a>>,
     labels: Vec<Scope<'a>>,
     strings: HashMap<usize, StringRole>,
-    suppressed_operators: HashSet<usize>,
     operators: HashSet<usize>,
 }
 
@@ -252,7 +250,6 @@ impl<'a> Analysis<'a> {
             signatures: HashMap::new(),
             labels: Vec::new(),
             strings: HashMap::new(),
-            suppressed_operators: HashSet::new(),
             operators: HashSet::new(),
         };
         // The universe scope is never popped, so predeclared names only
@@ -1445,9 +1442,7 @@ impl<'a> Analysis<'a> {
                     Type::Basic(STRING) | Type::Untyped(STRING) => (numeric, numeric),
                     _ => (self.default_type(typ), 0),
                 };
-                if let Some((pos, _)) = x.op {
-                    self.suppressed_operators.insert(pos);
-                }
+                // gopls omits the assignment operator in a range clause.
                 for (expr, typ) in [(x.key.as_ref(), key), (x.value.as_ref(), value)] {
                     if let Some(expr) = expr {
                         if x.op.is_some_and(|(_, op)| op == Operator::Define)
@@ -1667,7 +1662,6 @@ impl<'a> Analysis<'a> {
             marks,
             doc_links,
             strings: self.strings,
-            suppressed_operators: self.suppressed_operators,
             operators: self.operators,
         };
         (facts, self.type_context)
@@ -1811,6 +1805,20 @@ Value] [Alias.Value] */
         assert_eq!(facts.doc_links.len(), 1);
         let link = &facts.doc_links[0];
         assert_eq!(&source[link.start..link.end], "B");
+    }
+
+    #[test]
+    fn range_clauses_omit_assignment_operators_but_keep_body_operators() {
+        let source = "package p
+func f(xs []int) {
+    var v int
+    for _, v = range xs { v += 1 }
+    for i := range xs { v = i }
+}";
+        assert_eq!(
+            facts(source).operators,
+            HashSet::from([source.find("+=").unwrap(), source.find("= i").unwrap()])
+        );
     }
 
     #[test]

@@ -51,8 +51,7 @@ impl<'a> Projection<'a> {
                         | Operator::Colon
                         | Operator::Dot
                         | Operator::SemiColon
-                ) && self.facts.operators.contains(&token.start)
-                    && !self.facts.suppressed_operators.contains(&token.start) =>
+                ) && self.facts.operators.contains(&token.start) =>
             {
                 push(&mut self.output, start, end, 13, 0)
             }
