@@ -1,7 +1,7 @@
 //! Project declaration facts and source fragments into the server token legend.
 
-use super::{Classification, Facts, TokenFacts};
-use crate::collect::{SourceOffsets, SourceToken};
+use super::{Classification, Facts, StringRole, TokenFacts};
+use crate::collect::SourceToken;
 use gosyn::token::{LitKind, Operator, Token};
 use lumink_core::{SemanticToken, TokenTypeId};
 
@@ -9,16 +9,14 @@ const DEFAULT_LIBRARY: u32 = 1 << 2;
 
 pub(crate) struct Projection<'a> {
     source: &'a str,
-    offsets: &'a SourceOffsets,
     facts: &'a Facts,
     output: Vec<SemanticToken>,
 }
 
 impl<'a> Projection<'a> {
-    pub(crate) fn new(source: &'a str, offsets: &'a SourceOffsets, facts: &'a Facts) -> Self {
+    pub(crate) fn new(source: &'a str, facts: &'a Facts) -> Self {
         Self {
             source,
-            offsets,
             facts,
             output: Vec::new(),
         }
@@ -36,35 +34,7 @@ impl<'a> Projection<'a> {
                 }
             }
             Token::Keyword(_) => push(&mut self.output, start, end, 9, 0),
-            Token::Literal(LitKind::String, _) if facts.import_string => {
-                if let Some(&(start, end)) = self.facts.import_names.get(&token.start) {
-                    push(
-                        &mut self.output,
-                        self.offsets.byte(start) as usize,
-                        self.offsets.byte(end) as usize,
-                        0,
-                        0,
-                    );
-                }
-            }
-            Token::Literal(LitKind::String, _) if self.facts.formats.contains_key(&token.start) => {
-                let mut cursor = start;
-                for range in &self.facts.formats[&token.start] {
-                    push(&mut self.output, cursor, start + range.start, 11, 0);
-                    push(
-                        &mut self.output,
-                        start + range.start,
-                        start + range.end,
-                        11,
-                        1 << 7,
-                    );
-                    cursor = start + range.end;
-                }
-                push(&mut self.output, cursor, end, 11, 0);
-            }
-            Token::Literal(LitKind::String, _) => {
-                split_lines(&mut self.output, self.source, start, end, 11)
-            }
+            Token::Literal(LitKind::String, _) => self.string(start, end, facts.string),
             Token::Literal(_, _) => push(&mut self.output, start, end, 12, 0),
             Token::Comment(_) => comment(&mut self.output, self.source, start, end, self.facts),
             Token::Operator(op)
@@ -86,6 +56,31 @@ impl<'a> Projection<'a> {
                 push(&mut self.output, start, end, 13, 0)
             }
             _ => {}
+        }
+    }
+
+    fn string(&mut self, start: usize, end: usize, role: Option<&StringRole>) {
+        match role {
+            Some(StringRole::Import(Some(name))) => {
+                push(&mut self.output, start + name.start, start + name.end, 0, 0);
+            }
+            Some(StringRole::Import(None)) => {}
+            Some(StringRole::Format(ranges)) => {
+                let mut cursor = start;
+                for range in ranges {
+                    push(&mut self.output, cursor, start + range.start, 11, 0);
+                    push(
+                        &mut self.output,
+                        start + range.start,
+                        start + range.end,
+                        11,
+                        1 << 7,
+                    );
+                    cursor = start + range.end;
+                }
+                push(&mut self.output, cursor, end, 11, 0);
+            }
+            None => split_lines(&mut self.output, self.source, start, end, 11),
         }
     }
 

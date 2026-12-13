@@ -144,16 +144,26 @@ struct Classification {
     builtin: bool,
 }
 
+/// Byte ranges are relative to the opening quote of the original literal.
+enum StringRole {
+    Import(Option<Range<usize>>),
+    Format(Vec<Range<usize>>),
+}
+
 /// Binding facts for one lexer token, shared by the semantic and syntax projections.
 #[derive(Clone, Copy, Default)]
 pub(super) struct TokenFacts<'a> {
     name: Option<&'a Classification>,
-    pub(super) import_string: bool,
+    string: Option<&'a StringRole>,
 }
 
 impl TokenFacts<'_> {
     pub(super) fn is_builtin(self) -> bool {
         self.name.is_some_and(|mark| mark.builtin)
+    }
+
+    pub(super) fn is_import(self) -> bool {
+        matches!(self.string, Some(StringRole::Import(_)))
     }
 }
 
@@ -161,11 +171,9 @@ impl TokenFacts<'_> {
 pub(super) struct Facts {
     marks: HashMap<usize, Classification>,
     doc_links: HashMap<String, Vec<Classification>>,
-    import_strings: HashSet<usize>,
+    strings: HashMap<usize, StringRole>,
     suppressed_operators: HashSet<usize>,
     operators: HashSet<usize>,
-    formats: HashMap<usize, Vec<Range<usize>>>,
-    import_names: HashMap<usize, (usize, usize)>,
 }
 
 impl Facts {
@@ -174,9 +182,7 @@ impl Facts {
         let mut facts = TokenFacts::default();
         match &token.token {
             Token::Literal(LitKind::Ident, _) => facts.name = self.marks.get(&token.start),
-            Token::Literal(LitKind::String, _) => {
-                facts.import_string = self.import_strings.contains(&token.start);
-            }
+            Token::Literal(LitKind::String, _) => facts.string = self.strings.get(&token.start),
             _ => {}
         }
         facts
@@ -211,11 +217,9 @@ struct Analysis<'a> {
     embedded: HashMap<TypeId, Vec<TypeId>>,
     signatures: HashMap<usize, Scope<'a>>,
     labels: Vec<Scope<'a>>,
-    import_strings: HashSet<usize>,
+    strings: HashMap<usize, StringRole>,
     suppressed_operators: HashSet<usize>,
     operators: HashSet<usize>,
-    formats: HashMap<usize, Vec<Range<usize>>>,
-    import_names: HashMap<usize, (usize, usize)>,
 }
 
 impl<'a> Analysis<'a> {
@@ -232,11 +236,9 @@ impl<'a> Analysis<'a> {
             embedded: HashMap::new(),
             signatures: HashMap::new(),
             labels: Vec::new(),
-            import_strings: HashSet::new(),
+            strings: HashMap::new(),
             suppressed_operators: HashSet::new(),
             operators: HashSet::new(),
-            formats: HashMap::new(),
-            import_names: HashMap::new(),
         };
         for (name, flag) in [
             ("bool", BOOL),
@@ -465,13 +467,10 @@ impl<'a> Analysis<'a> {
         }
         self.enter(HashMap::new());
         for import in &file.imports {
-            self.import_strings.insert(import.path.pos);
-            let path = import.path.value.trim_matches(['"', '`']);
-            let known = self.standard_package(path);
+            let literal = &import.path.value;
+            let known = self.standard_package(literal.trim_matches(['"', '`']));
+            let mut implicit_name = None;
             if let Some(name) = &import.name {
-                if name.name == "_" {
-                    continue;
-                }
                 if name.name == "." {
                     if let Some((_, typ)) = known
                         && let Type::Namespace(members) = &self.types[typ]
@@ -482,7 +481,7 @@ impl<'a> Analysis<'a> {
                             self.bind(name, id);
                         }
                     }
-                } else {
+                } else if name.name != "_" {
                     let symbol = self.add_symbol(
                         &name.name,
                         Kind::Namespace,
@@ -495,12 +494,10 @@ impl<'a> Analysis<'a> {
             } else if let Some((name, typ)) = known {
                 let symbol = self.add_symbol(name, Kind::Namespace, typ, 0);
                 self.bind(name, symbol);
-                if let Some(byte) = import.path.value.rfind(name) {
-                    let start = import.path.pos + import.path.value[..byte].chars().count();
-                    self.import_names
-                        .insert(import.path.pos, (start, start + name.chars().count()));
-                }
+                implicit_name = literal.rfind(name).map(|start| start..start + name.len());
             }
+            self.strings
+                .insert(import.path.pos, StringRole::Import(implicit_name));
         }
         for decl in &file.decl {
             if let ast::Declaration::Type(group) = decl {
@@ -1143,7 +1140,7 @@ impl<'a> Analysis<'a> {
             && literal.kind == LitKind::String
             && let Some(ranges) = crate::format::ranges(&literal.value)
         {
-            self.formats.insert(literal.pos, ranges);
+            self.strings.insert(literal.pos, StringRole::Format(ranges));
         }
         if let E::Ident(name) = call.func.as_ref()
             && let Some(id) = self.lookup(&name.name)
@@ -1681,11 +1678,9 @@ impl<'a> Analysis<'a> {
         let facts = Facts {
             marks,
             doc_links,
-            import_strings: self.import_strings,
+            strings: self.strings,
             suppressed_operators: self.suppressed_operators,
             operators: self.operators,
-            formats: self.formats,
-            import_names: self.import_names,
         };
         (facts, self.type_context)
     }

@@ -16,7 +16,7 @@ pub(super) struct SourceToken<'a> {
 }
 
 /// Convert native scalar positions without a position table for ASCII input.
-pub(super) enum SourceOffsets {
+enum SourceOffsets {
     Ascii,
     Unicode(Vec<u32>),
 }
@@ -36,7 +36,7 @@ impl SourceOffsets {
         }
     }
 
-    pub(super) fn byte(&self, scalar: usize) -> u32 {
+    fn byte(&self, scalar: usize) -> u32 {
         match self {
             Self::Ascii => scalar as u32,
             Self::Unicode(offsets) => offsets[scalar],
@@ -87,7 +87,7 @@ fn collect_selected<S: SyntaxProjection>(
     // including CRLF and non-ASCII identifiers, in both output streams.
     let offsets = SourceOffsets::new(source);
     syntax.begin_tokens(source, tokens.len());
-    let mut semantic = semantic::Projection::new(source, &offsets, &facts);
+    let mut semantic = semantic::Projection::new(source, &facts);
     for lexical in &tokens {
         let token = offsets.token(lexical);
         let token_facts = facts.for_token(lexical);
@@ -153,7 +153,7 @@ impl SyntaxProjection for vscode::Projection {
     }
 
     fn token(&mut self, source: &str, token: SourceToken<'_>, facts: TokenFacts<'_>) {
-        self.token(source, token, facts.import_string);
+        self.token(source, token, facts.is_import());
     }
 
     fn finish(self, source: &str, semantic: Vec<SemanticToken>) -> Result<TokenStreams, GoError> {
@@ -167,6 +167,26 @@ impl SyntaxProjection for vscode::Projection {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn import_names_and_format_verbs_use_utf8_ranges_after_unicode() {
+        let source =
+            "package 示例\r\nimport \"fmt\"\r\nvar 消息 = fmt.Sprintf(\"你好%s\", \"世界\")";
+        let tokens = collect(source, Mode::Standalone, SyntaxMode::Zed)
+            .unwrap()
+            .into_semantic_tokens();
+        let classification = |text: &str| {
+            let start = source.find(text).unwrap() as u32;
+            let range = start..start + text.len() as u32;
+            let token = tokens.iter().find(|token| token.range == range).unwrap();
+            (
+                semantic::LEGEND.token_types[token.kind.0 as usize],
+                token.modifiers,
+            )
+        };
+        assert_eq!(classification("fmt"), ("namespace", 0));
+        assert_eq!(classification("%s"), ("string", 1 << 7));
+    }
 
     #[test]
     fn syntax_projects_binding_facts_without_emitting_semantic_tokens() {
