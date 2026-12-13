@@ -84,7 +84,7 @@ impl SyntaxProjection for syntax::Projection {
     }
 
     fn token(&mut self, source: &str, token: &TokenSpan, facts: TokenFacts<'_>) {
-        self.token(source, token, facts.is_builtin());
+        self.token(source, token, facts.builtin());
     }
 
     fn finish(self, _: &str, semantic: Vec<SemanticToken>) -> Result<TokenStreams, GoError> {

@@ -10,7 +10,8 @@ use gosyn::ast::{
 use gosyn::token::{Keyword, LitKind, Operator, TokenKind};
 use lumink_core::{Capture, CaptureId};
 
-use crate::{context::TypeContext, semantic::Facts};
+use crate::context::TypeContext;
+use crate::semantic::{Facts, Kind};
 
 // Reference: Zed e231594b6b8818ea8d668ee2eb73e1fb09300654,
 // crates/grammars/src/go/highlights.scm. The independent query is exercised in
@@ -112,11 +113,11 @@ impl Projection {
         self.captures.reserve_exact(token_count);
     }
 
-    pub(super) fn token(&mut self, source: &str, token: &TokenSpan, builtin: bool) {
+    pub(super) fn token(&mut self, source: &str, token: &TokenSpan, builtin: Option<Kind>) {
         let (start, end) = (token.byte_start as u32, token.byte_end as u32);
-        let text = &source[token.byte_start..token.byte_end];
         match token.kind {
             TokenKind::Comment => {
+                let text = &source[token.byte_start..token.byte_end];
                 push(&mut self.captures, start, end, CaptureKind::Comment);
                 if text.starts_with("//go:") || text.starts_with("// +build") {
                     push(&mut self.captures, start, end, CaptureKind::Preprocessor);
@@ -128,8 +129,8 @@ impl Projection {
                     .get(&token.start)
                     .copied()
                     .unwrap_or_else(|| NameRole::plain(CaptureKind::Variable));
-                if builtin {
-                    role = match text {
+                if builtin == Some(Kind::Variable) {
+                    role = match &source[token.byte_start..token.byte_end] {
                         "true" | "false" => NameRole::plain(CaptureKind::Boolean),
                         "nil" | "iota" => NameRole::plain(CaptureKind::BuiltinConstant),
                         _ => role,
@@ -141,21 +142,18 @@ impl Projection {
                 if let Some(overlay) = role.overlay {
                     push(&mut self.captures, start, end, overlay);
                 }
-                if builtin {
-                    match role.base {
-                        Some(CaptureKind::Type) if builtin_type(text) => {
-                            push(&mut self.captures, start, end, CaptureKind::BuiltinType);
-                        }
-                        _ if matches!(role.overlay, Some(CaptureKind::FunctionCall))
-                            && builtin_function(text) =>
-                        {
-                            push(&mut self.captures, start, end, CaptureKind::BuiltinFunction);
-                        }
-                        _ => {}
+                match (builtin, role.base, role.overlay) {
+                    (Some(Kind::Type), Some(CaptureKind::Type), _) => {
+                        push(&mut self.captures, start, end, CaptureKind::BuiltinType);
                     }
+                    (Some(Kind::Function), _, Some(CaptureKind::FunctionCall)) => {
+                        push(&mut self.captures, start, end, CaptureKind::BuiltinFunction);
+                    }
+                    _ => {}
                 }
             }
             TokenKind::Literal(LitKind::String | LitKind::Char) => {
+                let text = &source[token.byte_start..token.byte_end];
                 push(&mut self.captures, start, end, CaptureKind::String);
                 if !text.starts_with('`') {
                     escapes(&mut self.captures, start, text);
@@ -244,58 +242,6 @@ fn escapes(captures: &mut Vec<Capture>, start: u32, text: &str) {
         );
         cursor = end;
     }
-}
-
-fn builtin_type(name: &str) -> bool {
-    matches!(
-        name,
-        "any"
-            | "bool"
-            | "byte"
-            | "comparable"
-            | "complex64"
-            | "complex128"
-            | "error"
-            | "float32"
-            | "float64"
-            | "int"
-            | "int8"
-            | "int16"
-            | "int32"
-            | "int64"
-            | "rune"
-            | "string"
-            | "uint"
-            | "uint8"
-            | "uint16"
-            | "uint32"
-            | "uint64"
-            | "uintptr"
-    )
-}
-
-fn builtin_function(name: &str) -> bool {
-    matches!(
-        name,
-        "append"
-            | "cap"
-            | "clear"
-            | "close"
-            | "complex"
-            | "copy"
-            | "delete"
-            | "imag"
-            | "len"
-            | "make"
-            | "max"
-            | "min"
-            | "new"
-            | "panic"
-            | "print"
-            | "println"
-            | "real"
-            | "recover"
-    )
 }
 
 #[derive(Clone, Copy)]
@@ -506,8 +452,8 @@ impl<'a> Roles<'a> {
                 }
                 let type_argument = matches!(
                     call.func.as_ref(),
-                    Expression::Ident(name) if self.facts.is_builtin(name.pos)
-                        && matches!(name.name.as_str(), "new" | "make")
+                    Expression::Ident(name) if matches!(name.name.as_str(), "new" | "make")
+                        && self.facts.is_builtin(name.pos)
                 );
                 for (index, argument) in call.args.iter().enumerate() {
                     let role = if type_argument && index == 0 && self.is_type_expression(argument) {
@@ -522,16 +468,18 @@ impl<'a> Roles<'a> {
     }
 
     fn fields(&mut self, fields: &'a FieldList, role: FieldRole) {
+        let name_role = match role {
+            FieldRole::Variable => None,
+            FieldRole::TypeParameter => {
+                Some(NameRole::with(CaptureKind::Variable, CaptureKind::Type))
+            }
+            FieldRole::Method => Some(NameRole::with(CaptureKind::Property, CaptureKind::Method)),
+        };
         for field in &fields.list {
-            let name_role = match role {
-                FieldRole::Variable => NameRole::plain(CaptureKind::Variable),
-                FieldRole::TypeParameter => {
-                    NameRole::with(CaptureKind::Variable, CaptureKind::Type)
+            if let Some(name_role) = name_role {
+                for name in &field.name {
+                    self.mark(name, name_role);
                 }
-                FieldRole::Method => NameRole::with(CaptureKind::Property, CaptureKind::Method),
-            };
-            for name in &field.name {
-                self.mark(name, name_role);
             }
             self.pending
                 .push(Node::Expression(&field.typ, ExpressionRole::Type));
@@ -550,7 +498,7 @@ impl<'a> Roles<'a> {
                     ExpressionRole::Key => {
                         NameRole::with(CaptureKind::Variable, CaptureKind::Property)
                     }
-                    ExpressionRole::Value => NameRole::plain(CaptureKind::Variable),
+                    ExpressionRole::Value => return,
                 };
                 self.mark(name, role);
             }
@@ -840,7 +788,7 @@ mod tests {
             captures: Vec::with_capacity(tokens.len()),
         };
         for token in &tokens {
-            projection.token(source, token, false);
+            projection.token(source, token, None);
         }
         let captures = projection.finish();
         let function_start = source.find("问候").unwrap() as u32;

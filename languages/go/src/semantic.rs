@@ -87,7 +87,7 @@ struct LexicalScope<'a> {
 }
 
 #[derive(Clone, Copy, PartialEq)]
-enum Kind {
+pub(super) enum Kind {
     Namespace = 0,
     Type = 1,
     TypeParameter = 2,
@@ -165,8 +165,8 @@ pub(super) struct TokenFacts<'a> {
 }
 
 impl TokenFacts<'_> {
-    pub(super) fn is_builtin(self) -> bool {
-        self.name.is_some_and(|mark| mark.builtin)
+    pub(super) fn builtin(self) -> Option<Kind> {
+        self.name.filter(|mark| mark.builtin).map(|mark| mark.kind)
     }
 
     pub(super) fn is_import(self) -> bool {
