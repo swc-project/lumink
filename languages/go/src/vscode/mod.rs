@@ -16,13 +16,15 @@ use roles::{NameRole, Roles};
 
 type Scopes = &'static [&'static str];
 
-#[derive(Clone, Copy, PartialEq)]
+#[derive(Clone, Copy, Default, PartialEq)]
 enum LinePrefix {
+    #[default]
     Empty,
     Branch,
     Other,
 }
 
+#[derive(Default)]
 pub(super) struct Projection {
     roles: Roles,
     builder: VscodeSyntaxBuilder,
@@ -37,12 +39,7 @@ impl Projection {
     pub(super) fn collect(file: &File) -> Self {
         Self {
             roles: Roles::collect(file),
-            builder: VscodeSyntaxBuilder::new(),
-            import_group: false,
-            after_import: false,
-            line_prefix: LinePrefix::Empty,
-            line_cursor: 0,
-            address_chain_end: 0,
+            ..Self::default()
         }
     }
 

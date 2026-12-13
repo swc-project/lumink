@@ -1,7 +1,7 @@
 use std::{fs, path::Path};
 
 use lumink_core::{
-    Language, Mode, PositionEncoding, SyntaxMode, encode_semantic_tokens, tokenize_semantic,
+    Mode, PositionEncoding, SyntaxMode, encode_semantic_tokens, tokenize_semantic,
     tokenize_with_syntax,
 };
 use lumink_language_go::Go;
@@ -83,13 +83,34 @@ fn syntax_selection_preserves_raw_and_lsp_semantics_for_every_fixture() {
 }
 
 #[test]
-fn native_parser_boundaries_are_identical_for_both_syntax_modes() {
-    for source in [
-        "package broken\nfunc f( {",
-        "package broken\nvar s = \"unfinished",
+fn both_syntax_modes_highlight_the_source_after_a_parse_error() {
+    let source = "package 示例\nfunc broken( {\nvar 结果 = 42";
+    let zed = tokenize_with_syntax(&mut Go, source, Mode::Combined, SyntaxMode::Zed).unwrap();
+    let vscode = tokenize_with_syntax(&mut Go, source, Mode::Combined, SyntaxMode::Vscode).unwrap();
+    let semantic = tokenize_semantic(&mut Go, source).unwrap();
+    assert_eq!(zed.semantic_tokens(), semantic.semantic_tokens());
+    assert_eq!(vscode.semantic_tokens(), semantic.semantic_tokens());
+    for (text, capture, scope) in [
+        ("package", "keyword", "keyword.package.go"),
+        ("broken", "variable", "variable.other.go"),
+        ("结果", "variable", "variable.other.go"),
+        ("42", "number", "constant.numeric.decimal.go"),
     ] {
-        let zed = Go.collect_tokens(source, Mode::Combined).unwrap_err();
-        let vscode = Go.collect_vscode_tokens(source).unwrap().unwrap_err();
-        assert_eq!(zed.to_string(), vscode.to_string());
+        let start = source.find(text).unwrap() as u32;
+        let range = start..start + text.len() as u32;
+        assert!(
+            zed.captures().unwrap().iter().any(|item| {
+                item.range == range && zed.metadata().capture_names[item.kind.0 as usize] == capture
+            }),
+            "{text}"
+        );
+        assert!(
+            vscode
+                .vscode_syntax()
+                .unwrap()
+                .runs()
+                .any(|(span, scopes)| span == range && scopes.contains(scope)),
+            "{text}"
+        );
     }
 }

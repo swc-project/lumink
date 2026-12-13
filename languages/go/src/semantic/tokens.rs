@@ -4,23 +4,23 @@ use gosyn::TokenSpan;
 use gosyn::token::{LitKind, Operator, TokenKind};
 use lumink_core::{SemanticToken, TokenTypeId};
 
-use super::{Classification, Facts, StringRole, TokenFacts, docs};
+use super::{Classification, Facts, Kind, StringRole, TokenFacts, docs};
 
 const DEFAULT_LIBRARY: u32 = 1 << 2;
 
 pub(crate) struct Projection<'a> {
     source: &'a str,
-    facts: &'a Facts,
+    facts: Option<&'a Facts>,
     doc_links: &'a [docs::Mark],
     output: Vec<SemanticToken>,
 }
 
 impl<'a> Projection<'a> {
-    pub(crate) fn new(source: &'a str, facts: &'a Facts) -> Self {
+    pub(crate) fn new(source: &'a str, facts: Option<&'a Facts>) -> Self {
         Self {
             source,
             facts,
-            doc_links: &facts.doc_links,
+            doc_links: facts.map_or(&[], |facts| &facts.doc_links),
             output: Vec::new(),
         }
     }
@@ -32,6 +32,8 @@ impl<'a> Projection<'a> {
             TokenKind::Literal(LitKind::Ident) => {
                 if let Some(mark) = facts.name {
                     push_classification(&mut self.output, start, end, mark);
+                } else if self.facts.is_none() {
+                    push(&mut self.output, start, end, Kind::Variable as u32, 0);
                 }
             }
             TokenKind::Keyword(_) => push(&mut self.output, start, end, 9, 0),
@@ -51,7 +53,9 @@ impl<'a> Projection<'a> {
                         | Operator::Colon
                         | Operator::Dot
                         | Operator::SemiColon
-                ) && self.facts.operators.contains(&token.start) =>
+                ) && self
+                    .facts
+                    .is_none_or(|facts| facts.operators.contains(&token.start)) =>
             {
                 push(&mut self.output, start, end, 13, 0)
             }

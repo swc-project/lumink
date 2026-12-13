@@ -23,7 +23,8 @@ static METADATA: LanguageMetadata = LanguageMetadata {
 /// A Go source highlighter. Each request owns its parser and scope tables.
 ///
 /// Method type parameters and generic receivers use the published parser.
-/// Lexical and parse errors abort collection without a partial token stream.
+/// If parsing fails, the whole file receives lexical highlighting without
+/// declaration or type information. Lexical errors still abort collection.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Go;
 
@@ -32,6 +33,7 @@ pub enum GoError {
     SourceTooLarge,
     Syntax(lumink_core::InvalidOutput),
     Lexical(String),
+    /// Retained for compatibility. Parse failures now use lexical highlighting.
     Parse(String),
 }
 

@@ -1,7 +1,9 @@
 //! Project each source token into the selected streams using shared declaration facts.
 
-use gosyn::TokenSpan;
+use std::borrow::Borrow;
+
 use gosyn::ast::File;
+use gosyn::{LexicalToken, TokenSpan};
 use lumink_core::{Mode, SemanticToken, SyntaxMode, TokenStreams};
 
 use crate::semantic::{self, TokenFacts};
@@ -13,51 +15,78 @@ pub(super) fn collect(
     syntax: SyntaxMode,
 ) -> Result<TokenStreams, GoError> {
     u32::try_from(source.len()).map_err(|_| GoError::SourceTooLarge)?;
-    let (file, tokens) = gosyn::parse_source_with_tokens(source).map_err(|parse_error| {
-        // The parser can stop before a later lexical error, which takes precedence.
-        match gosyn::tokenize_source(source) {
-            Err(error) => GoError::Lexical(error.to_string()),
-            Ok(_) => GoError::Parse(parse_error.to_string()),
-        }
-    })?;
     match (mode, syntax) {
-        (Mode::Standalone, _) => collect_selected::<()>(source, file, tokens),
-        (Mode::Combined, SyntaxMode::Zed) => {
-            collect_selected::<syntax::Projection>(source, file, tokens)
-        }
-        (Mode::Combined, SyntaxMode::Vscode) => {
-            collect_selected::<vscode::Projection>(source, file, tokens)
-        }
+        (Mode::Standalone, _) => collect_selected::<()>(source),
+        (Mode::Combined, SyntaxMode::Zed) => collect_selected::<syntax::Projection>(source),
+        (Mode::Combined, SyntaxMode::Vscode) => collect_selected::<vscode::Projection>(source),
     }
 }
 
-fn collect_selected<S: SyntaxProjection>(
-    source: &str,
-    file: File,
-    tokens: Vec<TokenSpan>,
-) -> Result<TokenStreams, GoError> {
-    let (facts, context) = semantic::analyze(&file, source, &tokens);
-    let mut syntax = S::collect(&file, &facts, context);
-    drop(file);
-
-    // AST lookups use scalar positions. Both output streams use the original bytes.
-    syntax.begin_tokens(source, tokens.len());
-    let mut semantic = semantic::Projection::new(source, &facts);
-    for token in &tokens {
-        let token_facts = facts.for_token(token);
-        semantic.token(token, token_facts);
-        syntax.token(source, token, token_facts);
-    }
-    let semantic = semantic.finish();
-    // Scope construction and token projection are complete. In particular,
-    // TextMate scope normalization no longer needs any of these inventories.
-    drop(facts);
-    drop(tokens);
+fn collect_selected<S: SyntaxProjection>(source: &str) -> Result<TokenStreams, GoError> {
+    let (syntax, semantic) = match gosyn::parse_source_with_tokens(source) {
+        Ok((file, tokens)) => {
+            let (facts, context) = semantic::analyze(&file, source, &tokens);
+            let syntax = S::collect(&file, &facts, context);
+            drop(file);
+            project(source, tokens.iter(), Some(&facts), syntax)
+        }
+        Err(_) => {
+            // A failed parse returns no spans. Scan the whole file so tokens after
+            // the syntax error are included and later lexical errors still surface.
+            let tokens = gosyn::tokenize_source(source)
+                .map_err(|error| GoError::Lexical(error.to_string()))?;
+            project(source, lexical_spans(source, tokens), None, S::default())
+        }
+    };
+    // Release the tokens and binding tables before normalizing TextMate scopes.
     syntax.finish(source, semantic)
 }
 
+// The standalone lexer only reports scalar positions. Its non-overlapping
+// tokens let us advance one UTF-8 cursor without building an offset table.
+fn lexical_spans(
+    source: &str,
+    tokens: Vec<LexicalToken>,
+) -> impl ExactSizeIterator<Item = TokenSpan> + '_ {
+    let mut chars = source.char_indices();
+    let mut scalar = 0;
+    let mut byte_offset = move |position| {
+        if position > scalar {
+            chars.nth(position - scalar - 1);
+            scalar = position;
+        }
+        chars.offset()
+    };
+    tokens.into_iter().map(move |token| TokenSpan {
+        start: token.start,
+        end: token.end,
+        byte_start: byte_offset(token.start),
+        byte_end: byte_offset(token.end),
+        kind: token.token.kind(),
+    })
+}
+
+fn project<S: SyntaxProjection>(
+    source: &str,
+    tokens: impl ExactSizeIterator<Item = impl Borrow<TokenSpan>>,
+    facts: Option<&semantic::Facts>,
+    mut syntax: S,
+) -> (S, Vec<SemanticToken>) {
+    syntax.begin_tokens(source, tokens.len());
+    let mut semantic = semantic::Projection::new(source, facts);
+    for token in tokens {
+        let token = token.borrow();
+        let token_facts = facts
+            .map(|facts| facts.for_token(token))
+            .unwrap_or_default();
+        semantic.token(token, token_facts);
+        syntax.token(source, token, token_facts);
+    }
+    (syntax, semantic.finish())
+}
+
 /// Only the chosen syntax vocabulary builds roles or materializes output.
-trait SyntaxProjection: Sized {
+trait SyntaxProjection: Default {
     fn collect(file: &File, facts: &semantic::Facts, context: TypeContext) -> Self;
     fn begin_tokens(&mut self, _source: &str, _token_count: usize) {}
     fn token(&mut self, source: &str, token: &TokenSpan, facts: TokenFacts<'_>);

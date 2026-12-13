@@ -67,6 +67,7 @@ enum Node<'a> {
     Call(&'a Call),
 }
 
+#[derive(Default)]
 pub(super) struct Roles {
     pub(super) names: HashMap<usize, NameRole>,
 }

@@ -96,6 +96,7 @@ impl NameRole {
     }
 }
 
+#[derive(Default)]
 pub(super) struct Projection {
     roles: HashMap<usize, NameRole>,
     captures: Vec<Capture>,
@@ -783,10 +784,7 @@ mod tests {
     fn missing_name_roles_preserve_lexical_defaults_and_unicode_ranges() {
         let source = "package 示例\nfunc 问候(value string) { _ = len(value) }\n";
         let (_, tokens) = gosyn::parse_source_with_tokens(source).unwrap();
-        let mut projection = Projection {
-            roles: HashMap::new(),
-            captures: Vec::with_capacity(tokens.len()),
-        };
+        let mut projection = Projection::default();
         for token in &tokens {
             projection.token(source, token, None);
         }

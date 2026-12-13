@@ -1,26 +1,59 @@
-//! Native parser errors for malformed source.
+//! Lexical highlighting and scanner diagnostics for malformed source.
 
-use lumink_core::{Language, Mode};
+use lumink_core::{Language, Mode, tokenize_semantic};
 use lumink_language_go::{Go, GoError};
 
 #[test]
-fn malformed_files_report_native_parse_or_lexical_errors() {
-    assert!(matches!(
-        Go.collect_tokens("package broken\nfunc f( {", Mode::Combined),
-        Err(GoError::Parse(_))
-    ));
-    assert!(matches!(
-        Go.collect_tokens("package broken\nvar s = \"unfinished", Mode::Combined),
-        Err(GoError::Lexical(_))
-    ));
-    assert!(matches!(
-        Go.collect_semantic_tokens("package broken\nfunc f( {"),
-        Err(GoError::Parse(_))
-    ));
-    assert!(matches!(
-        Go.collect_semantic_tokens("package broken\nfunc f( {\nvar s = \"unfinished"),
-        Err(GoError::Lexical(_))
-    ));
+fn syntax_errors_preserve_lexical_tokens_across_the_file() {
+    let source = "package 示例\r\nfunc f( {\r\nvar 结果=42 // 🙂\r\nvar s = `甲\r\n乙`";
+    assert!(gosyn::parse_source(source).is_err());
+    let document = tokenize_semantic(&mut Go, source).unwrap();
+    let tokens: Vec<_> = document
+        .semantic_tokens()
+        .iter()
+        .map(|token| {
+            assert_eq!(token.modifiers, 0);
+            let text = &source[token.range.start as usize..token.range.end as usize];
+            (
+                text,
+                document.metadata().legend.token_types[token.kind.0 as usize],
+            )
+        })
+        .collect();
+    assert_eq!(
+        tokens,
+        [
+            ("package", "keyword"),
+            ("示例", "variable"),
+            ("func", "keyword"),
+            ("f", "variable"),
+            ("var", "keyword"),
+            ("结果", "variable"),
+            ("=", "operator"),
+            ("42", "number"),
+            ("// 🙂", "comment"),
+            ("var", "keyword"),
+            ("s", "variable"),
+            ("=", "operator"),
+            ("`甲", "string"),
+            ("乙`", "string"),
+        ]
+    );
+}
+
+#[test]
+fn incomplete_declarations_still_highlight_the_last_line() {
+    let fixture = include_str!("../inputs/workqueue.go");
+    for (tail, last) in [
+        ("func incomplete(", "incomplete"),
+        ("func", "func"),
+        ("func /* 未完成 */", "/* 未完成 */"),
+    ] {
+        let source = format!("{fixture}\n{tail}");
+        let tokens = Go.collect_semantic_tokens(&source).unwrap();
+        let range = &tokens.last().unwrap().range;
+        assert_eq!(&source[range.start as usize..range.end as usize], last);
+    }
 }
 
 #[test]
