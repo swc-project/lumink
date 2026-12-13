@@ -5,9 +5,9 @@ use gosyn::token::TokenKind;
 
 use super::{Analysis, Classification, Kind, SymbolId, Type, TypeId};
 
-// After visiting the file, the universe, package and file scopes remain.
-const PACKAGE_SCOPE: usize = 1;
-const FILE_SCOPE: usize = 2;
+// Only package and file declarations can be targets of documentation links.
+const PACKAGE_SCOPE: usize = 0;
+const FILE_SCOPE: usize = 1;
 
 pub(super) struct Mark {
     pub(super) start: usize,
@@ -50,7 +50,7 @@ impl Analysis<'_> {
                     mark(start, owner, parent);
                     mark(start + owner.len() + 1, member, child);
                 } else if name.chars().next().is_some_and(char::is_uppercase)
-                    && let Some(&symbol) = self.scopes[PACKAGE_SCOPE].get(name)
+                    && let Some(&symbol) = self.scopes[PACKAGE_SCOPE].names.get(name)
                 {
                     mark(start, name, symbol);
                 }
@@ -65,13 +65,13 @@ impl Analysis<'_> {
         member: &str,
         underlying: &[TypeId],
     ) -> Option<(SymbolId, SymbolId)> {
-        if let Some(&id) = self.scopes[FILE_SCOPE].get(owner)
+        if let Some(&id) = self.scopes[FILE_SCOPE].names.get(owner)
             && let Type::Namespace(members) = &self.types[self.symbols[id].typ]
             && let Some(&item) = members.get(member)
         {
             return Some((id, item));
         }
-        let &id = self.scopes[PACKAGE_SCOPE].get(owner)?;
+        let &id = self.scopes[PACKAGE_SCOPE].names.get(owner)?;
         let symbol = &self.symbols[id];
         if symbol.kind != Kind::Type {
             return None;

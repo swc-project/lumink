@@ -80,6 +80,12 @@ type TypeId = usize;
 type SymbolId = usize;
 type Scope<'a> = HashMap<&'a str, SymbolId>;
 
+#[derive(Default)]
+struct LexicalScope<'a> {
+    names: Scope<'a>,
+    shadow_start: usize,
+}
+
 #[derive(Clone, Copy, PartialEq)]
 enum Kind {
     Namespace = 0,
@@ -214,8 +220,9 @@ pub(super) fn analyze(
 
 struct Analysis<'a> {
     type_context: TypeContext,
-    scopes: Vec<Scope<'a>>,
-    bindings: HashMap<&'a str, Vec<SymbolId>>,
+    scopes: Vec<LexicalScope<'a>>,
+    bindings: Scope<'a>,
+    shadowed: Vec<(&'a str, SymbolId)>,
     symbols: Vec<Symbol>,
     types: Vec<Type<'a>>,
     occurrences: HashMap<usize, Occurrence>,
@@ -233,8 +240,9 @@ impl<'a> Analysis<'a> {
     fn new() -> Self {
         let mut result = Self {
             type_context: TypeContext::default(),
-            scopes: vec![HashMap::new()],
+            scopes: vec![LexicalScope::default()],
             bindings: HashMap::new(),
+            shadowed: Vec::new(),
             symbols: Vec::new(),
             types: vec![Type::Unknown],
             occurrences: HashMap::new(),
@@ -247,6 +255,8 @@ impl<'a> Analysis<'a> {
             suppressed_operators: HashSet::new(),
             operators: HashSet::new(),
         };
+        // The universe scope is never popped, so predeclared names only
+        // need an entry in the visible bindings.
         for (name, flag) in [
             ("bool", BOOL),
             ("string", STRING),
@@ -273,7 +283,7 @@ impl<'a> Analysis<'a> {
         ] {
             let typ = result.add_type(Type::Basic(flag));
             let symbol = result.add_builtin(Kind::Type, typ, 0);
-            result.bind(name, symbol);
+            result.bindings.insert(name, symbol);
         }
         let string = result.add_type(Type::Basic(STRING));
         let error_method = result.add_type(Type::Signature {
@@ -292,7 +302,7 @@ impl<'a> Analysis<'a> {
             "max", "min", "new", "panic", "print", "println", "real", "recover",
         ] {
             let symbol = result.add_builtin(Kind::Function, 0, 0);
-            result.bind(name, symbol);
+            result.bindings.insert(name, symbol);
         }
         for (name, flag) in [
             ("true", BOOL),
@@ -302,9 +312,8 @@ impl<'a> Analysis<'a> {
         ] {
             let typ = result.add_type(Type::Untyped(flag));
             let symbol = result.add_builtin(Kind::Variable, typ, READONLY);
-            result.bind(name, symbol);
+            result.bindings.insert(name, symbol);
         }
-        result.enter(HashMap::new());
         result
     }
 
@@ -332,37 +341,50 @@ impl<'a> Analysis<'a> {
         id
     }
 
-    fn bind(&mut self, name: &'a str, id: SymbolId) {
+    /// Return whether the name was visible before this declaration.
+    fn bind(&mut self, name: &'a str, id: SymbolId) -> bool {
         if name == "_" {
-            return;
+            return false;
         }
         let scope = self
             .scopes
             .last_mut()
-            .expect("the universe scope remains present");
-        if scope.insert(name, id).is_some() {
-            self.bindings.get_mut(name).and_then(|stack| stack.pop());
+            .expect("the package scope remains present");
+        let previous = self.bindings.insert(name, id);
+        // A redeclaration in this scope must still restore the outer binding.
+        if scope.names.insert(name, id).is_none()
+            && let Some(outer) = previous
+        {
+            self.shadowed.push((name, outer));
         }
-        self.bindings.entry(name).or_default().push(id);
+        previous.is_some()
     }
 
     fn lookup(&self, name: &str) -> Option<SymbolId> {
-        self.bindings.get(name).and_then(|ids| ids.last()).copied()
+        self.bindings.get(name).copied()
     }
 
-    fn enter(&mut self, scope: Scope<'a>) {
-        for (&name, &id) in &scope {
-            self.bindings.entry(name).or_default().push(id);
+    fn enter(&mut self, names: Scope<'a>) {
+        let shadow_start = self.shadowed.len();
+        for (&name, &id) in &names {
+            if let Some(outer) = self.bindings.insert(name, id) {
+                self.shadowed.push((name, outer));
+            }
         }
-        self.scopes.push(scope);
+        self.scopes.push(LexicalScope {
+            names,
+            shadow_start,
+        });
     }
 
     fn leave(&mut self) -> Scope<'a> {
         let scope = self.scopes.pop().expect("a matching scope was entered");
-        for name in scope.keys() {
-            self.bindings.get_mut(name).and_then(|stack| stack.pop());
+        for name in scope.names.keys() {
+            self.bindings.remove(name);
         }
-        scope
+        self.bindings
+            .extend(self.shadowed.drain(scope.shadow_start..));
+        scope.names
     }
 
     fn mark(&mut self, name: &ast::Ident, symbol: SymbolId, modifiers: u32) {
@@ -390,12 +412,16 @@ impl<'a> Analysis<'a> {
         kind: Kind,
         typ: TypeId,
         modifiers: u32,
-        shadow: bool,
+        mark_shadowing: bool,
     ) -> SymbolId {
-        let shadowing = shadow && self.lookup(&name.name).is_some();
         let id = self.add_symbol(kind, typ, modifiers);
-        self.bind(&name.name, id);
-        self.mark(name, id, DEFINITION | if shadowing { SHADOWING } else { 0 });
+        let was_visible = self.bind(&name.name, id);
+        let shadow = if mark_shadowing && was_visible {
+            SHADOWING
+        } else {
+            0
+        };
+        self.mark(name, id, DEFINITION | shadow);
         id
     }
 
@@ -433,24 +459,12 @@ impl<'a> Analysis<'a> {
         for decl in &file.decl {
             match decl {
                 ast::Declaration::Function(f) => {
-                    let shadowing = f.recv.is_none() && self.lookup(&f.name.name).is_some();
-                    let id = self.add_symbol(
-                        if f.recv.is_some() {
-                            Kind::Method
-                        } else {
-                            Kind::Function
-                        },
-                        0,
-                        0,
-                    );
-                    if f.recv.is_none() {
-                        self.bind(&f.name.name, id);
+                    if f.recv.is_some() {
+                        let id = self.add_symbol(Kind::Method, 0, 0);
+                        self.mark(&f.name, id, DEFINITION);
+                    } else {
+                        self.define(&f.name, Kind::Function, 0, 0, true);
                     }
-                    self.mark(
-                        &f.name,
-                        id,
-                        DEFINITION | if shadowing { SHADOWING } else { 0 },
-                    );
                 }
                 ast::Declaration::Type(group) => {
                     for spec in &group.specs {
@@ -1352,7 +1366,7 @@ impl<'a> Analysis<'a> {
                 if let Some(id) = self
                     .scopes
                     .last()
-                    .and_then(|scope| scope.get(name.name.as_str()))
+                    .and_then(|scope| scope.names.get(name.name.as_str()))
                     .copied()
                 {
                     self.mark(name, id, 0);
@@ -1687,6 +1701,29 @@ mod tests {
     fn facts(source: &str) -> Facts {
         let (file, tokens) = gosyn::parse_source_with_tokens(source).unwrap();
         analyze(&file, source, &tokens).0
+    }
+
+    #[test]
+    fn leaving_nested_scopes_restores_parameters_and_builtins() {
+        // The parser accepts duplicate declarations while a file is being edited.
+        let source = r#"package p
+func f(len int) {
+    {
+        var len string
+        var len bool
+        _ = len
+    }
+    _ = len
+}
+func size(s string) int { return len(s) }"#;
+        let facts = facts(source);
+        let uses: Vec<_> = source
+            .match_indices("len")
+            .map(|(pos, _)| facts.marks[&pos])
+            .filter(|mark| mark.modifiers & DEFINITION == 0)
+            .map(|mark| (mark.modifiers, mark.builtin))
+            .collect();
+        assert_eq!(uses, [(BOOL, false), (NUMBER, false), (0, true)]);
     }
 
     #[test]
