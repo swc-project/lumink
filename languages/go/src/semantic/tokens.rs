@@ -4,13 +4,14 @@ use gosyn::TokenSpan;
 use gosyn::token::{LitKind, Operator, TokenKind};
 use lumink_core::{SemanticToken, TokenTypeId};
 
-use super::{Classification, Facts, StringRole, TokenFacts};
+use super::{Classification, Facts, StringRole, TokenFacts, docs};
 
 const DEFAULT_LIBRARY: u32 = 1 << 2;
 
 pub(crate) struct Projection<'a> {
     source: &'a str,
     facts: &'a Facts,
+    doc_links: &'a [docs::Mark],
     output: Vec<SemanticToken>,
 }
 
@@ -19,6 +20,7 @@ impl<'a> Projection<'a> {
         Self {
             source,
             facts,
+            doc_links: &facts.doc_links,
             output: Vec::new(),
         }
     }
@@ -35,7 +37,7 @@ impl<'a> Projection<'a> {
             TokenKind::Keyword(_) => push(&mut self.output, start, end, 9, 0),
             TokenKind::Literal(LitKind::String) => self.string(start, end, facts.string),
             TokenKind::Literal(_) => push(&mut self.output, start, end, 12, 0),
-            TokenKind::Comment => comment(&mut self.output, self.source, start, end, self.facts),
+            TokenKind::Comment => self.comment(start, end),
             TokenKind::Operator(op)
                 if !matches!(
                     op,
@@ -83,7 +85,37 @@ impl<'a> Projection<'a> {
         }
     }
 
+    fn comment(&mut self, start: usize, end: usize) {
+        let text = self.source[start..end].trim_end_matches('\r');
+        if let Some((directive, args)) = docs::directive(text) {
+            push(&mut self.output, start, start + 2, 10, 0);
+            let directive_end = start + 5 + directive.len();
+            push(&mut self.output, start + 2, directive_end, 0, 0);
+            if !args.is_empty() {
+                push(
+                    &mut self.output,
+                    directive_end + 1,
+                    start + text.len(),
+                    10,
+                    0,
+                );
+            }
+            return;
+        }
+        let mut cursor = start;
+        while let Some((link, rest)) = self.doc_links.split_first()
+            && link.start < end
+        {
+            split_lines(&mut self.output, self.source, cursor, link.start, 10);
+            push_classification(&mut self.output, link.start, link.end, &link.classification);
+            cursor = link.end;
+            self.doc_links = rest;
+        }
+        split_lines(&mut self.output, self.source, cursor, end, 10);
+    }
+
     pub(crate) fn finish(self) -> Vec<SemanticToken> {
+        debug_assert!(self.doc_links.is_empty());
         self.output
     }
 }
@@ -123,88 +155,5 @@ fn split_lines(output: &mut Vec<SemanticToken>, source: &str, start: usize, end:
             0,
         );
         cursor += line.len() + 1;
-    }
-}
-
-fn comment(output: &mut Vec<SemanticToken>, source: &str, start: usize, end: usize, facts: &Facts) {
-    let text = source[start..end].trim_end_matches('\r');
-    if let Some(tail) = text.strip_prefix("//go:") {
-        let (directive, args) = tail.split_once(' ').unwrap_or((tail, ""));
-        if matches!(
-            directive,
-            "noescape"
-                | "uintptrescapes"
-                | "noinline"
-                | "norace"
-                | "nosplit"
-                | "linkname"
-                | "build"
-                | "binary-only-package"
-                | "embed"
-        ) {
-            push(output, start, start + 2, 10, 0);
-            let directive_end = start + 5 + directive.len();
-            push(output, start + 2, directive_end, 0, 0);
-            if !args.is_empty() {
-                push(output, directive_end + 1, start + text.len(), 10, 0);
-            }
-            return;
-        }
-    }
-    let mut line_start = start;
-    for line in text.split('\n') {
-        let mut cursor = 0;
-        let mut search = 0;
-        while let Some(open) = line[search..].find('[') {
-            let open = search + open + 1;
-            let Some(close) = line[open..].find(']').map(|i| i + open) else {
-                break;
-            };
-            let name_start = open + usize::from(line[open..close].starts_with('*'));
-            let name = &line[name_start..close];
-            let url = line[close + 1..].strip_prefix(':').is_some_and(|tail| {
-                let target = tail.trim_start();
-                // Check a bounded scheme prefix. Searching the entire tail
-                // for each bracketed name makes long comment lines quadratic.
-                [
-                    "file://",
-                    "ftp://",
-                    "gopher://",
-                    "http://",
-                    "https://",
-                    "mailto://",
-                    "nntp://",
-                ]
-                .into_iter()
-                .any(|scheme| target.starts_with(scheme))
-            });
-            if !url && let Some(classifications) = facts.doc_links.get(name) {
-                push(output, line_start + cursor, line_start + name_start, 10, 0);
-                let mut pos = name_start;
-                for (segment, mark) in name.split('.').zip(classifications) {
-                    if pos > name_start {
-                        push(output, line_start + pos, line_start + pos + 1, 10, 0);
-                        pos += 1;
-                    }
-                    push_classification(
-                        output,
-                        line_start + pos,
-                        line_start + pos + segment.len(),
-                        mark,
-                    );
-                    pos += segment.len();
-                }
-                cursor = close;
-            }
-            search = close + 1;
-        }
-        push(
-            output,
-            line_start + cursor,
-            line_start + line.trim_end_matches('\r').len(),
-            10,
-            0,
-        );
-        line_start += line.len() + 1;
     }
 }

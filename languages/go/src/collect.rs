@@ -36,7 +36,7 @@ fn collect_selected<S: SyntaxProjection>(
     file: File,
     tokens: Vec<TokenSpan>,
 ) -> Result<TokenStreams, GoError> {
-    let (facts, context) = semantic::analyze(&file);
+    let (facts, context) = semantic::analyze(&file, source, &tokens);
     let mut syntax = S::collect(&file, &facts, context);
     drop(file);
 
@@ -149,7 +149,7 @@ func size(s string) int { return len(s) }
 func shadow(len func(string) int) int { return len("fmt") }
 "#;
         let (file, tokens) = gosyn::parse_source_with_tokens(source).unwrap();
-        let (facts, context) = semantic::analyze(&file);
+        let (facts, context) = semantic::analyze(&file, source, &tokens);
         let mut zed = syntax::Projection::collect(&file, &facts, context);
         let mut textmate = vscode::Projection::collect(&file);
         zed.begin_tokens(tokens.len());

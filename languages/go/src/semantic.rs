@@ -14,6 +14,7 @@ use lumink_core::Legend;
 
 use crate::context::TypeContext;
 
+mod docs;
 mod members;
 mod substitution;
 mod tokens;
@@ -170,7 +171,7 @@ impl TokenFacts<'_> {
 #[derive(Default)]
 pub(super) struct Facts {
     marks: HashMap<usize, Classification>,
-    doc_links: HashMap<String, Vec<Classification>>,
+    doc_links: Vec<docs::Mark>,
     strings: HashMap<usize, StringRole>,
     suppressed_operators: HashSet<usize>,
     operators: HashSet<usize>,
@@ -201,8 +202,14 @@ impl Facts {
     }
 }
 
-pub(super) fn analyze(file: &ast::File) -> (Facts, TypeContext) {
-    Analysis::new().file(file)
+pub(super) fn analyze(
+    file: &ast::File,
+    source: &str,
+    tokens: &[TokenSpan],
+) -> (Facts, TypeContext) {
+    let mut analysis = Analysis::new();
+    analysis.file(file);
+    analysis.finish(source, tokens)
 }
 
 struct Analysis<'a> {
@@ -413,7 +420,7 @@ impl<'a> Analysis<'a> {
         }
     }
 
-    fn file(mut self, file: &'a ast::File) -> (Facts, TypeContext) {
+    fn file(&mut self, file: &'a ast::File) {
         self.mark_fallback(file.pkg_name.pos, Kind::Namespace, 0);
         // Package names are in scope throughout the package, including forward
         // references and mutually recursive function bodies.
@@ -549,7 +556,6 @@ impl<'a> Analysis<'a> {
                 self.leave();
             }
         }
-        self.finish()
     }
 
     fn type_spec(&mut self, spec: &'a ast::TypeSpec, package: bool) {
@@ -1612,7 +1618,7 @@ impl<'a> Analysis<'a> {
         flags
     }
 
-    fn finish(self) -> (Facts, TypeContext) {
+    fn finish(self, source: &str, tokens: &[TokenSpan]) -> (Facts, TypeContext) {
         let mut cache = vec![None; self.types.len()];
         let mut active = HashSet::new();
         let classifications: Vec<_> = self
@@ -1634,46 +1640,7 @@ impl<'a> Analysis<'a> {
             classification.modifiers |= occurrence.modifiers;
             marks.insert(*pos, classification);
         }
-        let mut doc_links = HashMap::new();
-        if let Some(package) = self.scopes.get(1) {
-            for (&name, &symbol) in package {
-                if name.chars().next().is_some_and(char::is_uppercase) {
-                    doc_links.insert(name.to_owned(), vec![classifications[symbol]]);
-                }
-                if self.symbols[symbol].kind != Kind::Type {
-                    continue;
-                }
-                let typ = self.symbols[symbol].typ;
-                let underlying = self.underlying(typ);
-                let members = match &self.types[underlying] {
-                    Type::Struct(m) | Type::Interface(m) => Some(m),
-                    _ => None,
-                };
-                for (&member, &id) in members
-                    .into_iter()
-                    .flatten()
-                    .chain(self.methods.get(&typ).into_iter().flatten())
-                {
-                    doc_links.insert(
-                        format!("{name}.{member}"),
-                        vec![classifications[symbol], classifications[id]],
-                    );
-                }
-            }
-        }
-        if let Some(file) = self.scopes.get(2) {
-            for (&name, &symbol) in file {
-                let typ = self.base(self.symbols[symbol].typ);
-                if let Type::Namespace(members) = &self.types[typ] {
-                    for (&member, &id) in members {
-                        doc_links.insert(
-                            format!("{name}.{member}"),
-                            vec![classifications[symbol], classifications[id]],
-                        );
-                    }
-                }
-            }
-        }
+        let doc_links = self.doc_links(source, tokens, &classifications);
         marks.extend(self.fallback);
         let facts = Facts {
             marks,
@@ -1704,4 +1671,57 @@ fn is_variadic(signature: &ast::FuncType) -> bool {
         .list
         .last()
         .is_some_and(|field| matches!(field.typ, E::Ellipsis(_)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn facts(source: &str) -> Facts {
+        let (file, tokens) = gosyn::parse_source_with_tokens(source).unwrap();
+        analyze(&file, source, &tokens).0
+    }
+
+    #[test]
+    fn documentation_resolves_only_referenced_segments_in_source_order() {
+        let source = r#"package p
+import f "fmt"
+type Record struct {
+    Value int // 见 [*Alias.Value]
+}
+type Alias Record
+func (Alias) Read() {}
+// [Record]: https://example.com
+//go:embed [Record]
+var data string
+/* [Record] [Alias.Read] [f.Printf]
+[Missing.Value] [Record.
+Value] [Alias.Value] */
+"#;
+        let facts = facts(source);
+        let links: Vec<_> = facts
+            .doc_links
+            .iter()
+            .map(|mark| {
+                (
+                    &source[mark.start..mark.end],
+                    LEGEND.token_types[mark.classification.kind as usize],
+                )
+            })
+            .collect();
+        assert_eq!(
+            links,
+            [
+                ("Alias", "type"),
+                ("Value", "property"),
+                ("Record", "type"),
+                ("Alias", "type"),
+                ("Read", "method"),
+                ("f", "namespace"),
+                ("Printf", "function"),
+                ("Alias", "type"),
+                ("Value", "property"),
+            ]
+        );
+    }
 }
