@@ -1,56 +1,11 @@
 //! Project each source token into the selected streams using shared declaration facts.
 
-use gosyn::LexicalToken;
+use gosyn::TokenSpan;
 use gosyn::ast::File;
 use lumink_core::{Mode, SemanticToken, SyntaxMode, TokenStreams};
 
 use crate::semantic::{self, TokenFacts};
 use crate::{GoError, context::TypeContext, syntax, vscode};
-
-/// Original lexer identity with its range converted to UTF-8 exactly once.
-#[derive(Clone, Copy)]
-pub(super) struct SourceToken<'a> {
-    pub(super) lexical: &'a LexicalToken,
-    pub(super) start: u32,
-    pub(super) end: u32,
-}
-
-/// Convert native scalar positions without a position table for ASCII input.
-enum SourceOffsets {
-    Ascii,
-    Unicode(Vec<u32>),
-}
-
-impl SourceOffsets {
-    fn new(source: &str) -> Self {
-        if source.is_ascii() {
-            Self::Ascii
-        } else {
-            Self::Unicode(
-                source
-                    .char_indices()
-                    .map(|(offset, _)| offset as u32)
-                    .chain(std::iter::once(source.len() as u32))
-                    .collect(),
-            )
-        }
-    }
-
-    fn byte(&self, scalar: usize) -> u32 {
-        match self {
-            Self::Ascii => scalar as u32,
-            Self::Unicode(offsets) => offsets[scalar],
-        }
-    }
-
-    fn token<'a>(&self, lexical: &'a LexicalToken) -> SourceToken<'a> {
-        SourceToken {
-            lexical,
-            start: self.byte(lexical.start),
-            end: self.byte(lexical.end),
-        }
-    }
-}
 
 pub(super) fn collect(
     source: &str,
@@ -58,39 +13,38 @@ pub(super) fn collect(
     syntax: SyntaxMode,
 ) -> Result<TokenStreams, GoError> {
     u32::try_from(source.len()).map_err(|_| GoError::SourceTooLarge)?;
-    let tokens =
-        gosyn::tokenize_source(source).map_err(|error| GoError::Lexical(error.to_string()))?;
+    let (file, tokens) = gosyn::parse_source_with_tokens(source).map_err(|parse_error| {
+        // The parser can stop before a later lexical error, which takes precedence.
+        match gosyn::tokenize_source(source) {
+            Err(error) => GoError::Lexical(error.to_string()),
+            Ok(_) => GoError::Parse(parse_error.to_string()),
+        }
+    })?;
     match (mode, syntax) {
-        (Mode::Standalone, _) => collect_selected::<()>(source, tokens),
-        (Mode::Combined, SyntaxMode::Zed) => collect_selected::<syntax::Projection>(source, tokens),
+        (Mode::Standalone, _) => collect_selected::<()>(source, file, tokens),
+        (Mode::Combined, SyntaxMode::Zed) => {
+            collect_selected::<syntax::Projection>(source, file, tokens)
+        }
         (Mode::Combined, SyntaxMode::Vscode) => {
-            collect_selected::<vscode::Projection>(source, tokens)
+            collect_selected::<vscode::Projection>(source, file, tokens)
         }
     }
 }
 
 fn collect_selected<S: SyntaxProjection>(
     source: &str,
-    tokens: Vec<LexicalToken>,
+    file: File,
+    tokens: Vec<TokenSpan>,
 ) -> Result<TokenStreams, GoError> {
-    let (facts, mut syntax) = {
-        // The published parser accepts source rather than lexical tokens. Keep
-        // lexical validation first so malformed input retains its error category.
-        let file =
-            gosyn::parse_source(source).map_err(|error| GoError::Parse(error.to_string()))?;
-        let (facts, context) = semantic::analyze(&file);
-        let syntax = S::collect(&file, &facts, context);
-        // No AST identity or query state escapes into original-token projection.
-        (facts, syntax)
-    };
-    // gosyn reports Unicode scalar positions. Preserve the original bytes,
-    // including CRLF and non-ASCII identifiers, in both output streams.
-    let offsets = SourceOffsets::new(source);
+    let (facts, context) = semantic::analyze(&file);
+    let mut syntax = S::collect(&file, &facts, context);
+    drop(file);
+
+    // AST lookups use scalar positions. Both output streams use the original bytes.
     syntax.begin_tokens(source, tokens.len());
     let mut semantic = semantic::Projection::new(source, &facts);
-    for lexical in &tokens {
-        let token = offsets.token(lexical);
-        let token_facts = facts.for_token(lexical);
+    for token in &tokens {
+        let token_facts = facts.for_token(token);
         semantic.token(token, token_facts);
         syntax.token(source, token, token_facts);
     }
@@ -98,7 +52,6 @@ fn collect_selected<S: SyntaxProjection>(
     // Scope construction and token projection are complete. In particular,
     // TextMate scope normalization no longer needs any of these inventories.
     drop(facts);
-    drop(offsets);
     drop(tokens);
     syntax.finish(source, semantic)
 }
@@ -107,14 +60,14 @@ fn collect_selected<S: SyntaxProjection>(
 trait SyntaxProjection: Sized {
     fn collect(file: &File, facts: &semantic::Facts, context: TypeContext) -> Self;
     fn begin_tokens(&mut self, _source: &str, _token_count: usize) {}
-    fn token(&mut self, source: &str, token: SourceToken<'_>, facts: TokenFacts<'_>);
+    fn token(&mut self, source: &str, token: &TokenSpan, facts: TokenFacts<'_>);
     fn finish(self, source: &str, semantic: Vec<SemanticToken>) -> Result<TokenStreams, GoError>;
 }
 
 impl SyntaxProjection for () {
     fn collect(_: &File, _: &semantic::Facts, _: TypeContext) {}
 
-    fn token(&mut self, _: &str, _: SourceToken<'_>, _: TokenFacts<'_>) {}
+    fn token(&mut self, _: &str, _: &TokenSpan, _: TokenFacts<'_>) {}
 
     fn finish(self, _: &str, semantic: Vec<SemanticToken>) -> Result<TokenStreams, GoError> {
         Ok(TokenStreams::Standalone { semantic })
@@ -130,8 +83,8 @@ impl SyntaxProjection for syntax::Projection {
         self.begin_tokens(token_count);
     }
 
-    fn token(&mut self, _: &str, token: SourceToken<'_>, facts: TokenFacts<'_>) {
-        self.token(token, facts.is_builtin());
+    fn token(&mut self, source: &str, token: &TokenSpan, facts: TokenFacts<'_>) {
+        self.token(source, token, facts.is_builtin());
     }
 
     fn finish(self, _: &str, semantic: Vec<SemanticToken>) -> Result<TokenStreams, GoError> {
@@ -152,7 +105,7 @@ impl SyntaxProjection for vscode::Projection {
         self.begin_tokens(source);
     }
 
-    fn token(&mut self, source: &str, token: SourceToken<'_>, facts: TokenFacts<'_>) {
+    fn token(&mut self, source: &str, token: &TokenSpan, facts: TokenFacts<'_>) {
         self.token(source, token, facts.is_import());
     }
 
@@ -195,17 +148,14 @@ import _ "fmt"
 func size(s string) int { return len(s) }
 func shadow(len func(string) int) int { return len("fmt") }
 "#;
-        let file = gosyn::parse_source(source).unwrap();
+        let (file, tokens) = gosyn::parse_source_with_tokens(source).unwrap();
         let (facts, context) = semantic::analyze(&file);
         let mut zed = syntax::Projection::collect(&file, &facts, context);
         let mut textmate = vscode::Projection::collect(&file);
-        let tokens = gosyn::tokenize_source(source).unwrap();
-        let offsets = SourceOffsets::new(source);
         zed.begin_tokens(tokens.len());
         textmate.begin_tokens(source);
-        for lexical in &tokens {
-            let token = offsets.token(lexical);
-            let token_facts = facts.for_token(lexical);
+        for token in &tokens {
+            let token_facts = facts.for_token(token);
             SyntaxProjection::token(&mut zed, source, token, token_facts);
             SyntaxProjection::token(&mut textmate, source, token, token_facts);
         }

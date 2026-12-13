@@ -7,11 +7,10 @@
 mod lexical;
 mod roles;
 
+use gosyn::TokenSpan;
 use gosyn::ast::File;
-use gosyn::token::{LitKind, Operator, Token};
+use gosyn::token::{Keyword, LitKind, Operator, TokenKind};
 use lumink_core::{InvalidOutput, VscodeSyntax, VscodeSyntaxBuilder};
-
-use crate::collect::SourceToken;
 
 use roles::{NameRole, Roles};
 
@@ -31,7 +30,7 @@ pub(super) struct Projection {
     after_import: bool,
     line_prefix: LinePrefix,
     line_cursor: usize,
-    address_chain_end: u32,
+    address_chain_end: usize,
 }
 
 impl Projection {
@@ -52,93 +51,78 @@ impl Projection {
             .push_layer(0..source.len() as u32, &["source.go"]);
     }
 
-    pub(super) fn token(&mut self, source: &str, original: SourceToken<'_>, import_string: bool) {
-        let token = original.lexical;
-        let (start, end) = (original.start, original.end);
-        if source[self.line_cursor..start as usize].contains(['\r', '\n']) {
+    pub(super) fn token(&mut self, source: &str, token: &TokenSpan, import_string: bool) {
+        let (start, end) = (token.byte_start, token.byte_end);
+        if source[self.line_cursor..start].contains(['\r', '\n']) {
             self.line_prefix = LinePrefix::Empty;
         }
-        self.line_cursor = end as usize;
+        self.line_cursor = end;
         let prefix = self.line_prefix;
         self.line_prefix = if prefix == LinePrefix::Empty
             && matches!(
-                token.token,
-                Token::Keyword(
-                    gosyn::token::Keyword::Break
-                        | gosyn::token::Keyword::Goto
-                        | gosyn::token::Keyword::Continue
-                )
+                token.kind,
+                TokenKind::Keyword(Keyword::Break | Keyword::Goto | Keyword::Continue)
             ) {
             LinePrefix::Branch
         } else {
             LinePrefix::Other
         };
-        let text = &source[start as usize..end as usize];
-        match &token.token {
-            Token::Comment(_) => lexical::comment(&mut self.builder, start, text),
-            Token::Literal(LitKind::String | LitKind::Char, _) => {
-                lexical::string(&mut self.builder, start, text, import_string);
+        let text = &source[start..end];
+        let mut range = start as u32..end as u32;
+        match token.kind {
+            TokenKind::Comment => lexical::comment(&mut self.builder, range.start, text),
+            TokenKind::Literal(LitKind::String | LitKind::Char) => {
+                lexical::string(&mut self.builder, range.start, text, import_string);
             }
-            Token::Literal(LitKind::Integer | LitKind::Float | LitKind::Imag, _) => {
-                lexical::number(&mut self.builder, start, text);
+            TokenKind::Literal(LitKind::Integer | LitKind::Float | LitKind::Imag) => {
+                lexical::number(&mut self.builder, range.start, text);
             }
-            Token::Literal(LitKind::Ident, name) => {
+            TokenKind::Literal(LitKind::Ident) => {
                 let role = self.roles.names.get(&token.start).copied();
                 let scopes = match role {
-                    Some(NameRole::Label) => {
-                        lexical::label(source, start as usize, end as usize, prefix)
+                    Some(NameRole::Label) => lexical::label(source, start, end, prefix),
+                    Some(NameRole::Call) if source[end..].starts_with(['(', '[']) => {
+                        lexical::callee(text, &source[..start])
                     }
-                    Some(NameRole::Call) => {
-                        let follows = &source[end as usize..];
-                        if follows.starts_with(['(', '[']) {
-                            lexical::callee(name, &source[..start as usize])
-                        } else {
-                            lexical::identifier(name)
-                        }
-                    }
-                    Some(role) => role.scopes(name),
-                    None => lexical::identifier(name),
+                    Some(NameRole::Call) | None => lexical::identifier(text),
+                    Some(role) => role.scopes(text),
                 };
-                let end = if matches!(role, Some(NameRole::Receiver)) {
-                    let whitespace = source[end as usize..]
+                if matches!(role, Some(NameRole::Receiver)) {
+                    range.end += source[end..]
                         .bytes()
                         .take_while(u8::is_ascii_whitespace)
-                        .count();
-                    end + whitespace as u32
-                } else {
-                    end
-                };
-                self.builder.push_layer(start..end, scopes);
+                        .count() as u32;
+                }
+                self.builder.push_layer(range, scopes);
             }
-            Token::Keyword(keyword) => {
-                self.builder
-                    .push_layer(start..end, lexical::keyword(*keyword));
-                self.after_import = *keyword == gosyn::token::Keyword::Import;
+            TokenKind::Keyword(keyword) => {
+                self.builder.push_layer(range, lexical::keyword(keyword));
+                self.after_import = keyword == Keyword::Import;
                 return;
             }
-            Token::Operator(operator) => {
-                let scopes = if self.after_import && *operator == Operator::ParenLeft {
+            TokenKind::Operator(operator) => {
+                let scopes = if self.after_import && operator == Operator::ParenLeft {
                     self.import_group = true;
                     &["punctuation.definition.imports.begin.bracket.round.go"][..]
-                } else if self.import_group && *operator == Operator::ParenRight {
+                } else if self.import_group && operator == Operator::ParenRight {
                     self.import_group = false;
                     &["punctuation.definition.imports.end.bracket.round.go"][..]
                 } else {
                     let operator_end = if matches!(operator, Operator::Star | Operator::And) {
                         if start >= self.address_chain_end {
-                            let remaining = source[end as usize..]
+                            let remaining = source[end..]
                                 .bytes()
                                 .take_while(|byte| matches!(byte, b'*' | b'&'))
                                 .count();
-                            self.address_chain_end = end + remaining as u32;
+                            self.address_chain_end = end + remaining;
                         }
                         self.address_chain_end
                     } else {
                         end
                     };
-                    lexical::operator(*operator, source, start as usize, operator_end as usize)
+                    lexical::operator(operator, source, start, operator_end)
                 };
-                self.builder.push_layer(start..end, scopes);
+                self.builder.push_layer(range, scopes);
             }
         }
         self.after_import = false;

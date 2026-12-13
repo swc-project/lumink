@@ -2,14 +2,15 @@
 
 use std::collections::HashMap;
 
+use gosyn::TokenSpan;
 use gosyn::ast::{
     BlockStmt, Call, ConstSpec, DeclStmt, Declaration, Element, Expression, FieldList, File,
     FuncType, Ident, LiteralValue, Statement, TypeSpec, VarSpec,
 };
-use gosyn::token::{Keyword, LitKind, Operator, Token};
+use gosyn::token::{Keyword, LitKind, Operator, TokenKind};
 use lumink_core::{Capture, CaptureId};
 
-use crate::{collect::SourceToken, context::TypeContext, semantic::Facts};
+use crate::{context::TypeContext, semantic::Facts};
 
 // Reference: Zed e231594b6b8818ea8d668ee2eb73e1fb09300654,
 // crates/grammars/src/go/highlights.scm. The independent query is exercised in
@@ -111,27 +112,24 @@ impl Projection {
         self.captures.reserve_exact(token_count);
     }
 
-    pub(super) fn token(&mut self, original: SourceToken<'_>, builtin: bool) {
-        let token = original.lexical;
-        let (start, end) = (original.start, original.end);
-        if start >= end {
-            return;
-        }
-        match &token.token {
-            Token::Comment(text) => {
+    pub(super) fn token(&mut self, source: &str, token: &TokenSpan, builtin: bool) {
+        let (start, end) = (token.byte_start as u32, token.byte_end as u32);
+        let text = &source[token.byte_start..token.byte_end];
+        match token.kind {
+            TokenKind::Comment => {
                 push(&mut self.captures, start, end, CaptureKind::Comment);
                 if text.starts_with("//go:") || text.starts_with("// +build") {
                     push(&mut self.captures, start, end, CaptureKind::Preprocessor);
                 }
             }
-            Token::Literal(LitKind::Ident, name) => {
+            TokenKind::Literal(LitKind::Ident) => {
                 let mut role = self
                     .roles
                     .get(&token.start)
                     .copied()
                     .unwrap_or_else(|| NameRole::plain(CaptureKind::Variable));
                 if builtin {
-                    role = match name.as_str() {
+                    role = match text {
                         "true" | "false" => NameRole::plain(CaptureKind::Boolean),
                         "nil" | "iota" => NameRole::plain(CaptureKind::BuiltinConstant),
                         _ => role,
@@ -145,11 +143,11 @@ impl Projection {
                 }
                 if builtin {
                     match role.base {
-                        Some(CaptureKind::Type) if builtin_type(name) => {
+                        Some(CaptureKind::Type) if builtin_type(text) => {
                             push(&mut self.captures, start, end, CaptureKind::BuiltinType);
                         }
                         _ if matches!(role.overlay, Some(CaptureKind::FunctionCall))
-                            && builtin_function(name) =>
+                            && builtin_function(text) =>
                         {
                             push(&mut self.captures, start, end, CaptureKind::BuiltinFunction);
                         }
@@ -157,16 +155,16 @@ impl Projection {
                     }
                 }
             }
-            Token::Literal(LitKind::String | LitKind::Char, text) => {
+            TokenKind::Literal(LitKind::String | LitKind::Char) => {
                 push(&mut self.captures, start, end, CaptureKind::String);
                 if !text.starts_with('`') {
                     escapes(&mut self.captures, start, text);
                 }
             }
-            Token::Literal(LitKind::Integer | LitKind::Float | LitKind::Imag, _) => {
+            TokenKind::Literal(LitKind::Integer | LitKind::Float | LitKind::Imag) => {
                 push(&mut self.captures, start, end, CaptureKind::Number);
             }
-            Token::Keyword(keyword) => {
+            TokenKind::Keyword(keyword) => {
                 let kind = match keyword {
                     Keyword::Break
                     | Keyword::Case
@@ -187,7 +185,7 @@ impl Projection {
                 };
                 push(&mut self.captures, start, end, kind);
             }
-            Token::Operator(operator) => {
+            TokenKind::Operator(operator) => {
                 let kind = match operator {
                     Operator::ParenLeft
                     | Operator::ParenRight
@@ -834,28 +832,15 @@ mod tests {
     use super::*;
 
     #[test]
-    fn absent_ast_retains_lexical_roles_and_exact_unicode_ranges() {
-        let source = "package sample\nfunc 问候(value int { len(value)\n";
-        assert!(gosyn::parse_source(source).is_err());
-        let tokens = gosyn::tokenize_source(source).unwrap();
-        let mut offsets: Vec<_> = source
-            .char_indices()
-            .map(|(index, _)| index as u32)
-            .collect();
-        offsets.push(source.len() as u32);
+    fn missing_name_roles_preserve_lexical_defaults_and_unicode_ranges() {
+        let source = "package 示例\nfunc 问候(value string) { _ = len(value) }\n";
+        let (_, tokens) = gosyn::parse_source_with_tokens(source).unwrap();
         let mut projection = Projection {
             roles: HashMap::new(),
             captures: Vec::with_capacity(tokens.len()),
         };
-        for lexical in &tokens {
-            projection.token(
-                SourceToken {
-                    lexical,
-                    start: offsets[lexical.start],
-                    end: offsets[lexical.end],
-                },
-                false,
-            );
+        for token in &tokens {
+            projection.token(source, token, false);
         }
         let captures = projection.finish();
         let function_start = source.find("问候").unwrap() as u32;

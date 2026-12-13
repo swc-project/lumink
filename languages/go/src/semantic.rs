@@ -7,9 +7,9 @@
 use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 
-use gosyn::LexicalToken;
+use gosyn::TokenSpan;
 use gosyn::ast::{self, Expression as E, Statement as S};
-use gosyn::token::{LitKind, Operator, Token};
+use gosyn::token::{LitKind, Operator, TokenKind};
 use lumink_core::Legend;
 
 use crate::context::TypeContext;
@@ -178,11 +178,11 @@ pub(super) struct Facts {
 
 impl Facts {
     #[inline(always)]
-    pub(super) fn for_token(&self, token: &LexicalToken) -> TokenFacts<'_> {
+    pub(super) fn for_token(&self, token: &TokenSpan) -> TokenFacts<'_> {
         let mut facts = TokenFacts::default();
-        match &token.token {
-            Token::Literal(LitKind::Ident, _) => facts.name = self.marks.get(&token.start),
-            Token::Literal(LitKind::String, _) => facts.string = self.strings.get(&token.start),
+        match token.kind {
+            TokenKind::Literal(LitKind::Ident) => facts.name = self.marks.get(&token.start),
+            TokenKind::Literal(LitKind::String) => facts.string = self.strings.get(&token.start),
             _ => {}
         }
         facts

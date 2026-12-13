@@ -1,9 +1,10 @@
 //! Project declaration facts and source fragments into the server token legend.
 
-use super::{Classification, Facts, StringRole, TokenFacts};
-use crate::collect::SourceToken;
-use gosyn::token::{LitKind, Operator, Token};
+use gosyn::TokenSpan;
+use gosyn::token::{LitKind, Operator, TokenKind};
 use lumink_core::{SemanticToken, TokenTypeId};
+
+use super::{Classification, Facts, StringRole, TokenFacts};
 
 const DEFAULT_LIBRARY: u32 = 1 << 2;
 
@@ -23,21 +24,19 @@ impl<'a> Projection<'a> {
     }
 
     #[inline(always)]
-    pub(crate) fn token(&mut self, original: SourceToken<'_>, facts: TokenFacts<'_>) {
-        let token = original.lexical;
-        let start = original.start as usize;
-        let end = original.end as usize;
-        match &token.token {
-            Token::Literal(LitKind::Ident, _) => {
+    pub(crate) fn token(&mut self, token: &TokenSpan, facts: TokenFacts<'_>) {
+        let (start, end) = (token.byte_start, token.byte_end);
+        match token.kind {
+            TokenKind::Literal(LitKind::Ident) => {
                 if let Some(mark) = facts.name {
                     push_classification(&mut self.output, start, end, mark);
                 }
             }
-            Token::Keyword(_) => push(&mut self.output, start, end, 9, 0),
-            Token::Literal(LitKind::String, _) => self.string(start, end, facts.string),
-            Token::Literal(_, _) => push(&mut self.output, start, end, 12, 0),
-            Token::Comment(_) => comment(&mut self.output, self.source, start, end, self.facts),
-            Token::Operator(op)
+            TokenKind::Keyword(_) => push(&mut self.output, start, end, 9, 0),
+            TokenKind::Literal(LitKind::String) => self.string(start, end, facts.string),
+            TokenKind::Literal(_) => push(&mut self.output, start, end, 12, 0),
+            TokenKind::Comment => comment(&mut self.output, self.source, start, end, self.facts),
+            TokenKind::Operator(op)
                 if !matches!(
                     op,
                     Operator::ParenLeft
