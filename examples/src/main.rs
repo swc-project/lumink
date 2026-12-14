@@ -34,6 +34,7 @@ Highlight one UTF-8 source file as truecolor ANSI on stdout.
 Options:
   -l, --language LANGUAGE   Override file extension detection
   -t, --theme ID_OR_FILE   Built-in ID or compiled .lumink file (default: github-dark-default)
+      --semantic          Overlay semantic colors on syntax where supported
       --list-themes       List built-in theme IDs and display names
   -h, --help              Show this help
 
@@ -42,24 +43,24 @@ Options:
 struct SourceLanguage {
     id: &'static str,
     extensions: &'static [&'static str],
-    highlight: fn(&str, &Theme<'_>) -> Result<String>,
+    highlight: fn(&str, &Theme<'_>, Mode) -> Result<String>,
 }
 
 const LANGUAGES: &[SourceLanguage] = &[
     SourceLanguage {
         id: "go",
         extensions: &["go"],
-        highlight: |source, theme| highlight(Go, source, theme),
+        highlight: highlight::<Go>,
     },
     SourceLanguage {
         id: "graphql",
         extensions: &["graphql", "gql", "graphqls"],
-        highlight: |source, theme| highlight(Graphql, source, theme),
+        highlight: highlight::<Graphql>,
     },
     SourceLanguage {
         id: "lua",
         extensions: &["lua"],
-        highlight: |source, theme| highlight(Lua::default(), source, theme),
+        highlight: highlight::<Lua>,
     },
     SourceLanguage {
         id: "markdown",
@@ -69,57 +70,57 @@ const LANGUAGES: &[SourceLanguage] = &[
     SourceLanguage {
         id: "php",
         extensions: &["php", "phtml", "phpt"],
-        highlight: |source, theme| highlight(Php, source, theme),
+        highlight: highlight::<Php>,
     },
     SourceLanguage {
         id: "python",
         extensions: &["py", "pyi"],
-        highlight: |source, theme| highlight(Python, source, theme),
+        highlight: highlight::<Python>,
     },
     SourceLanguage {
         id: "rust",
         extensions: &["rs"],
-        highlight: |source, theme| highlight(Rust, source, theme),
+        highlight: highlight::<Rust>,
     },
     SourceLanguage {
         id: "toml",
         extensions: &["toml"],
-        highlight: |source, theme| highlight(Toml, source, theme),
+        highlight: highlight::<Toml>,
     },
     SourceLanguage {
         id: "yaml",
         extensions: &["yaml", "yml"],
-        highlight: |source, theme| highlight(Yaml, source, theme),
+        highlight: highlight::<Yaml>,
     },
     SourceLanguage {
         id: "typescript",
         extensions: &["ts", "mts", "cts"],
-        highlight: |source, theme| highlight(TypeScript::default(), source, theme),
+        highlight: highlight::<TypeScript>,
     },
     SourceLanguage {
         id: "typescriptreact",
         extensions: &["tsx"],
-        highlight: |source, theme| highlight(Tsx::default(), source, theme),
+        highlight: highlight::<Tsx>,
     },
     SourceLanguage {
         id: "javascript",
         extensions: &["js", "mjs", "cjs"],
-        highlight: |source, theme| highlight(JavaScript::default(), source, theme),
+        highlight: highlight::<JavaScript>,
     },
     SourceLanguage {
         id: "javascriptreact",
         extensions: &["jsx"],
-        highlight: |source, theme| highlight(Jsx::default(), source, theme),
+        highlight: highlight::<Jsx>,
     },
     SourceLanguage {
         id: "json",
         extensions: &["json"],
-        highlight: |source, theme| highlight(Json::default(), source, theme),
+        highlight: highlight::<Json>,
     },
     SourceLanguage {
         id: "jsonc",
         extensions: &["jsonc"],
-        highlight: |source, theme| highlight(Jsonc::default(), source, theme),
+        highlight: highlight::<Jsonc>,
     },
 ];
 
@@ -148,23 +149,19 @@ impl SourceLanguage {
     }
 }
 
-fn highlight<L: Language>(language: L, source: &str, theme: &Theme<'_>) -> Result<String>
+fn highlight<L: Language + Default>(source: &str, theme: &Theme<'_>, mode: Mode) -> Result<String>
 where
     L::Error: Error + 'static,
 {
-    let highlighted = Highlighter::new(language, theme, Mode::Combined)?.highlight(source)?;
+    let highlighted = Highlighter::with_mode(L::default(), theme, mode)?.highlight(source)?;
     Ok(render_ansi(highlighted.styled()))
 }
 
-fn highlight_markdown(source: &str, theme: &Theme<'_>) -> Result<String> {
-    let root = Highlighter::new(Markdown, theme, Mode::Combined)?;
+fn highlight_markdown(source: &str, theme: &Theme<'_>, mode: Mode) -> Result<String> {
+    let root = Highlighter::with_mode(Markdown, theme, mode)?;
     let mut highlighter = EmbeddedHighlighter::new(root);
-    highlighter.register(Highlighter::new(Yaml, theme, Mode::Combined)?)?;
-    highlighter.register(Highlighter::new(
-        TypeScript::default(),
-        theme,
-        Mode::Combined,
-    )?)?;
+    highlighter.register(Highlighter::with_mode(Yaml, theme, mode)?)?;
+    highlighter.register(Highlighter::with_mode(TypeScript::default(), theme, mode)?)?;
     Ok(render_ansi(highlighter.highlight(source)?.styled()))
 }
 
@@ -202,12 +199,14 @@ fn run() -> Result<()> {
     }
     let mut file = None;
     let mut language = None;
+    let mut mode = Mode::default();
     let mut theme = OsString::from("github-dark-default");
     while let Some(argument) = args.next() {
         match argument.to_str() {
             Some("-h" | "--help") => {
                 return Ok(print_help(&mut output)?);
             }
+            Some("--semantic") => mode = Mode::Combined,
             Some("--list-themes") => {
                 let mut themes = THEMES.iter().collect::<Vec<_>>();
                 themes.sort_by_key(|theme| theme.id());
@@ -250,7 +249,7 @@ fn run() -> Result<()> {
         fs::read_to_string(&file).map_err(|error| format!("{}: {error}", file.display()))?;
     let bytes = theme_bytes(&theme)?;
     let theme = Theme::from_bytes(&bytes)?;
-    output.write_all((language.highlight)(&source, &theme)?.as_bytes())?;
+    output.write_all((language.highlight)(&source, &theme, mode)?.as_bytes())?;
     Ok(())
 }
 

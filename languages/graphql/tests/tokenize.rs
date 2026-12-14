@@ -70,7 +70,7 @@ fn every_unicode_and_crlf_prefix_keeps_valid_original_coordinates() {
 fn the_single_language_api_renders_ansi_and_html() {
     let theme = Theme::default();
     let source = "{ item(title: \"café😀\") { id } }";
-    let mut highlighter = Highlighter::new(Graphql, &theme, Mode::Combined).unwrap();
+    let mut highlighter = Highlighter::with_mode(Graphql, &theme, Mode::Combined).unwrap();
     let document = highlighter.highlight(source).unwrap();
     assert!(lumink_core::render_html(document.styled()).contains("café😀"));
     assert!(lumink_core::render_ansi(document.styled()).contains("café😀"));

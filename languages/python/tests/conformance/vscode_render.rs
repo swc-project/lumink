@@ -25,7 +25,7 @@ fn comments_do_not_change_argument_unpacking_colors() {
     .compile()
     .unwrap();
     let theme = Theme::from_bytes(&bytes).unwrap();
-    let mut highlighter = Highlighter::new(Python, &theme, Mode::Combined).unwrap();
+    let mut highlighter = Highlighter::with_mode(Python, &theme, Mode::Combined).unwrap();
     let document = highlighter.highlight(source).unwrap();
     for (argument, width) in [("*items", 1), ("**options", 2)] {
         let start = source.find(argument).unwrap();

@@ -104,15 +104,19 @@ fn rust_fences_share_analysis_without_sharing_declarations() {
     for syntax in [SyntaxMode::Zed, SyntaxMode::Vscode] {
         let theme = theme(syntax);
         let embedded = || {
-            EmbeddedHighlighter::new(Highlighter::new(Markdown, &theme, Mode::Combined).unwrap())
+            EmbeddedHighlighter::new(
+                Highlighter::with_mode(Markdown, &theme, Mode::Combined).unwrap(),
+            )
         };
         let mut isolated = embedded();
         isolated
-            .register(Highlighter::new(Rust, &theme, Mode::Combined).unwrap())
+            .register(Highlighter::with_mode(Rust, &theme, Mode::Combined).unwrap())
             .unwrap();
         let mut shared = embedded();
         shared
-            .register(Highlighter::new(RustSession::default(), &theme, Mode::Combined).unwrap())
+            .register(
+                Highlighter::with_mode(RustSession::default(), &theme, Mode::Combined).unwrap(),
+            )
             .unwrap();
         let expected = isolated.highlight(source).unwrap();
         let actual = shared.highlight(source).unwrap();
@@ -140,11 +144,13 @@ fn typescript_fences_preserve_independent_tokens_styles_and_exact_source_positio
     );
     for syntax in [SyntaxMode::Zed, SyntaxMode::Vscode] {
         let theme = theme(syntax);
-        let mut markdown = Highlighter::new(Markdown, &theme, Mode::Combined).unwrap();
+        let mut markdown = Highlighter::with_mode(Markdown, &theme, Mode::Combined).unwrap();
         let parent = markdown.highlight(&source).unwrap();
         let mut highlighter = EmbeddedHighlighter::new(markdown);
         highlighter
-            .register(Highlighter::new(TypeScript::default(), &theme, Mode::Combined).unwrap())
+            .register(
+                Highlighter::with_mode(TypeScript::default(), &theme, Mode::Combined).unwrap(),
+            )
             .unwrap();
         let output = highlighter.highlight(&source).unwrap();
         let (root, children) = output.layers().split_first().unwrap();
@@ -157,7 +163,7 @@ fn typescript_fences_preserve_independent_tokens_styles_and_exact_source_positio
             assert!(root.vscode_syntax().unwrap().runs().eq(scopes.runs()));
         }
         let mut typescript =
-            Highlighter::new(TypeScript::default(), &theme, Mode::Combined).unwrap();
+            Highlighter::with_mode(TypeScript::default(), &theme, Mode::Combined).unwrap();
         for (layer, body) in children.iter().zip([first, second]) {
             let start = source.find(body).unwrap();
             let expected = typescript.highlight(body).unwrap();
@@ -211,11 +217,13 @@ fn unknown_missing_and_empty_fences_keep_the_original_markdown_styles() {
     let source = "```unknown\nconst value = 1;\n```\n\n```\nplain\n```\n\n```typescript\n```\n";
     for syntax in [SyntaxMode::Zed, SyntaxMode::Vscode] {
         let theme = theme(syntax);
-        let mut root = Highlighter::new(Markdown, &theme, Mode::Combined).unwrap();
+        let mut root = Highlighter::with_mode(Markdown, &theme, Mode::Combined).unwrap();
         let expected = root.highlight(source).unwrap();
         let mut highlighter = EmbeddedHighlighter::new(root);
         highlighter
-            .register(Highlighter::new(TypeScript::default(), &theme, Mode::Combined).unwrap())
+            .register(
+                Highlighter::with_mode(TypeScript::default(), &theme, Mode::Combined).unwrap(),
+            )
             .unwrap();
         let output = highlighter.highlight(source).unwrap();
         assert_eq!(output.layers().len(), 1);
@@ -232,11 +240,13 @@ fn transformed_quote_list_and_indentation_bodies_keep_markdown_highlighting() {
         " ```typescript\n\tconst first = 1;\n\tfirst;\n ```\n",
     ] {
         let theme = theme(SyntaxMode::Zed);
-        let mut root = Highlighter::new(Markdown, &theme, Mode::Combined).unwrap();
+        let mut root = Highlighter::with_mode(Markdown, &theme, Mode::Combined).unwrap();
         let expected = root.highlight(source).unwrap();
         let mut highlighter = EmbeddedHighlighter::new(root);
         highlighter
-            .register(Highlighter::new(TypeScript::default(), &theme, Mode::Combined).unwrap())
+            .register(
+                Highlighter::with_mode(TypeScript::default(), &theme, Mode::Combined).unwrap(),
+            )
             .unwrap();
         let output = highlighter.highlight(source).unwrap();
         assert_eq!(output.layers().len(), 1, "{source:?}");
@@ -248,9 +258,9 @@ fn transformed_quote_list_and_indentation_bodies_keep_markdown_highlighting() {
 fn unclosed_fence_and_empty_document_have_valid_borrowed_layers() {
     let theme = theme(SyntaxMode::Zed);
     let mut highlighter =
-        EmbeddedHighlighter::new(Highlighter::new(Markdown, &theme, Mode::Combined).unwrap());
+        EmbeddedHighlighter::new(Highlighter::with_mode(Markdown, &theme, Mode::Combined).unwrap());
     highlighter
-        .register(Highlighter::new(TypeScript::default(), &theme, Mode::Combined).unwrap())
+        .register(Highlighter::with_mode(TypeScript::default(), &theme, Mode::Combined).unwrap())
         .unwrap();
     let first = highlighter
         .highlight("```typescript\nconst value = 1;")
@@ -265,10 +275,11 @@ fn unclosed_fence_and_empty_document_have_valid_borrowed_layers() {
 #[test]
 fn markdown_and_child_coloring_modes_are_independent() {
     let theme = theme(SyntaxMode::Zed);
-    let mut highlighter =
-        EmbeddedHighlighter::new(Highlighter::new(Markdown, &theme, Mode::SemanticOnly).unwrap());
+    let mut highlighter = EmbeddedHighlighter::new(
+        Highlighter::with_mode(Markdown, &theme, Mode::SemanticOnly).unwrap(),
+    );
     highlighter
-        .register(Highlighter::new(TypeScript::default(), &theme, Mode::Combined).unwrap())
+        .register(Highlighter::with_mode(TypeScript::default(), &theme, Mode::Combined).unwrap())
         .unwrap();
     let output = highlighter
         .highlight("```typescript\nconst value = 1;\n```\n")
@@ -282,9 +293,9 @@ fn a_single_logical_line_inside_a_quote_can_still_be_borrowed_directly() {
     let source = "> ```typescript\n> const value = 1;\n> ```\n";
     let theme = theme(SyntaxMode::Zed);
     let mut highlighter =
-        EmbeddedHighlighter::new(Highlighter::new(Markdown, &theme, Mode::Combined).unwrap());
+        EmbeddedHighlighter::new(Highlighter::with_mode(Markdown, &theme, Mode::Combined).unwrap());
     highlighter
-        .register(Highlighter::new(TypeScript::default(), &theme, Mode::Combined).unwrap())
+        .register(Highlighter::with_mode(TypeScript::default(), &theme, Mode::Combined).unwrap())
         .unwrap();
     let output = highlighter.highlight(source).unwrap();
     assert_eq!(output.layers().len(), 2);
@@ -330,10 +341,13 @@ fn nested_markdown_fences_use_child_ownership_and_accumulated_root_offsets() {
     let source = format!("````markdown\n# Inner\n\n```typescript\n{body}```\n````\n");
     for syntax in [SyntaxMode::Zed, SyntaxMode::Vscode] {
         let theme = theme(syntax);
-        let mut highlighter =
-            EmbeddedHighlighter::new(Highlighter::new(Markdown, &theme, Mode::Combined).unwrap());
+        let mut highlighter = EmbeddedHighlighter::new(
+            Highlighter::with_mode(Markdown, &theme, Mode::Combined).unwrap(),
+        );
         highlighter
-            .register(Highlighter::new(TypeScript::default(), &theme, Mode::Combined).unwrap())
+            .register(
+                Highlighter::with_mode(TypeScript::default(), &theme, Mode::Combined).unwrap(),
+            )
             .unwrap();
         let output = highlighter.highlight(&source).unwrap();
         assert_eq!(output.layers().len(), 3);
@@ -342,7 +356,7 @@ fn nested_markdown_fences_use_child_ownership_and_accumulated_root_offsets() {
             output.layers()[2].range(),
             start as u32..(start + body.len()) as u32
         );
-        let expected = Highlighter::new(TypeScript::default(), &theme, Mode::Combined)
+        let expected = Highlighter::with_mode(TypeScript::default(), &theme, Mode::Combined)
             .unwrap()
             .highlight(body)
             .unwrap();
@@ -353,7 +367,7 @@ fn nested_markdown_fences_use_child_ownership_and_accumulated_root_offsets() {
         let heading = source.find("# Inner").unwrap();
         let inner = output.layers()[1].tokens().source();
         let local_heading = inner.find("# Inner").unwrap();
-        let expected = Highlighter::new(Markdown, &theme, Mode::Combined)
+        let expected = Highlighter::with_mode(Markdown, &theme, Mode::Combined)
             .unwrap()
             .highlight(inner)
             .unwrap();
@@ -369,10 +383,10 @@ where
     L::Error: std::error::Error + 'static,
 {
     let theme = Theme::default();
-    let root = Highlighter::new(Markdown, &theme, Mode::Combined).unwrap();
+    let root = Highlighter::with_mode(Markdown, &theme, Mode::Combined).unwrap();
     let mut highlighter = EmbeddedHighlighter::new(root);
     highlighter
-        .register(Highlighter::new(language, &theme, Mode::Combined).unwrap())
+        .register(Highlighter::with_mode(language, &theme, Mode::Combined).unwrap())
         .unwrap();
     let body = "(function work() { return '😀'; })\r\n";
     let source = format!("# Host\r\n\r\n```{id}\r\n{body}```\r\n");
@@ -407,10 +421,11 @@ fn syntax_only_php_registers_individually_for_markdown_fences() {
             ..Theme::default()
         },
     ] {
-        let mut php = Highlighter::new(Php, &theme, Mode::Combined).unwrap();
+        let mut php = Highlighter::with_mode(Php, &theme, Mode::Combined).unwrap();
         let standalone = php.highlight(body).unwrap();
         let root =
-            Highlighter::new(lumink_language_markdown::Markdown, &theme, Mode::Combined).unwrap();
+            Highlighter::with_mode(lumink_language_markdown::Markdown, &theme, Mode::Combined)
+                .unwrap();
         let mut embedded = EmbeddedHighlighter::new(root);
         embedded.register(php).unwrap();
         let source = format!("```php\r\n{body}```\r\n");
@@ -445,8 +460,9 @@ fn graphql_registers_individually_for_markdown_in_both_syntax_modes() {
         },
     ] {
         let root =
-            Highlighter::new(lumink_language_markdown::Markdown, &theme, Mode::Combined).unwrap();
-        let graphql = Highlighter::new(Graphql, &theme, Mode::Combined).unwrap();
+            Highlighter::with_mode(lumink_language_markdown::Markdown, &theme, Mode::Combined)
+                .unwrap();
+        let graphql = Highlighter::with_mode(Graphql, &theme, Mode::Combined).unwrap();
         let mut highlighter = EmbeddedHighlighter::new(root);
         highlighter.register(graphql).unwrap();
         let document = highlighter

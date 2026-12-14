@@ -59,13 +59,13 @@ fn input(count: usize) -> &'static mut Input {
         ..Theme::default()
     };
     let mut embedded =
-        EmbeddedHighlighter::new(Highlighter::new(Markdown, &theme, Mode::Combined).unwrap());
+        EmbeddedHighlighter::new(Highlighter::with_mode(Markdown, &theme, Mode::Combined).unwrap());
     embedded
-        .register(Highlighter::new(TypeScript::default(), &theme, Mode::Combined).unwrap())
+        .register(Highlighter::with_mode(TypeScript::default(), &theme, Mode::Combined).unwrap())
         .unwrap();
     Box::leak(Box::new(Input {
         source: Box::leak(source.into_boxed_str()),
-        plain: Highlighter::new(Markdown, &theme, Mode::Combined).unwrap(),
+        plain: Highlighter::with_mode(Markdown, &theme, Mode::Combined).unwrap(),
         embedded,
     }))
 }

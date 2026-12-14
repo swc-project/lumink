@@ -19,16 +19,25 @@ pub struct Highlighter<L> {
 }
 
 impl<L: Language> Highlighter<L> {
-    /// Bind a portable theme and choose its syntax automatically.
+    /// Bind a theme and highlight syntax without running semantic analysis.
+    /// Use [`Self::with_mode`] to opt into semantic coloring.
     ///
-    /// `mode` chooses combined or semantic-only coloring. For a theme-independent,
-    /// semantic-only response, use [`crate::tokenize_semantic`] instead.
+    /// # Errors
+    ///
+    /// Returns an error for invalid metadata or a language without syntax-only support.
+    pub fn new(language: L, theme: &Theme<'_>) -> Result<Self, InvalidOutput> {
+        Self::with_mode(language, theme, Mode::default())
+    }
+
+    /// Bind a theme with an explicit coloring mode. [`Mode::Combined`] overlays
+    /// semantics on syntax. [`Mode::SemanticOnly`] skips the syntax projection.
+    /// For independent semantic export, use [`crate::tokenize_semantic`].
     ///
     /// # Errors
     ///
     /// Returns an error for an unsupported coloring mode or invalid metadata.
     /// A missing syntax implementation is reported when collecting a document.
-    pub fn new(language: L, theme: &Theme<'_>, mode: Mode) -> Result<Self, InvalidOutput> {
+    pub fn with_mode(language: L, theme: &Theme<'_>, mode: Mode) -> Result<Self, InvalidOutput> {
         let collection = Collection::highlighting(language.metadata(), mode, theme.syntax_mode())?;
         let theme = theme.prepare(collection.metadata());
         Ok(Self {

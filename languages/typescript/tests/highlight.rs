@@ -73,7 +73,8 @@ fn high_level_api_preserves_tokens_spans_rendering_and_lsp_encoding() {
             ),
         ] {
             let prepared = theme.prepare(language.metadata());
-            let mut highlighter = Highlighter::new(bound_language, &theme, Mode::Combined).unwrap();
+            let mut highlighter =
+                Highlighter::with_mode(bound_language, &theme, Mode::Combined).unwrap();
             assert!(std::ptr::eq(highlighter.metadata(), language.metadata()));
             for source in [
                 "",
@@ -115,7 +116,7 @@ fn high_level_api_preserves_tokens_spans_rendering_and_lsp_encoding() {
 #[test]
 fn semantic_export_does_not_enable_semantic_only_typescript_coloring() {
     assert!(matches!(
-        Highlighter::new(TypeScript::default(), &Theme::default(), Mode::SemanticOnly),
+        Highlighter::with_mode(TypeScript::default(), &Theme::default(), Mode::SemanticOnly),
         Err(InvalidOutput::UnsupportedMode(Mode::SemanticOnly))
     ));
 }

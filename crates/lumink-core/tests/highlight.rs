@@ -22,7 +22,11 @@ impl Language for LanguageProbe {
 
     fn collect_tokens(&mut self, _: &str, mode: Mode) -> Result<TokenStreams, Self::Error> {
         self.analyses.set(self.analyses.get() + 1);
-        let semantic = vec![token(0, 3, 0, 1)];
+        let semantic = if mode == Mode::SyntaxOnly {
+            Vec::new()
+        } else {
+            vec![token(0, 3, 0, 1)]
+        };
         Ok(match mode {
             Mode::SyntaxOnly | Mode::Combined => TokenStreams::Zed {
                 captures: vec![capture(0, 3, 0)],
@@ -43,7 +47,7 @@ impl Language for LanguageProbe {
     fn collect_vscode_tokens(
         &mut self,
         source: &str,
-        _mode: Mode,
+        mode: Mode,
     ) -> Option<Result<TokenStreams, Self::Error>> {
         self.analyses.set(self.analyses.get() + 1);
         let mut syntax = VscodeSyntaxBuilder::new();
@@ -51,7 +55,11 @@ impl Language for LanguageProbe {
         syntax.push_layer(0..3, &["variable.other.test"]);
         Some(Ok(TokenStreams::Vscode {
             syntax: syntax.finish(source).unwrap(),
-            semantic: vec![token(0, 3, 0, 1)],
+            semantic: if mode == Mode::SyntaxOnly {
+                Vec::new()
+            } else {
+                vec![token(0, 3, 0, 1)]
+            },
         }))
     }
 }
@@ -62,7 +70,7 @@ fn one_analysis_feeds_display_and_encoding_without_borrowing_the_highlighter() {
         analyses: Cell::new(0),
     };
     let mut highlighter =
-        Highlighter::new(&mut language, &Theme::default(), Mode::Combined).unwrap();
+        Highlighter::with_mode(&mut language, &Theme::default(), Mode::Combined).unwrap();
     let first = highlighter.highlight("名\r\n").unwrap();
     let second = highlighter.highlight("字\n").unwrap();
     drop(highlighter);
@@ -98,7 +106,7 @@ fn textmate_theme_selects_its_collector_and_owns_its_prepared_styles() {
     let mut language = LanguageProbe {
         analyses: Cell::new(0),
     };
-    let mut highlighter = Highlighter::new(&mut language, &theme, Mode::Combined).unwrap();
+    let mut highlighter = Highlighter::with_mode(&mut language, &theme, Mode::Combined).unwrap();
     theme.vscode_syntax = None;
     drop(theme);
     let output = highlighter.highlight("名").unwrap();
@@ -118,7 +126,7 @@ fn semantic_only_coloring_does_not_request_the_themes_syntax() {
         vscode_syntax: Some(vec![]),
         ..Theme::default()
     };
-    let mut highlighter = Highlighter::new(
+    let mut highlighter = Highlighter::with_mode(
         Fixture(Some(TokenStreams::SemanticOnly {
             semantic: vec![token(0, 1, 0, 0)],
         })),
@@ -158,7 +166,8 @@ fn highlighter_preserves_the_language_output_checks() {
         ),
     ] {
         let mut highlighter =
-            Highlighter::new(Fixture(Some(streams)), &Theme::default(), Mode::Combined).unwrap();
+            Highlighter::with_mode(Fixture(Some(streams)), &Theme::default(), Mode::Combined)
+                .unwrap();
         assert!(
             matches!(highlighter.highlight("x"), Err(TokenizeError::Invalid(actual)) if actual == expected)
         );
@@ -167,7 +176,7 @@ fn highlighter_preserves_the_language_output_checks() {
         vscode_syntax: Some(vec![]),
         ..Theme::default()
     };
-    let mut highlighter = Highlighter::new(Fixture(None), &theme, Mode::Combined).unwrap();
+    let mut highlighter = Highlighter::with_mode(Fixture(None), &theme, Mode::Combined).unwrap();
     assert!(matches!(
         highlighter.highlight("x"),
         Err(TokenizeError::Invalid(InvalidOutput::UnsupportedSyntax(
@@ -219,7 +228,7 @@ fn overlay_leaves_the_document_background_to_the_host() {
             semantic: vec![token(2, 3, 0, 0)],
         }))
     };
-    let mut regular = Highlighter::new(language(), &theme, Mode::Combined).unwrap();
+    let mut regular = Highlighter::with_mode(language(), &theme, Mode::Combined).unwrap();
     let output = regular.highlight("abc").unwrap();
     assert_eq!(output.styled().foreground(), Some(foreground));
     assert_eq!(output.styled().background(), Some(background));
@@ -229,7 +238,7 @@ fn overlay_leaves_the_document_background_to_the_host() {
         Some(background)
     );
 
-    let mut overlay = Highlighter::new(language(), &theme, Mode::Combined).unwrap();
+    let mut overlay = Highlighter::with_mode(language(), &theme, Mode::Combined).unwrap();
     let over = overlay.highlight_overlay("abc").unwrap();
     assert_eq!(over.styled().foreground(), output.styled().foreground());
     assert_eq!(over.styled().background(), output.styled().background());
@@ -254,4 +263,30 @@ fn overlay_leaves_the_document_background_to_the_host() {
             (2..3, None, Some(foreground)),
         ],
     );
+}
+
+#[test]
+fn new_opts_out_of_semantics_in_both_vocabularies() {
+    for syntax in [SyntaxMode::Zed, SyntaxMode::Vscode] {
+        let theme = Theme {
+            vscode_syntax: (syntax == SyntaxMode::Vscode).then(Vec::new),
+            ..Theme::default()
+        };
+        let mut language = LanguageProbe {
+            analyses: Cell::new(0),
+        };
+        let output = Highlighter::new(&mut language, &theme)
+            .unwrap()
+            .highlight("名")
+            .unwrap();
+        assert_eq!(output.tokens().mode(), Mode::SyntaxOnly);
+        assert_eq!(output.tokens().syntax_mode(), Some(syntax));
+        assert!(output.tokens().semantic_tokens().is_empty());
+        let combined = Highlighter::with_mode(&mut language, &theme, Mode::Combined)
+            .unwrap()
+            .highlight("名")
+            .unwrap();
+        assert_eq!(combined.tokens().semantic_tokens(), [token(0, 3, 0, 1)]);
+        assert_eq!(language.analyses.get(), 2);
+    }
 }

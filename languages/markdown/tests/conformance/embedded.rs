@@ -18,7 +18,7 @@ fn embedded_highlighting_preserves_the_complete_host_token_streams() {
             vscode_syntax: (syntax == SyntaxMode::Vscode).then(Vec::new),
             ..Theme::default()
         };
-        let bind = || Highlighter::new(Markdown, &theme, Mode::Combined).unwrap();
+        let bind = || Highlighter::with_mode(Markdown, &theme, Mode::Combined).unwrap();
         let mut ordinary = bind();
         let mut embedded = EmbeddedHighlighter::new(bind());
 

@@ -269,7 +269,7 @@ fn yaml_uses_the_same_key_style_for_explicit_language_and_markdown_fences() {
 }
 
 #[test]
-fn markdown_preview_uses_registered_typescript_semantics_in_both_syntax_modes() {
+fn markdown_preview_opts_into_typescript_semantics_for_both_vocabularies() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("embedded.md");
     let source = "# Example\r\n\r\n```typescript\r\nfunction greet(name: string) { return name; }\r\ngreet(\"😀\");\r\n```\r\n";
@@ -288,19 +288,28 @@ fn markdown_preview_uses_registered_typescript_semantics_in_both_syntax_modes() 
         };
         let theme_path = directory.path().join("embedded.lumink");
         fs::write(&theme_path, theme.encode().unwrap()).unwrap();
-        let output = Command::new(env!("CARGO_BIN_EXE_lumink-preview"))
-            .arg("--theme")
-            .arg(&theme_path)
-            .arg(&path)
-            .output()
-            .unwrap();
-        assert!(
-            output.status.success(),
-            "{}",
-            String::from_utf8_lossy(&output.stderr)
-        );
-        assert_eq!(source_bytes(&output.stdout), source.as_bytes());
-        assert!(String::from_utf8_lossy(&output.stdout).contains("\x1b[38;2;10;20;30mgreet"));
+        for semantic in [false, true] {
+            let mut cmd = Command::new(env!("CARGO_BIN_EXE_lumink-preview"));
+            if semantic {
+                cmd.arg("--semantic");
+            }
+            let output = cmd
+                .arg("--theme")
+                .arg(&theme_path)
+                .arg(&path)
+                .output()
+                .unwrap();
+            assert!(
+                output.status.success(),
+                "{}",
+                String::from_utf8_lossy(&output.stderr)
+            );
+            assert_eq!(source_bytes(&output.stdout), source.as_bytes());
+            assert_eq!(
+                String::from_utf8_lossy(&output.stdout).contains("\x1b[38;2;10;20;30mgreet"),
+                semantic
+            );
+        }
     }
 }
 

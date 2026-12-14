@@ -46,7 +46,7 @@ where
             None => slot.insert(tokenize_with_syntax(
                 &mut self.language,
                 self.source,
-                Mode::Combined,
+                Mode::default(),
                 syntax,
             )?),
         };

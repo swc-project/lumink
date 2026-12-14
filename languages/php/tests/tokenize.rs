@@ -77,7 +77,7 @@ fn recovery_keeps_every_unicode_and_crlf_prefix_in_original_coordinates() {
 fn single_language_api_renders_without_semantic_analysis() {
     let theme = Theme::default();
     let body = "<?php echo '😀'; ?>\r\n";
-    let mut language = Highlighter::new(Php, &theme, Mode::Combined).unwrap();
+    let mut language = Highlighter::with_mode(Php, &theme, Mode::Combined).unwrap();
     let standalone = language.highlight(body).unwrap();
     assert_eq!(standalone.tokens().source(), body);
     assert!(lumink_core::render_html(standalone.styled()).contains("😀"));

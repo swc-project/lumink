@@ -27,7 +27,7 @@ const MAX_REVISIONS: usize = 128;
 /// use lumink_language_rust::RustSession;
 ///
 /// let mut session = RustSession::default();
-/// let mut highlighter = Highlighter::new(&mut session, &Theme::default(), Mode::Combined)?;
+/// let mut highlighter = Highlighter::with_mode(&mut session, &Theme::default(), Mode::Combined)?;
 /// let first = highlighter.highlight("fn main() {}")?;
 /// let edited = highlighter.highlight("fn main() { let x = 1; }")?;
 /// session.reset();

@@ -73,7 +73,7 @@ fn input(case: Case, syntax: SyntaxMode) -> &'static mut Input {
     Box::leak(Box::new(Input {
         source: case.source(),
         theme: theme.prepare(language.metadata()),
-        highlighter: Highlighter::new(TypeScript::default(), &theme, Mode::Combined).unwrap(),
+        highlighter: Highlighter::with_mode(TypeScript::default(), &theme, Mode::Combined).unwrap(),
         language,
     }))
 }

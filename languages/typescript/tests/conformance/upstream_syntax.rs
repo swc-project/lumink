@@ -272,7 +272,7 @@ fn distinct_textmate_colors_and_all_six_semantic_fields_match_reference_styles()
         .unwrap();
     let theme = Theme::from_bytes(&binary).unwrap();
     let mut highlighter =
-        Highlighter::new(TypeScript::without_builtins(), &theme, Mode::Combined).unwrap();
+        Highlighter::with_mode(TypeScript::without_builtins(), &theme, Mode::Combined).unwrap();
     for name in modern_cases() {
         let name = name.as_str();
         let source = fixture(name, "ts");

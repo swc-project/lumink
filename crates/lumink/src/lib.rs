@@ -1,14 +1,18 @@
 //! Highlight source code with your choice of language and theme.
 //!
+//! [`Highlighter::new`] uses syntax alone. Opt into semantic coloring with
+//! [`Highlighter::with_mode`] and [`Mode::Combined`]. Each registered embedded
+//! language selects its own mode.
+//!
 //! With the default features, you can render a Go snippet in a terminal:
 //!
 //! ```
 //! # #[cfg(all(feature = "go", feature = "builtin_themes"))]
 //! # fn main() -> Result<(), Box<dyn std::error::Error>> {
-//! use lumink::{Highlighter, Mode, Theme, go::Go, render_ansi, themes};
+//! use lumink::{Highlighter, Theme, go::Go, render_ansi, themes};
 //!
 //! let theme = Theme::from_bytes(themes::github_dark())?;
-//! let mut highlighter = Highlighter::new(Go, &theme, Mode::Combined)?;
+//! let mut highlighter = Highlighter::new(Go, &theme)?;
 //! let document = highlighter.highlight("package main\n")?;
 //! print!("{}", render_ansi(document.styled()));
 //! # Ok(())
@@ -27,8 +31,8 @@
 //! use lumink::{markdown::Markdown, rust::RustSession};
 //!
 //! let theme = Theme::from_bytes(themes::github_dark())?;
-//! let mut markdown = EmbeddedHighlighter::new(Highlighter::new(Markdown, &theme, Mode::Combined)?);
-//! markdown.register(Highlighter::new(RustSession::default(), &theme, Mode::Combined)?)?;
+//! let mut markdown = EmbeddedHighlighter::new(Highlighter::new(Markdown, &theme)?);
+//! markdown.register(Highlighter::with_mode(RustSession::default(), &theme, Mode::Combined)?)?;
 //! let doc = markdown.highlight("~~~rust\nfn one() {}\n~~~\n\n~~~rust\nfn two() {}\n~~~\n")?;
 //! let html = render_html(doc.styled());
 //! # assert_eq!(doc.layers().len(), 3);
