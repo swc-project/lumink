@@ -69,8 +69,10 @@ fn lexical_errors_preserve_native_diagnostics_even_after_syntax_errors() {
         let expected = gosyn::tokenize_source(&source).unwrap_err().to_string();
         for result in [
             Go.collect_tokens(&source, Mode::SemanticOnly),
+            Go.collect_tokens(&source, Mode::SyntaxOnly),
+            Go.collect_vscode_tokens(&source, Mode::SyntaxOnly).unwrap(),
             Go.collect_tokens(&source, Mode::Combined),
-            Go.collect_vscode_tokens(&source).unwrap(),
+            Go.collect_vscode_tokens(&source, Mode::Combined).unwrap(),
         ] {
             let Err(GoError::Lexical(actual)) = result else {
                 panic!("expected a lexical error for {tail:?}");

@@ -14,7 +14,7 @@ static METADATA: LanguageMetadata = LanguageMetadata {
     capture_names: syntax::CAPTURE_NAMES,
     legend: semantic::LEGEND,
     semantic_fallbacks: &[],
-    modes: &[Mode::Combined, Mode::SemanticOnly],
+    modes: &[Mode::SyntaxOnly, Mode::Combined, Mode::SemanticOnly],
 };
 
 /// The standard Lua runtime whose syntax and builtin declarations are available.
@@ -110,7 +110,11 @@ impl Language for Lua {
         self.collect(source, mode, SyntaxMode::Zed)
     }
 
-    fn collect_vscode_tokens(&mut self, source: &str) -> Option<Result<TokenStreams, Self::Error>> {
-        Some(self.collect(source, Mode::Combined, SyntaxMode::Vscode))
+    fn collect_vscode_tokens(
+        &mut self,
+        source: &str,
+        mode: Mode,
+    ) -> Option<Result<TokenStreams, Self::Error>> {
+        Some(self.collect(source, mode, SyntaxMode::Vscode))
     }
 }

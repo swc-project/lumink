@@ -1,44 +1,51 @@
 //! Select collection, resolve file-local evidence, then project token streams.
 
-use lumink_core::{SyntaxMode, TokenStreams};
+use lumink_core::{Mode, SyntaxMode, TokenStreams};
 use ruff_python_ast::PythonVersion;
 use ruff_python_parser::{ParseOptions, parse_unchecked};
 
 use crate::{PythonError, semantic, syntax, vscode};
 
-pub(super) enum TokenRequest {
-    SemanticOnly,
-    Combined(SyntaxMode),
-}
-
-pub(super) fn collect(source: &str, request: TokenRequest) -> Result<TokenStreams, PythonError> {
+pub(super) fn collect(
+    source: &str,
+    mode: Mode,
+    syntax: SyntaxMode,
+) -> Result<TokenStreams, PythonError> {
     u32::try_from(source.len()).map_err(|_| PythonError::SourceTooLarge)?;
     let options = ParseOptions::from(ruff_python_parser::Mode::Module)
         .with_target_version(PythonVersion::PY315);
     let parsed = parse_unchecked(source, options);
     let module = parsed.syntax().as_module();
-    match request {
-        TokenRequest::SemanticOnly => {
+    match (mode, syntax) {
+        (Mode::SemanticOnly, _) => {
             let facts = semantic::collect(module, &mut ()).resolve();
             drop(parsed);
             Ok(TokenStreams::SemanticOnly {
                 semantic: semantic::project(source, facts),
             })
         }
-        TokenRequest::Combined(SyntaxMode::Zed) => {
+        (_, SyntaxMode::Zed) => {
             let mut syntax = syntax::Collector::new(module, parsed.tokens(), source);
-            let analysis = semantic::collect(module, &mut syntax);
+            let analysis = if mode == Mode::Combined {
+                Some(semantic::collect(module, &mut syntax))
+            } else {
+                if let Some(module) = module {
+                    crate::walk::syntax_body(&mut syntax, &module.body);
+                }
+                None
+            };
             let syntax = syntax.into_projection();
-            let facts = analysis.resolve();
+            let facts = analysis.map(|analysis| analysis.resolve());
             let captures = syntax.finish();
             drop(parsed);
             Ok(TokenStreams::Zed {
                 captures,
-                semantic: semantic::project(source, facts),
+                semantic: facts.map_or_else(Vec::new, |facts| semantic::project(source, facts)),
             })
         }
-        TokenRequest::Combined(SyntaxMode::Vscode) => {
-            let facts = semantic::collect(module, &mut ()).resolve();
+        (_, SyntaxMode::Vscode) => {
+            let facts =
+                (mode == Mode::Combined).then(|| semantic::collect(module, &mut ()).resolve());
             // Native scopes require their own parent-first traversal, including
             // syntax-only call chains, decorators, and template-string recovery.
             // Release binding state before this walk, and syntax token indices
@@ -47,7 +54,7 @@ pub(super) fn collect(source: &str, request: TokenRequest) -> Result<TokenStream
             drop(parsed);
             Ok(TokenStreams::Vscode {
                 syntax: syntax.finish().map_err(PythonError::Syntax)?,
-                semantic: semantic::project(source, facts),
+                semantic: facts.map_or_else(Vec::new, |facts| semantic::project(source, facts)),
             })
         }
     }
@@ -84,7 +91,10 @@ mod tests {
         assert_eq!(SYNTAX_COLLECTORS.get(), 1);
         let TokenStreams::Vscode {
             semantic: vscode, ..
-        } = Python.collect_vscode_tokens(source).unwrap().unwrap()
+        } = Python
+            .collect_vscode_tokens(source, Mode::Combined)
+            .unwrap()
+            .unwrap()
         else {
             panic!("expected combined native scopes");
         };
@@ -133,7 +143,7 @@ mod tests {
             }
             let expected = independent.into_projection().finish();
             let TokenStreams::Zed { captures, .. } =
-                collect(source, TokenRequest::Combined(SyntaxMode::Zed)).unwrap()
+                collect(source, Mode::Combined, SyntaxMode::Zed).unwrap()
             else {
                 panic!("expected combined Zed output");
             };

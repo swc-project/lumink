@@ -8,13 +8,11 @@ mod syntax;
 mod vscode;
 mod walk;
 
-use collect::TokenRequest;
-
 static METADATA: LanguageMetadata = LanguageMetadata {
     language: "python",
     capture_names: syntax::CAPTURE_NAMES,
     legend: semantic::LEGEND,
-    modes: &[Mode::Combined],
+    modes: &[Mode::SyntaxOnly, Mode::Combined],
     semantic_fallbacks: &[],
 };
 
@@ -34,7 +32,7 @@ impl std::fmt::Display for PythonError {
         match self {
             Self::Syntax(error) => write!(f, "syntax output: {error}"),
             Self::SourceTooLarge => f.write_str("source exceeds the Ruff byte range"),
-            Self::UnsupportedMode => f.write_str("Python only supports combined highlighting"),
+            Self::UnsupportedMode => f.write_str("Python requires syntax highlighting"),
         }
     }
 }
@@ -56,20 +54,22 @@ impl Language for Python {
     }
 
     fn collect_tokens(&mut self, source: &str, mode: Mode) -> Result<TokenStreams, Self::Error> {
-        if mode != Mode::Combined {
+        if mode == Mode::SemanticOnly {
             return Err(PythonError::UnsupportedMode);
         }
-        collect::collect(source, TokenRequest::Combined(SyntaxMode::Zed))
+        collect::collect(source, mode, SyntaxMode::Zed)
     }
 
-    fn collect_vscode_tokens(&mut self, source: &str) -> Option<Result<TokenStreams, Self::Error>> {
-        Some(collect::collect(
-            source,
-            TokenRequest::Combined(SyntaxMode::Vscode),
-        ))
+    fn collect_vscode_tokens(
+        &mut self,
+        source: &str,
+        mode: Mode,
+    ) -> Option<Result<TokenStreams, Self::Error>> {
+        Some(collect::collect(source, mode, SyntaxMode::Vscode))
     }
 
     fn collect_semantic_tokens(&mut self, source: &str) -> Result<Vec<SemanticToken>, Self::Error> {
-        collect::collect(source, TokenRequest::SemanticOnly).map(TokenStreams::into_semantic_tokens)
+        collect::collect(source, Mode::SemanticOnly, SyntaxMode::Zed)
+            .map(TokenStreams::into_semantic_tokens)
     }
 }

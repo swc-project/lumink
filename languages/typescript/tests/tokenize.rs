@@ -184,7 +184,10 @@ fn semantic_export_preserves_both_syntax_projections_without_enabling_semantic_o
         "type U = undefined; const flags = /x+/giu;\r\n",
     );
     for mut language in [TypeScript::default(), TypeScript::without_builtins()] {
-        assert_eq!(language.metadata().modes, [Mode::Combined]);
+        assert_eq!(
+            language.metadata().modes,
+            [Mode::SyntaxOnly, Mode::Combined]
+        );
         let semantic = tokenize_semantic(&mut language, source).unwrap();
         assert!(semantic.captures().is_none());
         assert!(semantic.vscode_syntax().is_none());

@@ -46,7 +46,7 @@ fn zed(source: &str) -> TokenStreams {
 fn vscode(source: &str) -> TokenStreams {
     black_box(
         Graphql
-            .collect_vscode_tokens(black_box(source))
+            .collect_vscode_tokens(black_box(source), Mode::Combined)
             .unwrap()
             .unwrap(),
     )

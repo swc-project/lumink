@@ -32,7 +32,10 @@ fn collect_zed(source: &str) -> TokenStreams {
 
 #[inline(never)]
 fn collect_textmate(source: &str) -> TokenStreams {
-    Python.collect_vscode_tokens(source).unwrap().unwrap()
+    Python
+        .collect_vscode_tokens(source, Mode::Combined)
+        .unwrap()
+        .unwrap()
 }
 
 #[inline(never)]

@@ -25,7 +25,10 @@ fn empty_modules_and_unsupported_modes_obey_metadata() {
     let document = tokenize(&mut Python, "", Mode::Combined).unwrap();
     assert!(document.semantic_tokens().is_empty());
     assert!(document.captures().unwrap().is_empty());
-    assert_eq!(document.metadata().modes, [Mode::Combined]);
+    assert_eq!(
+        document.metadata().modes,
+        [Mode::SyntaxOnly, Mode::Combined]
+    );
     assert!(matches!(
         Python.collect_tokens("", Mode::SemanticOnly),
         Err(PythonError::UnsupportedMode)
@@ -37,7 +40,10 @@ fn independent_semantics_preserve_combined_metadata_and_source_isolation() {
     let mut language = Python;
     let document = tokenize_semantic(&mut language, "def local(): pass\nlocal()\n").unwrap();
     assert_eq!(document.mode(), Mode::SemanticOnly);
-    assert_eq!(document.metadata().modes, [Mode::Combined]);
+    assert_eq!(
+        document.metadata().modes,
+        [Mode::SyntaxOnly, Mode::Combined]
+    );
     assert!(document.captures().is_none());
     assert!(document.vscode_syntax().is_none());
     assert_eq!(document.semantic_tokens().len(), 2);

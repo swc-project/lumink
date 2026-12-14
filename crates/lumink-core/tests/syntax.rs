@@ -26,7 +26,11 @@ impl Language for Both {
     fn collect_tokens(&mut self, _: &str, _: Mode) -> Result<TokenStreams, Self::Error> {
         panic!("the selected syntax must be collected directly")
     }
-    fn collect_vscode_tokens(&mut self, _: &str) -> Option<Result<TokenStreams, Self::Error>> {
+    fn collect_vscode_tokens(
+        &mut self,
+        _: &str,
+        _mode: Mode,
+    ) -> Option<Result<TokenStreams, Self::Error>> {
         self.0.take().map(Ok)
     }
 }

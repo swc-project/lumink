@@ -24,8 +24,12 @@ pub struct SemanticToken {
     pub modifiers: u32,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+/// Select which kinds of highlighting the language should compute.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum Mode {
+    /// Collect only syntax, without running semantic analysis.
+    #[default]
+    SyntaxOnly,
     /// Use syntax as the base and overlay semantic styles.
     Combined,
     /// Use only semantic tokens for coloring.
@@ -33,7 +37,9 @@ pub enum Mode {
 }
 
 /// Unvalidated streams over the exact source passed to the language. Empty
-/// vectors are valid. SemanticOnly omits the syntax stream entirely.
+/// vectors are valid. Both syntax vocabularies require an empty semantic
+/// stream in [`Mode::SyntaxOnly`]. A combined document may also have no
+/// semantic tokens, so callers should use [`crate::TokenizedDocument::mode`].
 #[derive(Debug)]
 pub enum TokenStreams {
     Zed {

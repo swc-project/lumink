@@ -124,7 +124,7 @@ impl Language for RecordedLanguage {
     fn collect_tokens(&mut self, _: &str, mode: Mode) -> Result<TokenStreams, Self::Error> {
         let semantic = std::mem::take(&mut self.semantic);
         Ok(match mode {
-            Mode::Combined => TokenStreams::Zed {
+            Mode::SyntaxOnly | Mode::Combined => TokenStreams::Zed {
                 captures: std::mem::take(&mut self.captures),
                 semantic,
             },

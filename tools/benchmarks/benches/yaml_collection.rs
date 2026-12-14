@@ -60,7 +60,7 @@ fn zed(source: &str) -> TokenStreams {
 #[bench::packages_2048(packages(2048))]
 fn vscode(source: &str) -> TokenStreams {
     black_box(
-        Yaml.collect_vscode_tokens(black_box(source))
+        Yaml.collect_vscode_tokens(black_box(source), Mode::Combined)
             .unwrap()
             .unwrap(),
     )

@@ -48,7 +48,7 @@ impl Projection {
             .push_layer(0..source.len() as u32, &["source.go"]);
     }
 
-    pub(super) fn token(&mut self, source: &str, token: &TokenSpan, import_string: bool) {
+    pub(super) fn token(&mut self, source: &str, token: &TokenSpan) {
         let (start, end) = (token.byte_start, token.byte_end);
         if source[self.line_cursor..start].contains(['\r', '\n']) {
             self.line_prefix = LinePrefix::Empty;
@@ -69,6 +69,8 @@ impl Projection {
         match token.kind {
             TokenKind::Comment => lexical::comment(&mut self.builder, range.start, text),
             TokenKind::Literal(LitKind::String | LitKind::Char) => {
+                let import_string =
+                    matches!(self.roles.names.get(&token.start), Some(NameRole::Import));
                 lexical::string(&mut self.builder, range.start, text, import_string);
             }
             TokenKind::Literal(LitKind::Integer | LitKind::Float | LitKind::Imag) => {

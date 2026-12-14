@@ -89,7 +89,7 @@ fn preserves_overlapping_semantics_and_equal_start_emission_order() {
     ];
     for mode in [Mode::Combined, Mode::SemanticOnly] {
         let streams = match mode {
-            Mode::Combined => TokenStreams::Zed {
+            Mode::SyntaxOnly | Mode::Combined => TokenStreams::Zed {
                 captures: vec![],
                 semantic: semantic.clone(),
             },
@@ -235,7 +235,11 @@ impl Language for FailingSyntax {
         Err(SyntaxFailure(SyntaxMode::Zed))
     }
 
-    fn collect_vscode_tokens(&mut self, _: &str) -> Option<Result<TokenStreams, Self::Error>> {
+    fn collect_vscode_tokens(
+        &mut self,
+        _: &str,
+        _mode: Mode,
+    ) -> Option<Result<TokenStreams, Self::Error>> {
         self.syntax_calls += 1;
         Some(Err(SyntaxFailure(SyntaxMode::Vscode)))
     }
@@ -263,4 +267,34 @@ fn independent_semantics_skip_failing_syntax_collectors() {
     assert_eq!(document.semantic_tokens(), [token(0, 4, 0, 0)]);
     assert_eq!(language.semantic_calls, 1);
     assert_eq!(language.syntax_calls, 0);
+}
+
+#[test]
+fn empty_semantics_preserve_the_requested_mode() {
+    assert_eq!(Mode::default(), Mode::SyntaxOnly);
+    for mode in [Mode::SyntaxOnly, Mode::Combined] {
+        let mut language = Fixture(Some(TokenStreams::Zed {
+            captures: vec![],
+            semantic: vec![],
+        }));
+        let doc = tokenize(&mut language, "", mode).unwrap();
+        assert_eq!(doc.mode(), mode);
+        assert_eq!(doc.syntax_mode(), Some(SyntaxMode::Zed));
+        assert!(doc.semantic_tokens().is_empty());
+    }
+}
+
+#[test]
+fn syntax_only_rejects_a_semantic_overlay_from_the_adapter() {
+    let mut language = Fixture(Some(TokenStreams::Zed {
+        captures: vec![],
+        semantic: vec![token(0, 1, 0, 0)],
+    }));
+    assert!(matches!(
+        tokenize(&mut language, "a", Mode::SyntaxOnly),
+        Err(TokenizeError::Invalid(InvalidOutput::WrongOutputMode {
+            requested: Mode::SyntaxOnly,
+            returned: Mode::Combined
+        }))
+    ));
 }

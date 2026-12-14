@@ -40,7 +40,7 @@ fn collect_zed(source: &str) -> TokenStreams {
 #[inline(never)]
 fn collect_textmate(source: &str) -> TokenStreams {
     Lua::default()
-        .collect_vscode_tokens(black_box(source))
+        .collect_vscode_tokens(black_box(source), Mode::Combined)
         .unwrap()
         .unwrap()
 }

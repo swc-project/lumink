@@ -1,7 +1,7 @@
 //! Native YAML highlighting from a source-backed event stream.
 //!
 //! [`Yaml`] emits ordered Zed captures or complete VS Code TextMate scope
-//! stacks. YAML has no semantic tokens in either mode. Use [`parser`] to
+//! stacks. YAML has no semantic tokens in any mode. Use [`parser`] to
 //! consume syntax events independently of highlighting.
 
 use lumink_core::{InvalidOutput, Language, LanguageMetadata, Legend, Mode, TokenStreams};
@@ -18,7 +18,7 @@ static METADATA: LanguageMetadata = LanguageMetadata::new(
         token_types: &[],
         token_modifiers: &[],
     },
-    &[Mode::Combined, Mode::SemanticOnly],
+    &[Mode::SyntaxOnly, Mode::Combined, Mode::SemanticOnly],
 );
 
 /// YAML syntax, including incomplete documents.
@@ -63,7 +63,7 @@ impl Language for Yaml {
         u32::try_from(source.len()).map_err(|_| YamlError::SourceTooLarge)?;
         let semantic = Vec::new();
         Ok(match mode {
-            Mode::Combined => TokenStreams::Zed {
+            Mode::SyntaxOnly | Mode::Combined => TokenStreams::Zed {
                 captures: zed::project(source),
                 semantic,
             },
@@ -71,7 +71,11 @@ impl Language for Yaml {
         })
     }
 
-    fn collect_vscode_tokens(&mut self, source: &str) -> Option<Result<TokenStreams, YamlError>> {
+    fn collect_vscode_tokens(
+        &mut self,
+        source: &str,
+        _mode: Mode,
+    ) -> Option<Result<TokenStreams, YamlError>> {
         Some(
             vscode::project(source)
                 .map(|syntax| TokenStreams::Vscode {

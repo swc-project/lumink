@@ -17,7 +17,7 @@ static METADATA: LanguageMetadata = LanguageMetadata {
         token_types: collect::TOKEN_TYPES,
         token_modifiers: &[],
     },
-    modes: &[Mode::Combined, Mode::SemanticOnly],
+    modes: &[Mode::SyntaxOnly, Mode::Combined, Mode::SemanticOnly],
 };
 
 /// TOML 1.0 highlighting, including recoverable parser errors.
@@ -63,10 +63,14 @@ impl Language for Toml {
         Ok(collect::collect(source, mode))
     }
 
-    fn collect_vscode_tokens(&mut self, source: &str) -> Option<Result<TokenStreams, Self::Error>> {
+    fn collect_vscode_tokens(
+        &mut self,
+        source: &str,
+        mode: Mode,
+    ) -> Option<Result<TokenStreams, Self::Error>> {
         Some((|| {
             u32::try_from(source.len()).map_err(|_| TomlError::SourceTooLarge)?;
-            collect::collect_vscode(source).map_err(TomlError::Syntax)
+            collect::collect_vscode(source, mode).map_err(TomlError::Syntax)
         })())
     }
 }

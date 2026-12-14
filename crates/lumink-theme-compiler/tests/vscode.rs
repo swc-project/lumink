@@ -120,14 +120,18 @@ impl Language for Variables {
             .collect();
         Ok(match mode {
             Mode::SemanticOnly => TokenStreams::SemanticOnly { semantic },
-            Mode::Combined => TokenStreams::Zed {
+            Mode::SyntaxOnly | Mode::Combined => TokenStreams::Zed {
                 semantic,
                 captures: Vec::new(),
             },
         })
     }
 
-    fn collect_vscode_tokens(&mut self, source: &str) -> Option<Result<TokenStreams, Self::Error>> {
+    fn collect_vscode_tokens(
+        &mut self,
+        source: &str,
+        _mode: Mode,
+    ) -> Option<Result<TokenStreams, Self::Error>> {
         let TokenStreams::SemanticOnly { semantic } =
             self.collect_tokens(source, Mode::SemanticOnly).unwrap()
         else {

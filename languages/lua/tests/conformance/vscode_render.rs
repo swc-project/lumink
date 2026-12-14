@@ -23,7 +23,7 @@ impl Language for Reference {
 
     fn collect_tokens(&mut self, _: &str, mode: Mode) -> Result<TokenStreams, Self::Error> {
         Ok(match mode {
-            Mode::Combined => TokenStreams::Zed {
+            Mode::SyntaxOnly | Mode::Combined => TokenStreams::Zed {
                 captures: Vec::new(),
                 semantic: self.semantic.clone(),
             },
@@ -33,7 +33,11 @@ impl Language for Reference {
         })
     }
 
-    fn collect_vscode_tokens(&mut self, source: &str) -> Option<Result<TokenStreams, Self::Error>> {
+    fn collect_vscode_tokens(
+        &mut self,
+        source: &str,
+        _mode: Mode,
+    ) -> Option<Result<TokenStreams, Self::Error>> {
         let mut builder = VscodeSyntaxBuilder::new();
         for row in include_str!("../snapshots/textmate/syntax/theme.lua.tsv")
             .lines()

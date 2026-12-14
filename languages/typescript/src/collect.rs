@@ -1,6 +1,6 @@
 //! Bind once, collect facts in one composed AST walk, then project real tokens.
 
-use lumink_core::{SemanticToken, SyntaxMode, TokenStreams};
+use lumink_core::{Mode, SemanticToken, SyntaxMode, TokenStreams};
 use swc_next_allocator::Allocator;
 use swc_next_ecma_ast::AstCtx;
 use swc_next_ecma_parser::{Parser, Token, TokenParserConfig};
@@ -9,16 +9,12 @@ use swc_next_ecma_semantic::AnalyzeOptions;
 use crate::input::{Input, Profile};
 use crate::{TypeScriptError, semantic, syntax, vscode, walk};
 
-pub(super) enum TokenRequest {
-    SemanticOnly,
-    Combined(SyntaxMode),
-}
-
 pub(super) fn collect_token_streams(
     source: &str,
     profile: Profile,
     builtins: bool,
-    request: TokenRequest,
+    mode: Mode,
+    syntax: SyntaxMode,
 ) -> Result<TokenStreams, TypeScriptError> {
     let input = Input::new(source, profile)?;
     let allocator = Allocator::default();
@@ -32,23 +28,23 @@ pub(super) fn collect_token_streams(
     let context = &parsed.ast;
     let ast = crate::ast::read(context);
     let tokens = &parsed.tokens;
-    let mut streams = match request {
-        TokenRequest::SemanticOnly => {
-            let (semantic, ()) = collect(context, tokens, builtins, ());
+    let mut streams = match (mode, syntax) {
+        (Mode::SemanticOnly, _) => {
+            let (semantic, ()) = collect(context, tokens, mode, builtins, ());
             TokenStreams::SemanticOnly { semantic }
         }
-        TokenRequest::Combined(SyntaxMode::Zed) => {
+        (_, SyntaxMode::Zed) => {
             let collector = syntax::Collector::new(ast, tokens, profile);
-            let (semantic, captures) = collect(context, tokens, builtins, collector);
+            let (semantic, captures) = collect(context, tokens, mode, builtins, collector);
             TokenStreams::Zed { captures, semantic }
         }
-        TokenRequest::Combined(SyntaxMode::Vscode) => {
+        (_, SyntaxMode::Vscode) => {
             let (semantic, syntax) = if profile.is_json() {
                 let collector = vscode::json::Collector::new(ast, tokens, profile, input.map);
-                collect(context, tokens, builtins, collector)
+                collect(context, tokens, mode, builtins, collector)
             } else {
                 let collector = vscode::Collector::new(ast, tokens, profile, input.map);
-                collect(context, tokens, builtins, collector)
+                collect(context, tokens, mode, builtins, collector)
             };
             TokenStreams::Vscode {
                 syntax: syntax.map_err(TypeScriptError::Syntax)?,
@@ -63,9 +59,21 @@ pub(super) fn collect_token_streams(
 fn collect<P: TokenProjection>(
     context: &AstCtx<'_>,
     tokens: &[Token],
+    mode: Mode,
     builtins: bool,
-    syntax: impl SyntaxCollector<Projection = P>,
+    mut syntax: impl SyntaxCollector<Projection = P>,
 ) -> (Vec<SemanticToken>, P::Output) {
+    if mode == Mode::SyntaxOnly {
+        walk::collect(crate::ast::read(context), &mut syntax);
+        let mut projection = syntax.into_projection();
+        projection.begin_tokens();
+        for &token in tokens {
+            // Only binding can distinguish the builtin undefined from a local.
+            projection.token(token, false);
+        }
+        return (Vec::new(), projection.finish());
+    }
+
     let (occurrences, mut syntax) = {
         let binding = swc_next_ecma_semantic::analyze(context, AnalyzeOptions::default()).semantic;
         let ast = crate::ast::read(binding.ctx());

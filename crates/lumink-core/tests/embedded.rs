@@ -149,7 +149,11 @@ impl Language for TaggedText {
         Ok(Self::tokens(source, SyntaxMode::Zed))
     }
 
-    fn collect_vscode_tokens(&mut self, source: &str) -> Option<Result<TokenStreams, Self::Error>> {
+    fn collect_vscode_tokens(
+        &mut self,
+        source: &str,
+        _mode: Mode,
+    ) -> Option<Result<TokenStreams, Self::Error>> {
         Some(Ok(Self::tokens(source, SyntaxMode::Vscode)))
     }
 

@@ -102,7 +102,7 @@ impl Language for Fixture {
         }];
         Ok(match mode {
             Mode::SemanticOnly => TokenStreams::SemanticOnly { semantic },
-            Mode::Combined => TokenStreams::Zed {
+            Mode::SyntaxOnly | Mode::Combined => TokenStreams::Zed {
                 captures: vec![Capture {
                     range: 0..2,
                     kind: CaptureId(self.1),

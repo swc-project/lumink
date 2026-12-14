@@ -15,7 +15,7 @@ static METADATA: LanguageMetadata = LanguageMetadata::new(
         token_types: &[],
         token_modifiers: &[],
     },
-    &[Mode::Combined],
+    &[Mode::SyntaxOnly, Mode::Combined],
 );
 
 /// PHP regions in a single file; surrounding template text retains its base style.
@@ -36,9 +36,7 @@ impl std::fmt::Display for PhpError {
             Self::SourceTooLarge => {
                 formatter.write_str("PHP source exceeds the supported 32-bit byte range")
             }
-            Self::UnsupportedMode => {
-                formatter.write_str("PHP syntax requires combined highlighting")
-            }
+            Self::UnsupportedMode => formatter.write_str("PHP requires syntax highlighting"),
             Self::Syntax(error) => write!(formatter, "PHP syntax output: {error}"),
         }
     }
@@ -61,7 +59,7 @@ impl Language for Php {
     }
 
     fn collect_tokens(&mut self, source: &str, mode: Mode) -> Result<TokenStreams, Self::Error> {
-        if mode != Mode::Combined {
+        if mode == Mode::SemanticOnly {
             return Err(PhpError::UnsupportedMode);
         }
         collect::collect(source, lumink_core::SyntaxMode::Zed)
@@ -71,7 +69,11 @@ impl Language for Php {
         Ok(Vec::new())
     }
 
-    fn collect_vscode_tokens(&mut self, source: &str) -> Option<Result<TokenStreams, Self::Error>> {
+    fn collect_vscode_tokens(
+        &mut self,
+        source: &str,
+        _mode: Mode,
+    ) -> Option<Result<TokenStreams, Self::Error>> {
         Some(collect::collect(source, lumink_core::SyntaxMode::Vscode))
     }
 }

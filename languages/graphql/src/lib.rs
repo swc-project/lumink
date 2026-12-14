@@ -16,7 +16,7 @@ static METADATA: LanguageMetadata = LanguageMetadata::new(
         token_types: &[],
         token_modifiers: &[],
     },
-    &[Mode::Combined],
+    &[Mode::SyntaxOnly, Mode::Combined],
 );
 
 /// GraphQL queries, mutations, subscriptions, fragments and schema definitions.
@@ -61,13 +61,17 @@ impl Language for Graphql {
     }
 
     fn collect_tokens(&mut self, source: &str, mode: Mode) -> Result<TokenStreams, Self::Error> {
-        if mode != Mode::Combined {
+        if mode == Mode::SemanticOnly {
             return Err(GraphqlError::UnsupportedMode);
         }
         collect::collect(source, SyntaxMode::Zed)
     }
 
-    fn collect_vscode_tokens(&mut self, source: &str) -> Option<Result<TokenStreams, Self::Error>> {
+    fn collect_vscode_tokens(
+        &mut self,
+        source: &str,
+        _mode: Mode,
+    ) -> Option<Result<TokenStreams, Self::Error>> {
         Some(collect::collect(source, SyntaxMode::Vscode))
     }
 

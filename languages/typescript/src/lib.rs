@@ -53,14 +53,15 @@ macro_rules! language {
                 source: &str,
                 mode: Mode,
             ) -> Result<TokenStreams, Self::Error> {
-                if mode != Mode::Combined {
+                if mode == Mode::SemanticOnly {
                     return Err(TypeScriptError::UnsupportedMode);
                 }
                 collect::collect_token_streams(
                     source,
                     Profile::$profile,
                     self.builtins,
-                    collect::TokenRequest::Combined(SyntaxMode::Zed),
+                    mode,
+                    SyntaxMode::Zed,
                 )
             }
             fn collect_semantic_tokens(
@@ -71,19 +72,22 @@ macro_rules! language {
                     source,
                     Profile::$profile,
                     self.builtins,
-                    collect::TokenRequest::SemanticOnly,
+                    Mode::SemanticOnly,
+                    SyntaxMode::Zed,
                 )
                 .map(TokenStreams::into_semantic_tokens)
             }
             fn collect_vscode_tokens(
                 &mut self,
                 source: &str,
+                mode: Mode,
             ) -> Option<Result<TokenStreams, Self::Error>> {
                 Some(collect::collect_token_streams(
                     source,
                     Profile::$profile,
                     self.builtins,
-                    collect::TokenRequest::Combined(SyntaxMode::Vscode),
+                    mode,
+                    SyntaxMode::Vscode,
                 ))
             }
         }
@@ -132,9 +136,7 @@ impl std::fmt::Display for TypeScriptError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::Syntax(error) => write!(f, "syntax output: {error}"),
-            Self::UnsupportedMode => {
-                f.write_str("this frontend only supports combined highlighting")
-            }
+            Self::UnsupportedMode => f.write_str("this frontend requires syntax highlighting"),
             Self::SourceTooLarge => f.write_str("source exceeds the SWC byte range"),
         }
     }

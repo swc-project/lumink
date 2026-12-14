@@ -82,7 +82,7 @@ fn collect_zed(source: &str) -> TokenStreams {
 
 #[inline(never)]
 fn collect_textmate(source: &str) -> TokenStreams {
-    Go.collect_vscode_tokens(black_box(source))
+    Go.collect_vscode_tokens(black_box(source), Mode::Combined)
         .unwrap()
         .unwrap()
 }

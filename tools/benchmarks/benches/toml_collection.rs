@@ -50,7 +50,9 @@ fn collect_zed(source: &str) -> TokenStreams {
 
 #[inline(never)]
 fn collect_textmate(source: &str) -> TokenStreams {
-    Toml.collect_vscode_tokens(source).unwrap().unwrap()
+    Toml.collect_vscode_tokens(source, Mode::Combined)
+        .unwrap()
+        .unwrap()
 }
 
 #[inline(never)]

@@ -17,8 +17,9 @@ const MAX_REVISIONS: usize = 128;
 /// Rust highlighting for successive revisions of one virtual file.
 ///
 /// Pass a session to [`Highlighter`](lumink_core::Highlighter) in place of
-/// [`Rust`](crate::Rust). Each request replaces the entire file. The database
-/// is created on first use and periodically rebuilt to limit retained history.
+/// [`Rust`](crate::Rust). Each semantic request replaces the entire file.
+/// Syntax-only requests bypass the database, which is initialized on first
+/// semantic use and periodically rebuilt to limit retained history.
 /// Scope a session to one editor document or one batch of embedded Rust blocks.
 ///
 /// ```
@@ -69,13 +70,18 @@ impl Language for RustSession {
     }
 
     fn collect_tokens(&mut self, source: &str, mode: Mode) -> Result<TokenStreams, Self::Error> {
-        collect::tokens(source, mode.into(), Some(self))
+        collect::tokens(source, mode, SyntaxMode::Zed, Some(self))
     }
 
-    fn collect_vscode_tokens(&mut self, source: &str) -> Option<Result<TokenStreams, Self::Error>> {
+    fn collect_vscode_tokens(
+        &mut self,
+        source: &str,
+        mode: Mode,
+    ) -> Option<Result<TokenStreams, Self::Error>> {
         Some(collect::tokens(
             source,
-            collect::Request::Combined(SyntaxMode::Vscode),
+            mode,
+            SyntaxMode::Vscode,
             Some(self),
         ))
     }
@@ -139,7 +145,7 @@ fn configure_file(change: &mut ChangeWithProcMacros, file: FileId) -> Result<(),
 
 #[cfg(test)]
 mod tests {
-    use lumink_core::tokenize_semantic;
+    use lumink_core::{tokenize_semantic, tokenize_with_syntax};
 
     use super::*;
     use crate::Rust;
@@ -161,5 +167,21 @@ mod tests {
         session.reset();
         assert!(session.host.is_none());
         assert_eq!(session.revisions, 0);
+    }
+
+    #[test]
+    fn syntax_only_never_opens_or_updates_the_database() {
+        let mut session = RustSession::default();
+        for syntax in [SyntaxMode::Zed, SyntaxMode::Vscode] {
+            let doc =
+                tokenize_with_syntax(&mut session, "fn f() {}", Mode::SyntaxOnly, syntax).unwrap();
+            assert_eq!(doc.syntax_mode(), Some(syntax));
+            assert!(session.host.is_none());
+        }
+        session.collect_tokens("fn g() {}", Mode::Combined).unwrap();
+        session
+            .collect_tokens("fn h() {}", Mode::SyntaxOnly)
+            .unwrap();
+        assert_eq!(session.revisions, 1);
     }
 }

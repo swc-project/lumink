@@ -28,11 +28,12 @@ static METADATA: LanguageMetadata = LanguageMetadata {
     language: "rust",
     capture_names: syntax::CAPTURE_NAMES,
     legend: semantic::LEGEND,
-    modes: &[Mode::Combined, Mode::SemanticOnly],
+    modes: &[Mode::SyntaxOnly, Mode::Combined, Mode::SemanticOnly],
     semantic_fallbacks: defaults::FALLBACKS,
 };
 
-/// Rust 2024 highlighting from an isolated native rust-analyzer database.
+/// Rust 2024 highlighting. Syntax-only requests parse directly.
+/// Semantic analysis uses an isolated rust-analyzer database.
 /// For repeated edits or a document's Rust code blocks, see [`RustSession`].
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Rust;
@@ -76,14 +77,14 @@ impl Language for Rust {
     }
 
     fn collect_tokens(&mut self, source: &str, mode: Mode) -> Result<TokenStreams, Self::Error> {
-        collect::tokens(source, mode.into(), None)
+        collect::tokens(source, mode, SyntaxMode::Zed, None)
     }
 
-    fn collect_vscode_tokens(&mut self, source: &str) -> Option<Result<TokenStreams, Self::Error>> {
-        Some(collect::tokens(
-            source,
-            collect::Request::Combined(SyntaxMode::Vscode),
-            None,
-        ))
+    fn collect_vscode_tokens(
+        &mut self,
+        source: &str,
+        mode: Mode,
+    ) -> Option<Result<TokenStreams, Self::Error>> {
+        Some(collect::tokens(source, mode, SyntaxMode::Vscode, None))
     }
 }

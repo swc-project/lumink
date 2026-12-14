@@ -37,7 +37,7 @@ fn zed(source: &str) -> TokenStreams {
 fn textmate(source: &str) -> TokenStreams {
     black_box(
         TypeScript::default()
-            .collect_vscode_tokens(black_box(source))
+            .collect_vscode_tokens(black_box(source), Mode::Combined)
             .unwrap()
             .unwrap(),
     )

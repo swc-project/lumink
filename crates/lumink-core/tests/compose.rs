@@ -566,7 +566,7 @@ fn overlapping_semantic_sweep_matches_pointwise_precedence() {
                     token(b.start, b.end, 0, 0),
                 ];
                 let streams = match mode {
-                    Mode::Combined => TokenStreams::Zed {
+                    Mode::SyntaxOnly | Mode::Combined => TokenStreams::Zed {
                         captures: vec![capture(0, 6, 0)],
                         semantic,
                     },
@@ -594,7 +594,7 @@ fn overlapping_semantic_sweep_matches_pointwise_precedence() {
                         })
                         .unwrap();
                     let lower = match mode {
-                        Mode::Combined => captured,
+                        Mode::SyntaxOnly | Mode::Combined => captured,
                         Mode::SemanticOnly => theme.base_style(),
                     };
                     let overlay = if winner.kind.0 == 0 { parameter } else { class };
@@ -646,7 +646,7 @@ fn composes_complete_recorded_python_and_graphql_overlap_responses() {
         fn collect_tokens(&mut self, _: &str, mode: Mode) -> Result<TokenStreams, Self::Error> {
             let semantic = std::mem::take(&mut self.0);
             Ok(match mode {
-                Mode::Combined => TokenStreams::Zed {
+                Mode::SyntaxOnly | Mode::Combined => TokenStreams::Zed {
                     captures: vec![],
                     semantic,
                 },

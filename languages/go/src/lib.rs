@@ -13,7 +13,7 @@ static METADATA: LanguageMetadata = LanguageMetadata {
     language: "go",
     capture_names: syntax::CAPTURE_NAMES,
     legend: semantic::LEGEND,
-    modes: &[Mode::Combined, Mode::SemanticOnly],
+    modes: &[Mode::SyntaxOnly, Mode::Combined, Mode::SemanticOnly],
     semantic_fallbacks: &[
         SemanticFallback::new(Some("variable"), &["readonly"], &["constant"]),
         SemanticFallback::new(Some("string"), &["format"], &["string.special"]),
@@ -68,7 +68,11 @@ impl Language for Go {
         collect::collect(source, mode, SyntaxMode::Zed)
     }
 
-    fn collect_vscode_tokens(&mut self, source: &str) -> Option<Result<TokenStreams, Self::Error>> {
-        Some(collect::collect(source, Mode::Combined, SyntaxMode::Vscode))
+    fn collect_vscode_tokens(
+        &mut self,
+        source: &str,
+        mode: Mode,
+    ) -> Option<Result<TokenStreams, Self::Error>> {
+        Some(collect::collect(source, mode, SyntaxMode::Vscode))
     }
 }

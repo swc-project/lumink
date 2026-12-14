@@ -22,7 +22,7 @@ static METADATA: LanguageMetadata = LanguageMetadata::new(
         token_types: &[],
         token_modifiers: &[],
     },
-    &[Mode::Combined, Mode::SemanticOnly],
+    &[Mode::SyntaxOnly, Mode::Combined, Mode::SemanticOnly],
 );
 
 /// Source-backed Markdown syntax with Zed and native VS Code vocabularies.
@@ -85,7 +85,7 @@ fn collect(
         ..ParseOptions::default()
     };
     let document = parser::parse_with_options(source, options);
-    if mode == Mode::Combined {
+    if mode != Mode::SemanticOnly {
         let root = document.syntax();
         output.tokens = match syntax {
             SyntaxMode::Zed => TokenStreams::Zed {
@@ -115,8 +115,12 @@ impl Language for Markdown {
         collect(source, mode, SyntaxMode::Zed, false).map(|output| output.tokens)
     }
 
-    fn collect_vscode_tokens(&mut self, source: &str) -> Option<Result<TokenStreams, Self::Error>> {
-        Some(collect(source, Mode::Combined, SyntaxMode::Vscode, false).map(|output| output.tokens))
+    fn collect_vscode_tokens(
+        &mut self,
+        source: &str,
+        mode: Mode,
+    ) -> Option<Result<TokenStreams, Self::Error>> {
+        Some(collect(source, mode, SyntaxMode::Vscode, false).map(|output| output.tokens))
     }
 
     fn collect_embedded_tokens<'source>(

@@ -24,7 +24,7 @@ impl Profile {
                     language: $id,
                     capture_names: syntax::CAPTURE_NAMES,
                     legend: semantic::LEGEND,
-                    modes: &[Mode::Combined],
+                    modes: &[Mode::SyntaxOnly, Mode::Combined],
                     semantic_fallbacks: $fallbacks,
                 };
                 &VALUE

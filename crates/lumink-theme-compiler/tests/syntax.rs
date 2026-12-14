@@ -45,7 +45,7 @@ impl Language for Variables {
             },
         ];
         Ok(match mode {
-            Mode::Combined => TokenStreams::Zed {
+            Mode::SyntaxOnly | Mode::Combined => TokenStreams::Zed {
                 captures: vec![Capture {
                     range: 0..5,
                     kind: CaptureId(0),

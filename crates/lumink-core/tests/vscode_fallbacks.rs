@@ -57,7 +57,11 @@ impl Language for Tokens {
         })
     }
 
-    fn collect_vscode_tokens(&mut self, source: &str) -> Option<Result<TokenStreams, Self::Error>> {
+    fn collect_vscode_tokens(
+        &mut self,
+        source: &str,
+        _mode: Mode,
+    ) -> Option<Result<TokenStreams, Self::Error>> {
         let mut builder = VscodeSyntaxBuilder::new();
         builder.push_run(0..source.len() as u32, &["source.test"]);
         let syntax = builder.finish(source).unwrap();

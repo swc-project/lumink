@@ -20,7 +20,11 @@ impl Language for SyntaxOnly {
         unreachable!()
     }
 
-    fn collect_vscode_tokens(&mut self, _: &str) -> Option<Result<TokenStreams, Self::Error>> {
+    fn collect_vscode_tokens(
+        &mut self,
+        _: &str,
+        _mode: Mode,
+    ) -> Option<Result<TokenStreams, Self::Error>> {
         Some(Ok(TokenStreams::Vscode {
             syntax: self.0.take().unwrap(),
             semantic: Vec::new(),
@@ -77,7 +81,10 @@ fn preserves_every_installed_rust_analyzer_semantic_scope_default() {
 
 #[test]
 fn composes_context_selectors_semantics_and_theme_controlled_mutable_defaults() {
-    let TokenStreams::Vscode { syntax, .. } = Rust.collect_vscode_tokens(SOURCE).unwrap().unwrap()
+    let TokenStreams::Vscode { syntax, .. } = Rust
+        .collect_vscode_tokens(SOURCE, Mode::Combined)
+        .unwrap()
+        .unwrap()
     else {
         unreachable!()
     };

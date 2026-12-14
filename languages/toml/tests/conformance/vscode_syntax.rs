@@ -54,8 +54,10 @@ fn check_semantics(path: &Path) {
     let semantic_only =
         tokenize_with_syntax(&mut Toml, &source, Mode::SemanticOnly, SyntaxMode::Vscode).unwrap();
     let independent = tokenize_semantic(&mut Toml, &source).unwrap();
-    let TokenStreams::Vscode { semantic: raw, .. } =
-        Toml.collect_vscode_tokens(&source).unwrap().unwrap()
+    let TokenStreams::Vscode { semantic: raw, .. } = Toml
+        .collect_vscode_tokens(&source, Mode::Combined)
+        .unwrap()
+        .unwrap()
     else {
         unreachable!()
     };

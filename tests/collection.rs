@@ -7,10 +7,32 @@ use lumink_core::{
     tokenize_with_syntax,
 };
 
+fn assert_syntax_only<L: Language>(language: &mut L, source: &str)
+where
+    L::Error: Debug,
+{
+    for syntax in [SyntaxMode::Zed, SyntaxMode::Vscode] {
+        let doc = tokenize_with_syntax(language, source, Mode::SyntaxOnly, syntax).unwrap();
+        assert_eq!(doc.mode(), Mode::SyntaxOnly);
+        assert_eq!(doc.syntax_mode(), Some(syntax));
+        assert!(doc.semantic_tokens().is_empty());
+        assert!(
+            encode_semantic_tokens(&doc, PositionEncoding::Utf16)
+                .unwrap()
+                .is_empty()
+        );
+        match syntax {
+            SyntaxMode::Zed => assert!(!doc.captures().unwrap().is_empty()),
+            SyntaxMode::Vscode => assert!(doc.vscode_syntax().unwrap().runs().len() > 0),
+        }
+    }
+}
+
 fn assert_semantic_export<L: Language>(mut language: L, source: &str)
 where
     L::Error: Debug,
 {
+    assert_syntax_only(&mut language, source);
     let semantic = tokenize_semantic(&mut language, source).unwrap();
     assert_eq!(semantic.source(), source);
     assert_eq!(semantic.mode(), Mode::SemanticOnly);
@@ -119,4 +141,19 @@ fn php_semantic_export_remains_empty_in_both_syntax_modes() {
         lumink_language_php::Php,
         "<main><?php echo 'café😀'; ?></main>\r\n",
     );
+}
+
+#[test]
+fn syntax_only_covers_graphql_and_all_script_variants() {
+    use lumink_language_typescript::{JavaScript, Json, Jsonc, Jsx, Tsx};
+
+    assert_syntax_only(
+        &mut lumink_language_graphql::Graphql,
+        "query { user { id } }",
+    );
+    assert_syntax_only(&mut JavaScript::default(), "const name = undefined;");
+    assert_syntax_only(&mut Tsx::default(), "const el = <Box>{name}</Box>;");
+    assert_syntax_only(&mut Jsx::default(), "const el = <Box>{name}</Box>;");
+    assert_syntax_only(&mut Json::default(), r#"{"name":"示例"}"#);
+    assert_syntax_only(&mut Jsonc::default(), "// 😀\r\n{\"name\":true,}");
 }

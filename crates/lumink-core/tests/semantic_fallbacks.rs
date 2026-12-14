@@ -79,7 +79,7 @@ impl Language for Names {
             },
         ];
         Ok(match mode {
-            Mode::Combined => TokenStreams::Zed {
+            Mode::SyntaxOnly | Mode::Combined => TokenStreams::Zed {
                 captures: vec![],
                 semantic,
             },

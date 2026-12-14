@@ -113,6 +113,11 @@ pub fn compare<L: lumink_core::Language>(
     }
     for &mode in language.metadata().modes {
         let document = tokenize(language, &input.source, mode).unwrap();
+        if mode == Mode::SyntaxOnly {
+            assert!(document.semantic_tokens().is_empty(), "{}", input.name);
+            assert!(document.captures().is_some());
+            continue;
+        }
         assert_eq!(
             document.semantic_tokens(),
             expected.tokens,

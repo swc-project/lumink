@@ -45,7 +45,7 @@ fn zed(source: &str) -> TokenStreams {
 #[bench::templates_2048(Case::Templates(2048).source())]
 fn vscode(source: &str) -> TokenStreams {
     black_box(
-        Php.collect_vscode_tokens(black_box(source))
+        Php.collect_vscode_tokens(black_box(source), Mode::Combined)
             .unwrap()
             .unwrap(),
     )

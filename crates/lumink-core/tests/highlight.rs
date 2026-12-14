@@ -24,7 +24,7 @@ impl Language for LanguageProbe {
         self.analyses.set(self.analyses.get() + 1);
         let semantic = vec![token(0, 3, 0, 1)];
         Ok(match mode {
-            Mode::Combined => TokenStreams::Zed {
+            Mode::SyntaxOnly | Mode::Combined => TokenStreams::Zed {
                 captures: vec![capture(0, 3, 0)],
                 semantic,
             },
@@ -40,7 +40,11 @@ impl Language for LanguageProbe {
         Ok(vec![token(0, 3, 1, 0)])
     }
 
-    fn collect_vscode_tokens(&mut self, source: &str) -> Option<Result<TokenStreams, Self::Error>> {
+    fn collect_vscode_tokens(
+        &mut self,
+        source: &str,
+        _mode: Mode,
+    ) -> Option<Result<TokenStreams, Self::Error>> {
         self.analyses.set(self.analyses.get() + 1);
         let mut syntax = VscodeSyntaxBuilder::new();
         syntax.push_layer(0..source.len() as u32, &["source.test"]);

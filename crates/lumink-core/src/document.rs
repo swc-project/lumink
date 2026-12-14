@@ -12,6 +12,7 @@ use crate::{
 pub struct TokenizedDocument<'source> {
     source: &'source str,
     metadata: &'static LanguageMetadata,
+    mode: Mode,
     streams: TokenStreams,
 }
 
@@ -24,14 +25,10 @@ impl<'source> TokenizedDocument<'source> {
         self.metadata
     }
 
-    /// Report the streams carried by this document. Semantic-only collection
-    /// reports `SemanticOnly`; the language's coloring capabilities remain in
-    /// [`LanguageMetadata::modes`].
+    /// Report the requested mode even when a combined document has no semantic
+    /// tokens. Independent semantic export always reports SemanticOnly.
     pub fn mode(&self) -> Mode {
-        match self.streams {
-            TokenStreams::Zed { .. } | TokenStreams::Vscode { .. } => Mode::Combined,
-            TokenStreams::SemanticOnly { .. } => Mode::SemanticOnly,
-        }
+        self.mode
     }
 
     pub fn captures(&self) -> Option<&[Capture]> {
@@ -41,7 +38,7 @@ impl<'source> TokenizedDocument<'source> {
         }
     }
 
-    /// Semantic-only documents carry only semantics and have no syntax mode.
+    /// Semantic-only documents have no syntax mode.
     pub fn syntax_mode(&self) -> Option<SyntaxMode> {
         match self.streams {
             TokenStreams::Zed { .. } => Some(SyntaxMode::Zed),
@@ -181,7 +178,7 @@ pub fn tokenize_semantic<'source, L: Language + ?Sized>(
         .collect(language, source)
 }
 
-/// Select a combined syntax vocabulary. Semantic-only collection skips syntax.
+/// Select a syntax vocabulary. Semantic-only collection skips syntax.
 pub fn tokenize_with_syntax<'source, L: Language + ?Sized>(
     language: &mut L,
     source: &'source str,
@@ -202,8 +199,7 @@ pub(crate) struct Collection {
 
 #[derive(Clone, Copy)]
 enum Request {
-    Combined(SyntaxMode),
-    SemanticOnly,
+    Highlight(Mode, SyntaxMode),
     SemanticExport,
 }
 
@@ -219,10 +215,7 @@ impl Collection {
         }
         Ok(Self {
             metadata,
-            request: match mode {
-                Mode::Combined => Request::Combined(syntax),
-                Mode::SemanticOnly => Request::SemanticOnly,
-            },
+            request: Request::Highlight(mode, syntax),
         })
     }
 
@@ -246,25 +239,20 @@ impl Collection {
         u32::try_from(source.len())
             .map_err(|_| TokenizeError::Invalid(InvalidOutput::SourceTooLarge))?;
         let (streams, mode, syntax) = match self.request {
-            Request::Combined(SyntaxMode::Vscode) => (
-                language
-                    .collect_vscode_tokens(source)
-                    .ok_or(TokenizeError::Invalid(InvalidOutput::UnsupportedSyntax(
-                        SyntaxMode::Vscode,
-                    )))?,
-                Mode::Combined,
-                Some(SyntaxMode::Vscode),
-            ),
-            Request::Combined(SyntaxMode::Zed) => (
-                language.collect_tokens(source, Mode::Combined),
-                Mode::Combined,
-                Some(SyntaxMode::Zed),
-            ),
-            Request::SemanticOnly => (
+            Request::Highlight(Mode::SemanticOnly, _) => (
                 language.collect_tokens(source, Mode::SemanticOnly),
                 Mode::SemanticOnly,
                 None,
             ),
+            Request::Highlight(mode, syntax) => {
+                let streams = match syntax {
+                    SyntaxMode::Zed => language.collect_tokens(source, mode),
+                    SyntaxMode::Vscode => language.collect_vscode_tokens(source, mode).ok_or(
+                        TokenizeError::Invalid(InvalidOutput::UnsupportedSyntax(syntax)),
+                    )?,
+                };
+                (streams, mode, Some(syntax))
+            }
             Request::SemanticExport => (
                 language
                     .collect_semantic_tokens(source)
@@ -290,14 +278,10 @@ impl Collection {
     {
         u32::try_from(source.len())
             .map_err(|_| TokenizeError::Invalid(InvalidOutput::SourceTooLarge))?;
-        let (mode, syntax) = match self.request {
-            Request::Combined(syntax) => (Mode::Combined, syntax),
-            Request::SemanticOnly => (Mode::SemanticOnly, SyntaxMode::Zed),
-            Request::SemanticExport => {
-                return self
-                    .collect(language, source)
-                    .map(|tokens| (tokens, Vec::new()));
-            }
+        let Request::Highlight(mode, syntax) = self.request else {
+            return self
+                .collect(language, source)
+                .map(|tokens| (tokens, Vec::new()));
         };
         let Some(output) = language.collect_embedded_tokens(source, mode, syntax) else {
             return self
@@ -313,7 +297,7 @@ impl Collection {
                 source,
                 tokens,
                 mode,
-                (mode == Mode::Combined).then_some(syntax),
+                (mode != Mode::SemanticOnly).then_some(syntax),
             )
             .map_err(TokenizeError::Invalid)?;
         normalize_regions(source, &mut embedded).map_err(TokenizeError::Invalid)?;
@@ -330,9 +314,16 @@ impl Collection {
         let mut document = TokenizedDocument {
             source,
             metadata: self.metadata,
+            mode,
             streams,
         };
-        let returned = document.mode();
+        let returned = match document.syntax_mode() {
+            None => Mode::SemanticOnly,
+            Some(_) if mode == Mode::SyntaxOnly && document.semantic_tokens().is_empty() => {
+                Mode::SyntaxOnly
+            }
+            Some(_) => Mode::Combined,
+        };
         if returned != mode {
             return Err(InvalidOutput::WrongOutputMode {
                 requested: mode,

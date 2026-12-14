@@ -9,7 +9,10 @@ fn syntax_only_php_has_an_explicit_empty_semantic_contract() {
     let source = "<?php function greet(string $name): string { return $name; }";
     let document = tokenize(&mut Php, source, Mode::Combined).unwrap();
     assert_eq!(document.metadata().language, "php");
-    assert_eq!(document.metadata().modes, &[Mode::Combined]);
+    assert_eq!(
+        document.metadata().modes,
+        &[Mode::SyntaxOnly, Mode::Combined]
+    );
     assert!(document.metadata().legend.token_types.is_empty());
     assert!(document.metadata().legend.token_modifiers.is_empty());
     assert!(!document.captures().unwrap().is_empty());

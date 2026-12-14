@@ -168,10 +168,6 @@ impl TokenFacts<'_> {
     pub(super) fn builtin(self) -> Option<Kind> {
         self.name.filter(|mark| mark.builtin).map(|mark| mark.kind)
     }
-
-    pub(super) fn is_import(self) -> bool {
-        matches!(self.string, Some(StringRole::Import(_)))
-    }
 }
 
 #[derive(Default)]

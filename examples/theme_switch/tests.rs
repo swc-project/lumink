@@ -19,9 +19,13 @@ impl Language for CountingGo {
         Go.collect_tokens(source, mode)
     }
 
-    fn collect_vscode_tokens(&mut self, source: &str) -> Option<Result<TokenStreams, Self::Error>> {
+    fn collect_vscode_tokens(
+        &mut self,
+        source: &str,
+        mode: Mode,
+    ) -> Option<Result<TokenStreams, Self::Error>> {
         self.textmate += 1;
-        Go.collect_vscode_tokens(source)
+        Go.collect_vscode_tokens(source, mode)
     }
 }
 

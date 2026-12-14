@@ -89,6 +89,7 @@ impl<'a> Collector<'a> {
         let mut roles = Self::default();
         roles.mark(&file.pkg_name, NameRole::Package);
         for import in &file.imports {
+            roles.names.insert(import.path.pos, NameRole::Import);
             if let Some(name) = &import.name {
                 roles.mark(name, NameRole::Import);
             }

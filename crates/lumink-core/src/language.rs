@@ -121,6 +121,7 @@ pub trait Language {
     /// Project tokens in absolute UTF-8 coordinates. The core accepts streams
     /// in any order and preserves the emission order of identical captures.
     /// Preserve the semantic type and modifier indices declared in the Legend.
+    /// SyntaxOnly must skip semantic analysis and return an empty semantic vector.
     fn collect_tokens(&mut self, source: &str, mode: Mode) -> Result<TokenStreams, Self::Error>;
 
     /// Collect semantics independently of semantic-only coloring support.
@@ -144,11 +145,14 @@ pub trait Language {
             .map(TokenStreams::into_semantic_tokens)
     }
 
-    /// Collect native TextMate scope stacks and the same semantic stream as
-    /// combined Zed output. Return None when this syntax has no implementation.
+    /// Collect native TextMate scope stacks for SyntaxOnly or Combined.
+    /// Only Combined includes the same semantic stream as the Zed projection.
+    /// Return None if this vocabulary is not implemented. SemanticOnly requests
+    /// always use collect_tokens, independently of the theme.
     fn collect_vscode_tokens(
         &mut self,
         _source: &str,
+        _mode: Mode,
     ) -> Option<Result<TokenStreams, Self::Error>> {
         None
     }
@@ -192,8 +196,12 @@ impl<L: Language + ?Sized> Language for &mut L {
         (**self).collect_semantic_tokens(source)
     }
 
-    fn collect_vscode_tokens(&mut self, source: &str) -> Option<Result<TokenStreams, Self::Error>> {
-        (**self).collect_vscode_tokens(source)
+    fn collect_vscode_tokens(
+        &mut self,
+        source: &str,
+        mode: Mode,
+    ) -> Option<Result<TokenStreams, Self::Error>> {
+        (**self).collect_vscode_tokens(source, mode)
     }
 
     fn collect_embedded_tokens<'source>(

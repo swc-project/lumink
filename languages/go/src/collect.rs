@@ -16,26 +16,41 @@ pub(super) fn collect(
 ) -> Result<TokenStreams, GoError> {
     u32::try_from(source.len()).map_err(|_| GoError::SourceTooLarge)?;
     match (mode, syntax) {
-        (Mode::SemanticOnly, _) => collect_selected::<()>(source),
-        (Mode::Combined, SyntaxMode::Zed) => collect_selected::<syntax::Projection>(source),
-        (Mode::Combined, SyntaxMode::Vscode) => collect_selected::<vscode::Projection>(source),
+        (Mode::SemanticOnly, _) => collect_selected::<(), true>(source),
+        (Mode::SyntaxOnly, SyntaxMode::Zed) => {
+            collect_selected::<syntax::Projection, false>(source)
+        }
+        (Mode::SyntaxOnly, SyntaxMode::Vscode) => {
+            collect_selected::<vscode::Projection, false>(source)
+        }
+        (Mode::Combined, SyntaxMode::Zed) => collect_selected::<syntax::Projection, true>(source),
+        (Mode::Combined, SyntaxMode::Vscode) => {
+            collect_selected::<vscode::Projection, true>(source)
+        }
     }
 }
 
-fn collect_selected<S: SyntaxProjection>(source: &str) -> Result<TokenStreams, GoError> {
+fn collect_selected<S: SyntaxProjection, const SEMANTIC: bool>(
+    source: &str,
+) -> Result<TokenStreams, GoError> {
     let (syntax, semantic) = match gosyn::parse_source_with_tokens(source) {
         Ok((file, tokens)) => {
-            let (facts, context) = semantic::analyze(&file, source, &tokens);
+            // Syntax can use structural roles without resolving declarations.
+            let (facts, context) = if SEMANTIC {
+                semantic::analyze(&file, source, &tokens)
+            } else {
+                Default::default()
+            };
             let syntax = S::collect(&file, &facts, context);
             drop(file);
-            project(source, tokens.iter(), Some(&facts), syntax)
+            project::<S, SEMANTIC>(source, tokens.iter(), Some(&facts), syntax)
         }
         Err(_) => {
             // A failed parse returns no spans. Scan the whole file so tokens after
             // the syntax error are included and later lexical errors still surface.
             let tokens = gosyn::tokenize_source(source)
                 .map_err(|error| GoError::Lexical(error.to_string()))?;
-            project(source, lexical_spans(source, tokens), None, S::default())
+            project::<S, SEMANTIC>(source, lexical_spans(source, tokens), None, S::default())
         }
     };
     // Release the tokens and binding tables before normalizing TextMate scopes.
@@ -66,13 +81,19 @@ fn lexical_spans(
     })
 }
 
-fn project<S: SyntaxProjection>(
+fn project<S: SyntaxProjection, const SEMANTIC: bool>(
     source: &str,
     tokens: impl ExactSizeIterator<Item = impl Borrow<TokenSpan>>,
     facts: Option<&semantic::Facts>,
     mut syntax: S,
 ) -> (S, Vec<SemanticToken>) {
     syntax.begin_tokens(source, tokens.len());
+    if !SEMANTIC {
+        for token in tokens {
+            syntax.token(source, token.borrow(), TokenFacts::default());
+        }
+        return (syntax, Vec::new());
+    }
     let mut semantic = semantic::Projection::new(source, facts);
     for token in tokens {
         let token = token.borrow();
@@ -134,8 +155,8 @@ impl SyntaxProjection for vscode::Projection {
         self.begin_tokens(source);
     }
 
-    fn token(&mut self, source: &str, token: &TokenSpan, facts: TokenFacts<'_>) {
-        self.token(source, token, facts.is_import());
+    fn token(&mut self, source: &str, token: &TokenSpan, _: TokenFacts<'_>) {
+        self.token(source, token);
     }
 
     fn finish(self, source: &str, semantic: Vec<SemanticToken>) -> Result<TokenStreams, GoError> {
@@ -209,5 +230,23 @@ func shadow(len func(string) int) int { return len("fmt") }
             .map(|(range, _)| range)
             .collect();
         assert_eq!(imports, [first_range("fmt")]);
+    }
+
+    #[test]
+    fn syntax_only_distinguishes_import_paths_from_ordinary_strings() {
+        let source = "package 示例\nimport (\n _ \"fmt\"\n)\nvar s = \"fmt\"";
+        let TokenStreams::Vscode { syntax, semantic } =
+            collect(source, Mode::SyntaxOnly, SyntaxMode::Vscode).unwrap()
+        else {
+            panic!("expected native scopes")
+        };
+        assert!(semantic.is_empty());
+        let ranges: Vec<_> = syntax
+            .runs()
+            .filter(|(_, s)| s.contains("entity.name.import.go"))
+            .map(|(r, _)| r)
+            .collect();
+        let start = source.find("fmt").unwrap() as u32;
+        assert_eq!(ranges, [start..start + 3]);
     }
 }

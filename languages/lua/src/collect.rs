@@ -13,6 +13,12 @@ pub(super) fn collect(
     syntax: SyntaxMode,
 ) -> Result<TokenStreams, LuaError> {
     match (mode, syntax) {
+        (Mode::SyntaxOnly, SyntaxMode::Zed) => {
+            syntax_only(root, source, syntax::Collector::new(source))
+        }
+        (Mode::SyntaxOnly, SyntaxMode::Vscode) => {
+            syntax_only(root, source, vscode::Collector::new(source))
+        }
         (Mode::SemanticOnly, _) => run(root, source, version, ()),
         (Mode::Combined, SyntaxMode::Zed) => {
             run(root, source, version, syntax::Collector::new(source))
@@ -21,6 +27,19 @@ pub(super) fn collect(
             run(root, source, version, vscode::Collector::new(source))
         }
     }
+}
+
+fn syntax_only(
+    root: &LuaSyntaxNode,
+    source: &str,
+    mut syntax: impl SyntaxCollector,
+) -> Result<TokenStreams, LuaError> {
+    let tokens = walk::collect(root, &mut syntax);
+    let mut projection = syntax.into_projection();
+    for token in tokens {
+        projection.token(&token);
+    }
+    projection.finish(source, Vec::new())
 }
 
 fn run<S: SyntaxCollector>(

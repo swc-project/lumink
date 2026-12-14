@@ -47,41 +47,38 @@ vocabulary! { TokenKind, TOKEN_TYPES, {
 }}
 
 pub(super) fn collect(source: &str, mode: Mode) -> TokenStreams {
-    let output = analyze(source, mode == Mode::Combined, None);
-    if output.combined {
-        TokenStreams::Zed {
-            captures: output.captures,
-            semantic: output.semantic,
-        }
-    } else {
-        TokenStreams::SemanticOnly {
-            semantic: output.semantic,
-        }
+    let (captures, semantic) = analyze(source, mode, None);
+    match mode {
+        Mode::SyntaxOnly | Mode::Combined => TokenStreams::Zed { captures, semantic },
+        Mode::SemanticOnly => TokenStreams::SemanticOnly { semantic },
     }
 }
 
-pub(super) fn collect_vscode(source: &str) -> Result<TokenStreams, InvalidOutput> {
+pub(super) fn collect_vscode(source: &str, mode: Mode) -> Result<TokenStreams, InvalidOutput> {
     let mut scopes = vscode::Collector::new(source);
-    let output = analyze(source, false, Some(&mut scopes));
+    let (_, semantic) = analyze(source, mode, Some(&mut scopes));
     Ok(TokenStreams::Vscode {
         syntax: scopes.finish()?,
-        semantic: output.semantic,
+        semantic,
     })
 }
 
 fn analyze<'source>(
     source: &'source str,
-    combined: bool,
+    mode: Mode,
     mut scopes: Option<&mut vscode::Collector<'source>>,
-) -> Collector<'source> {
+) -> (Vec<Capture>, Vec<SemanticToken>) {
     let syntax = taplo::parser::parse(source).into_syntax();
-    let document_comments = document_comments(source, &syntax);
+    let zed = scopes.is_none() && mode != Mode::SemanticOnly;
+
     let mut output = Collector {
         source,
-        combined,
+        zed,
         captures: Vec::new(),
-        semantic: Vec::new(),
-        document_comments,
+        semantic: (mode != Mode::SyntaxOnly).then(|| SemanticProjection {
+            comments: document_comments(source, &syntax),
+            tokens: Vec::new(),
+        }),
     };
     for element in syntax.descendants_with_tokens() {
         match element {
@@ -95,11 +92,16 @@ fn analyze<'source>(
                 if let Some(scopes) = &mut scopes {
                     scopes.token(&token, role);
                 }
-                output.token(&token, role);
+                if zed || mode != Mode::SyntaxOnly {
+                    output.token(&token, role);
+                }
             }
         }
     }
-    output
+    (
+        output.captures,
+        output.semantic.map_or_else(Vec::new, |s| s.tokens),
+    )
 }
 
 fn is_header(kind: SyntaxKind) -> bool {
@@ -136,15 +138,19 @@ impl TokenRole {
 
 struct Collector<'source> {
     source: &'source str,
-    combined: bool,
+    zed: bool,
     captures: Vec<Capture>,
-    semantic: Vec<SemanticToken>,
-    document_comments: DocumentComments,
+    semantic: Option<SemanticProjection>,
+}
+
+struct SemanticProjection {
+    comments: DocumentComments,
+    tokens: Vec<SemanticToken>,
 }
 
 impl Collector<'_> {
     fn capture(&mut self, range: std::ops::Range<u32>, kind: CaptureKind) {
-        if self.combined && !range.is_empty() {
+        if self.zed && !range.is_empty() {
             self.captures.push(Capture {
                 range,
                 kind: CaptureId(kind as u32),
@@ -153,8 +159,10 @@ impl Collector<'_> {
     }
 
     fn semantic(&mut self, range: std::ops::Range<u32>, kind: TokenKind) {
-        if !range.is_empty() {
-            self.semantic.push(SemanticToken {
+        if let Some(semantic) = &mut self.semantic
+            && !range.is_empty()
+        {
+            semantic.tokens.push(SemanticToken {
                 range,
                 kind: TokenTypeId(kind as u32),
                 modifiers: 0,
@@ -171,7 +179,9 @@ impl Collector<'_> {
 
         if token.kind() == K::COMMENT {
             self.capture(range.clone(), CaptureKind::Comment);
-            self.comment(token, range);
+            if let Some(semantic) = &self.semantic {
+                self.comment(token, range, semantic.comments);
+            }
             return;
         }
         if key && !matches!(token.kind(), K::PERIOD | K::WHITESPACE | K::NEWLINE) {
@@ -231,7 +241,7 @@ impl Collector<'_> {
     }
 
     fn escapes(&mut self, token: &SyntaxToken, start: u32) {
-        if !self.combined {
+        if !self.zed {
             return;
         }
         let mut chars = token.text().char_indices().peekable();
@@ -274,7 +284,12 @@ impl Collector<'_> {
         }
     }
 
-    fn comment(&mut self, token: &SyntaxToken, range: std::ops::Range<u32>) {
+    fn comment(
+        &mut self,
+        token: &SyntaxToken,
+        range: std::ops::Range<u32>,
+        comments: DocumentComments,
+    ) {
         let text = token.text();
         let content = text[1..].trim_start();
         let prefix = text.len() - content.len();
@@ -283,10 +298,9 @@ impl Collector<'_> {
             .map_or(&self.source[..range.start as usize], |(_, line)| line)
             .trim()
             .is_empty();
-        let keyword = if range.start < self.document_comments.end && content.starts_with(":tombi ")
-        {
+        let keyword = if range.start < comments.end && content.starts_with(":tombi ") {
             Some(":tombi")
-        } else if Some(range.start) == self.document_comments.schema_start {
+        } else if Some(range.start) == comments.schema_start {
             Some(":schema")
         } else if content.starts_with("tombi:") {
             Some("tombi:")
@@ -343,6 +357,7 @@ fn header_bracket_range(token: &SyntaxToken) -> Option<std::ops::Range<u32>> {
     Some(range)
 }
 
+#[derive(Clone, Copy)]
 struct DocumentComments {
     end: u32,
     schema_start: Option<u32>,

@@ -119,7 +119,7 @@ impl Language for Reference {
     }
     fn collect_tokens(&mut self, _: &str, mode: Mode) -> Result<TokenStreams, Self::Error> {
         Ok(match mode {
-            Mode::Combined => TokenStreams::Zed {
+            Mode::SyntaxOnly | Mode::Combined => TokenStreams::Zed {
                 captures: self.captures.clone(),
                 semantic: self.semantic.clone(),
             },

@@ -105,7 +105,7 @@ fn every_python_input_matches_textmate_or_its_reviewed_differences() {
 
 #[test]
 fn both_syntaxes_keep_the_existing_combined_only_contract() {
-    assert_eq!(Python.metadata().modes, [Mode::Combined]);
+    assert_eq!(Python.metadata().modes, [Mode::SyntaxOnly, Mode::Combined]);
     assert!(matches!(
         Python.collect_tokens("", Mode::SemanticOnly),
         Err(PythonError::UnsupportedMode)
