@@ -113,6 +113,16 @@ impl LanguageMetadata {
     }
 }
 
+/// Collect tokens for the supplied UTF-8 source. The source length must fit
+/// u32. Token ranges must be nonempty and lie on character boundaries within
+/// this source. IDs and modifier bits must refer to the declared metadata.
+/// The legend may declare up to 32 modifiers. The returned streams must
+/// match the requested mode and syntax.
+///
+/// With debug assertions enabled, the core checks this contract and reports
+/// [`crate::InvalidOutput`]. Other builds trust the implementation. Invalid
+/// output can produce incorrect highlighting or panic during composition,
+/// rendering or encoding.
 pub trait Language {
     type Error;
 

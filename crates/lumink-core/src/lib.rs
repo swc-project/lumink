@@ -1,4 +1,4 @@
-//! Validated native token streams, theme composition, rendering, and LSP encoding.
+//! Native token streams, theme composition, rendering, and LSP encoding.
 
 mod compose;
 mod document;

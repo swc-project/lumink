@@ -10,7 +10,7 @@ use crate::{
 ///
 /// Construction freezes the language vocabulary and binds the theme once.
 /// The language must continue to emit token IDs from that vocabulary. Each call
-/// validates new output and composes it using the same binding, without exposing
+/// composes the new output using the same binding, without exposing
 /// an independently pairable theme and document.
 pub struct Highlighter<L> {
     language: L,
@@ -24,7 +24,8 @@ impl<L: Language> Highlighter<L> {
     ///
     /// # Errors
     ///
-    /// Returns an error for invalid metadata or a language without syntax-only support.
+    /// Returns an error for a language without syntax-only support. Debug builds
+    /// also check the language metadata.
     pub fn new(language: L, theme: &Theme<'_>) -> Result<Self, InvalidOutput> {
         Self::with_mode(language, theme, Mode::default())
     }
@@ -35,7 +36,8 @@ impl<L: Language> Highlighter<L> {
     ///
     /// # Errors
     ///
-    /// Returns an error for an unsupported coloring mode or invalid metadata.
+    /// Returns an error for an unsupported coloring mode. Debug builds also
+    /// check the language metadata.
     /// A missing syntax implementation is reported when collecting a document.
     pub fn with_mode(language: L, theme: &Theme<'_>, mode: Mode) -> Result<Self, InvalidOutput> {
         let collection = Collection::highlighting(language.metadata(), mode, theme.syntax_mode())?;
@@ -116,7 +118,7 @@ impl<L: Language> Highlighter<L> {
     }
 }
 
-/// One validated analysis and its composition over the same borrowed source.
+/// One analysis and its composition over the same borrowed source.
 #[derive(Debug)]
 pub struct HighlightedDocument<'source> {
     tokens: TokenizedDocument<'source>,

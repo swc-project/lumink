@@ -296,7 +296,7 @@ impl VscodeSyntaxBuilder {
     }
 
     /// Register one region. Empty ranges and scope lists have no effect.
-    /// Reversed ranges are rejected by [`Self::finish`].
+    /// The start of each range must not exceed its end.
     #[inline]
     pub fn push_layer(&mut self, range: ByteRange, scopes: LayerScopes) {
         if let Some(layer) = Layer::new(range, scopes) {
@@ -338,13 +338,8 @@ impl VscodeSyntaxBuilder {
         runs.table.ranges.push((range, id));
     }
 
-    /// Emit disjoint runs, excluding physical CR/LF as TextMate does.
-    /// Returns [`InvalidOutput::SourceTooLarge`] when offsets cannot fit u32,
-    /// [`InvalidOutput::VscodeRun`] for invalid exact runs or empty stacks,
-    /// [`InvalidOutput::VscodeOverlap`] for overlapping ordered runs,
-    /// and [`InvalidOutput::VscodeLayer`] for invalid layer ranges.
-    /// All ranges must lie on UTF-8 boundaries within the source.
-    pub fn finish(self, source: &str) -> Result<VscodeSyntax, InvalidOutput> {
+    #[cfg(debug_assertions)]
+    fn validate(&self, source: &str) -> Result<(), InvalidOutput> {
         u32::try_from(source.len()).map_err(|_| InvalidOutput::SourceTooLarge)?;
         if let Some(runs) = &self.exact {
             runs.validate(source)?;
@@ -357,6 +352,16 @@ impl VscodeSyntaxBuilder {
         }) {
             return Err(InvalidOutput::VscodeLayer(index));
         }
+        Ok(())
+    }
+
+    /// Emit disjoint runs, excluding physical CR/LF as TextMate does.
+    /// The source length must fit u32 and all ranges must lie on UTF-8
+    /// boundaries within it. With debug assertions enabled, this reports
+    /// invalid layers, exact runs, and overlaps as [`InvalidOutput`].
+    pub fn finish(self, source: &str) -> Result<VscodeSyntax, InvalidOutput> {
+        #[cfg(debug_assertions)]
+        self.validate(source)?;
         let mut table = self.exact.map(|runs| runs.table).unwrap_or_default();
         if self.layers.is_empty() {
             return Ok(table.finish());
@@ -463,6 +468,7 @@ impl ExactRuns {
         id
     }
 
+    #[cfg(debug_assertions)]
     fn validate(&self, source: &str) -> Result<(), InvalidOutput> {
         let mut previous = 0..0;
         for (index, (range, id)) in self.table.ranges.iter().enumerate() {

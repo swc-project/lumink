@@ -1,4 +1,6 @@
 use super::*;
+#[cfg(debug_assertions)]
+use crate::InvalidOutput;
 
 fn assert_runs(syntax: &VscodeSyntax, expected: &[(ByteRange, &[&str])]) {
     assert_eq!(syntax.runs().len(), expected.len());
@@ -431,6 +433,7 @@ fn sparse_depths_and_large_context_keys_do_not_alias_cached_runs() {
     }
 }
 
+#[cfg(debug_assertions)]
 #[test]
 fn cached_runs_share_range_validation_with_explicit_runs() {
     let mut builder = VscodeSyntaxBuilder::new();
@@ -443,6 +446,7 @@ fn cached_runs_share_range_validation_with_explicit_runs() {
     );
 }
 
+#[cfg(debug_assertions)]
 #[test]
 fn exact_runs_require_ordered_disjoint_utf8_ranges_and_nonempty_stacks() {
     let source = "éa\r\nxy";

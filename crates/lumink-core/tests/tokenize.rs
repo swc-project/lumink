@@ -36,8 +36,23 @@ fn normalizes_both_streams_and_preserves_capture_ties() {
     );
 }
 
+fn check_adapter_output(
+    result: Result<lumink_core::TokenizedDocument<'_>, TokenizeError<std::convert::Infallible>>,
+    expected: InvalidOutput,
+) {
+    if cfg!(debug_assertions) {
+        assert!(
+            matches!(result, Err(TokenizeError::Invalid(error)) if error == expected),
+            "expected {expected:?}, got {result:?}"
+        );
+    } else {
+        // Never style the malformed streams.
+        result.unwrap();
+    }
+}
+
 #[test]
-fn rejects_invalid_streams_before_styling() {
+fn stream_checks_follow_debug_assertions() {
     let cases = [
         (
             vec![capture(1, 3, 0)],
@@ -68,13 +83,7 @@ fn rejects_invalid_streams_before_styling() {
     ];
     for (captures, semantic, expected) in cases {
         let mut language = Fixture(Some(TokenStreams::Zed { captures, semantic }));
-        assert!(
-            matches!(
-                tokenize(&mut language, "名x", Mode::Combined),
-                Err(TokenizeError::Invalid(error)) if error == expected
-            ),
-            "expected {expected:?}"
-        );
+        check_adapter_output(tokenize(&mut language, "名x", Mode::Combined), expected);
     }
 }
 
@@ -130,16 +139,17 @@ fn distinguishes_semantic_only_from_an_empty_capture_stream() {
     assert_eq!(document.captures(), Some(&[][..]));
 
     let mut language = Fixture(Some(TokenStreams::SemanticOnly { semantic: vec![] }));
-    assert!(matches!(
+    check_adapter_output(
         tokenize(&mut language, "", Mode::Combined),
-        Err(TokenizeError::Invalid(
-            InvalidOutput::WrongOutputMode { .. }
-        ))
-    ));
+        InvalidOutput::WrongOutputMode {
+            requested: Mode::Combined,
+            returned: Mode::SemanticOnly,
+        },
+    );
 }
 
 #[test]
-fn semantic_collection_validates_and_normalizes_the_default_adapter() {
+fn semantic_export_uses_the_same_ordering_and_checks() {
     let mut language = Fixture(Some(TokenStreams::SemanticOnly {
         semantic: vec![token(3, 4, 0, 0), token(0, 3, 1, 1)],
     }));
@@ -158,10 +168,7 @@ fn semantic_collection_validates_and_normalizes_the_default_adapter() {
         (vec![token(0, 3, 0, 2)], InvalidOutput::SemanticModifiers(0)),
     ] {
         let mut language = Fixture(Some(TokenStreams::SemanticOnly { semantic }));
-        assert!(matches!(
-            tokenize_semantic(&mut language, "名x"),
-            Err(TokenizeError::Invalid(error)) if error == expected
-        ));
+        check_adapter_output(tokenize_semantic(&mut language, "名x"), expected);
     }
 }
 
@@ -285,16 +292,27 @@ fn empty_semantics_preserve_the_requested_mode() {
 }
 
 #[test]
-fn syntax_only_rejects_a_semantic_overlay_from_the_adapter() {
+fn syntax_only_overlay_checks_follow_debug_assertions() {
     let mut language = Fixture(Some(TokenStreams::Zed {
         captures: vec![],
         semantic: vec![token(0, 1, 0, 0)],
     }));
-    assert!(matches!(
+    check_adapter_output(
         tokenize(&mut language, "a", Mode::SyntaxOnly),
-        Err(TokenizeError::Invalid(InvalidOutput::WrongOutputMode {
+        InvalidOutput::WrongOutputMode {
             requested: Mode::SyntaxOnly,
-            returned: Mode::Combined
-        }))
+            returned: Mode::Combined,
+        },
+    );
+}
+
+#[test]
+fn unsupported_modes_are_rejected_before_collection_in_every_build() {
+    let mut language = CombinedOnly(None);
+    assert!(matches!(
+        tokenize(&mut language, "name", Mode::SemanticOnly),
+        Err(TokenizeError::Invalid(InvalidOutput::UnsupportedMode(
+            Mode::SemanticOnly
+        )))
     ));
 }

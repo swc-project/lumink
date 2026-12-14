@@ -71,8 +71,8 @@ impl<'languages> EmbeddedHighlighter<'languages> {
     /// # Errors
     ///
     /// Root or child collection failures abort this call and retain the failing
-    /// language ID and its range in the original document. Invalid regions and
-    /// token streams are rejected before composition.
+    /// language ID and its range in the original document. Debug builds also
+    /// report invalid regions and token streams before composition.
     pub fn highlight<'source>(
         &mut self,
         source: &'source str,
@@ -88,7 +88,8 @@ impl<'languages> EmbeddedHighlighter<'languages> {
             let (output, regions) =
                 self.languages[request.language].collect(input, request.range.clone())?;
             for region in regions {
-                if region.range.is_empty() {
+                // Only schedule proper subranges so recursive embeddings terminate.
+                if region.range.is_empty() || region.range.len() >= input.len() {
                     continue;
                 }
                 if let Some(&language) = self.ids.get(region.language_id) {
@@ -108,7 +109,7 @@ impl<'languages> EmbeddedHighlighter<'languages> {
                 styled,
             });
         }
-        // Validation makes these ranges laminar. Source order with parents
+        // The region contract guarantees laminar ranges. Source order with parents
         // first lets composition use a stack instead of pairwise clipping.
         layers.sort_by_key(|layer| {
             (
@@ -143,7 +144,7 @@ impl<'source> EmbeddedDocument<'source> {
     }
 }
 
-/// A validated language layer and its placement in the original document.
+/// A language layer and its placement in the original document.
 #[derive(Debug)]
 pub struct EmbeddedLayer<'source> {
     range: ByteRange,

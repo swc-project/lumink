@@ -6,7 +6,7 @@ use lumink_core::{
     InvalidOutput, Language, LanguageMetadata, Mode, SyntaxMode, TokenStreams, TokenizeError,
     VscodeSyntax, VscodeSyntaxBuilder, tokenize_with_syntax,
 };
-use support::{Fixture, capture, token};
+use support::{Fixture, token};
 
 fn assert_runs(syntax: &VscodeSyntax, expected: &[(std::ops::Range<u32>, &[&str])]) {
     assert_eq!(syntax.runs().len(), expected.len());
@@ -56,8 +56,9 @@ fn exact_runs_preserve_gaps_and_the_complete_stack() {
     assert_eq!(doc.semantic_tokens(), &[token(2, 3, 0, 1)]);
 }
 
+#[cfg(debug_assertions)]
 #[test]
-fn rejects_invalid_stacks_ranges_overlap_and_wrong_vocabulary() {
+fn rejects_invalid_stacks_ranges_and_overlap() {
     for (spans, expected) in [
         (vec![(0..3, vec![])], InvalidOutput::VscodeRun(0)),
         (vec![(1..3, vec!["source"])], InvalidOutput::VscodeRun(0)),
@@ -83,15 +84,36 @@ fn rejects_invalid_stacks_ranges_overlap_and_wrong_vocabulary() {
         tokenize_with_syntax(&mut lang, "中", Mode::Combined, SyntaxMode::Vscode),
         Err(TokenizeError::Invalid(InvalidOutput::VscodeRun(0)))
     ));
+}
 
+#[test]
+fn vocabulary_checks_follow_debug_assertions() {
     let mut lang = Both(Some(TokenStreams::Zed {
-        captures: vec![capture(0, 1, 0)],
+        captures: vec![support::capture(0, 1, 0)],
         semantic: vec![],
     }));
-    assert!(matches!(
-        tokenize_with_syntax(&mut lang, "a", Mode::Combined, SyntaxMode::Vscode),
-        Err(TokenizeError::Invalid(InvalidOutput::WrongSyntax { .. }))
-    ));
+    let result = tokenize_with_syntax(&mut lang, "a", Mode::Combined, SyntaxMode::Vscode);
+    if cfg!(debug_assertions) {
+        assert!(matches!(
+            result,
+            Err(TokenizeError::Invalid(InvalidOutput::WrongSyntax { .. }))
+        ));
+    } else {
+        assert_eq!(result.unwrap().syntax_mode(), Some(SyntaxMode::Zed));
+    }
+}
+
+#[cfg(not(debug_assertions))]
+#[test]
+fn exact_runs_pass_through_without_boundary_checks() {
+    let mut builder = VscodeSyntaxBuilder::new();
+    builder.push_run(1..3, &["source"]);
+    let mut lang = Both(Some(TokenStreams::Vscode {
+        syntax: builder.finish("中").unwrap(),
+        semantic: vec![],
+    }));
+    let doc = tokenize_with_syntax(&mut lang, "中", Mode::SyntaxOnly, SyntaxMode::Vscode).unwrap();
+    assert_runs(doc.vscode_syntax().unwrap(), &[(1..3, &["source"])]);
 }
 
 #[test]
@@ -154,6 +176,7 @@ fn coextensive_parser_layers_keep_registration_order() {
     assert_eq!(runs[1].1, &["source.test", "variable.test"][..]);
 }
 
+#[cfg(debug_assertions)]
 #[test]
 fn parser_layers_reject_invalid_ranges_before_assembling_runs() {
     for range in [1..2, 0..4, 4..5, std::ops::Range { start: 2, end: 1 }] {
@@ -217,6 +240,7 @@ fn collected_layers_keep_registration_order_and_accept_more_input() {
     );
 }
 
+#[cfg(debug_assertions)]
 #[test]
 fn collected_layers_report_invalid_ranges_after_filtering() {
     let builder = [

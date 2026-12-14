@@ -1,13 +1,16 @@
-//! Validate and normalize language output before it is styled.
+//! Order language output for composition and check the adapter contract in debug builds.
+
+#[cfg(debug_assertions)]
+mod validate;
 
 use std::{cmp::Reverse, error::Error, fmt};
 
 use crate::{
-    ByteRange, Capture, EmbeddedRegion, Language, LanguageMetadata, LanguageOutput, Mode,
-    SemanticToken, SyntaxMode, TokenStreams, VscodeSyntax,
+    Capture, EmbeddedRegion, Language, LanguageMetadata, LanguageOutput, Mode, SemanticToken,
+    SyntaxMode, TokenStreams, VscodeSyntax,
 };
 
-/// Validated streams, tied to their original source and language metadata.
+/// Source-ordered streams tied to their original source and language metadata.
 #[derive(Debug)]
 pub struct TokenizedDocument<'source> {
     source: &'source str,
@@ -148,7 +151,7 @@ impl<E: Error + 'static> Error for TokenizeError<E> {
     }
 }
 
-/// Collect tokens once and enforce the stream contract before composition.
+/// Collect and order Zed tokens. See [`Language`] for output requirements.
 pub fn tokenize<'source, L: Language + ?Sized>(
     language: &mut L,
     source: &'source str,
@@ -157,7 +160,7 @@ pub fn tokenize<'source, L: Language + ?Sized>(
     tokenize_with_syntax(language, source, mode, SyntaxMode::Zed)
 }
 
-/// Collect and validate the semantic stream for a source document.
+/// Collect and order the semantic stream for a source document.
 ///
 /// [`Language::collect_semantic_tokens`] defaults to [`Mode::SemanticOnly`] when
 /// the language advertises it and otherwise uses [`Mode::Combined`]. The document
@@ -167,8 +170,8 @@ pub fn tokenize<'source, L: Language + ?Sized>(
 /// # Errors
 ///
 /// [`TokenizeError::Language`] wraps the original collection error, including
-/// failures while collecting combined syntax. The core reports oversized input,
-/// invalid metadata, or invalid semantic tokens as [`TokenizeError::Invalid`].
+/// failures while collecting combined syntax. With debug assertions enabled,
+/// the core reports adapter contract violations as [`TokenizeError::Invalid`].
 pub fn tokenize_semantic<'source, L: Language + ?Sized>(
     language: &mut L,
     source: &'source str,
@@ -190,7 +193,7 @@ pub fn tokenize_with_syntax<'source, L: Language + ?Sized>(
         .collect(language, source)
 }
 
-/// A validated request over one frozen language vocabulary. Both the public
+/// A request over one frozen language vocabulary. Both the public
 /// token functions and the highlighter construct documents through this path.
 pub(crate) struct Collection {
     metadata: &'static LanguageMetadata,
@@ -209,7 +212,8 @@ impl Collection {
         mode: Mode,
         syntax: SyntaxMode,
     ) -> Result<Self, InvalidOutput> {
-        validate_metadata(metadata)?;
+        #[cfg(debug_assertions)]
+        validate::metadata(metadata)?;
         if !metadata.modes.contains(&mode) {
             return Err(InvalidOutput::UnsupportedMode(mode));
         }
@@ -220,7 +224,8 @@ impl Collection {
     }
 
     fn semantic(metadata: &'static LanguageMetadata) -> Result<Self, InvalidOutput> {
-        validate_metadata(metadata)?;
+        #[cfg(debug_assertions)]
+        validate::metadata(metadata)?;
         Ok(Self {
             metadata,
             request: Request::SemanticExport,
@@ -236,38 +241,24 @@ impl Collection {
         language: &mut L,
         source: &'source str,
     ) -> Result<TokenizedDocument<'source>, TokenizeError<L::Error>> {
-        u32::try_from(source.len())
-            .map_err(|_| TokenizeError::Invalid(InvalidOutput::SourceTooLarge))?;
-        let (streams, mode, syntax) = match self.request {
-            Request::Highlight(Mode::SemanticOnly, _) => (
-                language.collect_tokens(source, Mode::SemanticOnly),
-                Mode::SemanticOnly,
-                None,
-            ),
-            Request::Highlight(mode, syntax) => {
-                let streams = match syntax {
-                    SyntaxMode::Zed => language.collect_tokens(source, mode),
-                    SyntaxMode::Vscode => language.collect_vscode_tokens(source, mode).ok_or(
-                        TokenizeError::Invalid(InvalidOutput::UnsupportedSyntax(syntax)),
-                    )?,
-                };
-                (streams, mode, Some(syntax))
+        #[cfg(debug_assertions)]
+        validate::source(source).map_err(TokenizeError::Invalid)?;
+        let streams = match self.request {
+            Request::Highlight(Mode::SemanticOnly, _) => {
+                language.collect_tokens(source, Mode::SemanticOnly)
             }
-            Request::SemanticExport => (
-                language
-                    .collect_semantic_tokens(source)
-                    .map(|semantic| TokenStreams::SemanticOnly { semantic }),
-                Mode::SemanticOnly,
-                None,
-            ),
+            Request::Highlight(mode, SyntaxMode::Zed) => language.collect_tokens(source, mode),
+            Request::Highlight(mode, SyntaxMode::Vscode) => language
+                .collect_vscode_tokens(source, mode)
+                .ok_or(TokenizeError::Invalid(InvalidOutput::UnsupportedSyntax(
+                    SyntaxMode::Vscode,
+                )))?,
+            Request::SemanticExport => language
+                .collect_semantic_tokens(source)
+                .map(|semantic| TokenStreams::SemanticOnly { semantic }),
         };
-        self.validate(
-            source,
-            streams.map_err(TokenizeError::Language)?,
-            mode,
-            syntax,
-        )
-        .map_err(TokenizeError::Invalid)
+        self.finish(source, streams.map_err(TokenizeError::Language)?)
+            .map_err(TokenizeError::Invalid)
     }
 
     pub(crate) fn collect_with_regions<'source, L: Language + ?Sized>(
@@ -276,8 +267,8 @@ impl Collection {
         source: &'source str,
     ) -> Result<(TokenizedDocument<'source>, Vec<EmbeddedRegion<'source>>), TokenizeError<L::Error>>
     {
-        u32::try_from(source.len())
-            .map_err(|_| TokenizeError::Invalid(InvalidOutput::SourceTooLarge))?;
+        #[cfg(debug_assertions)]
+        validate::source(source).map_err(TokenizeError::Invalid)?;
         let Request::Highlight(mode, syntax) = self.request else {
             return self
                 .collect(language, source)
@@ -293,141 +284,50 @@ impl Collection {
             mut embedded,
         } = output.map_err(TokenizeError::Language)?;
         let document = self
-            .validate(
-                source,
-                tokens,
-                mode,
-                (mode != Mode::SemanticOnly).then_some(syntax),
-            )
+            .finish(source, tokens)
             .map_err(TokenizeError::Invalid)?;
-        normalize_regions(source, &mut embedded).map_err(TokenizeError::Invalid)?;
+        #[cfg(debug_assertions)]
+        validate::regions(source, &embedded).map_err(TokenizeError::Invalid)?;
+        order_by(&mut embedded, |region| region.range.start);
+        #[cfg(debug_assertions)]
+        validate::disjoint(&embedded).map_err(TokenizeError::Invalid)?;
         Ok((document, embedded))
     }
 
-    fn validate<'source>(
+    fn finish<'source>(
         &self,
         source: &'source str,
         streams: TokenStreams,
-        mode: Mode,
-        syntax: Option<SyntaxMode>,
     ) -> Result<TokenizedDocument<'source>, InvalidOutput> {
         let mut document = TokenizedDocument {
             source,
             metadata: self.metadata,
-            mode,
+            mode: match self.request {
+                Request::Highlight(mode, _) => mode,
+                Request::SemanticExport => Mode::SemanticOnly,
+            },
             streams,
         };
-        let returned = match document.syntax_mode() {
-            None => Mode::SemanticOnly,
-            Some(_) if mode == Mode::SyntaxOnly && document.semantic_tokens().is_empty() => {
-                Mode::SyntaxOnly
+        #[cfg(debug_assertions)]
+        validate::streams(self.request, &document)?;
+
+        let semantic = match &mut document.streams {
+            TokenStreams::Zed { captures, semantic } => {
+                order_by(captures, |c| (c.range.start, Reverse(c.range.end)));
+                semantic
             }
-            Some(_) => Mode::Combined,
+            TokenStreams::Vscode { semantic, .. } | TokenStreams::SemanticOnly { semantic } => {
+                semantic
+            }
         };
-        if returned != mode {
-            return Err(InvalidOutput::WrongOutputMode {
-                requested: mode,
-                returned,
-            });
-        }
-        if let (Some(requested), Some(returned)) = (syntax, document.syntax_mode())
-            && returned != requested
-        {
-            return Err(InvalidOutput::WrongSyntax {
-                requested,
-                returned,
-            });
-        }
-        normalize(&mut document)?;
+        order_by(semantic, |token| token.range.start);
         Ok(document)
     }
 }
 
-fn normalize_regions(
-    source: &str,
-    regions: &mut [EmbeddedRegion<'_>],
-) -> Result<(), InvalidOutput> {
-    for (index, region) in regions.iter().enumerate() {
-        let range = &region.range;
-        if range.start > range.end
-            || !source.is_char_boundary(range.start as usize)
-            || !source.is_char_boundary(range.end as usize)
-            || (!range.is_empty() && range.end - range.start == source.len() as u32)
-        {
-            return Err(InvalidOutput::EmbeddedRange(index));
-        }
+// Equal keys retain emission order, which determines precedence during composition.
+fn order_by<T, K: Ord>(items: &mut [T], key: impl Fn(&T) -> K) {
+    if !items.is_sorted_by_key(&key) {
+        items.sort_by_key(key);
     }
-    if !regions.is_sorted_by_key(|region| region.range.start) {
-        regions.sort_by_key(|region| region.range.start);
-    }
-    let mut previous_end = 0;
-    for (index, region) in regions
-        .iter()
-        .enumerate()
-        .filter(|(_, region)| !region.range.is_empty())
-    {
-        if region.range.start < previous_end {
-            return Err(InvalidOutput::EmbeddedOverlap(index));
-        }
-        previous_end = region.range.end;
-    }
-    Ok(())
-}
-
-fn validate_metadata(metadata: &LanguageMetadata) -> Result<(), InvalidOutput> {
-    if metadata.legend.token_modifiers.len() > u32::BITS as usize {
-        return Err(InvalidOutput::TooManyModifiers);
-    }
-    Ok(())
-}
-
-fn normalize(document: &mut TokenizedDocument<'_>) -> Result<(), InvalidOutput> {
-    let valid = |range: &ByteRange| {
-        !range.is_empty()
-            && document.source.is_char_boundary(range.start as usize)
-            && document.source.is_char_boundary(range.end as usize)
-    };
-
-    let semantic = match &mut document.streams {
-        TokenStreams::Zed { captures, semantic } => {
-            for (index, capture) in captures.iter().enumerate() {
-                if !valid(&capture.range) {
-                    return Err(InvalidOutput::CaptureRange(index));
-                }
-                if capture.kind.0 as usize >= document.metadata.capture_names.len() {
-                    return Err(InvalidOutput::CaptureId(index));
-                }
-            }
-            let order = |capture: &Capture| (capture.range.start, Reverse(capture.range.end));
-            if !captures.iter().is_sorted_by_key(order) {
-                captures.sort_by_key(order);
-            }
-            semantic
-        }
-        TokenStreams::Vscode { syntax, semantic } => {
-            syntax.validate(valid)?;
-            semantic
-        }
-        TokenStreams::SemanticOnly { semantic } => semantic,
-    };
-
-    let legend = &document.metadata.legend;
-    let mask = u32::MAX
-        .checked_shl(legend.token_modifiers.len() as u32)
-        .unwrap_or(0);
-    for (index, token) in semantic.iter().enumerate() {
-        if !valid(&token.range) {
-            return Err(InvalidOutput::SemanticRange(index));
-        }
-        if token.kind.0 as usize >= legend.token_types.len() {
-            return Err(InvalidOutput::SemanticType(index));
-        }
-        if token.modifiers & mask != 0 {
-            return Err(InvalidOutput::SemanticModifiers(index));
-        }
-    }
-    if !semantic.iter().is_sorted_by_key(|token| token.range.start) {
-        semantic.sort_by_key(|token| token.range.start);
-    }
-    Ok(())
 }

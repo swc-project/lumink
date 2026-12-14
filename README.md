@@ -23,6 +23,14 @@ with `Mode::SemanticOnly`. Language adapters now pass the mode to
 `collect_vscode_tokens` and return `TokenStreams::Zed`, `TokenStreams::Vscode`
 or `TokenStreams::SemanticOnly`.
 
+### Language adapter checks
+
+Run the corpus with `cargo test --workspace` in the default debug profile.
+With debug assertions enabled, Lumink checks the adapter's token ranges,
+IDs, modifiers, syntax, and embedded regions. Release builds trust the adapter
+and still sort streams for composition. Invalid output can cause incorrect
+highlighting or a panic.
+
 ## Terminal preview
 
 From a checkout, highlight an input file such as `Cargo.toml`:

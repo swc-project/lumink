@@ -336,6 +336,7 @@ fn child_language_ids_and_byte_ranges_are_independent_of_host_syntax() {
     }
 }
 
+#[cfg(debug_assertions)]
 #[test]
 fn malformed_regions_are_rejected_before_scheduling() {
     for (source, regions, expected) in [
@@ -370,6 +371,29 @@ fn malformed_regions_are_rejected_before_scheduling() {
         ));
         assert_eq!(embedded.get(), 1);
     }
+}
+
+#[cfg(not(debug_assertions))]
+#[test]
+fn embedding_still_requires_progress() {
+    let calls = Cell::new(0);
+    let host = Host {
+        ordinary: &Cell::new(0),
+        embedded: &calls,
+        regions: vec![EmbeddedRegion {
+            language_id: "child",
+            range: 0..3,
+        }],
+    };
+    let theme = Theme::default();
+    let root = Highlighter::with_mode(host, &theme, Mode::Combined).unwrap();
+    let mut highlighter = EmbeddedHighlighter::new(root);
+    highlighter
+        .register(Highlighter::with_mode(FailingChild, &theme, Mode::Combined).unwrap())
+        .unwrap();
+    let document = highlighter.highlight("abc").unwrap();
+    assert_eq!(document.layers().len(), 1);
+    assert_eq!(calls.get(), 1);
 }
 
 #[test]
@@ -524,8 +548,13 @@ impl Language for WrongMode {
 fn specialized_host_output_keeps_the_ordinary_stream_validation() {
     let root = Highlighter::with_mode(WrongMode, &Theme::default(), Mode::Combined).unwrap();
     let mut highlighter = EmbeddedHighlighter::new(root);
+    let result = highlighter.highlight("abc");
+    if !cfg!(debug_assertions) {
+        assert!(result.is_ok());
+        return;
+    }
     assert!(matches!(
-        highlighter.highlight("abc"),
+        result,
         Err(EmbeddedError::Invalid {
             error: InvalidOutput::WrongOutputMode {
                 requested: Mode::Combined,

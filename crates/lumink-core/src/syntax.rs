@@ -8,7 +8,7 @@ use std::fmt;
 
 pub use builder::VscodeSyntaxBuilder;
 
-use crate::{ByteRange, InvalidOutput};
+use crate::ByteRange;
 
 /// Select the syntax vocabulary for combined highlighting.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
@@ -195,14 +195,5 @@ impl VscodeSyntax {
             styles.push((style != crate::StylePatch::default()).then_some(style));
         }
         styles
-    }
-
-    // A language may return syntax built against a different source. The
-    // builder has already checked order, overlap and stack validity.
-    pub(crate) fn validate(&self, valid: impl Fn(&ByteRange) -> bool) -> Result<(), InvalidOutput> {
-        if let Some(index) = self.ranges.iter().position(|(range, _)| !valid(range)) {
-            return Err(InvalidOutput::VscodeRun(index));
-        }
-        Ok(())
     }
 }

@@ -140,6 +140,7 @@ fn semantic_only_coloring_does_not_request_the_themes_syntax() {
     assert_eq!(render_ansi(output.styled()), "x");
 }
 
+#[cfg(debug_assertions)]
 #[test]
 fn highlighter_preserves_the_language_output_checks() {
     for (streams, expected) in [
@@ -172,6 +173,10 @@ fn highlighter_preserves_the_language_output_checks() {
             matches!(highlighter.highlight("x"), Err(TokenizeError::Invalid(actual)) if actual == expected)
         );
     }
+}
+
+#[test]
+fn unsupported_syntax_is_rejected_in_every_build() {
     let theme = Theme {
         vscode_syntax: Some(vec![]),
         ..Theme::default()
