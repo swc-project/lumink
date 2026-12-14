@@ -1,6 +1,7 @@
 use std::{collections::BTreeMap, fs, path::Path};
 
-use lumink_core::SyntaxMode;
+use lumink_core::{Highlighter, Mode, SyntaxMode, Theme};
+use lumink_language_typescript::TypeScript;
 use lumink_theme_compiler::ThemeSource;
 use serde_json::{Map, Value, json};
 
@@ -8,6 +9,55 @@ const ZED: &str = include_str!("inputs/themes/zed-syntax.json");
 const VSCODE: &str = include_str!("inputs/themes/vscode-semantic.json");
 const PROJECTIONS: &str = include_str!("inputs/themes/semantic-projections.json");
 const FLAGS: [&str; 4] = ["bold", "italic", "underline", "strikethrough"];
+
+// GitHub.github-vscode-theme 6.3.5, themes/dark.json (see the github-dark
+// entry in vscode-semantic.json). Original SHA-256:
+// ae3c9cc457fed8fc6a09b1f900981be01076cff606988d7b8a2c0c1f04183a3f
+// Expand scope lists in order, overlay the repeated regexp escape selector
+// and omit the unsupported carriage-return display text. See the Primer
+// license in crates/lumink-themes/src/github/github.license.
+const GITHUB_DARK_VSCODE: &[u8] = include_bytes!("inputs/themes/github-dark-vscode.json");
+
+#[test]
+fn github_dark_fixture_uses_native_vscode_scopes() {
+    let bytes = ThemeSource::from_json(GITHUB_DARK_VSCODE)
+        .unwrap()
+        .compile()
+        .unwrap();
+    let theme = Theme::from_bytes(&bytes).unwrap();
+    assert_eq!(theme.syntax_mode(), SyntaxMode::Vscode);
+    let rules = theme.vscode_syntax.as_ref().unwrap();
+    assert_eq!(rules.len(), 73);
+    let escape = rules
+        .iter()
+        .find(|(selector, _)| selector.as_str() == "string.regexp constant.character.escape")
+        .unwrap();
+    assert_eq!(escape.1.bold, Some(true));
+
+    let source = "const text = \"ok\"; // note";
+    let doc = Highlighter::new(TypeScript::default(), &theme)
+        .unwrap()
+        .highlight(source)
+        .unwrap();
+    assert_eq!(doc.tokens().mode(), Mode::SyntaxOnly);
+    assert!(doc.tokens().vscode_syntax().is_some());
+    let styled = doc.styled();
+    assert_eq!(styled.foreground(), Some([225, 228, 232, 255]));
+    assert_eq!(styled.background(), Some([36, 41, 46, 255]));
+    for (word, rgb) in [
+        ("const", [249, 117, 131, 255]),
+        ("ok", [158, 203, 255, 255]),
+        ("note", [106, 115, 125, 255]),
+    ] {
+        let offset = source.find(word).unwrap();
+        let span = styled
+            .spans()
+            .iter()
+            .find(|span| span.range.contains(&offset))
+            .unwrap();
+        assert_eq!(span.style.foreground, Some(rgb), "{word}");
+    }
+}
 
 fn sources() -> BTreeMap<String, ThemeSource> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../crates/lumink-themes/src");
