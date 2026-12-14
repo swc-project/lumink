@@ -1,0 +1,71 @@
+# Highlighting benchmarks
+
+Run these commands from the workspace root. The first command uses `curl` to
+populate `target/benchmark-inputs`. Subsequent runs verify and reuse the files.
+The tests and benchmarks themselves are offline.
+
+```sh
+cargo run -p lumink-benchmarks --example fetch_corpus
+cargo test -p lumink-benchmarks --features all-languages --test pipeline -- --include-ignored
+```
+
+## Inputs
+
+[The manifest](corpus.tsv) pins one complete UTF-8 file per language and size
+to its original repository, commit, path, byte length and SHA-256. Each phase
+reads the same bytes, including line endings. Only the Kubernetes manifest
+already in the repository is read directly from `fixtures/yaml`.
+
+| Size | Input bytes in KiB | Purpose |
+| --- | --- | --- |
+| small | 1 to under 4 | Short snippets and fixed per-call costs |
+| medium | 6 to under 18 | Typical modules, manifests and documentation |
+| large | 20 to under 100 | Throughput on substantial files |
+
+Each file is a different workload. Compare revisions on the same file. A
+single file in each band gives limited evidence about scaling.
+
+The 45 files cover 15 languages and variants. The manifest and language
+profiles are checked without downloading data. The opt-in corpus tests
+exercise the adapter contracts with debug assertions, compare raw and ordered
+tokens, and check staged composition against the public API and HTML.
+
+## Measurement boundaries
+
+| Name | Timed work |
+| --- | --- |
+| `collect/syntax_only/zed` | Source to raw captures via `Language::collect_tokens` |
+| `collect/syntax_only/vscode` | Source to raw scope stacks via `Language::collect_vscode_tokens` |
+| `collect/combined/zed` | Source to raw captures and semantic tokens |
+| `collect/semantic_only` | Source to the semantic-only coloring stream via `Language::collect_tokens` |
+| `compose/syntax_only/zed` | Ordered tokens to `StyledDocument` via `PreparedTheme::compose_document` |
+| `highlight/syntax_only/zed` | Source through collection, ordering and composition via `Highlighter::highlight` |
+| `e2e/syntax_only/zed` | Source through `highlight` and `render_html` to a complete HTML string |
+
+The two semantic collection cases require a semantic-only coloring mode and
+a nonempty semantic legend. Go, Lua, Rust and TOML qualify. Markdown and YAML
+advertise the mode with an empty legend. The other adapters do not advertise
+it. This gives 45 × 5 + 12 × 2 = 249 cases.
+
+Collection excludes core ordering, theme preparation and rendering. The VS
+Code case needs no theme. All styled output uses the built-in Zed GitHub Dark
+theme and `SyntaxOnly`. The highlighter, prepared theme and the ordered tokens
+for `compose` are created before timing. Each measurement runs independently.
+
+## CPU instructions and allocations
+
+On Linux with Valgrind and `gungraun-runner` 0.20.1 installed, run the
+same workload matrix under Callgrind and DHAT. The `embedded` target separately
+measures Markdown with TOML and Rust guests on the three Cargo Book chapters.
+The regular Markdown cases only highlight the host.
+
+```sh
+cargo bench -p lumink-benchmarks --features profile --bench gungraun -- --allow-aslr=yes
+cargo bench -p lumink-benchmarks --features profile --bench embedded -- --allow-aslr=yes
+```
+
+Callgrind reports simulated instructions (`Ir`). DHAT reports allocated
+bytes, block count and live bytes at peak. Gungraun drops returned values
+outside the measured function. Use the same architecture, compiler and
+profiler flags on both revisions. One run per revision suffices for a
+deterministic instruction count.

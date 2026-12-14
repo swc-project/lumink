@@ -1,199 +1,105 @@
-use std::fmt::Write;
+//! Shared inputs and measured operations for highlighting profiles.
 
-use lumink_core::{Language, Mode, Selector, Style, Theme, TokenizedDocument, tokenize};
-use lumink_language_typescript::TypeScript;
+#[path = "../../corpus.rs"]
+pub mod corpus;
 
-#[derive(Clone, Copy)]
-pub enum Case {
-    Syntax,
-    Semantic,
-    Declarations(usize),
-    Aliases(usize),
-    Narrowed(usize),
-    Mapped(usize),
-}
+use lumink_core::{
+    HighlightedDocument, Highlighter, Language, Mode, PreparedTheme, StyledDocument, SyntaxMode,
+    Theme, TokenStreams, TokenizedDocument, render_html, tokenize,
+};
+use std::{fmt::Debug, hint::black_box};
 
-impl Case {
-    pub fn source(self) -> &'static str {
-        let source = match self {
-            Self::Syntax => {
-                return include_str!(
-                    "../../../../languages/typescript/tests/inputs/roles/agreement.ts"
-                );
-            }
-            Self::Semantic => {
-                return include_str!(
-                    "../../../../languages/typescript/tests/inputs/semantic/highlight-evidence.ts"
-                );
-            }
-            Self::Declarations(count) => declarations(count),
-            Self::Aliases(count) => aliases(count),
-            Self::Narrowed(count) => narrowed(count),
-            Self::Mapped(count) => mapped(count),
-        };
-        // Each benchmark runs in its own process. Input generation and its
-        // destruction stay outside the measured function.
-        Box::leak(source.into_boxed_str())
-    }
-}
-
-fn declarations(count: usize) -> String {
-    let mut source = String::new();
-    for index in 0..count {
-        writeln!(
-            source,
-            "namespace N{index} {{
-    interface Callable {{ (value: number): string }}
-    interface Handler extends Callable {{ readonly label: string; run(): void }}
-    declare const handler: Handler;
-    handler(42);
-    handler.label;
-    handler.run();
-}}"
-        )
-        .unwrap();
-    }
-    source
-}
-
-fn aliases(count: usize) -> String {
-    let mut source = String::from("const callback0 = () => 42;\n");
-    for index in 1..=count {
-        writeln!(source, "const callback{index} = callback{};", index - 1).unwrap();
-    }
-    writeln!(source, "callback{count}();").unwrap();
-    source
-}
-
-fn narrowed(count: usize) -> String {
-    let mut source = String::from("type Input = ");
-    for index in 0..count {
-        if index > 0 {
-            source.push('|');
+// Gungraun needs static names. The corpus tests check these profiles against
+// the coloring modes and semantic legend advertised by each adapter.
+macro_rules! languages {
+    ($register:ident) => {
+        $register! {
+            #[cfg(feature = "go")]
+            go: lumink_language_go::Go, semantic;
+            #[cfg(feature = "graphql")]
+            graphql: lumink_language_graphql::Graphql, syntax;
+            #[cfg(feature = "lua")]
+            lua: lumink_language_lua::Lua, semantic;
+            markdown: lumink_language_markdown::Markdown, syntax;
+            #[cfg(feature = "php")]
+            php: lumink_language_php::Php, syntax;
+            #[cfg(feature = "python")]
+            python: lumink_language_python::Python, syntax;
+            #[cfg(feature = "rust")]
+            rust: lumink_language_rust::Rust, semantic;
+            #[cfg(feature = "toml")]
+            toml: lumink_language_toml::Toml, semantic;
+            #[cfg(feature = "yaml")]
+            yaml: lumink_language_yaml::Yaml, syntax;
+            typescript: lumink_language_typescript::TypeScript, syntax;
+            tsx: lumink_language_typescript::Tsx, syntax;
+            javascript: lumink_language_typescript::JavaScript, syntax;
+            jsx: lumink_language_typescript::Jsx, syntax;
+            json: lumink_language_typescript::Json, syntax;
+            jsonc: lumink_language_typescript::Jsonc, syntax;
         }
-        write!(
+    };
+}
+
+pub(crate) use languages;
+
+pub struct Pipeline<'s, L> {
+    source: &'s str,
+    language: L,
+    tokens: TokenizedDocument<'s>,
+    theme: PreparedTheme<'static>,
+    highlighter: Highlighter<L>,
+}
+
+impl<'s, L: Language + Default> Pipeline<'s, L>
+where
+    L::Error: Debug,
+{
+    pub fn new(source: &'s str) -> Self {
+        let mut language = L::default();
+        let theme = Theme::from_bytes(lumink_themes::github_dark()).unwrap();
+        assert_eq!(theme.syntax_mode(), SyntaxMode::Zed);
+        let tokens = tokenize(&mut language, source, Mode::SyntaxOnly).unwrap();
+        let highlighter = Highlighter::new(L::default(), &theme).unwrap();
+        Self {
             source,
-            "{{ readonly tag: \"k{index}\"; payload: {{ run(): void }} }}"
-        )
-        .unwrap();
-    }
-    source.push_str("; declare const input: Input; if (input.tag === \"k0\") {\n");
-    for index in 0..count {
-        writeln!(
-            source,
-            "const value{index} = input.payload; value{index}.run();"
-        )
-        .unwrap();
-    }
-    source.push('}');
-    source
-}
-
-fn mapped(count: usize) -> String {
-    let mut source = String::from("type Key = ");
-    for index in 0..count {
-        if index > 0 {
-            source.push('|');
+            theme: theme.prepare(language.metadata()),
+            language,
+            tokens,
+            highlighter,
         }
-        write!(source, "\"k{index}\"").unwrap();
     }
-    source.push_str(
-        "; type Fields = { [K in Key]: { run(): void } }; declare const fields: Fields;\n",
-    );
-    for index in 0..count {
-        writeln!(source, "fields.k{index}.run();").unwrap();
+
+    // Keep calls behind Gungraun's measurement boundary even under fat LTO.
+    #[inline(never)]
+    pub fn collect(&mut self, mode: Mode) -> TokenStreams {
+        self.language
+            .collect_tokens(black_box(self.source), mode)
+            .unwrap()
     }
-    source
-}
 
-pub struct HighlightInput {
-    pub source: &'static str,
-    pub theme: Theme<'static>,
-}
-
-pub fn highlight_input(case: Case) -> &'static HighlightInput {
-    Box::leak(Box::new(HighlightInput {
-        source: case.source(),
-        theme: theme(),
-    }))
-}
-
-pub struct CompositionInput {
-    pub document: TokenizedDocument<'static>,
-    pub theme: Theme<'static>,
-}
-
-pub fn composition_input(case: Case) -> &'static CompositionInput {
-    Box::leak(Box::new(CompositionInput {
-        document: tokenize(&mut TypeScript::default(), case.source(), Mode::Combined).unwrap(),
-        theme: theme(),
-    }))
-}
-
-fn theme() -> Theme<'static> {
-    let mut syntax = TypeScript::default()
-        .metadata()
-        .capture_names
-        .iter()
-        .enumerate()
-        .map(|(index, &name)| {
-            (
-                name,
-                Style {
-                    foreground: Some([u8::try_from(index + 1).unwrap(), 128, 192, 255]),
-                    ..Style::default()
-                },
-            )
-        })
-        .collect::<std::collections::BTreeMap<_, _>>();
-    // Include semantic fallback keys that are absent from the syntax vocabulary.
-    for (index, name) in [
-        "type",
-        "namespace",
-        "variable",
-        "variable.parameter",
-        "property",
-    ]
-    .into_iter()
-    .enumerate()
-    {
-        syntax.insert(
-            name,
-            Style {
-                foreground: Some([128, u8::try_from(index + 1).unwrap(), 192, 255]),
-                ..Style::default()
-            },
-        );
+    #[inline(never)]
+    pub fn collect_vscode(&mut self) -> TokenStreams {
+        self.language
+            .collect_vscode_tokens(black_box(self.source), Mode::SyntaxOnly)
+            .expect("missing VS Code projection")
+            .unwrap()
     }
-    Theme {
-        document_style: Style {
-            foreground: Some([220, 220, 220, 255]),
-            background: Some([24, 24, 24, 255]),
-            ..Style::default()
-        }
-        .into(),
-        styles: syntax
-            .into_iter()
-            .map(|(name, style)| (name, style.into()))
-            .collect(),
-        semantic_rules: vec![
-            (
-                Selector::parse("*.declaration:typescript").unwrap(),
-                Style {
-                    bold: Some(true),
-                    ..Style::default()
-                }
-                .into(),
-            ),
-            (
-                Selector::parse("*.readonly").unwrap(),
-                Style {
-                    italic: Some(true),
-                    ..Style::default()
-                }
-                .into(),
-            ),
-        ],
-        ..Theme::default()
+
+    #[inline(never)]
+    pub fn compose(&self) -> StyledDocument<'s> {
+        self.theme
+            .compose_document(black_box(&self.tokens))
+            .unwrap()
+    }
+
+    #[inline(never)]
+    pub fn highlight(&mut self) -> HighlightedDocument<'s> {
+        self.highlighter.highlight(black_box(self.source)).unwrap()
+    }
+
+    #[inline(never)]
+    pub fn e2e(&mut self) -> String {
+        render_html(self.highlight().styled())
     }
 }

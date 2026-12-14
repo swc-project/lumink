@@ -6,6 +6,8 @@ rust-version.workspace = true
 publish = false
 
 [features]
+all-languages = ["go", "graphql", "lua", "php", "python", "rust", "toml", "yaml"]
+profile = ["dep:gungraun", "all-languages"]
 python = ["dep:lumink-language-python"]
 lua = ["dep:lumink-language-lua"]
 go = ["dep:lumink-language-go"]
@@ -29,6 +31,7 @@ ignored = [
 ]
 
 [dependencies]
+gungraun = { version = "=0.20.1", optional = true }
 lumink-language-python = { workspace = true, optional = true }
 lumink-language-lua = { workspace = true, optional = true }
 lumink-language-go = { workspace = true, optional = true }
@@ -41,73 +44,19 @@ lumink-language-yaml = { workspace = true, optional = true }
 [dev-dependencies]
 lumink-test-support.workspace = true
 lumink-core.workspace = true
+lumink-themes.workspace = true
 lumink-language-typescript.workspace = true
 lumink-language-markdown.workspace = true
-gungraun = "=0.20.1"
 
 [[bench]]
 name = "gungraun"
 harness = false
-
-[[bench]]
-name = "theme"
-harness = false
-
-[[bench]]
-name = "syntax"
-harness = false
-
-[[bench]]
-name = "collection"
-harness = false
-
-[[bench]]
-name = "api"
-harness = false
+required-features = ["profile"]
 
 [[bench]]
 name = "embedded"
 harness = false
-
-[[bench]]
-name = "toml_collection"
-harness = false
-required-features = ["toml"]
-
-[[bench]]
-name = "python_collection"
-harness = false
-required-features = ["python"]
-
-[[bench]]
-name = "lua_collection"
-harness = false
-required-features = ["lua"]
-
-[[bench]]
-name = "go_collection"
-harness = false
-required-features = ["go"]
-
-[[bench]]
-name = "rust_collection"
-harness = false
-required-features = ["rust"]
-
-[[bench]]
-name = "php_collection"
-harness = false
-required-features = ["php"]
-
-[[bench]]
-name = "graphql_collection"
-harness = false
-required-features = ["graphql"]
-
-[[bench]]
-name = "yaml_collection"
-harness = false
-required-features = ["yaml"]
+required-features = ["profile"]
 
 [lints]
 workspace = true
