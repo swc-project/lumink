@@ -6,6 +6,7 @@ rust-version.workspace = true
 publish = false
 
 [features]
+# Keep the wall clock runner usable without the profiler or Rust analysis.
 all-languages = ["go", "graphql", "lua", "php", "python", "rust", "toml", "yaml"]
 profile = ["dep:gungraun", "all-languages"]
 python = ["dep:lumink-language-python"]
@@ -47,6 +48,10 @@ lumink-core.workspace = true
 lumink-themes.workspace = true
 lumink-language-typescript.workspace = true
 lumink-language-markdown.workspace = true
+
+[[bench]]
+name = "wall_time"
+harness = false
 
 [[bench]]
 name = "gungraun"

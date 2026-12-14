@@ -1,4 +1,4 @@
-//! Instruction and allocation profiles for the highlighting pipeline.
+//! Instruction and allocation profiles of the same operations as wall_time.
 
 mod support;
 

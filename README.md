@@ -31,6 +31,9 @@ IDs, modifiers, syntax, and embedded regions. Release builds trust the adapter
 and still sort streams for composition. Invalid output can cause incorrect
 highlighting or a panic.
 
+The [benchmark guide](tools/benchmarks/README.md) covers the additional
+real-world corpus, its debug checks and the timing commands.
+
 ## Terminal preview
 
 From a checkout, highlight an input file such as `Cargo.toml`:

@@ -1,4 +1,4 @@
-//! Shared inputs and measured operations for highlighting profiles.
+//! Shared inputs and measured operations for both benchmark runners.
 
 #[path = "../../corpus.rs"]
 pub mod corpus;

@@ -7,6 +7,7 @@ The tests and benchmarks themselves are offline.
 ```sh
 cargo run -p lumink-benchmarks --example fetch_corpus
 cargo test -p lumink-benchmarks --features all-languages --test pipeline -- --include-ignored
+cargo bench -p lumink-benchmarks --features all-languages --bench wall_time
 ```
 
 ## Inputs
@@ -51,6 +52,23 @@ Collection excludes core ordering, theme preparation and rendering. The VS
 Code case needs no theme. All styled output uses the built-in Zed GitHub Dark
 theme and `SyntaxOnly`. The highlighter, prepared theme and the ordered tokens
 for `compose` are created before timing. Each measurement runs independently.
+
+## Wall time
+
+The default features cover Markdown and the six TypeScript-family variants.
+Enable one or more additional language features or `all-languages`. Use a
+substring filter to select cases. `--list` also works before fetching inputs.
+
+```sh
+cargo bench -p lumink-benchmarks --features all-languages --bench wall_time -- --list
+cargo bench -p lumink-benchmarks --features rust --bench wall_time -- rust/large/
+cargo bench -p lumink-benchmarks --features all-languages --bench wall_time -- collect/syntax_only/vscode
+```
+
+The tab-separated output reports input bytes, milliseconds per call and
+decimal MB/s of source. After warming up, each case doubles its batch size
+until a batch takes at least 3 ms and reports the median of nine fresh batches.
+Each iteration drops its output inside the loop to bound memory use.
 
 ## CPU instructions and allocations
 
