@@ -13,7 +13,7 @@ fn semantic_collection_is_unsupported_without_parsing() {
         ));
     }
     assert_eq!(
-        Graphql.collect_tokens("", Mode::Standalone).unwrap_err(),
+        Graphql.collect_tokens("", Mode::SemanticOnly).unwrap_err(),
         GraphqlError::UnsupportedMode
     );
     assert!(Graphql.metadata().legend.token_types.is_empty());

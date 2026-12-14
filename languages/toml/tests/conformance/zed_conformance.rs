@@ -25,7 +25,7 @@ impl Language for ZedReference {
     }
 
     fn collect_tokens(&mut self, _: &str, _: Mode) -> Result<TokenStreams, Self::Error> {
-        Ok(TokenStreams::Combined {
+        Ok(TokenStreams::Zed {
             captures: self.captures.clone(),
             semantic: self.semantic.clone(),
         })

@@ -12,7 +12,7 @@ static METADATA: LanguageMetadata = LanguageMetadata {
         token_types: &["parameter", "class"],
         token_modifiers: &["declaration"],
     },
-    modes: &[Mode::Combined, Mode::Standalone],
+    modes: &[Mode::Combined, Mode::SemanticOnly],
     semantic_fallbacks: &[],
 };
 

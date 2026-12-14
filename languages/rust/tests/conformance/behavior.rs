@@ -70,10 +70,10 @@ fn keeps_function_references_distinct_from_callable_variables() {
 #[test]
 fn keeps_the_semantic_stream_equal_with_and_without_syntax() {
     let combined = tokenize(&mut Rust, REFERENCE, Mode::Combined).unwrap();
-    let standalone = tokenize(&mut Rust, REFERENCE, Mode::Standalone).unwrap();
+    let semantic_only = tokenize(&mut Rust, REFERENCE, Mode::SemanticOnly).unwrap();
     assert!(!combined.captures().unwrap().is_empty());
-    assert!(standalone.captures().is_none());
-    assert_eq!(combined.semantic_tokens(), standalone.semantic_tokens());
+    assert!(semantic_only.captures().is_none());
+    assert_eq!(combined.semantic_tokens(), semantic_only.semantic_tokens());
     assert!(combined.captures().unwrap().iter().any(|capture| &REFERENCE
         [capture.range.start as usize..capture.range.end as usize]
         == "pub"));
@@ -100,7 +100,7 @@ fn session_replaces_the_file_and_matches_fresh_analysis_across_edits() {
     for (mode, syntax) in [
         (Mode::Combined, SyntaxMode::Zed),
         (Mode::Combined, SyntaxMode::Vscode),
-        (Mode::Standalone, SyntaxMode::Zed),
+        (Mode::SemanticOnly, SyntaxMode::Zed),
     ] {
         for source in sources {
             let expected = tokenize_with_syntax(&mut Rust, source, mode, syntax).unwrap();
@@ -118,7 +118,7 @@ fn session_replaces_the_file_and_matches_fresh_analysis_across_edits() {
 
 #[test]
 fn themes_can_underline_mutable_tokens_without_changing_their_colors() {
-    for mode in [Mode::Combined, Mode::Standalone] {
+    for mode in [Mode::Combined, Mode::SemanticOnly] {
         let document = tokenize(&mut Rust, REFERENCE, mode).unwrap();
         let mut theme = Theme {
             document_style: palette::style("base").into(),
@@ -219,7 +219,7 @@ fn keeps_shadowed_immutable_bindings_out_of_mutable_rules() {
 #[test]
 fn preserves_unicode_bytes_and_omits_crlf_from_documentation_tokens() {
     let source = "/// 😀 documentation\r\npub fn 名称(mut 值: i32) { let copy = 值; }\r\n";
-    for mode in [Mode::Combined, Mode::Standalone] {
+    for mode in [Mode::Combined, Mode::SemanticOnly] {
         let document = tokenize(&mut Rust, source, mode).unwrap();
         let name_start = source.find("名称").unwrap() as u32;
         let function = document
@@ -300,7 +300,7 @@ fn captures_valid_escapes_inside_nonraw_literals() {
 
 #[test]
 fn returns_empty_streams_for_empty_input() {
-    for mode in [Mode::Combined, Mode::Standalone] {
+    for mode in [Mode::Combined, Mode::SemanticOnly] {
         let document = tokenize(&mut Rust, "", mode).unwrap();
         assert!(document.semantic_tokens().is_empty());
         assert!(

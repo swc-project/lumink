@@ -32,7 +32,7 @@ impl Language for Host<'_> {
 
     fn collect_tokens(&mut self, _: &str, _: Mode) -> Result<TokenStreams, Self::Error> {
         self.ordinary.set(self.ordinary.get() + 1);
-        Ok(TokenStreams::Combined {
+        Ok(TokenStreams::Zed {
             captures: vec![],
             semantic: vec![],
         })
@@ -46,7 +46,7 @@ impl Language for Host<'_> {
     ) -> Option<Result<LanguageOutput<'source>, Self::Error>> {
         self.embedded.set(self.embedded.get() + 1);
         Some(Ok(LanguageOutput {
-            tokens: TokenStreams::Combined {
+            tokens: TokenStreams::Zed {
                 captures: vec![],
                 semantic: vec![],
             },
@@ -119,7 +119,7 @@ impl TaggedText {
             modifiers: 1,
         }];
         match syntax {
-            SyntaxMode::Zed => TokenStreams::Combined {
+            SyntaxMode::Zed => TokenStreams::Zed {
                 captures: vec![Capture {
                     range: 0..end,
                     kind: CaptureId(0),
@@ -401,7 +401,7 @@ impl Language for Nested<'_> {
     ) -> Option<Result<LanguageOutput<'source>, Self::Error>> {
         self.0.set(self.0.get() + 1);
         Some(Ok(LanguageOutput {
-            tokens: TokenStreams::Combined {
+            tokens: TokenStreams::Zed {
                 captures: vec![],
                 semantic: vec![],
             },
@@ -505,7 +505,7 @@ impl Language for WrongMode {
         _: SyntaxMode,
     ) -> Option<Result<LanguageOutput<'source>, Self::Error>> {
         Some(Ok(LanguageOutput {
-            tokens: TokenStreams::Standalone { semantic: vec![] },
+            tokens: TokenStreams::SemanticOnly { semantic: vec![] },
             embedded: vec![],
         }))
     }
@@ -520,7 +520,7 @@ fn specialized_host_output_keeps_the_ordinary_stream_validation() {
         Err(EmbeddedError::Invalid {
             error: InvalidOutput::WrongOutputMode {
                 requested: Mode::Combined,
-                returned: Mode::Standalone
+                returned: Mode::SemanticOnly
             },
             ..
         })

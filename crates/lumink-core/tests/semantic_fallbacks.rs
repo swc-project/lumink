@@ -19,7 +19,7 @@ static FIRST: LanguageMetadata = LanguageMetadata::new(
         token_types: &["variable", "builtinType"],
         token_modifiers: &["mutable", "declaration"],
     },
-    &[Mode::Combined, Mode::Standalone],
+    &[Mode::Combined, Mode::SemanticOnly],
 )
 .with_semantic_fallbacks(DEFAULTS);
 static REORDERED: LanguageMetadata = LanguageMetadata::new(
@@ -29,7 +29,7 @@ static REORDERED: LanguageMetadata = LanguageMetadata::new(
         token_types: &["builtinType", "variable"],
         token_modifiers: &["declaration", "mutable"],
     },
-    &[Mode::Combined, Mode::Standalone],
+    &[Mode::Combined, Mode::SemanticOnly],
 )
 .with_semantic_fallbacks(DEFAULTS);
 static OTHER: LanguageMetadata = LanguageMetadata::new(
@@ -79,11 +79,11 @@ impl Language for Names {
             },
         ];
         Ok(match mode {
-            Mode::Combined => TokenStreams::Combined {
+            Mode::Combined => TokenStreams::Zed {
                 captures: vec![],
                 semantic,
             },
-            Mode::Standalone => TokenStreams::Standalone { semantic },
+            Mode::SemanticOnly => TokenStreams::SemanticOnly { semantic },
         })
     }
 }
@@ -151,7 +151,7 @@ fn language_defaults_bind_by_name_without_changing_portable_themes_or_tokens() {
     assert_eq!(loaded.encode().unwrap(), bytes);
     let mut no_underline = theme;
     no_underline.styles.remove("markup.underline");
-    let document = tokenize(&mut Names(&FIRST), "usize count plain", Mode::Standalone).unwrap();
+    let document = tokenize(&mut Names(&FIRST), "usize count plain", Mode::SemanticOnly).unwrap();
     assert_eq!(
         compose(&document, &no_underline).unwrap()[2].style,
         style(3)
@@ -184,7 +184,12 @@ fn language_defaults_use_selector_specificity_then_source_order() {
         .collect(),
         ..Theme::default()
     };
-    let document = tokenize(&mut Names(&METADATA), "usize count plain", Mode::Standalone).unwrap();
+    let document = tokenize(
+        &mut Names(&METADATA),
+        "usize count plain",
+        Mode::SemanticOnly,
+    )
+    .unwrap();
     let spans = compose(&document, &theme).unwrap();
     let at = |byte| {
         spans
@@ -248,7 +253,7 @@ fn explicit_rules_override_language_defaults_field_by_field() {
             ..StylePatch::default()
         },
     );
-    let document = tokenize(&mut Names(&FIRST), "usize count plain", Mode::Standalone).unwrap();
+    let document = tokenize(&mut Names(&FIRST), "usize count plain", Mode::SemanticOnly).unwrap();
     assert_eq!(
         theme.prepare(&FIRST).compose(&document).unwrap()[0]
             .style
@@ -278,7 +283,7 @@ fn witnessed_standard_lexical_tokens_use_the_pinned_zed_styles() {
             ],
             token_modifiers: &["declaration", "documentation"],
         },
-        &[Mode::Standalone],
+        &[Mode::SemanticOnly],
     );
     struct Lexical;
     impl Language for Lexical {
@@ -287,7 +292,7 @@ fn witnessed_standard_lexical_tokens_use_the_pinned_zed_styles() {
             &METADATA
         }
         fn collect_tokens(&mut self, _: &str, _: Mode) -> Result<TokenStreams, Self::Error> {
-            Ok(TokenStreams::Standalone {
+            Ok(TokenStreams::SemanticOnly {
                 semantic: (0..11)
                     .map(|kind| SemanticToken {
                         range: kind..kind + 1,
@@ -323,7 +328,7 @@ fn witnessed_standard_lexical_tokens_use_the_pinned_zed_styles() {
             .collect(),
         ..Theme::default()
     };
-    let document = tokenize(&mut Lexical, "abcdefghijk", Mode::Standalone).unwrap();
+    let document = tokenize(&mut Lexical, "abcdefghijk", Mode::SemanticOnly).unwrap();
     let spans = compose(&document, &theme).unwrap();
     assert_eq!(spans.len(), roles.len());
     for (index, span) in spans.iter().enumerate() {

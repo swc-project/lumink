@@ -107,14 +107,14 @@ fn every_python_input_matches_textmate_or_its_reviewed_differences() {
 fn both_syntaxes_keep_the_existing_combined_only_contract() {
     assert_eq!(Python.metadata().modes, [Mode::Combined]);
     assert!(matches!(
-        Python.collect_tokens("", Mode::Standalone),
+        Python.collect_tokens("", Mode::SemanticOnly),
         Err(PythonError::UnsupportedMode)
     ));
     for syntax in [SyntaxMode::Zed, SyntaxMode::Vscode] {
         assert!(matches!(
-            tokenize_with_syntax(&mut Python, "", Mode::Standalone, syntax),
+            tokenize_with_syntax(&mut Python, "", Mode::SemanticOnly, syntax),
             Err(TokenizeError::Invalid(InvalidOutput::UnsupportedMode(
-                Mode::Standalone
+                Mode::SemanticOnly
             )))
         ));
         let empty = tokenize_with_syntax(&mut Python, "", Mode::Combined, syntax).unwrap();

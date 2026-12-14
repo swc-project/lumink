@@ -15,7 +15,7 @@ fn syntax_only_php_has_an_explicit_empty_semantic_contract() {
     assert!(!document.captures().unwrap().is_empty());
     assert!(document.semantic_tokens().is_empty());
     let semantic = tokenize_semantic(&mut Php, source).unwrap();
-    assert_eq!(semantic.mode(), Mode::Standalone);
+    assert_eq!(semantic.mode(), Mode::SemanticOnly);
     assert!(semantic.captures().is_none());
     for encoding in [
         PositionEncoding::Utf8,
@@ -33,7 +33,7 @@ fn syntax_only_php_has_an_explicit_empty_semantic_contract() {
         );
     }
     assert_eq!(
-        Php.collect_tokens(source, Mode::Standalone).unwrap_err(),
+        Php.collect_tokens(source, Mode::SemanticOnly).unwrap_err(),
         PhpError::UnsupportedMode
     );
     let vscode =

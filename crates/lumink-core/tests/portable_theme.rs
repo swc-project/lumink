@@ -74,7 +74,7 @@ static FIRST: LanguageMetadata = LanguageMetadata {
         token_types: &["parameter", "variable"],
         token_modifiers: &["declaration", "readonly"],
     },
-    modes: &[Mode::Combined, Mode::Standalone],
+    modes: &[Mode::Combined, Mode::SemanticOnly],
     semantic_fallbacks: &[],
 };
 static SECOND: LanguageMetadata = LanguageMetadata {
@@ -84,7 +84,7 @@ static SECOND: LanguageMetadata = LanguageMetadata {
         token_types: &["variable", "parameter"],
         token_modifiers: &["readonly", "declaration"],
     },
-    modes: &[Mode::Combined, Mode::Standalone],
+    modes: &[Mode::Combined, Mode::SemanticOnly],
     semantic_fallbacks: &[],
 };
 
@@ -101,8 +101,8 @@ impl Language for Fixture {
             modifiers: 1 << self.1,
         }];
         Ok(match mode {
-            Mode::Standalone => TokenStreams::Standalone { semantic },
-            Mode::Combined => TokenStreams::Combined {
+            Mode::SemanticOnly => TokenStreams::SemanticOnly { semantic },
+            Mode::Combined => TokenStreams::Zed {
                 captures: vec![Capture {
                     range: 0..2,
                     kind: CaptureId(self.1),
@@ -119,7 +119,7 @@ fn one_file_binds_to_different_tables_and_resets_to_the_document() {
     let t = Theme::from_bytes(&bytes).unwrap();
     for (meta, index) in [(&FIRST, 0), (&SECOND, 1)] {
         let prepared = t.prepare(meta);
-        for mode in [Mode::Combined, Mode::Standalone] {
+        for mode in [Mode::Combined, Mode::SemanticOnly] {
             let doc = tokenize(&mut Fixture(meta, index), "ab", mode).unwrap();
             let spans = prepared.compose(&doc).unwrap();
             assert_eq!(spans[0].range, 0..1);

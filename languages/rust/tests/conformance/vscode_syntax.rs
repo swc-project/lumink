@@ -27,7 +27,7 @@ fn check_semantics(path: &Path) {
         return;
     }
     let source = fs::read_to_string(path).unwrap();
-    for mode in [Mode::Combined, Mode::Standalone] {
+    for mode in [Mode::Combined, Mode::SemanticOnly] {
         let zed = tokenize_with_syntax(&mut Rust, &source, mode, SyntaxMode::Zed).unwrap();
         let vscode = tokenize_with_syntax(&mut Rust, &source, mode, SyntaxMode::Vscode).unwrap();
         assert_eq!(

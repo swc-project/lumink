@@ -24,11 +24,11 @@ impl Language for LanguageProbe {
         self.analyses.set(self.analyses.get() + 1);
         let semantic = vec![token(0, 3, 0, 1)];
         Ok(match mode {
-            Mode::Combined => TokenStreams::Combined {
+            Mode::Combined => TokenStreams::Zed {
                 captures: vec![capture(0, 3, 0)],
                 semantic,
             },
-            Mode::Standalone => TokenStreams::Standalone { semantic },
+            Mode::SemanticOnly => TokenStreams::SemanticOnly { semantic },
         })
     }
 
@@ -109,21 +109,21 @@ fn textmate_theme_selects_its_collector_and_owns_its_prepared_styles() {
 }
 
 #[test]
-fn standalone_coloring_does_not_request_the_themes_syntax() {
+fn semantic_only_coloring_does_not_request_the_themes_syntax() {
     let theme = Theme {
         vscode_syntax: Some(vec![]),
         ..Theme::default()
     };
     let mut highlighter = Highlighter::new(
-        Fixture(Some(TokenStreams::Standalone {
+        Fixture(Some(TokenStreams::SemanticOnly {
             semantic: vec![token(0, 1, 0, 0)],
         })),
         &theme,
-        Mode::Standalone,
+        Mode::SemanticOnly,
     )
     .unwrap();
     let output = highlighter.highlight("x").unwrap();
-    assert_eq!(output.tokens().mode(), Mode::Standalone);
+    assert_eq!(output.tokens().mode(), Mode::SemanticOnly);
     assert_eq!(output.tokens().syntax_mode(), None);
     assert_eq!(render_ansi(output.styled()), "x");
 }
@@ -132,21 +132,21 @@ fn standalone_coloring_does_not_request_the_themes_syntax() {
 fn highlighter_preserves_the_language_output_checks() {
     for (streams, expected) in [
         (
-            TokenStreams::Standalone { semantic: vec![] },
+            TokenStreams::SemanticOnly { semantic: vec![] },
             InvalidOutput::WrongOutputMode {
                 requested: Mode::Combined,
-                returned: Mode::Standalone,
+                returned: Mode::SemanticOnly,
             },
         ),
         (
-            TokenStreams::Combined {
+            TokenStreams::Zed {
                 captures: vec![capture(0, 2, 0)],
                 semantic: vec![],
             },
             InvalidOutput::CaptureRange(0),
         ),
         (
-            TokenStreams::Combined {
+            TokenStreams::Zed {
                 captures: vec![],
                 semantic: vec![token(0, 1, 9, 0)],
             },
@@ -210,7 +210,7 @@ fn overlay_leaves_the_document_background_to_the_host() {
         },
     ));
     let language = || {
-        Fixture(Some(TokenStreams::Combined {
+        Fixture(Some(TokenStreams::Zed {
             captures: vec![capture(1, 3, 0)],
             semantic: vec![token(2, 3, 0, 0)],
         }))

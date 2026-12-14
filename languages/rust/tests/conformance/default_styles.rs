@@ -48,7 +48,7 @@ fn uses_the_named_rust_default_in_both_modes_and_keeps_missing_styles_sparse() {
         .collect(),
         ..Theme::default()
     };
-    for mode in [Mode::Combined, Mode::Standalone] {
+    for mode in [Mode::Combined, Mode::SemanticOnly] {
         let document = tokenize(&mut Rust, source, mode).unwrap();
         let at_primitive = |theme: &Theme<'_>| {
             compose(&document, theme)
@@ -79,7 +79,7 @@ fn never_invents_an_underline_for_mutable_tokens() {
         document_style: Style::default().into(),
         ..Theme::default()
     };
-    for mode in [Mode::Combined, Mode::Standalone] {
+    for mode in [Mode::Combined, Mode::SemanticOnly] {
         let document = tokenize(&mut Rust, source, mode).unwrap();
         assert!(
             compose(&document, &theme)

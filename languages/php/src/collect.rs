@@ -35,7 +35,7 @@ pub(super) fn collect(source: &str, syntax: SyntaxMode) -> Result<TokenStreams, 
         }
     };
     Ok(match plan {
-        Projection::Zed(plan) => TokenStreams::Combined {
+        Projection::Zed(plan) => TokenStreams::Zed {
             captures: plan,
             semantic: Vec::new(),
         },

@@ -18,7 +18,7 @@ static METADATA: LanguageMetadata = LanguageMetadata::new(
         token_types: &[],
         token_modifiers: &[],
     },
-    &[Mode::Combined, Mode::Standalone],
+    &[Mode::Combined, Mode::SemanticOnly],
 );
 
 /// YAML syntax, including incomplete documents.
@@ -63,11 +63,11 @@ impl Language for Yaml {
         u32::try_from(source.len()).map_err(|_| YamlError::SourceTooLarge)?;
         let semantic = Vec::new();
         Ok(match mode {
-            Mode::Combined => TokenStreams::Combined {
+            Mode::Combined => TokenStreams::Zed {
                 captures: zed::project(source),
                 semantic,
             },
-            Mode::Standalone => TokenStreams::Standalone { semantic },
+            Mode::SemanticOnly => TokenStreams::SemanticOnly { semantic },
         })
     }
 

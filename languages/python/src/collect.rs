@@ -21,7 +21,7 @@ pub(super) fn collect(source: &str, request: TokenRequest) -> Result<TokenStream
         TokenRequest::SemanticOnly => {
             let facts = semantic::collect(module, &mut ()).resolve();
             drop(parsed);
-            Ok(TokenStreams::Standalone {
+            Ok(TokenStreams::SemanticOnly {
                 semantic: semantic::project(source, facts),
             })
         }
@@ -32,7 +32,7 @@ pub(super) fn collect(source: &str, request: TokenRequest) -> Result<TokenStream
             let facts = analysis.resolve();
             let captures = syntax.finish();
             drop(parsed);
-            Ok(TokenStreams::Combined {
+            Ok(TokenStreams::Zed {
                 captures,
                 semantic: semantic::project(source, facts),
             })
@@ -76,7 +76,7 @@ mod tests {
         let source = "def café(value: str):\n    return f'{value!r}'\n";
         let semantic = Python.collect_semantic_tokens(source).unwrap();
         assert_eq!(SYNTAX_COLLECTORS.get(), 0);
-        let TokenStreams::Combined { semantic: zed, .. } =
+        let TokenStreams::Zed { semantic: zed, .. } =
             Python.collect_tokens(source, Mode::Combined).unwrap()
         else {
             panic!("expected combined Zed output");
@@ -132,7 +132,7 @@ mod tests {
                 crate::walk::syntax_body(&mut independent, &module.body);
             }
             let expected = independent.into_projection().finish();
-            let TokenStreams::Combined { captures, .. } =
+            let TokenStreams::Zed { captures, .. } =
                 collect(source, TokenRequest::Combined(SyntaxMode::Zed)).unwrap()
             else {
                 panic!("expected combined Zed output");

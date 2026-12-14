@@ -9,11 +9,11 @@ fn both_modes_validate_empty_unicode_and_recoverable_input() {
         include_str!("../inputs/legacy-recovery.toml"),
     ] {
         let combined = tokenize(&mut Toml, source, Mode::Combined).unwrap();
-        let standalone = tokenize(&mut Toml, source, Mode::Standalone).unwrap();
+        let semantic_only = tokenize(&mut Toml, source, Mode::SemanticOnly).unwrap();
         assert_eq!(combined.source(), source);
-        assert_eq!(combined.semantic_tokens(), standalone.semantic_tokens());
+        assert_eq!(combined.semantic_tokens(), semantic_only.semantic_tokens());
         assert!(combined.captures().is_some());
-        assert!(standalone.captures().is_none());
+        assert!(semantic_only.captures().is_none());
         let reconstructed: String = lumink_core::compose(&combined, &lumink_core::Theme::default())
             .unwrap()
             .iter()
@@ -26,8 +26,7 @@ fn both_modes_validate_empty_unicode_and_recoverable_input() {
 #[test]
 fn quoted_and_table_keys_use_protocol_roles_instead_of_value_spellings() {
     let source = "true = [1]\n\"quoted\" = {}\n[false.table]\nanswer = true\n";
-    let TokenStreams::Combined { semantic, .. } =
-        Toml.collect_tokens(source, Mode::Combined).unwrap()
+    let TokenStreams::Zed { semantic, .. } = Toml.collect_tokens(source, Mode::Combined).unwrap()
     else {
         unreachable!()
     };
@@ -59,8 +58,8 @@ fn quoted_and_table_keys_use_protocol_roles_instead_of_value_spellings() {
 #[test]
 fn unicode_byte_ranges_and_source_order_are_ready_before_normalization() {
     let source = "\"名🙂\" = \"😀\"\r\n[[table]]\r\n";
-    let TokenStreams::Standalone { semantic } =
-        Toml.collect_tokens(source, Mode::Standalone).unwrap()
+    let TokenStreams::SemanticOnly { semantic } =
+        Toml.collect_tokens(source, Mode::SemanticOnly).unwrap()
     else {
         unreachable!()
     };
@@ -109,7 +108,7 @@ fn only_the_first_detached_schema_comment_receives_a_keyword() {
         ),
         ("#:schema ./first.json\n\n=\nkey = true\n", 1),
     ] {
-        let document = tokenize(&mut Toml, source, Mode::Standalone).unwrap();
+        let document = tokenize(&mut Toml, source, Mode::SemanticOnly).unwrap();
         let actual: Vec<_> = document
             .semantic_tokens()
             .iter()

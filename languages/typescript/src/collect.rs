@@ -35,12 +35,12 @@ pub(super) fn collect_token_streams(
     let mut streams = match request {
         TokenRequest::SemanticOnly => {
             let (semantic, ()) = collect(context, tokens, builtins, ());
-            TokenStreams::Standalone { semantic }
+            TokenStreams::SemanticOnly { semantic }
         }
         TokenRequest::Combined(SyntaxMode::Zed) => {
             let collector = syntax::Collector::new(ast, tokens, profile);
             let (semantic, captures) = collect(context, tokens, builtins, collector);
-            TokenStreams::Combined { captures, semantic }
+            TokenStreams::Zed { captures, semantic }
         }
         TokenRequest::Combined(SyntaxMode::Vscode) => {
             let (semantic, syntax) = if profile.is_json() {

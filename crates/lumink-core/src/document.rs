@@ -25,28 +25,28 @@ impl<'source> TokenizedDocument<'source> {
     }
 
     /// Report the streams carried by this document. Semantic-only collection
-    /// reports `Standalone`; the language's coloring capabilities remain in
+    /// reports `SemanticOnly`; the language's coloring capabilities remain in
     /// [`LanguageMetadata::modes`].
     pub fn mode(&self) -> Mode {
         match self.streams {
-            TokenStreams::Combined { .. } | TokenStreams::Vscode { .. } => Mode::Combined,
-            TokenStreams::Standalone { .. } => Mode::Standalone,
+            TokenStreams::Zed { .. } | TokenStreams::Vscode { .. } => Mode::Combined,
+            TokenStreams::SemanticOnly { .. } => Mode::SemanticOnly,
         }
     }
 
     pub fn captures(&self) -> Option<&[Capture]> {
         match &self.streams {
-            TokenStreams::Combined { captures, .. } => Some(captures),
-            TokenStreams::Standalone { .. } | TokenStreams::Vscode { .. } => None,
+            TokenStreams::Zed { captures, .. } => Some(captures),
+            TokenStreams::SemanticOnly { .. } | TokenStreams::Vscode { .. } => None,
         }
     }
 
-    /// Standalone documents carry only semantics and have no syntax mode.
+    /// Semantic-only documents carry only semantics and have no syntax mode.
     pub fn syntax_mode(&self) -> Option<SyntaxMode> {
         match self.streams {
-            TokenStreams::Combined { .. } => Some(SyntaxMode::Zed),
+            TokenStreams::Zed { .. } => Some(SyntaxMode::Zed),
             TokenStreams::Vscode { .. } => Some(SyntaxMode::Vscode),
-            TokenStreams::Standalone { .. } => None,
+            TokenStreams::SemanticOnly { .. } => None,
         }
     }
 
@@ -59,9 +59,9 @@ impl<'source> TokenizedDocument<'source> {
 
     pub fn semantic_tokens(&self) -> &[SemanticToken] {
         match &self.streams {
-            TokenStreams::Combined { semantic, .. }
+            TokenStreams::Zed { semantic, .. }
             | TokenStreams::Vscode { semantic, .. }
-            | TokenStreams::Standalone { semantic } => semantic,
+            | TokenStreams::SemanticOnly { semantic } => semantic,
         }
     }
 }
@@ -162,7 +162,7 @@ pub fn tokenize<'source, L: Language + ?Sized>(
 
 /// Collect and validate the semantic stream for a source document.
 ///
-/// [`Language::collect_semantic_tokens`] defaults to [`Mode::Standalone`] when
+/// [`Language::collect_semantic_tokens`] defaults to [`Mode::SemanticOnly`] when
 /// the language advertises it and otherwise uses [`Mode::Combined`]. The document
 /// carries only semantic tokens, which can be a sparse editor overlay even for
 /// a language that supports only combined coloring.
@@ -181,7 +181,7 @@ pub fn tokenize_semantic<'source, L: Language + ?Sized>(
         .collect(language, source)
 }
 
-/// Select a combined syntax vocabulary. Standalone collection skips syntax.
+/// Select a combined syntax vocabulary. Semantic-only collection skips syntax.
 pub fn tokenize_with_syntax<'source, L: Language + ?Sized>(
     language: &mut L,
     source: &'source str,
@@ -203,8 +203,8 @@ pub(crate) struct Collection {
 #[derive(Clone, Copy)]
 enum Request {
     Combined(SyntaxMode),
-    Standalone,
     SemanticOnly,
+    SemanticExport,
 }
 
 impl Collection {
@@ -221,7 +221,7 @@ impl Collection {
             metadata,
             request: match mode {
                 Mode::Combined => Request::Combined(syntax),
-                Mode::Standalone => Request::Standalone,
+                Mode::SemanticOnly => Request::SemanticOnly,
             },
         })
     }
@@ -230,7 +230,7 @@ impl Collection {
         validate_metadata(metadata)?;
         Ok(Self {
             metadata,
-            request: Request::SemanticOnly,
+            request: Request::SemanticExport,
         })
     }
 
@@ -260,16 +260,16 @@ impl Collection {
                 Mode::Combined,
                 Some(SyntaxMode::Zed),
             ),
-            Request::Standalone => (
-                language.collect_tokens(source, Mode::Standalone),
-                Mode::Standalone,
+            Request::SemanticOnly => (
+                language.collect_tokens(source, Mode::SemanticOnly),
+                Mode::SemanticOnly,
                 None,
             ),
-            Request::SemanticOnly => (
+            Request::SemanticExport => (
                 language
                     .collect_semantic_tokens(source)
-                    .map(|semantic| TokenStreams::Standalone { semantic }),
-                Mode::Standalone,
+                    .map(|semantic| TokenStreams::SemanticOnly { semantic }),
+                Mode::SemanticOnly,
                 None,
             ),
         };
@@ -292,8 +292,8 @@ impl Collection {
             .map_err(|_| TokenizeError::Invalid(InvalidOutput::SourceTooLarge))?;
         let (mode, syntax) = match self.request {
             Request::Combined(syntax) => (Mode::Combined, syntax),
-            Request::Standalone => (Mode::Standalone, SyntaxMode::Zed),
-            Request::SemanticOnly => {
+            Request::SemanticOnly => (Mode::SemanticOnly, SyntaxMode::Zed),
+            Request::SemanticExport => {
                 return self
                     .collect(language, source)
                     .map(|tokens| (tokens, Vec::new()));
@@ -398,7 +398,7 @@ fn normalize(document: &mut TokenizedDocument<'_>) -> Result<(), InvalidOutput> 
     };
 
     let semantic = match &mut document.streams {
-        TokenStreams::Combined { captures, semantic } => {
+        TokenStreams::Zed { captures, semantic } => {
             for (index, capture) in captures.iter().enumerate() {
                 if !valid(&capture.range) {
                     return Err(InvalidOutput::CaptureRange(index));
@@ -417,7 +417,7 @@ fn normalize(document: &mut TokenizedDocument<'_>) -> Result<(), InvalidOutput> 
             syntax.validate(valid)?;
             semantic
         }
-        TokenStreams::Standalone { semantic } => semantic,
+        TokenStreams::SemanticOnly { semantic } => semantic,
     };
 
     let legend = &document.metadata.legend;

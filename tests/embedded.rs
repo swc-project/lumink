@@ -266,14 +266,14 @@ fn unclosed_fence_and_empty_document_have_valid_borrowed_layers() {
 fn markdown_and_child_coloring_modes_are_independent() {
     let theme = theme(SyntaxMode::Zed);
     let mut highlighter =
-        EmbeddedHighlighter::new(Highlighter::new(Markdown, &theme, Mode::Standalone).unwrap());
+        EmbeddedHighlighter::new(Highlighter::new(Markdown, &theme, Mode::SemanticOnly).unwrap());
     highlighter
         .register(Highlighter::new(TypeScript::default(), &theme, Mode::Combined).unwrap())
         .unwrap();
     let output = highlighter
         .highlight("```typescript\nconst value = 1;\n```\n")
         .unwrap();
-    assert_eq!(output.layers()[0].tokens().mode(), Mode::Standalone);
+    assert_eq!(output.layers()[0].tokens().mode(), Mode::SemanticOnly);
     assert_eq!(output.layers()[1].tokens().mode(), Mode::Combined);
 }
 
@@ -302,7 +302,7 @@ fn fenced_regions_in_containers_keep_their_language_and_source_order() {
         "Term\n: ```json\n  {}\n  ```\n",
     );
     let output = Markdown
-        .collect_embedded_tokens(source, Mode::Standalone, SyntaxMode::Zed)
+        .collect_embedded_tokens(source, Mode::SemanticOnly, SyntaxMode::Zed)
         .unwrap()
         .unwrap();
     let regions: Vec<_> = output

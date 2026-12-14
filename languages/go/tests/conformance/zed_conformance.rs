@@ -141,7 +141,7 @@ impl Language for Reference<'_> {
     }
 
     fn collect_tokens(&mut self, _: &str, _: Mode) -> Result<TokenStreams, Self::Error> {
-        Ok(TokenStreams::Combined {
+        Ok(TokenStreams::Zed {
             captures: self.captures.to_vec(),
             semantic: self.semantic.to_vec(),
         })

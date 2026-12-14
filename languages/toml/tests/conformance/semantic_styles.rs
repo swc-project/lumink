@@ -4,7 +4,7 @@ use lumink_core::{Mode, Style, compose, tokenize};
 use lumink_language_toml::Toml;
 
 fn byte_styles(source: &str, explicit: bool) -> Vec<Style> {
-    let document = tokenize(&mut Toml, source, Mode::Standalone).unwrap();
+    let document = tokenize(&mut Toml, source, Mode::SemanticOnly).unwrap();
     assert!(document.captures().is_none());
     let theme = diagnostic::theme(explicit);
     let mut styles = vec![theme.base_style(); source.len()];
@@ -15,7 +15,7 @@ fn byte_styles(source: &str, explicit: bool) -> Vec<Style> {
 }
 
 #[test]
-fn standalone_retains_protocol_roles_and_only_uses_available_semantic_styles() {
+fn semantic_only_retains_protocol_roles_and_only_uses_available_semantic_styles() {
     let source = include_str!("../inputs/representative.toml");
     for explicit in [false, true] {
         let styles = byte_styles(source, explicit);
@@ -49,7 +49,7 @@ fn standalone_retains_protocol_roles_and_only_uses_available_semantic_styles() {
 }
 
 #[test]
-fn standalone_multiline_semantics_cover_lf_crlf_and_invalid_lone_cr() {
+fn semantic_only_multiline_semantics_cover_lf_crlf_and_invalid_lone_cr() {
     let source = include_str!("../inputs/legacy-line-endings.toml");
     for explicit in [false, true] {
         let styles = byte_styles(source, explicit);

@@ -13,7 +13,7 @@ pub(super) fn collect(
     syntax: SyntaxMode,
 ) -> Result<TokenStreams, LuaError> {
     match (mode, syntax) {
-        (Mode::Standalone, _) => run(root, source, version, ()),
+        (Mode::SemanticOnly, _) => run(root, source, version, ()),
         (Mode::Combined, SyntaxMode::Zed) => {
             run(root, source, version, syntax::Collector::new(source))
         }
@@ -63,7 +63,7 @@ impl SyntaxCollector for () {
 
 impl TokenProjection for () {
     fn finish(self, _: &str, semantic: Vec<SemanticToken>) -> Result<TokenStreams, LuaError> {
-        Ok(TokenStreams::Standalone { semantic })
+        Ok(TokenStreams::SemanticOnly { semantic })
     }
 }
 
@@ -81,7 +81,7 @@ impl TokenProjection for syntax::Projection<'_> {
     }
 
     fn finish(self, _: &str, semantic: Vec<SemanticToken>) -> Result<TokenStreams, LuaError> {
-        Ok(TokenStreams::Combined {
+        Ok(TokenStreams::Zed {
             captures: self.finish(),
             semantic,
         })
@@ -127,7 +127,7 @@ mod tests {
     use crate::Lua;
 
     #[test]
-    fn standalone_replays_only_comment_leaves() {
+    fn semantic_only_replays_only_comment_leaves() {
         let source = "local x = 1\r\n---@type string\r\nlocal 名 = '😀'\r\n";
         let tree = Lua::default().parse(source).unwrap();
         let root = tree.get_red_root();

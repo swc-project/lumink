@@ -26,7 +26,7 @@ impl Language for Reference {
 
     fn collect_tokens(&mut self, _: &str, mode: Mode) -> Result<TokenStreams, Self::Error> {
         assert_eq!(mode, Mode::Combined);
-        Ok(TokenStreams::Combined {
+        Ok(TokenStreams::Zed {
             captures: self.captures.clone(),
             semantic: self.semantic.clone(),
         })

@@ -14,7 +14,7 @@ static METADATA: LanguageMetadata = LanguageMetadata {
     capture_names: syntax::CAPTURE_NAMES,
     legend: semantic::LEGEND,
     semantic_fallbacks: &[],
-    modes: &[Mode::Combined, Mode::Standalone],
+    modes: &[Mode::Combined, Mode::SemanticOnly],
 };
 
 /// The standard Lua runtime whose syntax and builtin declarations are available.

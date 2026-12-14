@@ -82,10 +82,10 @@ fn every_fixture_retains_source_and_empty_semantics_in_both_syntax_modes() {
             .to_str()
             .unwrap();
         let source = input.source.as_str();
-        let standalone = tokenize(&mut Markdown, source, Mode::Standalone).unwrap();
-        assert_eq!(standalone.source(), source, "{id}");
-        assert!(standalone.semantic_tokens().is_empty(), "{id}");
-        assert!(standalone.captures().is_none(), "{id}");
+        let semantic_only = tokenize(&mut Markdown, source, Mode::SemanticOnly).unwrap();
+        assert_eq!(semantic_only.source(), source, "{id}");
+        assert!(semantic_only.semantic_tokens().is_empty(), "{id}");
+        assert!(semantic_only.captures().is_none(), "{id}");
         for syntax in [SyntaxMode::Zed, SyntaxMode::Vscode] {
             let document = tokenize_with_syntax(&mut Markdown, source, Mode::Combined, syntax)
                 .unwrap_or_else(|error| panic!("{id} {syntax:?}: {error}"));

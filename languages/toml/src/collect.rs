@@ -49,12 +49,12 @@ vocabulary! { TokenKind, TOKEN_TYPES, {
 pub(super) fn collect(source: &str, mode: Mode) -> TokenStreams {
     let output = analyze(source, mode == Mode::Combined, None);
     if output.combined {
-        TokenStreams::Combined {
+        TokenStreams::Zed {
             captures: output.captures,
             semantic: output.semantic,
         }
     } else {
-        TokenStreams::Standalone {
+        TokenStreams::SemanticOnly {
             semantic: output.semantic,
         }
     }

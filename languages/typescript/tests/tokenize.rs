@@ -165,17 +165,17 @@ fn returns_lexical_and_semantic_tokens_in_original_coordinates() {
 }
 
 #[test]
-fn rejects_standalone_mode() {
+fn rejects_semantic_only_mode() {
     assert!(matches!(
-        tokenize(&mut TypeScript::default(), "", Mode::Standalone),
+        tokenize(&mut TypeScript::default(), "", Mode::SemanticOnly),
         Err(TokenizeError::Invalid(InvalidOutput::UnsupportedMode(
-            Mode::Standalone
+            Mode::SemanticOnly
         )))
     ));
 }
 
 #[test]
-fn semantic_only_preserves_both_syntax_projections_without_enabling_standalone_coloring() {
+fn semantic_export_preserves_both_syntax_projections_without_enabling_semantic_only_coloring() {
     let source = concat!(
         "export const 名称 = factory();\r\n",
         "function factory() { return (值: string) => 值; }\r\n",

@@ -8,8 +8,8 @@ use lumink_language_toml::Toml;
 use serde_json::Value;
 
 fn semantics(source: &str) -> Vec<lumink_core::SemanticToken> {
-    let TokenStreams::Standalone { semantic } =
-        Toml.collect_tokens(source, Mode::Standalone).unwrap()
+    let TokenStreams::SemanticOnly { semantic } =
+        Toml.collect_tokens(source, Mode::SemanticOnly).unwrap()
     else {
         unreachable!()
     };

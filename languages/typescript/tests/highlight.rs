@@ -113,9 +113,9 @@ fn high_level_api_preserves_tokens_spans_rendering_and_lsp_encoding() {
 }
 
 #[test]
-fn semantic_export_does_not_enable_standalone_typescript_coloring() {
+fn semantic_export_does_not_enable_semantic_only_typescript_coloring() {
     assert!(matches!(
-        Highlighter::new(TypeScript::default(), &Theme::default(), Mode::Standalone),
-        Err(InvalidOutput::UnsupportedMode(Mode::Standalone))
+        Highlighter::new(TypeScript::default(), &Theme::default(), Mode::SemanticOnly),
+        Err(InvalidOutput::UnsupportedMode(Mode::SemanticOnly))
     ));
 }

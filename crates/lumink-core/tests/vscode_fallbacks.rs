@@ -25,7 +25,7 @@ static METADATA: LanguageMetadata = LanguageMetadata::new(
         ],
         token_modifiers: &[],
     },
-    &[Mode::Combined, Mode::Standalone],
+    &[Mode::Combined, Mode::SemanticOnly],
 );
 
 const SOURCE: &str = "c s k n r o t m e d l";
@@ -52,7 +52,7 @@ impl Language for Tokens {
     }
 
     fn collect_tokens(&mut self, _: &str, _: Mode) -> Result<TokenStreams, Self::Error> {
-        Ok(TokenStreams::Standalone {
+        Ok(TokenStreams::SemanticOnly {
             semantic: Self::semantic(),
         })
     }
@@ -120,7 +120,7 @@ fn standard_defaults_color_non_typescript_tokens_in_both_modes_without_importing
         ..Theme::default()
     };
     let prepared = theme.prepare(&METADATA);
-    for mode in [Mode::Combined, Mode::Standalone] {
+    for mode in [Mode::Combined, Mode::SemanticOnly] {
         let document = tokenize_with_syntax(&mut Tokens, SOURCE, mode, SyntaxMode::Vscode).unwrap();
         let styled = prepared.compose_document(&document).unwrap();
         let mut actual = vec![Style::default(); SOURCE.len()];
@@ -158,7 +158,7 @@ fn decorator_uses_its_second_probe_when_the_named_decorator_style_is_absent() {
         ..Theme::default()
     };
     let document =
-        tokenize_with_syntax(&mut Tokens, SOURCE, Mode::Standalone, SyntaxMode::Vscode).unwrap();
+        tokenize_with_syntax(&mut Tokens, SOURCE, Mode::SemanticOnly, SyntaxMode::Vscode).unwrap();
     let spans = theme.prepare(&METADATA).compose(&document).unwrap();
     assert_eq!(
         spans

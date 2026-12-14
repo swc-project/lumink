@@ -34,7 +34,7 @@ impl Language for SemanticOnly<'_> {
     }
 
     fn collect_tokens(&mut self, _: &str, _: Mode) -> Result<TokenStreams, Self::Error> {
-        Ok(TokenStreams::Combined {
+        Ok(TokenStreams::Zed {
             captures: Vec::new(),
             semantic: self.semantic.to_vec(),
         })

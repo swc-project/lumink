@@ -29,7 +29,7 @@ fn style(name: &str) -> Style {
 
 #[test]
 fn overlays_capture_and_semantic_styles_field_by_field() {
-    let mut language = Fixture(Some(TokenStreams::Combined {
+    let mut language = Fixture(Some(TokenStreams::Zed {
         captures: vec![
             capture(3, 4, 0),
             capture(0, 3, 1),
@@ -113,7 +113,7 @@ fn overlays_capture_and_semantic_styles_field_by_field() {
 
 #[test]
 fn an_empty_capture_key_stops_dotted_fallback() {
-    let mut language = Fixture(Some(TokenStreams::Combined {
+    let mut language = Fixture(Some(TokenStreams::Zed {
         captures: vec![capture(0, 1, 1), capture(1, 2, 2)],
         semantic: vec![],
     }));
@@ -157,7 +157,7 @@ fn capture_specificity_precedes_language_and_empty_keys_stop_parent_lookup() {
         .collect(),
         ..Theme::default()
     };
-    let mut language = Fixture(Some(TokenStreams::Combined {
+    let mut language = Fixture(Some(TokenStreams::Zed {
         captures: vec![capture(0, 1, 1), capture(1, 2, 2)],
         semantic: vec![],
     }));
@@ -174,7 +174,7 @@ fn capture_specificity_precedes_language_and_empty_keys_stop_parent_lookup() {
 
 #[test]
 fn tries_semantic_fallback_keys_in_their_declared_order() {
-    let mut language = Fixture(Some(TokenStreams::Combined {
+    let mut language = Fixture(Some(TokenStreams::Zed {
         captures: Vec::new(),
         semantic: vec![token(0, 1, 1, 0)],
     }));
@@ -211,10 +211,10 @@ fn tries_semantic_fallback_keys_in_their_declared_order() {
 #[test]
 fn missing_or_empty_modifier_styles_preserve_general_styles() {
     for specialized in [None, Some(Style::default())] {
-        let mut language = Fixture(Some(TokenStreams::Standalone {
+        let mut language = Fixture(Some(TokenStreams::SemanticOnly {
             semantic: vec![token(0, 1, 1, 1)],
         }));
-        let document = tokenize(&mut language, "C", Mode::Standalone).unwrap();
+        let document = tokenize(&mut language, "C", Mode::SemanticOnly).unwrap();
         let mut theme = Theme {
             styles: [("type.class", style("type.class").into())]
                 .into_iter()
@@ -238,10 +238,10 @@ fn missing_or_empty_modifier_styles_preserve_general_styles() {
 
 #[test]
 fn modifier_styles_overlay_general_styles_field_by_field() {
-    let mut language = Fixture(Some(TokenStreams::Standalone {
+    let mut language = Fixture(Some(TokenStreams::SemanticOnly {
         semantic: vec![token(0, 1, 1, 1)],
     }));
-    let document = tokenize(&mut language, "C", Mode::Standalone).unwrap();
+    let document = tokenize(&mut language, "C", Mode::SemanticOnly).unwrap();
     let background = Some([0, 0, 1, 255]);
     let theme = Theme {
         styles: [
@@ -288,10 +288,10 @@ fn modifier_styles_overlay_general_styles_field_by_field() {
 
 #[test]
 fn explicit_rules_override_modifier_defaults_without_erasing_other_fields() {
-    let mut language = Fixture(Some(TokenStreams::Standalone {
+    let mut language = Fixture(Some(TokenStreams::SemanticOnly {
         semantic: vec![token(0, 1, 1, 1)],
     }));
-    let document = tokenize(&mut language, "C", Mode::Standalone).unwrap();
+    let document = tokenize(&mut language, "C", Mode::SemanticOnly).unwrap();
     let theme = Theme {
         styles: [
             ("type.class", style("type.class").into()),
@@ -351,10 +351,10 @@ fn modifier_rules_use_the_first_available_style_without_merging_candidates() {
             },
         ),
     ] {
-        let mut language = Fixture(Some(TokenStreams::Standalone {
+        let mut language = Fixture(Some(TokenStreams::SemanticOnly {
             semantic: vec![token(0, 1, 1, 1)],
         }));
-        let document = tokenize(&mut language, "C", Mode::Standalone).unwrap();
+        let document = tokenize(&mut language, "C", Mode::SemanticOnly).unwrap();
         let mut theme = Theme {
             styles: [
                 ("type.class", style("type.class").into()),
@@ -396,19 +396,19 @@ fn missing_legend_modifiers_do_not_turn_defaults_into_unconditional_rules() {
                     token_types: &["class"],
                     token_modifiers: &["readonly"],
                 },
-                modes: &[Mode::Standalone],
+                modes: &[Mode::SemanticOnly],
                 semantic_fallbacks: &[],
             }
         }
 
         fn collect_tokens(&mut self, _: &str, _: Mode) -> Result<TokenStreams, Self::Error> {
-            Ok(TokenStreams::Standalone {
+            Ok(TokenStreams::SemanticOnly {
                 semantic: vec![token(0, 1, 0, 1)],
             })
         }
     }
 
-    let document = tokenize(&mut NoDeclaration, "C", Mode::Standalone).unwrap();
+    let document = tokenize(&mut NoDeclaration, "C", Mode::SemanticOnly).unwrap();
     let theme = Theme {
         styles: [
             ("type.class", style("type.class").into()),
@@ -462,7 +462,7 @@ fn interval_sweep_matches_pointwise_precedence() {
         .collect();
     for a in &intervals {
         for b in &intervals {
-            let mut language = Fixture(Some(TokenStreams::Combined {
+            let mut language = Fixture(Some(TokenStreams::Zed {
                 captures: vec![
                     capture(0, 6, 0),
                     capture(a.start, a.end, 1),
@@ -516,7 +516,7 @@ fn interval_sweep_matches_pointwise_precedence() {
             }
         }
     }
-    let mut empty = Fixture(Some(TokenStreams::Combined {
+    let mut empty = Fixture(Some(TokenStreams::Zed {
         captures: vec![],
         semantic: vec![],
     }));
@@ -559,18 +559,18 @@ fn overlapping_semantic_sweep_matches_pointwise_precedence() {
         .collect();
     for a in &intervals {
         for b in &intervals {
-            for mode in [Mode::Combined, Mode::Standalone] {
+            for mode in [Mode::Combined, Mode::SemanticOnly] {
                 let semantic = vec![
                     token(0, 6, 0, 0),
                     token(a.start, a.end, 1, 0),
                     token(b.start, b.end, 0, 0),
                 ];
                 let streams = match mode {
-                    Mode::Combined => TokenStreams::Combined {
+                    Mode::Combined => TokenStreams::Zed {
                         captures: vec![capture(0, 6, 0)],
                         semantic,
                     },
-                    Mode::Standalone => TokenStreams::Standalone { semantic },
+                    Mode::SemanticOnly => TokenStreams::SemanticOnly { semantic },
                 };
                 let mut language = Fixture(Some(streams));
                 let document = tokenize(&mut language, "abcdef", mode).unwrap();
@@ -595,7 +595,7 @@ fn overlapping_semantic_sweep_matches_pointwise_precedence() {
                         .unwrap();
                     let lower = match mode {
                         Mode::Combined => captured,
-                        Mode::Standalone => theme.base_style(),
+                        Mode::SemanticOnly => theme.base_style(),
                     };
                     let overlay = if winner.kind.0 == 0 { parameter } else { class };
                     let expected = Style {
@@ -638,7 +638,7 @@ fn composes_complete_recorded_python_and_graphql_overlap_responses() {
                     token_types: &["variable", "property", "function", "keyword"],
                     token_modifiers: &["defaultLibrary"],
                 },
-                modes: &[Mode::Combined, Mode::Standalone],
+                modes: &[Mode::Combined, Mode::SemanticOnly],
                 semantic_fallbacks: &[],
             }
         }
@@ -646,11 +646,11 @@ fn composes_complete_recorded_python_and_graphql_overlap_responses() {
         fn collect_tokens(&mut self, _: &str, mode: Mode) -> Result<TokenStreams, Self::Error> {
             let semantic = std::mem::take(&mut self.0);
             Ok(match mode {
-                Mode::Combined => TokenStreams::Combined {
+                Mode::Combined => TokenStreams::Zed {
                     captures: vec![],
                     semantic,
                 },
-                Mode::Standalone => TokenStreams::Standalone { semantic },
+                Mode::SemanticOnly => TokenStreams::SemanticOnly { semantic },
             })
         }
     }
@@ -690,7 +690,7 @@ fn composes_complete_recorded_python_and_graphql_overlap_responses() {
         ..Theme::default()
     };
     for (source, semantic, witness) in cases {
-        for mode in [Mode::Combined, Mode::Standalone] {
+        for mode in [Mode::Combined, Mode::SemanticOnly] {
             let document = tokenize(&mut Recorded(semantic.clone()), source, mode).unwrap();
             assert_eq!(document.semantic_tokens(), semantic);
             assert!(compose(&document, &theme).unwrap().contains(&StyledSpan {

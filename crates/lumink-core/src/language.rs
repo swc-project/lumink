@@ -123,9 +123,9 @@ pub trait Language {
     /// Preserve the semantic type and modifier indices declared in the Legend.
     fn collect_tokens(&mut self, source: &str, mode: Mode) -> Result<TokenStreams, Self::Error>;
 
-    /// Collect semantics independently of standalone coloring support.
+    /// Collect semantics independently of semantic-only coloring support.
     ///
-    /// The default calls [`Self::collect_tokens`] once, choosing [`Mode::Standalone`]
+    /// The default calls [`Self::collect_tokens`] once, choosing [`Mode::SemanticOnly`]
     /// if it is listed in [`LanguageMetadata::modes`] and [`Mode::Combined`]
     /// otherwise. On success it keeps only the semantic stream. Override this
     /// method to skip syntax collection when the language has a semantic-only path.
@@ -135,8 +135,8 @@ pub trait Language {
     /// The default propagates the selected collector's error directly, including
     /// errors from syntax collection in combined mode.
     fn collect_semantic_tokens(&mut self, source: &str) -> Result<Vec<SemanticToken>, Self::Error> {
-        let mode = if self.metadata().modes.contains(&Mode::Standalone) {
-            Mode::Standalone
+        let mode = if self.metadata().modes.contains(&Mode::SemanticOnly) {
+            Mode::SemanticOnly
         } else {
             Mode::Combined
         };
@@ -158,7 +158,7 @@ pub trait Language {
     /// Only the opt-in embedded highlighter calls this hook. Return `None`
     /// before parsing when no specialized path exists; the caller then uses
     /// the ordinary token entry point once. Hosts override this to derive both
-    /// outputs from the same parse. Standalone collection ignores `syntax`.
+    /// outputs from the same parse. Semantic-only collection ignores `syntax`.
     ///
     /// For the same source, mode, and syntax vocabulary, return the same host
     /// token streams as ordinary collection, including tokens that overlap child

@@ -15,7 +15,7 @@ where
 {
     assert_eq!(language.metadata().language, id);
     let semantic = tokenize_semantic(&mut language, source).unwrap();
-    assert_eq!(semantic.mode(), Mode::Standalone);
+    assert_eq!(semantic.mode(), Mode::SemanticOnly);
     assert!(semantic.syntax_mode().is_none());
     for syntax in [SyntaxMode::Zed, SyntaxMode::Vscode] {
         let combined = tokenize_with_syntax(&mut language, source, Mode::Combined, syntax).unwrap();

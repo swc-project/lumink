@@ -26,24 +26,26 @@ pub struct SemanticToken {
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Mode {
+    /// Use syntax as the base and overlay semantic styles.
     Combined,
-    Standalone,
+    /// Use only semantic tokens for coloring.
+    SemanticOnly,
 }
 
 /// Unvalidated streams over the exact source passed to the language. Empty
-/// vectors are valid. Standalone omits the syntax stream entirely.
+/// vectors are valid. SemanticOnly omits the syntax stream entirely.
 #[derive(Debug)]
 pub enum TokenStreams {
-    Combined {
+    Zed {
         captures: Vec<Capture>,
         semantic: Vec<SemanticToken>,
     },
-    /// Combined highlighting with native parser-produced TextMate stacks.
+    /// Native parser-produced TextMate scope stacks.
     Vscode {
         syntax: crate::VscodeSyntax,
         semantic: Vec<SemanticToken>,
     },
-    Standalone {
+    SemanticOnly {
         semantic: Vec<SemanticToken>,
     },
 }
@@ -52,9 +54,9 @@ impl TokenStreams {
     /// Keep the absolute semantic stream, dropping any syntax output.
     pub fn into_semantic_tokens(self) -> Vec<SemanticToken> {
         match self {
-            Self::Combined { semantic, .. }
+            Self::Zed { semantic, .. }
             | Self::Vscode { semantic, .. }
-            | Self::Standalone { semantic } => semantic,
+            | Self::SemanticOnly { semantic } => semantic,
         }
     }
 }

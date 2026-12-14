@@ -13,7 +13,7 @@ where
 {
     let semantic = tokenize_semantic(&mut language, source).unwrap();
     assert_eq!(semantic.source(), source);
-    assert_eq!(semantic.mode(), Mode::Standalone);
+    assert_eq!(semantic.mode(), Mode::SemanticOnly);
     assert_eq!(semantic.syntax_mode(), None);
     assert!(semantic.captures().is_none());
     assert!(semantic.vscode_syntax().is_none());

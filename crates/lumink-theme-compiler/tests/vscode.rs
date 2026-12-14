@@ -93,7 +93,7 @@ static TYPESCRIPT: LanguageMetadata = LanguageMetadata::new(
         token_types: &["variable", "unknown"],
         token_modifiers: &["readonly", "defaultLibrary"],
     },
-    &[Mode::Combined, Mode::Standalone],
+    &[Mode::Combined, Mode::SemanticOnly],
 )
 .with_semantic_fallbacks(&[
     SemanticFallback::vscode("variable", &[], &["variable.other.readwrite.ts"]),
@@ -119,8 +119,8 @@ impl Language for Variables {
             })
             .collect();
         Ok(match mode {
-            Mode::Standalone => TokenStreams::Standalone { semantic },
-            Mode::Combined => TokenStreams::Combined {
+            Mode::SemanticOnly => TokenStreams::SemanticOnly { semantic },
+            Mode::Combined => TokenStreams::Zed {
                 semantic,
                 captures: Vec::new(),
             },
@@ -128,8 +128,8 @@ impl Language for Variables {
     }
 
     fn collect_vscode_tokens(&mut self, source: &str) -> Option<Result<TokenStreams, Self::Error>> {
-        let TokenStreams::Standalone { semantic } =
-            self.collect_tokens(source, Mode::Standalone).unwrap()
+        let TokenStreams::SemanticOnly { semantic } =
+            self.collect_tokens(source, Mode::SemanticOnly).unwrap()
         else {
             unreachable!()
         };
@@ -150,7 +150,7 @@ fn semantic_probes_use_typescript_scopes_and_explicit_fields() {
     let doc = tokenize_with_syntax(
         &mut Variables,
         "abcd",
-        Mode::Standalone,
+        Mode::SemanticOnly,
         theme.syntax_mode(),
     )
     .unwrap();
@@ -231,7 +231,7 @@ fn compiled_styles_combine_scope_context_fallbacks_and_explicit_resets_in_both_m
         underline: Some(false),
         strikethrough: Some(false),
     };
-    for mode in [Mode::Combined, Mode::Standalone] {
+    for mode in [Mode::Combined, Mode::SemanticOnly] {
         let document =
             tokenize_with_syntax(&mut Variables, "abcd\r\n", mode, SyntaxMode::Vscode).unwrap();
         let spans = theme

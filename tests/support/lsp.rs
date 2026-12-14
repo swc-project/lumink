@@ -120,7 +120,7 @@ pub fn compare<L: lumink_core::Language>(
             input.name
         );
         assert_eq!(document.semantic_tokens(), semantic.semantic_tokens());
-        if mode == Mode::Standalone {
+        if mode == Mode::SemanticOnly {
             assert!(document.captures().is_none());
         }
         for encoding in [

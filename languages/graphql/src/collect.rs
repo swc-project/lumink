@@ -22,7 +22,7 @@ pub(super) fn collect(source: &str, syntax: SyntaxMode) -> Result<TokenStreams, 
     // Scope assembly retains only source ranges and static names, so the CST
     // and parser allocations can be released before materializing stacks.
     Ok(match projection {
-        Projection::Zed(captures) => TokenStreams::Combined {
+        Projection::Zed(captures) => TokenStreams::Zed {
             captures,
             semantic: Vec::new(),
         },

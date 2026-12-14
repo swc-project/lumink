@@ -15,7 +15,7 @@ impl From<Mode> for Request {
     fn from(mode: Mode) -> Self {
         match mode {
             Mode::Combined => Self::Combined(SyntaxMode::Zed),
-            Mode::Standalone => Self::Semantic,
+            Mode::SemanticOnly => Self::Semantic,
         }
     }
 }
@@ -40,8 +40,8 @@ pub(super) fn tokens(
     let Native { highlights, syntax } = analyze(source, request, session)?;
     let semantic = semantic::collect(source, highlights);
     Ok(match syntax {
-        SyntaxInput::None => TokenStreams::Standalone { semantic },
-        SyntaxInput::Zed(parsed) => TokenStreams::Combined {
+        SyntaxInput::None => TokenStreams::SemanticOnly { semantic },
+        SyntaxInput::Zed(parsed) => TokenStreams::Zed {
             captures: syntax::collect(&parsed),
             semantic,
         },

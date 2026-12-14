@@ -22,7 +22,7 @@ static METADATA: LanguageMetadata = LanguageMetadata::new(
         token_types: &[],
         token_modifiers: &[],
     },
-    &[Mode::Combined, Mode::Standalone],
+    &[Mode::Combined, Mode::SemanticOnly],
 );
 
 /// Source-backed Markdown syntax with Zed and native VS Code vocabularies.
@@ -71,12 +71,12 @@ fn collect(
 ) -> Result<LanguageOutput<'_>, MarkdownError> {
     u32::try_from(source.len()).map_err(|_| MarkdownError::SourceTooLarge)?;
     let mut output = LanguageOutput {
-        tokens: TokenStreams::Standalone {
+        tokens: TokenStreams::SemanticOnly {
             semantic: Vec::new(),
         },
         embedded: Vec::new(),
     };
-    if mode == Mode::Standalone && !include_fences {
+    if mode == Mode::SemanticOnly && !include_fences {
         return Ok(output);
     }
 
@@ -88,7 +88,7 @@ fn collect(
     if mode == Mode::Combined {
         let root = document.syntax();
         output.tokens = match syntax {
-            SyntaxMode::Zed => TokenStreams::Combined {
+            SyntaxMode::Zed => TokenStreams::Zed {
                 captures: zed::project(source, &root),
                 semantic: Vec::new(),
             },

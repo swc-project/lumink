@@ -17,7 +17,7 @@ static METADATA: LanguageMetadata = LanguageMetadata {
         token_types: collect::TOKEN_TYPES,
         token_modifiers: &[],
     },
-    modes: &[Mode::Combined, Mode::Standalone],
+    modes: &[Mode::Combined, Mode::SemanticOnly],
 };
 
 /// TOML 1.0 highlighting, including recoverable parser errors.

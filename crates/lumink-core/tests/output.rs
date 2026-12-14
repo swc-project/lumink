@@ -9,7 +9,7 @@ use support::{Fixture, capture, token};
 #[test]
 fn one_analysis_feeds_both_renderers_and_the_independent_encoder() {
     let source = "<&名>\r\n";
-    let mut language = Fixture(Some(TokenStreams::Combined {
+    let mut language = Fixture(Some(TokenStreams::Zed {
         captures: vec![capture(0, 6, 0)],
         semantic: vec![token(2, 5, 0, 1)],
     }));
@@ -73,8 +73,8 @@ fn one_analysis_feeds_both_renderers_and_the_independent_encoder() {
 
 #[test]
 fn html_uses_two_hex_digits_per_channel_and_omits_only_opaque_alpha() {
-    let mut language = Fixture(Some(TokenStreams::Standalone { semantic: vec![] }));
-    let doc = tokenize(&mut language, "x", Mode::Standalone).unwrap();
+    let mut language = Fixture(Some(TokenStreams::SemanticOnly { semantic: vec![] }));
+    let doc = tokenize(&mut language, "x", Mode::SemanticOnly).unwrap();
     let theme = Theme {
         document_style: Style {
             foreground: Some([0x0a, 0xbc, 0xde, 0xff]),
@@ -96,7 +96,7 @@ fn html_uses_two_hex_digits_per_channel_and_omits_only_opaque_alpha() {
 
 #[test]
 fn repeated_html_tags_require_the_entire_style_to_match() {
-    let mut language = Fixture(Some(TokenStreams::Combined {
+    let mut language = Fixture(Some(TokenStreams::Zed {
         captures: vec![
             capture(0, 1, 0),
             capture(2, 3, 0),
@@ -136,10 +136,10 @@ fn repeated_html_tags_require_the_entire_style_to_match() {
 #[test]
 fn encodes_mixed_line_endings_blank_lines_and_negotiated_units() {
     let source = "😀中x\r\n\r\n界\ry";
-    let mut language = Fixture(Some(TokenStreams::Standalone {
+    let mut language = Fixture(Some(TokenStreams::SemanticOnly {
         semantic: vec![token(4, 15, 1, 0), token(16, 17, 0, 1)],
     }));
-    let doc = tokenize(&mut language, source, Mode::Standalone).unwrap();
+    let doc = tokenize(&mut language, source, Mode::SemanticOnly).unwrap();
     for (encoding, start, first_len, third_len) in [
         (PositionEncoding::Utf8, 4, 4, 3),
         (PositionEncoding::Utf16, 2, 2, 1),
@@ -157,8 +157,8 @@ fn encodes_mixed_line_endings_blank_lines_and_negotiated_units() {
 #[test]
 fn handles_empty_output_and_terminal_controls() {
     for source in ["", "\x1b[2J\t<&\r\n"] {
-        let mut language = Fixture(Some(TokenStreams::Standalone { semantic: vec![] }));
-        let doc = tokenize(&mut language, source, Mode::Standalone).unwrap();
+        let mut language = Fixture(Some(TokenStreams::SemanticOnly { semantic: vec![] }));
+        let doc = tokenize(&mut language, source, Mode::SemanticOnly).unwrap();
         let styled = Theme::default()
             .prepare(doc.metadata())
             .compose_document(&doc)
@@ -185,7 +185,7 @@ fn handles_empty_output_and_terminal_controls() {
 #[test]
 fn overlap_is_lossless_in_relative_records_including_line_continuations() {
     let source = "甲abc\r\n\n乙xy";
-    let mut language = Fixture(Some(TokenStreams::Standalone {
+    let mut language = Fixture(Some(TokenStreams::SemanticOnly {
         semantic: vec![
             token(0, 14, 0, 0),
             token(3, 13, 1, 1),
@@ -193,7 +193,7 @@ fn overlap_is_lossless_in_relative_records_including_line_continuations() {
             token(12, 13, 1, 0),
         ],
     }));
-    let doc = tokenize(&mut language, source, Mode::Standalone).unwrap();
+    let doc = tokenize(&mut language, source, Mode::SemanticOnly).unwrap();
     assert_eq!(
         encode_semantic_tokens(&doc, PositionEncoding::Utf16).unwrap(),
         [

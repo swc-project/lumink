@@ -28,7 +28,7 @@ static METADATA: LanguageMetadata = LanguageMetadata {
     language: "rust",
     capture_names: syntax::CAPTURE_NAMES,
     legend: semantic::LEGEND,
-    modes: &[Mode::Combined, Mode::Standalone],
+    modes: &[Mode::Combined, Mode::SemanticOnly],
     semantic_fallbacks: defaults::FALLBACKS,
 };
 

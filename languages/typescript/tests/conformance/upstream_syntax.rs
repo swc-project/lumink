@@ -102,7 +102,7 @@ impl Reference {
             .collect();
         Self {
             metadata,
-            tokens: Some(TokenStreams::Combined { captures, semantic }),
+            tokens: Some(TokenStreams::Zed { captures, semantic }),
         }
     }
 }

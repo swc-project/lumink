@@ -51,8 +51,8 @@ fn check_semantics(path: &Path) {
     let zed = tokenize_with_syntax(&mut Toml, &source, Mode::Combined, SyntaxMode::Zed).unwrap();
     let vscode =
         tokenize_with_syntax(&mut Toml, &source, Mode::Combined, SyntaxMode::Vscode).unwrap();
-    let standalone =
-        tokenize_with_syntax(&mut Toml, &source, Mode::Standalone, SyntaxMode::Vscode).unwrap();
+    let semantic_only =
+        tokenize_with_syntax(&mut Toml, &source, Mode::SemanticOnly, SyntaxMode::Vscode).unwrap();
     let independent = tokenize_semantic(&mut Toml, &source).unwrap();
     let TokenStreams::Vscode { semantic: raw, .. } =
         Toml.collect_vscode_tokens(&source).unwrap().unwrap()
@@ -60,7 +60,7 @@ fn check_semantics(path: &Path) {
         unreachable!()
     };
     assert_eq!(raw, zed.semantic_tokens(), "{}: raw stream", path.display());
-    for document in [&vscode, &standalone, &independent] {
+    for document in [&vscode, &semantic_only, &independent] {
         assert_eq!(
             zed.semantic_tokens(),
             document.semantic_tokens(),

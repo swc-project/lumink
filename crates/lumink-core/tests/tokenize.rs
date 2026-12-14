@@ -9,7 +9,7 @@ use support::{Fixture, capture, token};
 
 #[test]
 fn normalizes_both_streams_and_preserves_capture_ties() {
-    let mut language = Fixture(Some(TokenStreams::Combined {
+    let mut language = Fixture(Some(TokenStreams::Zed {
         captures: vec![
             capture(3, 4, 0),
             capture(0, 3, 1),
@@ -67,7 +67,7 @@ fn rejects_invalid_streams_before_styling() {
         ),
     ];
     for (captures, semantic, expected) in cases {
-        let mut language = Fixture(Some(TokenStreams::Combined { captures, semantic }));
+        let mut language = Fixture(Some(TokenStreams::Zed { captures, semantic }));
         assert!(
             matches!(
                 tokenize(&mut language, "名x", Mode::Combined),
@@ -87,13 +87,13 @@ fn preserves_overlapping_semantics_and_equal_start_emission_order() {
         token(0, 3, 1, 1),
         token(0, 3, 0, 1),
     ];
-    for mode in [Mode::Combined, Mode::Standalone] {
+    for mode in [Mode::Combined, Mode::SemanticOnly] {
         let streams = match mode {
-            Mode::Combined => TokenStreams::Combined {
+            Mode::Combined => TokenStreams::Zed {
                 captures: vec![],
                 semantic: semantic.clone(),
             },
-            Mode::Standalone => TokenStreams::Standalone {
+            Mode::SemanticOnly => TokenStreams::SemanticOnly {
                 semantic: semantic.clone(),
             },
         };
@@ -113,23 +113,23 @@ fn preserves_overlapping_semantics_and_equal_start_emission_order() {
 }
 
 #[test]
-fn distinguishes_standalone_from_an_empty_capture_stream() {
-    let mut language = Fixture(Some(TokenStreams::Standalone {
+fn distinguishes_semantic_only_from_an_empty_capture_stream() {
+    let mut language = Fixture(Some(TokenStreams::SemanticOnly {
         semantic: vec![token(0, 4, 0, 1)],
     }));
-    let document = tokenize(&mut language, "名\n", Mode::Standalone).unwrap();
-    assert_eq!(document.mode(), Mode::Standalone);
+    let document = tokenize(&mut language, "名\n", Mode::SemanticOnly).unwrap();
+    assert_eq!(document.mode(), Mode::SemanticOnly);
     assert!(document.captures().is_none());
     assert_eq!(document.semantic_tokens(), [token(0, 4, 0, 1)]);
 
-    let mut language = Fixture(Some(TokenStreams::Combined {
+    let mut language = Fixture(Some(TokenStreams::Zed {
         captures: vec![],
         semantic: vec![],
     }));
     let document = tokenize(&mut language, "", Mode::Combined).unwrap();
     assert_eq!(document.captures(), Some(&[][..]));
 
-    let mut language = Fixture(Some(TokenStreams::Standalone { semantic: vec![] }));
+    let mut language = Fixture(Some(TokenStreams::SemanticOnly { semantic: vec![] }));
     assert!(matches!(
         tokenize(&mut language, "", Mode::Combined),
         Err(TokenizeError::Invalid(
@@ -140,7 +140,7 @@ fn distinguishes_standalone_from_an_empty_capture_stream() {
 
 #[test]
 fn semantic_collection_validates_and_normalizes_the_default_adapter() {
-    let mut language = Fixture(Some(TokenStreams::Standalone {
+    let mut language = Fixture(Some(TokenStreams::SemanticOnly {
         semantic: vec![token(3, 4, 0, 0), token(0, 3, 1, 1)],
     }));
     let document = tokenize_semantic(&mut language, "名x").unwrap();
@@ -157,7 +157,7 @@ fn semantic_collection_validates_and_normalizes_the_default_adapter() {
         (vec![token(0, 3, 2, 0)], InvalidOutput::SemanticType(0)),
         (vec![token(0, 3, 0, 2)], InvalidOutput::SemanticModifiers(0)),
     ] {
-        let mut language = Fixture(Some(TokenStreams::Standalone { semantic }));
+        let mut language = Fixture(Some(TokenStreams::SemanticOnly { semantic }));
         assert!(matches!(
             tokenize_semantic(&mut language, "名x"),
             Err(TokenizeError::Invalid(error)) if error == expected
@@ -196,7 +196,7 @@ impl Language for CombinedOnly {
 #[test]
 fn default_semantic_collection_exports_lsp_tokens_for_combined_only_languages() {
     let source = "😀 名 = 值";
-    let streams = TokenStreams::Combined {
+    let streams = TokenStreams::Zed {
         captures: vec![capture(9, 10, 0)],
         semantic: vec![token(5, 8, 0, 1), token(11, 14, 1, 0)],
     };

@@ -13,7 +13,7 @@ static METADATA: LanguageMetadata = LanguageMetadata {
     language: "go",
     capture_names: syntax::CAPTURE_NAMES,
     legend: semantic::LEGEND,
-    modes: &[Mode::Combined, Mode::Standalone],
+    modes: &[Mode::Combined, Mode::SemanticOnly],
     semantic_fallbacks: &[
         SemanticFallback::new(Some("variable"), &["readonly"], &["constant"]),
         SemanticFallback::new(Some("string"), &["format"], &["string.special"]),

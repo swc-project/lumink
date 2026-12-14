@@ -49,7 +49,7 @@ impl Language for Reference {
         Php.metadata()
     }
     fn collect_tokens(&mut self, _: &str, _: Mode) -> Result<TokenStreams, Self::Error> {
-        Ok(TokenStreams::Combined {
+        Ok(TokenStreams::Zed {
             captures: std::mem::take(&mut self.0),
             semantic: Vec::new(),
         })

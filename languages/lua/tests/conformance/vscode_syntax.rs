@@ -43,9 +43,13 @@ fn parity(path: &Path) {
         let vscode =
             tokenize_with_syntax(&mut language, &source, Mode::Combined, SyntaxMode::Vscode)
                 .unwrap();
-        let standalone =
-            tokenize_with_syntax(&mut language, &source, Mode::Standalone, SyntaxMode::Vscode)
-                .unwrap();
+        let semantic_only = tokenize_with_syntax(
+            &mut language,
+            &source,
+            Mode::SemanticOnly,
+            SyntaxMode::Vscode,
+        )
+        .unwrap();
         assert_eq!(
             zed.semantic_tokens(),
             vscode.semantic_tokens(),
@@ -53,12 +57,12 @@ fn parity(path: &Path) {
             path.display()
         );
         assert_eq!(
-            standalone.semantic_tokens(),
+            semantic_only.semantic_tokens(),
             vscode.semantic_tokens(),
             "{} {version:?}",
             path.display()
         );
-        assert!(standalone.vscode_syntax().is_none());
+        assert!(semantic_only.vscode_syntax().is_none());
         for encoding in [PositionEncoding::Utf8, PositionEncoding::Utf16] {
             assert_eq!(
                 encode_semantic_tokens(&zed, encoding),

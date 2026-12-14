@@ -21,7 +21,7 @@ pub struct Highlighter<L> {
 impl<L: Language> Highlighter<L> {
     /// Bind a portable theme and choose its syntax automatically.
     ///
-    /// `mode` chooses combined or standalone coloring. For a theme-independent,
+    /// `mode` chooses combined or semantic-only coloring. For a theme-independent,
     /// semantic-only response, use [`crate::tokenize_semantic`] instead.
     ///
     /// # Errors

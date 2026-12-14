@@ -120,8 +120,8 @@ impl SourceMap {
             return;
         }
         let (captures, semantic) = match streams {
-            TokenStreams::Combined { captures, semantic } => (Some(captures), semantic),
-            TokenStreams::Vscode { semantic, .. } | TokenStreams::Standalone { semantic } => {
+            TokenStreams::Zed { captures, semantic } => (Some(captures), semantic),
+            TokenStreams::Vscode { semantic, .. } | TokenStreams::SemanticOnly { semantic } => {
                 (None, semantic)
             }
         };

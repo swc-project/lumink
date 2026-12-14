@@ -16,7 +16,7 @@ pub(super) fn collect(
 ) -> Result<TokenStreams, GoError> {
     u32::try_from(source.len()).map_err(|_| GoError::SourceTooLarge)?;
     match (mode, syntax) {
-        (Mode::Standalone, _) => collect_selected::<()>(source),
+        (Mode::SemanticOnly, _) => collect_selected::<()>(source),
         (Mode::Combined, SyntaxMode::Zed) => collect_selected::<syntax::Projection>(source),
         (Mode::Combined, SyntaxMode::Vscode) => collect_selected::<vscode::Projection>(source),
     }
@@ -99,7 +99,7 @@ impl SyntaxProjection for () {
     fn token(&mut self, _: &str, _: &TokenSpan, _: TokenFacts<'_>) {}
 
     fn finish(self, _: &str, semantic: Vec<SemanticToken>) -> Result<TokenStreams, GoError> {
-        Ok(TokenStreams::Standalone { semantic })
+        Ok(TokenStreams::SemanticOnly { semantic })
     }
 }
 
@@ -117,7 +117,7 @@ impl SyntaxProjection for syntax::Projection {
     }
 
     fn finish(self, _: &str, semantic: Vec<SemanticToken>) -> Result<TokenStreams, GoError> {
-        Ok(TokenStreams::Combined {
+        Ok(TokenStreams::Zed {
             captures: self.finish(),
             semantic,
         })
@@ -154,7 +154,7 @@ mod tests {
     fn import_names_and_format_verbs_use_utf8_ranges_after_unicode() {
         let source =
             "package 示例\r\nimport \"fmt\"\r\nvar 消息 = fmt.Sprintf(\"你好%s\", \"世界\")";
-        let tokens = collect(source, Mode::Standalone, SyntaxMode::Zed)
+        let tokens = collect(source, Mode::SemanticOnly, SyntaxMode::Zed)
             .unwrap()
             .into_semantic_tokens();
         let classification = |text: &str| {

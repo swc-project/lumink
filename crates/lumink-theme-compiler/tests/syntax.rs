@@ -15,7 +15,7 @@ const JS: LanguageMetadata = LanguageMetadata {
         token_types: &["variable"],
         token_modifiers: &["readonly"],
     },
-    modes: &[Mode::Combined, Mode::Standalone],
+    modes: &[Mode::Combined, Mode::SemanticOnly],
     semantic_fallbacks: &[],
 };
 const TS: LanguageMetadata = LanguageMetadata {
@@ -45,14 +45,14 @@ impl Language for Variables {
             },
         ];
         Ok(match mode {
-            Mode::Combined => TokenStreams::Combined {
+            Mode::Combined => TokenStreams::Zed {
                 captures: vec![Capture {
                     range: 0..5,
                     kind: CaptureId(0),
                 }],
                 semantic,
             },
-            Mode::Standalone => TokenStreams::Standalone { semantic },
+            Mode::SemanticOnly => TokenStreams::SemanticOnly { semantic },
         })
     }
 }
@@ -91,7 +91,7 @@ fn qualified_syntax_survives_compilation_and_styles_only_its_language() {
             underline: Some(true),
             ..Style::default()
         };
-        for mode in [Mode::Combined, Mode::Standalone] {
+        for mode in [Mode::Combined, Mode::SemanticOnly] {
             let doc = tokenize(&mut Variables(metadata), "label label label", mode).unwrap();
             let spans = theme.prepare(doc.metadata()).compose(&doc).unwrap();
             let style_at = |byte| {

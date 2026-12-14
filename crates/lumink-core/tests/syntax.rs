@@ -80,7 +80,7 @@ fn rejects_invalid_stacks_ranges_overlap_and_wrong_vocabulary() {
         Err(TokenizeError::Invalid(InvalidOutput::VscodeRun(0)))
     ));
 
-    let mut lang = Both(Some(TokenStreams::Combined {
+    let mut lang = Both(Some(TokenStreams::Zed {
         captures: vec![capture(0, 1, 0)],
         semantic: vec![],
     }));
@@ -91,15 +91,15 @@ fn rejects_invalid_stacks_ranges_overlap_and_wrong_vocabulary() {
 }
 
 #[test]
-fn standalone_skips_syntax_even_for_an_unimplemented_vocabulary() {
-    let mut lang = Fixture(Some(TokenStreams::Standalone { semantic: vec![] }));
+fn semantic_only_skips_syntax_even_for_an_unimplemented_vocabulary() {
+    let mut lang = Fixture(Some(TokenStreams::SemanticOnly { semantic: vec![] }));
     assert!(matches!(
         tokenize_with_syntax(&mut lang, "", Mode::Combined, SyntaxMode::Vscode),
         Err(TokenizeError::Invalid(InvalidOutput::UnsupportedSyntax(
             SyntaxMode::Vscode
         )))
     ));
-    let doc = tokenize_with_syntax(&mut lang, "", Mode::Standalone, SyntaxMode::Vscode).unwrap();
+    let doc = tokenize_with_syntax(&mut lang, "", Mode::SemanticOnly, SyntaxMode::Vscode).unwrap();
     assert_eq!(doc.syntax_mode(), None);
 }
 

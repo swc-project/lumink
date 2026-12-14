@@ -82,7 +82,7 @@ fn panel(
 #[test]
 fn renders_the_two_streams_with_an_explicit_mutable_theme_rule() {
     let native = tokenize(&mut Rust, SOURCE, Mode::Combined).unwrap();
-    let standalone = tokenize(&mut Rust, SOURCE, Mode::Standalone).unwrap();
+    let semantic_only = tokenize(&mut Rust, SOURCE, Mode::SemanticOnly).unwrap();
     let zed = tokenize(
         &mut support::zed_language(ZED, native.semantic_tokens().to_vec()),
         SOURCE,
@@ -100,7 +100,7 @@ fn renders_the_two_streams_with_an_explicit_mutable_theme_rule() {
     )
     .unwrap();
     assert_eq!(native.semantic_tokens(), zed.semantic_tokens());
-    assert_eq!(native.semantic_tokens(), standalone.semantic_tokens());
+    assert_eq!(native.semantic_tokens(), semantic_only.semantic_tokens());
 
     let theme = visible_theme(true);
     let without_underline = visible_theme(false);
@@ -150,7 +150,12 @@ body{font:14px system-ui;background:#f3f5fa;color:#253149;margin:28px}h1{font-si
             &theme,
             excerpt.clone(),
         ));
-        html.push_str(&panel("Semantic stream only", &standalone, &theme, excerpt));
+        html.push_str(&panel(
+            "Semantic stream only",
+            &semantic_only,
+            &theme,
+            excerpt,
+        ));
         html.push_str("</div><footer>Rust 2024 · isolated native analysis · real LSP baseline: 899 exact tokens · Zed e231594 · mutable underline is an explicit theme rule</footer></html>");
         std::fs::create_dir_all(&directory).unwrap();
         std::fs::write(
