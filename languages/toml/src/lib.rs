@@ -7,6 +7,7 @@
 use lumink_core::{Language, LanguageMetadata, Legend, Mode, TokenStreams};
 
 mod collect;
+mod syntax;
 mod vscode;
 
 static METADATA: LanguageMetadata = LanguageMetadata {

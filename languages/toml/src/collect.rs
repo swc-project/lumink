@@ -5,7 +5,10 @@ use lumink_core::{
 };
 use taplo::syntax::{SyntaxKind, SyntaxToken};
 
-use crate::vscode;
+use crate::{
+    syntax::{self, Escape},
+    vscode,
+};
 
 macro_rules! vocabulary {
     ($kind:ident, $names:ident, {$($variant:ident => $name:literal),+ $(,)?}) => {
@@ -189,7 +192,7 @@ impl Collector<'_> {
             // Taplo normalizes quoted key tokens to IDENT. Their delimiters
             // still distinguish basic quoted-key escapes from literal keys.
             if token.text().starts_with('"') {
-                self.escapes(token, range.start);
+                self.escapes(token.text(), range.start);
             }
             self.semantic(
                 range,
@@ -206,7 +209,7 @@ impl Collector<'_> {
             K::STRING | K::STRING_LITERAL | K::MULTI_LINE_STRING | K::MULTI_LINE_STRING_LITERAL => {
                 self.capture(range.clone(), CaptureKind::String);
                 if matches!(token.kind(), K::STRING | K::MULTI_LINE_STRING) {
-                    self.escapes(token, range.start);
+                    self.escapes(token.text(), range.start);
                 }
                 self.semantic(range, TokenKind::String);
                 return;
@@ -240,48 +243,15 @@ impl Collector<'_> {
         }
     }
 
-    fn escapes(&mut self, token: &SyntaxToken, start: u32) {
+    fn escapes(&mut self, text: &str, start: u32) {
         if !self.zed {
             return;
         }
-        let mut chars = token.text().char_indices().peekable();
-        while let Some((offset, character)) = chars.next() {
-            if character != '\\' {
-                continue;
+        syntax::escapes(text, start, |range, escape| {
+            if matches!(escape, Escape::Valid) {
+                self.capture(range, CaptureKind::Escape);
             }
-            let Some((_, escaped)) = chars.next() else {
-                break;
-            };
-            let digits = match escaped {
-                'u' => 4,
-                'U' => 8,
-                '"' | '\\' | 'b' | 'f' | 'n' | 'r' | 't' | '\n' => 0,
-                '\r' if chars.next_if(|&(_, next)| next == '\n').is_some() => {
-                    self.capture(
-                        start + offset as u32..start + offset as u32 + 3,
-                        CaptureKind::Escape,
-                    );
-                    continue;
-                }
-                _ => continue,
-            };
-            let mut end = offset + 2;
-            for _ in 0..digits {
-                let Some((index, digit)) = chars.next() else {
-                    break;
-                };
-                if !digit.is_ascii_hexdigit() {
-                    break;
-                }
-                end = index + 1;
-            }
-            if end == offset + 2 + digits {
-                self.capture(
-                    start + offset as u32..start + end as u32,
-                    CaptureKind::Escape,
-                );
-            }
-        }
+        });
     }
 
     fn comment(

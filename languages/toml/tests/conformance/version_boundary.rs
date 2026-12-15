@@ -109,3 +109,37 @@ fn every_version_boundary_compares_the_full_reference_stream() {
         );
     }
 }
+
+#[test]
+fn toml_1_1_escapes_apply_only_to_basic_strings() {
+    let source = r#"s = ["\e\x1B", '\e\x1B', """\x41""", "\x0!"]"#;
+    let TokenStreams::Zed { captures, .. } = Toml.collect_tokens(source, Mode::SyntaxOnly).unwrap()
+    else {
+        unreachable!()
+    };
+    let escapes: Vec<_> = captures
+        .iter()
+        .filter(|capture| Toml.metadata().capture_names[capture.kind.0 as usize] == "string.escape")
+        .map(|capture| &source[capture.range.start as usize..capture.range.end as usize])
+        .collect();
+    assert_eq!(escapes, [r"\e", r"\x1B", r"\x41"]);
+
+    let TokenStreams::Vscode { syntax, .. } = Toml
+        .collect_vscode_tokens(source, Mode::SyntaxOnly)
+        .unwrap()
+        .unwrap()
+    else {
+        unreachable!()
+    };
+    let valid: Vec<_> = syntax
+        .runs()
+        .filter(|(_, scopes)| scopes.leaf() == Some("constant.character.escape.toml"))
+        .map(|(range, _)| &source[range.start as usize..range.end as usize])
+        .collect();
+    assert_eq!(valid, escapes);
+    assert!(
+        syntax
+            .runs()
+            .any(|(_, scopes)| scopes.leaf() == Some("invalid.illegal.escape.toml"))
+    );
+}

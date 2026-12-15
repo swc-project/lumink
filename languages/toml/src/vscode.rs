@@ -5,7 +5,10 @@ use std::ops::Range;
 use lumink_core::{InvalidOutput, VscodeSyntax, VscodeSyntaxBuilder};
 use taplo::syntax::{SyntaxKind, SyntaxNode, SyntaxToken};
 
-use crate::collect::TokenRole;
+use crate::{
+    collect::TokenRole,
+    syntax::{self, Escape},
+};
 
 pub(super) struct Collector<'source> {
     source: &'source str,
@@ -151,7 +154,15 @@ impl<'source> Collector<'source> {
         };
         self.layer(range.clone(), scope);
         if matches!(token.kind(), K::STRING | K::MULTI_LINE_STRING) {
-            self.escapes(token.text(), range.start);
+            syntax::escapes(token.text(), range.start, |range, kind| {
+                self.layer(
+                    range,
+                    match kind {
+                        Escape::Valid | Escape::TextMateOnly => &["constant.character.escape.toml"],
+                        Escape::Invalid => &["invalid.illegal.escape.toml"],
+                    },
+                );
+            });
         }
     }
 
@@ -193,49 +204,6 @@ impl<'source> Collector<'source> {
                 &["punctuation.definition.comment.toml"]
             },
         );
-    }
-
-    fn escapes(&mut self, text: &str, start: u32) {
-        let mut chars = text.char_indices().peekable();
-        while let Some((offset, character)) = chars.next() {
-            if character != '\\' {
-                continue;
-            }
-            let Some((escaped_offset, escaped)) = chars.next() else {
-                break;
-            };
-            let digits = match escaped {
-                'u' => 4,
-                'U' => 8,
-                _ => 0,
-            };
-            let mut end = escaped_offset + escaped.len_utf8();
-            let valid = if digits == 0 {
-                matches!(
-                    escaped,
-                    'b' | 't' | 'n' | 'f' | 'r' | '"' | '\\' | '\n' | '/' | ' '
-                ) || escaped == '\r' && chars.peek().is_some_and(|&(_, next)| next == '\n')
-            } else {
-                let tail = &text.as_bytes()[end..];
-                if tail.len() >= digits && tail[..digits].iter().all(u8::is_ascii_hexdigit) {
-                    for _ in 0..digits {
-                        chars.next();
-                    }
-                    end += digits;
-                    true
-                } else {
-                    false
-                }
-            };
-            self.layer(
-                start + offset as u32..start + end as u32,
-                if valid {
-                    &["constant.character.escape.toml"]
-                } else {
-                    &["invalid.illegal.escape.toml"]
-                },
-            );
-        }
     }
 }
 
