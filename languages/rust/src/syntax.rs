@@ -1,6 +1,6 @@
 //! Syntax roles from the lossless native Rust tree, independent of name resolution.
 
-use lumink_core::{Capture, CaptureId};
+use lumink_core::{ByteRange, Capture, CaptureId};
 use ra_ap_syntax::ast::IsString;
 use ra_ap_syntax::{
     AstNode, AstToken, Edition, NodeOrToken, SyntaxKind, SyntaxNode, SyntaxToken, T, TextRange,
@@ -424,7 +424,7 @@ fn add_escapes(captures: &mut Vec<Capture>, token: &SyntaxToken) {
         let start = u32::from(token.text_range().start()) + prefix as u32;
         let end = u32::from(token.text_range().end()) - 1;
         captures.push(Capture {
-            range: start..end,
+            range: ByteRange { start, end },
             kind: CaptureId(Kind::Escape as u32),
         });
     }
@@ -433,7 +433,7 @@ fn add_escapes(captures: &mut Vec<Capture>, token: &SyntaxToken) {
 fn push(captures: &mut Vec<Capture>, range: TextRange, kind: Kind) {
     if !range.is_empty() {
         captures.push(Capture {
-            range: u32::from(range.start())..u32::from(range.end()),
+            range: (u32::from(range.start())..u32::from(range.end())).into(),
             kind: CaptureId(kind as u32),
         });
     }

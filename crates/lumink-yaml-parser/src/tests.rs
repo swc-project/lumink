@@ -36,7 +36,7 @@ fn multiline_ranges_count_utf8_bytes_and_both_crlf_bytes() {
         }
     });
     let value = value.unwrap();
-    assert_eq!(value.range, 7_u32..18);
+    assert_eq!(value.range, (7_u32..18).into());
     assert_eq!(value.text(source), "'一\r\n 二'");
 }
 

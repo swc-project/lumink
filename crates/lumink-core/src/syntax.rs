@@ -154,13 +154,15 @@ impl VscodeSyntax {
     /// constant time and leaves its scope names in the shared prefix tree.
     ///
     /// ```
-    /// use lumink_core::VscodeSyntaxBuilder;
+    /// use lumink_core::{ByteRange, VscodeSyntaxBuilder};
     ///
     /// let mut builder = VscodeSyntaxBuilder::new();
-    /// builder.push_layer(0..3, &["source.test"]);
-    /// builder.push_layer(0..1, &["variable.test"]);
+    /// let variable = ByteRange::from(0..1);
+    /// builder.push_layer(ByteRange::from(0..3), &["source.test"]);
+    /// builder.push_layer(variable, &["variable.test"]);
     /// let syntax = builder.finish("x y").unwrap();
-    /// let (_, stack) = syntax.runs().next().unwrap();
+    /// let (range, stack) = syntax.runs().next().unwrap();
+    /// assert_eq!(range, variable);
     /// assert_eq!(stack.leaf(), Some("variable.test"));
     /// assert!(stack.iter_rev().eq(["variable.test", "source.test"]));
     ///
@@ -172,7 +174,7 @@ impl VscodeSyntax {
     pub fn runs(&self) -> impl ExactSizeIterator<Item = (ByteRange, ScopeStack<'_>)> {
         self.ranges
             .iter()
-            .map(|(range, id)| (range.clone(), self.stack(*id)))
+            .map(|&(range, id)| (range, self.stack(id)))
     }
 
     pub(crate) fn indexed_runs(&self) -> &[(ByteRange, usize)] {

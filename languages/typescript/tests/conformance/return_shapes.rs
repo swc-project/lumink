@@ -8,7 +8,7 @@ fn member_at(source: &str, marker: &str, name: &str) -> Option<(&'static str, u3
     let doc = tokenize(&mut TypeScript::default(), source, Mode::Combined).unwrap();
     doc.semantic_tokens()
         .iter()
-        .find(|token| token.range == (start..end))
+        .find(|token| token.range == (start..end).into())
         .map(|token| {
             (
                 doc.metadata().legend.token_types[token.kind.0 as usize],

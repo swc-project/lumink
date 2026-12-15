@@ -167,7 +167,10 @@ fn typescript_fences_preserve_independent_tokens_styles_and_exact_source_positio
         for (layer, body) in children.iter().zip([first, second]) {
             let start = source.find(body).unwrap();
             let expected = typescript.highlight(body).unwrap();
-            assert_eq!(layer.range(), start as u32..(start + body.len()) as u32);
+            assert_eq!(
+                layer.range(),
+                (start as u32..(start + body.len()) as u32).into()
+            );
             assert_eq!(layer.tokens().source(), body);
             assert!(std::ptr::eq(
                 layer.tokens().metadata(),
@@ -354,7 +357,7 @@ fn nested_markdown_fences_use_child_ownership_and_accumulated_root_offsets() {
         let start = source.find(body).unwrap();
         assert_eq!(
             output.layers()[2].range(),
-            start as u32..(start + body.len()) as u32
+            (start as u32..(start + body.len()) as u32).into()
         );
         let expected = Highlighter::with_mode(TypeScript::default(), &theme, Mode::Combined)
             .unwrap()

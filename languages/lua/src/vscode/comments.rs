@@ -1,14 +1,12 @@
-use std::ops::Range;
-
 use emmylua_parser::LuaSyntaxKind as N;
-use lumink_core::VscodeSyntaxBuilder;
+use lumink_core::{ByteRange, VscodeSyntaxBuilder};
 
 use super::Scopes;
 
 pub(super) fn collect(
     plan: &mut VscodeSyntaxBuilder,
-    range: Range<u32>,
-    tags: &[(Range<u32>, N)],
+    range: ByteRange,
+    tags: &[(ByteRange, N)],
     source: &str,
 ) {
     let bytes = source.as_bytes();
@@ -27,7 +25,7 @@ pub(super) fn collect(
         let leading = source[..start].trim_end_matches([' ', '\t']).len();
         if leading == 0 || matches!(bytes.get(leading - 1), Some(b'\r' | b'\n')) {
             plan.push_layer(
-                leading as u32..start as u32,
+                (leading as u32..start as u32).into(),
                 &["punctuation.whitespace.comment.leading.lua"],
             );
         }
@@ -47,9 +45,9 @@ pub(super) fn collect(
                 .find(&closing)
                 .map(|offset| content + offset);
             cursor = close.map_or(limit, |close| close + closing.len());
-            plan.push_layer(start as u32..cursor as u32, &["comment.block.lua"]);
+            plan.push_layer((start as u32..cursor as u32).into(), &["comment.block.lua"]);
             plan.push_layer(
-                start as u32..content as u32,
+                (start as u32..content as u32).into(),
                 &["punctuation.definition.comment.begin.lua"],
             );
             if let Some(close) = close {
@@ -59,7 +57,7 @@ pub(super) fn collect(
                     close
                 };
                 plan.push_layer(
-                    close as u32..cursor as u32,
+                    (close as u32..cursor as u32).into(),
                     &["punctuation.definition.comment.end.lua"],
                 );
             }
@@ -76,9 +74,9 @@ pub(super) fn collect(
         } else {
             (2, &["comment.line.double-dash.lua"])
         };
-        plan.push_layer(start as u32..cursor as u32, scopes);
+        plan.push_layer((start as u32..cursor as u32).into(), scopes);
         plan.push_layer(
-            start as u32..(start + opening) as u32,
+            (start as u32..(start + opening) as u32).into(),
             &["punctuation.definition.comment.lua"],
         );
         if opening == 3 {
@@ -140,7 +138,7 @@ fn documentation(plan: &mut VscodeSyntaxBuilder, kind: N, source: &str, start: u
         cursor += 1;
     }
     plan.push_layer(
-        start as u32..cursor as u32,
+        (start as u32..cursor as u32).into(),
         &["storage.type.annotation.lua"],
     );
     if matches!(
@@ -197,7 +195,7 @@ fn documentation(plan: &mut VscodeSyntaxBuilder, kind: N, source: &str, start: u
                         cursor += 1;
                     }
                 }
-                plan.push_layer(begin as u32..cursor as u32, scopes);
+                plan.push_layer((begin as u32..cursor as u32).into(), scopes);
                 type_word = scopes == ["support.type.lua"];
                 function_type |= scopes == ["keyword.control.lua"];
                 first = false;
@@ -209,16 +207,19 @@ fn documentation(plan: &mut VscodeSyntaxBuilder, kind: N, source: &str, start: u
                     cursor += 1 + usize::from(bytes[cursor] == b'\\' && cursor + 1 < end);
                 }
                 cursor += usize::from(cursor < end);
-                super::lexical::string(plan, source, begin as u32..cursor as u32, false);
+                super::lexical::string(plan, source, (begin as u32..cursor as u32).into(), false);
                 first = false;
             }
             b'`' if type_word => {
-                super::lexical::string(plan, source, begin as u32..end as u32, false);
+                super::lexical::string(plan, source, (begin as u32..end as u32).into(), false);
                 break;
             }
             b'[' if kind == N::DocTagField && first => {
                 cursor += 1;
-                plan.push_layer(begin as u32..cursor as u32, &["keyword.operator.lua"]);
+                plan.push_layer(
+                    (begin as u32..cursor as u32).into(),
+                    &["keyword.operator.lua"],
+                );
                 first = false;
             }
             b'(' | b')' if !function_type => {
@@ -251,7 +252,7 @@ fn documentation(plan: &mut VscodeSyntaxBuilder, kind: N, source: &str, start: u
                         cursor += 1;
                     }
                 }
-                plan.push_layer(begin as u32..cursor as u32, scopes);
+                plan.push_layer((begin as u32..cursor as u32).into(), scopes);
                 type_word = false;
             }
             _ => cursor += 1,

@@ -96,7 +96,7 @@ pub(super) fn project(
         };
         emit(
             kind,
-            span.start() as u32..span.end() as u32,
+            (span.start() as u32..span.end() as u32).into(),
             &source.input()[span.start()..span.end()],
         );
     };
@@ -190,6 +190,6 @@ pub(super) fn escapes(text: &str, start: u32, mut emit: impl FnMut(ByteRange, Es
             '/' | ' ' => Escape::TextMateOnly,
             _ => Escape::Invalid,
         };
-        emit(start + offset as u32..start + end as u32, kind);
+        emit((start + offset as u32..start + end as u32).into(), kind);
     }
 }

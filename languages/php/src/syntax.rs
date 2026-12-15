@@ -1,6 +1,6 @@
 //! Capture roles from the official Zed PHP extension, projected from Mago.
 
-use lumink_core::{Capture, CaptureId};
+use lumink_core::{ByteRange, Capture, CaptureId};
 use mago_database::file::FileId;
 use mago_span::HasSpan;
 use mago_syntax::cst::{
@@ -65,11 +65,25 @@ pub(super) fn collect(program: &Program<'_>, file: FileId, source: &str) -> Vec<
             TokenKind::True | TokenKind::False | TokenKind::Null => Some(Kind::ConstantBuiltin),
             TokenKind::Variable | TokenKind::StringVariableName => {
                 if token.value.starts_with(b"$") {
-                    push(&mut captures, start..start + 1, Kind::Operator);
+                    push(
+                        &mut captures,
+                        ByteRange {
+                            start,
+                            end: start + 1,
+                        },
+                        Kind::Operator,
+                    );
                 }
                 if token.value == b"$this" {
                     // Zed captures the name inside the enclosing variable.
-                    push(&mut captures, start + 1..end, Kind::VariableBuiltin);
+                    push(
+                        &mut captures,
+                        ByteRange {
+                            start: start + 1,
+                            end,
+                        },
+                        Kind::VariableBuiltin,
+                    );
                 }
                 Some(Kind::Variable)
             }
@@ -86,14 +100,28 @@ pub(super) fn collect(program: &Program<'_>, file: FileId, source: &str) -> Vec<
             kind if kind.is_cast() => {
                 // Mago includes the parentheses in a cast token; Zed captures
                 // its type separately from the punctuation.
-                push(&mut captures, start..start + 1, Kind::Bracket);
-                push(&mut captures, end - 1..end, Kind::Bracket);
+                push(
+                    &mut captures,
+                    ByteRange {
+                        start,
+                        end: start + 1,
+                    },
+                    Kind::Bracket,
+                );
+                push(
+                    &mut captures,
+                    ByteRange {
+                        start: end - 1,
+                        end,
+                    },
+                    Kind::Bracket,
+                );
                 let inner = &token.value[1..token.value.len() - 1];
                 let leading = inner.len() - inner.trim_ascii_start().len();
                 let trailing = inner.len() - inner.trim_ascii_end().len();
                 push(
                     &mut captures,
-                    start + 1 + leading as u32..end - 1 - trailing as u32,
+                    (start + 1 + leading as u32..end - 1 - trailing as u32).into(),
                     Kind::TypeBuiltin,
                 );
                 None
@@ -105,9 +133,12 @@ pub(super) fn collect(program: &Program<'_>, file: FileId, source: &str) -> Vec<
             | TokenKind::QualifiedIdentifier
             | TokenKind::FullyQualifiedIdentifier => {
                 for (offset, segment) in identifier_segments(token.value) {
-                    let range = start + offset as u32..start + (offset + segment.len()) as u32;
+                    let range = ByteRange {
+                        start: start + offset as u32,
+                        end: start + (offset + segment.len()) as u32,
+                    };
                     if segment.first().is_some_and(u8::is_ascii_uppercase) {
-                        push(&mut captures, range.clone(), Kind::Constructor);
+                        push(&mut captures, range, Kind::Constructor);
                     }
                     let constant = segment.strip_prefix(b"_").unwrap_or(segment);
                     if constant.len() >= 2
@@ -124,7 +155,7 @@ pub(super) fn collect(program: &Program<'_>, file: FileId, source: &str) -> Vec<
             _ => None,
         };
         if let Some(kind) = kind {
-            push(&mut captures, start..end, kind);
+            push(&mut captures, ByteRange { start, end }, kind);
         }
     }
     CaptureWalker.walk_program(program, &mut captures);
@@ -140,7 +171,7 @@ fn identifier_segments(value: &[u8]) -> impl Iterator<Item = (usize, &[u8])> {
     })
 }
 
-pub(super) fn push(captures: &mut Vec<Capture>, range: std::ops::Range<u32>, kind: Kind) {
+pub(super) fn push(captures: &mut Vec<Capture>, range: ByteRange, kind: Kind) {
     if range.start < range.end {
         captures.push(Capture {
             range,
@@ -151,7 +182,7 @@ pub(super) fn push(captures: &mut Vec<Capture>, range: std::ops::Range<u32>, kin
 
 fn mark(captures: &mut Vec<Capture>, node: &impl HasSpan, kind: Kind) {
     let span = node.span();
-    push(captures, span.start.offset..span.end.offset, kind);
+    push(captures, (span.start.offset..span.end.offset).into(), kind);
 }
 
 fn expression_name(captures: &mut Vec<Capture>, expression: &Expression<'_>, kind: Kind) {

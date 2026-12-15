@@ -170,6 +170,7 @@ impl SyntaxProjection for vscode::Projection {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use lumink_core::ByteRange;
 
     #[test]
     fn import_names_and_format_verbs_use_utf8_ranges_after_unicode() {
@@ -180,7 +181,10 @@ mod tests {
             .into_semantic_tokens();
         let classification = |text: &str| {
             let start = source.find(text).unwrap() as u32;
-            let range = start..start + text.len() as u32;
+            let range = ByteRange {
+                start,
+                end: start + text.len() as u32,
+            };
             let token = tokens.iter().find(|token| token.range == range).unwrap();
             (
                 semantic::LEGEND.token_types[token.kind.0 as usize],
@@ -212,7 +216,10 @@ func shadow(len func(string) int) int { return len("fmt") }
 
         let first_range = |name: &str| {
             let start = source.find(name).unwrap() as u32;
-            start..start + name.len() as u32
+            ByteRange {
+                start,
+                end: start + name.len() as u32,
+            }
         };
         let builtins: Vec<_> = zed
             .finish()
@@ -247,6 +254,12 @@ func shadow(len func(string) int) int { return len("fmt") }
             .map(|(r, _)| r)
             .collect();
         let start = source.find("fmt").unwrap() as u32;
-        assert_eq!(ranges, [start..start + 3]);
+        assert_eq!(
+            ranges,
+            [ByteRange {
+                start,
+                end: start + 3
+            }]
+        );
     }
 }

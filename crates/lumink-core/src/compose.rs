@@ -51,11 +51,11 @@ pub(crate) fn compose_prepared_over(
         .captures()
         .unwrap_or_default()
         .iter()
-        .map(|capture| (&capture.range, capture.kind.0 as usize));
+        .map(|capture| (capture.range, capture.kind.0 as usize));
     let vscode_runs = vscode
         .into_iter()
         .flat_map(|syntax| syntax.indexed_runs())
-        .map(|(range, stack)| (range, *stack));
+        .copied();
     let semantic = document.semantic_tokens();
     let mut syntax_runs =
         ActiveRuns::new(zed_runs.chain(vscode_runs).enumerate().filter_map(
@@ -65,7 +65,7 @@ pub(crate) fn compose_prepared_over(
         semantic
             .iter()
             .enumerate()
-            .map(|(index, token)| Interval::new(&token.range, index, index)),
+            .map(|(index, token)| Interval::new(token.range, index, index)),
     );
     let mut semantic_styles = HashMap::new();
     let mut result: Vec<StyledSpan> = Vec::new();
@@ -109,7 +109,7 @@ struct Interval {
 }
 
 impl Interval {
-    fn new(range: &ByteRange, order: usize, id: usize) -> Self {
+    fn new(range: ByteRange, order: usize, id: usize) -> Self {
         Self {
             start: range.start as usize,
             end: Reverse(range.end as usize),

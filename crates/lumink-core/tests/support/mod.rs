@@ -1,8 +1,8 @@
 use std::convert::Infallible;
 
 use lumink_core::{
-    Capture, CaptureId, Language, LanguageMetadata, Legend, Mode, SemanticToken, TokenStreams,
-    TokenTypeId,
+    ByteRange, Capture, CaptureId, Language, LanguageMetadata, Legend, Mode, SemanticToken,
+    TokenStreams, TokenTypeId,
 };
 
 static METADATA: LanguageMetadata = LanguageMetadata {
@@ -32,14 +32,14 @@ impl Language for Fixture {
 
 pub fn capture(start: u32, end: u32, kind: u32) -> Capture {
     Capture {
-        range: start..end,
+        range: ByteRange { start, end },
         kind: CaptureId(kind),
     }
 }
 
 pub fn token(start: u32, end: u32, kind: u32, modifiers: u32) -> SemanticToken {
     SemanticToken {
-        range: start..end,
+        range: ByteRange { start, end },
         kind: TokenTypeId(kind),
         modifiers,
     }

@@ -65,7 +65,7 @@ impl Projection<'_> {
             // A later word visit keeps the default constant classification.
             let name_token = self.tokens[name];
             self.add(
-                name_token.start..name_token.end(),
+                (name_token.start..name_token.end()).into(),
                 &["constant.other.caps.rust"],
             );
             self.covered_until = name_token.end();
@@ -129,9 +129,9 @@ impl Projection<'_> {
             }
         }
         if region.functions() && namespace_name(text) && next.starts_with('!') {
-            self.add(token.start..token.end() + 1, &["meta.macro.rust"]);
+            self.add((token.start..token.end() + 1).into(), &["meta.macro.rust"]);
             self.add(
-                token.start..token.end() + 1,
+                (token.start..token.end() + 1).into(),
                 if text.starts_with(|character: char| character.is_ascii_uppercase()) {
                     &["entity.name.type.macro.rust"]
                 } else {

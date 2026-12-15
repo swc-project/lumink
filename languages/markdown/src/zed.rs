@@ -351,7 +351,7 @@ fn emit(span: Span, kind: CaptureId, captures: &mut Vec<Capture>) {
     if span.start < span.end {
         captures.push(Capture {
             // Lumink checks that the source fits u32 before collection.
-            range: span.start as u32..span.end as u32,
+            range: (span.start as u32..span.end as u32).into(),
             kind,
         });
     }

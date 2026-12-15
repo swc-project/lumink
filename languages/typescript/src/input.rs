@@ -101,11 +101,14 @@ pub(super) enum SourceMap {
 impl SourceMap {
     pub(super) fn range(self, span: Span) -> Option<ByteRange> {
         match self {
-            Self::Direct => Some(span.start..span.end),
+            Self::Direct => Some((span.start..span.end).into()),
             Self::Expression { length } => {
                 let start = span.start.max(1);
                 let end = span.end.min(1 + length);
-                (start < end).then(|| start - 1..end - 1)
+                (start < end).then(|| ByteRange {
+                    start: start - 1,
+                    end: end - 1,
+                })
             }
         }
     }

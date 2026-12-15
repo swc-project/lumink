@@ -2,10 +2,10 @@
 
 use std::{error::Error, ops::Range};
 
-use lumink_core::{ScopeStack, TokenizedDocument};
+use lumink_core::{ByteRange, ScopeStack, TokenizedDocument};
 
 pub struct Run<'a> {
-    pub range: Range<u32>,
+    pub range: ByteRange,
     pub scopes: Vec<&'a str>,
 }
 
@@ -22,14 +22,17 @@ pub fn parse<'a>(source: &str, reference: &'a str) -> Result<Vec<Run<'a>>, Box<d
                 .and_then(|field| field.parse::<u32>().ok())
                 .ok_or_else(|| format!("invalid byte offset on TSV line {}", index + 1))
         };
-        let range = offset()?..offset()?;
+        let range = ByteRange {
+            start: offset()?,
+            end: offset()?,
+        };
         let scopes: Vec<_> = fields.collect();
         if scopes.is_empty() || scopes.contains(&"") {
             return Err(format!("missing scope on TSV line {}", index + 1).into());
         }
         runs.push(Run { range, scopes });
     }
-    validate_ranges(source, runs.iter().map(|run| run.range.clone()))?;
+    validate_ranges(source, runs.iter().map(|run| run.range))?;
     Ok(runs)
 }
 
@@ -62,7 +65,7 @@ pub fn with_crlf(source: &str, reference: &str) -> (String, String) {
 
 pub fn validate_ranges(
     source: &str,
-    ranges: impl IntoIterator<Item = Range<u32>>,
+    ranges: impl IntoIterator<Item = ByteRange>,
 ) -> Result<(), Box<dyn Error>> {
     let mut cursor = 0;
     for range in ranges {
@@ -217,7 +220,10 @@ mod tests {
         for (source, ranges) in [
             ("", vec![]),
             ("\r\n", vec![]),
-            ("名 \r\nx\n", vec![0..3, 3..4, 6..7]),
+            (
+                "名 \r\nx\n",
+                vec![(0..3).into(), (3..4).into(), (6..7).into()],
+            ),
         ] {
             assert!(validate_ranges(source, ranges).is_ok());
         }
@@ -225,13 +231,16 @@ mod tests {
 
     #[test]
     fn rejects_missing_overlapping_out_of_bounds_and_noncharacter_ranges() {
-        for range in [0..3, 0..5] {
+        for range in [(0..3).into(), (0..5).into()] {
             assert!(validate_ranges("名 ", std::iter::once(range)).is_err());
         }
-        for ranges in [vec![0..4, 3..4], vec![0..1, 1..4]] {
+        for ranges in [
+            vec![(0..4).into(), (3..4).into()],
+            vec![(0..1).into(), (1..4).into()],
+        ] {
             assert!(validate_ranges("名 ", ranges).is_err());
         }
-        assert!(validate_ranges("a\nb", std::iter::once(0..3)).is_err());
-        assert!(validate_ranges("a", [0..0, 0..1]).is_err());
+        assert!(validate_ranges("a\nb", std::iter::once((0..3).into())).is_err());
+        assert!(validate_ranges("a", [(0..0).into(), (0..1).into()]).is_err());
     }
 }

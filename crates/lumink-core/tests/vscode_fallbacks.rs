@@ -36,7 +36,7 @@ impl Tokens {
     fn semantic() -> Vec<SemanticToken> {
         (0..METADATA.legend.token_types.len() as u32)
             .map(|kind| SemanticToken {
-                range: kind * 2..kind * 2 + 1,
+                range: (kind * 2..kind * 2 + 1).into(),
                 kind: TokenTypeId(kind),
                 modifiers: 0,
             })
@@ -63,7 +63,7 @@ impl Language for Tokens {
         _mode: Mode,
     ) -> Option<Result<TokenStreams, Self::Error>> {
         let mut builder = VscodeSyntaxBuilder::new();
-        builder.push_run(0..source.len() as u32, &["source.test"]);
+        builder.push_run((0..source.len() as u32).into(), &["source.test"]);
         let syntax = builder.finish(source).unwrap();
         Some(Ok(TokenStreams::Vscode {
             syntax,

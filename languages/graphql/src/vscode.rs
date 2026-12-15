@@ -12,7 +12,7 @@ pub(super) fn collect(root: &SyntaxNode, source: &str) -> VscodeSyntaxBuilder {
         source,
         builder: VscodeSyntaxBuilder::new(),
     };
-    plan.layer(0..source.len() as u32, &["source.graphql"]);
+    plan.layer((0..source.len() as u32).into(), &["source.graphql"]);
     walk::project(root, &mut plan);
     plan.builder
 }
@@ -98,7 +98,7 @@ impl walk::Projection for Plan<'_> {
                 let gap = &self.source.as_bytes()[at.end as usize..name.start as usize];
                 if gap.iter().all(|byte| matches!(byte, b' ' | b'\t')) {
                     self.layer(
-                        at.start..name.end,
+                        (at.start..name.end).into(),
                         &["entity.name.function.directive.graphql"],
                     );
                 } else {
@@ -132,10 +132,10 @@ impl walk::Projection for Plan<'_> {
         let scope: Scopes = match kind {
             K::WHITESPACE | K::DOLLAR | K::AT => &[],
             K::COMMENT => {
-                let whole = self.leading(span.clone());
-                self.layer(whole.clone(), &["comment.line.graphql.js"]);
+                let whole = self.leading(span);
+                self.layer(whole, &["comment.line.graphql.js"]);
                 self.layer(
-                    whole.start..span.start,
+                    (whole.start..span.start).into(),
                     &["punctuation.whitespace.comment.leading.graphql"],
                 );
                 return;
@@ -206,14 +206,14 @@ impl Plan<'_> {
         while start > 0 && matches!(bytes[start - 1], b' ' | b'\t') {
             start -= 1;
         }
-        start as u32..span.end
+        (start as u32..span.end).into()
     }
 
     fn string(&mut self, span: ByteRange, raw: &str, description: bool) {
         let triple = raw.starts_with("\"\"\"");
         if description {
             self.layer(
-                span.clone(),
+                span,
                 if triple {
                     &["comment.block.documentation.graphql"]
                 } else {
@@ -222,14 +222,14 @@ impl Plan<'_> {
             );
             if !triple && raw.starts_with('"') {
                 self.layer(
-                    span.start..span.start + 1,
+                    (span.start..span.start + 1).into(),
                     &["punctuation.whitespace.comment.leading.graphql"],
                 );
             }
             return;
         }
         self.layer(
-            span.clone(),
+            span,
             if triple {
                 &["string.quoted.triple.graphql"]
             } else {
@@ -239,7 +239,7 @@ impl Plan<'_> {
         let width = if triple { 3 } else { 1 };
         if raw.starts_with('"') {
             self.layer(
-                span.start..(span.start + width).min(span.end),
+                (span.start..(span.start + width).min(span.end)).into(),
                 &["punctuation.definition.string.begin.graphql"],
             );
         }
@@ -250,7 +250,7 @@ impl Plan<'_> {
         };
         if closed {
             self.layer(
-                span.end - width..span.end,
+                (span.end - width..span.end).into(),
                 &["punctuation.definition.string.end.graphql"],
             );
         }
@@ -287,7 +287,7 @@ impl Plan<'_> {
             };
             if escaped {
                 self.layer(
-                    span.start + offset as u32..span.start + end as u32,
+                    (span.start + offset as u32..span.start + end as u32).into(),
                     &["constant.character.escape.graphql"],
                 );
             }

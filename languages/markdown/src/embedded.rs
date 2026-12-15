@@ -16,7 +16,7 @@ pub(super) fn collect<'source>(
                 {
                     regions.push(EmbeddedRegion {
                         language_id: language.text(source),
-                        range: body.start as u32..body.end as u32,
+                        range: (body.start as u32..body.end as u32).into(),
                     });
                 }
             }

@@ -1,9 +1,9 @@
 use std::convert::Infallible;
 
 use lumink_core::{
-    Language, LanguageMetadata, Mode, PositionEncoding, SemanticToken, Style, SyntaxMode, Theme,
-    TokenStreams, VscodeSyntaxBuilder, encode_semantic_tokens, render_ansi, render_html, tokenize,
-    tokenize_with_syntax,
+    ByteRange, Language, LanguageMetadata, Mode, PositionEncoding, SemanticToken, Style,
+    SyntaxMode, Theme, TokenStreams, VscodeSyntaxBuilder, encode_semantic_tokens, render_ansi,
+    render_html, tokenize, tokenize_with_syntax,
 };
 use lumink_language_lua::Lua;
 use lumink_theme_compiler::ThemeSource;
@@ -46,7 +46,7 @@ impl Language for Reference {
             let mut fields = row.split('\t');
             let start = fields.next().unwrap().parse().unwrap();
             let end = fields.next().unwrap().parse().unwrap();
-            builder.push_run(start..end, &fields.collect::<Vec<_>>());
+            builder.push_run(ByteRange { start, end }, &fields.collect::<Vec<_>>());
         }
         let syntax = builder.finish(source).unwrap();
         Some(Ok(TokenStreams::Vscode {

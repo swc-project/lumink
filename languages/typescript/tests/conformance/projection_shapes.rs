@@ -1,4 +1,4 @@
-use lumink_core::{Mode, tokenize};
+use lumink_core::{ByteRange, Mode, tokenize};
 use lumink_language_typescript::TypeScript;
 
 type ExpectedSite<'a> = (&'a str, &'a str, Option<(&'a str, u32)>);
@@ -7,7 +7,10 @@ fn check(source: &str, expectations: &[ExpectedSite<'_>]) {
     let doc = tokenize(&mut TypeScript::default(), source, Mode::Combined).unwrap();
     for &(marker, name, expected) in expectations {
         let start = source.find(marker).unwrap() + marker.rfind(name).unwrap();
-        let range = u32::try_from(start).unwrap()..u32::try_from(start + name.len()).unwrap();
+        let range = ByteRange {
+            start: u32::try_from(start).unwrap(),
+            end: u32::try_from(start + name.len()).unwrap(),
+        };
         let actual = doc
             .semantic_tokens()
             .iter()

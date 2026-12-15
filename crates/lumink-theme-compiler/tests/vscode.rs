@@ -113,7 +113,7 @@ impl Language for Variables {
             .into_iter()
             .enumerate()
             .map(|(i, (kind, modifiers))| SemanticToken {
-                range: i as u32..i as u32 + 1,
+                range: (i as u32..i as u32 + 1).into(),
                 kind: TokenTypeId(kind),
                 modifiers,
             })
@@ -139,7 +139,7 @@ impl Language for Variables {
         };
         let mut builder = VscodeSyntaxBuilder::new();
         builder.push_run(
-            0..4,
+            (0..4).into(),
             &["source.ts", "meta.group.ts", "variable.other.readwrite.ts"],
         );
         let syntax = builder.finish(source).unwrap();

@@ -16,14 +16,14 @@ impl Node<'_> {
     }
 
     pub fn range(self) -> ByteRange {
-        self.start..self.start + u32::from(self.data.text_len())
+        (self.start..self.start + u32::from(self.data.text_len())).into()
     }
 
     pub fn children(&self) -> impl Iterator<Item = (SyntaxKind, ByteRange)> {
         let mut start = self.start;
         self.data.children().map(move |child| {
             let end = start + u32::from(child.text_len());
-            let span = start..end;
+            let span = ByteRange { start, end };
             start = end;
             (child.kind().0.into(), span)
         })
@@ -72,7 +72,12 @@ pub(super) fn project(root: &SyntaxNode, projection: &mut impl Projection) {
             Some(NodeOrToken::Token(token)) => {
                 // Account for every leaf, including trivia and recovery tokens.
                 let end = start + u32::from(token.text_len());
-                projection.token(token.kind().0.into(), start..end, token.text(), *owner);
+                projection.token(
+                    token.kind().0.into(),
+                    ByteRange { start, end },
+                    token.text(),
+                    *owner,
+                );
                 start = end;
             }
             None => {
@@ -95,7 +100,10 @@ mod tests {
             let token = self.0.next().unwrap();
             let range = token.text_range();
             assert_eq!(kind, token.kind());
-            assert_eq!(span, u32::from(range.start())..u32::from(range.end()));
+            assert_eq!(
+                span,
+                (u32::from(range.start())..u32::from(range.end())).into()
+            );
             assert_eq!(text, token.text());
             let mut path = token.parent_ancestors().map(|node| node.kind());
             assert_eq!(Some(owner.kind), path.next());

@@ -1,7 +1,7 @@
 use std::{fs, path::Path};
 
 use lumink_core::{
-    Mode, PositionEncoding, SyntaxMode, encode_semantic_tokens, tokenize_semantic,
+    ByteRange, Mode, PositionEncoding, SyntaxMode, encode_semantic_tokens, tokenize_semantic,
     tokenize_with_syntax,
 };
 use lumink_language_go::Go;
@@ -97,7 +97,10 @@ fn both_syntax_modes_highlight_the_source_after_a_parse_error() {
         ("42", "number", "constant.numeric.decimal.go"),
     ] {
         let start = source.find(text).unwrap() as u32;
-        let range = start..start + text.len() as u32;
+        let range = ByteRange {
+            start,
+            end: start + text.len() as u32,
+        };
         assert!(
             zed.captures().unwrap().iter().any(|item| {
                 item.range == range && zed.metadata().capture_names[item.kind.0 as usize] == capture

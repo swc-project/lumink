@@ -1,7 +1,7 @@
 //! Lua syntax captures corresponding to the Zed Lua extension's query.
 
 use emmylua_parser::{LuaSyntaxKind as N, LuaSyntaxNode, LuaSyntaxToken, LuaTokenKind as T};
-use lumink_core::{Capture, CaptureId};
+use lumink_core::{ByteRange, Capture, CaptureId};
 
 #[derive(Clone, Copy)]
 #[repr(u32)]
@@ -88,8 +88,8 @@ pub(super) const CAPTURE_NAMES: &[&str] = &[
 pub(super) struct Collector<'source> {
     source: &'source str,
     captures: Vec<Capture>,
-    comments: Vec<std::ops::Range<u32>>,
-    documentation: Vec<std::ops::Range<u32>>,
+    comments: Vec<ByteRange>,
+    documentation: Vec<ByteRange>,
 }
 
 impl<'source> Collector<'source> {
@@ -123,7 +123,7 @@ impl crate::walk::Pass for Collector<'_> {
         let end = u32::from(range.end());
         self.documentation
             .extend(comment(&mut self.captures, self.source, start, end));
-        self.comments.push(start..end);
+        self.comments.push(ByteRange { start, end });
     }
 }
 
@@ -392,12 +392,7 @@ fn is_builtin(name: &str) -> bool {
     )
 }
 
-fn comment(
-    captures: &mut Vec<Capture>,
-    source: &str,
-    start: u32,
-    end: u32,
-) -> Vec<std::ops::Range<u32>> {
+fn comment(captures: &mut Vec<Capture>, source: &str, start: u32, end: u32) -> Vec<ByteRange> {
     let text = &source[start as usize..end as usize];
     let bytes = text.as_bytes();
     let mut cursor = 0;
@@ -435,7 +430,10 @@ fn comment(
         while cursor < bytes.len() && !matches!(bytes[cursor], b'\r' | b'\n') {
             cursor += 1;
         }
-        let range = start + begin as u32..start + cursor as u32;
+        let range = ByteRange {
+            start: start + begin as u32,
+            end: start + cursor as u32,
+        };
         push(captures, range.start, range.end, Kind::Comment);
         if bytes[begin..cursor].starts_with(b"---") {
             documentation.push(range);
@@ -646,7 +644,7 @@ fn escapes(captures: &mut Vec<Capture>, text: &str, start: u32) {
 fn push(captures: &mut Vec<Capture>, start: u32, end: u32, kind: Kind) {
     if start < end {
         captures.push(Capture {
-            range: start..end,
+            range: ByteRange { start, end },
             kind: CaptureId(kind as u32),
         });
     }

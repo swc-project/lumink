@@ -80,23 +80,25 @@ impl<'languages> EmbeddedHighlighter<'languages> {
         let end = u32::try_from(source.len()).map_err(|_| EmbeddedError::SourceTooLarge)?;
         let mut queue = VecDeque::from([Request {
             language: 0,
-            range: 0..end,
+            range: ByteRange { start: 0, end },
         }]);
         let mut layers = Vec::new();
         while let Some(request) = queue.pop_front() {
             let input = &source[request.range.start as usize..request.range.end as usize];
             let (output, regions) =
-                self.languages[request.language].collect(input, request.range.clone())?;
-            for region in regions {
+                self.languages[request.language].collect(input, request.range)?;
+            for EmbeddedRegion { language_id, range } in regions {
                 // Only schedule proper subranges so recursive embeddings terminate.
-                if region.range.is_empty() || region.range.len() >= input.len() {
+                if range.is_empty() || (range.end - range.start) as usize >= input.len() {
                     continue;
                 }
-                if let Some(&language) = self.ids.get(region.language_id) {
+                if let Some(&language) = self.ids.get(language_id) {
                     queue.push_back(Request {
                         language,
-                        range: request.range.start + region.range.start
-                            ..request.range.start + region.range.end,
+                        range: ByteRange {
+                            start: request.range.start + range.start,
+                            end: request.range.start + range.end,
+                        },
                     });
                 }
             }
@@ -154,7 +156,7 @@ pub struct EmbeddedLayer<'source> {
 impl<'source> EmbeddedLayer<'source> {
     /// Body range in the root input. Add its start to a token's local range.
     pub fn range(&self) -> ByteRange {
-        self.range.clone()
+        self.range
     }
 
     /// Tokens use absolute offsets within this layer's borrowed source slice.

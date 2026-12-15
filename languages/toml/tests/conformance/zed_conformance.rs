@@ -55,8 +55,9 @@ fn pinned_zed_captures_and_composed_styles_match_with_the_same_tombi_tokens() {
                     .position(|&candidate| candidate == name)
                     .unwrap();
                 Capture {
-                    range: capture["start"].as_u64().unwrap() as u32
-                        ..capture["end"].as_u64().unwrap() as u32,
+                    range: (capture["start"].as_u64().unwrap() as u32
+                        ..capture["end"].as_u64().unwrap() as u32)
+                        .into(),
                     kind: CaptureId(index as u32),
                 }
             })
@@ -87,13 +88,13 @@ fn pinned_zed_captures_and_composed_styles_match_with_the_same_tombi_tokens() {
                 ),
             };
             let reviewed = [
-                capture(0..5, "property"),
-                capture(6..7, "operator"),
-                capture(8..38, "string"),
+                capture((0..5).into(), "property"),
+                capture((6..7).into(), "operator"),
+                capture((8..38).into(), "string"),
             ];
             assert_eq!(actual_captures, reviewed);
             let mut upstream = reviewed.to_vec();
-            upstream.push(capture(31..35, "property"));
+            upstream.push(capture((31..35).into(), "property"));
             assert_eq!(expected_captures, upstream);
             assert_eq!(record["parse_has_errors"], true);
         } else {

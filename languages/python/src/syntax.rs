@@ -212,7 +212,7 @@ fn range_to_usize(range: TextRange) -> std::ops::Range<usize> {
 fn push(captures: &mut Vec<Capture>, range: TextRange, kind: Kind) {
     if !range.is_empty() {
         captures.push(Capture {
-            range: u32::from(range.start())..u32::from(range.end()),
+            range: (u32::from(range.start())..u32::from(range.end())).into(),
             kind: CaptureId(kind as u32),
         });
     }

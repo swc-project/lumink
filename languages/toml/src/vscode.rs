@@ -24,7 +24,7 @@ impl<'source> Collector<'source> {
     pub fn new(source: &'source str) -> Self {
         Self {
             source,
-            layers: vec![(0..source.len() as u32, &["source.toml"])],
+            layers: vec![((0..source.len() as u32).into(), &["source.toml"])],
             pending: None,
             containers: Vec::new(),
         }
@@ -129,11 +129,11 @@ impl<'source> Collector<'source> {
                 DateTimeKind::Local { .. } => {
                     // TextMate splits local timestamps separated by a space or lowercase t.
                     self.layer(
-                        range.start..range.start + 10,
+                        (range.start..range.start + 10).into(),
                         &["constant.other.time.date.toml"],
                     );
                     self.layer(
-                        range.start + 11..range.end,
+                        (range.start + 11..range.end).into(),
                         &["constant.other.time.time.toml"],
                     );
                     return;
@@ -170,7 +170,7 @@ impl<'source> Collector<'source> {
     fn begin_prefix(&mut self, start: u32, scope: Scopes) {
         let start = self.prefix_start(start);
         self.pending = Some(self.layers.len());
-        self.layer(start..start, scope);
+        self.layer(ByteRange { start, end: start }, scope);
     }
 
     fn end_prefix(&mut self, end: u32) {
@@ -182,7 +182,13 @@ impl<'source> Collector<'source> {
     fn open(&mut self, container: Container, start: u32, scopes: Scopes) {
         self.pending = None;
         self.containers.push((container, self.layers.len()));
-        self.layer(start..self.source.len() as u32, scopes);
+        self.layer(
+            ByteRange {
+                start,
+                end: self.source.len() as u32,
+            },
+            scopes,
+        );
     }
 
     fn close(&mut self, end: u32) {
@@ -205,7 +211,7 @@ impl<'source> Collector<'source> {
     fn comment(&mut self, text: &str, range: ByteRange) {
         let directive = self.containers.is_empty() && text.starts_with("#:");
         self.layer(
-            range.clone(),
+            range,
             if directive {
                 &["meta.preprocessor.toml"]
             } else {
@@ -213,7 +219,7 @@ impl<'source> Collector<'source> {
             },
         );
         self.layer(
-            range.start..range.start + 1,
+            (range.start..range.start + 1).into(),
             if directive {
                 &["punctuation.definition.meta.preprocessor.toml"]
             } else {

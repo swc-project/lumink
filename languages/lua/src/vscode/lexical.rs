@@ -1,7 +1,5 @@
-use std::ops::Range;
-
 use emmylua_parser::LuaTokenKind as T;
-use lumink_core::VscodeSyntaxBuilder;
+use lumink_core::{ByteRange, VscodeSyntaxBuilder};
 
 use super::Scopes;
 
@@ -48,7 +46,7 @@ pub(super) fn classify(kind: T) -> Scopes {
     }
 }
 
-pub(super) fn number(plan: &mut VscodeSyntaxBuilder, source: &str, range: Range<u32>) {
+pub(super) fn number(plan: &mut VscodeSyntaxBuilder, source: &str, range: ByteRange) {
     let text = &source[range.start as usize..range.end as usize];
     let digits = text
         .strip_suffix("ULL")
@@ -68,21 +66,24 @@ pub(super) fn number(plan: &mut VscodeSyntaxBuilder, source: &str, range: Range<
         && let Some(exponent) = digits.find(['p', 'P'])
         && !matches!(digits.as_bytes().get(exponent + 1), Some(b'+' | b'-'))
     {
-        plan.push_layer(range.start..range.start + exponent as u32, scopes);
+        plan.push_layer((range.start..range.start + exponent as u32).into(), scopes);
     } else if !hexadecimal
         && let Some(exponent) = digits.find(['e', 'E'])
         && digits.as_bytes().get(exponent + 1) == Some(&b'+')
     {
         let plus = range.start + exponent as u32 + 1;
-        plan.push_layer(range.start..plus, scopes);
-        plan.push_layer(plus..plus + 1, &["keyword.operator.lua"]);
-        plan.push_layer(plus + 1..range.start + digits.len() as u32, scopes);
+        plan.push_layer((range.start..plus).into(), scopes);
+        plan.push_layer((plus..plus + 1).into(), &["keyword.operator.lua"]);
+        plan.push_layer((plus + 1..range.start + digits.len() as u32).into(), scopes);
     } else {
-        plan.push_layer(range.start..range.start + digits.len() as u32, scopes);
+        plan.push_layer(
+            (range.start..range.start + digits.len() as u32).into(),
+            scopes,
+        );
     }
 }
 
-pub(super) fn string(plan: &mut VscodeSyntaxBuilder, source: &str, range: Range<u32>, long: bool) {
+pub(super) fn string(plan: &mut VscodeSyntaxBuilder, source: &str, range: ByteRange, long: bool) {
     let text = &source[range.start as usize..range.end as usize];
     let bytes = text.as_bytes();
     let mut end = range.end as usize;
@@ -126,14 +127,14 @@ pub(super) fn string(plan: &mut VscodeSyntaxBuilder, source: &str, range: Range<
     } else {
         &["string.quoted.double.lua"]
     };
-    plan.push_layer(range.start..end as u32, scopes);
+    plan.push_layer((range.start..end as u32).into(), scopes);
     plan.push_layer(
-        range.start..(range.start + delimiter as u32).min(range.end),
+        (range.start..(range.start + delimiter as u32).min(range.end)).into(),
         &["punctuation.definition.string.begin.lua"],
     );
     if closed {
         plan.push_layer(
-            range.end - delimiter as u32..end as u32,
+            (range.end - delimiter as u32..end as u32).into(),
             &["punctuation.definition.string.end.lua"],
         );
     }
@@ -199,7 +200,7 @@ fn escapes(plan: &mut VscodeSyntaxBuilder, text: &str, start: u32) {
         while cursor < bytes.len() && !text.is_char_boundary(cursor) {
             cursor += 1;
         }
-        plan.push_layer(start + slash as u32..start + cursor as u32, scopes);
+        plan.push_layer((start + slash as u32..start + cursor as u32).into(), scopes);
     }
 }
 

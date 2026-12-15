@@ -5,7 +5,7 @@ use std::{
 };
 
 use lumink_core::{
-    Language, Mode, PositionEncoding, SyntaxMode, encode_semantic_tokens, tokenize,
+    ByteRange, Language, Mode, PositionEncoding, SyntaxMode, encode_semantic_tokens, tokenize,
     tokenize_with_syntax,
 };
 use lumink_language_markdown::Markdown;
@@ -133,9 +133,9 @@ fn footnote_reference_projects_the_two_link_text_ranges() {
         .filter(|capture| {
             document.metadata().capture_names[capture.kind.0 as usize] == "link_text.markup"
         })
-        .map(|capture| capture.range.clone())
+        .map(|capture| capture.range)
         .collect();
-    assert_eq!(ranges, [0..6, 1..5]);
+    assert_eq!(ranges, [ByteRange::from(0..6), ByteRange::from(1..5)]);
     assert_eq!(&source[1..5], "^one");
 }
 

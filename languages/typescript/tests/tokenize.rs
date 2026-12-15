@@ -1,5 +1,5 @@
 use lumink_core::{
-    InvalidOutput, Language, Mode, PositionEncoding, SyntaxMode, TokenizeError,
+    ByteRange, InvalidOutput, Language, Mode, PositionEncoding, SyntaxMode, TokenizeError,
     encode_semantic_tokens, tokenize, tokenize_semantic, tokenize_with_syntax,
 };
 use lumink_language_typescript::TypeScript;
@@ -58,7 +58,10 @@ fn destructuring_keys_require_a_resolved_source_member() {
         // The parameter's annotation follows its pattern; all other cases put
         // the reference key after the member declaration.
         let start = source.find("{ field: alias }").unwrap() + 2;
-        let range = u32::try_from(start).unwrap()..u32::try_from(start + 5).unwrap();
+        let range = ByteRange {
+            start: u32::try_from(start).unwrap(),
+            end: u32::try_from(start + 5).unwrap(),
+        };
         let doc = tokenize(&mut TypeScript::default(), source, Mode::Combined).unwrap();
         let actual = doc
             .semantic_tokens()
@@ -95,7 +98,7 @@ const [{ nested: { leaf: fourth } }] = unknown;
         let token = doc
             .semantic_tokens()
             .iter()
-            .find(|token| token.range == (start..start + 4));
+            .find(|token| token.range == (start..start + 4).into());
         assert_eq!(token.map(|token| token.modifiers), expected, "{text}");
         if let Some(token) = token {
             assert_eq!(
@@ -156,11 +159,14 @@ fn returns_lexical_and_semantic_tokens_in_original_coordinates() {
         .semantic_tokens()
         .iter()
         .filter(|token| legend.token_types[token.kind.0 as usize] == "parameter")
-        .map(|token| (token.range.clone(), token.modifiers))
+        .map(|token| (token.range, token.modifiers))
         .collect();
-    assert_eq!(parameters, [(11..16, 1), (35..40, 0)]);
+    assert_eq!(
+        parameters,
+        [(ByteRange::from(11..16), 1), (ByteRange::from(35..40), 0)]
+    );
     assert!(input.captures().unwrap().iter().any(|capture| {
-        capture.range == (18..24) && names[capture.kind.0 as usize] == "type.builtin"
+        capture.range == (18..24).into() && names[capture.kind.0 as usize] == "type.builtin"
     }));
 }
 
@@ -295,11 +301,17 @@ undef\u0069ned;
         .filter(|capture| {
             doc.metadata().capture_names[capture.kind.0 as usize] == "constant.builtin"
         })
-        .map(|capture| capture.range.clone())
+        .map(|capture| capture.range)
         .collect();
     let escaped = r"undef\u0069ned";
     let start = u32::try_from(source.find(escaped).unwrap()).unwrap();
-    assert_eq!(builtin_ranges, [1..10, start..start + escaped.len() as u32]);
+    assert_eq!(
+        builtin_ranges,
+        [
+            ByteRange::from(1..10),
+            ByteRange::from(start..start + escaped.len() as u32)
+        ]
+    );
     assert!(
         doc.semantic_tokens()
             .iter()
@@ -307,7 +319,7 @@ undef\u0069ned;
     );
     let local = u32::try_from(source.find("undefined; }").unwrap()).unwrap();
     assert!(doc.semantic_tokens().iter().any(|token| {
-        token.range == (local..local + 9)
+        token.range == (local..local + 9).into()
             && doc.metadata().legend.token_types[token.kind.0 as usize] == "parameter"
     }));
 }

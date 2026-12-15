@@ -97,7 +97,7 @@ pub fn zed_captures(file: &str) -> Vec<Capture> {
                 .position(|capture| *capture == name)
                 .expect("Zed capture declared by adapter");
             Capture {
-                range: start.parse().unwrap()..end.parse().unwrap(),
+                range: (start.parse().unwrap()..end.parse().unwrap()).into(),
                 kind: CaptureId(kind as u32),
             }
             // The raw fixture retains Zed's zero-width synthetic missing-end capture.

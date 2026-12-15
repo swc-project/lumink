@@ -10,7 +10,7 @@ mod tokens;
 mod walk;
 
 use lexical::Scopes;
-use lumink_core::{InvalidOutput, VscodeSyntax, VscodeSyntaxBuilder};
+use lumink_core::{ByteRange, InvalidOutput, VscodeSyntax, VscodeSyntaxBuilder};
 use ruff_python_ast::{ModModule, token::Token, visitor::Visitor};
 use ruff_text_size::{TextRange, TextSize};
 use std::collections::{HashMap, HashSet};
@@ -36,7 +36,7 @@ pub(super) fn collect<'a>(
     };
     projection
         .plan
-        .push_layer(0..source.len() as u32, &["source.python"]);
+        .push_layer((0..source.len() as u32).into(), &["source.python"]);
     if let Some(module) = module {
         projection.visit_body(&module.body);
     }
@@ -58,8 +58,8 @@ impl Collected<'_> {
     }
 }
 
-fn bytes(range: TextRange) -> std::ops::Range<u32> {
-    u32::from(range.start())..u32::from(range.end())
+fn bytes(range: TextRange) -> ByteRange {
+    (u32::from(range.start())..u32::from(range.end())).into()
 }
 
 fn range(start: u32, end: u32) -> TextRange {

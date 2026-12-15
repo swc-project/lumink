@@ -2,8 +2,8 @@ use std::convert::Infallible;
 use std::fmt::Write;
 
 use lumink_core::{
-    Capture, CaptureId, Language, LanguageMetadata, Mode, Style, Theme, TokenStreams, compose,
-    tokenize,
+    ByteRange, Capture, CaptureId, Language, LanguageMetadata, Mode, Style, Theme, TokenStreams,
+    compose, tokenize,
 };
 use lumink_language_php::Php;
 
@@ -133,7 +133,7 @@ fn compares_the_host_layer_and_checks_all_injection_ranges() {
                 .position(|role| *role == name)
                 .unwrap();
             captures.push(Capture {
-                range: start..end,
+                range: ByteRange { start, end },
                 kind: CaptureId(kind.try_into().unwrap()),
             });
         }

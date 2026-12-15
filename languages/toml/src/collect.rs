@@ -89,7 +89,7 @@ fn analyze<'source>(
     };
     syntax::project(input, &tokens, |kind, range, text| {
         if let Some(scopes) = &mut scopes {
-            scopes.token(kind, range.clone(), text);
+            scopes.token(kind, range, text);
         }
         if zed || mode != Mode::SyntaxOnly {
             output.token(kind, range, text);
@@ -139,14 +139,14 @@ impl Collector<'_> {
         use Kind as K;
         let (capture, semantic) = match kind {
             K::Comment => {
-                self.capture(range.clone(), CaptureKind::Comment);
+                self.capture(range, CaptureKind::Comment);
                 if let Some(semantic) = &self.semantic {
                     self.comment(text, range, semantic.comments);
                 }
                 return;
             }
             K::Key(header) => {
-                self.capture(range.clone(), CaptureKind::Property);
+                self.capture(range, CaptureKind::Property);
                 if text.starts_with('"') {
                     self.escapes(text, range.start);
                 }
@@ -161,7 +161,7 @@ impl Collector<'_> {
                 return;
             }
             K::String(encoding) => {
-                self.capture(range.clone(), CaptureKind::String);
+                self.capture(range, CaptureKind::String);
                 if matches!(encoding, Encoding::BasicString | Encoding::MlBasicString) {
                     self.escapes(text, range.start);
                 }
@@ -190,7 +190,7 @@ impl Collector<'_> {
             }
             K::Newline => return,
         };
-        self.capture(range.clone(), capture);
+        self.capture(range, capture);
         if let Some(kind) = semantic {
             self.semantic(range, kind);
         }
@@ -231,9 +231,9 @@ impl Collector<'_> {
         if let Some(keyword) = keyword {
             let keyword_start = range.start + prefix as u32;
             let keyword_end = keyword_start + keyword.len() as u32;
-            self.semantic(range.start..keyword_start, TokenKind::Comment);
-            self.semantic(keyword_start..keyword_end, TokenKind::Keyword);
-            self.semantic(keyword_end..range.end, TokenKind::Comment);
+            self.semantic((range.start..keyword_start).into(), TokenKind::Comment);
+            self.semantic((keyword_start..keyword_end).into(), TokenKind::Keyword);
+            self.semantic((keyword_end..range.end).into(), TokenKind::Comment);
         } else {
             self.semantic(range, TokenKind::Comment);
         }

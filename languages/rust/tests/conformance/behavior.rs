@@ -227,7 +227,10 @@ fn preserves_unicode_bytes_and_omits_crlf_from_documentation_tokens() {
             .iter()
             .find(|token| token.range.start == name_start)
             .unwrap();
-        assert_eq!(function.range, name_start..name_start + "名称".len() as u32);
+        assert_eq!(
+            function.range,
+            (name_start..name_start + "名称".len() as u32).into()
+        );
         let comment = document
             .semantic_tokens()
             .iter()

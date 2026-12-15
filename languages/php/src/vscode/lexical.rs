@@ -1,4 +1,5 @@
 use super::{Collector, Scopes, token_range};
+use lumink_core::ByteRange;
 use mago_syntax::token::{Token, TokenKind as K};
 
 pub(super) fn token(plan: &mut Collector<'_>, token: Token<'_>) {
@@ -8,7 +9,7 @@ pub(super) fn token(plan: &mut Collector<'_>, token: Token<'_>) {
         K::InlineShebang => &["comment.line.shebang.php"],
         K::Variable | K::StringVariableName => {
             plan.variable(
-                r.clone(),
+                r,
                 if text == b"$this" {
                     &["variable.language.this.php"]
                 } else {
@@ -19,7 +20,7 @@ pub(super) fn token(plan: &mut Collector<'_>, token: Token<'_>) {
         }
         K::LiteralInteger | K::LiteralFloat | K::OffsetNumber => {
             plan.layer(
-                r.clone(),
+                r,
                 if text.starts_with(b"0x") || text.starts_with(b"0X") {
                     &["constant.numeric.hex.php"]
                 } else if text.starts_with(b"0b") || text.starts_with(b"0B") {
@@ -38,7 +39,7 @@ pub(super) fn token(plan: &mut Collector<'_>, token: Token<'_>) {
             );
             if let Some(dot) = text.iter().position(|&b| b == b'.') {
                 plan.layer(
-                    r.start + dot as u32..r.start + dot as u32 + 1,
+                    (r.start + dot as u32..r.start + dot as u32 + 1).into(),
                     &["punctuation.separator.decimal.period.php"],
                 );
             }
@@ -178,12 +179,12 @@ pub(super) fn token(plan: &mut Collector<'_>, token: Token<'_>) {
                 &["storage.type.php"]
             };
             plan.layer(
-                r.start..r.start + 1,
+                (r.start..r.start + 1).into(),
                 &["punctuation.definition.storage-type.begin.bracket.round.php"],
             );
-            plan.layer(start..end, scopes);
+            plan.layer(ByteRange { start, end }, scopes);
             plan.layer(
-                r.end - 1..r.end,
+                (r.end - 1..r.end).into(),
                 &["punctuation.definition.storage-type.end.bracket.round.php"],
             );
             return;
@@ -193,10 +194,10 @@ pub(super) fn token(plan: &mut Collector<'_>, token: Token<'_>) {
         }
         _ => return,
     };
-    plan.layer(r.clone(), scopes);
+    plan.layer(r, scopes);
     if token.kind == K::InlineShebang {
         plan.layer(
-            r.start..(r.start + 2).min(r.end),
+            (r.start..(r.start + 2).min(r.end)).into(),
             &["punctuation.definition.comment.php"],
         );
     }

@@ -1,10 +1,10 @@
 use super::{Collector, range};
+use lumink_core::ByteRange;
 use mago_span::HasSpan;
 use mago_syntax::cst::{DocumentKind, DocumentString};
-use std::ops::Range;
 
 impl Collector<'_> {
-    pub(super) fn string(&mut self, span: Range<u32>) {
+    pub(super) fn string(&mut self, span: ByteRange) {
         if span.start == span.end {
             return;
         }
@@ -15,19 +15,19 @@ impl Collector<'_> {
             Some(b'`') => &["string.interpolated.php"][..],
             _ => &["string.quoted.double.php"][..],
         };
-        self.layer(span.clone(), scope);
+        self.layer(span, scope);
         self.layer(
-            span.start..span.start + 1,
+            (span.start..span.start + 1).into(),
             &["punctuation.definition.string.begin.php"],
         );
         if span.end > span.start + 1 && text.as_bytes().last().copied() == quote {
             self.layer(
-                span.end - 1..span.end,
+                (span.end - 1..span.end).into(),
                 &["punctuation.definition.string.end.php"],
             );
         }
     }
-    pub(super) fn comment(&mut self, span: Range<u32>, text: &[u8]) {
+    pub(super) fn comment(&mut self, span: ByteRange, text: &[u8]) {
         let doc = text.starts_with(b"/**") && text.get(3).is_some_and(u8::is_ascii_whitespace);
         let block = text.starts_with(b"/*");
         if !block {
@@ -38,13 +38,13 @@ impl Collector<'_> {
                 .all(|b| matches!(b, b' ' | b'\t'))
             {
                 self.layer(
-                    start as u32..span.start,
+                    (start as u32..span.start).into(),
                     &["punctuation.whitespace.comment.leading.php"],
                 );
             }
         }
         self.layer(
-            span.clone(),
+            span,
             if doc {
                 &["comment.block.documentation.phpdoc.php"]
             } else if block {
@@ -56,8 +56,9 @@ impl Collector<'_> {
             },
         );
         self.layer(
-            span.start
-                ..(span.start
+            ByteRange {
+                start: span.start,
+                end: (span.start
                     + if doc {
                         3
                     } else if block || text.starts_with(b"//") {
@@ -66,16 +67,17 @@ impl Collector<'_> {
                         1
                     })
                 .min(span.end),
+            },
             &["punctuation.definition.comment.php"],
         );
         if block && text.ends_with(b"*/") {
             self.layer(
-                span.end - 2..span.end,
+                (span.end - 2..span.end).into(),
                 &["punctuation.definition.comment.php"],
             );
         }
     }
-    pub(super) fn escapes(&mut self, span: Range<u32>, quote: Quote) {
+    pub(super) fn escapes(&mut self, span: ByteRange, quote: Quote) {
         if matches!(quote, Quote::None) {
             return;
         }
@@ -125,7 +127,10 @@ impl Collector<'_> {
                 }
                 _ => &[],
             };
-            self.layer(span.start + offset as u32..span.start + end as u32, scope);
+            self.layer(
+                (span.start + offset as u32..span.start + end as u32).into(),
+                scope,
+            );
             offset = end;
         }
     }
@@ -141,7 +146,7 @@ impl Collector<'_> {
             },
         );
         self.layer(
-            node.open.start.offset..(node.open.start.offset + 3).min(node.open.end.offset),
+            (node.open.start.offset..(node.open.start.offset + 3).min(node.open.end.offset)).into(),
             &["punctuation.definition.string.php"],
         );
         let scope: super::Scopes = if nowdoc {
@@ -156,13 +161,19 @@ impl Collector<'_> {
             .position(|part| part == node.label)
         {
             let start = node.open.start.offset + offset as u32;
-            self.layer(start..start + node.label.len() as u32, scope);
+            self.layer(
+                ByteRange {
+                    start,
+                    end: start + node.label.len() as u32,
+                },
+                scope,
+            );
         }
         if !node.label.is_empty()
             && node.close.end.offset - node.close.start.offset >= node.label.len() as u32
         {
             self.layer(
-                node.close.end.offset - node.label.len() as u32..node.close.end.offset,
+                (node.close.end.offset - node.label.len() as u32..node.close.end.offset).into(),
                 scope,
             );
         }

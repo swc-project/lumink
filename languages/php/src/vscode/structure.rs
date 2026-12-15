@@ -1,4 +1,5 @@
 use super::{Collector, range};
+use lumink_core::ByteRange;
 use mago_span::HasSpan;
 use mago_syntax::{cst::*, walker::Walker};
 
@@ -26,7 +27,7 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
         plan: &mut Collector<'source>,
     ) {
         plan.layer(
-            node.r#catch.span().start.offset..node.right_parenthesis.end.offset,
+            (node.r#catch.span().start.offset..node.right_parenthesis.end.offset).into(),
             &["meta.catch.php"],
         );
         // The hint precedes the catch body, so nested catches replace this
@@ -87,7 +88,13 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
             TraitUseSpecification::Abstract(spec) => spec.0.span().start.offset,
             TraitUseSpecification::Concrete(spec) => spec.right_brace.end.offset,
         };
-        plan.layer(node.r#use.span().start.offset..end, &["meta.use.php"]);
+        plan.layer(
+            ByteRange {
+                start: node.r#use.span().start.offset,
+                end,
+            },
+            &["meta.use.php"],
+        );
         for name in node.trait_names.iter() {
             plan.class_name(name);
         }
@@ -148,7 +155,7 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
                     hint.span().end.offset
                 })
         };
-        plan.layer(start..end, &["meta.function.php"]);
+        plan.layer(ByteRange { start, end }, &["meta.function.php"]);
         plan.name(
             &node.name,
             if node.name.value == b"__construct" {
@@ -165,7 +172,7 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
         plan: &mut Collector<'source>,
     ) {
         plan.layer(
-            node.r#fn.span().start.offset..node.arrow.end.offset,
+            (node.r#fn.span().start.offset..node.arrow.end.offset).into(),
             &["meta.function.closure.php"],
         );
         plan.name(&node.arrow, &["punctuation.definition.arrow.php"]);
@@ -179,7 +186,10 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
                 hint.span().end.offset
             });
         plan.layer(
-            node.function.span().start.offset..end,
+            ByteRange {
+                start: node.function.span().start.offset,
+                end,
+            },
             &["meta.function.closure.php"],
         );
         plan.return_type(node.return_type_hint.as_ref());
@@ -245,7 +255,10 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
             NamespaceBody::BraceDelimited(body) => body.right_brace.end.offset,
         };
         plan.layer(
-            node.namespace.span().start.offset..end,
+            ByteRange {
+                start: node.namespace.span().start.offset,
+                end,
+            },
             &["meta.namespace.php"],
         );
         if let Some(name) = &node.name {
@@ -254,7 +267,7 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
     }
     fn walk_in_use(&self, node: &'ast Use<'arena>, plan: &mut Collector<'source>) {
         plan.layer(
-            node.r#use.span().start.offset..node.terminator.span().start.offset,
+            (node.r#use.span().start.offset..node.terminator.span().start.offset).into(),
             &["meta.use.php"],
         );
     }
@@ -312,7 +325,7 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
     }
     fn walk_in_method_call(&self, node: &'ast MethodCall<'arena>, plan: &mut Collector<'source>) {
         plan.layer(
-            node.arrow.start.offset..node.argument_list.right_parenthesis.end.offset,
+            (node.arrow.start.offset..node.argument_list.right_parenthesis.end.offset).into(),
             &["meta.method-call.php"],
         );
         if let ClassLikeMemberSelector::Identifier(name) = &node.method {
@@ -326,7 +339,9 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
         plan: &mut Collector<'source>,
     ) {
         plan.layer(
-            node.question_mark_arrow.start.offset..node.argument_list.right_parenthesis.end.offset,
+            (node.question_mark_arrow.start.offset
+                ..node.argument_list.right_parenthesis.end.offset)
+                .into(),
             &["meta.method-call.php"],
         );
         if let ClassLikeMemberSelector::Identifier(name) = &node.method {
@@ -340,7 +355,8 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
         plan: &mut Collector<'source>,
     ) {
         plan.layer(
-            node.double_colon.start.offset..node.argument_list.right_parenthesis.end.offset,
+            (node.double_colon.start.offset..node.argument_list.right_parenthesis.end.offset)
+                .into(),
             &["meta.method-call.static.php"],
         );
         if let Expression::Identifier(name) = node.class {
@@ -417,7 +433,7 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
         }
         if let Some(args) = &node.argument_list {
             plan.layer(
-                args.left_parenthesis.end.offset..args.right_parenthesis.start.offset,
+                (args.left_parenthesis.end.offset..args.right_parenthesis.start.offset).into(),
                 &["meta.function-call.php"],
             );
             plan.arguments(args);
@@ -425,13 +441,15 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
     }
     fn walk_in_function(&self, node: &'ast Function<'arena>, plan: &mut Collector<'source>) {
         plan.layer(
-            node.function.span().start.offset
-                ..node
+            ByteRange {
+                start: node.function.span().start.offset,
+                end: node
                     .return_type_hint
                     .as_ref()
                     .map_or(node.parameter_list.right_parenthesis.end.offset, |hint| {
                         hint.span().end.offset
                     }),
+            },
             &["meta.function.php"],
         );
         plan.name(&node.name, &["entity.name.function.php"]);
@@ -443,7 +461,7 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
         plan: &mut Collector<'source>,
     ) {
         plan.layer(
-            node.left_parenthesis.end.offset..node.right_parenthesis.start.offset,
+            (node.left_parenthesis.end.offset..node.right_parenthesis.start.offset).into(),
             &["meta.function.parameters.php"],
         );
         plan.name(
@@ -476,7 +494,13 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
         } else {
             &[][..]
         };
-        plan.layer(span.start..end, scope);
+        plan.layer(
+            ByteRange {
+                start: span.start,
+                end,
+            },
+            scope,
+        );
         if let Some(amp) = node.ampersand {
             plan.name(&amp, &["storage.modifier.reference.php"]);
         }
@@ -537,7 +561,7 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
         plan: &mut Collector<'source>,
     ) {
         let span = range(node.span());
-        plan.string(span.clone());
+        plan.string(span);
         plan.escapes(
             span,
             if node.raw.first() == Some(&b'\'') {
@@ -614,9 +638,15 @@ impl Collector<'_> {
         kind: ClassKind,
     ) {
         let (outer, body, entity, begin, end) = kind.scopes();
-        self.layer(start..right.end.offset, outer);
+        self.layer(
+            ByteRange {
+                start,
+                end: right.end.offset,
+            },
+            outer,
+        );
         self.name(name, entity);
-        self.layer(left.end.offset..right.start.offset, body);
+        self.layer((left.end.offset..right.start.offset).into(), body);
         self.name(&left, begin);
         self.name(&right, end);
     }
@@ -626,16 +656,16 @@ impl Collector<'_> {
         self.name(node, &[]);
         if let Some(slash) = text.rfind('\\').filter(|_| namespace) {
             self.layer(
-                r.start..r.start + slash as u32 + 1,
+                (r.start..r.start + slash as u32 + 1).into(),
                 &["support.other.namespace.php"],
             );
-            self.layer(r.start + slash as u32 + 1..r.end, terminal);
+            self.layer((r.start + slash as u32 + 1..r.end).into(), terminal);
         } else {
-            self.layer(r.clone(), terminal);
+            self.layer(r, terminal);
         }
         for (offset, _) in text.match_indices('\\') {
             self.layer(
-                r.start + offset as u32..r.start + offset as u32 + 1,
+                (r.start + offset as u32..r.start + offset as u32 + 1).into(),
                 &["punctuation.separator.inheritance.php"],
             );
         }

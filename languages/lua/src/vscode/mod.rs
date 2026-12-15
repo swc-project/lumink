@@ -6,28 +6,26 @@
 mod comments;
 mod lexical;
 
-use std::ops::Range;
-
 use emmylua_parser::{LuaSyntaxKind as N, LuaSyntaxNode, LuaSyntaxToken, LuaTokenKind as T};
-use lumink_core::{InvalidOutput, VscodeSyntax, VscodeSyntaxBuilder};
+use lumink_core::{ByteRange, InvalidOutput, VscodeSyntax, VscodeSyntaxBuilder};
 
 type Scopes = &'static [&'static str];
 
 struct Header {
-    range: Range<u32>,
-    parameters: Range<u32>,
+    range: ByteRange,
+    parameters: ByteRange,
 }
 
 struct Comment {
-    range: Range<u32>,
-    tags: Vec<(Range<u32>, N)>,
+    range: ByteRange,
+    tags: Vec<(ByteRange, N)>,
 }
 
 pub(super) struct Collector<'source> {
     source: &'source str,
     plan: VscodeSyntaxBuilder,
     headers: Vec<Header>,
-    reserved: Vec<Range<u32>>,
+    reserved: Vec<ByteRange>,
     comments: Vec<Comment>,
 }
 
@@ -36,7 +34,7 @@ impl<'source> Collector<'source> {
         #[cfg(test)]
         crate::collect::record_syntax_collection();
         let mut plan = VscodeSyntaxBuilder::new();
-        plan.push_layer(0..source.len() as u32, &["source.lua"]);
+        plan.push_layer((0..source.len() as u32).into(), &["source.lua"]);
         Self {
             source,
             plan,
@@ -93,7 +91,7 @@ impl crate::walk::Pass for Collector<'_> {
                 }
             }
             N::LabelStat => {
-                self.plan.push_layer(range.clone(), &["string.tag.lua"]);
+                self.plan.push_layer(range, &["string.tag.lua"]);
                 for token in node
                     .children_with_tokens()
                     .filter_map(|element| element.into_token())
@@ -110,13 +108,12 @@ impl crate::walk::Pass for Collector<'_> {
                 self.reserved.push(range);
             }
             N::Attribute => {
-                self.plan
-                    .push_layer(range.clone(), &["storage.type.attribute.lua"]);
+                self.plan.push_layer(range, &["storage.type.attribute.lua"]);
                 self.reserved.push(range);
             }
             N::Comment => {
                 self.comments.push(Comment {
-                    range: range.clone(),
+                    range,
                     tags: Vec::new(),
                 });
                 self.reserved.push(range);
@@ -130,7 +127,7 @@ pub(super) struct Projection<'source> {
     source: &'source str,
     plan: VscodeSyntaxBuilder,
     headers: Vec<Header>,
-    reserved: Vec<Range<u32>>,
+    reserved: Vec<ByteRange>,
     header_index: usize,
     reserved_index: usize,
     consumed: u32,
@@ -201,10 +198,9 @@ impl Projection<'_> {
         } else if matches!(kind, T::TkInt | T::TkFloat | T::TkComplex) {
             lexical::number(&mut self.plan, self.source, range);
         } else if kind == T::TkShebang {
-            self.plan
-                .push_layer(range.clone(), &["comment.line.shebang.lua"]);
+            self.plan.push_layer(range, &["comment.line.shebang.lua"]);
             self.plan.push_layer(
-                range.start..(range.start + 2).min(range.end),
+                (range.start..(range.start + 2).min(range.end)).into(),
                 &["punctuation.definition.comment.lua"],
             );
         } else if kind == T::TkGoto
@@ -243,9 +239,12 @@ fn header(
         return;
     };
     let parameters = node_range(&parameters);
-    let range = start..parameters.end;
-    plan.push_layer(range.clone(), &["meta.function.lua"]);
-    plan.push_layer(parameters.clone(), &["meta.parameter.lua"]);
+    let range = ByteRange {
+        start,
+        end: parameters.end,
+    };
+    plan.push_layer(range, &["meta.function.lua"]);
+    plan.push_layer(parameters, &["meta.parameter.lua"]);
     headers.push(Header { range, parameters });
 }
 
@@ -306,7 +305,7 @@ fn next_token(token: &LuaSyntaxToken) -> Option<LuaSyntaxToken> {
     Some(next)
 }
 
-fn library(token: &LuaSyntaxToken, source: &str) -> Option<(Range<u32>, Scopes)> {
+fn library(token: &LuaSyntaxToken, source: &str) -> Option<(ByteRange, Scopes)> {
     let name = token.parent()?;
     if name.kind().to_syntax() != N::NameExpr {
         return None;
@@ -350,12 +349,12 @@ fn suffix(source: &str, end: u32) -> &str {
     source[end as usize..].trim_start_matches(char::is_whitespace)
 }
 
-fn node_range(node: &LuaSyntaxNode) -> Range<u32> {
+fn node_range(node: &LuaSyntaxNode) -> ByteRange {
     let range = node.text_range();
-    u32::from(range.start())..u32::from(range.end())
+    (u32::from(range.start())..u32::from(range.end())).into()
 }
 
-fn token_range(token: &LuaSyntaxToken) -> Range<u32> {
+fn token_range(token: &LuaSyntaxToken) -> ByteRange {
     let range = token.text_range();
-    u32::from(range.start())..u32::from(range.end())
+    (u32::from(range.start())..u32::from(range.end())).into()
 }

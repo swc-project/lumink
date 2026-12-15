@@ -135,7 +135,7 @@ pub(super) fn project(source: &str, facts: Vec<(TextRange, Fact)>) -> Vec<Semant
                 start + content.len()
             };
             Some(SemanticToken {
-                range: start as u32..end as u32,
+                range: (start as u32..end as u32).into(),
                 kind: TokenTypeId(fact.kind as u32),
                 modifiers: fact.modifiers,
             })
@@ -166,7 +166,7 @@ fn emit_lines(source: &str, token: SemanticToken, output: &mut Vec<SemanticToken
         let content = content.strip_suffix('\r').unwrap_or(content);
         if !content.is_empty() && !content.contains('\r') {
             output.push(SemanticToken {
-                range: cursor as u32..(cursor + content.len()) as u32,
+                range: (cursor as u32..(cursor + content.len()) as u32).into(),
                 kind: token.kind,
                 modifiers: token.modifiers,
             });

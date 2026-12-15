@@ -154,8 +154,9 @@ pub fn zed_language(reference: &str, semantic: Vec<SemanticToken>) -> RecordedLa
             let kind = capture["capture_id"].as_u64().unwrap() as usize;
             assert_eq!(capture["capture"].as_str().unwrap(), ZED_CAPTURES[kind]);
             Capture {
-                range: capture["start"].as_u64().unwrap() as u32
-                    ..capture["end"].as_u64().unwrap() as u32,
+                range: (capture["start"].as_u64().unwrap() as u32
+                    ..capture["end"].as_u64().unwrap() as u32)
+                    .into(),
                 kind: CaptureId(kind as u32),
             }
         })

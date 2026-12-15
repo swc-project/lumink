@@ -1,8 +1,8 @@
 use std::{convert::Infallible, sync::OnceLock};
 
 use lumink_core::{
-    Language, LanguageMetadata, Legend, Mode, Selector, SemanticToken, Style, StyledSpan, Theme,
-    TokenStreams, TokenizedDocument, compose, tokenize,
+    ByteRange, Language, LanguageMetadata, Legend, Mode, Selector, SemanticToken, Style,
+    StyledSpan, Theme, TokenStreams, TokenizedDocument, compose, tokenize,
 };
 use lumink_language_typescript::TypeScript;
 
@@ -173,12 +173,16 @@ fn lexical_roles_style_only_the_witnessed_bytes() {
             .filter(|capture| capture.range.start < end && start < capture.range.end)
             .map(|capture| {
                 (
-                    capture.range.clone(),
+                    capture.range,
                     metadata.capture_names[capture.kind.0 as usize],
                 )
             })
             .collect();
-        assert_eq!(matching, [(start..end, name)], "{text:?} at {range:?}");
+        assert_eq!(
+            matching,
+            [(ByteRange { start, end }, name)],
+            "{text:?} at {range:?}"
+        );
         assert!(
             rendered[range]
                 .iter()

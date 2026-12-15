@@ -140,7 +140,7 @@ fn push_classification(
 fn push(output: &mut Vec<SemanticToken>, start: usize, end: usize, kind: u32, modifiers: u32) {
     if start < end {
         output.push(SemanticToken {
-            range: start as u32..end as u32,
+            range: (start as u32..end as u32).into(),
             kind: TokenTypeId(kind),
             modifiers,
         });

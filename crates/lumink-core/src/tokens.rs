@@ -1,9 +1,9 @@
 //! Raw capture and semantic streams in absolute UTF-8 coordinates.
 
-use std::ops::Range;
-
 /// A half-open range of bytes in the original UTF-8 source.
-pub type ByteRange = Range<u32>;
+///
+/// Construct a range with `ByteRange { start, end }` or `ByteRange::from(start..end)`.
+pub type ByteRange = std::range::Range<u32>;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash)]
 pub struct CaptureId(pub u32);
@@ -11,13 +11,13 @@ pub struct CaptureId(pub u32);
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash)]
 pub struct TokenTypeId(pub u32);
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct Capture {
     pub range: ByteRange,
     pub kind: CaptureId,
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct SemanticToken {
     pub range: ByteRange,
     pub kind: TokenTypeId,

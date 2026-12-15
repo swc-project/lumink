@@ -11,7 +11,7 @@ use emmylua_parser::{
     LuaFuncStat, LuaIndexExpr, LuaIndexKey, LuaLocalFuncStat, LuaLocalStat, LuaNameToken,
     LuaRepeatStat, LuaSyntaxKind as N, LuaSyntaxNode, LuaSyntaxToken, LuaTokenKind as T,
 };
-use lumink_core::{Legend, SemanticToken, TokenTypeId};
+use lumink_core::{ByteRange, Legend, SemanticToken, TokenTypeId};
 
 use crate::LuaVersion;
 
@@ -106,7 +106,7 @@ enum Role {
 }
 
 struct Occurrence {
-    range: std::ops::Range<u32>,
+    range: ByteRange,
     role: Role,
 }
 
@@ -339,7 +339,7 @@ impl Collector {
         let range = token.get_range();
         if !range.is_empty() {
             self.occurrences.push(Occurrence {
-                range: u32::from(range.start())..u32::from(range.end()),
+                range: (u32::from(range.start())..u32::from(range.end())).into(),
                 role,
             });
         }
@@ -758,7 +758,7 @@ impl Collector {
                     let unknown = self.values.unknown();
                     let binding = self.binding(unknown, BindingKind::SelfValue, false, 0);
                     self.occurrences.push(Occurrence {
-                        range: u32::from(range.start())..u32::from(range.end()),
+                        range: (u32::from(range.start())..u32::from(range.end())).into(),
                         role: Role::Name {
                             binding,
                             declaration: false,
@@ -875,7 +875,10 @@ impl Collector {
             if !known.contains(&start) {
                 let binding = self.lookup(token.text());
                 self.occurrences.push(Occurrence {
-                    range: start..u32::from(range.end()),
+                    range: ByteRange {
+                        start,
+                        end: u32::from(range.end()),
+                    },
                     role: Role::Name {
                         binding,
                         declaration: false,

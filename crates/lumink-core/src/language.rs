@@ -15,7 +15,7 @@ pub struct LanguageOutput<'source> {
 /// use absolute UTF-8 byte offsets in this input. Nonempty regions must be
 /// smaller than their input, so queued collection always makes progress.
 /// Siblings must not overlap. Transformed or discontiguous bodies are deferred.
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct EmbeddedRegion<'source> {
     pub language_id: &'source str,
     pub range: ByteRange,

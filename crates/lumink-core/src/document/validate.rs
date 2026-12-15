@@ -42,14 +42,14 @@ pub(super) fn streams(
         });
     }
 
-    let valid = |range: &ByteRange| {
+    let valid = |range: ByteRange| {
         !range.is_empty()
             && document.source.is_char_boundary(range.start as usize)
             && document.source.is_char_boundary(range.end as usize)
     };
     if let Some(captures) = document.captures() {
         for (index, capture) in captures.iter().enumerate() {
-            if !valid(&capture.range) {
+            if !valid(capture.range) {
                 return Err(InvalidOutput::CaptureRange(index));
             }
             if capture.kind.0 as usize >= document.metadata.capture_names.len() {
@@ -62,7 +62,7 @@ pub(super) fn streams(
         && let Some(index) = syntax
             .indexed_runs()
             .iter()
-            .position(|(range, _)| !valid(range))
+            .position(|&(range, _)| !valid(range))
     {
         return Err(InvalidOutput::VscodeRun(index));
     }
@@ -72,7 +72,7 @@ pub(super) fn streams(
         .checked_shl(legend.token_modifiers.len() as u32)
         .unwrap_or(0);
     for (index, token) in document.semantic_tokens().iter().enumerate() {
-        if !valid(&token.range) {
+        if !valid(token.range) {
             return Err(InvalidOutput::SemanticRange(index));
         }
         if token.kind.0 as usize >= legend.token_types.len() {
@@ -87,7 +87,7 @@ pub(super) fn streams(
 
 pub(super) fn regions(source: &str, regions: &[EmbeddedRegion<'_>]) -> Result<(), InvalidOutput> {
     for (index, region) in regions.iter().enumerate() {
-        let range = &region.range;
+        let range = region.range;
         if range.start > range.end
             || !source.is_char_boundary(range.start as usize)
             || !source.is_char_boundary(range.end as usize)

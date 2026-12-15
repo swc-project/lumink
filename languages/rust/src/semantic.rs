@@ -3,7 +3,7 @@
 //! The projection follows rust-analyzer's `lsp/to_proto.rs`. Lexical highlights
 //! with modifiers remain semantic tokens, and multiline highlights split at line boundaries.
 
-use lumink_core::{Legend, SemanticToken, TokenTypeId};
+use lumink_core::{ByteRange, Legend, SemanticToken, TokenTypeId};
 use ra_ap_ide::{
     HighlightConfig, HlMod, HlOperator, HlPunct, HlRange, HlTag, RaFixtureConfig, SymbolKind,
 };
@@ -148,7 +148,10 @@ pub(super) fn collect(source: &str, highlights: Vec<HlRange>) -> Vec<SemanticTok
             let length = end as u32 - start;
             if length != 0 {
                 tokens.push(SemanticToken {
-                    range: start..start + length,
+                    range: ByteRange {
+                        start,
+                        end: start + length,
+                    },
                     kind: TokenTypeId(kind as u32),
                     modifiers,
                 });

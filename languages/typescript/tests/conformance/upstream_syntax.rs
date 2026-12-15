@@ -94,8 +94,9 @@ impl Reference {
                 assert_eq!(row["sequence"], i);
                 assert_eq!(row["capture"], metadata.capture_names[kind]);
                 Capture {
-                    range: u32::try_from(row["start"].as_u64().unwrap()).unwrap()
-                        ..u32::try_from(row["end"].as_u64().unwrap()).unwrap(),
+                    range: (u32::try_from(row["start"].as_u64().unwrap()).unwrap()
+                        ..u32::try_from(row["end"].as_u64().unwrap()).unwrap())
+                        .into(),
                     kind: CaptureId(u32::try_from(kind).unwrap()),
                 }
             })

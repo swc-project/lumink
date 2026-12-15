@@ -1,6 +1,6 @@
 use lumink_core::{
-    Capture, CaptureId, Language, LanguageMetadata, Mode, Style, Theme, TokenStreams, compose,
-    tokenize,
+    ByteRange, Capture, CaptureId, Language, LanguageMetadata, Mode, Style, Theme, TokenStreams,
+    compose, tokenize,
 };
 use lumink_language_graphql::Graphql;
 use std::{convert::Infallible, fmt::Write};
@@ -43,7 +43,7 @@ fn compare(source: &str, reference: &str, expected_error: bool) -> String {
                 .position(|name| *name == row["capture"].as_str().unwrap())
                 .unwrap();
             Capture {
-                range: start..end,
+                range: ByteRange { start, end },
                 kind: CaptureId(kind.try_into().unwrap()),
             }
         })

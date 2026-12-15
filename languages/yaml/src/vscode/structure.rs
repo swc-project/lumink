@@ -93,7 +93,7 @@ impl Structure {
     fn layer(&mut self, start: u32, end: u32, scopes: Scopes) -> usize {
         let id = self.layers.len();
         self.layers.push(Layer {
-            range: start..end,
+            range: ByteRange { start, end },
             scopes,
         });
         id
@@ -123,7 +123,7 @@ impl Structure {
         if prefix < at
             && matches!(source.as_bytes().get(prefix as usize), Some(b'&' | b'!'))
             && previous.is_some_and(|id| self.layers[id].range.start < self.line_start)
-            && source.as_bytes()[indices(self.line_start..prefix)]
+            && source.as_bytes()[indices((self.line_start..prefix).into())]
                 .iter()
                 .all(|&b| b == b' ')
         {
@@ -163,7 +163,7 @@ impl Structure {
         if header.explicit_indent
             && let Some(header_bytes) = source
                 .as_bytes()
-                .get(indices(self.layers[id].range.start..start))
+                .get(indices((self.layers[id].range.start..start).into()))
             && let Some(&digit) = header_bytes.iter().take(3).find(|b| b.is_ascii_digit())
         {
             let parent = self.frames.last().map_or(0, |frame| frame.column);
@@ -174,7 +174,7 @@ impl Structure {
         let mut offset = start;
         // The parser owns content and its indentation. The editor scopes
         // indentation separately from the actual scalar text on each line.
-        for part in source[indices(start..end)].split_inclusive(['\r', '\n']) {
+        for part in source[indices(ByteRange { start, end })].split_inclusive(['\r', '\n']) {
             let line = part.trim_end_matches(['\r', '\n']);
             let line_end = offset + line.len() as u32;
             let text = line.trim_start_matches(' ');
@@ -214,7 +214,7 @@ impl Structure {
             }
             offset += part.len() as u32;
         }
-        if source.as_bytes()[indices(start..end)]
+        if source.as_bytes()[indices(ByteRange { start, end })]
             .last()
             .is_some_and(|b| matches!(b, b'\r' | b'\n'))
         {
@@ -301,7 +301,8 @@ impl Structure {
                         self.indent_stack.extend(self.layers[value].scopes);
                         self.indent_stack
                             .push("punctuation.whitespace.separator.yaml");
-                        self.builder.push_run(cursor..end, &self.indent_stack);
+                        self.builder
+                            .push_run(ByteRange { start: cursor, end }, &self.indent_stack);
                         cursor = end;
                     }
                 }
@@ -313,7 +314,7 @@ impl Structure {
 
     fn line_prefix(&mut self, source: &str, start: u32, end: u32) -> u32 {
         // Tabs are separators, never indentation columns.
-        let width = source.as_bytes()[indices(start..end)]
+        let width = source.as_bytes()[indices(ByteRange { start, end })]
             .iter()
             .take_while(|&&b| b == b' ')
             .count();
@@ -350,7 +351,7 @@ impl Structure {
             || gap.range.end != start
             || gap.scopes != ["punctuation.whitespace.separator.yaml"]
             || self.frames.iter().any(|frame| frame.flow)
-            || !source.as_bytes()[indices(gap_start..start)]
+            || !source.as_bytes()[indices((gap_start..start).into())]
                 .iter()
                 .all(|&b| b == b' ')
         {
@@ -386,7 +387,7 @@ impl Structure {
         }
         // The editor starts the document before the separator. The parser
         // can start it at the first scalar or flow delimiter instead.
-        let range = prefix.clone();
+        let range = *prefix;
         prefix.start = prefix.end;
         self.build_parent_stack(0);
         self.indent_stack
@@ -401,7 +402,7 @@ impl Structure {
         let layer = self.frames[index].layer;
         let stack = &mut self.indent_stack;
         self.builder
-            .push_run_in_context(start..end, index, layer, || {
+            .push_run_in_context(ByteRange { start, end }, index, layer, || {
                 parent_stack(stack, self.version, &self.frames[..index], &self.layers);
                 stack.extend(self.layers[layer].scopes);
                 stack.push("punctuation.whitespace.indentation.yaml");
@@ -438,7 +439,7 @@ impl Structure {
         while at < end && source.as_bytes()[at] != b'#' {
             let stop = at + source[at..end].find([' ', '\t']).unwrap_or(end - at);
             self.builder
-                .push_run(at as u32..stop as u32, &self.indent_stack);
+                .push_run((at as u32..stop as u32).into(), &self.indent_stack);
             at = end - source[stop..end].trim_start_matches([' ', '\t']).len();
         }
         Some(end as u32)
@@ -540,7 +541,9 @@ impl Structure {
         }
 
         match kind {
-            SyntaxEvent::Directive => self.directive(&source[indices(start..end)], start),
+            SyntaxEvent::Directive => {
+                self.directive(&source[indices(ByteRange { start, end })], start)
+            }
             SyntaxEvent::DocumentStart => {
                 self.close_directives(start);
                 self.document = Some(self.open(start, &["meta.document.yaml"]));
@@ -732,7 +735,7 @@ impl Structure {
             {
                 // Multiline scalars carry their own line breaks, so no
                 // whitespace event will visit their continuation prefixes.
-                for offset in line_breaks(&source[indices(start..end)]) {
+                for offset in line_breaks(&source[indices(ByteRange { start, end })]) {
                     self.line_start = start + offset as u32 + 1;
                     self.line_prefix(source, self.line_start, end);
                 }
@@ -750,7 +753,7 @@ impl Structure {
         }
         let next = skip_trivia(source.as_bytes(), end as usize);
         let to = complete_lines_end(source, end as usize, next) as u32;
-        self.trailing_trivia = Some(end..to);
+        self.trailing_trivia = Some((end..to).into());
         to
     }
 
@@ -784,7 +787,7 @@ impl Structure {
     #[inline]
     pub(super) fn into_builder(mut self, size: u32) -> VscodeSyntaxBuilder {
         self.builder
-            .push_layer(0..size, &["source.yaml", "meta.stream.yaml"]);
+            .push_layer((0..size).into(), &["source.yaml", "meta.stream.yaml"]);
         for layer in self.layers {
             self.builder.push_layer(layer.range, layer.scopes);
         }

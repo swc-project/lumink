@@ -10,7 +10,7 @@ mod roles;
 use gosyn::TokenSpan;
 use gosyn::ast::File;
 use gosyn::token::{Keyword, LitKind, Operator, TokenKind};
-use lumink_core::{InvalidOutput, VscodeSyntax, VscodeSyntaxBuilder};
+use lumink_core::{ByteRange, InvalidOutput, VscodeSyntax, VscodeSyntaxBuilder};
 
 use roles::{NameRole, Roles};
 
@@ -45,7 +45,7 @@ impl Projection {
 
     pub(super) fn begin_tokens(&mut self, source: &str) {
         self.builder
-            .push_layer(0..source.len() as u32, &["source.go"]);
+            .push_layer((0..source.len() as u32).into(), &["source.go"]);
     }
 
     pub(super) fn token(&mut self, source: &str, token: &TokenSpan) {
@@ -65,7 +65,10 @@ impl Projection {
             LinePrefix::Other
         };
         let text = &source[start..end];
-        let mut range = start as u32..end as u32;
+        let mut range = ByteRange {
+            start: start as u32,
+            end: end as u32,
+        };
         match token.kind {
             TokenKind::Comment => lexical::comment(&mut self.builder, range.start, text),
             TokenKind::Literal(LitKind::String | LitKind::Char) => {

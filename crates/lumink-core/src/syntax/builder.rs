@@ -345,7 +345,7 @@ impl VscodeSyntaxBuilder {
             runs.validate(source)?;
         }
         if let Some(index) = self.layers.iter().position(|layer| {
-            let range = &layer.range;
+            let range = layer.range;
             range.start > range.end
                 || !source.is_char_boundary(range.start as usize)
                 || !source.is_char_boundary(range.end as usize)
@@ -396,13 +396,13 @@ impl VscodeSyntaxBuilder {
             let end = offset as u32;
             while let Some((range, id)) = runs.next_if(|(range, _)| range.start < end) {
                 if cursor < range.start {
-                    active.emit(table, cursor..range.start);
+                    active.emit(table, (cursor..range.start).into());
                 }
                 cursor = range.end;
                 table.ranges.push((range, id));
             }
             if cursor < end {
-                active.emit(table, cursor..end);
+                active.emit(table, (cursor..end).into());
             }
             if offset == bytes.len() {
                 break;
@@ -470,11 +470,11 @@ impl ExactRuns {
 
     #[cfg(debug_assertions)]
     fn validate(&self, source: &str) -> Result<(), InvalidOutput> {
-        let mut previous = 0..0;
-        for (index, (range, id)) in self.table.ranges.iter().enumerate() {
+        let mut previous = ByteRange::default();
+        for (index, &(range, id)) in self.table.ranges.iter().enumerate() {
             if range.start < previous.start
                 || range.start >= range.end
-                || *id == 0
+                || id == 0
                 || !source.is_char_boundary(range.start as usize)
                 || !source.is_char_boundary(range.end as usize)
                 || source.as_bytes()[range.start as usize..range.end as usize]
@@ -486,7 +486,7 @@ impl ExactRuns {
             if range.start < previous.end {
                 return Err(InvalidOutput::VscodeOverlap(index));
             }
-            previous = range.clone();
+            previous = range;
         }
         Ok(())
     }

@@ -8,9 +8,7 @@ mod lexical;
 mod literals;
 mod structure;
 
-use std::ops::Range;
-
-use lumink_core::{InvalidOutput, VscodeSyntax, VscodeSyntaxBuilder};
+use lumink_core::{ByteRange, InvalidOutput, VscodeSyntax, VscodeSyntaxBuilder};
 use ra_ap_syntax::{AstNode, NodeOrToken, SyntaxKind, ast};
 
 use lexical::{function_name, mark_turbofish_calls, punctuation};
@@ -18,7 +16,7 @@ use lexical::{function_name, mark_turbofish_calls, punctuation};
 type Scopes = &'static [&'static str];
 
 struct Layer {
-    range: Range<u32>,
+    range: ByteRange,
     scopes: Scopes,
 }
 
@@ -116,7 +114,7 @@ pub(super) fn collect(source: &str, file: ast::SourceFile) -> Result<VscodeSynta
         covered_until: 0,
         closed_at: None,
     };
-    projection.add(0..source.len() as u32, &["source.rust"]);
+    projection.add((0..source.len() as u32).into(), &["source.rust"]);
     projection
         .project()
         .into_iter()
@@ -162,7 +160,7 @@ fn collect_tokens<'source>(source: &'source str, file: &ast::SourceFile) -> Vec<
 }
 
 impl Projection<'_> {
-    fn add(&mut self, range: Range<u32>, scopes: Scopes) {
+    fn add(&mut self, range: ByteRange, scopes: Scopes) {
         if range.start < range.end && !scopes.is_empty() {
             self.layers.push(Layer { range, scopes });
         }
@@ -170,7 +168,7 @@ impl Projection<'_> {
 
     fn leaf(&mut self, index: usize, scopes: Scopes) {
         let token = self.tokens[index];
-        self.add(token.start..token.end(), scopes);
+        self.add((token.start..token.end()).into(), scopes);
     }
 
     fn enter(&mut self, start: u32, region: Region, scopes: Scopes) {
@@ -178,7 +176,13 @@ impl Projection<'_> {
             None
         } else {
             let index = self.layers.len();
-            self.add(start..self.source.len() as u32, scopes);
+            self.add(
+                ByteRange {
+                    start,
+                    end: self.source.len() as u32,
+                },
+                scopes,
+            );
             Some(index)
         };
         self.contexts.push(Context { region, layer });
@@ -262,7 +266,7 @@ impl Projection<'_> {
                     self.enter(token.start, Region::Attribute, &["meta.attribute.rust"]);
                     self.leaf(index, &["punctuation.definition.attribute.rust"]);
                     self.add(
-                        token.start + length - 1..token.start + length,
+                        (token.start + length - 1..token.start + length).into(),
                         &["punctuation.brackets.attribute.rust"],
                     );
                     index = self.skip_to(index + 1, token.start + length);
@@ -284,7 +288,7 @@ impl Projection<'_> {
                     self.leaf(index, &["keyword.other.fn.rust"]);
                     self.leaf(name, &["entity.name.function.rust"]);
                     self.add(
-                        name_token.end()..name_token.end() + 1,
+                        (name_token.end()..name_token.end() + 1).into(),
                         if opening == Some(&b'(') {
                             &["punctuation.brackets.round.rust"]
                         } else {
@@ -322,18 +326,18 @@ impl Projection<'_> {
                 SyntaxKind::LIFETIME_IDENT if region != Region::Import => {
                     if token.text[1..].is_ascii() {
                         self.add(
-                            token.start..token.start + 1,
+                            (token.start..token.start + 1).into(),
                             &["punctuation.definition.lifetime.rust"],
                         );
                         self.add(
-                            token.start + 1..token.end(),
+                            (token.start + 1..token.end()).into(),
                             &["entity.name.type.lifetime.rust"],
                         );
                     }
                 }
                 _ => {
                     let (length, scopes) = self.operator(index, region);
-                    self.add(token.start..token.start + length, scopes);
+                    self.add((token.start..token.start + length).into(), scopes);
                     index = self.skip_to(index + 1, token.start + length);
                     continue;
                 }

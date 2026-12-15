@@ -32,7 +32,11 @@ fn embedded_highlighting_preserves_the_complete_host_token_streams() {
             let root = &embedded.layers()[0];
             let actual = root.tokens();
             let expected = ordinary.tokens();
-            assert_eq!(root.range(), 0..source.len() as u32, "{name} {syntax:?}");
+            assert_eq!(
+                root.range(),
+                (0..source.len() as u32).into(),
+                "{name} {syntax:?}"
+            );
             assert_eq!(actual.source(), expected.source(), "{name} {syntax:?}");
             assert_eq!(
                 actual.metadata().language,
@@ -99,7 +103,7 @@ fn direct_fence_regions_keep_unicode_crlf_bodies_in_source_order() {
         let start = source.find(body).unwrap();
         EmbeddedRegion {
             language_id,
-            range: start as u32..(start + body.len()) as u32,
+            range: (start as u32..(start + body.len()) as u32).into(),
         }
     });
     for syntax in [SyntaxMode::Zed, SyntaxMode::Vscode] {

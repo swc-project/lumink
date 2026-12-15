@@ -7,7 +7,7 @@ use emmylua_parser::{
     LuaDocTagParam, LuaDocTagReturn, LuaDocTagType, LuaDocType, LuaLanguageLevel, LuaLexer,
     LuaSyntaxKind as N, LuaSyntaxNode, LuaSyntaxToken, LuaTokenKind as T, Reader,
 };
-use lumink_core::{SemanticToken, TokenTypeId};
+use lumink_core::{ByteRange, SemanticToken, TokenTypeId};
 
 use super::{
     DECLARATION, DOCUMENTATION, MODIFICATION, READONLY, STATIC,
@@ -33,7 +33,7 @@ struct Definitions {
     names: BTreeMap<String, ValueId>,
 }
 
-type Specialized = (std::ops::Range<u32>, &'static str, u32);
+type Specialized = (ByteRange, &'static str, u32);
 
 struct Comment {
     syntax: LuaComment,
@@ -89,15 +89,20 @@ impl Collector {
         let start = u32::from(node.text_range().start());
         let end = u32::from(node.text_range().end());
         match node.kind().into() {
-            N::DocTypeFlag => comment.specialized.push((start..end, "decorator", 0)),
-            N::DocVersion => comment.specialized.push((start..end, "enumMember", 0)),
+            N::DocTypeFlag => comment
+                .specialized
+                .push((ByteRange { start, end }, "decorator", 0)),
+            N::DocVersion => comment
+                .specialized
+                .push((ByteRange { start, end }, "enumMember", 0)),
             N::DocTagCast => {
                 if let Some(name) = node
                     .children()
                     .find(|child| child.kind() == N::NameExpr.into())
                 {
                     comment.specialized.push((
-                        u32::from(name.text_range().start())..u32::from(name.text_range().end()),
+                        (u32::from(name.text_range().start())..u32::from(name.text_range().end()))
+                            .into(),
                         "variable",
                         0,
                     ));
@@ -106,8 +111,10 @@ impl Collector {
                         .find(|child| child.kind() == N::DocOpType.into())
                     {
                         comment.specialized.push((
-                            u32::from(name.text_range().end())
-                                ..u32::from(block.text_range().start()),
+                            ByteRange {
+                                start: u32::from(name.text_range().end()),
+                                end: u32::from(block.text_range().start()),
+                            },
                             "keyword",
                             0,
                         ));
@@ -123,7 +130,10 @@ impl Collector {
                     && tail.as_bytes()[close] == b'`'
                 {
                     comment.specialized.push((
-                        start..start + close as u32 + 2,
+                        ByteRange {
+                            start,
+                            end: start + close as u32 + 2,
+                        },
                         "string",
                         super::ABSTRACT,
                     ));
@@ -158,7 +168,7 @@ impl Collector {
             }
             let range = syntax.get_range();
             projection.comments.push(CommentProjection {
-                range: u32::from(range.start())..u32::from(range.end()),
+                range: (u32::from(range.start())..u32::from(range.end())).into(),
                 generics,
                 specialized,
                 annotation_lines,
@@ -326,7 +336,7 @@ impl Definitions {
 }
 
 struct CommentProjection {
-    range: std::ops::Range<u32>,
+    range: ByteRange,
     generics: BTreeSet<String>,
     specialized: Vec<Specialized>,
     annotation_lines: Vec<std::ops::Range<usize>>,
@@ -495,7 +505,7 @@ impl Projection {
                 return;
             };
             self.tokens.push(SemanticToken {
-                range: start..end,
+                range: ByteRange { start, end },
                 kind: TokenTypeId(index as u32),
                 modifiers,
             });

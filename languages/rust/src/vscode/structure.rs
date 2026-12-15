@@ -4,6 +4,7 @@ use ra_ap_syntax::SyntaxKind;
 
 use super::lexical::{keyword, metavariable_name, type_name};
 use super::{Projection, Region};
+use lumink_core::ByteRange;
 
 impl Projection<'_> {
     pub(super) fn root_construct(&mut self, index: usize) -> Option<usize> {
@@ -30,11 +31,11 @@ impl Projection<'_> {
             });
             if valid && self.tokens[brace].text == "{" {
                 self.add(
-                    token.start..self.tokens[brace].end(),
+                    (token.start..self.tokens[brace].end()).into(),
                     &["meta.macro.rules.rust"],
                 );
                 self.add(
-                    token.start..self.tokens[bang].end(),
+                    (token.start..self.tokens[bang].end()).into(),
                     &["entity.name.function.macro.rules.rust"],
                 );
                 self.leaf(
@@ -152,7 +153,10 @@ impl Projection<'_> {
             .starts_with(|character: char| character.is_ascii_uppercase());
         let type_name = uppercase || name.text == "crate";
         self.add(
-            dollar.start..end,
+            ByteRange {
+                start: dollar.start,
+                end,
+            },
             if type_name {
                 &["meta.macro.metavariable.type.rust"]
             } else {

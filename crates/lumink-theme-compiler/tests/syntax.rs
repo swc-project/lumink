@@ -34,12 +34,12 @@ impl Language for Variables {
         // The three occurrences exercise capture alone, semantic fallback, and an explicit rule.
         let semantic = vec![
             SemanticToken {
-                range: 6..11,
+                range: (6..11).into(),
                 kind: TokenTypeId(0),
                 modifiers: 0,
             },
             SemanticToken {
-                range: 12..17,
+                range: (12..17).into(),
                 kind: TokenTypeId(0),
                 modifiers: 1,
             },
@@ -47,7 +47,7 @@ impl Language for Variables {
         Ok(match mode {
             Mode::SyntaxOnly | Mode::Combined => TokenStreams::Zed {
                 captures: vec![Capture {
-                    range: 0..5,
+                    range: (0..5).into(),
                     kind: CaptureId(0),
                 }],
                 semantic,

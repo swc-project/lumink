@@ -51,8 +51,8 @@ impl Language for LanguageProbe {
     ) -> Option<Result<TokenStreams, Self::Error>> {
         self.analyses.set(self.analyses.get() + 1);
         let mut syntax = VscodeSyntaxBuilder::new();
-        syntax.push_layer(0..source.len() as u32, &["source.test"]);
-        syntax.push_layer(0..3, &["variable.other.test"]);
+        syntax.push_layer((0..source.len() as u32).into(), &["source.test"]);
+        syntax.push_layer((0..3).into(), &["variable.other.test"]);
         Some(Ok(TokenStreams::Vscode {
             syntax: syntax.finish(source).unwrap(),
             semantic: if mode == Mode::SyntaxOnly {

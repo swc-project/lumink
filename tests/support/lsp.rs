@@ -78,7 +78,7 @@ pub fn decode(
         let start = boundaries[start].expect("start splits a surrogate pair");
         let end = boundaries[end].expect("end splits a surrogate pair");
         tokens.push(SemanticToken {
-            range: start as u32..end as u32,
+            range: (start as u32..end as u32).into(),
             kind: TokenTypeId(kind),
             modifiers,
         });

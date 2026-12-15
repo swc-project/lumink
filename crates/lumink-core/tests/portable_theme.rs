@@ -96,7 +96,7 @@ impl Language for Fixture {
     }
     fn collect_tokens(&mut self, _: &str, mode: Mode) -> Result<TokenStreams, Self::Error> {
         let semantic = vec![SemanticToken {
-            range: 1..2,
+            range: (1..2).into(),
             kind: TokenTypeId(self.1),
             modifiers: 1 << self.1,
         }];
@@ -104,7 +104,7 @@ impl Language for Fixture {
             Mode::SemanticOnly => TokenStreams::SemanticOnly { semantic },
             Mode::SyntaxOnly | Mode::Combined => TokenStreams::Zed {
                 captures: vec![Capture {
-                    range: 0..2,
+                    range: (0..2).into(),
                     kind: CaptureId(self.1),
                 }],
                 semantic,

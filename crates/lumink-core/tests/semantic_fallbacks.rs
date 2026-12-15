@@ -63,17 +63,17 @@ impl Language for Names {
                 .unwrap();
         let semantic = vec![
             SemanticToken {
-                range: 0..5,
+                range: (0..5).into(),
                 kind: kind("builtinType"),
                 modifiers: 0,
             },
             SemanticToken {
-                range: 6..11,
+                range: (6..11).into(),
                 kind: kind("variable"),
                 modifiers: mutable,
             },
             SemanticToken {
-                range: 12..17,
+                range: (12..17).into(),
                 kind: kind("variable"),
                 modifiers: 0,
             },
@@ -295,7 +295,7 @@ fn witnessed_standard_lexical_tokens_use_the_pinned_zed_styles() {
             Ok(TokenStreams::SemanticOnly {
                 semantic: (0..11)
                     .map(|kind| SemanticToken {
-                        range: kind..kind + 1,
+                        range: (kind..kind + 1).into(),
                         kind: TokenTypeId(kind),
                         modifiers: match kind {
                             4 | 8 | 9 | 10 => 1,

@@ -8,7 +8,7 @@ use gosyn::ast::{
     FuncType, Ident, LiteralValue, Statement, TypeSpec, VarSpec,
 };
 use gosyn::token::{Keyword, LitKind, Operator, TokenKind};
-use lumink_core::{Capture, CaptureId};
+use lumink_core::{ByteRange, Capture, CaptureId};
 
 use crate::context::TypeContext;
 use crate::semantic::{Facts, Kind};
@@ -211,7 +211,7 @@ impl Projection {
 fn push(captures: &mut Vec<Capture>, start: u32, end: u32, kind: CaptureKind) {
     if start < end {
         captures.push(Capture {
-            range: start..end,
+            range: ByteRange { start, end },
             kind: CaptureId(kind as u32),
         });
     }
@@ -791,7 +791,7 @@ mod tests {
         let captures = projection.finish();
         let function_start = source.find("问候").unwrap() as u32;
         assert!(captures.iter().any(|capture| {
-            capture.range == (function_start..function_start + "问候".len() as u32)
+            capture.range == (function_start..function_start + "问候".len() as u32).into()
                 && CAPTURE_NAMES[capture.kind.0 as usize] == "variable"
         }));
         assert!(!captures.iter().any(|capture| {

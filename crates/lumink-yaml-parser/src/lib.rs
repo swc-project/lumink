@@ -22,7 +22,7 @@
 //! assert_eq!(values, ["tea", "coffee"]);
 //! ```
 
-use std::ops::Range;
+use std::range::Range;
 
 mod parser;
 
@@ -40,7 +40,7 @@ impl<F: FnMut(Event)> EventSink for F {
 }
 
 /// A syntax event in the original document.
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct Event {
     pub kind: EventKind,
     /// Half-open UTF-8 byte offsets. Implicit collection boundaries and

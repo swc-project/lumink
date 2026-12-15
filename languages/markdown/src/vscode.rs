@@ -242,7 +242,7 @@ impl Projection<'_> {
 
     fn layer(&mut self, range: Range<usize>, scopes: Scopes) {
         self.layers
-            .push_layer(range.start as u32..range.end as u32, scopes);
+            .push_layer((range.start as u32..range.end as u32).into(), scopes);
     }
 
     fn span(&mut self, span: Span, scopes: Scopes) {

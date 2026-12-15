@@ -36,7 +36,7 @@ fn multiline_strings_keep_complete_native_quote_ranges() {
         let range = start..end + 3;
         let role = if index == 0 { "string" } else { "comment" };
         assert!(zed.captures().unwrap().iter().any(|capture| {
-            capture.range == (range.start as u32..range.end as u32)
+            capture.range == (range.start as u32..range.end as u32).into()
                 && zed.metadata().capture_names[usize::try_from(capture.kind.0).unwrap()] == role
         }));
         let mut runs = vscode

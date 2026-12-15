@@ -187,13 +187,13 @@ fn scalar_lines(
             // classifies the whole multiline node as a string.
             let first = line.trim_end_matches([' ', '\t']);
             if let Some(scopes) = literal(plain_scalar(first), first, version) {
-                push_layer(base..base + first.len() as u32, scopes);
+                push_layer((base..base + first.len() as u32).into(), scopes);
             }
         }
         let offset = base + start as u32;
         line_separators(line, double_quoted, |from, to| {
             push_layer(
-                offset + from as u32..offset + to as u32,
+                (offset + from as u32..offset + to as u32).into(),
                 &["punctuation.whitespace.separator.yaml"],
             );
         });
@@ -208,7 +208,7 @@ pub(super) fn write(
     ctx: Context,
     builder: &mut VscodeSyntaxBuilder,
 ) {
-    let token = &source[indices(range.clone())];
+    let token = &source[indices(range)];
     let mut push_layer = |range, scopes| builder.push_layer(range, scopes);
     if kind == Kind::BlockString {
         // The structural emitter splits block bodies by line.
@@ -216,7 +216,7 @@ pub(super) fn write(
     }
     {
         let mut emit = |start, end, scopes| {
-            push_layer(range.start + start..range.start + end, scopes);
+            push_layer((range.start + start..range.start + end).into(), scopes);
         };
         if kind == Kind::Tag {
             tag::tag(token, ctx.version == Some(tag::Version::V1_0), &mut emit);
@@ -245,17 +245,20 @@ pub(super) fn write(
         }
     }
     let scopes = token_scopes(kind, token, ctx);
+    let begin = ByteRange {
+        start: range.start,
+        end: range.start + 1,
+    };
     let layer_range = if kind == Kind::BlockHeader {
-        range.start..range.start + 1
+        begin
     } else {
-        range.clone()
+        range
     };
     push_layer(layer_range, scopes);
     if let Some(literal) = literal(kind, token, ctx.version) {
         push_layer(range, literal);
         return;
     }
-    let begin = range.start..range.start + 1;
     if matches!(kind, Kind::Key | Kind::String) && token.starts_with(['"', '\'']) {
         push_layer(begin, &["punctuation.definition.string.begin.yaml"]);
         if kind == Kind::String && ctx.multiline {
@@ -263,12 +266,15 @@ pub(super) fn write(
         }
         if ctx.has_escapes {
             quote_escapes(token, |start, end, scope| {
-                push_layer(range.start + start as u32..range.start + end as u32, scope);
+                push_layer(
+                    (range.start + start as u32..range.start + end as u32).into(),
+                    scope,
+                );
             });
         }
         if token.len() > 1 && token.as_bytes().first() == token.as_bytes().last() {
             push_layer(
-                range.end - 1..range.end,
+                (range.end - 1..range.end).into(),
                 &["punctuation.definition.string.end.yaml"],
             );
         }
@@ -284,20 +290,26 @@ pub(super) fn write(
         push_layer(begin, &["punctuation.definition.comment.yaml"]);
     } else if kind == Kind::Anchor {
         push_layer(begin, &["punctuation.definition.anchor.yaml"]);
-        push_layer(range.start + 1..range.end, &["variable.other.anchor.yaml"]);
+        push_layer(
+            (range.start + 1..range.end).into(),
+            &["variable.other.anchor.yaml"],
+        );
     } else if kind == Kind::Alias {
         push_layer(begin, &["punctuation.definition.alias.yaml"]);
-        push_layer(range.start + 1..range.end, &["variable.other.alias.yaml"]);
+        push_layer(
+            (range.start + 1..range.end).into(),
+            &["variable.other.alias.yaml"],
+        );
     } else if kind == Kind::BlockHeader {
         for (index, indicator) in token.bytes().enumerate().skip(1) {
             let offset = range.start + index as u32;
             match indicator {
                 b'+' | b'-' => push_layer(
-                    offset..offset + 1,
+                    (offset..offset + 1).into(),
                     &["storage.modifier.chomping-indicator.yaml"],
                 ),
                 b'1'..=b'9' if index + 1 == token.len() => push_layer(
-                    offset..offset + 1,
+                    (offset..offset + 1).into(),
                     &["constant.numeric.indentation-indicator.yaml"],
                 ),
                 _ => {}

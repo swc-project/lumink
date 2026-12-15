@@ -1,4 +1,6 @@
-use lumink_core::{Language, Mode, SyntaxMode, TokenStreams, tokenize, tokenize_with_syntax};
+use lumink_core::{
+    ByteRange, Language, Mode, SyntaxMode, TokenStreams, tokenize, tokenize_with_syntax,
+};
 use lumink_language_toml::Toml;
 
 #[test]
@@ -72,7 +74,7 @@ fn unicode_byte_ranges_and_source_order_are_ready_before_normalization() {
         .iter()
         .find(|token| Toml.metadata().legend.token_types[token.kind.0 as usize] == "string")
         .unwrap();
-    assert_eq!(string.range, 12..18);
+    assert_eq!(string.range, (12..18).into());
     assert_eq!(
         &source[string.range.start as usize..string.range.end as usize],
         "\"😀\""
@@ -126,7 +128,7 @@ fn assert_unchanged_highlighting(complete: &str, broken: &str, fragment: &str) {
         assert_eq!(zed.semantic_tokens(), vscode.semantic_tokens());
 
         let start = source.find(fragment).unwrap();
-        let within = |range: &lumink_core::ByteRange| {
+        let within = |range: ByteRange| {
             let offset = |byte: u32| (byte as usize).saturating_sub(start).min(fragment.len());
             offset(range.start)..offset(range.end)
         };
@@ -134,13 +136,13 @@ fn assert_unchanged_highlighting(complete: &str, broken: &str, fragment: &str) {
         let mut roles = vec![None; fragment.len()];
         let mut scopes = vec![Vec::new(); fragment.len()];
         for capture in zed.captures().unwrap() {
-            captures[within(&capture.range)].fill(Some(capture.kind));
+            captures[within(capture.range)].fill(Some(capture.kind));
         }
         for token in zed.semantic_tokens() {
-            roles[within(&token.range)].fill(Some(token.kind));
+            roles[within(token.range)].fill(Some(token.kind));
         }
         for (range, stack) in vscode.vscode_syntax().unwrap().runs() {
-            scopes[within(&range)].fill(stack.to_vec());
+            scopes[within(range)].fill(stack.to_vec());
         }
         (captures, roles, scopes)
     };
@@ -186,7 +188,7 @@ fn only_table_headers_use_brackets_as_operators() {
         .iter()
         .filter(|t| Toml.metadata().legend.token_types[t.kind.0 as usize] == "operator")
         .filter(|t| matches!(source.as_bytes()[t.range.start as usize], b'[' | b']'))
-        .map(|t| t.range.clone())
+        .map(|t| t.range)
         .collect();
     assert!(!header_brackets.is_empty());
     assert_eq!(header_brackets, bracket_operators);

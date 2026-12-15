@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use std::convert::Infallible;
 
 use lumink_core::{
-    Capture, CaptureId, Language, LanguageMetadata, Mode, SemanticToken, Style, Theme,
+    ByteRange, Capture, CaptureId, Language, LanguageMetadata, Mode, SemanticToken, Style, Theme,
     TokenStreams, compose, tokenize,
 };
 use lumink_language_go::Go;
@@ -59,7 +59,7 @@ fn zed_captures(source: &str, raw: &str, expected_errors: &[ParserError]) -> Vec
                 .position(|&key| key == name)
                 .unwrap();
             Capture {
-                range: start..end,
+                range: ByteRange { start, end },
                 kind: CaptureId(kind as u32),
             }
         })

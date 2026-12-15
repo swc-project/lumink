@@ -1,4 +1,4 @@
-use std::ops::{ControlFlow, Range};
+use std::{ops::ControlFlow, range::Range};
 
 use memchr::{memchr, memchr2};
 use swc_next_simd::memchr::AsciiByteSet;
@@ -42,8 +42,11 @@ pub fn parse(source: &str, sink: &mut (impl EventSink + ?Sized)) {
 
 // The scanner uses usize to index a line slice. Source offsets and
 // indentation columns use u32 throughout the parser and its events.
-fn source_range(offset: u32, local: Range<usize>) -> Range<u32> {
-    offset + local.start as u32..offset + local.end as u32
+fn source_range(offset: u32, local: std::ops::Range<usize>) -> Range<u32> {
+    Range {
+        start: offset + local.start as u32,
+        end: offset + local.end as u32,
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -90,7 +93,7 @@ impl BlockScalar {
             min_indent: parent.map_or(0, |column| column + 1),
             indent,
             explicit_indent: indent.is_some(),
-            range: start..start,
+            range: Range { start, end: start },
         }
     }
 
@@ -220,7 +223,7 @@ impl<S: EventSink + ?Sized> Parser<'_, S> {
 
     fn close_document(&mut self, at: u32) {
         while self.flow.pop().is_some() {
-            self.event(EventKind::CollectionEnd, at..at, false);
+            self.event(EventKind::CollectionEnd, (at..at).into(), false);
         }
         self.close_block_collections(at, |_, _| true);
     }
@@ -232,7 +235,7 @@ impl<S: EventSink + ?Sized> Parser<'_, S> {
             .is_some_and(|&(column, kind)| close(column, kind))
         {
             self.block_collections.pop();
-            self.event(EventKind::CollectionEnd, at..at, false);
+            self.event(EventKind::CollectionEnd, (at..at).into(), false);
         }
     }
 
@@ -256,7 +259,7 @@ impl<S: EventSink + ?Sized> Parser<'_, S> {
                 kind,
                 style: CollectionStyle::Block,
             },
-            at..at,
+            (at..at).into(),
             key,
         );
     }
@@ -286,7 +289,10 @@ impl<S: EventSink + ?Sized> Parser<'_, S> {
                 multiline: end > quote.first_line.end,
                 has_escapes: quote.has_escapes,
             }),
-            quote.first_line.start..end,
+            Range {
+                start: quote.first_line.start,
+                end,
+            },
             quote.key,
         );
     }

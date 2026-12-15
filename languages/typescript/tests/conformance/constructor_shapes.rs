@@ -1,10 +1,13 @@
-use lumink_core::{Mode, tokenize};
+use lumink_core::{ByteRange, Mode, tokenize};
 use lumink_language_typescript::TypeScript;
 
 fn kind_at(source: &str, marker: &str, name: &str) -> Option<(&'static str, u32)> {
     let at = source.find(marker).unwrap() + marker.rfind(name).unwrap();
     let doc = tokenize(&mut TypeScript::without_builtins(), source, Mode::Combined).unwrap();
-    let range = u32::try_from(at).unwrap()..u32::try_from(at + name.len()).unwrap();
+    let range = ByteRange {
+        start: u32::try_from(at).unwrap(),
+        end: u32::try_from(at + name.len()).unwrap(),
+    };
     doc.semantic_tokens()
         .iter()
         .find(|t| t.range == range)

@@ -1,5 +1,5 @@
 use gosyn::token::{Keyword, Operator};
-use lumink_core::VscodeSyntaxBuilder;
+use lumink_core::{ByteRange, VscodeSyntaxBuilder};
 
 use super::{LinePrefix, Scopes};
 
@@ -134,16 +134,28 @@ pub(super) fn comment(builder: &mut VscodeSyntaxBuilder, start: u32, text: &str)
     let end = start + text.len() as u32;
     let block = text.starts_with("/*");
     builder.push_layer(
-        start..end,
+        ByteRange { start, end },
         if block {
             &["comment.block.go"]
         } else {
             &["comment.line.double-slash.go"]
         },
     );
-    builder.push_layer(start..start + 2, &["punctuation.definition.comment.go"]);
+    builder.push_layer(
+        ByteRange {
+            start,
+            end: start + 2,
+        },
+        &["punctuation.definition.comment.go"],
+    );
     if block {
-        builder.push_layer(end - 2..end, &["punctuation.definition.comment.go"]);
+        builder.push_layer(
+            ByteRange {
+                start: end - 2,
+                end,
+            },
+            &["punctuation.definition.comment.go"],
+        );
     }
 }
 
@@ -151,7 +163,7 @@ pub(super) fn string(builder: &mut VscodeSyntaxBuilder, start: u32, text: &str, 
     let end = start + text.len() as u32;
     let quote = text.as_bytes()[0];
     builder.push_layer(
-        start..end,
+        ByteRange { start, end },
         match quote {
             b'`' => &["string.quoted.raw.go"],
             b'\'' => &["string.quoted.rune.go"],
@@ -159,16 +171,25 @@ pub(super) fn string(builder: &mut VscodeSyntaxBuilder, start: u32, text: &str, 
         },
     );
     builder.push_layer(
-        start..start + 1,
+        ByteRange {
+            start,
+            end: start + 1,
+        },
         &["punctuation.definition.string.begin.go"],
     );
-    builder.push_layer(end - 1..end, &["punctuation.definition.string.end.go"]);
+    builder.push_layer(
+        ByteRange {
+            start: end - 1,
+            end,
+        },
+        &["punctuation.definition.string.end.go"],
+    );
     if import && quote == b'"' {
-        builder.push_layer(start + 1..end - 1, &["entity.name.import.go"]);
+        builder.push_layer((start + 1..end - 1).into(), &["entity.name.import.go"]);
         return;
     }
     if quote == b'\'' {
-        builder.push_layer(start + 1..end - 1, &["constant.other.rune.go"]);
+        builder.push_layer((start + 1..end - 1).into(), &["constant.other.rune.go"]);
         return;
     }
     let bytes = text.as_bytes();
@@ -194,7 +215,7 @@ pub(super) fn string(builder: &mut VscodeSyntaxBuilder, start: u32, text: &str, 
             continue;
         };
         builder.push_layer(
-            start + cursor as u32..start + (cursor + length) as u32,
+            (start + cursor as u32..start + (cursor + length) as u32).into(),
             scopes,
         );
         cursor += length;
@@ -279,7 +300,13 @@ pub(super) fn number(builder: &mut VscodeSyntaxBuilder, start: u32, text: &str) 
         _ => (0, &["constant.numeric.decimal.go"][..], &[][..], b'e'),
     };
     if cursor != 0 {
-        builder.push_layer(start..start + cursor as u32, prefix);
+        builder.push_layer(
+            ByteRange {
+                start,
+                end: start + cursor as u32,
+            },
+            prefix,
+        );
         if bytes.get(cursor) == Some(&b'_') {
             cursor += 1;
         }
@@ -335,12 +362,12 @@ pub(super) fn number(builder: &mut VscodeSyntaxBuilder, start: u32, text: &str) 
                 digits
             }
         };
-        builder.push_layer(start + from as u32..start + cursor as u32, scopes);
+        builder.push_layer((start + from as u32..start + cursor as u32).into(), scopes);
         for (offset, &byte) in bytes[from..cursor].iter().enumerate() {
             if byte == b'_' {
                 let position = start + (from + offset) as u32;
                 builder.push_layer(
-                    position..position + 1,
+                    (position..position + 1).into(),
                     &["punctuation.separator.constant.numeric.go"],
                 );
             }

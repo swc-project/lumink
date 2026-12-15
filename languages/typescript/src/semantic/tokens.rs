@@ -117,7 +117,7 @@ pub(crate) fn semantic_token(fact: Occurrence) -> Option<SemanticToken> {
         }
     }
     Some(SemanticToken {
-        range: fact.span.start..fact.span.end,
+        range: (fact.span.start..fact.span.end).into(),
         kind: TokenTypeId(kind as u32),
         modifiers,
     })

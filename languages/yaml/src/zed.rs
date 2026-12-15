@@ -103,16 +103,16 @@ pub(super) fn project(source: &str) -> Vec<Capture> {
         }
         let mut push = |kind, range| captures.push(Capture { range, kind });
         match kind {
-            Kind::Key => push(STRING, range.clone()),
+            Kind::Key => push(STRING, range),
             Kind::Anchor | Kind::Alias => {
-                push(SPECIAL, range.start..range.start + 1);
+                push(SPECIAL, (range.start..range.start + 1).into());
                 if range.end > range.start + 1 {
-                    push(id, range.start + 1..range.end);
+                    push(id, (range.start + 1..range.end).into());
                 }
                 return;
             }
             Kind::BlockHeader => {
-                push(STRING, range.start..block_end(end));
+                push(STRING, (range.start..block_end(end)).into());
                 push(id, range);
                 block = Some(captures.len() - 2);
                 return;
@@ -125,7 +125,7 @@ pub(super) fn project(source: &str) -> Vec<Capture> {
             && scalar.has_escapes
         {
             quote_escapes(token, |start, end, _| {
-                push(ESCAPE, base + start as u32..base + end as u32)
+                push(ESCAPE, (base + start as u32..base + end as u32).into())
             });
         }
     });

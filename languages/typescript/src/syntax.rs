@@ -237,7 +237,7 @@ fn classify(tag: TokenTag) -> Option<CaptureKind> {
 fn push(captures: &mut Vec<Capture>, span: Span, kind: CaptureKind) {
     if span.start < span.end {
         captures.push(Capture {
-            range: span.start..span.end,
+            range: (span.start..span.end).into(),
             kind: CaptureId(kind as u32),
         });
     }

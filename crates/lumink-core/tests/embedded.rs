@@ -1,9 +1,9 @@
 use std::{cell::Cell, convert::Infallible};
 
 use lumink_core::{
-    Capture, CaptureId, EmbeddedError, EmbeddedHighlighter, EmbeddedLayer, EmbeddedRegion,
-    Highlighter, InvalidOutput, Language, LanguageMetadata, LanguageOutput, Legend, Mode, Selector,
-    SemanticToken, Style, StylePatch, SyntaxMode, Theme, TokenStreams, TokenTypeId,
+    ByteRange, Capture, CaptureId, EmbeddedError, EmbeddedHighlighter, EmbeddedLayer,
+    EmbeddedRegion, Highlighter, InvalidOutput, Language, LanguageMetadata, LanguageOutput, Legend,
+    Mode, Selector, SemanticToken, Style, StylePatch, SyntaxMode, Theme, TokenStreams, TokenTypeId,
     TokenizedDocument, VscodeSelector, VscodeSyntaxBuilder,
 };
 
@@ -78,7 +78,7 @@ fn borrowed_hosts_use_the_specialized_hook_once_and_unknown_ids_keep_parent_outp
         embedded: &embedded,
         regions: vec![EmbeddedRegion {
             language_id: "unregistered",
-            range: 1..2,
+            range: (1..2).into(),
         }],
     };
     let root = Highlighter::with_mode(&mut host, &Theme::default(), Mode::Combined).unwrap();
@@ -114,21 +114,21 @@ impl TaggedText {
     fn tokens(source: &str, syntax: SyntaxMode) -> TokenStreams {
         let end = source.split_whitespace().next().unwrap().len() as u32;
         let semantic = vec![SemanticToken {
-            range: 0..end,
+            range: (0..end).into(),
             kind: TokenTypeId(0),
             modifiers: 1,
         }];
         match syntax {
             SyntaxMode::Zed => TokenStreams::Zed {
                 captures: vec![Capture {
-                    range: 0..end,
+                    range: (0..end).into(),
                     kind: CaptureId(0),
                 }],
                 semantic,
             },
             SyntaxMode::Vscode => {
                 let mut scopes = VscodeSyntaxBuilder::new();
-                scopes.push_run(0..end, &["source.markup", "entity.name.label"]);
+                scopes.push_run((0..end).into(), &["source.markup", "entity.name.label"]);
                 TokenStreams::Vscode {
                     syntax: scopes.finish(source).unwrap(),
                     semantic,
@@ -169,7 +169,7 @@ impl Language for TaggedText {
             let (language_id, body) = source[open + 1..close].split_once(':').unwrap();
             embedded.push(EmbeddedRegion {
                 language_id,
-                range: (close - body.len()) as u32..close as u32,
+                range: ((close - body.len()) as u32..close as u32).into(),
             });
         }
         Some(Ok(LanguageOutput {
@@ -213,7 +213,7 @@ fn assert_host_tokens_match(
     syntax: SyntaxMode,
 ) {
     let host = root.tokens();
-    assert_eq!(root.range(), 0..ordinary.source().len() as u32);
+    assert_eq!(root.range(), (0..ordinary.source().len() as u32).into());
     assert_eq!(host.source(), ordinary.source());
     assert_eq!(host.metadata().language, ordinary.metadata().language);
     assert_eq!(host.syntax_mode(), Some(syntax));
@@ -332,7 +332,13 @@ fn child_language_ids_and_byte_ranges_are_independent_of_host_syntax() {
                 )
             })
             .collect();
-        assert_eq!(regions, [("beta", 16..19, "猫"), ("alpha", 30..32, "β")]);
+        assert_eq!(
+            regions,
+            [
+                ("beta", ByteRange::from(16..19), "猫"),
+                ("alpha", ByteRange::from(30..32), "β")
+            ]
+        );
     }
 }
 
@@ -359,7 +365,7 @@ fn malformed_regions_are_rejected_before_scheduling() {
                 .iter()
                 .map(|&(start, end)| EmbeddedRegion {
                     language_id: "host",
-                    range: start..end,
+                    range: ByteRange { start, end },
                 })
                 .collect(),
         };
@@ -382,7 +388,7 @@ fn embedding_still_requires_progress() {
         embedded: &calls,
         regions: vec![EmbeddedRegion {
             language_id: "child",
-            range: 0..3,
+            range: (0..3).into(),
         }],
     };
     let theme = Theme::default();
@@ -441,7 +447,7 @@ impl Language for Nested<'_> {
             embedded: if source.starts_with('(') {
                 vec![EmbeddedRegion {
                     language_id: "host",
-                    range: 1..source.len() as u32 - 1,
+                    range: (1..source.len() as u32 - 1).into(),
                 }]
             } else {
                 vec![]
@@ -458,7 +464,7 @@ fn nested_regions_accumulate_offsets_without_recursive_collection() {
     let source = format!("{}名{}", "(".repeat(256), ")".repeat(256));
     let document = highlighter.highlight(&source).unwrap();
     assert_eq!(count.get(), 257);
-    assert_eq!(document.layers().last().unwrap().range(), 256..259);
+    assert_eq!(document.layers().last().unwrap().range(), (256..259).into());
     assert_eq!(document.layers().last().unwrap().tokens().source(), "名");
     assert_eq!(document.styled().spans()[0].range, 0..source.len());
 }
@@ -495,7 +501,7 @@ fn child_failure_retains_language_root_range_and_original_error() {
         embedded: &embedded,
         regions: vec![EmbeddedRegion {
             language_id: "child",
-            range: 1..4,
+            range: (1..4).into(),
         }],
     };
     let theme = Theme::default();
@@ -511,7 +517,7 @@ fn child_failure_retains_language_root_range_and_original_error() {
             error,
         } => {
             assert_eq!(language, "child");
-            assert_eq!(range, 1..4);
+            assert_eq!(range, (1..4).into());
             assert_eq!(
                 error.downcast_ref::<std::io::Error>().unwrap().to_string(),
                 "child failure"

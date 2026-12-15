@@ -34,12 +34,12 @@ fn nested_heading_and_emphasis_keep_exact_unicode_byte_ranges() {
         .map(|capture| {
             (
                 Markdown.metadata().capture_names[capture.kind.0 as usize],
-                capture.range.clone(),
+                capture.range,
             )
         })
         .collect();
-    assert!(captures.contains(&("title.markup", 0..19)));
-    assert!(captures.contains(&("emphasis.markup", 9..16)));
+    assert!(captures.contains(&("title.markup", (0..19).into())));
+    assert!(captures.contains(&("emphasis.markup", (9..16).into())));
     assert_eq!(&source[9..16], "*world*");
 }
 

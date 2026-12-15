@@ -2,8 +2,8 @@ use std::{convert::Infallible, fmt::Write};
 
 use super::fixtures::{self, Upstream};
 use lumink_core::{
-    Capture, CaptureId, Language, LanguageMetadata, Legend, Mode, SemanticToken, Style, Theme,
-    TokenStreams, compose, tokenize,
+    ByteRange, Capture, CaptureId, Language, LanguageMetadata, Legend, Mode, SemanticToken, Style,
+    Theme, TokenStreams, compose, tokenize,
 };
 use lumink_language_python::Python;
 
@@ -43,7 +43,7 @@ fn reference(reference: &str, semantic: Vec<SemanticToken>) -> Reference {
         let _pattern: u32 = columns.next().unwrap().parse().unwrap();
         let name = columns.next().unwrap();
         assert!(columns.next().is_none());
-        rows.push((start..end, name));
+        rows.push((ByteRange { start, end }, name));
         names.push(name);
     }
     names.sort_unstable();
@@ -195,7 +195,8 @@ fn syntax_keeps_string_and_pattern_boundaries() {
     let names = document.metadata().capture_names;
     let at = |start: usize, end: usize, name: &str| {
         captures.iter().any(|capture| {
-            capture.range == (start as u32..end as u32) && names[capture.kind.0 as usize] == name
+            capture.range == (start as u32..end as u32).into()
+                && names[capture.kind.0 as usize] == name
         })
     };
 
