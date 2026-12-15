@@ -235,6 +235,56 @@ fn isolated_escapes_and_controls_follow_the_output_format() {
 }
 
 #[test]
+fn ansi_preserves_rgb_across_foregrounds_backgrounds_and_resets() {
+    let first = Style {
+        foreground: Some([1, 20, 255, 255]),
+        ..Style::default()
+    };
+    let second = Style {
+        foreground: Some([17, 20, 255, 255]),
+        ..first
+    };
+    let both = Style {
+        foreground: Some([1, 20, 255, 128]),
+        background: first.foreground,
+        bold: Some(true),
+        ..Style::default()
+    };
+    let theme = Theme {
+        styles: [
+            ("variable", first.into()),
+            ("variable.parameter", second.into()),
+            ("variable.special", both.into()),
+        ]
+        .into_iter()
+        .collect(),
+        ..Theme::default()
+    };
+    let mut language = Fixture(Some(TokenStreams::Zed {
+        captures: vec![
+            capture(0, 1, 0),
+            capture(1, 2, 1),
+            capture(2, 3, 0),
+            capture(3, 4, 2),
+            capture(5, 6, 0),
+        ],
+        semantic: vec![],
+    }));
+    let doc = tokenize(&mut language, "abcd f", Mode::SyntaxOnly).unwrap();
+    let styled = theme
+        .prepare(doc.metadata())
+        .compose_document(&doc)
+        .unwrap();
+    assert_eq!(
+        render_ansi(&styled),
+        concat!(
+            "\x1b[38;2;1;20;255ma\x1b[38;2;17;20;255mb\x1b[38;2;1;20;255mc",
+            "\x1b[48;2;1;20;255;1md\x1b[39;49;22m \x1b[38;2;1;20;255mf\x1b[0m"
+        )
+    );
+}
+
+#[test]
 fn handles_empty_output_and_terminal_controls() {
     for source in ["", "\x1b[2J\t<&\r\n"] {
         let mut language = Fixture(Some(TokenStreams::SemanticOnly { semantic: vec![] }));

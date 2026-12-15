@@ -1,5 +1,7 @@
 //! Serialize one composition for different display targets.
 
+use std::ops::Range;
+
 use crate::{Style, StyledSpan};
 
 mod ansi;
@@ -32,5 +34,34 @@ impl StyledDocument<'_> {
     /// Styled spans in source order, without overlapping ranges.
     pub fn spans(&self) -> &[StyledSpan] {
         &self.spans
+    }
+}
+
+// Cache ranges in this output, so growing the string never invalidates them.
+// RGB selects a slot. Only an exact key match can reuse its contents.
+#[derive(Default)]
+struct ColorCache<K> {
+    slots: [Option<(K, Range<usize>)>; 16],
+}
+
+impl<K: Eq> ColorCache<K> {
+    fn append(
+        &mut self,
+        output: &mut String,
+        [r, g, b]: [u8; 3],
+        key: K,
+        write: impl FnOnce(&mut String),
+    ) -> bool {
+        let slot = &mut self.slots[usize::from(r ^ g ^ b) % self.slots.len()];
+        let start = output.len();
+        if let Some((cached, range)) = slot
+            && *cached == key
+        {
+            output.extend_from_within(range.clone());
+        } else {
+            write(output);
+            *slot = Some((key, start..output.len()));
+        }
+        output.len() != start
     }
 }

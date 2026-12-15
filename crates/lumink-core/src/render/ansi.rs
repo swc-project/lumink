@@ -2,7 +2,7 @@ use std::fmt::Write;
 
 use swc_next_simd::prelude::{SimdPartialEq, SimdPartialOrd, mask8x16, u8x16};
 
-use super::{StyledDocument, text::EscapedText};
+use super::{ColorCache, StyledDocument, text::EscapedText};
 use crate::Style;
 
 /// Render terminal truecolor and SGR attributes. ANSI colors use the RGB
@@ -12,10 +12,11 @@ use crate::Style;
 pub fn render_ansi(document: &StyledDocument<'_>) -> String {
     let mut ansi = String::with_capacity(document.source.len());
     let mut previous = Style::default();
+    let mut colors = ColorCache::default();
     let mut text = EscapedText::new(document.source, controls);
     for span in &document.spans {
         let style = span.style;
-        transition(&mut ansi, previous, style);
+        transition(&mut ansi, previous, style, &mut colors);
         text.write(&mut ansi, &span.range, escape_text);
         previous = style;
     }
@@ -56,19 +57,28 @@ fn escape_text(ansi: &mut String, text: &str) {
     }
 }
 
-fn transition(ansi: &mut String, previous: Style, next: Style) {
+fn transition(ansi: &mut String, previous: Style, next: Style, colors: &mut ColorCache<[u8; 3]>) {
     let start = ansi.len();
     ansi.push_str("\x1b[");
+    let rgb = |[r, g, b, _]: [u8; 4]| [r, g, b];
     for (old, new, set, reset) in [
-        (previous.foreground, next.foreground, 38, 39),
-        (previous.background, next.background, 48, 49),
+        (previous.foreground, next.foreground, "38;2;", "39;"),
+        (previous.background, next.background, "48;2;", "49;"),
     ] {
-        let rgb = |[r, g, b, _]: [u8; 4]| [r, g, b];
-        if old.map(rgb) != new.map(rgb) {
-            match new {
-                Some([r, g, b, _]) => write!(ansi, "{set};2;{r};{g};{b};").unwrap(),
-                None => write!(ansi, "{reset};").unwrap(),
-            }
+        let next_rgb = new.map(rgb);
+        if old.map(rgb) == next_rgb {
+            continue;
+        }
+        if let Some(color @ [r, g, b]) = next_rgb {
+            ansi.push_str(set);
+            // The final separator may become 'm'. Cache just the RGB text
+            // shared by foreground and background parameters.
+            colors.append(ansi, color, color, |out| {
+                write!(out, "{r};{g};{b}").unwrap();
+            });
+            ansi.push(';');
+        } else {
+            ansi.push_str(reset);
         }
     }
     for (old, new, on, off) in [
