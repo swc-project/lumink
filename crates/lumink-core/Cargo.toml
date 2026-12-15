@@ -10,6 +10,7 @@ description = "Token streams, theme matching, and rendering for Lumink"
 include = ["src/**", "tests/**", "LICENSE-MIT", "LICENSE-APACHE"]
 
 [dependencies]
+swc_next_simd = "=0.10.0"
 serde = { version = "1", features = ["derive"], optional = true }
 
 [lints]

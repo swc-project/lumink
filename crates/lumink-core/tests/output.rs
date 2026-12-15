@@ -155,6 +155,86 @@ fn encodes_mixed_line_endings_blank_lines_and_negotiated_units() {
 }
 
 #[test]
+fn text_escaping_preserves_style_boundaries_and_unicode() {
+    let theme = Theme {
+        styles: [(
+            "variable",
+            Style {
+                foreground: Some([1, 2, 3, 255]),
+                ..Style::default()
+            }
+            .into(),
+        )]
+        .into_iter()
+        .collect(),
+        ..Theme::default()
+    };
+    for padding in 0..32 {
+        let prefix = "a".repeat(padding);
+        let left = format!("{prefix}\u{80}<&");
+        let middle = "\u{a0}é😀\0\r\u{9f}>";
+        let right = "&\u{7f}尾\t\n";
+        let source = format!("{left}{middle}{right}");
+        let start = left.len() as u32;
+        let mut language = Fixture(Some(TokenStreams::Zed {
+            captures: vec![capture(start, start + middle.len() as u32, 0)],
+            semantic: vec![],
+        }));
+        let doc = tokenize(&mut language, &source, Mode::SyntaxOnly).unwrap();
+        let styled = theme
+            .prepare(doc.metadata())
+            .compose_document(&doc)
+            .unwrap();
+        assert_eq!(
+            render_html(&styled),
+            format!(
+                "<pre><code>{prefix}\u{80}&lt;&amp;\
+                 <span style=\"color:#010203;\">\u{a0}é😀�&#13;\u{9f}&gt;</span>\
+                 &amp;\u{7f}尾\t\n</code></pre>"
+            )
+        );
+        assert_eq!(
+            render_ansi(&styled),
+            format!("{prefix}�<&\x1b[38;2;1;2;3m\u{a0}é😀�\r�>\x1b[39m&�尾\t\n")
+        );
+    }
+}
+
+#[test]
+fn isolated_escapes_and_controls_follow_the_output_format() {
+    // Isolate candidates so a neighboring control cannot hide a missed match.
+    let mut source = String::new();
+    for c in '\0'..='\u{ff}' {
+        source.push(c);
+        source.push_str("0123456789abcdef");
+    }
+    let mut language = Fixture(Some(TokenStreams::SemanticOnly { semantic: vec![] }));
+    let doc = tokenize(&mut language, &source, Mode::SemanticOnly).unwrap();
+    let styled = Theme::default()
+        .prepare(doc.metadata())
+        .compose_document(&doc)
+        .unwrap();
+    let expected: String = source
+        .chars()
+        .map(|c| match c {
+            '\0'..='\u{8}' | '\u{b}'..='\u{c}' | '\u{e}'..='\u{1f}' | '\u{7f}'..='\u{9f}' => '�',
+            _ => c,
+        })
+        .collect();
+    let html = source
+        .replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('\r', "&#13;")
+        .replace('\0', "�");
+    assert_eq!(
+        render_html(&styled),
+        format!("<pre><code>{html}</code></pre>")
+    );
+    assert_eq!(render_ansi(&styled), expected);
+}
+
+#[test]
 fn handles_empty_output_and_terminal_controls() {
     for source in ["", "\x1b[2J\t<&\r\n"] {
         let mut language = Fixture(Some(TokenStreams::SemanticOnly { semantic: vec![] }));

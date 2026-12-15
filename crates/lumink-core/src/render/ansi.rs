@@ -1,6 +1,8 @@
 use std::fmt::Write;
 
-use super::StyledDocument;
+use swc_next_simd::prelude::{SimdPartialEq, SimdPartialOrd, mask8x16, u8x16};
+
+use super::{StyledDocument, text::EscapedText};
 use crate::Style;
 
 /// Render terminal truecolor and SGR attributes. ANSI colors use the RGB
@@ -10,15 +12,11 @@ use crate::Style;
 pub fn render_ansi(document: &StyledDocument<'_>) -> String {
     let mut ansi = String::with_capacity(document.source.len());
     let mut previous = Style::default();
-    for (text, style) in document.segments() {
+    let mut text = EscapedText::new(document.source, controls);
+    for span in &document.spans {
+        let style = span.style;
         transition(&mut ansi, previous, style);
-        for ch in text.chars() {
-            ansi.push(if ch.is_control() && !matches!(ch, '\t' | '\r' | '\n') {
-                '\u{fffd}'
-            } else {
-                ch
-            });
-        }
+        text.write(&mut ansi, &span.range, escape_text);
         previous = style;
     }
     if previous.foreground.is_some()
@@ -34,6 +32,28 @@ pub fn render_ansi(document: &StyledDocument<'_>) -> String {
         ansi.push_str("\x1b[0m");
     }
     ansi
+}
+
+// C1 controls (U+0080 through U+009F) start with 0xC2 in UTF-8.
+// The character check keeps printable characters with the same lead byte.
+fn controls(bytes: u8x16) -> mask8x16 {
+    (bytes.simd_lt(u8x16::splat(0x20))
+        & bytes.simd_ne(u8x16::splat(b'\t'))
+        & bytes.simd_ne(u8x16::splat(b'\n'))
+        & bytes.simd_ne(u8x16::splat(b'\r')))
+        | bytes.simd_eq(u8x16::splat(0x7f))
+        | bytes.simd_eq(u8x16::splat(0xc2))
+}
+
+#[inline(never)]
+fn escape_text(ansi: &mut String, text: &str) {
+    for ch in text.chars() {
+        ansi.push(if ch.is_control() && !matches!(ch, '\t' | '\r' | '\n') {
+            '\u{fffd}'
+        } else {
+            ch
+        });
+    }
 }
 
 fn transition(ansi: &mut String, previous: Style, next: Style) {

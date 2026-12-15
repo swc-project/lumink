@@ -4,6 +4,7 @@ use crate::{Style, StyledSpan};
 
 mod ansi;
 mod html;
+mod text;
 
 pub use ansi::render_ansi;
 pub use html::render_html;
@@ -31,11 +32,5 @@ impl StyledDocument<'_> {
     /// Styled spans in source order, without overlapping ranges.
     pub fn spans(&self) -> &[StyledSpan] {
         &self.spans
-    }
-
-    fn segments(&self) -> impl Iterator<Item = (&str, Style)> {
-        self.spans
-            .iter()
-            .map(|span| (&self.source[span.range.clone()], span.style))
     }
 }

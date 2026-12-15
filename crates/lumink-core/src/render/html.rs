@@ -1,6 +1,8 @@
 use std::ops::Range;
 
-use super::StyledDocument;
+use swc_next_simd::prelude::{SimdPartialEq, mask8x16, u8x16};
+
+use super::{StyledDocument, text::EscapedText};
 use crate::Style;
 
 /// Render an embeddable HTML fragment. The document background covers the
@@ -19,9 +21,10 @@ pub fn render_html(document: &StyledDocument<'_>) -> String {
     write_style(&mut html, base, Style::default());
     html.push_str("><code>");
     let mut tags = SpanTags::default();
-    for (text, style) in document.segments() {
-        let wrapped = tags.open(&mut html, style, base);
-        escape_text(&mut html, text);
+    let mut text = EscapedText::new(document.source, escapes);
+    for span in &document.spans {
+        let wrapped = tags.open(&mut html, span.style, base);
+        text.write(&mut html, &span.range, escape_text);
         if wrapped {
             html.push_str("</span>");
         }
@@ -119,6 +122,14 @@ fn write_color(html: &mut String, rgba: [u8; 4]) {
         html.push(HEX[usize::from(channel >> 4)] as char);
         html.push(HEX[usize::from(channel & 0x0f)] as char);
     }
+}
+
+fn escapes(bytes: u8x16) -> mask8x16 {
+    bytes.simd_eq(u8x16::splat(b'&'))
+        | bytes.simd_eq(u8x16::splat(b'<'))
+        | bytes.simd_eq(u8x16::splat(b'>'))
+        | bytes.simd_eq(u8x16::splat(b'\r'))
+        | bytes.simd_eq(u8x16::splat(0))
 }
 
 fn escape_text(html: &mut String, text: &str) {
