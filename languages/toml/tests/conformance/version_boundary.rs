@@ -1,17 +1,6 @@
-use std::collections::HashSet;
-
 use lumink_core::{Language, Mode, TokenStreams};
 use lumink_language_toml::Toml;
 use serde_json::Value;
-
-fn semantics(source: &str) -> Vec<lumink_core::SemanticToken> {
-    let TokenStreams::SemanticOnly { semantic } =
-        Toml.collect_tokens(source, Mode::SemanticOnly).unwrap()
-    else {
-        unreachable!()
-    };
-    semantic
-}
 
 #[test]
 fn server_snapshots_cover_default_and_explicit_versions() {
@@ -28,65 +17,6 @@ fn server_snapshots_cover_default_and_explicit_versions() {
     .unwrap();
     assert_eq!(explicit["tomlVersion"], "v1.1.0");
     assert_eq!(explicit["versionSource"], "comment");
-}
-
-#[test]
-fn every_version_boundary_compares_the_full_reference_stream() {
-    use lumink_test_support::{fixtures, lsp};
-    for input in fixtures::inputs(env!("CARGO_MANIFEST_DIR"), "boundaries", &["toml"]) {
-        let record = serde_json::from_str(&input.read("tombi", "json")).unwrap();
-        let server = lsp::decode(
-            &input.source,
-            &record,
-            Toml.metadata(),
-            lsp::Lengths::Multiline,
-        )
-        .tokens;
-        let native = semantics(&input.source);
-        // Snapshot every unresolved difference while preserving the complete
-        // direct server stream and each differing token.
-        let identity = |token: &lumink_core::SemanticToken| {
-            (
-                token.range.start,
-                token.range.end,
-                token.kind.0,
-                token.modifiers,
-            )
-        };
-        let server_ids: HashSet<_> = server.iter().map(identity).collect();
-        let native_ids: HashSet<_> = native.iter().map(identity).collect();
-        let differences = server
-            .iter()
-            .filter(|token| !native_ids.contains(&identity(token)))
-            .map(|token| ("server-only", token))
-            .chain(
-                native
-                    .iter()
-                    .filter(|token| !server_ids.contains(&identity(token)))
-                    .map(|token| ("native-only", token)),
-            )
-            .map(|(label, token)| {
-                format!(
-                    "{label}\t{}\t{}\t{}\t{}",
-                    token.range.start,
-                    token.range.end,
-                    Toml.metadata().legend.token_types[token.kind.0 as usize],
-                    token.modifiers
-                )
-            })
-            .collect::<Vec<_>>()
-            .join("\n");
-        let report = if differences.is_empty() {
-            differences
-        } else {
-            format!("{differences}\n")
-        };
-        fixtures::assert_report(
-            env!("CARGO_MANIFEST_DIR"),
-            &format!("{}.tombi.tsv", input.name),
-            &report,
-        );
-    }
 }
 
 #[test]

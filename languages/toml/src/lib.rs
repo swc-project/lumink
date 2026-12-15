@@ -1,4 +1,4 @@
-//! Recovering TOML 1.0 highlighting from Taplo's concrete syntax tree.
+//! Recovering TOML 1.1 highlighting from `toml_parser` events.
 //!
 //! The semantic vocabulary and defaults follow Tombi 1.10.0. Syntax vocabularies
 //! follow Zed's TOML extension 1.1.0 and Even Better TOML 0.21.2. Neither server
@@ -21,7 +21,8 @@ static METADATA: LanguageMetadata = LanguageMetadata {
     modes: &[Mode::SyntaxOnly, Mode::Combined, Mode::SemanticOnly],
 };
 
-/// TOML 1.0 highlighting, including recoverable parser errors.
+/// TOML highlighting with error recovery. The parser accepts TOML 1.1 syntax
+/// regardless of the document's version directive.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Toml;
 

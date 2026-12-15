@@ -11,7 +11,7 @@ include = ["src/**", "licenses/**", "LICENSE-MIT", "LICENSE-APACHE"]
 
 [dependencies]
 lumink-core.workspace = true
-taplo = { version = "=0.14.0", default-features = false }
+toml_parser = { version = "=1.1.7", default-features = false, features = ["alloc"] }
 
 [dev-dependencies]
 lumink-test-support.workspace = true

@@ -1,12 +1,16 @@
-//! CST roles shared by the syntax and semantic projections.
+//! Syntax captures and Tombi-compatible semantic tokens from one event stream.
 
 use lumink_core::{
-    Capture, CaptureId, InvalidOutput, Mode, SemanticToken, TokenStreams, TokenTypeId,
+    ByteRange, Capture, CaptureId, InvalidOutput, Mode, SemanticToken, TokenStreams, TokenTypeId,
 };
-use taplo::syntax::{SyntaxKind, SyntaxToken};
+use toml_parser::{
+    Source,
+    decoder::Encoding,
+    lexer::{Token, TokenKind as LexKind},
+};
 
 use crate::{
-    syntax::{self, Escape},
+    syntax::{self, DateTimeKind, Escape, Kind},
     vscode,
 };
 
@@ -71,72 +75,30 @@ fn analyze<'source>(
     mode: Mode,
     mut scopes: Option<&mut vscode::Collector<'source>>,
 ) -> (Vec<Capture>, Vec<SemanticToken>) {
-    let syntax = taplo::parser::parse(source).into_syntax();
     let zed = scopes.is_none() && mode != Mode::SemanticOnly;
-
+    let input = Source::new(source);
+    let tokens = input.lex().into_vec();
     let mut output = Collector {
         source,
         zed,
         captures: Vec::new(),
         semantic: (mode != Mode::SyntaxOnly).then(|| SemanticProjection {
-            comments: document_comments(source, &syntax),
+            comments: document_comments(source, &tokens),
             tokens: Vec::new(),
         }),
     };
-    for element in syntax.descendants_with_tokens() {
-        match element {
-            taplo::syntax::SyntaxElement::Node(node) => {
-                if let Some(scopes) = &mut scopes {
-                    scopes.node(&node);
-                }
-            }
-            taplo::syntax::SyntaxElement::Token(token) => {
-                let role = TokenRole::new(&token);
-                if let Some(scopes) = &mut scopes {
-                    scopes.token(&token, role);
-                }
-                if zed || mode != Mode::SyntaxOnly {
-                    output.token(&token, role);
-                }
-            }
+    syntax::project(input, &tokens, |kind, range, text| {
+        if let Some(scopes) = &mut scopes {
+            scopes.token(kind, range.clone(), text);
         }
-    }
+        if zed || mode != Mode::SyntaxOnly {
+            output.token(kind, range, text);
+        }
+    });
     (
         output.captures,
         output.semantic.map_or_else(Vec::new, |s| s.tokens),
     )
-}
-
-fn is_header(kind: SyntaxKind) -> bool {
-    matches!(
-        kind,
-        SyntaxKind::TABLE_HEADER | SyntaxKind::TABLE_ARRAY_HEADER
-    )
-}
-
-#[derive(Clone, Copy)]
-pub(super) struct TokenRole {
-    pub parent: Option<SyntaxKind>,
-    pub key: bool,
-    pub header: Option<SyntaxKind>,
-}
-
-impl TokenRole {
-    fn new(token: &SyntaxToken) -> Self {
-        let parent = token.parent();
-        let parent_kind = parent.as_ref().map(|parent| parent.kind());
-        let key = parent_kind == Some(SyntaxKind::KEY);
-        let header = parent
-            .filter(|_| key)
-            .and_then(|key| key.parent())
-            .map(|parent| parent.kind())
-            .filter(|&kind| is_header(kind));
-        Self {
-            parent: parent_kind,
-            key,
-            header,
-        }
-    }
 }
 
 struct Collector<'source> {
@@ -152,7 +114,7 @@ struct SemanticProjection {
 }
 
 impl Collector<'_> {
-    fn capture(&mut self, range: std::ops::Range<u32>, kind: CaptureKind) {
+    fn capture(&mut self, range: ByteRange, kind: CaptureKind) {
         if self.zed && !range.is_empty() {
             self.captures.push(Capture {
                 range,
@@ -161,7 +123,7 @@ impl Collector<'_> {
         }
     }
 
-    fn semantic(&mut self, range: std::ops::Range<u32>, kind: TokenKind) {
+    fn semantic(&mut self, range: ByteRange, kind: TokenKind) {
         if let Some(semantic) = &mut self.semantic
             && !range.is_empty()
         {
@@ -173,69 +135,60 @@ impl Collector<'_> {
         }
     }
 
-    fn token(&mut self, token: &SyntaxToken, role: TokenRole) {
-        use SyntaxKind as K;
-        let range = token_range(token);
-        let parent_kind = role.parent;
-        let key = role.key;
-        let header = role.header.is_some();
-
-        if token.kind() == K::COMMENT {
-            self.capture(range.clone(), CaptureKind::Comment);
-            if let Some(semantic) = &self.semantic {
-                self.comment(token, range, semantic.comments);
+    fn token(&mut self, kind: Kind, range: ByteRange, text: &str) {
+        use Kind as K;
+        let (capture, semantic) = match kind {
+            K::Comment => {
+                self.capture(range.clone(), CaptureKind::Comment);
+                if let Some(semantic) = &self.semantic {
+                    self.comment(text, range, semantic.comments);
+                }
+                return;
             }
-            return;
-        }
-        if key && !matches!(token.kind(), K::PERIOD | K::WHITESPACE | K::NEWLINE) {
-            self.capture(range.clone(), CaptureKind::Property);
-            // Taplo normalizes quoted key tokens to IDENT. Their delimiters
-            // still distinguish basic quoted-key escapes from literal keys.
-            if token.text().starts_with('"') {
-                self.escapes(token.text(), range.start);
+            K::Key(header) => {
+                self.capture(range.clone(), CaptureKind::Property);
+                if text.starts_with('"') {
+                    self.escapes(text, range.start);
+                }
+                self.semantic(
+                    range,
+                    if header.is_some() {
+                        TokenKind::Table
+                    } else {
+                        TokenKind::Key
+                    },
+                );
+                return;
             }
-            self.semantic(
-                range,
-                if header {
-                    TokenKind::Table
-                } else {
-                    TokenKind::Key
-                },
-            );
-            return;
-        }
-        let (capture, semantic) = match token.kind() {
-            K::IDENT | K::IDENT_WITH_GLOB => return,
-            K::STRING | K::STRING_LITERAL | K::MULTI_LINE_STRING | K::MULTI_LINE_STRING_LITERAL => {
+            K::String(encoding) => {
                 self.capture(range.clone(), CaptureKind::String);
-                if matches!(token.kind(), K::STRING | K::MULTI_LINE_STRING) {
-                    self.escapes(token.text(), range.start);
+                if matches!(encoding, Encoding::BasicString | Encoding::MlBasicString) {
+                    self.escapes(text, range.start);
                 }
                 self.semantic(range, TokenKind::String);
                 return;
             }
-            K::INTEGER | K::INTEGER_BIN | K::INTEGER_HEX | K::INTEGER_OCT | K::FLOAT => {
-                (CaptureKind::Number, Some(TokenKind::Number))
-            }
-            K::BOOL => (CaptureKind::Constant, Some(TokenKind::Boolean)),
-            K::DATE_TIME_OFFSET => (CaptureKind::DateTime, Some(TokenKind::OffsetDateTime)),
-            K::DATE_TIME_LOCAL => (CaptureKind::DateTime, Some(TokenKind::LocalDateTime)),
-            K::DATE => (CaptureKind::DateTime, Some(TokenKind::LocalDate)),
-            K::TIME => (CaptureKind::DateTime, Some(TokenKind::LocalTime)),
-            K::EQ => (CaptureKind::Operator, Some(TokenKind::Operator)),
-            K::PERIOD | K::COMMA => (CaptureKind::Delimiter, None),
-            K::BRACKET_START | K::BRACKET_END if parent_kind.is_some_and(is_header) => {
-                let Some(range) = header_bracket_range(token) else {
-                    return;
+            K::Integer(_) | K::Float => (CaptureKind::Number, Some(TokenKind::Number)),
+            K::Boolean => (CaptureKind::Constant, Some(TokenKind::Boolean)),
+            K::DateTime if self.semantic.is_none() => (CaptureKind::DateTime, None),
+            K::DateTime => {
+                let kind = match syntax::date_time_kind(text) {
+                    DateTimeKind::Date => TokenKind::LocalDate,
+                    DateTimeKind::Time => TokenKind::LocalTime,
+                    DateTimeKind::Local { .. } => TokenKind::LocalDateTime,
+                    DateTimeKind::Offset => TokenKind::OffsetDateTime,
                 };
-                self.capture(range.clone(), CaptureKind::Bracket);
-                self.semantic(range, TokenKind::Operator);
-                return;
+                (CaptureKind::DateTime, Some(kind))
             }
-            K::BRACKET_START | K::BRACKET_END | K::BRACE_START | K::BRACE_END => {
+            K::Equals => (CaptureKind::Operator, Some(TokenKind::Operator)),
+            K::Dot | K::Comma => (CaptureKind::Delimiter, None),
+            K::HeaderOpen(_) | K::HeaderClose(_) => {
+                (CaptureKind::Bracket, Some(TokenKind::Operator))
+            }
+            K::ArrayOpen | K::ArrayClose | K::InlineTableOpen | K::InlineTableClose => {
                 (CaptureKind::Bracket, None)
             }
-            _ => return,
+            K::Newline => return,
         };
         self.capture(range.clone(), capture);
         if let Some(kind) = semantic {
@@ -254,13 +207,7 @@ impl Collector<'_> {
         });
     }
 
-    fn comment(
-        &mut self,
-        token: &SyntaxToken,
-        range: std::ops::Range<u32>,
-        comments: DocumentComments,
-    ) {
-        let text = token.text();
+    fn comment(&mut self, text: &str, range: ByteRange, comments: DocumentComments) {
         let content = text[1..].trim_start();
         let prefix = text.len() - content.len();
         let standalone = self.source[..range.start as usize]
@@ -298,35 +245,6 @@ fn word_prefix(text: &str, word: &str) -> bool {
         .is_some_and(|rest| rest.is_empty() || rest.starts_with(char::is_whitespace))
 }
 
-fn token_range(token: &SyntaxToken) -> std::ops::Range<u32> {
-    let range = token.text_range();
-    range.start().into()..range.end().into()
-}
-
-// Taplo represents the two brackets in an array-of-tables header separately;
-// Tombi and Zed each expose one double-bracket token. Group adjacent siblings
-// locally, retaining a single forward pass through the concrete syntax tree.
-fn header_bracket_range(token: &SyntaxToken) -> Option<std::ops::Range<u32>> {
-    let mut range = token_range(token);
-    if let Some(previous) = token
-        .prev_sibling_or_token()
-        .and_then(|element| element.into_token())
-        && previous.kind() == token.kind()
-        && token_range(&previous).end == range.start
-    {
-        return None;
-    }
-    if let Some(next) = token
-        .next_sibling_or_token()
-        .and_then(|element| element.into_token())
-        && next.kind() == token.kind()
-        && token_range(&next).start == range.end
-    {
-        range.end = token_range(&next).end;
-    }
-    Some(range)
-}
-
 #[derive(Clone, Copy)]
 struct DocumentComments {
     end: u32,
@@ -336,33 +254,34 @@ struct DocumentComments {
 // Only detached comments before the first item are document directives. Find
 // their boundary and first schema together; the last comment group may still
 // attach directly to the first key/table and must not supply a schema keyword.
-fn document_comments(source: &str, syntax: &taplo::syntax::SyntaxNode) -> DocumentComments {
+fn document_comments(source: &str, tokens: &[Token]) -> DocumentComments {
     let mut comments = DocumentComments {
         end: source.len() as u32,
         schema_start: None,
     };
     let mut boundary = 0;
     let mut line_breaks = 0;
-    for token in syntax
-        .descendants_with_tokens()
-        .filter_map(|element| element.into_token())
-    {
+    for token in tokens {
+        let span = token.span();
         match token.kind() {
-            SyntaxKind::COMMENT => {
+            LexKind::Comment => {
                 line_breaks = 0;
                 if comments.schema_start.is_none()
-                    && token.text()[1..].trim_start().starts_with(":schema ")
+                    && source[span.start() + 1..span.end()]
+                        .trim_start()
+                        .starts_with(":schema ")
                 {
-                    comments.schema_start = Some(token_range(&token).start);
+                    comments.schema_start = Some(span.start() as u32);
                 }
             }
-            SyntaxKind::WHITESPACE => {}
-            SyntaxKind::NEWLINE => {
-                line_breaks += token.text().bytes().filter(|&byte| byte == b'\n').count();
+            LexKind::Whitespace => {}
+            LexKind::Newline => {
+                line_breaks += usize::from(source.as_bytes()[span.end() - 1] == b'\n');
                 if line_breaks >= 2 {
-                    boundary = token_range(&token).end;
+                    boundary = span.end() as u32;
                 }
             }
+            LexKind::Eof => break,
             _ => {
                 comments.end = boundary;
                 break;

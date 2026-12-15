@@ -1,128 +1,133 @@
-//! Native CST contexts and lexical refinements for the TOML TextMate vocabulary.
+//! Build TextMate scopes in source order, reserving each parent before its children.
 
-use std::ops::Range;
+use lumink_core::{ByteRange, InvalidOutput, VscodeSyntax, VscodeSyntaxBuilder};
+use toml_parser::decoder::{Encoding, IntegerRadix};
 
-use lumink_core::{InvalidOutput, VscodeSyntax, VscodeSyntaxBuilder};
-use taplo::syntax::{SyntaxKind, SyntaxNode, SyntaxToken};
+use crate::syntax::{self, DateTimeKind, Escape, Header, Kind};
 
-use crate::{
-    collect::TokenRole,
-    syntax::{self, Escape},
-};
+type Scopes = &'static [&'static str];
+
+#[derive(Clone, Copy)]
+enum Container {
+    Array,
+    InlineTable,
+}
 
 pub(super) struct Collector<'source> {
     source: &'source str,
-    layers: VscodeSyntaxBuilder,
-    containers: Vec<u32>,
+    layers: Vec<(ByteRange, Scopes)>,
+    pending: Option<usize>,
+    containers: Vec<(Container, usize)>,
 }
 
 impl<'source> Collector<'source> {
     pub fn new(source: &'source str) -> Self {
-        let mut layers = VscodeSyntaxBuilder::new();
-        layers.push_layer(0..source.len() as u32, &["source.toml"]);
         Self {
             source,
-            layers,
+            layers: vec![(0..source.len() as u32, &["source.toml"])],
+            pending: None,
             containers: Vec::new(),
         }
     }
 
     pub fn finish(self) -> Result<VscodeSyntax, InvalidOutput> {
-        let Self {
-            source,
-            layers,
-            containers,
-        } = self;
-        drop(containers);
-        layers.finish(source)
+        self.layers
+            .into_iter()
+            .collect::<VscodeSyntaxBuilder>()
+            .finish(self.source)
     }
 
-    pub fn node(&mut self, node: &SyntaxNode) {
-        use SyntaxKind as K;
-        let mut range = node_range(node);
-        self.advance(range.start);
-        let scope: &'static [&'static str] = match node.kind() {
-            K::ENTRY => {
-                let Some(equals) = node
-                    .children_with_tokens()
-                    .filter_map(|element| element.into_token())
-                    .find(|token| token.kind() == K::EQ)
-                else {
-                    return;
-                };
-                range.start = self.prefix_start(range.start);
-                range.end = token_range(&equals).end;
-                &["meta.entry.toml"]
+    pub fn token(&mut self, kind: Kind, range: ByteRange, text: &str) {
+        use Kind as K;
+        let scope: Scopes = match kind {
+            K::Newline => {
+                self.pending = None;
+                return;
             }
-            K::TABLE_HEADER | K::TABLE_ARRAY_HEADER => {
-                let Some(end) = node
-                    .children_with_tokens()
-                    .filter_map(|element| element.into_token())
-                    .filter(|token| token.kind() == K::BRACKET_END)
-                    .last()
-                else {
-                    return;
-                };
-                range.start = self.prefix_start(range.start);
-                range.end = token_range(&end).end;
-                if node.kind() == K::TABLE_HEADER {
-                    &["meta.table.toml"]
-                } else {
-                    &["meta.array.table.toml"]
+            K::Comment => {
+                self.comment(text, range);
+                return;
+            }
+            K::HeaderOpen(header) => {
+                self.begin_prefix(
+                    range.start,
+                    match header {
+                        Header::Table => &["meta.table.toml"],
+                        Header::ArrayOfTables => &["meta.array.table.toml"],
+                    },
+                );
+                header_bracket_scope(header)
+            }
+            K::HeaderClose(header) => {
+                self.end_prefix(range.end);
+                header_bracket_scope(header)
+            }
+            K::Key(Some(Header::Table)) => &["support.type.property-name.table.toml"],
+            K::Key(Some(Header::ArrayOfTables)) => &["support.type.property-name.array.toml"],
+            K::Key(None) => {
+                if self.pending.is_none() {
+                    self.begin_prefix(range.start, &["meta.entry.toml"]);
+                }
+                &["support.type.property-name.toml"]
+            }
+            K::Dot => &["punctuation.separator.dot.toml"],
+            K::Equals => {
+                self.end_prefix(range.end);
+                &["punctuation.eq.toml"]
+            }
+            K::ArrayOpen => {
+                self.open(Container::Array, range.start, &["meta.array.toml"]);
+                &["punctuation.definition.array.toml"]
+            }
+            K::ArrayClose => {
+                self.close(range.end);
+                &["punctuation.definition.array.toml"]
+            }
+            K::InlineTableOpen => {
+                self.open(
+                    Container::InlineTable,
+                    range.start,
+                    &["meta.table.inline.toml"],
+                );
+                &["punctuation.definition.table.inline.toml"]
+            }
+            K::InlineTableClose => {
+                self.close(range.end);
+                &["punctuation.definition.table.inline.toml"]
+            }
+            K::Comma => {
+                self.pending = None;
+                match self.containers.last() {
+                    Some((Container::Array, _)) => &["punctuation.separator.array.toml"],
+                    Some((Container::InlineTable, _)) => {
+                        &["punctuation.separator.table.inline.toml"]
+                    }
+                    None => return,
                 }
             }
-            K::ARRAY | K::INLINE_TABLE => {
-                self.containers.push(range.end);
-                if node.kind() == K::ARRAY {
-                    &["meta.array.toml"]
-                } else {
-                    &["meta.table.inline.toml"]
-                }
-            }
-            _ => return,
-        };
-        self.layer(range, scope);
-    }
-
-    pub fn token(&mut self, token: &SyntaxToken, role: TokenRole) {
-        use SyntaxKind as K;
-        let range = token_range(token);
-        self.advance(range.start);
-        if token.kind() == K::COMMENT {
-            self.comment(token, range);
-            return;
-        }
-        if role.key {
-            let scope: &'static [&'static str] = match token.kind() {
-                K::WHITESPACE | K::NEWLINE => return,
-                K::PERIOD => &["punctuation.separator.dot.toml"],
-                _ => match role.header {
-                    Some(K::TABLE_HEADER) => &["support.type.property-name.table.toml"],
-                    Some(K::TABLE_ARRAY_HEADER) => &["support.type.property-name.array.toml"],
-                    _ => &["support.type.property-name.toml"],
-                },
-            };
-            self.layer(range, scope);
-            return;
-        }
-        let scope: &'static [&'static str] = match token.kind() {
-            K::STRING => &["string.quoted.single.basic.line.toml"],
-            K::STRING_LITERAL => &["string.quoted.single.literal.line.toml"],
-            K::MULTI_LINE_STRING => &["string.quoted.triple.basic.block.toml"],
-            K::MULTI_LINE_STRING_LITERAL => &["string.quoted.triple.literal.block.toml"],
-            K::INTEGER => &["constant.numeric.integer.toml"],
-            K::INTEGER_HEX => &["constant.numeric.hex.toml"],
-            K::INTEGER_OCT => &["constant.numeric.oct.toml"],
-            K::INTEGER_BIN => &["constant.numeric.bin.toml"],
-            K::FLOAT => match token.text().trim_start_matches(['+', '-']) {
+            K::String(Encoding::BasicString) => &["string.quoted.single.basic.line.toml"],
+            K::String(Encoding::LiteralString) => &["string.quoted.single.literal.line.toml"],
+            K::String(Encoding::MlBasicString) => &["string.quoted.triple.basic.block.toml"],
+            K::String(Encoding::MlLiteralString) => &["string.quoted.triple.literal.block.toml"],
+            K::Integer(IntegerRadix::Dec) => &["constant.numeric.integer.toml"],
+            K::Integer(IntegerRadix::Hex) => &["constant.numeric.hex.toml"],
+            K::Integer(IntegerRadix::Oct) => &["constant.numeric.oct.toml"],
+            K::Integer(IntegerRadix::Bin) => &["constant.numeric.bin.toml"],
+            K::Float => match text.trim_start_matches(['+', '-']) {
                 "inf" => &["constant.numeric.inf.toml"],
                 "nan" => &["constant.numeric.nan.toml"],
                 _ => &["constant.numeric.float.toml"],
             },
-            K::BOOL => &["constant.language.boolean.toml"],
-            K::DATE_TIME_OFFSET => &["constant.other.time.datetime.offset.toml"],
-            K::DATE_TIME_LOCAL => {
-                if token.text().as_bytes().get(10) != Some(&b'T') {
+            K::Boolean => &["constant.language.boolean.toml"],
+            K::DateTime => match syntax::date_time_kind(text) {
+                DateTimeKind::Date => &["constant.other.time.date.toml"],
+                DateTimeKind::Time => &["constant.other.time.time.toml"],
+                DateTimeKind::Offset => &["constant.other.time.datetime.offset.toml"],
+                DateTimeKind::Local { separator: b'T' } => {
+                    &["constant.other.time.datetime.local.toml"]
+                }
+                DateTimeKind::Local { .. } => {
+                    // TextMate splits local timestamps separated by a space or lowercase t.
                     self.layer(
                         range.start..range.start + 10,
                         &["constant.other.time.date.toml"],
@@ -133,28 +138,18 @@ impl<'source> Collector<'source> {
                     );
                     return;
                 }
-                &["constant.other.time.datetime.local.toml"]
-            }
-            K::DATE => &["constant.other.time.date.toml"],
-            K::TIME => &["constant.other.time.time.toml"],
-            K::EQ => &["punctuation.eq.toml"],
-            K::BRACKET_START | K::BRACKET_END => match role.parent {
-                Some(K::TABLE_HEADER) => &["punctuation.definition.table.toml"],
-                Some(K::TABLE_ARRAY_HEADER) => &["punctuation.definition.array.table.toml"],
-                Some(K::ARRAY) => &["punctuation.definition.array.toml"],
-                _ => return,
             },
-            K::BRACE_START | K::BRACE_END => &["punctuation.definition.table.inline.toml"],
-            K::COMMA => match role.parent {
-                Some(K::ARRAY) => &["punctuation.separator.array.toml"],
-                Some(K::INLINE_TABLE) => &["punctuation.separator.table.inline.toml"],
-                _ => return,
-            },
-            _ => return,
         };
-        self.layer(range.clone(), scope);
-        if matches!(token.kind(), K::STRING | K::MULTI_LINE_STRING) {
-            syntax::escapes(token.text(), range.start, |range, kind| {
+        if range.is_empty() {
+            return;
+        }
+        let start = range.start;
+        self.layer(range, scope);
+        if matches!(
+            kind,
+            K::String(Encoding::BasicString | Encoding::MlBasicString)
+        ) {
+            syntax::escapes(text, start, |range, kind| {
                 self.layer(
                     range,
                     match kind {
@@ -166,8 +161,35 @@ impl<'source> Collector<'source> {
         }
     }
 
-    fn layer(&mut self, range: Range<u32>, scopes: &'static [&'static str]) {
-        self.layers.push_layer(range, scopes);
+    fn layer(&mut self, range: ByteRange, scopes: Scopes) {
+        self.layers.push((range, scopes));
+    }
+
+    // Until the equals sign or closing bracket arrives, leave the layer
+    // empty so that an incomplete entry cannot cover the following line.
+    fn begin_prefix(&mut self, start: u32, scope: Scopes) {
+        let start = self.prefix_start(start);
+        self.pending = Some(self.layers.len());
+        self.layer(start..start, scope);
+    }
+
+    fn end_prefix(&mut self, end: u32) {
+        if let Some(index) = self.pending.take() {
+            self.layers[index].0.end = end;
+        }
+    }
+
+    fn open(&mut self, container: Container, start: u32, scopes: Scopes) {
+        self.pending = None;
+        self.containers.push((container, self.layers.len()));
+        self.layer(start..self.source.len() as u32, scopes);
+    }
+
+    fn close(&mut self, end: u32) {
+        self.pending = None;
+        if let Some((_, index)) = self.containers.pop() {
+            self.layers[index].0.end = end;
+        }
     }
 
     fn prefix_start(&self, start: u32) -> u32 {
@@ -180,14 +202,8 @@ impl<'source> Collector<'source> {
                 .count()) as u32
     }
 
-    fn advance(&mut self, start: u32) {
-        while self.containers.last().is_some_and(|&end| end <= start) {
-            self.containers.pop();
-        }
-    }
-
-    fn comment(&mut self, token: &SyntaxToken, range: Range<u32>) {
-        let directive = self.containers.is_empty() && token.text().starts_with("#:");
+    fn comment(&mut self, text: &str, range: ByteRange) {
+        let directive = self.containers.is_empty() && text.starts_with("#:");
         self.layer(
             range.clone(),
             if directive {
@@ -207,12 +223,9 @@ impl<'source> Collector<'source> {
     }
 }
 
-fn node_range(node: &SyntaxNode) -> Range<u32> {
-    let range = node.text_range();
-    range.start().into()..range.end().into()
-}
-
-fn token_range(token: &SyntaxToken) -> Range<u32> {
-    let range = token.text_range();
-    range.start().into()..range.end().into()
+fn header_bracket_scope(header: Header) -> Scopes {
+    match header {
+        Header::Table => &["punctuation.definition.table.toml"],
+        Header::ArrayOfTables => &["punctuation.definition.array.table.toml"],
+    }
 }

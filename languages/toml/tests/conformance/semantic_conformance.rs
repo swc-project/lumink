@@ -6,7 +6,9 @@ use lumink_test_support::{
 
 #[test]
 fn complete_public_semantic_streams_match_the_upstream_server() {
-    for input in inputs(env!("CARGO_MANIFEST_DIR"), "", &["toml"]) {
-        lsp::compare(&mut Toml, &input, "tombi", Lengths::Multiline);
+    for group in ["", "boundaries"] {
+        for input in inputs(env!("CARGO_MANIFEST_DIR"), group, &["toml"]) {
+            lsp::compare(&mut Toml, &input, "tombi", Lengths::Multiline);
+        }
     }
 }

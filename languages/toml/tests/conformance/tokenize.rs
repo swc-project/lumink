@@ -155,3 +155,39 @@ fn unmatched_delimiters_preserve_enclosing_scopes() {
         "2, { x = ['名'",
     );
 }
+
+#[test]
+fn malformed_lines_do_not_change_later_entries() {
+    let valid = "answer = 42\n[good]\nretained = true\n";
+    for prefix in [
+        "[broken\n",
+        "[[unfinished]\n",
+        "missing =\n",
+        "when = 2026-\n",
+    ] {
+        assert_unchanged_highlighting(valid, &format!("{prefix}{valid}"), valid);
+    }
+}
+
+#[test]
+fn only_table_headers_use_brackets_as_operators() {
+    let source = "[[items]]\nvalues = [[0]]\n";
+    let document =
+        tokenize_with_syntax(&mut Toml, source, Mode::Combined, SyntaxMode::Vscode).unwrap();
+    let header_brackets: Vec<_> = document
+        .vscode_syntax()
+        .unwrap()
+        .runs()
+        .filter(|(_, scopes)| scopes.leaf() == Some("punctuation.definition.array.table.toml"))
+        .map(|(range, _)| range)
+        .collect();
+    let bracket_operators: Vec<_> = document
+        .semantic_tokens()
+        .iter()
+        .filter(|t| Toml.metadata().legend.token_types[t.kind.0 as usize] == "operator")
+        .filter(|t| matches!(source.as_bytes()[t.range.start as usize], b'[' | b']'))
+        .map(|t| t.range.clone())
+        .collect();
+    assert!(!header_brackets.is_empty());
+    assert_eq!(header_brackets, bracket_operators);
+}
