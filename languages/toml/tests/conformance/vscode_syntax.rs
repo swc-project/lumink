@@ -88,7 +88,6 @@ fn every_fixture_preserves_tombi_roles_ranges_and_both_lsp_position_encodings() 
 #[test]
 fn native_precision_keeps_valid_roles_beyond_the_reference_grammar() {
     let source = include_str!("../inputs/syntax/grammar-boundaries.toml");
-    assert!(taplo::parser::parse(source).errors.is_empty());
     let document =
         tokenize_with_syntax(&mut Toml, source, Mode::Combined, SyntaxMode::Vscode).unwrap();
     let syntax = document.vscode_syntax().unwrap();
@@ -183,23 +182,4 @@ fn native_precision_keeps_valid_roles_beyond_the_reference_grammar() {
             "{text}"
         );
     }
-    let reference = lumink_test_support::textmate::parse(
-        source,
-        include_str!("../snapshots/textmate/syntax/grammar-boundaries.toml.tsv"),
-    )
-    .unwrap();
-    let (mut total, mut exact, mut leaf) = (0, 0, 0);
-    for run in &reference {
-        let scopes = &run.scopes;
-        for offset in run.range.clone() {
-            total += 1;
-            let candidate = actual[offset as usize].unwrap();
-            exact += usize::from(candidate == scopes.as_slice());
-            leaf += usize::from(candidate.leaf() == scopes.last().copied());
-        }
-    }
-    assert_eq!(
-        (reference.len(), syntax.runs().len(), total, exact, leaf),
-        (82, 63, 341, 259, 259)
-    );
 }

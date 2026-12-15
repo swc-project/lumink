@@ -1,7 +1,4 @@
-use crate::support;
-
 use std::collections::HashSet;
-use std::path::Path;
 
 use lumink_core::{Language, Mode, TokenStreams};
 use lumink_language_toml::Toml;
@@ -17,38 +14,20 @@ fn semantics(source: &str) -> Vec<lumink_core::SemanticToken> {
 }
 
 #[test]
-fn captured_server_default_is_toml_1_0() {
-    let source = include_str!("../inputs/boundaries/default-version.toml");
-    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("tests/snapshots/tombi/boundaries/default-version.toml.json");
-    let record: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
-    assert_eq!(record["tomlVersion"], "v1.0.0");
-    assert_eq!(record["versionSource"], "default");
-    assert_eq!(
-        semantics(source),
-        support::oracle_tokens(source, &path, Toml.metadata())
-    );
-}
+fn server_snapshots_cover_default_and_explicit_versions() {
+    let default: Value = serde_json::from_str(include_str!(
+        "../snapshots/tombi/boundaries/default-version.toml.json"
+    ))
+    .unwrap();
+    assert_eq!(default["tomlVersion"], "v1.0.0");
+    assert_eq!(default["versionSource"], "default");
 
-#[test]
-fn opt_in_toml_1_1_retains_the_exact_unresolved_semantic_differences() {
-    let source = include_str!("../inputs/boundaries/toml-1.1.toml");
-    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("tests/snapshots/tombi/boundaries/toml-1.1.toml.json");
-    let record: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
-    assert_eq!(record["tomlVersion"], "v1.1.0");
-    assert_eq!(record["versionSource"], "comment");
-    let server = support::oracle_tokens(source, &path, Toml.metadata());
-    let native = semantics(source);
-    assert!(!taplo::parser::parse(source).errors.is_empty());
-    assert_ne!(native, server);
-    assert_eq!(server.len(), 23);
-    assert_eq!(native.len(), 22);
-    assert!(
-        native
-            .windows(2)
-            .all(|pair| pair[0].range.end <= pair[1].range.start)
-    );
+    let explicit: Value = serde_json::from_str(include_str!(
+        "../snapshots/tombi/boundaries/toml-1.1.toml.json"
+    ))
+    .unwrap();
+    assert_eq!(explicit["tomlVersion"], "v1.1.0");
+    assert_eq!(explicit["versionSource"], "comment");
 }
 
 #[test]

@@ -1,4 +1,4 @@
-use lumink_core::{Language, Mode, TokenStreams, tokenize};
+use lumink_core::{Language, Mode, SyntaxMode, TokenStreams, tokenize, tokenize_with_syntax};
 use lumink_language_toml::Toml;
 
 #[test]
@@ -82,7 +82,6 @@ fn unicode_byte_ranges_and_source_order_are_ready_before_normalization() {
 #[test]
 fn syntax_errors_do_not_discard_later_trustworthy_tokens() {
     let source = include_str!("../inputs/legacy-recovery.toml");
-    assert!(!taplo::parser::parse(source).errors.is_empty());
     let document = tokenize(&mut Toml, source, Mode::Combined).unwrap();
     for expected in ["# retained after errors", "retained", "\"after\""] {
         assert!(document.semantic_tokens().iter().any(|token| &source
@@ -117,4 +116,42 @@ fn only_the_first_detached_schema_comment_receives_a_keyword() {
             .collect();
         assert_eq!(actual, vec![":schema"; keywords], "{source:?}");
     }
+}
+
+fn assert_unchanged_highlighting(complete: &str, broken: &str, fragment: &str) {
+    let highlight = |source: &str| {
+        let zed = tokenize(&mut Toml, source, Mode::Combined).unwrap();
+        let vscode =
+            tokenize_with_syntax(&mut Toml, source, Mode::Combined, SyntaxMode::Vscode).unwrap();
+        assert_eq!(zed.semantic_tokens(), vscode.semantic_tokens());
+
+        let start = source.find(fragment).unwrap();
+        let within = |range: &lumink_core::ByteRange| {
+            let offset = |byte: u32| (byte as usize).saturating_sub(start).min(fragment.len());
+            offset(range.start)..offset(range.end)
+        };
+        let mut captures = vec![None; fragment.len()];
+        let mut roles = vec![None; fragment.len()];
+        let mut scopes = vec![Vec::new(); fragment.len()];
+        for capture in zed.captures().unwrap() {
+            captures[within(&capture.range)].fill(Some(capture.kind));
+        }
+        for token in zed.semantic_tokens() {
+            roles[within(&token.range)].fill(Some(token.kind));
+        }
+        for (range, stack) in vscode.vscode_syntax().unwrap().runs() {
+            scopes[within(&range)].fill(stack.to_vec());
+        }
+        (captures, roles, scopes)
+    };
+    assert_eq!(highlight(broken), highlight(complete), "{broken}");
+}
+
+#[test]
+fn unmatched_delimiters_preserve_enclosing_scopes() {
+    assert_unchanged_highlighting(
+        "xs = [1, 2, { x = ['名'] }]",
+        "xs = [1, }, 2, { x = ['名'",
+        "2, { x = ['名'",
+    );
 }
