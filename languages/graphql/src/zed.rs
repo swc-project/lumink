@@ -1,9 +1,8 @@
 //! Project concrete token roles without resolving a schema or binding names.
 
-use apollo_parser::{SyntaxKind, SyntaxNode};
-use lumink_core::{ByteRange, Capture, CaptureId};
+use lumink_core::{Capture, CaptureId};
 
-use crate::walk::{self, Owner};
+use crate::parser::{Event, EventKind, EventSink, Owner, SyntaxKind};
 
 #[repr(u32)]
 #[derive(Clone, Copy)]
@@ -45,19 +44,25 @@ pub(super) const CAPTURE_NAMES: &[&str] = &[
     "parameter",
 ];
 
-pub(super) fn collect(root: &SyntaxNode) -> Vec<Capture> {
-    let mut captures = Vec::new();
-    walk::project(root, &mut captures);
-    captures
+/// Collect Zed syntax captures from a stream of GraphQL events.
+#[derive(Default)]
+pub struct ZedCaptures(Vec<Capture>);
+
+impl ZedCaptures {
+    #[must_use]
+    pub fn finish(self) -> Vec<Capture> {
+        self.0
+    }
 }
 
-impl walk::Projection for Vec<Capture> {
-    fn token(&mut self, kind: SyntaxKind, span: ByteRange, _: &str, owner: Owner) {
-        if !span.is_empty()
+impl EventSink for ZedCaptures {
+    fn emit(&mut self, event: Event) {
+        if let EventKind::Token { kind, owner } = event.kind
+            && !event.range.is_empty()
             && let Some(role) = classify(kind, owner)
         {
-            self.push(Capture {
-                range: span,
+            self.0.push(Capture {
+                range: event.range,
                 kind: CaptureId(role as u32),
             });
         }
@@ -65,44 +70,44 @@ impl walk::Projection for Vec<Capture> {
 }
 
 fn classify(token: SyntaxKind, owner: Owner) -> Option<Kind> {
-    if owner.kind == SyntaxKind::NAME {
+    if owner.kind == SyntaxKind::Name {
         return classify_name(owner.parent?, owner.grandparent);
     }
-    if owner.kind == SyntaxKind::DIRECTIVE_LOCATION {
+    if owner.kind == SyntaxKind::DirectiveLocation {
         return Some(Kind::BuiltinType);
     }
     match token {
-        SyntaxKind::COMMENT => Some(Kind::Comment),
-        SyntaxKind::STRING => Some(if owner.parent? == SyntaxKind::DESCRIPTION {
+        SyntaxKind::Comment => Some(Kind::Comment),
+        SyntaxKind::String => Some(if owner.parent? == SyntaxKind::Description {
             Kind::Comment
         } else {
             Kind::String
         }),
-        SyntaxKind::INT => Some(Kind::Number),
-        SyntaxKind::FLOAT => Some(Kind::Float),
-        SyntaxKind::true_KW | SyntaxKind::false_KW => Some(Kind::Boolean),
-        SyntaxKind::null_KW => Some(Kind::BuiltinConstant),
-        SyntaxKind::IDENT => classify_name(owner.parent?, owner.grandparent),
-        SyntaxKind::DOLLAR if owner.kind == SyntaxKind::VARIABLE => {
+        SyntaxKind::Int => Some(Kind::Number),
+        SyntaxKind::Float => Some(Kind::Float),
+        SyntaxKind::TrueKw | SyntaxKind::FalseKw => Some(Kind::Boolean),
+        SyntaxKind::NullKw => Some(Kind::BuiltinConstant),
+        SyntaxKind::Ident => classify_name(owner.parent?, owner.grandparent),
+        SyntaxKind::Dollar if owner.kind == SyntaxKind::Variable => {
             Some(variable_kind(owner.parent?))
         }
-        SyntaxKind::AT
+        SyntaxKind::At
             if matches!(
                 owner.kind,
-                SyntaxKind::DIRECTIVE | SyntaxKind::DIRECTIVE_DEFINITION
+                SyntaxKind::Directive | SyntaxKind::DirectiveDefinition
             ) =>
         {
             Some(Kind::Type)
         }
-        SyntaxKind::EQ => Some(Kind::Operator),
-        SyntaxKind::AMP | SyntaxKind::PIPE | SyntaxKind::COLON => Some(Kind::Delimiter),
-        SyntaxKind::BANG | SyntaxKind::SPREAD => Some(Kind::Special),
-        SyntaxKind::L_PAREN
-        | SyntaxKind::R_PAREN
-        | SyntaxKind::L_CURLY
-        | SyntaxKind::R_CURLY
-        | SyntaxKind::L_BRACK
-        | SyntaxKind::R_BRACK => Some(Kind::Bracket),
+        SyntaxKind::Equals => Some(Kind::Operator),
+        SyntaxKind::Ampersand | SyntaxKind::Pipe | SyntaxKind::Colon => Some(Kind::Delimiter),
+        SyntaxKind::Bang | SyntaxKind::Spread => Some(Kind::Special),
+        SyntaxKind::LParen
+        | SyntaxKind::RParen
+        | SyntaxKind::LBrace
+        | SyntaxKind::RBrace
+        | SyntaxKind::LBracket
+        | SyntaxKind::RBracket => Some(Kind::Bracket),
         kind if kind.is_keyword() => Some(Kind::Keyword),
         _ => None,
     }
@@ -110,41 +115,41 @@ fn classify(token: SyntaxKind, owner: Owner) -> Option<Kind> {
 
 fn classify_name(context: SyntaxKind, outer: Option<SyntaxKind>) -> Option<Kind> {
     match context {
-        SyntaxKind::NAMED_TYPE
-        | SyntaxKind::SCALAR_TYPE_DEFINITION
-        | SyntaxKind::OBJECT_TYPE_DEFINITION
-        | SyntaxKind::INTERFACE_TYPE_DEFINITION
-        | SyntaxKind::UNION_TYPE_DEFINITION
-        | SyntaxKind::ENUM_TYPE_DEFINITION
-        | SyntaxKind::INPUT_OBJECT_TYPE_DEFINITION
-        | SyntaxKind::SCALAR_TYPE_EXTENSION
-        | SyntaxKind::OBJECT_TYPE_EXTENSION
-        | SyntaxKind::INTERFACE_TYPE_EXTENSION
-        | SyntaxKind::UNION_TYPE_EXTENSION
-        | SyntaxKind::ENUM_TYPE_EXTENSION
-        | SyntaxKind::INPUT_OBJECT_TYPE_EXTENSION
-        | SyntaxKind::DIRECTIVE
-        | SyntaxKind::DIRECTIVE_DEFINITION => Some(Kind::Type),
-        SyntaxKind::FIELD
-        | SyntaxKind::ALIAS
-        | SyntaxKind::OBJECT_FIELD
-        | SyntaxKind::FIELD_DEFINITION
-        | SyntaxKind::ENUM_VALUE => Some(Kind::Property),
-        SyntaxKind::ARGUMENT => Some(Kind::Parameter),
-        SyntaxKind::INPUT_VALUE_DEFINITION => match outer? {
-            SyntaxKind::ARGUMENTS_DEFINITION => Some(Kind::Parameter),
-            SyntaxKind::INPUT_FIELDS_DEFINITION => Some(Kind::Property),
+        SyntaxKind::NamedType
+        | SyntaxKind::ScalarTypeDefinition
+        | SyntaxKind::ObjectTypeDefinition
+        | SyntaxKind::InterfaceTypeDefinition
+        | SyntaxKind::UnionTypeDefinition
+        | SyntaxKind::EnumTypeDefinition
+        | SyntaxKind::InputObjectTypeDefinition
+        | SyntaxKind::ScalarTypeExtension
+        | SyntaxKind::ObjectTypeExtension
+        | SyntaxKind::InterfaceTypeExtension
+        | SyntaxKind::UnionTypeExtension
+        | SyntaxKind::EnumTypeExtension
+        | SyntaxKind::InputObjectTypeExtension
+        | SyntaxKind::Directive
+        | SyntaxKind::DirectiveDefinition => Some(Kind::Type),
+        SyntaxKind::Field
+        | SyntaxKind::Alias
+        | SyntaxKind::ObjectField
+        | SyntaxKind::FieldDefinition
+        | SyntaxKind::EnumValue => Some(Kind::Property),
+        SyntaxKind::Argument => Some(Kind::Parameter),
+        SyntaxKind::InputValueDefinition => match outer? {
+            SyntaxKind::ArgumentsDefinition => Some(Kind::Parameter),
+            SyntaxKind::InputFieldsDefinition => Some(Kind::Property),
             _ => None,
         },
-        SyntaxKind::VARIABLE => Some(variable_kind(outer?)),
-        SyntaxKind::OPERATION_DEFINITION | SyntaxKind::FRAGMENT_NAME => Some(Kind::Variable),
+        SyntaxKind::Variable => Some(variable_kind(outer?)),
+        SyntaxKind::OperationDefinition | SyntaxKind::FragmentName => Some(Kind::Variable),
         _ => None,
     }
 }
 
 fn variable_kind(parent: SyntaxKind) -> Kind {
     match parent {
-        SyntaxKind::VARIABLE_DEFINITION => Kind::Parameter,
+        SyntaxKind::VariableDefinition => Kind::Parameter,
         _ => Kind::Variable,
     }
 }

@@ -1,127 +1,116 @@
-//! Native CST projection into the official source.graphql scope vocabulary.
+//! Project syntax into the official source.graphql scope vocabulary.
 
-use apollo_parser::{SyntaxKind as K, SyntaxNode};
-use lumink_core::{ByteRange, VscodeSyntaxBuilder};
+use lumink_core::{ByteRange, TokenStreams, VscodeSyntax, VscodeSyntaxBuilder};
 
-use crate::walk::{self, Node, Owner};
+use crate::{
+    GraphqlError,
+    parser::{self, Event, EventKind, EventSink, Owner, Region, SyntaxKind as K},
+};
 
 type Scopes = &'static [&'static str];
 
-pub(super) fn collect(root: &SyntaxNode, source: &str) -> VscodeSyntaxBuilder {
-    let mut plan = Plan {
-        source,
-        builder: VscodeSyntaxBuilder::new(),
-    };
-    plan.layer((0..source.len() as u32).into(), &["source.graphql"]);
-    walk::project(root, &mut plan);
-    plan.builder
-}
-
-struct Plan<'source> {
+/// Collect VS Code TextMate scope stacks for a single source document.
+pub struct VscodeScopes<'source> {
     source: &'source str,
-    builder: VscodeSyntaxBuilder,
+    // Reserve parent layers before their children. Only unfinished layers
+    // need stack entries until the parser supplies the closing byte offset.
+    layers: Vec<(ByteRange, Scopes)>,
+    open: Vec<usize>,
+    at: Option<ByteRange>,
 }
 
-impl walk::Projection for Plan<'_> {
-    fn node(&mut self, node: Node<'_>, parent: Option<Node<'_>>) {
-        let scopes: Scopes = match node.kind() {
-            K::SELECTION_SET => &["meta.selectionset.graphql"],
-            K::ARGUMENTS => &["meta.arguments.graphql"],
-            K::VARIABLE_DEFINITION | K::INPUT_VALUE_DEFINITION
-                if parent.is_some_and(|parent| parent.kind() != K::INPUT_FIELDS_DEFINITION) =>
-            {
-                &["meta.variables.graphql"]
-            }
-            K::LIST_TYPE => &["meta.type.list.graphql"],
-            K::LIST_VALUE => &["meta.listvalues.graphql"],
-            K::OBJECT_VALUE => &["meta.objectvalues.graphql"],
-            K::FRAGMENT_DEFINITION => &["meta.fragment.graphql"],
-            K::ENUM_TYPE_DEFINITION | K::ENUM_TYPE_EXTENSION => &["meta.enum.graphql"],
-            K::OBJECT_TYPE_DEFINITION
-            | K::INTERFACE_TYPE_DEFINITION
-            | K::INPUT_OBJECT_TYPE_DEFINITION
-            | K::OBJECT_TYPE_EXTENSION
-            | K::INTERFACE_TYPE_EXTENSION
-            | K::INPUT_OBJECT_TYPE_EXTENSION => &["meta.type.interface.graphql"],
-            K::FIELDS_DEFINITION | K::INPUT_FIELDS_DEFINITION | K::ENUM_VALUES_DEFINITION => {
-                &["meta.type.object.graphql"]
-            }
-            K::VARIABLE => {
-                self.layer(
-                    node.range(),
-                    if parent.is_some_and(|parent| parent.kind() == K::VARIABLE_DEFINITION) {
-                        &["variable.parameter.graphql"]
-                    } else {
-                        &["variable.graphql"]
-                    },
-                );
-                return;
-            }
-            _ => &[],
-        };
-        if !scopes.is_empty() {
-            let mut span = node.range();
-            if node.kind() == K::LIST_TYPE
-                && let Some(parent) = parent.filter(|parent| parent.kind() == K::NON_NULL_TYPE)
-            {
-                span.end = parent.range().end;
-            }
-            if matches!(
-                node.kind(),
-                K::OBJECT_TYPE_DEFINITION
-                    | K::INTERFACE_TYPE_DEFINITION
-                    | K::INPUT_OBJECT_TYPE_DEFINITION
-                    | K::ENUM_TYPE_DEFINITION
-            ) && let Some((_, keyword)) = node.children().find(|(kind, _)| kind.is_keyword())
-            {
-                span.start = keyword.start;
-            }
-            let implements_body = node.kind() == K::FIELDS_DEFINITION
-                && parent.is_some_and(|parent| {
-                    parent
-                        .children()
-                        .any(|(kind, _)| kind == K::IMPLEMENTS_INTERFACES)
-                });
-            self.layer(
-                if implements_body {
-                    span
-                } else {
-                    self.leading(span)
-                },
-                scopes,
-            );
+pub(super) fn collect(source: &str) -> Result<TokenStreams, GraphqlError> {
+    let mut scopes = VscodeScopes::new(source)?;
+    parser::parse(source, &mut scopes)?;
+    Ok(TokenStreams::Vscode {
+        syntax: scopes.finish()?,
+        semantic: Vec::new(),
+    })
+}
+
+impl Region {
+    fn scopes(self) -> Scopes {
+        match self {
+            Self::SelectionSet => &["meta.selectionset.graphql"],
+            Self::Arguments => &["meta.arguments.graphql"],
+            Self::VariableDefinition | Self::ArgumentDefinition => &["meta.variables.graphql"],
+            Self::ListType => &["meta.type.list.graphql"],
+            Self::ListValue => &["meta.listvalues.graphql"],
+            Self::ObjectValue => &["meta.objectvalues.graphql"],
+            Self::Fragment => &["meta.fragment.graphql"],
+            Self::Enum => &["meta.enum.graphql"],
+            Self::CompositeType => &["meta.type.interface.graphql"],
+            Self::Fields { .. } => &["meta.type.object.graphql"],
+            Self::Variable { definition: true } => &["variable.parameter.graphql"],
+            Self::Variable { definition: false } => &["variable.graphql"],
         }
-        if matches!(node.kind(), K::DIRECTIVE | K::DIRECTIVE_DEFINITION) {
-            let start = node.children().find(|(kind, _)| *kind == K::AT);
-            let name = node.children().find(|(kind, _)| *kind == K::NAME);
-            if let (Some((_, at)), Some((_, name))) = (start, name) {
-                let gap = &self.source.as_bytes()[at.end as usize..name.start as usize];
-                if gap.iter().all(|byte| matches!(byte, b' ' | b'\t')) {
-                    self.layer(
-                        (at.start..name.end).into(),
-                        &["entity.name.function.directive.graphql"],
-                    );
-                } else {
-                    self.layer(at, &["entity.name.function.directive.graphql"]);
-                    self.layer(name, &["entity.name.function.directive.graphql"]);
+    }
+}
+
+impl EventSink for VscodeScopes<'_> {
+    fn emit(&mut self, event: Event) {
+        let span = event.range;
+        match event.kind {
+            EventKind::Start(region) => {
+                let start = self.region_span(region, span);
+                self.open.push(self.layers.len());
+                self.layers.push((start, region.scopes()));
+            }
+            EventKind::End(_) => {
+                if let Some(index) = self.open.pop() {
+                    self.layers[index].0.end = span.end;
                 }
             }
+            EventKind::Token { kind, owner } => {
+                if kind == K::At {
+                    self.at = Some(span);
+                } else if !matches!(kind, K::Comment | K::Comma)
+                    && let Some(at) = self.at.take()
+                    && owner.kind == K::Name
+                    && matches!(owner.parent, Some(K::Directive | K::DirectiveDefinition))
+                {
+                    self.directive(at, span);
+                }
+                self.token(kind, span, event.text(self.source), owner);
+            }
+            EventKind::Error(_) => {}
         }
+    }
+}
+
+impl<'source> VscodeScopes<'source> {
+    /// Events must refer to byte ranges in this exact source.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`GraphqlError::SourceTooLarge`] if the source length exceeds
+    /// the range of 32-bit byte offsets.
+    pub fn new(source: &'source str) -> Result<Self, GraphqlError> {
+        let len = u32::try_from(source.len()).map_err(|_| GraphqlError::SourceTooLarge)?;
+        let mut scopes = Self {
+            source,
+            layers: Vec::new(),
+            open: Vec::new(),
+            at: None,
+        };
+        scopes.layer((0..len).into(), &["source.graphql"]);
+        Ok(scopes)
+    }
+
+    /// Materialize scope stacks after all regions have closed.
+    pub fn finish(self) -> Result<VscodeSyntax, GraphqlError> {
+        let builder: VscodeSyntaxBuilder = self.layers.into_iter().collect();
+        builder.finish(self.source).map_err(GraphqlError::Syntax)
     }
 
     fn token(&mut self, kind: K, span: ByteRange, text: &str, owner: Owner) {
-        if matches!(
-            owner.kind,
-            K::DIRECTIVE_LOCATION
-                | K::EXECUTABLE_DIRECTIVE_LOCATION
-                | K::TYPE_SYSTEM_DIRECTIVE_LOCATION
-        ) {
+        if owner.kind == K::DirectiveLocation {
             self.layer(span, &["support.type.location.graphql"]);
             return;
         }
-        if owner.kind == K::NAME {
+        if owner.kind == K::Name {
             let scope = name_scopes(owner, text);
-            let span = if matches!(owner.parent, Some(K::ENUM_VALUE | K::ENUM_VALUE_DEFINITION)) {
+            let span = if matches!(owner.parent, Some(K::EnumValue | K::EnumValueDefinition)) {
                 self.leading(span)
             } else {
                 span
@@ -130,8 +119,8 @@ impl walk::Projection for Plan<'_> {
             return;
         }
         let scope: Scopes = match kind {
-            K::WHITESPACE | K::DOLLAR | K::AT => &[],
-            K::COMMENT => {
+            K::Dollar | K::At => &[],
+            K::Comment => {
                 let whole = self.leading(span);
                 self.layer(whole, &["comment.line.graphql.js"]);
                 self.layer(
@@ -140,64 +129,93 @@ impl walk::Projection for Plan<'_> {
                 );
                 return;
             }
-            K::STRING => {
-                self.string(span, text, owner.parent == Some(K::DESCRIPTION));
+            K::String => {
+                self.string(span, text, owner.parent == Some(K::Description));
                 return;
             }
-            K::INT | K::FLOAT => &["constant.numeric.float.graphql"],
-            K::true_KW | K::false_KW => &["constant.language.boolean.graphql"],
-            K::null_KW => &["constant.language.null.graphql"],
-            K::EQ => &["punctuation.assignment.graphql"],
-            K::COLON => {
-                if owner.kind == K::OBJECT_FIELD {
+            K::Int | K::Float => &["constant.numeric.float.graphql"],
+            K::TrueKw | K::FalseKw => &["constant.language.boolean.graphql"],
+            K::NullKw => &["constant.language.null.graphql"],
+            K::Equals => &["punctuation.assignment.graphql"],
+            K::Colon => {
+                if owner.kind == K::ObjectField {
                     &["punctuation.graphql"]
                 } else {
                     &["punctuation.colon.graphql"]
                 }
             }
-            K::COMMA => match owner.kind {
-                K::VARIABLE_DEFINITIONS | K::ARGUMENTS_DEFINITION => {
+            K::Comma => match owner.kind {
+                K::VariableDefinitions | K::ArgumentsDefinition => {
                     &["meta.variables.graphql", "punctuation.comma.graphql"]
                 }
-                K::OBJECT_VALUE | K::LIST_VALUE => &[],
+                K::ObjectValue | K::ListValue => &[],
                 _ => &["punctuation.comma.graphql"],
             },
-            K::BANG => &["keyword.operator.nulltype.graphql"],
-            K::AMP => &["keyword.operator.logical.graphql"],
-            K::PIPE if owner.kind == K::DIRECTIVE_LOCATIONS => &[],
-            K::PIPE => &["punctuation.or.graphql"],
-            K::SPREAD => &["keyword.operator.spread.graphql"],
-            K::L_CURLY | K::R_CURLY => {
-                if owner.kind == K::OBJECT_VALUE {
+            K::Bang => &["keyword.operator.nulltype.graphql"],
+            K::Ampersand => &["keyword.operator.logical.graphql"],
+            K::Pipe if owner.kind == K::DirectiveLocations => &[],
+            K::Pipe => &["punctuation.or.graphql"],
+            K::Spread => &["keyword.operator.spread.graphql"],
+            K::LBrace | K::RBrace => {
+                if owner.kind == K::ObjectValue {
                     &["meta.brace.curly.graphql"]
                 } else {
                     &["punctuation.operation.graphql"]
                 }
             }
-            K::L_PAREN | K::R_PAREN => {
-                if owner.kind == K::ARGUMENTS {
+            K::LParen | K::RParen => {
+                if owner.kind == K::Arguments {
                     &["meta.brace.round.directive.graphql"]
                 } else {
                     &["meta.brace.round.graphql"]
                 }
             }
-            K::L_BRACK | K::R_BRACK => &["meta.brace.square.graphql"],
-            kind if kind.is_keyword() => {
-                if owner.parent == Some(K::ROOT_OPERATION_TYPE_DEFINITION) {
-                    &["variable.arguments.graphql"]
-                } else {
-                    keyword_scopes(text)
-                }
+            K::LBracket | K::RBracket => &["meta.brace.square.graphql"],
+            K::QueryKw | K::MutationKw | K::SubscriptionKw
+                if owner.parent == Some(K::RootOperationTypeDefinition) =>
+            {
+                &["variable.arguments.graphql"]
             }
+            K::QueryKw | K::MutationKw | K::SubscriptionKw => &["keyword.operation.graphql"],
+            K::FragmentKw => &["keyword.fragment.graphql"],
+            K::OnKw => &["keyword.on.graphql"],
+            K::ScalarKw => &["keyword.scalar.graphql"],
+            K::EnumKw => &["keyword.enum.graphql"],
+            K::InterfaceKw => &["keyword.interface.graphql"],
+            K::InputKw => &["keyword.input.graphql"],
+            K::UnionKw => &["keyword.union.graphql"],
+            K::SchemaKw => &["keyword.schema.graphql"],
+            K::DirectiveKw => &["keyword.directive.graphql"],
+            K::RepeatableKw => &["keyword.repeatable.graphql"],
+            K::ImplementsKw => &["keyword.implements.graphql"],
+            K::TypeKw | K::ExtendKw => &["keyword.type.graphql"],
             _ => &[],
         };
         self.layer(span, scope);
     }
-}
 
-impl Plan<'_> {
+    fn region_span(&self, region: Region, span: ByteRange) -> ByteRange {
+        match region {
+            Region::Variable { .. } | Region::Fields { implements: true } => span,
+            _ => self.leading(span),
+        }
+    }
+
+    fn directive(&mut self, at: ByteRange, name: ByteRange) {
+        const DIRECTIVE: Scopes = &["entity.name.function.directive.graphql"];
+        let gap = &self.source.as_bytes()[at.end as usize..name.start as usize];
+        if gap.iter().all(|byte| matches!(byte, b' ' | b'\t')) {
+            self.layer((at.start..name.end).into(), DIRECTIVE);
+        } else {
+            self.layer(at, DIRECTIVE);
+            self.layer(name, DIRECTIVE);
+        }
+    }
+
     fn layer(&mut self, range: ByteRange, scopes: Scopes) {
-        self.builder.push_layer(range, scopes);
+        if !scopes.is_empty() && !range.is_empty() {
+            self.layers.push((range, scopes));
+        }
     }
 
     fn leading(&self, span: ByteRange) -> ByteRange {
@@ -301,66 +319,45 @@ fn name_scopes(owner: Owner, text: &str) -> Scopes {
         return &[];
     };
     match context {
-        K::VARIABLE | K::DIRECTIVE | K::DIRECTIVE_DEFINITION => &[],
-        K::NAMED_TYPE => {
+        K::Variable | K::Directive | K::DirectiveDefinition => &[],
+        K::NamedType => {
             if matches!(text, "Int" | "Float" | "String" | "Boolean" | "ID") {
                 &["support.type.builtin.graphql"]
             } else {
                 &["support.type.graphql"]
             }
         }
-        K::SCALAR_TYPE_DEFINITION | K::SCALAR_TYPE_EXTENSION => &["entity.scalar.graphql"],
-        K::ENUM_TYPE_DEFINITION | K::ENUM_TYPE_EXTENSION => &["support.type.enum.graphql"],
-        K::OBJECT_TYPE_DEFINITION
-        | K::INTERFACE_TYPE_DEFINITION
-        | K::INPUT_OBJECT_TYPE_DEFINITION
-        | K::UNION_TYPE_DEFINITION
-        | K::OBJECT_TYPE_EXTENSION
-        | K::INTERFACE_TYPE_EXTENSION
-        | K::INPUT_OBJECT_TYPE_EXTENSION
-        | K::UNION_TYPE_EXTENSION => &["support.type.graphql"],
-        K::FRAGMENT_NAME => {
-            if owner.grandparent == Some(K::FRAGMENT_DEFINITION) {
+        K::ScalarTypeDefinition | K::ScalarTypeExtension => &["entity.scalar.graphql"],
+        K::EnumTypeDefinition | K::EnumTypeExtension => &["support.type.enum.graphql"],
+        K::ObjectTypeDefinition
+        | K::InterfaceTypeDefinition
+        | K::InputObjectTypeDefinition
+        | K::UnionTypeDefinition
+        | K::ObjectTypeExtension
+        | K::InterfaceTypeExtension
+        | K::InputObjectTypeExtension
+        | K::UnionTypeExtension => &["support.type.graphql"],
+        K::FragmentName => {
+            if owner.grandparent == Some(K::FragmentDefinition) {
                 &["entity.name.fragment.graphql"]
             } else {
                 &["variable.fragment.graphql"]
             }
         }
-        K::OPERATION_DEFINITION => &["entity.name.function.graphql"],
-        K::FIELD | K::FIELD_DEFINITION => &["variable.graphql"],
-        K::ALIAS => &["string.unquoted.alias.graphql"],
-        K::ARGUMENT => &["variable.parameter.graphql"],
-        K::INPUT_VALUE_DEFINITION => {
-            if owner.grandparent == Some(K::INPUT_FIELDS_DEFINITION) {
+        K::OperationDefinition => &["entity.name.function.graphql"],
+        K::Field | K::FieldDefinition => &["variable.graphql"],
+        K::Alias => &["string.unquoted.alias.graphql"],
+        K::Argument => &["variable.parameter.graphql"],
+        K::InputValueDefinition => {
+            if owner.grandparent == Some(K::InputFieldsDefinition) {
                 &["variable.graphql"]
             } else {
                 &["variable.parameter.graphql"]
             }
         }
-        K::OBJECT_FIELD => &["constant.object.key.graphql", "string.unquoted.graphql"],
-        K::ENUM_VALUE | K::ENUM_VALUE_DEFINITION => &["constant.character.enum.graphql"],
-        K::DIRECTIVE_LOCATION
-        | K::EXECUTABLE_DIRECTIVE_LOCATION
-        | K::TYPE_SYSTEM_DIRECTIVE_LOCATION => &["support.type.location.graphql"],
-        _ => &[],
-    }
-}
-
-fn keyword_scopes(text: &str) -> Scopes {
-    match text {
-        "query" | "mutation" | "subscription" => &["keyword.operation.graphql"],
-        "fragment" => &["keyword.fragment.graphql"],
-        "on" => &["keyword.on.graphql"],
-        "scalar" => &["keyword.scalar.graphql"],
-        "enum" => &["keyword.enum.graphql"],
-        "interface" => &["keyword.interface.graphql"],
-        "input" => &["keyword.input.graphql"],
-        "union" => &["keyword.union.graphql"],
-        "schema" => &["keyword.schema.graphql"],
-        "directive" => &["keyword.directive.graphql"],
-        "repeatable" => &["keyword.repeatable.graphql"],
-        "implements" => &["keyword.implements.graphql"],
-        "type" | "extend" => &["keyword.type.graphql"],
+        K::ObjectField => &["constant.object.key.graphql", "string.unquoted.graphql"],
+        K::EnumValue | K::EnumValueDefinition => &["constant.character.enum.graphql"],
+        K::DirectiveLocation => &["support.type.location.graphql"],
         _ => &[],
     }
 }

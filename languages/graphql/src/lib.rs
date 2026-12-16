@@ -1,12 +1,13 @@
 //! Syntax-only GraphQL highlighting for executable documents and SDL.
+//!
+//! [`Graphql`] streams byte-ranged syntax events directly into Zed captures
+//! or VS Code scope stacks. Use [`parser`] to consume the parser independently
+//! of highlighting. Semantic tokens and schema resolution are unsupported.
 
-use lumink_core::{
-    Language, LanguageMetadata, Legend, Mode, SemanticToken, SyntaxMode, TokenStreams,
-};
+use lumink_core::{Language, LanguageMetadata, Legend, Mode, SemanticToken, TokenStreams};
 
-mod collect;
+pub mod parser;
 mod vscode;
-mod walk;
 mod zed;
 
 static METADATA: LanguageMetadata = LanguageMetadata::new(
@@ -56,6 +57,7 @@ impl std::error::Error for GraphqlError {
 
 impl Language for Graphql {
     type Error = GraphqlError;
+
     fn metadata(&self) -> &'static LanguageMetadata {
         &METADATA
     }
@@ -64,7 +66,12 @@ impl Language for Graphql {
         if mode == Mode::SemanticOnly {
             return Err(GraphqlError::UnsupportedMode);
         }
-        collect::collect(source, SyntaxMode::Zed)
+        let mut captures = zed::ZedCaptures::default();
+        parser::parse(source, &mut captures)?;
+        Ok(TokenStreams::Zed {
+            captures: captures.finish(),
+            semantic: Vec::new(),
+        })
     }
 
     fn collect_vscode_tokens(
@@ -72,7 +79,7 @@ impl Language for Graphql {
         source: &str,
         _mode: Mode,
     ) -> Option<Result<TokenStreams, Self::Error>> {
-        Some(collect::collect(source, SyntaxMode::Vscode))
+        Some(vscode::collect(source))
     }
 
     fn collect_semantic_tokens(&mut self, _: &str) -> Result<Vec<SemanticToken>, Self::Error> {
