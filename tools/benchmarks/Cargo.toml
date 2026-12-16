@@ -16,6 +16,7 @@ toml = ["dep:lumink-language-toml"]
 rust = ["dep:lumink-language-rust"]
 php = ["dep:lumink-language-php"]
 graphql = ["dep:lumink-language-graphql"]
+graphql-events-profile = ["dep:gungraun", "graphql"]
 yaml = ["dep:lumink-language-yaml"]
 
 [package.metadata.cargo-shear]
@@ -62,6 +63,12 @@ required-features = ["profile"]
 name = "embedded"
 harness = false
 required-features = ["profile"]
+
+[[bench]]
+name = "graphql_events"
+path = "graphql-events/profile.rs"
+harness = false
+required-features = ["graphql-events-profile"]
 
 [lints]
 workspace = true
