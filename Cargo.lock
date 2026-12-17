@@ -1297,6 +1297,7 @@ dependencies = [
  "lumink-language-yaml",
  "lumink-test-support",
  "lumink-themes",
+ "swc_next_graphql_parser",
 ]
 
 [[package]]
@@ -1306,13 +1307,6 @@ dependencies = [
  "memchr",
  "serde",
  "swc_next_simd",
-]
-
-[[package]]
-name = "lumink-graphql-parser"
-version = "0.1.0"
-dependencies = [
- "memchr",
 ]
 
 [[package]]
@@ -1333,11 +1327,11 @@ dependencies = [
  "apollo-parser",
  "insta",
  "lumink-core",
- "lumink-graphql-parser",
  "lumink-scope-macros",
  "lumink-test-support",
  "rowan 0.16.1",
  "serde_json",
+ "swc_next_graphql_parser",
 ]
 
 [[package]]
@@ -3589,6 +3583,15 @@ dependencies = [
  "swc_next_ecma_ast",
  "unicode-id-start",
  "zmij_ecma",
+]
+
+[[package]]
+name = "swc_next_graphql_parser"
+version = "0.12.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "64d8ffe3a53073a2681a833c81335f9e1ab2fcde4ae99fee22ac9be8cfc7c170"
+dependencies = [
+ "memchr",
 ]
 
 [[package]]

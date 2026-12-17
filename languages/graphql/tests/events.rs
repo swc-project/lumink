@@ -8,10 +8,8 @@ mod edits;
 use adapter::Adapter;
 use apollo::Apollo;
 use lumink_core::{ByteRange, Capture, Mode, SyntaxMode, tokenize_with_syntax};
-use lumink_language_graphql::{
-    Graphql,
-    parser::{ErrorKind, EventKind, SyntaxKind as K, parse, span_text},
-};
+use lumink_language_graphql::Graphql;
+use swc_next_graphql_parser::{ErrorKind, EventKind, SyntaxKind as K, parse, span_text};
 
 fn compare(name: &str, source: &str) {
     compare_ranges(name, source, source, |_| true);

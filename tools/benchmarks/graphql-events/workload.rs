@@ -2,7 +2,8 @@
 
 use std::{fmt::Write, hint::black_box};
 
-use super::{EventKind, Style, Theme, VscodeSelector, parser};
+use super::{Style, Theme, VscodeSelector};
+use swc_next_graphql_parser::{EventKind, parse};
 
 pub(super) fn synthetic_sdl() -> String {
     let mut large = String::new();
@@ -41,7 +42,7 @@ pub(super) fn vscode_theme() -> Theme<'static> {
 pub(super) fn parse_events(source: &str) -> usize {
     let mut errors = 0;
     let mut checksum = 0u64;
-    parser::parse(source, |event| {
+    parse(source, |event| {
         let role = match event.kind {
             EventKind::Token { kind, owner } => kind as u64 + owner.kind as u64,
             EventKind::Start(_) => 1,

@@ -4,11 +4,9 @@
 
 use super::adapter::ReferenceParser;
 use lumink::ByteRange;
-use lumink::graphql::{
-    GraphqlError,
-    parser::{Event, EventKind, Owner, Region, Sink, SyntaxKind as K},
-};
+use lumink::graphql::GraphqlError;
 use reference::ast::*;
+use swc_next_graphql_parser::{Event, EventKind, Owner, Region, Sink, SyntaxKind as K};
 
 pub struct Arena(pub Option<reference::Allocator>);
 

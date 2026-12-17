@@ -2,11 +2,9 @@
 //! Traverse borrowed green nodes to keep the tree baseline free of per-leaf cursors.
 
 use apollo_parser::{Parser, SyntaxKind as A, SyntaxNode, cst::CstNode};
-use lumink_language_graphql::{
-    GraphqlError,
-    parser::{Event, EventKind, Owner, Region, Sink, SyntaxKind as K},
-};
+use lumink_language_graphql::GraphqlError;
 use rowan::{GreenNodeData, NodeOrToken};
+use swc_next_graphql_parser::{Event, EventKind, Owner, Region, Sink, SyntaxKind as K, span_text};
 
 use super::adapter::ReferenceParser;
 
@@ -205,10 +203,7 @@ fn borrowed_leaves_match_parser_offsets_and_context_through_recovery() {
                 event.span,
                 (u32::from(range.start())..u32::from(range.end())).into()
             );
-            assert_eq!(
-                lumink_language_graphql::parser::span_text(source, event.span),
-                token.text()
-            );
+            assert_eq!(span_text(source, event.span), token.text());
             let mut path = token.parent_ancestors().map(|n| role(n.kind()));
             assert_eq!(Some(owner.kind), path.next());
             assert_eq!(owner.parent, path.next());

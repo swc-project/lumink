@@ -1,16 +1,14 @@
 //! Syntax-only GraphQL highlighting for executable documents and SDL.
 //!
 //! [`Graphql`] streams byte-ranged syntax events directly into Zed captures
-//! or VS Code scope stacks. The [`parser`] can also stream events into
-//! [`ZedCaptures`] or [`VscodeScopes`] directly. Semantic tokens and schema
-//! resolution are unsupported.
+//! or VS Code scope stacks. Semantic tokens and schema resolution are unsupported.
 
 use lumink_core::{Language, LanguageMetadata, Legend, Mode, SemanticToken, TokenStreams};
+use swc_next_graphql_parser as parser;
 
 mod vscode;
 mod zed;
 
-pub use lumink_graphql_parser as parser;
 pub use vscode::VscodeScopes;
 pub use zed::ZedCaptures;
 

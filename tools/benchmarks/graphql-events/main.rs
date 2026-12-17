@@ -19,10 +19,7 @@ use std::{
 use adapter::Adapter;
 use apollo::Apollo;
 use ast::Arena;
-use lumink::graphql::{
-    Graphql, GraphqlError,
-    parser::{self, EventKind},
-};
+use lumink::graphql::{Graphql, GraphqlError};
 use lumink::{
     Highlighter, Language, Mode, Style, SyntaxMode, Theme, VscodeSelector, render_ansi,
     render_html, themes, tokenize_with_syntax,
