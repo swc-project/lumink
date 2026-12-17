@@ -405,6 +405,32 @@ fn builder_reuses_parents_and_replaces_siblings_within_one_document() {
 }
 
 #[test]
+fn scoped_runs_resume_their_prefix_after_absolute_runs_and_siblings() {
+    let mut builder = VscodeSyntaxBuilder::new();
+    builder.enter_scopes(&["source", "parent"]);
+    builder.push_scoped_run((0..1).into(), &["one"]);
+    builder.enter_scopes(&["nested", "nested"]);
+    builder.push_run((1..2).into(), &["absolute"]);
+    builder.push_run_in_context((2..3).into(), 0, 7, || &["indent"]);
+    builder.push_scoped_run((3..4).into(), &[]);
+    builder.leave_scopes(2);
+    builder.push_scoped_run((4..5).into(), &["two"]);
+    builder.leave_scopes(2);
+    builder.push_scoped_run((5..6).into(), &["other"]);
+    assert_runs(
+        &builder.finish("abcdef").unwrap(),
+        &[
+            ((0..1).into(), &["source", "parent", "one"]),
+            ((1..2).into(), &["absolute"]),
+            ((2..3).into(), &["indent"]),
+            ((3..4).into(), &["source", "parent", "nested", "nested"]),
+            ((4..5).into(), &["source", "parent", "two"]),
+            ((5..6).into(), &["other"]),
+        ],
+    );
+}
+
+#[test]
 fn builder_retains_deep_contexts_across_stack_table_growth() {
     let mut builder = VscodeSyntaxBuilder::new();
     let names = ["outer"; 96];

@@ -308,7 +308,40 @@ impl VscodeSyntaxBuilder {
     /// Exact runs must be nonempty, disjoint and in source order. They may
     /// cross layer boundaries but must not include line breaks.
     pub fn push_run(&mut self, range: ByteRange, scopes: &[&'static str]) {
-        self.exact.get_or_insert_default().table.push(range, scopes);
+        self.exact
+            .get_or_insert_default()
+            .table
+            .push(0, range, scopes);
+    }
+
+    /// Extend the common prefix used by [`Self::push_scoped_run`].
+    /// The prefix starts empty. [`Self::push_run`], [`Self::push_run_in_context`]
+    /// and [`Self::push_layer`] are independent of it.
+    #[inline]
+    pub fn enter_scopes(&mut self, scopes: &[&'static str]) {
+        let runs = self.exact.get_or_insert_default();
+        runs.prefix = runs.table.descend(runs.prefix, scopes);
+    }
+
+    /// Remove the innermost `count` scopes from the common prefix.
+    ///
+    /// # Panics
+    /// Panics if `count` exceeds the current prefix depth.
+    #[inline]
+    pub fn leave_scopes(&mut self, count: usize) {
+        let runs = self.exact.get_or_insert_default();
+        for _ in 0..count {
+            runs.prefix = runs.table.nodes[runs.prefix - 1].path.parent;
+        }
+    }
+
+    /// Supply a run relative to the current prefix, leaving it unchanged.
+    /// The combined stack must be nonempty. The range requirements are
+    /// the same as for [`Self::push_run`].
+    #[inline]
+    pub fn push_scoped_run(&mut self, range: ByteRange, suffix: &[&'static str]) {
+        let runs = self.exact.get_or_insert_default();
+        runs.table.push(runs.prefix, range, suffix);
     }
 
     /// Supply an exact run for a recurring parser context.
@@ -442,6 +475,7 @@ impl ContextStack {
 #[derive(Default)]
 struct ExactRuns {
     table: StackTable,
+    prefix: usize,
     levels: [Option<ContextStack>; INLINE_LEVELS],
     deeper: Vec<Option<ContextStack>>,
 }
@@ -579,8 +613,8 @@ impl StackTable {
         scopes.iter().fold(parent, |id, &name| self.child(id, name))
     }
 
-    fn push(&mut self, range: ByteRange, scopes: &[&'static str]) {
-        let id = self.descend(0, scopes);
+    fn push(&mut self, prefix: usize, range: ByteRange, scopes: &[&'static str]) {
+        let id = self.descend(prefix, scopes);
         self.ranges.push((range, id));
     }
 }
