@@ -1,11 +1,10 @@
 //! Native YAML highlighting from a source-backed event stream.
 //!
 //! [`Yaml`] emits ordered Zed captures or complete VS Code TextMate scope
-//! stacks. YAML has no semantic tokens in any mode. Use [`parser`] to
-//! consume syntax events independently of highlighting.
+//! stacks. YAML has no semantic tokens in any mode.
 
 use lumink_core::{InvalidOutput, Language, LanguageMetadata, Legend, Mode, TokenStreams};
-pub use lumink_yaml_parser as parser;
+use swc_next_yaml_parser as parser;
 
 mod token;
 mod vscode;

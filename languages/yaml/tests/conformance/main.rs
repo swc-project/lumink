@@ -1,7 +1,8 @@
 use lumink_core::{Mode, SyntaxMode, tokenize, tokenize_with_syntax};
-use lumink_language_yaml::{Yaml, parser::span_text};
+use lumink_language_yaml::Yaml;
 use lumink_test_support::{fixtures, textmate};
 use serde_json::Value;
+use swc_next_yaml_parser::span_text;
 
 fn inputs() -> Vec<fixtures::Input> {
     fixtures::inputs(env!("CARGO_MANIFEST_DIR"), "", &["yaml", "yml"])

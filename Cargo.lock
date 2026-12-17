@@ -1306,7 +1306,7 @@ version = "0.1.0"
 dependencies = [
  "memchr",
  "serde",
- "swc_next_simd",
+ "swc_next_simd 0.10.1",
 ]
 
 [[package]]
@@ -1448,8 +1448,8 @@ dependencies = [
  "lumink-core",
  "lumink-scope-macros",
  "lumink-test-support",
- "lumink-yaml-parser",
  "serde_json",
+ "swc_next_yaml_parser",
 ]
 
 [[package]]
@@ -1523,14 +1523,6 @@ version = "0.1.0"
 dependencies = [
  "lumink-core",
  "lumink-theme-compiler",
-]
-
-[[package]]
-name = "lumink-yaml-parser"
-version = "0.1.0"
-dependencies = [
- "memchr",
- "swc_next_simd",
 ]
 
 [[package]]
@@ -3564,7 +3556,7 @@ dependencies = [
  "rustc-hash 2.1.5",
  "swc_next_allocator",
  "swc_next_ecma_ast",
- "swc_next_simd",
+ "swc_next_simd 0.10.1",
  "unicode-id-start",
 ]
 
@@ -3603,7 +3595,7 @@ dependencies = [
  "html-escape",
  "memchr",
  "smallvec",
- "swc_next_simd",
+ "swc_next_simd 0.10.1",
  "unicase",
  "unicode-properties",
 ]
@@ -3613,6 +3605,22 @@ name = "swc_next_simd"
 version = "0.10.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3abe1e0f0d945cfc6065231f0fc32d72329f107521eb0dfee7bad921698aceb7"
+
+[[package]]
+name = "swc_next_simd"
+version = "0.12.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f94741c812162cc602da93587dd335deea1dfb0e23b724e52e74afdecba001bc"
+
+[[package]]
+name = "swc_next_yaml_parser"
+version = "0.12.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "eaa234b2a051829478884928b9f8df87c0128231491c4b252598e6034b4b074a"
+dependencies = [
+ "memchr",
+ "swc_next_simd 0.12.0",
+]
 
 [[package]]
 name = "syn"
