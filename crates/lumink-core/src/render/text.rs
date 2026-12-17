@@ -22,6 +22,12 @@ impl<'a, F: Fn(u8x16) -> mask8x16> EscapedText<'a, F> {
         }
     }
 
+    /// Borrow a whole span if it ends before the next window to escape.
+    #[inline]
+    pub(super) fn unescaped(&self, span: &Range<usize>) -> Option<&'a str> {
+        (span.end <= self.window.start).then(|| &self.source[span.clone()])
+    }
+
     /// Spans partition the source in order. A window may cross several of
     /// them, but the bytes must stay inside their original style.
     #[inline]

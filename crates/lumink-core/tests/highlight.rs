@@ -264,6 +264,51 @@ fn direct_html_matches_composition_for_overlapping_captures() {
 }
 
 #[test]
+fn cached_html_tags_preserve_text_on_both_sides_of_an_escape() {
+    let mut theme = Theme::default();
+    for (name, color) in [
+        ("variable", [1, 2, 3, 255]),
+        ("variable.parameter", [4, 5, 6, 128]),
+        ("variable.special", [7, 8, 9, 255]),
+    ] {
+        theme.styles.insert(
+            name,
+            StylePatch {
+                foreground: ColorPatch::Set(color),
+                ..StylePatch::default()
+            },
+        );
+    }
+
+    // Move the escape across the scanner's block boundary. The adjacent
+    // RGB spans can be copied whole, even when the text is multibyte.
+    for padding in 0..32 {
+        let prefix = "x".repeat(padding);
+        let source = format!("{prefix}前&後0123456789abcdef");
+        let start = prefix.len() as u32;
+        let language = Fixture(Some(TokenStreams::Zed {
+            captures: vec![
+                capture(start, start + 3, 0),
+                capture(start + 3, start + 4, 1),
+                capture(start + 4, start + 7, 2),
+            ],
+            semantic: vec![],
+        }));
+        let mut highlighter = Highlighter::new(language, &theme).unwrap();
+        assert_eq!(
+            highlighter.highlight_html(&source).unwrap(),
+            format!(
+                "<pre><code>{prefix}\
+                 <span style=\"color:#010203;\">前</span>\
+                 <span style=\"color:#04050680;\">&amp;</span>\
+                 <span style=\"color:#070809;\">後</span>\
+                 0123456789abcdef</code></pre>"
+            )
+        );
+    }
+}
+
+#[test]
 fn direct_renderers_respect_the_bound_vocabulary_and_mode_on_reuse() {
     let mut theme = Theme::default();
     let accent = StylePatch {

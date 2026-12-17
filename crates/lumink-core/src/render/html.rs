@@ -97,15 +97,7 @@ impl Tags {
             document,
             0,
             |id| ids[id],
-            |range, id| {
-                let tag = &self.palette[id].1;
-                if !tag.is_empty() {
-                    html.output
-                        .reserve(tag.len() + range.len() + "</span>".len());
-                    html.output.push_str(tag);
-                }
-                html.write(&range, !tag.is_empty());
-            },
+            |range, id| html.tagged(&range, &self.palette[id].1),
         );
         html.finish()
     }
@@ -173,6 +165,39 @@ impl<'a> Html<'a> {
         Self {
             output,
             text: EscapedText::new(source, escapes),
+        }
+    }
+
+    #[inline]
+    fn tagged(&mut self, range: &Range<usize>, tag: &str) {
+        let wrapped = !tag.is_empty();
+        // Keep the common case independent of the escape loop.
+        if let Some(text) = self.text.unescaped(range) {
+            if wrapped {
+                self.open(tag, text.len());
+            }
+            self.output.push_str(text);
+            if wrapped {
+                self.output.push_str("</span>");
+            }
+            return;
+        }
+        if wrapped {
+            self.open(tag, range.len());
+        }
+        self.write(range, wrapped);
+    }
+
+    #[inline]
+    fn open(&mut self, tag: &str, text_len: usize) {
+        // A fixed-size copy lets the compiler inline the most common
+        // opening tag. Always copy the actual bytes from the palette.
+        const RGB_TAG_LEN: usize = r#"<span style="color:#ffffff;">"#.len();
+        self.output.reserve(tag.len() + text_len + "</span>".len());
+        if tag.len() == RGB_TAG_LEN {
+            self.output.push_str(&tag[..RGB_TAG_LEN]);
+        } else {
+            self.output.push_str(tag);
         }
     }
 
