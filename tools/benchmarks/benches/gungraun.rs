@@ -33,12 +33,13 @@ macro_rules! profile {
         measure!(compose, compose() -> StyledDocument<'static>);
         measure!(highlight, highlight() -> HighlightedDocument<'static>);
         measure!(e2e, e2e() -> String);
+        measure!(highlight_html, highlight_html() -> String);
 
         library_benchmark_group!(
             name = $id,
             benchmarks = [
                 collect_syntax_only_zed, collect_syntax_only_vscode,
-                $($extra,)* compose, highlight, e2e
+                $($extra,)* compose, highlight, e2e, highlight_html
             ]
         );
     };

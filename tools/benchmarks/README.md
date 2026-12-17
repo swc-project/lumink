@@ -40,18 +40,21 @@ tokens, and check staged composition against the public API and HTML.
 | `collect/combined/zed` | Source to raw captures and semantic tokens |
 | `collect/semantic_only` | Source to the semantic-only coloring stream via `Language::collect_tokens` |
 | `compose/syntax_only/zed` | Ordered tokens to `StyledDocument` via `PreparedTheme::compose_document` |
-| `highlight/syntax_only/zed` | Source through collection, ordering and composition via `Highlighter::highlight` |
-| `e2e/syntax_only/zed` | Source through `highlight` and `render_html` to a complete HTML string |
+| `highlight/syntax_only/zed` | Source through collection, ordering and composition via `Highlighter::highlight_document` |
+| `e2e/syntax_only/zed` | Source through `highlight_document` and `render_html` to a complete HTML string |
+| `highlight_html/syntax_only/zed` | Source to the same HTML via `Highlighter::highlight_html`, without storing styled spans |
 
 The two semantic collection cases require a semantic-only coloring mode and
 a nonempty semantic legend. Go, Lua, Rust and TOML qualify. Markdown and YAML
 advertise the mode with an empty legend. The other adapters do not advertise
-it. This gives 45 × 5 + 12 × 2 = 249 cases.
+it. This gives 45 × 6 + 12 × 2 = 294 cases.
 
 Collection excludes core ordering, theme preparation and rendering. The VS
 Code case needs no theme. All styled output uses the built-in Zed GitHub Dark
 theme and `SyntaxOnly`. The highlighter, prepared theme and the ordered tokens
-for `compose` are created before timing. Each measurement runs independently.
+for `compose` are created before timing. The wall time runner warms the
+HTML tag cache during calibration. Gungraun includes tag preparation on
+the first call. Each measurement runs independently.
 
 ## Wall time
 

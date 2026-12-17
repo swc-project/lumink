@@ -95,11 +95,20 @@ where
 
     #[inline(never)]
     pub fn highlight(&mut self) -> HighlightedDocument<'s> {
-        self.highlighter.highlight(black_box(self.source)).unwrap()
+        self.highlighter
+            .highlight_document(black_box(self.source))
+            .unwrap()
     }
 
     #[inline(never)]
     pub fn e2e(&mut self) -> String {
         render_html(self.highlight().styled())
+    }
+
+    #[inline(never)]
+    pub fn highlight_html(&mut self) -> String {
+        self.highlighter
+            .highlight_html(black_box(self.source))
+            .unwrap()
     }
 }

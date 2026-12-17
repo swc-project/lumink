@@ -24,13 +24,16 @@ fn input(size: &str) -> &'static mut Input {
         .unwrap();
     let source = sample.read().leak();
     let mut embedded = fences::markdown();
-    assert!(embedded.highlight(source).unwrap().layers().len() > 1);
+    assert!(embedded.highlight_document(source).unwrap().layers().len() > 1);
     Box::leak(Box::new(Input { source, embedded }))
 }
 
 #[inline(never)]
 fn highlight(input: &mut Input) -> EmbeddedDocument<'static> {
-    input.embedded.highlight(black_box(input.source)).unwrap()
+    input
+        .embedded
+        .highlight_document(black_box(input.source))
+        .unwrap()
 }
 
 #[library_benchmark]

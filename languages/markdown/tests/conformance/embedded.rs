@@ -24,10 +24,10 @@ fn embedded_highlighting_preserves_the_complete_host_token_streams() {
 
         for Input { name, source, .. } in &corpus {
             let ordinary = ordinary
-                .highlight(source)
+                .highlight_document(source)
                 .unwrap_or_else(|error| panic!("{name} {syntax:?} ordinary highlighting: {error}"));
             let embedded = embedded
-                .highlight(source)
+                .highlight_document(source)
                 .unwrap_or_else(|error| panic!("{name} {syntax:?} embedded highlighting: {error}"));
             let root = &embedded.layers()[0];
             let actual = root.tokens();

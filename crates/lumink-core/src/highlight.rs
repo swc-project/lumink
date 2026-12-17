@@ -2,8 +2,10 @@
 
 use crate::{
     EmbeddedRegion, InvalidOutput, Language, LanguageMetadata, Mode, PreparedTheme, Style,
-    StyledDocument, Theme, TokenizeError, TokenizedDocument, compose::compose_prepared_over,
+    StyledDocument, Theme, TokenizeError, TokenizedDocument,
+    compose::compose_prepared_over,
     document::Collection,
+    render::{HtmlRenderer, ansi_from_tokens},
 };
 
 /// A reusable highlighter bound to one language instance and theme.
@@ -16,6 +18,7 @@ pub struct Highlighter<L> {
     language: L,
     collection: Collection,
     theme: PreparedTheme<'static>,
+    html: HtmlRenderer,
 }
 
 impl<L: Language> Highlighter<L> {
@@ -46,6 +49,7 @@ impl<L: Language> Highlighter<L> {
             language,
             collection,
             theme,
+            html: HtmlRenderer::default(),
         })
     }
 
@@ -62,12 +66,35 @@ impl<L: Language> Highlighter<L> {
     /// # Errors
     ///
     /// Returns the language's collection error or an invalid-output error.
-    pub fn highlight<'source>(
+    pub fn highlight_document<'source>(
         &mut self,
         source: &'source str,
     ) -> Result<HighlightedDocument<'source>, TokenizeError<L::Error>> {
         let tokens = self.collection.collect(&mut self.language, source)?;
         Ok(self.compose_document(tokens, self.theme.base_style))
+    }
+
+    /// Highlight directly into an embeddable HTML fragment.
+    ///
+    /// Reuses opening tags across inputs. All modes stream the composition
+    /// to the renderer without collecting a styled document.
+    ///
+    /// # Errors
+    ///
+    /// Returns the same tokenization errors as [`Self::highlight_document`].
+    pub fn highlight_html(&mut self, source: &str) -> Result<String, TokenizeError<L::Error>> {
+        let tokens = self.collection.collect(&mut self.language, source)?;
+        Ok(self.html.render(&tokens, &self.theme))
+    }
+
+    /// Highlight directly into terminal text without storing styled spans.
+    ///
+    /// # Errors
+    ///
+    /// Returns the same tokenization errors as [`Self::highlight_document`].
+    pub fn highlight_ansi(&mut self, source: &str) -> Result<String, TokenizeError<L::Error>> {
+        let tokens = self.collection.collect(&mut self.language, source)?;
+        Ok(ansi_from_tokens(&tokens, &self.theme))
     }
 
     /// Highlight over a background painted by the host.
@@ -79,7 +106,7 @@ impl<L: Language> Highlighter<L> {
     /// background for hosts that want to use them.
     ///
     /// # Errors
-    /// Returns the same tokenization errors as [`Self::highlight`].
+    /// Returns the same tokenization errors as [`Self::highlight_document`].
     pub fn highlight_overlay<'source>(
         &mut self,
         source: &'source str,

@@ -1,6 +1,6 @@
 //! Six independently optional style fields, merged one field at a time.
 
-#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct Style {
     pub foreground: Option<[u8; 4]>,

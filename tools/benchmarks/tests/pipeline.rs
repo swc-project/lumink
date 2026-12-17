@@ -90,7 +90,9 @@ where
     assert_eq!(highlighted.tokens().syntax_mode(), Some(SyntaxMode::Zed));
     assert!(highlighted.tokens().semantic_tokens().is_empty());
     assert_eq!(composed.spans(), highlighted.styled().spans());
-    assert_eq!(render_html(&composed), pipeline.e2e());
+    let html = render_html(&composed);
+    assert_eq!(html, pipeline.e2e());
+    assert_eq!(html, pipeline.highlight_html());
 
     if semantic {
         let reference = tokenize(&mut language, source, Mode::SemanticOnly).unwrap();
@@ -133,7 +135,7 @@ fn markdown_fences() {
     let mut markdown = fences::markdown();
     for sample in samples().filter(|sample| sample.language == "markdown") {
         let source = sample.read();
-        let doc = markdown.highlight(&source).unwrap();
+        let doc = markdown.highlight_document(&source).unwrap();
         assert!(doc.layers().len() > 1);
         assert!(
             doc.layers()

@@ -78,7 +78,7 @@ fn single_language_api_renders_without_semantic_analysis() {
     let theme = Theme::default();
     let body = "<?php echo '😀'; ?>\r\n";
     let mut language = Highlighter::with_mode(Php, &theme, Mode::Combined).unwrap();
-    let standalone = language.highlight(body).unwrap();
+    let standalone = language.highlight_document(body).unwrap();
     assert_eq!(standalone.tokens().source(), body);
     assert!(lumink_core::render_html(standalone.styled()).contains("😀"));
     assert!(lumink_core::render_ansi(standalone.styled()).contains("😀"));

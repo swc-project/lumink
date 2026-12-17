@@ -84,6 +84,9 @@ impl Report<'_> {
         measure("compose/syntax_only/zed", |p| median(|| p.compose()));
         measure("highlight/syntax_only/zed", |p| median(|| p.highlight()));
         measure("e2e/syntax_only/zed", |p| median(|| p.e2e()));
+        measure("highlight_html/syntax_only/zed", |p| {
+            median(|| p.highlight_html())
+        });
     }
 }
 

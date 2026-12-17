@@ -30,7 +30,7 @@ DHAT reports allocated bytes and blocks. Use the release runner for elapsed time
 | `replay_scopes` | Recorded events | Replay events, project layers and assemble ordered scope runs |
 | `parse_scopes` | Source | Stream directly through `tokenize_with_syntax` |
 | `compose` | Scope runs | Apply a prepared VS Code theme |
-| `highlight` | Source | Call `Highlighter::highlight` through theme composition |
+| `highlight` | Source | Call `Highlighter::highlight_document` through theme composition |
 
 Setup verifies replayed scope runs and composed spans against the direct
 paths. Only the replay case reads the event recording. Gungraun drops

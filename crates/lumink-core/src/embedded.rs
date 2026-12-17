@@ -73,7 +73,7 @@ impl<'languages> EmbeddedHighlighter<'languages> {
     /// Root or child collection failures abort this call and retain the failing
     /// language ID and its range in the original document. Debug builds also
     /// report invalid regions and token streams before composition.
-    pub fn highlight<'source>(
+    pub fn highlight_document<'source>(
         &mut self,
         source: &'source str,
     ) -> Result<EmbeddedDocument<'source>, EmbeddedError> {

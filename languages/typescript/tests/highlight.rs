@@ -85,7 +85,7 @@ fn high_level_api_preserves_tokens_spans_rendering_and_lsp_encoding() {
                 let tokens =
                     tokenize_with_syntax(&mut language, source, Mode::Combined, syntax).unwrap();
                 let styled = prepared.compose_document(&tokens).unwrap();
-                let output = highlighter.highlight(source).unwrap();
+                let output = highlighter.highlight_document(source).unwrap();
                 assert_eq!(output.tokens().source(), source);
                 assert_eq!(output.tokens().semantic_tokens(), tokens.semantic_tokens());
                 assert_eq!(output.tokens().syntax_mode(), Some(syntax));
@@ -96,8 +96,14 @@ fn high_level_api_preserves_tokens_spans_rendering_and_lsp_encoding() {
                     _ => panic!("syntax representations differ"),
                 }
                 assert_eq!(output.styled().spans(), styled.spans());
-                assert_eq!(render_html(output.styled()), render_html(&styled));
-                assert_eq!(render_ansi(output.styled()), render_ansi(&styled));
+                assert_eq!(
+                    highlighter.highlight_html(source).unwrap(),
+                    render_html(&styled)
+                );
+                assert_eq!(
+                    highlighter.highlight_ansi(source).unwrap(),
+                    render_ansi(&styled)
+                );
                 for encoding in [
                     PositionEncoding::Utf8,
                     PositionEncoding::Utf16,

@@ -118,8 +118,8 @@ fn rust_fences_share_analysis_without_sharing_declarations() {
                 Highlighter::with_mode(RustSession::default(), &theme, Mode::Combined).unwrap(),
             )
             .unwrap();
-        let expected = isolated.highlight(source).unwrap();
-        let actual = shared.highlight(source).unwrap();
+        let expected = isolated.highlight_document(source).unwrap();
+        let actual = shared.highlight_document(source).unwrap();
         assert_eq!(expected.layers().len(), 3);
         assert_eq!(actual.layers().len(), expected.layers().len());
         for (layer, reference) in actual.layers().iter().zip(expected.layers()) {
@@ -145,14 +145,14 @@ fn typescript_fences_preserve_independent_tokens_styles_and_exact_source_positio
     for syntax in [SyntaxMode::Zed, SyntaxMode::Vscode] {
         let theme = theme(syntax);
         let mut markdown = Highlighter::with_mode(Markdown, &theme, Mode::Combined).unwrap();
-        let parent = markdown.highlight(&source).unwrap();
+        let parent = markdown.highlight_document(&source).unwrap();
         let mut highlighter = EmbeddedHighlighter::new(markdown);
         highlighter
             .register(
                 Highlighter::with_mode(TypeScript::default(), &theme, Mode::Combined).unwrap(),
             )
             .unwrap();
-        let output = highlighter.highlight(&source).unwrap();
+        let output = highlighter.highlight_document(&source).unwrap();
         let (root, children) = output.layers().split_first().unwrap();
         assert_eq!(children.len(), 2);
         let root = root.tokens();
@@ -166,7 +166,7 @@ fn typescript_fences_preserve_independent_tokens_styles_and_exact_source_positio
             Highlighter::with_mode(TypeScript::default(), &theme, Mode::Combined).unwrap();
         for (layer, body) in children.iter().zip([first, second]) {
             let start = source.find(body).unwrap();
-            let expected = typescript.highlight(body).unwrap();
+            let expected = typescript.highlight_document(body).unwrap();
             assert_eq!(
                 layer.range(),
                 (start as u32..(start + body.len()) as u32).into()
@@ -221,14 +221,14 @@ fn unknown_missing_and_empty_fences_keep_the_original_markdown_styles() {
     for syntax in [SyntaxMode::Zed, SyntaxMode::Vscode] {
         let theme = theme(syntax);
         let mut root = Highlighter::with_mode(Markdown, &theme, Mode::Combined).unwrap();
-        let expected = root.highlight(source).unwrap();
+        let expected = root.highlight_document(source).unwrap();
         let mut highlighter = EmbeddedHighlighter::new(root);
         highlighter
             .register(
                 Highlighter::with_mode(TypeScript::default(), &theme, Mode::Combined).unwrap(),
             )
             .unwrap();
-        let output = highlighter.highlight(source).unwrap();
+        let output = highlighter.highlight_document(source).unwrap();
         assert_eq!(output.layers().len(), 1);
         assert_eq!(output.styled().spans(), expected.styled().spans());
     }
@@ -244,14 +244,14 @@ fn transformed_quote_list_and_indentation_bodies_keep_markdown_highlighting() {
     ] {
         let theme = theme(SyntaxMode::Zed);
         let mut root = Highlighter::with_mode(Markdown, &theme, Mode::Combined).unwrap();
-        let expected = root.highlight(source).unwrap();
+        let expected = root.highlight_document(source).unwrap();
         let mut highlighter = EmbeddedHighlighter::new(root);
         highlighter
             .register(
                 Highlighter::with_mode(TypeScript::default(), &theme, Mode::Combined).unwrap(),
             )
             .unwrap();
-        let output = highlighter.highlight(source).unwrap();
+        let output = highlighter.highlight_document(source).unwrap();
         assert_eq!(output.layers().len(), 1, "{source:?}");
         assert_eq!(output.styled().spans(), expected.styled().spans());
     }
@@ -266,9 +266,9 @@ fn unclosed_fence_and_empty_document_have_valid_borrowed_layers() {
         .register(Highlighter::with_mode(TypeScript::default(), &theme, Mode::Combined).unwrap())
         .unwrap();
     let first = highlighter
-        .highlight("```typescript\nconst value = 1;")
+        .highlight_document("```typescript\nconst value = 1;")
         .unwrap();
-    let empty = highlighter.highlight("").unwrap();
+    let empty = highlighter.highlight_document("").unwrap();
     drop(highlighter);
     assert_eq!(first.layers()[1].tokens().source(), "const value = 1;");
     assert_eq!(empty.layers().len(), 1);
@@ -285,7 +285,7 @@ fn markdown_and_child_coloring_modes_are_independent() {
         .register(Highlighter::with_mode(TypeScript::default(), &theme, Mode::Combined).unwrap())
         .unwrap();
     let output = highlighter
-        .highlight("```typescript\nconst value = 1;\n```\n")
+        .highlight_document("```typescript\nconst value = 1;\n```\n")
         .unwrap();
     assert_eq!(output.layers()[0].tokens().mode(), Mode::SemanticOnly);
     assert_eq!(output.layers()[1].tokens().mode(), Mode::Combined);
@@ -300,7 +300,7 @@ fn a_single_logical_line_inside_a_quote_can_still_be_borrowed_directly() {
     highlighter
         .register(Highlighter::with_mode(TypeScript::default(), &theme, Mode::Combined).unwrap())
         .unwrap();
-    let output = highlighter.highlight(source).unwrap();
+    let output = highlighter.highlight_document(source).unwrap();
     assert_eq!(output.layers().len(), 2);
     assert_eq!(output.layers()[1].tokens().source(), "const value = 1;\n");
     let start = output.layers()[1].range().start as usize;
@@ -352,7 +352,7 @@ fn nested_markdown_fences_use_child_ownership_and_accumulated_root_offsets() {
                 Highlighter::with_mode(TypeScript::default(), &theme, Mode::Combined).unwrap(),
             )
             .unwrap();
-        let output = highlighter.highlight(&source).unwrap();
+        let output = highlighter.highlight_document(&source).unwrap();
         assert_eq!(output.layers().len(), 3);
         let start = source.find(body).unwrap();
         assert_eq!(
@@ -361,7 +361,7 @@ fn nested_markdown_fences_use_child_ownership_and_accumulated_root_offsets() {
         );
         let expected = Highlighter::with_mode(TypeScript::default(), &theme, Mode::Combined)
             .unwrap()
-            .highlight(body)
+            .highlight_document(body)
             .unwrap();
         assert_eq!(
             clipped(output.styled(), start..start + body.len()),
@@ -372,7 +372,7 @@ fn nested_markdown_fences_use_child_ownership_and_accumulated_root_offsets() {
         let local_heading = inner.find("# Inner").unwrap();
         let expected = Highlighter::with_mode(Markdown, &theme, Mode::Combined)
             .unwrap()
-            .highlight(inner)
+            .highlight_document(inner)
             .unwrap();
         assert_eq!(
             clipped(output.styled(), heading..heading + 7),
@@ -393,7 +393,7 @@ where
         .unwrap();
     let body = "(function work() { return '😀'; })\r\n";
     let source = format!("# Host\r\n\r\n```{id}\r\n{body}```\r\n");
-    let document = highlighter.highlight(&source).unwrap();
+    let document = highlighter.highlight_document(&source).unwrap();
     assert_eq!(document.layers().len(), 2, "{id}");
     let child = &document.layers()[1];
     assert_eq!(child.tokens().metadata().language, id);
@@ -425,14 +425,14 @@ fn syntax_only_php_registers_individually_for_markdown_fences() {
         },
     ] {
         let mut php = Highlighter::with_mode(Php, &theme, Mode::Combined).unwrap();
-        let standalone = php.highlight(body).unwrap();
+        let standalone = php.highlight_document(body).unwrap();
         let root =
             Highlighter::with_mode(lumink_language_markdown::Markdown, &theme, Mode::Combined)
                 .unwrap();
         let mut embedded = EmbeddedHighlighter::new(root);
         embedded.register(php).unwrap();
         let source = format!("```php\r\n{body}```\r\n");
-        let document = embedded.highlight(&source).unwrap();
+        let document = embedded.highlight_document(&source).unwrap();
         let child = &document.layers()[1];
         assert_eq!(child.tokens().source(), body);
         assert_eq!(child.tokens().metadata().language, "php");
@@ -469,7 +469,7 @@ fn graphql_registers_individually_for_markdown_in_both_syntax_modes() {
         let mut highlighter = EmbeddedHighlighter::new(root);
         highlighter.register(graphql).unwrap();
         let document = highlighter
-            .highlight("```graphql\r\nquery Q { name }\r\n```\r\n")
+            .highlight_document("```graphql\r\nquery Q { name }\r\n```\r\n")
             .unwrap();
         assert_eq!(document.layers().len(), 2);
         assert_eq!(document.layers()[1].tokens().metadata().language, "graphql");

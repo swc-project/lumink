@@ -73,7 +73,11 @@ fn input() -> &'static mut Input {
     let prepared = theme.prepare(Graphql.metadata());
     let mut highlighter = Highlighter::new(Graphql, &theme).unwrap();
     assert_eq!(
-        highlighter.highlight(source).unwrap().styled().spans(),
+        highlighter
+            .highlight_document(source)
+            .unwrap()
+            .styled()
+            .spans(),
         prepared.compose_document(&tokens).unwrap().spans()
     );
     Box::leak(Box::new(Input {
@@ -114,7 +118,9 @@ fn compose(data: &Input) -> StyledDocument<'static> {
 #[library_benchmark]
 #[bench::sdl(input())]
 fn highlight(data: &mut Input) -> HighlightedDocument<'static> {
-    data.highlighter.highlight(black_box(data.source)).unwrap()
+    data.highlighter
+        .highlight_document(black_box(data.source))
+        .unwrap()
 }
 
 library_benchmark_group!(

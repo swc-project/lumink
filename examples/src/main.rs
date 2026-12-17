@@ -153,8 +153,7 @@ fn highlight<L: Language + Default>(source: &str, theme: &Theme<'_>, mode: Mode)
 where
     L::Error: Error + 'static,
 {
-    let highlighted = Highlighter::with_mode(L::default(), theme, mode)?.highlight(source)?;
-    Ok(render_ansi(highlighted.styled()))
+    Ok(Highlighter::with_mode(L::default(), theme, mode)?.highlight_ansi(source)?)
 }
 
 fn highlight_markdown(source: &str, theme: &Theme<'_>, mode: Mode) -> Result<String> {
@@ -162,7 +161,9 @@ fn highlight_markdown(source: &str, theme: &Theme<'_>, mode: Mode) -> Result<Str
     let mut highlighter = EmbeddedHighlighter::new(root);
     highlighter.register(Highlighter::with_mode(Yaml, theme, mode)?)?;
     highlighter.register(Highlighter::with_mode(TypeScript::default(), theme, mode)?)?;
-    Ok(render_ansi(highlighter.highlight(source)?.styled()))
+    Ok(render_ansi(
+        highlighter.highlight_document(source)?.styled(),
+    ))
 }
 
 fn print_help(output: &mut impl Write) -> io::Result<()> {

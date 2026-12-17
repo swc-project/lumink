@@ -59,13 +59,13 @@ fn check(name: &str, source: &str, themes: &[Theme<'_>]) {
     for theme in themes {
         let expected = Highlighter::new(Adapter(Apollo), theme)
             .unwrap()
-            .highlight(source)
+            .highlight_document(source)
             .unwrap();
         let baseline = expected.tokens();
         let compare = |label, language: &mut dyn Language<Error = GraphqlError>| {
             let document = Highlighter::new(language, theme)
                 .unwrap()
-                .highlight(source)
+                .highlight_document(source)
                 .unwrap();
             let actual = document.tokens();
             assert_eq!(baseline.semantic_tokens(), actual.semantic_tokens());
@@ -138,7 +138,7 @@ fn projection_jobs(theme: &Theme<'_>, styled: bool) -> [Work; 4] {
         if styled {
             let mut highlighter = Highlighter::new(language, theme).unwrap();
             return Box::new(move |s| {
-                let doc = highlighter.highlight(s).unwrap();
+                let doc = highlighter.highlight_document(s).unwrap();
                 black_box(&doc);
             });
         }

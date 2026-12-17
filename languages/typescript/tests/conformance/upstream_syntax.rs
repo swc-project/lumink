@@ -297,7 +297,7 @@ fn distinct_textmate_colors_and_all_six_semantic_fields_match_reference_styles()
                 },
             );
         }
-        let document = highlighter.highlight(&source).unwrap();
+        let document = highlighter.highlight_document(&source).unwrap();
         let actual = document
             .styled()
             .spans()

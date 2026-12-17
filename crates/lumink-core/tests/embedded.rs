@@ -65,7 +65,7 @@ fn ordinary_highlighting_never_discovers_embedded_regions() {
         regions: vec![],
     };
     let mut highlighter = Highlighter::with_mode(host, &Theme::default(), Mode::Combined).unwrap();
-    highlighter.highlight("abc").unwrap();
+    highlighter.highlight_document("abc").unwrap();
     assert_eq!((ordinary.get(), embedded.get()), (1, 0));
 }
 
@@ -83,8 +83,8 @@ fn borrowed_hosts_use_the_specialized_hook_once_and_unknown_ids_keep_parent_outp
     };
     let root = Highlighter::with_mode(&mut host, &Theme::default(), Mode::Combined).unwrap();
     let mut highlighter = EmbeddedHighlighter::new(root);
-    let document = highlighter.highlight("abc").unwrap();
-    let next = highlighter.highlight("xyz").unwrap();
+    let document = highlighter.highlight_document("abc").unwrap();
+    let next = highlighter.highlight_document("xyz").unwrap();
     drop(highlighter);
     assert_eq!((ordinary.get(), embedded.get()), (0, 2));
     assert_eq!(document.layers().len(), 1);
@@ -233,8 +233,10 @@ fn host_tokens_and_styles_match_ordinary_highlighting_without_children() {
         let mut host =
             Highlighter::with_mode(TaggedText(&MARKUP), &label_theme(syntax), Mode::Combined)
                 .unwrap();
-        let ordinary = host.highlight(source).unwrap();
-        let embedded = EmbeddedHighlighter::new(host).highlight(source).unwrap();
+        let ordinary = host.highlight_document(source).unwrap();
+        let embedded = EmbeddedHighlighter::new(host)
+            .highlight_document(source)
+            .unwrap();
         let [root] = embedded.layers() else {
             panic!("expected only the host layer")
         };
@@ -261,7 +263,7 @@ fn child_highlighting_preserves_root_tokens_and_overrides_body_styles() {
         let mut host =
             Highlighter::with_mode(TaggedText(&MARKUP), &label_theme(syntax), Mode::Combined)
                 .unwrap();
-        let ordinary = host.highlight(source).unwrap();
+        let ordinary = host.highlight_document(source).unwrap();
         let mut highlighter = EmbeddedHighlighter::new(host);
         let child_theme = Theme {
             vscode_syntax: (syntax == SyntaxMode::Vscode).then(Vec::new),
@@ -276,7 +278,7 @@ fn child_highlighting_preserves_root_tokens_and_overrides_body_styles() {
                 Highlighter::with_mode(TaggedText(&CHILD), &child_theme, Mode::Combined).unwrap(),
             )
             .unwrap();
-        let embedded = highlighter.highlight(source).unwrap();
+        let embedded = highlighter.highlight_document(source).unwrap();
         let [root, child] = embedded.layers() else {
             panic!("expected the host and its child")
         };
@@ -319,7 +321,7 @@ fn child_language_ids_and_byte_ranges_are_independent_of_host_syntax() {
         let mut highlighter = EmbeddedHighlighter::new(bind(&MARKUP));
         highlighter.register(bind(&ALPHA)).unwrap();
         highlighter.register(bind(&BETA)).unwrap();
-        let document = highlighter.highlight(source).unwrap();
+        let document = highlighter.highlight_document(source).unwrap();
         let (root, children) = document.layers().split_first().unwrap();
         assert_eq!(root.tokens().syntax_mode(), Some(syntax));
         let regions: Vec<_> = children
@@ -372,7 +374,7 @@ fn malformed_regions_are_rejected_before_scheduling() {
         let root = Highlighter::with_mode(host, &Theme::default(), Mode::Combined).unwrap();
         let mut highlighter = EmbeddedHighlighter::new(root);
         assert!(matches!(
-            highlighter.highlight(source),
+            highlighter.highlight_document(source),
             Err(EmbeddedError::Invalid { error, .. }) if error == expected
         ));
         assert_eq!(embedded.get(), 1);
@@ -397,7 +399,7 @@ fn embedding_still_requires_progress() {
     highlighter
         .register(Highlighter::with_mode(FailingChild, &theme, Mode::Combined).unwrap())
         .unwrap();
-    let document = highlighter.highlight("abc").unwrap();
+    let document = highlighter.highlight_document("abc").unwrap();
     assert_eq!(document.layers().len(), 1);
     assert_eq!(calls.get(), 1);
 }
@@ -418,7 +420,7 @@ fn duplicate_ids_do_not_replace_the_registered_highlighter() {
         highlighter.register(Highlighter::with_mode(host(), &theme, Mode::Combined).unwrap()),
         Err(EmbeddedError::DuplicateLanguage("host"))
     ));
-    highlighter.highlight("abc").unwrap();
+    highlighter.highlight_document("abc").unwrap();
     assert_eq!(embedded.get(), 1);
 }
 
@@ -462,7 +464,7 @@ fn nested_regions_accumulate_offsets_without_recursive_collection() {
     let root = Highlighter::with_mode(Nested(&count), &Theme::default(), Mode::Combined).unwrap();
     let mut highlighter = EmbeddedHighlighter::new(root);
     let source = format!("{}名{}", "(".repeat(256), ")".repeat(256));
-    let document = highlighter.highlight(&source).unwrap();
+    let document = highlighter.highlight_document(&source).unwrap();
     assert_eq!(count.get(), 257);
     assert_eq!(document.layers().last().unwrap().range(), (256..259).into());
     assert_eq!(document.layers().last().unwrap().tokens().source(), "名");
@@ -510,7 +512,7 @@ fn child_failure_retains_language_root_range_and_original_error() {
     highlighter
         .register(Highlighter::with_mode(FailingChild, &theme, Mode::Combined).unwrap())
         .unwrap();
-    match highlighter.highlight("(名)").unwrap_err() {
+    match highlighter.highlight_document("(名)").unwrap_err() {
         EmbeddedError::Language {
             language,
             range,
@@ -554,7 +556,7 @@ impl Language for WrongMode {
 fn specialized_host_output_keeps_the_ordinary_stream_validation() {
     let root = Highlighter::with_mode(WrongMode, &Theme::default(), Mode::Combined).unwrap();
     let mut highlighter = EmbeddedHighlighter::new(root);
-    let result = highlighter.highlight("abc");
+    let result = highlighter.highlight_document("abc");
     if !cfg!(debug_assertions) {
         assert!(result.is_ok());
         return;

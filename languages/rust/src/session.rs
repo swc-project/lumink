@@ -28,8 +28,8 @@ const MAX_REVISIONS: usize = 128;
 ///
 /// let mut session = RustSession::default();
 /// let mut highlighter = Highlighter::with_mode(&mut session, &Theme::default(), Mode::Combined)?;
-/// let first = highlighter.highlight("fn main() {}")?;
-/// let edited = highlighter.highlight("fn main() { let x = 1; }")?;
+/// let first = highlighter.highlight_document("fn main() {}")?;
+/// let edited = highlighter.highlight_document("fn main() { let x = 1; }")?;
 /// session.reset();
 /// # Ok::<(), Box<dyn std::error::Error>>(())
 /// ```

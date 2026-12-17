@@ -9,12 +9,11 @@
 //! ```
 //! # #[cfg(all(feature = "go", feature = "builtin_themes"))]
 //! # fn main() -> Result<(), Box<dyn std::error::Error>> {
-//! use lumink::{Highlighter, Theme, go::Go, render_ansi, themes};
+//! use lumink::{Highlighter, Theme, go::Go, themes};
 //!
 //! let theme = Theme::from_bytes(themes::github_dark())?;
 //! let mut highlighter = Highlighter::new(Go, &theme)?;
-//! let document = highlighter.highlight("package main\n")?;
-//! print!("{}", render_ansi(document.styled()));
+//! print!("{}", highlighter.highlight_ansi("package main\n")?);
 //! # Ok(())
 //! # }
 //! # #[cfg(not(all(feature = "go", feature = "builtin_themes")))]
@@ -33,7 +32,7 @@
 //! let theme = Theme::from_bytes(themes::github_dark())?;
 //! let mut markdown = EmbeddedHighlighter::new(Highlighter::new(Markdown, &theme)?);
 //! markdown.register(Highlighter::with_mode(RustSession::default(), &theme, Mode::Combined)?)?;
-//! let doc = markdown.highlight("~~~rust\nfn one() {}\n~~~\n\n~~~rust\nfn two() {}\n~~~\n")?;
+//! let doc = markdown.highlight_document("~~~rust\nfn one() {}\n~~~\n\n~~~rust\nfn two() {}\n~~~\n")?;
 //! let html = render_html(doc.styled());
 //! # assert_eq!(doc.layers().len(), 3);
 //! # Ok(())

@@ -52,7 +52,12 @@ impl Language for LanguageProbe {
         self.analyses.set(self.analyses.get() + 1);
         let mut syntax = VscodeSyntaxBuilder::new();
         syntax.push_layer((0..source.len() as u32).into(), &["source.test"]);
-        syntax.push_layer((0..3).into(), &["variable.other.test"]);
+        let scope = if source.starts_with("let") {
+            &["keyword.test"]
+        } else {
+            &["variable.other.test"]
+        };
+        syntax.push_layer((0..3).into(), scope);
         Some(Ok(TokenStreams::Vscode {
             syntax: syntax.finish(source).unwrap(),
             semantic: if mode == Mode::SyntaxOnly {
@@ -71,8 +76,8 @@ fn one_analysis_feeds_display_and_encoding_without_borrowing_the_highlighter() {
     };
     let mut highlighter =
         Highlighter::with_mode(&mut language, &Theme::default(), Mode::Combined).unwrap();
-    let first = highlighter.highlight("名\r\n").unwrap();
-    let second = highlighter.highlight("字\n").unwrap();
+    let first = highlighter.highlight_document("名\r\n").unwrap();
+    let second = highlighter.highlight_document("字\n").unwrap();
     drop(highlighter);
 
     assert_eq!(language.analyses.get(), 2);
@@ -109,7 +114,7 @@ fn textmate_theme_selects_its_collector_and_owns_its_prepared_styles() {
     let mut highlighter = Highlighter::with_mode(&mut language, &theme, Mode::Combined).unwrap();
     theme.vscode_syntax = None;
     drop(theme);
-    let output = highlighter.highlight("名").unwrap();
+    let output = highlighter.highlight_document("名").unwrap();
     assert_eq!(output.tokens().syntax_mode(), Some(SyntaxMode::Vscode));
     assert_eq!(
         output.styled().spans()[0].style.foreground,
@@ -134,7 +139,7 @@ fn semantic_only_coloring_does_not_request_the_themes_syntax() {
         Mode::SemanticOnly,
     )
     .unwrap();
-    let output = highlighter.highlight("x").unwrap();
+    let output = highlighter.highlight_document("x").unwrap();
     assert_eq!(output.tokens().mode(), Mode::SemanticOnly);
     assert_eq!(output.tokens().syntax_mode(), None);
     assert_eq!(render_ansi(output.styled()), "x");
@@ -170,7 +175,7 @@ fn highlighter_preserves_the_language_output_checks() {
             Highlighter::with_mode(Fixture(Some(streams)), &Theme::default(), Mode::Combined)
                 .unwrap();
         assert!(
-            matches!(highlighter.highlight("x"), Err(TokenizeError::Invalid(actual)) if actual == expected)
+            matches!(highlighter.highlight_document("x"), Err(TokenizeError::Invalid(actual)) if actual == expected)
         );
     }
 }
@@ -183,11 +188,124 @@ fn unsupported_syntax_is_rejected_in_every_build() {
     };
     let mut highlighter = Highlighter::with_mode(Fixture(None), &theme, Mode::Combined).unwrap();
     assert!(matches!(
-        highlighter.highlight("x"),
+        highlighter.highlight_document("x"),
         Err(TokenizeError::Invalid(InvalidOutput::UnsupportedSyntax(
             SyntaxMode::Vscode
         )))
     ));
+    let mut html = Highlighter::new(Fixture(None), &theme).unwrap();
+    assert!(matches!(
+        html.highlight_html("x"),
+        Err(TokenizeError::Invalid(InvalidOutput::UnsupportedSyntax(
+            SyntaxMode::Vscode
+        )))
+    ));
+}
+
+#[test]
+fn direct_html_matches_composition_for_overlapping_captures() {
+    let mut theme = Theme {
+        document_style: StylePatch {
+            foreground: ColorPatch::Set([1, 2, 3, 255]),
+            underline: Some(true),
+            ..StylePatch::default()
+        },
+        ..Theme::default()
+    };
+    theme.styles.insert(
+        "variable",
+        StylePatch {
+            foreground: ColorPatch::Set([4, 5, 6, 128]),
+            ..StylePatch::default()
+        },
+    );
+    theme.styles.insert(
+        "variable.parameter",
+        StylePatch {
+            foreground: ColorPatch::Document,
+            ..StylePatch::default()
+        },
+    );
+    let cases = [
+        // Crossing ranges, nesting, equal starts and later emission on a tie.
+        vec![
+            capture(2, 6, 1),
+            capture(0, 4, 0),
+            capture(0, 9, 1),
+            capture(3, 5, 1),
+            capture(3, 5, 0),
+            capture(1, 2, 2),
+        ],
+        // Equal resolved styles merge across different capture kinds.
+        vec![capture(0, 2, 0), capture(2, 4, 2), capture(5, 9, 0)],
+        vec![],
+    ];
+    for special in [StylePatch::default(), theme.styles["variable"]] {
+        theme.styles.insert("variable.special", special);
+        for captures in &cases {
+            let language = || {
+                Fixture(Some(TokenStreams::Zed {
+                    captures: captures.clone(),
+                    semantic: vec![],
+                }))
+            };
+            let source = "<&ab>\r\n\0c";
+            let expected = Highlighter::new(language(), &theme)
+                .unwrap()
+                .highlight_document(source)
+                .unwrap();
+            let mut direct = Highlighter::new(language(), &theme).unwrap();
+            assert_eq!(
+                direct.highlight_html(source).unwrap(),
+                render_html(expected.styled())
+            );
+        }
+    }
+}
+
+#[test]
+fn direct_renderers_respect_the_bound_vocabulary_and_mode_on_reuse() {
+    let mut theme = Theme::default();
+    let accent = StylePatch {
+        italic: Some(true),
+        ..StylePatch::default()
+    };
+    theme.styles.insert("variable", accent);
+    theme.semantic_rules.push((
+        Selector::parse("parameter").unwrap(),
+        StylePatch {
+            bold: Some(true),
+            ..StylePatch::default()
+        },
+    ));
+    for syntax in [SyntaxMode::Zed, SyntaxMode::Vscode] {
+        if syntax == SyntaxMode::Vscode {
+            theme.vscode_syntax = Some(vec![(
+                VscodeSelector::parse("source.test variable").unwrap(),
+                accent,
+            )]);
+        }
+        for mode in [Mode::SyntaxOnly, Mode::Combined, Mode::SemanticOnly] {
+            let mut probe = LanguageProbe {
+                analyses: Cell::new(0),
+            };
+            let mut highlighter = Highlighter::with_mode(&mut probe, &theme, mode).unwrap();
+            // The same prefix ID maps to different scopes on the second call.
+            for source in ["名\r\n<&>", "let\0"] {
+                let expected = highlighter.highlight_document(source).unwrap();
+                assert_eq!(
+                    highlighter.highlight_html(source).unwrap(),
+                    render_html(expected.styled())
+                );
+                assert_eq!(
+                    highlighter.highlight_ansi(source).unwrap(),
+                    render_ansi(expected.styled())
+                );
+            }
+            drop(highlighter);
+            assert_eq!(probe.analyses.get(), 6);
+        }
+    }
 }
 
 #[test]
@@ -234,7 +352,7 @@ fn overlay_leaves_the_document_background_to_the_host() {
         }))
     };
     let mut regular = Highlighter::with_mode(language(), &theme, Mode::Combined).unwrap();
-    let output = regular.highlight("abc").unwrap();
+    let output = regular.highlight_document("abc").unwrap();
     assert_eq!(output.styled().foreground(), Some(foreground));
     assert_eq!(output.styled().background(), Some(background));
     assert_eq!(output.styled().spans().len(), 1);
@@ -282,14 +400,14 @@ fn new_opts_out_of_semantics_in_both_vocabularies() {
         };
         let output = Highlighter::new(&mut language, &theme)
             .unwrap()
-            .highlight("名")
+            .highlight_document("名")
             .unwrap();
         assert_eq!(output.tokens().mode(), Mode::SyntaxOnly);
         assert_eq!(output.tokens().syntax_mode(), Some(syntax));
         assert!(output.tokens().semantic_tokens().is_empty());
         let combined = Highlighter::with_mode(&mut language, &theme, Mode::Combined)
             .unwrap()
-            .highlight("名")
+            .highlight_document("名")
             .unwrap();
         assert_eq!(combined.tokens().semantic_tokens(), [token(0, 3, 0, 1)]);
         assert_eq!(language.analyses.get(), 2);

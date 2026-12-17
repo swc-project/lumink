@@ -1,4 +1,4 @@
-//! Serialize one composition for different display targets.
+//! Serialize streamed or stored spans for different display targets.
 
 use std::ops::Range;
 
@@ -8,7 +8,9 @@ mod ansi;
 mod html;
 mod text;
 
+pub(crate) use ansi::ansi_from_tokens;
 pub use ansi::render_ansi;
+pub(crate) use html::HtmlRenderer;
 pub use html::render_html;
 
 /// A composition tied to its source. Construct it with

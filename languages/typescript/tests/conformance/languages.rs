@@ -132,7 +132,7 @@ where
     let theme = Theme::from_bytes(&bytes).unwrap();
     let mut highlighter = Highlighter::with_mode(language, &theme, Mode::Combined).unwrap();
     let source = "(function work() {})";
-    let output = highlighter.highlight(source).unwrap();
+    let output = highlighter.highlight_document(source).unwrap();
     let position = source.find("work").unwrap();
     let span = output
         .styled()
@@ -194,7 +194,7 @@ fn json_key_capture_is_needed_when_the_actual_semantic_stream_is_empty() {
     .unwrap();
     let theme = Theme::from_bytes(&bytes).unwrap();
     let mut highlighter = Highlighter::with_mode(Json::default(), &theme, Mode::Combined).unwrap();
-    let document = highlighter.highlight(source).unwrap();
+    let document = highlighter.highlight_document(source).unwrap();
     assert!(document.tokens().semantic_tokens().is_empty());
     for (position, color) in [(2, [0x22, 0, 0, 255]), (8, [0, 0x11, 0, 255])] {
         let span = document
@@ -228,7 +228,7 @@ fn jsx_captures_style_markup_that_the_server_leaves_to_syntax() {
     .unwrap();
     let theme = Theme::from_bytes(&bytes).unwrap();
     let mut highlighter = Highlighter::with_mode(Jsx::default(), &theme, Mode::Combined).unwrap();
-    let document = highlighter.highlight(source).unwrap();
+    let document = highlighter.highlight_document(source).unwrap();
     for (text, color) in [
         ("Panel", 0x11),
         ("title", 0x22),

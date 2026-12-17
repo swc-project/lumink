@@ -37,7 +37,7 @@ fn github_dark_fixture_uses_native_vscode_scopes() {
     let source = "const text = \"ok\"; // note";
     let doc = Highlighter::new(TypeScript::default(), &theme)
         .unwrap()
-        .highlight(source)
+        .highlight_document(source)
         .unwrap();
     assert_eq!(doc.tokens().mode(), Mode::SyntaxOnly);
     assert!(doc.tokens().vscode_syntax().is_some());

@@ -39,7 +39,7 @@ Rendering, theme preparation and input generation stay outside the timer.
 | --- | --- |
 | `parse` | Checksum of event ranges and roles plus error count, typed AST or CST |
 | `zed` / `vscode` | `tokenize_with_syntax` through ordered captures or complete scope runs |
-| `style-zed` / `style-vscode` | `Highlighter::highlight` through theme composition with GitHub Dark or a nine-selector TextMate theme |
+| `style-zed` / `style-vscode` | `Highlighter::highlight_document` through theme composition with GitHub Dark or a nine-selector TextMate theme |
 
 Use the tokenization and styling rows to compare equivalent outputs.
 Parse-only results differ in structure, lifetime and diagnostic work.
