@@ -16,7 +16,7 @@ pub struct VscodeScopes<'source> {
     // need stack entries until the parser supplies the closing byte offset.
     layers: Vec<(ByteRange, Scopes)>,
     open: Vec<usize>,
-    at: Option<ByteRange>,
+    at: Option<usize>,
 }
 
 pub(super) fn collect(source: &str) -> Result<TokenStreams, GraphqlError> {
@@ -63,7 +63,10 @@ impl EventSink for VscodeScopes<'_> {
             }
             EventKind::Token { kind, owner } => {
                 if kind == K::At {
-                    self.at = Some(span);
+                    // A comment or comma can separate @ from its name.
+                    // Reserve the earlier position until we know the owner.
+                    self.at = Some(self.layers.len());
+                    self.layers.push((span, &[]));
                 } else if !matches!(kind, K::Comment | K::Comma)
                     && let Some(at) = self.at.take()
                     && owner.kind == K::Name
@@ -201,13 +204,14 @@ impl<'source> VscodeScopes<'source> {
         }
     }
 
-    fn directive(&mut self, at: ByteRange, name: ByteRange) {
+    fn directive(&mut self, index: usize, name: ByteRange) {
         const DIRECTIVE: Scopes = &["entity.name.function.directive.graphql"];
+        let (at, scopes) = &mut self.layers[index];
+        *scopes = DIRECTIVE;
         let gap = &self.source.as_bytes()[at.end as usize..name.start as usize];
         if gap.iter().all(|byte| matches!(byte, b' ' | b'\t')) {
-            self.layer((at.start..name.end).into(), DIRECTIVE);
+            at.end = name.end;
         } else {
-            self.layer(at, DIRECTIVE);
             self.layer(name, DIRECTIVE);
         }
     }
@@ -266,12 +270,6 @@ impl<'source> VscodeScopes<'source> {
         } else {
             raw.len() >= 2 && raw.ends_with('"')
         };
-        if closed {
-            self.layer(
-                (span.end - width..span.end).into(),
-                &["punctuation.definition.string.end.graphql"],
-            );
-        }
         let text = raw.as_bytes();
         let mut offset = 0;
         while offset + 1 < text.len() {
@@ -310,6 +308,12 @@ impl<'source> VscodeScopes<'source> {
                 );
             }
             offset = end;
+        }
+        if closed {
+            self.layer(
+                (span.end - width..span.end).into(),
+                &["punctuation.definition.string.end.graphql"],
+            );
         }
     }
 }
