@@ -108,7 +108,9 @@ impl fmt::Display for InvalidOutput {
                 requested,
                 returned,
             } => write!(f, "language returned {returned:?} syntax for {requested:?}"),
-            Self::VscodeLayer(i) => write!(f, "invalid byte range for syntax layer {i}"),
+            Self::VscodeLayer(i) => {
+                write!(f, "invalid range, order or nesting for syntax layer {i}")
+            }
             Self::VscodeRun(i) => {
                 write!(f, "invalid range or empty scope stack for syntax run {i}")
             }

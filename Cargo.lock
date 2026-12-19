@@ -1339,6 +1339,7 @@ dependencies = [
 name = "lumink-core"
 version = "0.1.0"
 dependencies = [
+ "memchr",
  "serde",
  "swc_next_simd",
 ]

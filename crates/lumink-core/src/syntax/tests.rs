@@ -27,10 +27,10 @@ fn adjacent_spans_keep_tuple_lengths_and_layer_order() {
         for n in 0..repeats {
             let i = n * 4;
             builder.push_layer((i..i + 1).into(), &NAMES[..1]);
+            builder.push_layer((i + 1..i + 3).into(), &["inner"]);
             builder.push_layer((i + 1..i + 2).into(), &NAMES[..2]);
             builder.push_layer((i + 2..i + 3).into(), &NAMES[64..]);
             builder.push_layer((i + 3..i + 4).into(), &NAMES[..1]);
-            builder.push_layer((i + 1..i + 3).into(), &["inner"]);
         }
         let syntax = builder.finish(&source).unwrap();
         let mut runs = syntax
@@ -46,12 +46,12 @@ fn adjacent_spans_keep_tuple_lengths_and_layer_order() {
                 runs.next(),
                 Some((
                     (i + 1..i + 2).into(),
-                    vec!["root", "first", "second", "inner"]
+                    vec!["root", "inner", "first", "second"]
                 ))
             );
             assert_eq!(
                 runs.next(),
-                Some(((i + 2..i + 3).into(), vec!["root", "third", "inner"]))
+                Some(((i + 2..i + 3).into(), vec!["root", "inner", "third"]))
             );
             assert_eq!(
                 runs.next(),
@@ -195,15 +195,18 @@ fn equality_across_documents_compares_names_in_order() {
 #[test]
 fn deep_paths_keep_different_roots() {
     let mut builder = VscodeSyntaxBuilder::new();
-    builder.push_layer((0..1).into(), &["first"]);
-    builder.push_layer((1..3).into(), &["second"]);
-    builder.push_layer((3..4).into(), &["first"]);
     // Runs share a long suffix but have different outer layers.
-    for _ in 0..128 {
-        builder.push_layer((0..4).into(), &["shared"]);
+    for (i, root) in [&["first"], &["second"], &["second"], &["first"]]
+        .into_iter()
+        .enumerate()
+    {
+        let range: ByteRange = (i as u32..i as u32 + 1).into();
+        builder.push_layer(range, root);
+        for _ in 0..128 {
+            builder.push_layer(range, &["shared"]);
+        }
+        builder.push_layer(range, &["leaf"]);
     }
-    builder.push_layer((0..2).into(), &["leaf"]);
-    builder.push_layer((2..4).into(), &["leaf"]);
     let syntax = builder.finish("abcd").unwrap();
     let roots: Vec<_> = syntax
         .runs()
@@ -260,7 +263,7 @@ fn sparse_gaps_keep_exact_runs_and_line_breaks_at_utf8_boundaries() {
 }
 
 #[test]
-fn dense_and_sparse_boundaries_match_a_pointwise_scope_model() {
+fn nested_layers_match_a_pointwise_scope_model() {
     for width in [256u32, 4096] {
         let mut source = "x".repeat(width as usize);
         source.replace_range(14..17, "\r\nx");
@@ -269,10 +272,10 @@ fn dense_and_sparse_boundaries_match_a_pointwise_scope_model() {
         static B: &[&str] = &["b"];
         let mut model = Vec::new();
         for index in 0..200u32 {
-            // Combine crossings, out-of-order starts and simultaneous changes.
+            // Alternate shared endpoints and fully contained children.
             let range = ByteRange {
-                start: index * 17 % 61,
-                end: 97 + index * 13 % 71,
+                start: index / 2,
+                end: 230 - index.div_ceil(2),
             };
             let scopes = if index % 3 == 0 { A } else { B };
             builder.push_layer(range, scopes);
@@ -305,16 +308,40 @@ fn dense_and_sparse_boundaries_match_a_pointwise_scope_model() {
     }
 }
 
+#[cfg(debug_assertions)]
 #[test]
-fn identical_layer_boundaries_work_on_both_sides_of_inline_capacity() {
-    // Two layers use four links in addition to one head per offset.
-    for len in [27u32, 28] {
+fn invalid_layer_order_and_crossings_are_reported_at_the_offending_layer() {
+    for (outer, inner) in [(2..4, 0..1), (0..2, 0..3), (0..3, 2..4)] {
         let mut builder = VscodeSyntaxBuilder::new();
-        builder.push_layer((0..len).into(), &["root"]);
-        builder.push_layer((0..len).into(), &["nested"]);
-        let syntax = builder.finish(&"x".repeat(len as usize)).unwrap();
-        assert_runs(&syntax, &[((0..len).into(), &["root", "nested"][..])]);
+        builder.push_layer((0..5).into(), &["source"]);
+        builder.push_layer(outer.into(), &["outer"]);
+        builder.push_layer(inner.into(), &["inner"]);
+        assert!(matches!(
+            builder.finish("abcde"),
+            Err(InvalidOutput::VscodeLayer(2))
+        ));
     }
+}
+
+#[test]
+fn exact_runs_cover_gaps_before_between_and_after_layers() {
+    let mut builder = VscodeSyntaxBuilder::new();
+    builder.push_layer((1..4).into(), &["left"]);
+    builder.push_layer((2..4).into(), &["nested"]);
+    builder.push_layer((5..8).into(), &["right"]);
+    for range in [0..1, 2..6, 9..10] {
+        builder.push_run(range.into(), &["exact"]);
+    }
+    assert_runs(
+        &builder.finish("abcdefghij").unwrap(),
+        &[
+            ((0..1).into(), &["exact"][..]),
+            ((1..2).into(), &["left"][..]),
+            ((2..6).into(), &["exact"][..]),
+            ((6..8).into(), &["right"][..]),
+            ((9..10).into(), &["exact"][..]),
+        ],
+    );
 }
 
 #[test]
@@ -341,7 +368,7 @@ fn indexed_layer_stacks_preserve_order_duplicates_and_exact_runs() {
     let mut builder = VscodeSyntaxBuilder::new();
     builder.push_layer((0..6).into(), &["source"]);
     builder.push_layer((0..2).into(), &["meta", "meta"]);
-    builder.push_layer((1..4).into(), &["leaf"]);
+    builder.push_layer((1..2).into(), &["leaf"]);
     builder.push_layer((4..6).into(), &["meta", "meta"]);
     builder.push_run((6..7).into(), &["source", "meta", "meta"]);
     let syntax = builder.finish("ab\r\ncd!").unwrap();

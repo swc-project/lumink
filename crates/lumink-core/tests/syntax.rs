@@ -234,13 +234,13 @@ fn parser_boundary_events_settle_on_crlf_and_eof() {
 fn collected_layers_keep_registration_order_and_accept_more_input() {
     let layers = vec![
         ((0..5).into(), &["root"][..]),
+        ((0..1).into(), &["first"][..]),
         ((3..3).into(), &["empty"][..]),
         ((1..4).into(), &[][..]),
         ((3..5).into(), &["parent"][..]),
     ];
     let mut builder = layers.into_iter().collect::<VscodeSyntaxBuilder>();
     builder.push_layer((3..5).into(), &["child"]);
-    builder.push_layer((0..1).into(), &["first"]);
     builder.push_run((3..4).into(), &["exact"]);
     assert_runs(
         &builder.finish("a\r\nbc").unwrap(),

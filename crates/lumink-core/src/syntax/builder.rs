@@ -2,6 +2,8 @@
 
 use std::{collections::HashMap, num::NonZeroU32};
 
+use memchr::memchr2_iter;
+
 use super::{Prefix, VscodeSyntax};
 use crate::{ByteRange, InvalidOutput};
 
@@ -15,141 +17,6 @@ struct Layer {
 impl Layer {
     fn new(range: ByteRange, scopes: LayerScopes) -> Option<Self> {
         (range.start != range.end && !scopes.is_empty()).then_some(Self { range, scopes })
-    }
-}
-
-// Even indices open a layer, odd indices close it. The dense schedule
-// uses these indices as links without allocating two records per layer.
-#[derive(Clone, Copy)]
-struct Boundary(usize);
-
-impl Boundary {
-    fn start(layer: usize) -> Self {
-        Self(2 * layer)
-    }
-
-    fn end(layer: usize) -> Self {
-        Self(2 * layer + 1)
-    }
-
-    fn from_link(link: u32) -> Option<Self> {
-        link.checked_sub(1).map(|i| Self(i as usize))
-    }
-
-    fn layer(self) -> usize {
-        self.0 / 2
-    }
-
-    fn is_start(self) -> bool {
-        self.0.is_multiple_of(2)
-    }
-}
-
-// The heads and links of a dense schedule have the same lifetime. Small
-// inputs fit on the stack, larger ones need only a single allocation.
-#[derive(Default)]
-struct BoundaryStorage {
-    inline: [u32; 32],
-    heap: Vec<u32>,
-}
-
-impl BoundaryStorage {
-    fn links(&mut self, len: usize) -> &mut [u32] {
-        if len <= self.inline.len() {
-            &mut self.inline[..len]
-        } else {
-            self.heap = vec![0; len];
-            &mut self.heap
-        }
-    }
-}
-
-// Dense source offsets allow a linear schedule without comparison sorting.
-enum BoundaryOrder<'a> {
-    Dense {
-        heads: &'a [u32],
-        next: &'a [u32],
-    },
-    Sorted {
-        events: Vec<(u32, Boundary)>,
-        cursor: usize,
-    },
-}
-
-impl<'a> BoundaryOrder<'a> {
-    fn new(layers: &[Layer], source_len: usize, storage: &'a mut BoundaryStorage) -> Self {
-        let count = layers.len() * 2;
-        // Only allocate per-byte indices for moderately sized, dense inputs.
-        if source_len <= 4 * 1024 * 1024 && source_len / 8 <= count && count < u32::MAX as usize {
-            let links = storage.links(source_len + 1 + count);
-            let (heads, next) = links.split_at_mut(source_len + 1);
-            let mut prepend = |offset: u32, event: Boundary| {
-                next[event.0] = std::mem::replace(&mut heads[offset as usize], event.0 as u32 + 1);
-            };
-            // At a shared offset close children first, then open parents
-            // first. Adjacent and nested spans need only pops and pushes.
-            for (id, layer) in layers.iter().enumerate().rev() {
-                prepend(layer.range.start, Boundary::start(id));
-            }
-            for (id, layer) in layers.iter().enumerate() {
-                prepend(layer.range.end, Boundary::end(id));
-            }
-            Self::Dense { heads, next }
-        } else {
-            let mut events = Vec::with_capacity(count);
-            for (id, layer) in layers.iter().enumerate() {
-                events.push((layer.range.start, Boundary::start(id)));
-                events.push((layer.range.end, Boundary::end(id)));
-            }
-            // Use the dense schedule's nesting order at coincident offsets.
-            // Deep layers sharing an endpoint then use stack pushes and pops.
-            events.sort_unstable_by_key(|&(offset, event)| {
-                let layer = event.layer();
-                if event.is_start() {
-                    (offset, true, layer)
-                } else {
-                    (offset, false, !layer)
-                }
-            });
-            Self::Sorted { events, cursor: 0 }
-        }
-    }
-
-    /// Find the next layer boundary, line break or end of input.
-    fn next_offset(&self, bytes: &[u8], from: usize) -> usize {
-        match self {
-            Self::Dense { heads, .. } => (from..bytes.len())
-                .find(|&at| heads[at] != 0 || matches!(bytes[at], b'\r' | b'\n'))
-                .unwrap_or(bytes.len()),
-            Self::Sorted { events, cursor } => {
-                // In a sparse gap only CR/LF can split a run.
-                let end = events.get(*cursor).map_or(bytes.len(), |e| e.0 as usize);
-                bytes[from..end]
-                    .iter()
-                    .position(|b| matches!(b, b'\r' | b'\n'))
-                    .map_or(end, |n| from + n)
-            }
-        }
-    }
-
-    fn first(&self, offset: usize) -> Option<Boundary> {
-        match self {
-            Self::Dense { heads, .. } => Boundary::from_link(heads[offset]),
-            Self::Sorted { events, cursor } => events
-                .get(*cursor)
-                .filter(|(at, _)| *at as usize == offset)
-                .map(|&(_, event)| event),
-        }
-    }
-
-    fn advance(&mut self, event: Boundary, offset: usize) -> Option<Boundary> {
-        match self {
-            Self::Dense { next, .. } => Boundary::from_link(next[event.0]),
-            Self::Sorted { cursor, .. } => {
-                *cursor += 1;
-                self.first(offset)
-            }
-        }
     }
 }
 
@@ -169,6 +36,14 @@ impl Edge {
         scopes: &[],
         path: 0,
     };
+
+    fn cache(layer_count: usize) -> Vec<Self> {
+        if layer_count < 64 {
+            Vec::new()
+        } else {
+            vec![Self::EMPTY; (layer_count / 2).min(256).next_power_of_two()]
+        }
+    }
 
     #[inline]
     fn resolve(
@@ -206,69 +81,15 @@ impl Edge {
     }
 }
 
-/// A layer's path is stable until the first change to one of its ancestors.
-/// Resolve only the suffix that survives to the next nonempty interval.
-struct ActiveLayers<'a> {
-    layers: &'a [Layer],
-    active: Vec<(usize, usize)>,
-    resolved: usize,
-    edges: Vec<Edge>,
-}
-
-impl<'a> ActiveLayers<'a> {
-    fn new(layers: &'a [Layer]) -> Self {
-        Self {
-            layers,
-            active: Vec::new(),
-            resolved: 0,
-            edges: if layers.len() < 64 {
-                Vec::new()
-            } else {
-                vec![Edge::EMPTY; (layers.len() / 2).min(256).next_power_of_two()]
-            },
-        }
-    }
-
-    fn apply(&mut self, event: Boundary) {
-        let layer = event.layer();
-        if event.is_start() {
-            if self.active.last().is_none_or(|last| last.0 < layer) {
-                self.active.push((layer, 0));
-                return;
-            }
-            let pos = self.active.partition_point(|item| item.0 < layer);
-            self.active.insert(pos, (layer, 0));
-            self.resolved = self.resolved.min(pos);
-        } else if self.active.last().is_some_and(|last| last.0 == layer) {
-            self.active.pop();
-            self.resolved = self.resolved.min(self.active.len());
-        } else {
-            let pos = self.active.partition_point(|item| item.0 < layer);
-            self.active.remove(pos);
-            self.resolved = self.resolved.min(pos);
-        }
-    }
-
-    #[inline]
-    fn emit(&mut self, table: &mut StackTable, range: ByteRange) {
-        let (prefix, suffix) = self.active.split_at_mut(self.resolved);
-        let mut id = prefix.last().map_or(0, |last| last.1);
-        for (layer, path) in suffix {
-            id = Edge::resolve(&mut self.edges, table, id, self.layers[*layer].scopes);
-            *path = id;
-        }
-        self.resolved = self.active.len();
-        if id != 0 {
-            table.ranges.push((range, id));
-        }
-    }
-}
-
 /// Assemble parser-owned context and token layers into complete scope stacks.
-/// Register parents before children and supply scope names outermost first
-/// within each layer or exact run. Include a root layer over the source for
-/// full coverage, or supply only exact runs to keep gaps unstyled.
-/// Exact runs can be supplied before, between or after the layers.
+///
+/// Supply layers in source order, parents before children. Siblings must be
+/// disjoint. Equal ranges nest in registration order. Scope names within
+/// each layer or exact run go from outermost to innermost.
+///
+/// Exact runs form a separate ordered stream and can be supplied before,
+/// between or after the layers. They override every layer on their range.
+/// Include a root layer over the source for full coverage.
 #[derive(Default)]
 pub struct VscodeSyntaxBuilder {
     layers: Vec<Layer>,
@@ -296,7 +117,8 @@ impl VscodeSyntaxBuilder {
     }
 
     /// Register one region. Empty ranges and scope lists have no effect.
-    /// The start of each range must not exceed its end.
+    /// Starts must be nondecreasing. At a shared start, register the longest
+    /// range first. Overlapping ranges must nest, including across line breaks.
     #[inline]
     pub fn push_layer(&mut self, range: ByteRange, scopes: LayerScopes) {
         if let Some(layer) = Layer::new(range, scopes) {
@@ -377,13 +199,15 @@ impl VscodeSyntaxBuilder {
         if let Some(runs) = &self.exact {
             runs.validate(source)?;
         }
-        if let Some(index) = self.layers.iter().position(|layer| {
+        for (index, layer) in self.layers.iter().enumerate() {
             let range = layer.range;
-            range.start > range.end
+            if range.start > range.end
                 || !source.is_char_boundary(range.start as usize)
                 || !source.is_char_boundary(range.end as usize)
-        }) {
-            return Err(InvalidOutput::VscodeLayer(index));
+                || (index > 0 && range.start < self.layers[index - 1].range.start)
+            {
+                return Err(InvalidOutput::VscodeLayer(index));
+            }
         }
         Ok(())
     }
@@ -399,57 +223,95 @@ impl VscodeSyntaxBuilder {
         if self.layers.is_empty() {
             return Ok(table.finish());
         }
-        if table.ranges.is_empty() {
-            Self::sweep(&self.layers, source, &mut table, std::iter::empty());
+        let runs = std::mem::take(&mut table.ranges);
+        table.ranges.reserve(self.layers.len() + runs.len());
+        if runs.is_empty() {
+            Self::assemble(&self.layers, source, &mut table, std::iter::empty())?;
         } else {
-            // Every exact run survives the sweep. Keep its interned path and
-            // start the output buffer at the capacity already needed for runs.
-            let runs = std::mem::take(&mut table.ranges);
-            table.ranges.reserve(runs.capacity());
-            Self::sweep(&self.layers, source, &mut table, runs.into_iter());
+            Self::assemble(&self.layers, source, &mut table, runs.into_iter())?;
         }
         Ok(table.finish())
     }
 
-    // The empty iterator removes run merging from the layer-only path.
-    fn sweep(
+    // The empty iterator removes exact-run merging from the layer-only path.
+    fn assemble(
         layers: &[Layer],
         source: &str,
         table: &mut StackTable,
-        runs: impl Iterator<Item = (ByteRange, usize)>,
-    ) {
-        let mut storage = BoundaryStorage::default();
-        let mut order = BoundaryOrder::new(layers, source.len(), &mut storage);
-        let mut active = ActiveLayers::new(layers);
-        let mut runs = runs.peekable();
-        let mut cursor = 0;
-        let bytes = source.as_bytes();
-        let mut offset = order.next_offset(bytes, 0);
-        loop {
-            let end = offset as u32;
-            while let Some((range, id)) = runs.next_if(|(range, _)| range.start < end) {
-                if cursor < range.start {
-                    active.emit(table, (cursor..range.start).into());
+        mut runs: impl Iterator<Item = (ByteRange, usize)>,
+    ) -> Result<(), InvalidOutput> {
+        let mut breaks = memchr2_iter(b'\r', b'\n', source.as_bytes());
+        let mut next_break = || breaks.next().map_or(u32::MAX, |at| at as u32);
+        let mut newline = next_break();
+        let mut gap = |table: &mut StackTable, mut start: u32, end: u32, path: usize| {
+            while newline < end {
+                if start < newline && path != 0 {
+                    table.ranges.push(((start..newline).into(), path));
                 }
-                cursor = range.end;
-                table.ranges.push((range, id));
+                start = newline + 1;
+                newline = next_break();
             }
-            if cursor < end {
-                active.emit(table, (cursor..end).into());
+            if start < end && path != 0 {
+                table.ranges.push(((start..end).into(), path));
             }
-            if offset == bytes.len() {
-                break;
-            }
+        };
 
-            let mut next = order.first(offset);
-            while let Some(event) = next {
-                active.apply(event);
-                next = order.advance(event, offset);
+        // An exact run may advance the cursor across several nested layers.
+        let mut next_run = runs.next();
+        let mut cursor = 0;
+        let mut emit = |table: &mut StackTable, end: u32, path: usize| {
+            if cursor >= end {
+                return;
             }
-            // An exact run may already have advanced past several boundaries.
-            cursor = cursor.max(end + u32::from(matches!(bytes[offset], b'\r' | b'\n')));
-            offset = order.next_offset(bytes, offset + 1);
+            while let Some((range, id)) = next_run
+                && range.start < end
+            {
+                gap(table, cursor, range.start, path);
+                table.ranges.push((range, id));
+                cursor = range.end;
+                next_run = runs.next();
+                if cursor >= end {
+                    return;
+                }
+            }
+            gap(table, cursor, end, path);
+            cursor = end;
+        };
+
+        // The implicit root leaves gaps unstyled. Only save ancestors when
+        // the following layer starts inside this one.
+        let mut parents = Vec::new();
+        let mut edges = Edge::cache(layers.len());
+        let (mut end, mut path) = (source.len() as u32, 0);
+        for (index, layer) in layers.iter().enumerate() {
+            let range = layer.range;
+            while end <= range.start {
+                emit(table, end, path);
+                (end, path) = parents.pop().expect("nonempty layers start before EOF");
+            }
+            #[cfg(debug_assertions)]
+            if range.end > end {
+                return Err(InvalidOutput::VscodeLayer(index));
+            }
+            emit(table, range.start, path);
+            let id = Edge::resolve(&mut edges, table, path, layer.scopes);
+            if layers
+                .get(index + 1)
+                .is_some_and(|next| next.range.start < range.end)
+            {
+                parents.push((end, path));
+                (end, path) = (range.end, id);
+            } else {
+                emit(table, range.end, id);
+            }
         }
+        while let Some(parent) = parents.pop() {
+            emit(table, end, path);
+            (end, path) = parent;
+        }
+        table.ranges.extend(next_run);
+        table.ranges.extend(runs);
+        Ok(())
     }
 }
 
