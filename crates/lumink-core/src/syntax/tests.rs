@@ -364,6 +364,28 @@ fn exact_runs_replace_covered_bytes_across_layer_boundaries() {
 }
 
 #[test]
+fn exact_run_resumes_inside_a_sibling_after_covering_a_subtree() {
+    let mut builder = VscodeSyntaxBuilder::new();
+    builder.push_layer((2..7).into(), &["left"]);
+    builder.push_layer((3..6).into(), &["covered"]);
+    builder.push_layer((4..5).into(), &["nested"]);
+    builder.push_layer((7..14).into(), &["right"]);
+    builder.push_layer((7..10).into(), &["leaf"]);
+    builder.push_layer((10..12).into(), &["line-break"]);
+    builder.push_run((3..8).into(), &["exact"]);
+
+    assert_runs(
+        &builder.finish("\r\nabcdefgh\r\nij").unwrap(),
+        &[
+            ((2..3).into(), &["left"][..]),
+            ((3..8).into(), &["exact"]),
+            ((8..10).into(), &["right", "leaf"]),
+            ((12..14).into(), &["right"]),
+        ],
+    );
+}
+
+#[test]
 fn indexed_layer_stacks_preserve_order_duplicates_and_exact_runs() {
     let mut builder = VscodeSyntaxBuilder::new();
     builder.push_layer((0..6).into(), &["source"]);

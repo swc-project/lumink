@@ -224,7 +224,6 @@ impl VscodeSyntaxBuilder {
             return Ok(table.finish());
         }
         let runs = std::mem::take(&mut table.ranges);
-        table.ranges.reserve(self.layers.len() + runs.len());
         if runs.is_empty() {
             Self::assemble(&self.layers, source, &mut table, std::iter::empty())?;
         } else {
@@ -244,56 +243,83 @@ impl VscodeSyntaxBuilder {
         let mut next_break = || breaks.next().map_or(u32::MAX, |at| at as u32);
         let mut newline = next_break();
         let mut gap = |table: &mut StackTable, mut start: u32, end: u32, path: usize| {
+            if path == 0 {
+                while newline < end {
+                    newline = next_break();
+                }
+                return;
+            }
+            if end <= newline {
+                table.ranges.push(((start..end).into(), path));
+                return;
+            }
             while newline < end {
-                if start < newline && path != 0 {
+                if start < newline {
                     table.ranges.push(((start..newline).into(), path));
                 }
                 start = newline + 1;
                 newline = next_break();
             }
-            if start < end && path != 0 {
+            if start < end {
                 table.ranges.push(((start..end).into(), path));
             }
         };
 
-        // An exact run may advance the cursor across several nested layers.
+        // An exact run can cover several layers. Clip their output without
+        // changing the boundaries visited by the layer walk.
         let mut next_run = runs.next();
-        let mut cursor = 0;
-        let mut emit = |table: &mut StackTable, end: u32, path: usize| {
-            if cursor >= end {
-                return;
-            }
+        let mut covered = 0;
+        let emit = |table: &mut StackTable, start: u32, end: u32, path: usize| {
+            let mut start = start.max(covered);
             while let Some((range, id)) = next_run
                 && range.start < end
             {
-                gap(table, cursor, range.start, path);
-                table.ranges.push((range, id));
-                cursor = range.end;
-                next_run = runs.next();
-                if cursor >= end {
-                    return;
+                if start < range.start {
+                    gap(table, start, range.start, path);
                 }
+                table.ranges.push((range, id));
+                covered = range.end;
+                start = covered;
+                next_run = runs.next();
             }
-            gap(table, cursor, end, path);
-            cursor = end;
+            if start < end {
+                gap(table, start, end, path);
+            }
         };
+        Self::walk_layers(layers, source.len() as u32, table, emit)?;
+        table.ranges.extend(next_run);
+        table.ranges.extend(runs);
+        Ok(())
+    }
 
+    fn walk_layers(
+        layers: &[Layer],
+        mut end: u32,
+        table: &mut StackTable,
+        mut emit: impl FnMut(&mut StackTable, u32, u32, usize),
+    ) -> Result<(), InvalidOutput> {
         // The implicit root leaves gaps unstyled. Only save ancestors when
         // the following layer starts inside this one.
         let mut parents = Vec::new();
         let mut edges = Edge::cache(layers.len());
-        let (mut end, mut path) = (source.len() as u32, 0);
+        let mut cursor = 0;
+        let mut path = 0;
         for (index, layer) in layers.iter().enumerate() {
             let range = layer.range;
             while end <= range.start {
-                emit(table, end, path);
+                if cursor < end {
+                    emit(table, cursor, end, path);
+                    cursor = end;
+                }
                 (end, path) = parents.pop().expect("nonempty layers start before EOF");
             }
             #[cfg(debug_assertions)]
             if range.end > end {
                 return Err(InvalidOutput::VscodeLayer(index));
             }
-            emit(table, range.start, path);
+            if cursor < range.start {
+                emit(table, cursor, range.start, path);
+            }
             let id = Edge::resolve(&mut edges, table, path, layer.scopes);
             if layers
                 .get(index + 1)
@@ -301,16 +327,19 @@ impl VscodeSyntaxBuilder {
             {
                 parents.push((end, path));
                 (end, path) = (range.end, id);
+                cursor = range.start;
             } else {
-                emit(table, range.end, id);
+                emit(table, range.start, range.end, id);
+                cursor = range.end;
             }
         }
         while let Some(parent) = parents.pop() {
-            emit(table, end, path);
+            if cursor < end {
+                emit(table, cursor, end, path);
+                cursor = end;
+            }
             (end, path) = parent;
         }
-        table.ranges.extend(next_run);
-        table.ranges.extend(runs);
         Ok(())
     }
 }
