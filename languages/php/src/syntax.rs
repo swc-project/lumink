@@ -1,13 +1,15 @@
 //! Capture roles from the official Zed PHP extension, projected from Mago.
 
+use std::cmp::Reverse;
+
 use lumink_core::{ByteRange, Capture, CaptureId};
 use mago_database::file::FileId;
 use mago_span::HasSpan;
 use mago_syntax::cst::{
     ClassConstantAccess, ClassLikeConstantSelector, ClassLikeMemberSelector, CompositeString,
-    Expression, Function, FunctionCall, Hint, Instantiation, LiteralString, Method, MethodCall,
-    NamedArgument, NullSafeMethodCall, NullSafePropertyAccess, PlainProperty, Program,
-    PropertyAccess, StaticMethodCall,
+    DirectVariable, Expression, Function, FunctionCall, Hint, Instantiation, LiteralString,
+    LocalIdentifier, Method, MethodCall, NamedArgument, NullSafeMethodCall, NullSafePropertyAccess,
+    PlainProperty, Program, PropertyAccess, StaticMethodCall,
 };
 use mago_syntax::token::TokenKind;
 use mago_syntax::walker::Walker;
@@ -44,7 +46,28 @@ vocabulary! {
 }
 
 pub(super) fn collect(program: &Program<'_>, file: FileId, source: &str) -> Vec<Capture> {
+    let mut roles = Roles::default();
+    CaptureWalker.walk_program(program, &mut roles);
+    debug_assert!(roles.pending.is_empty());
+
+    let mut contextual = roles.ordered.as_slice();
     let mut captures = Vec::new();
+    let mut emit = |range: ByteRange, kind| {
+        if range.is_empty() {
+            return;
+        }
+        // At equal ranges the lexer precedes the CST, including duplicate strings.
+        while let Some((&role, rest)) = contextual.split_first()
+            && (role.range.start, Reverse(role.range.end)) < (range.start, Reverse(range.end))
+        {
+            captures.push(role);
+            contextual = rest;
+        }
+        captures.push(Capture {
+            range,
+            kind: CaptureId(kind as u32),
+        });
+    };
     for token in crate::collect::tokens(file, source) {
         let start = token.start.offset;
         let end = start + token.value.len() as u32;
@@ -64,28 +87,18 @@ pub(super) fn collect(program: &Program<'_>, file: FileId, source: &str) -> Vec<
             | TokenKind::DocumentEnd => Some(Kind::String),
             TokenKind::True | TokenKind::False | TokenKind::Null => Some(Kind::ConstantBuiltin),
             TokenKind::Variable | TokenKind::StringVariableName => {
-                if token.value.starts_with(b"$") {
-                    push(
-                        &mut captures,
-                        ByteRange {
-                            start,
-                            end: start + 1,
-                        },
-                        Kind::Operator,
-                    );
+                let variable = ByteRange { start, end };
+                if token.value == b"$" {
+                    emit(variable, Kind::Operator);
+                }
+                emit(variable, Kind::Variable);
+                if token.value.starts_with(b"$") && token.value.len() > 1 {
+                    emit((start..start + 1).into(), Kind::Operator);
                 }
                 if token.value == b"$this" {
-                    // Zed captures the name inside the enclosing variable.
-                    push(
-                        &mut captures,
-                        ByteRange {
-                            start: start + 1,
-                            end,
-                        },
-                        Kind::VariableBuiltin,
-                    );
+                    emit((start + 1..end).into(), Kind::VariableBuiltin);
                 }
-                Some(Kind::Variable)
+                None
             }
             TokenKind::LeftParenthesis
             | TokenKind::RightParenthesis
@@ -100,30 +113,15 @@ pub(super) fn collect(program: &Program<'_>, file: FileId, source: &str) -> Vec<
             kind if kind.is_cast() => {
                 // Mago includes the parentheses in a cast token; Zed captures
                 // its type separately from the punctuation.
-                push(
-                    &mut captures,
-                    ByteRange {
-                        start,
-                        end: start + 1,
-                    },
-                    Kind::Bracket,
-                );
-                push(
-                    &mut captures,
-                    ByteRange {
-                        start: end - 1,
-                        end,
-                    },
-                    Kind::Bracket,
-                );
+                emit((start..start + 1).into(), Kind::Bracket);
                 let inner = &token.value[1..token.value.len() - 1];
                 let leading = inner.len() - inner.trim_ascii_start().len();
                 let trailing = inner.len() - inner.trim_ascii_end().len();
-                push(
-                    &mut captures,
+                emit(
                     (start + 1 + leading as u32..end - 1 - trailing as u32).into(),
                     Kind::TypeBuiltin,
                 );
+                emit((end - 1..end).into(), Kind::Bracket);
                 None
             }
             kind if keyword(kind) => Some(Kind::Keyword),
@@ -138,7 +136,7 @@ pub(super) fn collect(program: &Program<'_>, file: FileId, source: &str) -> Vec<
                         end: start + (offset + segment.len()) as u32,
                     };
                     if segment.first().is_some_and(u8::is_ascii_uppercase) {
-                        push(&mut captures, range, Kind::Constructor);
+                        emit(range, Kind::Constructor);
                     }
                     let constant = segment.strip_prefix(b"_").unwrap_or(segment);
                     if constant.len() >= 2
@@ -147,7 +145,7 @@ pub(super) fn collect(program: &Program<'_>, file: FileId, source: &str) -> Vec<
                             .iter()
                             .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || *b == b'_')
                     {
-                        push(&mut captures, range, Kind::Constant);
+                        emit(range, Kind::Constant);
                     }
                 }
                 None
@@ -155,10 +153,10 @@ pub(super) fn collect(program: &Program<'_>, file: FileId, source: &str) -> Vec<
             _ => None,
         };
         if let Some(kind) = kind {
-            push(&mut captures, ByteRange { start, end }, kind);
+            emit(ByteRange { start, end }, kind);
         }
     }
-    CaptureWalker.walk_program(program, &mut captures);
+    captures.extend_from_slice(contextual);
     captures
 }
 
@@ -171,18 +169,35 @@ fn identifier_segments(value: &[u8]) -> impl Iterator<Item = (usize, &[u8])> {
     })
 }
 
-pub(super) fn push(captures: &mut Vec<Capture>, range: ByteRange, kind: Kind) {
-    if range.start < range.end {
+#[derive(Default)]
+struct Roles {
+    ordered: Vec<Capture>,
+    // Declaration names follow attributes. Selectors follow their receiver.
+    // Both are visited as leaves, innermost first for chained accesses.
+    pending: Vec<Capture>,
+}
+
+impl Roles {
+    fn leaf(&mut self, node: &impl HasSpan) {
+        if let Some(role) = self.pending.pop_if(|role| role.range == range(node)) {
+            self.ordered.push(role);
+        }
+    }
+}
+
+fn range(node: &impl HasSpan) -> ByteRange {
+    let span = node.span();
+    (span.start.offset..span.end.offset).into()
+}
+
+fn mark(captures: &mut Vec<Capture>, node: &impl HasSpan, kind: Kind) {
+    let range = range(node);
+    if !range.is_empty() {
         captures.push(Capture {
             range,
             kind: CaptureId(kind as u32),
         });
     }
-}
-
-fn mark(captures: &mut Vec<Capture>, node: &impl HasSpan, kind: Kind) {
-    let span = node.span();
-    push(captures, (span.start.offset..span.end.offset).into(), kind);
 }
 
 fn expression_name(captures: &mut Vec<Capture>, expression: &Expression<'_>, kind: Kind) {
@@ -199,121 +214,101 @@ fn member(captures: &mut Vec<Capture>, selector: &ClassLikeMemberSelector<'_>, k
 
 struct CaptureWalker;
 
-impl<'ast, 'arena> Walker<'ast, 'arena, Vec<Capture>> for CaptureWalker {
-    fn walk_in_hint(&self, hint: &'ast Hint<'arena>, captures: &mut Vec<Capture>) {
+impl<'ast, 'arena> Walker<'ast, 'arena, Roles> for CaptureWalker {
+    fn walk_in_local_identifier(&self, node: &'ast LocalIdentifier<'arena>, roles: &mut Roles) {
+        roles.leaf(node);
+    }
+
+    fn walk_in_direct_variable(&self, node: &'ast DirectVariable<'arena>, roles: &mut Roles) {
+        roles.leaf(node);
+    }
+
+    fn walk_in_hint(&self, hint: &'ast Hint<'arena>, roles: &mut Roles) {
         match hint {
-            Hint::Identifier(name) => mark(captures, name, Kind::Type),
+            Hint::Identifier(name) => mark(&mut roles.ordered, name, Kind::Type),
             Hint::Self_(name) | Hint::Parent(name) | Hint::Static(name) => {
-                mark(captures, name, Kind::Type)
+                mark(&mut roles.ordered, name, Kind::Type)
             }
             Hint::Parenthesized(_) | Hint::Nullable(_) | Hint::Union(_) | Hint::Intersection(_) => {
             }
-            _ => mark(captures, hint, Kind::TypeBuiltin),
+            _ => mark(&mut roles.ordered, hint, Kind::TypeBuiltin),
         }
     }
 
-    fn walk_in_function(&self, node: &'ast Function<'arena>, captures: &mut Vec<Capture>) {
-        mark(captures, &node.name, Kind::Function);
+    fn walk_in_function(&self, node: &'ast Function<'arena>, roles: &mut Roles) {
+        mark(&mut roles.pending, &node.name, Kind::Function);
     }
 
-    fn walk_in_method(&self, node: &'ast Method<'arena>, captures: &mut Vec<Capture>) {
-        mark(captures, &node.name, Kind::Method);
+    fn walk_in_method(&self, node: &'ast Method<'arena>, roles: &mut Roles) {
+        mark(&mut roles.pending, &node.name, Kind::Method);
     }
 
-    fn walk_in_function_call(&self, node: &'ast FunctionCall<'arena>, captures: &mut Vec<Capture>) {
-        expression_name(captures, node.function, Kind::Function);
+    fn walk_in_function_call(&self, node: &'ast FunctionCall<'arena>, roles: &mut Roles) {
+        expression_name(&mut roles.ordered, node.function, Kind::Function);
     }
 
-    fn walk_in_method_call(&self, node: &'ast MethodCall<'arena>, captures: &mut Vec<Capture>) {
-        member(captures, &node.method, Kind::Method);
+    fn walk_in_method_call(&self, node: &'ast MethodCall<'arena>, roles: &mut Roles) {
+        member(&mut roles.pending, &node.method, Kind::Method);
     }
 
     fn walk_in_null_safe_method_call(
         &self,
         node: &'ast NullSafeMethodCall<'arena>,
-        captures: &mut Vec<Capture>,
+        roles: &mut Roles,
     ) {
-        member(captures, &node.method, Kind::Method);
+        member(&mut roles.pending, &node.method, Kind::Method);
     }
 
-    fn walk_in_static_method_call(
-        &self,
-        node: &'ast StaticMethodCall<'arena>,
-        captures: &mut Vec<Capture>,
-    ) {
-        member(captures, &node.method, Kind::Function);
+    fn walk_in_static_method_call(&self, node: &'ast StaticMethodCall<'arena>, roles: &mut Roles) {
+        member(&mut roles.pending, &node.method, Kind::Function);
     }
 
-    fn walk_in_property_access(
-        &self,
-        node: &'ast PropertyAccess<'arena>,
-        captures: &mut Vec<Capture>,
-    ) {
-        member(captures, &node.property, Kind::Property);
+    fn walk_in_property_access(&self, node: &'ast PropertyAccess<'arena>, roles: &mut Roles) {
+        member(&mut roles.pending, &node.property, Kind::Property);
     }
 
     fn walk_in_null_safe_property_access(
         &self,
         node: &'ast NullSafePropertyAccess<'arena>,
-        captures: &mut Vec<Capture>,
+        roles: &mut Roles,
     ) {
-        member(captures, &node.property, Kind::Property);
+        member(&mut roles.pending, &node.property, Kind::Property);
     }
 
-    fn walk_in_plain_property(
-        &self,
-        node: &'ast PlainProperty<'arena>,
-        captures: &mut Vec<Capture>,
-    ) {
-        for item in &node.items {
-            mark(captures, item.variable(), Kind::Property);
+    fn walk_in_plain_property(&self, node: &'ast PlainProperty<'arena>, roles: &mut Roles) {
+        for item in node.items.iter().rev() {
+            mark(&mut roles.pending, item.variable(), Kind::Property);
         }
     }
 
     fn walk_in_class_constant_access(
         &self,
         node: &'ast ClassConstantAccess<'arena>,
-        captures: &mut Vec<Capture>,
+        roles: &mut Roles,
     ) {
         if let ClassLikeConstantSelector::Identifier(name) = &node.constant
             && !name.value.eq_ignore_ascii_case(b"class")
         {
-            mark(captures, name, Kind::Constant);
+            mark(&mut roles.pending, name, Kind::Constant);
         }
     }
 
-    fn walk_in_named_argument(
-        &self,
-        node: &'ast NamedArgument<'arena>,
-        captures: &mut Vec<Capture>,
-    ) {
-        mark(captures, &node.name, Kind::Parameter);
+    fn walk_in_named_argument(&self, node: &'ast NamedArgument<'arena>, roles: &mut Roles) {
+        mark(&mut roles.ordered, &node.name, Kind::Parameter);
     }
 
-    fn walk_in_instantiation(
-        &self,
-        node: &'ast Instantiation<'arena>,
-        captures: &mut Vec<Capture>,
-    ) {
+    fn walk_in_instantiation(&self, node: &'ast Instantiation<'arena>, roles: &mut Roles) {
         if let Expression::Self_(keyword) | Expression::Parent(keyword) = node.class {
-            mark(captures, keyword, Kind::Constructor);
+            mark(&mut roles.ordered, keyword, Kind::Constructor);
         }
     }
 
-    fn walk_in_composite_string(
-        &self,
-        node: &'ast CompositeString<'arena>,
-        captures: &mut Vec<Capture>,
-    ) {
-        mark(captures, node, Kind::String);
+    fn walk_in_composite_string(&self, node: &'ast CompositeString<'arena>, roles: &mut Roles) {
+        mark(&mut roles.ordered, node, Kind::String);
     }
 
-    fn walk_in_literal_string(
-        &self,
-        node: &'ast LiteralString<'arena>,
-        captures: &mut Vec<Capture>,
-    ) {
-        mark(captures, node, Kind::String);
+    fn walk_in_literal_string(&self, node: &'ast LiteralString<'arena>, roles: &mut Roles) {
+        mark(&mut roles.ordered, node, Kind::String);
     }
 }
 
