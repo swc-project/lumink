@@ -80,18 +80,6 @@ impl Projection<'_> {
             token.end() - u32::from(trailing_dot)
         };
         self.add((token.start..number_end).into(), scope);
-        if extends_dot {
-            self.add(
-                (token.end()..token.end() + 1).into(),
-                &["punctuation.separator.dot.decimal.rust"],
-            );
-            self.covered_until = token.end() + 1;
-        } else if trailing_dot {
-            self.add(
-                (token.end() - 1..token.end()).into(),
-                &["keyword.operator.access.dot.rust"],
-            );
-        }
         let suffix = [
             "isize", "usize", "i128", "u128", "i16", "i32", "i64", "u16", "u32", "u64", "f32",
             "f64", "i8", "u8",
@@ -99,13 +87,7 @@ impl Projection<'_> {
         .into_iter()
         .find(|suffix| text.ends_with(suffix));
         let end = suffix.map_or(text.len(), |suffix| text.len() - suffix.len());
-        if suffix.is_some() {
-            self.add(
-                (token.start + end as u32..token.end()).into(),
-                &["entity.name.type.numeric.rust"],
-            );
-        }
-        if scope == ["constant.numeric.decimal.rust"] {
+        if decimal {
             if let Some(dot) = text[..end].find('.')
                 && !trailing_dot
             {
@@ -136,6 +118,24 @@ impl Projection<'_> {
                     &["constant.numeric.decimal.exponent.mantissa.rust"],
                 );
             }
+        }
+        if suffix.is_some() {
+            self.add(
+                (token.start + end as u32..token.end()).into(),
+                &["entity.name.type.numeric.rust"],
+            );
+        }
+        if extends_dot {
+            self.add(
+                (token.end()..token.end() + 1).into(),
+                &["punctuation.separator.dot.decimal.rust"],
+            );
+            self.covered_until = token.end() + 1;
+        } else if trailing_dot {
+            self.add(
+                (token.end() - 1..token.end()).into(),
+                &["keyword.operator.access.dot.rust"],
+            );
         }
     }
 
@@ -196,6 +196,9 @@ impl Projection<'_> {
             quote_scope,
         );
         let body_end = if closed { end_quote } else { text.len() };
+        if !raw {
+            self.string_contents(token, quote + 1, body_end, !character);
+        }
         if closed {
             self.add(
                 (token.start + end_quote as u32..token.start + end_quote as u32 + 1).into(),
@@ -207,9 +210,6 @@ impl Projection<'_> {
                     &["punctuation.definition.string.raw.rust"],
                 );
             }
-        }
-        if !raw {
-            self.string_contents(token, quote + 1, body_end, !character);
         }
     }
 
