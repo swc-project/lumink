@@ -73,6 +73,25 @@ decimal MB/s of source. After warming up, each case doubles its batch size
 until a batch takes at least 3 ms and reports the median of nine fresh batches.
 Each iteration drops its output inside the loop to bound memory use.
 
+## CodSpeed
+
+The `codspeed` feature builds one Criterion target for each language crate:
+`go`, `graphql`, `lua`, `markdown`, `php`, `python`, `rust`, `toml`, `typescript`
+and `yaml`. The `typescript` target measures the six TypeScript-family variants.
+Each target times the same operations on the same samples as the wall time
+runner. The case IDs have the form `<language>/<size>/<operation>/<arch>`, for
+example `rust/large/highlight_html/syntax_only/zed/x86_64`, so CodSpeed reports
+each architecture as separate benchmarks.
+
+The build script embeds the samples in the binaries, because CI builds them on
+one machine and runs them on another. Fetch the inputs before the build.
+Without CodSpeed, the targets run as ordinary Criterion benchmarks:
+
+```sh
+cargo run -p lumink-benchmarks --example fetch_corpus
+cargo bench -p lumink-benchmarks --features codspeed --bench rust
+```
+
 ## CPU instructions and allocations
 
 On Linux with Valgrind and `gungraun-runner` 0.20.1 installed, run the
