@@ -1,7 +1,5 @@
 //! JSON scopes over the shared recovering JavaScript expression AST and tokens.
 
-use std::collections::HashSet;
-
 use lumink_core::{InvalidOutput, VscodeSyntax};
 use swc_next_ecma_ast::{Ast, GetSpan, NodeKindData, Span};
 use swc_next_ecma_parser::{Token, TokenTag};
@@ -25,7 +23,8 @@ struct Container {
 pub(crate) struct Projection<'a, 'ast> {
     ast: &'a Ast<'ast>,
     plan: Plan,
-    keys: HashSet<Span>,
+    keys: Vec<Span>,
+    next_key: usize,
     containers: Vec<Container>,
     active: Vec<usize>,
     next: usize,
@@ -49,7 +48,8 @@ impl<'a, 'ast> Collector<'a, 'ast> {
             projection: Projection {
                 ast,
                 plan,
-                keys: HashSet::new(),
+                keys: Vec::new(),
+                next_key: 0,
                 containers: Vec::new(),
                 active: Vec::new(),
                 next: 0,
@@ -97,7 +97,7 @@ impl Pass for Collector<'_, '_> {
             NodeKindData::ArrayExpression(node) => self.container(node.span(self.ast), true),
             NodeKindData::ObjectProperty(node) => {
                 let key = node.key(self.ast).span(self.ast);
-                self.projection.keys.insert(key);
+                self.projection.keys.push(key);
                 if let Some(colon) = self
                     .index
                     .after(key.end)
@@ -219,7 +219,16 @@ impl TokenProjection for Projection<'_, '_> {
 
 impl Projection<'_, '_> {
     fn string(&mut self, span: Span) {
-        let key = self.keys.contains(&span);
+        // Property keys and string tokens both follow source order. Recovery
+        // can also produce non-string keys, which have no matching string.
+        while self
+            .keys
+            .get(self.next_key)
+            .is_some_and(|key| key.start < span.start)
+        {
+            self.next_key += 1;
+        }
+        let key = self.keys.get(self.next_key) == Some(&span);
         let text = &self.ast.source()[span.start as usize..span.end as usize];
         self.plan.token(
             span,
