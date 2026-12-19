@@ -59,6 +59,14 @@ impl<'a> TokenIndex<'a> {
             .map(|index| self.tokens[self.significant[index]])
     }
 
+    // In a truncated expression the last closing delimiter may belong to a
+    // child. Only the opener paired with that token can end its scope here.
+    pub(super) fn closing(&self, span: TextRange, kind: TokenKind) -> Option<Token> {
+        let open = self.at(span.start());
+        let close = self.tokens[*self.pairs.get(&open)?];
+        (close.kind() == kind && close.end() == span.end()).then_some(close)
+    }
+
     pub(super) fn top_level(&self, within: TextRange) -> impl Iterator<Item = Token> + '_ {
         let mut index = self.at(within.start());
         std::iter::from_fn(move || {

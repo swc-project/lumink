@@ -9,16 +9,20 @@ use ruff_text_size::{Ranged, TextRange, TextSize};
 
 impl Projection<'_> {
     pub(super) fn arguments(&mut self, span: TextRange, inheritance: bool) {
+        self.argument_group(span.start(), span, inheritance);
+    }
+
+    // Chained calls share one arguments scope from the first opening
+    // parenthesis through the last call's matching closing parenthesis.
+    fn argument_group(&mut self, start: TextSize, last: TextRange, inheritance: bool) {
+        let span = TextRange::new(start, last.end());
         let Some(open) = self.index.top_level(span).next() else {
             return;
         };
         if open.kind() != TokenKind::Lpar {
             return;
         }
-        let close = self
-            .index
-            .before(span.end())
-            .filter(|token| token.kind() == TokenKind::Rpar);
+        let close = self.index.closing(last, TokenKind::Rpar);
         let end = close.map_or(span.end(), |token| token.start());
         let interior = TextRange::new(open.end(), end.max(open.end()));
         if inheritance {
@@ -165,10 +169,7 @@ impl Projection<'_> {
             inner = call;
         }
         self.call_target(&inner.func, outer.end());
-        self.arguments(
-            TextRange::new(inner.arguments.start(), outer.arguments.end()),
-            false,
-        );
+        self.argument_group(inner.arguments.start(), outer.arguments.range(), false);
         self.visit_expr(&inner.func);
         let previous = self.inheritance;
         self.inheritance = false;

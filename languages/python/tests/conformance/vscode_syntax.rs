@@ -125,6 +125,13 @@ fn both_syntaxes_keep_the_existing_combined_only_contract() {
 #[test]
 fn every_character_prefix_preserves_original_coordinates_and_semantics() {
     for source in [
+        "outer[inner[x]]",
+        "f(g(x))",
+        "factory()(g(x))",
+        "def fn(x=g(x)) -> tuple[tuple[int]]: pass",
+        "(obj.attr)[value]",
+        "lambda x=(lambda y: f(y)): x",
+        "lambda x=lambda y: y: x",
         include_str!("../inputs/syntax/definitions.py"),
         include_str!("../inputs/syntax/strings.py"),
         include_str!("../inputs/syntax/unicode.py"),
@@ -164,4 +171,57 @@ fn every_character_prefix_preserves_original_coordinates_and_semantics() {
             }
         }
     }
+}
+
+#[test]
+fn truncated_calls_and_subscripts_keep_the_outer_arguments_open() {
+    for (source, outer, arguments) in [
+        (
+            "f(g(x)",
+            "meta.function-call.python",
+            "meta.function-call.arguments.python",
+        ),
+        (
+            "factory()(g(x)",
+            "meta.function-call.python",
+            "meta.function-call.arguments.python",
+        ),
+        (
+            "outer[inner[x]",
+            "meta.item-access.python",
+            "meta.item-access.arguments.python",
+        ),
+    ] {
+        let document =
+            tokenize_with_syntax(&mut Python, source, Mode::SyntaxOnly, SyntaxMode::Vscode)
+                .unwrap();
+        let (range, scopes) = document.vscode_syntax().unwrap().runs().last().unwrap();
+        assert_eq!(range, (source.len() as u32 - 1..source.len() as u32).into());
+        assert_eq!(
+            scopes.to_vec(),
+            [
+                "source.python",
+                outer,
+                arguments,
+                outer,
+                "punctuation.definition.arguments.end.python"
+            ],
+            "{source}"
+        );
+    }
+}
+
+#[test]
+fn subscripts_open_on_the_bracket_after_a_parenthesized_receiver() {
+    let source = "(obj.attr)[key]";
+    let document =
+        tokenize_with_syntax(&mut Python, source, Mode::SyntaxOnly, SyntaxMode::Vscode).unwrap();
+    let delimiters: Vec<_> = document
+        .vscode_syntax()
+        .unwrap()
+        .runs()
+        .filter(|(_, scopes)| scopes.contains("punctuation.definition.arguments.begin.python"))
+        .map(|(range, _)| &source[range.start as usize..range.end as usize])
+        .collect();
+    assert_eq!(delimiters, ["["]);
 }

@@ -256,20 +256,27 @@ impl<'a> Visitor<'a> for Projection<'_> {
                             special
                         },
                     );
-                    if let Some(open) = self.index.after(name.end()) {
+                    // The receiver can be parenthesized, as in (obj.attr)[key].
+                    let suffix = TextRange::new(name.end().min(subscript.end()), subscript.end());
+                    let open = self
+                        .index
+                        .top_level(suffix)
+                        .find(|token| token.kind() == TokenKind::Lsqb);
+                    if let Some(open) = open {
                         self.leaf(
                             open.range(),
                             &["punctuation.definition.arguments.begin.python"],
                         );
-                        let closed = self.text(subscript.range()).ends_with(']');
-                        let end = subscript.end() - TextSize::new(u32::from(closed));
+                        let brackets = TextRange::new(open.start(), subscript.end());
+                        let close = self.index.closing(brackets, TokenKind::Rsqb);
+                        let end = close.map_or(subscript.end(), |token| token.start());
                         self.layer(
                             TextRange::new(open.end().min(end), end),
                             &["meta.item-access.arguments.python"],
                         );
-                        if closed {
+                        if let Some(close) = close {
                             self.leaf(
-                                TextRange::new(end, subscript.end()),
+                                close.range(),
                                 &["punctuation.definition.arguments.end.python"],
                             );
                         }
@@ -286,7 +293,13 @@ impl<'a> Visitor<'a> for Projection<'_> {
                 }
             }
             Expr::Lambda(lambda) => {
-                if let Some(colon) = self.header_colon(lambda.start(), lambda.body.start()) {
+                // Defaults can themselves contain lambdas, even when the
+                // outer header is incomplete.
+                let after = lambda
+                    .parameters
+                    .as_deref()
+                    .map_or(lambda.start(), Ranged::end);
+                if let Some(colon) = self.header_colon(after, lambda.body.start()) {
                     self.layer(
                         TextRange::new(lambda.start(), colon.end()),
                         &["meta.lambda-function.python"],

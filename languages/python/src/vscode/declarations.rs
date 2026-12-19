@@ -30,7 +30,7 @@ impl Projection<'_> {
     pub(super) fn parameters(&mut self, parameters: &Parameters, lambda: bool) {
         let span = parameters.range();
         let open = !lambda && self.text(span).starts_with('(');
-        let closed = !lambda && self.text(span).ends_with(')');
+        let closed = open && self.index.closing(span, TokenKind::Rpar).is_some();
         if !lambda {
             self.layer(span, &["meta.function.parameters.python"]);
             if open {
