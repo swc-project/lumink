@@ -177,6 +177,13 @@ pub(super) fn string(builder: &mut VscodeSyntaxBuilder, start: u32, text: &str, 
         },
         &["punctuation.definition.string.begin.go"],
     );
+    if import && quote == b'"' {
+        builder.push_layer((start + 1..end - 1).into(), &["entity.name.import.go"]);
+    } else if quote == b'\'' {
+        builder.push_layer((start + 1..end - 1).into(), &["constant.other.rune.go"]);
+    } else {
+        string_contents(builder, start, text.as_bytes(), quote);
+    }
     builder.push_layer(
         ByteRange {
             start: end - 1,
@@ -184,15 +191,9 @@ pub(super) fn string(builder: &mut VscodeSyntaxBuilder, start: u32, text: &str, 
         },
         &["punctuation.definition.string.end.go"],
     );
-    if import && quote == b'"' {
-        builder.push_layer((start + 1..end - 1).into(), &["entity.name.import.go"]);
-        return;
-    }
-    if quote == b'\'' {
-        builder.push_layer((start + 1..end - 1).into(), &["constant.other.rune.go"]);
-        return;
-    }
-    let bytes = text.as_bytes();
+}
+
+fn string_contents(builder: &mut VscodeSyntaxBuilder, start: u32, bytes: &[u8], quote: u8) {
     let mut cursor = 1;
     while cursor + 1 < bytes.len() {
         let (length, scopes) = if quote != b'`' && bytes[cursor] == b'\\' {
