@@ -103,7 +103,7 @@ jobs:
       # The build script embeds the corpus in the benchmarks, so the Macro
       # Runners do not need the inputs.
       - name: Fetch benchmark inputs
-        run: cargo run -p lumink-benchmarks --example fetch_corpus
+        run: cargo run --locked -p lumink-benchmarks --example fetch_corpus
       # codspeed-changes.mjs makes `bench-args` only from the fixed target
       # names in its TARGETS list.
       - name: Build walltime benchmarks
@@ -112,7 +112,7 @@ jobs:
         # Split BENCH_ARGS into one argument for each word.
         run: |
           # shellcheck disable=SC2086
-          cargo codspeed build -m walltime -p lumink-benchmarks --features codspeed $BENCH_ARGS
+          cargo codspeed build --locked -m walltime -p lumink-benchmarks --features codspeed $BENCH_ARGS
       # Artifacts do not keep the executable bit, so pack the binaries in a
       # tarball. Keep the debug info: CodSpeed uses it for profiles.
       - name: Pack walltime benchmarks

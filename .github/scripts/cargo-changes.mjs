@@ -263,6 +263,7 @@ function externalFingerprints(lock, workspace) {
  */
 export function changedLockPackages(base, head, packages) {
   const none = { packages: new Set(), devPackages: new Set() }
+  if (!base || !head) return { all: 'Cargo.lock was added or removed', ...none }
   const workspace = new Map(packages.map((pkg) => [pkg.name, devOnlyDependencies(pkg)]))
   let before
   let after
@@ -435,7 +436,8 @@ export function workspacePackages(root = ROOT) {
 /**
  * Reads the files that changed between `base` and HEAD, and the two versions
  * of the root `Cargo.toml` and `Cargo.lock` when they changed. A moved file
- * gives both of its paths.
+ * gives both of its paths. An added or deleted file has an empty string
+ * for the missing version.
  *
  * @param {string} base
  * @param {string} [root] The repository root.
@@ -443,16 +445,18 @@ export function workspacePackages(root = ROOT) {
  *   lock?: { base: string, head: string } }}
  */
 export function readChanges(base, root = ROOT) {
-  const files = run('git', ['diff', '--no-renames', '--name-only', '-z', base, 'HEAD', '--'], root)
-    .split('\0')
-    .filter(Boolean)
-  const versions = (file) => ({
-    base: run('git', ['show', `${base}:${file}`], root),
-    head: run('git', ['show', `HEAD:${file}`], root),
-  })
-  return {
-    files,
-    manifest: files.includes('Cargo.toml') ? versions('Cargo.toml') : undefined,
-    lock: files.includes('Cargo.lock') ? versions('Cargo.lock') : undefined,
+  // With rename detection disabled, each status is followed by exactly one path.
+  const diff = run('git', ['diff', '--no-renames', '--name-status', '-z', base, 'HEAD', '--'], root).split('\0')
+  const statuses = new Map()
+  for (let i = 0; i < diff.length - 1; i += 2) statuses.set(diff[i + 1], diff[i])
+
+  const versions = (file) => {
+    const status = statuses.get(file)
+    if (!status) return undefined
+    return {
+      base: status === 'A' ? '' : run('git', ['show', `${base}:${file}`], root),
+      head: status === 'D' ? '' : run('git', ['show', `HEAD:${file}`], root),
+    }
   }
+  return { files: [...statuses.keys()], manifest: versions('Cargo.toml'), lock: versions('Cargo.lock') }
 }
