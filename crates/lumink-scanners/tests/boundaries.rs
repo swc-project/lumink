@@ -1,0 +1,100 @@
+//! Check scanner output before core validation or theme composition.
+
+use std::cmp::Reverse;
+
+use lumink_core::{InvalidOutput, Language, Mode, TokenStreams};
+use lumink_scanners::*;
+
+fn check(language: &mut dyn Language<Error = InvalidOutput>, source: &str, mode: Mode) {
+    let meta = language.metadata();
+    let id = meta.language;
+    let TokenStreams::Zed { captures, semantic } = language.collect_tokens(source, mode).unwrap()
+    else {
+        panic!("expected Zed captures for {id}");
+    };
+    assert!(semantic.is_empty());
+    assert!(
+        captures.is_sorted_by_key(|c| (c.range.start, Reverse(c.range.end))),
+        "{id} {source:?}"
+    );
+    for capture in captures {
+        let range = capture.range.start as usize..capture.range.end as usize;
+        assert!(
+            !range.is_empty() && source.get(range).is_some(),
+            "{id} {source:?}"
+        );
+        assert!(!meta.capture_names[capture.kind.0 as usize].is_empty());
+    }
+
+    let TokenStreams::Vscode { syntax, semantic } = language
+        .collect_vscode_tokens(source, mode)
+        .unwrap()
+        .unwrap_or_else(|error| panic!("{id} {source:?} {error}"))
+    else {
+        panic!("expected VS Code scopes for {id}");
+    };
+    assert!(semantic.is_empty());
+    let mut end = 0;
+    for (range, stack) in syntax.runs() {
+        let range = range.start as usize..range.end as usize;
+        assert!(!stack.is_empty() && !range.is_empty());
+        assert!(
+            source[end..range.start]
+                .trim_matches(['\r', '\n'])
+                .is_empty(),
+            "{id} {source:?}"
+        );
+        end = range.end;
+        assert!(!source[range].contains(['\r', '\n']), "{id} {source:?}");
+    }
+    assert!(
+        source[end..].trim_matches(['\r', '\n']).is_empty(),
+        "{id} {source:?}"
+    );
+}
+
+fn exercise(mut language: impl Language<Error = InvalidOutput> + Default, sample: &str) {
+    assert_eq!(
+        language.metadata().modes,
+        [Mode::SyntaxOnly, Mode::Combined]
+    );
+    assert!(matches!(
+        language.collect_semantic_tokens(sample),
+        Err(InvalidOutput::UnsupportedMode(Mode::SemanticOnly))
+    ));
+    check(&mut language, sample, Mode::Combined);
+    for (at, _) in sample.char_indices() {
+        check(&mut language, &sample[..at], Mode::SyntaxOnly);
+    }
+    for input in [
+        "\u{feff}\r\n\0👋\r",
+        &"$(\"[{@(".repeat(128),
+        &"/*".repeat(256),
+    ] {
+        check(&mut language, input, Mode::SyntaxOnly);
+    }
+}
+
+#[test]
+fn scanners_recover_at_utf8_boundaries_and_eof() {
+    exercise(ini::Ini, "[配置]\r\nname = 'a\\b' ; 👋");
+    exercise(dotenv::Dotenv, "export NAME=\"👋${HOME}/目录\" # greeting");
+    exercise(
+        css::Css,
+        ".名:hover { color: var(--色, #369); width: calc(100% - 1px) }",
+    );
+    exercise(
+        scss::Scss,
+        "$x: 1; .item-#{$x} { &:hover { content: '👋' } }",
+    );
+    exercise(
+        less::Less,
+        "@x: 1; .item-@{x} { background: url('/图.png') }",
+    );
+    exercise(sass::Sass, ".名\r\n  color: rgb(1, 2, 3)\r\n  // 👋");
+    exercise(stylus::Stylus, "色 = #369\n.名\n  color 色");
+    exercise(
+        csharp::CSharp,
+        "class C { string M(int 数) => $\"数量 {数:00}\"; }",
+    );
+}

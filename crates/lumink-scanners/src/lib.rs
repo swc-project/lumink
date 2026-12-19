@@ -1,0 +1,52 @@
+//! Syntax highlighting for Lumink. Each language is a zero-sized type
+//! implementing [`lumink_core::Language`]. Related dialects share scanning
+//! code and can be registered independently.
+//!
+//! Both [`lumink_core::Mode::SyntaxOnly`] and [`lumink_core::Mode::Combined`]
+//! produce syntax without semantic tokens.
+//!
+//! ```
+//! # #[cfg(feature = "config")]
+//! # fn main() -> Result<(), Box<dyn std::error::Error>> {
+//! use lumink_core::{Mode, SyntaxMode, tokenize_with_syntax};
+//! use lumink_scanners::dotenv::Dotenv;
+//!
+//! let text = r#"HOST="${REGION}.example.org""#;
+//! let doc = tokenize_with_syntax(&mut Dotenv, text, Mode::SyntaxOnly, SyntaxMode::Zed)?;
+//! let names = doc.metadata().capture_names;
+//! let variable = doc.captures().unwrap().iter()
+//!     .find(|c| names[c.kind.0 as usize] == "string.escape").unwrap();
+//! assert_eq!(variable.range, (6..15).into());
+//! # Ok(())
+//! # }
+//! # #[cfg(not(feature = "config"))]
+//! # fn main() {}
+//! ```
+
+// Only a subset of the shared helpers and projection operations are used
+// in a single-family build. The default build checks them all.
+#[cfg_attr(not(feature = "all"), allow(dead_code))]
+mod ascii;
+#[cfg_attr(not(feature = "all"), allow(dead_code))]
+#[cfg(feature = "code")]
+mod code;
+#[cfg_attr(not(feature = "all"), allow(dead_code, unused_macros, unused_imports))]
+mod language;
+#[cfg_attr(not(feature = "all"), allow(dead_code))]
+#[cfg_attr(not(feature = "all"), allow(unused_macros, unused_imports))]
+mod projection;
+
+#[cfg_attr(not(feature = "all"), allow(unused_imports))]
+pub(crate) use {language::languages, projection::captures};
+
+#[cfg(feature = "csharp")]
+pub mod csharp;
+
+#[cfg(feature = "config")]
+mod config;
+#[cfg(feature = "config")]
+pub use config::*;
+#[cfg(feature = "stylesheet")]
+mod stylesheet;
+#[cfg(feature = "stylesheet")]
+pub use stylesheet::*;

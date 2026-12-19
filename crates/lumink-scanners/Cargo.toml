@@ -1,0 +1,43 @@
+[package]
+name = "lumink-scanners"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = ["crates-io"]
+license.workspace = true
+repository.workspace = true
+description = "Syntax highlighting with language-specific scanners for Lumink"
+include = ["src/**", "LICENSE-MIT", "LICENSE-APACHE"]
+
+[features]
+default = ["all"]
+all = [
+    "config", "csharp", "stylesheet",
+]
+
+# Shared identifier and literal scanning for code and embedded expressions.
+code = ["dep:unicode-ident"]
+
+# Hosts enable only the scanners they embed.
+config = []
+csharp = ["code"]
+stylesheet = []
+
+[[test]]
+name = "boundaries"
+path = "tests/boundaries.rs"
+required-features = ["all"]
+
+[[test]]
+name = "projections"
+path = "tests/projections/main.rs"
+required-features = ["all"]
+
+[dependencies]
+lumink-core.workspace = true
+memchr = "2"
+swc_next_simd = { workspace = true, features = ["memchr"] }
+unicode-ident = { version = "1", optional = true }
+
+[lints]
+workspace = true

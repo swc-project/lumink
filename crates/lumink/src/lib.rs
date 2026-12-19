@@ -3,6 +3,13 @@
 //! [`Highlighter::new`] highlights syntax by default. Use
 //! [`Highlighter::with_mode`] with [`Mode::Combined`] to add semantic colors.
 //!
+//! Individual language features use their language IDs. Hyphens become
+//! underscores in Rust paths. The `typescript` feature includes JavaScript,
+//! JSX and TSX. Enable `json` for JSON and JSONC. Syntax-only languages
+//! support [`Mode::Combined`] with an empty semantic stream.
+//!
+//! The default features include built-in themes for terminal rendering.
+//!
 //! ```
 //! # #[cfg(all(feature = "go", feature = "builtin_themes"))]
 //! # fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -42,29 +49,58 @@
 pub use lumink_core::*;
 
 #[cfg(feature = "dart")]
+#[doc(inline)]
 pub use lumink_language_dart as dart;
 #[cfg(feature = "go")]
+#[doc(inline)]
 pub use lumink_language_go as go;
 #[cfg(feature = "graphql")]
+#[doc(inline)]
 pub use lumink_language_graphql as graphql;
 #[cfg(feature = "json")]
+#[doc(inline)]
 pub use lumink_language_json as json;
 #[cfg(feature = "lua")]
+#[doc(inline)]
 pub use lumink_language_lua as lua;
 #[cfg(feature = "markdown")]
+#[doc(inline)]
 pub use lumink_language_markdown as markdown;
 #[cfg(feature = "php")]
+#[doc(inline)]
 pub use lumink_language_php as php;
 #[cfg(feature = "python")]
+#[doc(inline)]
 pub use lumink_language_python as python;
 #[cfg(feature = "rust")]
+#[doc(inline)]
 pub use lumink_language_rust as rust;
 #[cfg(feature = "toml")]
+#[doc(inline)]
 pub use lumink_language_toml as toml;
 #[cfg(feature = "typescript")]
+#[doc(inline)]
 pub use lumink_language_typescript as typescript;
 #[cfg(feature = "yaml")]
+#[doc(inline)]
 pub use lumink_language_yaml as yaml;
 
 #[cfg(feature = "builtin_themes")]
 pub use lumink_themes as themes;
+
+#[cfg(feature = "csharp")]
+pub use lumink_scanners::csharp;
+#[cfg(feature = "css")]
+pub use lumink_scanners::css;
+#[cfg(feature = "dotenv")]
+pub use lumink_scanners::dotenv;
+#[cfg(feature = "ini")]
+pub use lumink_scanners::ini;
+#[cfg(feature = "less")]
+pub use lumink_scanners::less;
+#[cfg(feature = "sass")]
+pub use lumink_scanners::sass;
+#[cfg(feature = "scss")]
+pub use lumink_scanners::scss;
+#[cfg(feature = "stylus")]
+pub use lumink_scanners::stylus;

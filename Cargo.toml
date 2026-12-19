@@ -19,6 +19,7 @@ sha2 = "0.11.3"
 swc_next_graphql_parser = "=0.12.0"
 swc_next_simd = "=0.10.1"
 lumink-core = { path = "crates/lumink-core", version = "0.1.0" }
+lumink-scanners = { path = "crates/lumink-scanners", version = "0.1.0", default-features = false }
 lumink-scope-macros = { path = "crates/lumink-scope-macros", version = "0.1.0" }
 lumink-parser-dart = { path = "parsers/dart", version = "0.1.0" }
 lumink-parser-go = { path = "parsers/go", version = "0.1.0" }

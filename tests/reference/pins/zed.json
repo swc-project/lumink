@@ -1,4 +1,15 @@
 {
+  "css": {
+    "crate": "tree-sitter-css",
+    "version": "0.23.2",
+    "checksum": "5ad6489794d41350d12a7fbe520e5199f688618f43aace5443980d1ddcf1b29e",
+    "src": "src",
+    "queryRepo": "zed-industries/zed",
+    "queryRevision": "e231594b6b8818ea8d668ee2eb73e1fb09300654",
+    "queries": {
+      "highlights": "crates/grammars/src/css/highlights.scm"
+    }
+  },
   "dart": {
     "repo": "UserNobody14/tree-sitter-dart",
     "revision": "6922ad29141e819773d6ffb0c6d2c27adefb5acc",

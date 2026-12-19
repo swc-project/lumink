@@ -1,0 +1,133 @@
+//! A scanner emits its own roles to exactly one statically selected projection.
+//! Known ranges can be nested directly. For constructs such as substitutions,
+//! reserve a parent at the opener and finish it after scanning its children.
+
+use std::ops::Range;
+
+use lumink_core::{
+    ByteRange, Capture, CaptureId, InvalidOutput, TokenStreams, VscodeSyntaxBuilder,
+};
+
+pub(crate) type Scopes = &'static [&'static str];
+
+/// All boundaries are absolute UTF-8 byte offsets. Emit parents first,
+/// siblings in source order and a matching close for each open, even at EOF.
+pub(crate) trait Sink<P> {
+    fn token(&mut self, part: P, range: Range<usize>);
+    fn open(&mut self, part: P, start: usize);
+    fn close(&mut self, end: usize);
+}
+
+fn bytes(range: Range<usize>) -> ByteRange {
+    (range.start as u32..range.end as u32).into()
+}
+
+pub(crate) struct Zed<F> {
+    classify: F,
+    captures: Vec<Capture>,
+    open: Vec<Option<usize>>,
+}
+
+impl<F> Zed<F> {
+    pub(crate) fn new(classify: F) -> Self {
+        Self {
+            classify,
+            captures: Vec::new(),
+            open: Vec::new(),
+        }
+    }
+
+    pub(crate) fn finish(self) -> TokenStreams {
+        debug_assert!(self.open.is_empty());
+        TokenStreams::Zed {
+            captures: self.captures,
+            semantic: Vec::new(),
+        }
+    }
+}
+
+impl<P, F: Fn(P) -> Option<CaptureId>> Sink<P> for Zed<F> {
+    #[inline]
+    fn token(&mut self, part: P, range: Range<usize>) {
+        if !range.is_empty()
+            && let Some(kind) = (self.classify)(part)
+        {
+            self.captures.push(Capture {
+                range: bytes(range),
+                kind,
+            });
+        }
+    }
+
+    fn open(&mut self, part: P, start: usize) {
+        let index = (self.classify)(part).map(|kind| {
+            let index = self.captures.len();
+            self.captures.push(Capture {
+                range: bytes(start..start),
+                kind,
+            });
+            index
+        });
+        self.open.push(index);
+    }
+
+    fn close(&mut self, end: usize) {
+        let Some(index) = self.open.pop().expect("no open capture") else {
+            return;
+        };
+        let range = &mut self.captures[index].range;
+        if range.start == end as u32 {
+            debug_assert_eq!(self.captures.len(), index + 1);
+            self.captures.pop();
+        } else {
+            range.end = end as u32;
+        }
+    }
+}
+
+pub(crate) struct Vscode<F> {
+    classify: F,
+    builder: VscodeSyntaxBuilder,
+}
+
+impl<F> Vscode<F> {
+    pub(crate) fn new(source: &str, root: Scopes, classify: F) -> Self {
+        let mut builder = VscodeSyntaxBuilder::new();
+        builder.push_layer(bytes(0..source.len()), root);
+        Self { classify, builder }
+    }
+
+    pub(crate) fn finish(self, source: &str) -> Result<TokenStreams, InvalidOutput> {
+        Ok(TokenStreams::Vscode {
+            syntax: self.builder.finish(source)?,
+            semantic: Vec::new(),
+        })
+    }
+}
+
+impl<P, F: Fn(P) -> Scopes> Sink<P> for Vscode<F> {
+    #[inline]
+    fn token(&mut self, part: P, range: Range<usize>) {
+        self.builder.push_layer(bytes(range), (self.classify)(part));
+    }
+
+    fn open(&mut self, part: P, start: usize) {
+        self.builder.open_layer(start as u32, (self.classify)(part));
+    }
+
+    fn close(&mut self, end: usize) {
+        self.builder.close_layer(end as u32);
+    }
+}
+
+// Keep numeric IDs aligned with the names exposed by the family.
+macro_rules! captures {
+    ($($variant:ident => $name:literal),+ $(,)?) => {
+        #[derive(Clone, Copy)]
+        #[repr(u32)]
+        pub(super) enum Kind { $($variant),+ }
+        pub(super) const NAMES: &[&str] = &[$($name),+];
+    };
+}
+
+pub(crate) use captures;

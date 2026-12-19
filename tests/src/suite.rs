@@ -39,9 +39,10 @@ fn directories(dir: &Path) -> BTreeSet<String> {
         .collect()
 }
 
-pub fn verify_languages(names: &[&str]) {
-    let registered: BTreeSet<_> = names.iter().map(|s| s.to_string()).collect();
+pub fn verify_languages(names: &[&str], scanners: &[&str]) {
+    let mut registered: BTreeSet<_> = names.iter().map(|s| s.to_string()).collect();
     assert_eq!(directories(&root().join("../languages")), registered);
+    registered.extend(scanners.iter().map(|s| s.to_string()));
     assert_eq!(directories(&root().join("languages")), registered);
     assert_eq!(profiles().into_keys().collect::<BTreeSet<_>>(), registered);
 }

@@ -23,6 +23,7 @@ lumink-language-toml.workspace = true
 lumink-language-json.workspace = true
 lumink-language-typescript.workspace = true
 lumink-language-yaml.workspace = true
+lumink-scanners = { workspace = true, features = ["stylesheet"] }
 lumink-theme-compiler = { workspace = true, features = ["source"] }
 serde_json = { workspace = true, features = ["preserve_order"] }
 lumink-themes.workspace = true
