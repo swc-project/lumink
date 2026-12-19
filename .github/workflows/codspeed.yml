@@ -23,8 +23,18 @@ on:
 permissions:
   contents: read
 
+# A pull request event that the `changes` job skips, for example a label other
+# than `Codspeed`, gets its own group. Otherwise it would cancel a measurement
+# in progress and measure nothing in its place.
 concurrency:
-  group: codspeed-${{ github.event.pull_request.number || github.ref }}
+  group: >-
+    ${{
+      (github.event_name == 'pull_request' &&
+      (!contains(github.event.pull_request.labels.*.name, 'Codspeed') ||
+      (github.event.action == 'labeled' && github.event.label.name != 'Codspeed')))
+      && format('codspeed-skipped-{0}', github.run_id)
+      || format('codspeed-{0}', github.event.pull_request.number || github.ref)
+    }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
