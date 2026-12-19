@@ -1,8 +1,8 @@
-use super::{Collector, Scopes, token_range};
+use super::{Plan, Scopes, token_range};
 use lumink_core::ByteRange;
 use mago_syntax::token::{Token, TokenKind as K};
 
-pub(super) fn token(plan: &mut Collector<'_>, token: Token<'_>) {
+pub(super) fn token(plan: &mut Plan<'_>, token: Token<'_>) {
     let r = token_range(token);
     let text = token.value;
     let scopes: Scopes = match token.kind {

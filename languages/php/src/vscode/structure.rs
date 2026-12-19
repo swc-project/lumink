@@ -155,7 +155,7 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
                     hint.span().end.offset
                 })
         };
-        plan.layer(ByteRange { start, end }, &["meta.function.php"]);
+        plan.after_prefix(ByteRange { start, end }, &["meta.function.php"]);
         plan.name(
             &node.name,
             if node.name.value == b"__construct" {
@@ -171,7 +171,7 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
         node: &'ast ArrowFunction<'arena>,
         plan: &mut Collector<'source>,
     ) {
-        plan.layer(
+        plan.after_prefix(
             (node.r#fn.span().start.offset..node.arrow.end.offset).into(),
             &["meta.function.closure.php"],
         );
@@ -185,7 +185,7 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
             .map_or(node.parameter_list.right_parenthesis.end.offset, |hint| {
                 hint.span().end.offset
             });
-        plan.layer(
+        plan.after_prefix(
             ByteRange {
                 start: node.function.span().start.offset,
                 end,
@@ -324,7 +324,7 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
         }
     }
     fn walk_in_method_call(&self, node: &'ast MethodCall<'arena>, plan: &mut Collector<'source>) {
-        plan.layer(
+        plan.after_prefix(
             (node.arrow.start.offset..node.argument_list.right_parenthesis.end.offset).into(),
             &["meta.method-call.php"],
         );
@@ -338,7 +338,7 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
         node: &'ast NullSafeMethodCall<'arena>,
         plan: &mut Collector<'source>,
     ) {
-        plan.layer(
+        plan.after_prefix(
             (node.question_mark_arrow.start.offset
                 ..node.argument_list.right_parenthesis.end.offset)
                 .into(),
@@ -354,7 +354,7 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
         node: &'ast StaticMethodCall<'arena>,
         plan: &mut Collector<'source>,
     ) {
-        plan.layer(
+        plan.after_prefix(
             (node.double_colon.start.offset..node.argument_list.right_parenthesis.end.offset)
                 .into(),
             &["meta.method-call.static.php"],
@@ -397,7 +397,7 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
             plan.name(variable, &["variable.other.class.php"]);
         }
     }
-    fn walk_in_binary(&self, node: &'ast Binary<'arena>, plan: &mut Collector<'source>) {
+    fn walk_out_binary(&self, node: &'ast Binary<'arena>, plan: &mut Collector<'source>) {
         if matches!(node.operator, BinaryOperator::Instanceof(_))
             && let Expression::Identifier(name) = node.rhs
         {
@@ -439,7 +439,7 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
                 .arguments
                 .last()
                 .map_or(close, |arg| close.max(arg.span().end.offset));
-            plan.layer(
+            plan.after_prefix(
                 (args.left_parenthesis.end.offset..end).into(),
                 &["meta.function-call.php"],
             );
@@ -447,7 +447,7 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
         }
     }
     fn walk_in_function(&self, node: &'ast Function<'arena>, plan: &mut Collector<'source>) {
-        plan.layer(
+        plan.after_prefix(
             ByteRange {
                 start: node.function.span().start.offset,
                 end: node
@@ -645,7 +645,10 @@ impl Collector<'_> {
         kind: ClassKind,
     ) {
         let (outer, body, entity, begin, end) = kind.scopes();
-        self.layer(
+        // Both the declaration and its body follow optional attributes.
+        // The body also follows the extends and implements clauses.
+        self.after_prefix((left.end.offset..right.start.offset).into(), body);
+        self.after_prefix(
             ByteRange {
                 start,
                 end: right.end.offset,
@@ -653,7 +656,6 @@ impl Collector<'_> {
             outer,
         );
         self.name(name, entity);
-        self.layer((left.end.offset..right.start.offset).into(), body);
         self.name(&left, begin);
         self.name(&right, end);
     }
@@ -661,12 +663,12 @@ impl Collector<'_> {
         let r = range(node.span());
         let text = &self.source[r.start as usize..r.end as usize];
         self.name(node, &[]);
-        if let Some(slash) = text.rfind('\\').filter(|_| namespace) {
+        let last = text.rfind('\\').filter(|_| namespace);
+        if let Some(slash) = last {
             self.layer(
                 (r.start..r.start + slash as u32 + 1).into(),
                 &["support.other.namespace.php"],
             );
-            self.layer((r.start + slash as u32 + 1..r.end).into(), terminal);
         } else {
             self.layer(r, terminal);
         }
@@ -675,6 +677,9 @@ impl Collector<'_> {
                 (r.start + offset as u32..r.start + offset as u32 + 1).into(),
                 &["punctuation.separator.inheritance.php"],
             );
+        }
+        if let Some(slash) = last {
+            self.layer((r.start + slash as u32 + 1..r.end).into(), terminal);
         }
     }
     fn return_type(&mut self, hint: Option<&FunctionLikeReturnTypeHint<'_>>) {

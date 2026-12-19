@@ -69,6 +69,28 @@ fn complete_native_stacks_for_each_input() {
 }
 
 #[test]
+fn chained_calls_and_strings_stay_inside_their_php_region() {
+    let source = r#"<?php factory()->run("\n"); ?>outside<?= $x ?>"#;
+    let document =
+        tokenize_with_syntax(&mut Php, source, Mode::SyntaxOnly, SyntaxMode::Vscode).unwrap();
+    let scopes_at = |text: &str| {
+        let offset = source.find(text).unwrap() as u32;
+        document
+            .vscode_syntax()
+            .unwrap()
+            .runs()
+            .find_map(|(range, scopes)| range.contains(&offset).then_some(scopes))
+            .unwrap()
+    };
+    assert!(scopes_at("factory").contains("meta.function-call.php"));
+    assert!(!scopes_at("factory").contains("meta.method-call.php"));
+    assert!(scopes_at(r"\n").contains("meta.method-call.php"));
+    assert!(scopes_at(r"\n").contains("string.quoted.double.php"));
+    assert_eq!(scopes_at("outside").to_vec(), ["text.html.php"]);
+    assert!(scopes_at("$x").contains("source.php"));
+}
+
+#[test]
 fn incomplete_constructors_contain_the_last_argument() {
     let source = "<?php new T((fn($a) => 1)((fn($";
     let document =

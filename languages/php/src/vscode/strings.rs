@@ -21,59 +21,9 @@ impl Collector<'_> {
             &["punctuation.definition.string.begin.php"],
         );
         if span.end > span.start + 1 && text.as_bytes().last().copied() == quote {
-            self.layer(
+            self.after_prefix(
                 (span.end - 1..span.end).into(),
                 &["punctuation.definition.string.end.php"],
-            );
-        }
-    }
-    pub(super) fn comment(&mut self, span: ByteRange, text: &[u8]) {
-        let doc = text.starts_with(b"/**") && text.get(3).is_some_and(u8::is_ascii_whitespace);
-        let block = text.starts_with(b"/*");
-        if !block {
-            let preceding = &self.source[..span.start as usize];
-            let start = preceding.rfind(['\r', '\n']).map_or(0, |i| i + 1);
-            if preceding[start..]
-                .bytes()
-                .all(|b| matches!(b, b' ' | b'\t'))
-            {
-                self.layer(
-                    (start as u32..span.start).into(),
-                    &["punctuation.whitespace.comment.leading.php"],
-                );
-            }
-        }
-        self.layer(
-            span,
-            if doc {
-                &["comment.block.documentation.phpdoc.php"]
-            } else if block {
-                &["comment.block.php"]
-            } else if text.starts_with(b"#") {
-                &["comment.line.number-sign.php"]
-            } else {
-                &["comment.line.double-slash.php"]
-            },
-        );
-        self.layer(
-            ByteRange {
-                start: span.start,
-                end: (span.start
-                    + if doc {
-                        3
-                    } else if block || text.starts_with(b"//") {
-                        2
-                    } else {
-                        1
-                    })
-                .min(span.end),
-            },
-            &["punctuation.definition.comment.php"],
-        );
-        if block && text.ends_with(b"*/") {
-            self.layer(
-                (span.end - 2..span.end).into(),
-                &["punctuation.definition.comment.php"],
             );
         }
     }
@@ -172,7 +122,7 @@ impl Collector<'_> {
         if !node.label.is_empty()
             && node.close.end.offset - node.close.start.offset >= node.label.len() as u32
         {
-            self.layer(
+            self.after_prefix(
                 (node.close.end.offset - node.label.len() as u32..node.close.end.offset).into(),
                 scope,
             );
@@ -186,4 +136,57 @@ pub(super) enum Quote {
     Single,
     Double,
     Shell,
+}
+
+impl super::Plan<'_> {
+    pub(super) fn comment(&mut self, span: ByteRange, text: &[u8]) {
+        let doc = text.starts_with(b"/**") && text.get(3).is_some_and(u8::is_ascii_whitespace);
+        let block = text.starts_with(b"/*");
+        if !block {
+            let preceding = &self.source[..span.start as usize];
+            let start = preceding.rfind(['\r', '\n']).map_or(0, |i| i + 1);
+            if preceding[start..]
+                .bytes()
+                .all(|b| matches!(b, b' ' | b'\t'))
+            {
+                self.layer(
+                    (start as u32..span.start).into(),
+                    &["punctuation.whitespace.comment.leading.php"],
+                );
+            }
+        }
+        self.layer(
+            span,
+            if doc {
+                &["comment.block.documentation.phpdoc.php"]
+            } else if block {
+                &["comment.block.php"]
+            } else if text.starts_with(b"#") {
+                &["comment.line.number-sign.php"]
+            } else {
+                &["comment.line.double-slash.php"]
+            },
+        );
+        self.layer(
+            ByteRange {
+                start: span.start,
+                end: (span.start
+                    + if doc {
+                        3
+                    } else if block || text.starts_with(b"//") {
+                        2
+                    } else {
+                        1
+                    })
+                .min(span.end),
+            },
+            &["punctuation.definition.comment.php"],
+        );
+        if block && text.ends_with(b"*/") {
+            self.layer(
+                (span.end - 2..span.end).into(),
+                &["punctuation.definition.comment.php"],
+            );
+        }
+    }
 }

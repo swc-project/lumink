@@ -24,8 +24,8 @@ struct Layer {
 
 struct Collector<'source> {
     source: &'source str,
-    tokens: Vec<Token<'source>>,
     layers: Vec<Layer>,
+    pending: Vec<Layer>,
     leaves: HashMap<(u32, u32), Scopes>,
     quotes: Vec<strings::Quote>,
     exception_hint: Option<ByteRange>,
@@ -38,25 +38,46 @@ pub(super) fn collect<'source>(
 ) -> Plan<'source> {
     let mut plan = Collector {
         source,
-        tokens: crate::collect::tokens(file, source).collect(),
         layers: Vec::new(),
+        pending: Vec::new(),
         leaves: HashMap::new(),
         quotes: Vec::new(),
         exception_hint: None,
     };
-    plan.layer((0..source.len() as u32).into(), &["text.html.php"]);
-    plan.php_regions();
     structure::Contexts.walk_program(program, &mut plan);
-    plan.project_tokens();
-    Plan {
+    plan.flush(u32::MAX);
+
+    let mut output = Plan {
         source,
-        layers: plan.layers,
-    }
+        contexts: plan.layers.into_iter().peekable(),
+        layers: Vec::new(),
+    };
+    output
+        .layers
+        .push(((0..source.len() as u32).into(), &["text.html.php"]));
+    output.project_tokens(file, &plan.leaves);
+    output
 }
 
 impl Collector<'_> {
+    // A CST node can describe a suffix before walking its prefix (e.g.
+    // the arrow in factory()->method()). Nested prefixes finish first.
+    fn after_prefix(&mut self, range: ByteRange, scopes: Scopes) {
+        if !range.is_empty() {
+            self.flush(range.start);
+            self.pending.push(Layer { range, scopes });
+        }
+    }
+
+    fn flush(&mut self, start: u32) {
+        while let Some(layer) = self.pending.pop_if(|l| l.range.start <= start) {
+            self.layers.push(layer);
+        }
+    }
+
     fn layer(&mut self, range: ByteRange, scopes: Scopes) {
         if range.start != range.end && !scopes.is_empty() {
+            self.flush(range.start);
             self.layers.push(Layer { range, scopes });
         }
     }
@@ -67,6 +88,29 @@ impl Collector<'_> {
         let r = range(node.span());
         self.leaves.insert((r.start, r.end), scopes);
     }
+}
+
+pub(super) struct Plan<'source> {
+    source: &'source str,
+    contexts: std::iter::Peekable<std::vec::IntoIter<Layer>>,
+    layers: Vec<(ByteRange, Scopes)>,
+}
+
+impl Plan<'_> {
+    fn layer(&mut self, range: ByteRange, scopes: Scopes) {
+        self.contexts_before(range);
+        self.layers.push((range, scopes));
+    }
+
+    fn contexts_before(&mut self, range: ByteRange) {
+        while let Some(layer) = self
+            .contexts
+            .next_if(|l| (l.range.start, Reverse(l.range.end)) <= (range.start, Reverse(range.end)))
+        {
+            self.layers.push((layer.range, layer.scopes));
+        }
+    }
+
     fn variable(&mut self, range: ByteRange, scopes: Scopes) {
         self.layer(range, scopes);
         if self.source.as_bytes().get(range.start as usize) == Some(&b'$') {
@@ -76,73 +120,35 @@ impl Collector<'_> {
             );
         }
     }
-    fn php_regions(&mut self) {
+
+    fn project_tokens(&mut self, file: FileId, leaves: &HashMap<(u32, u32), Scopes>) {
         let mut open = None;
-        for index in 0..self.tokens.len() {
-            let token = self.tokens[index];
+        for token in crate::collect::tokens(file, self.source) {
+            let r = token_range(token);
             match token.kind {
                 TokenKind::OpenTag | TokenKind::ShortOpenTag | TokenKind::EchoTag => {
-                    open = Some(token)
+                    open = Some(self.open_region(r));
+                    continue;
                 }
                 TokenKind::CloseTag => {
-                    if let Some(begin) = open.take() {
-                        self.php_region(begin, Some(token));
+                    if let Some((region, body)) = open.take() {
+                        self.layers[region].0.end = r.end;
+                        self.layers[body].0.end = r.start;
+                        self.layer(r, &["punctuation.section.embedded.end.php"]);
+                        self.layer((r.start..r.start + 1).into(), &["source.php"]);
                     }
+                    continue;
                 }
+                TokenKind::InlineText => continue,
                 _ => {}
             }
-        }
-        if let Some(begin) = open {
-            self.php_region(begin, None);
-        }
-    }
-    fn php_region(&mut self, begin: Token<'_>, end: Option<Token<'_>>) {
-        let opening = token_range(begin);
-        let closing = end.map(|t| token_range(t));
-        let finish = closing.map_or(self.source.len() as u32, |r| r.end);
-        let first_question = self.source[opening.end as usize..]
-            .find('?')
-            .map(|i| opening.end as usize + i);
-        let line = first_question.is_some_and(|i| self.source.as_bytes().get(i + 1) == Some(&b'>'));
-        self.layer(
-            (opening.start..finish).into(),
-            if line {
-                &["meta.embedded.line.php"]
-            } else {
-                &["meta.embedded.block.php"]
-            },
-        );
-        self.layer(opening, &["punctuation.section.embedded.begin.php"]);
-        self.layer(
-            (opening.end..closing.map_or(finish, |r| r.start)).into(),
-            &["source.php"],
-        );
-        if let Some(closing) = closing {
-            self.layer(closing, &["punctuation.section.embedded.end.php"]);
-            self.layer((closing.start..closing.start + 1).into(), &["source.php"]);
-        }
-    }
-    fn project_tokens(&mut self) {
-        for index in 0..self.tokens.len() {
-            let token = self.tokens[index];
-            let r = token_range(token);
-            if matches!(
-                token.kind,
-                TokenKind::OpenTag
-                    | TokenKind::ShortOpenTag
-                    | TokenKind::EchoTag
-                    | TokenKind::CloseTag
-                    | TokenKind::InlineText
-            ) {
-                continue;
-            }
-            if let Some(&scopes) = self.leaves.get(&(r.start, r.end)) {
+            if let Some(&scopes) = leaves.get(&(r.start, r.end)) {
                 if matches!(
                     token.kind,
                     TokenKind::Variable | TokenKind::StringVariableName
                 ) {
                     self.variable(r, scopes);
-                } else {
+                } else if !scopes.is_empty() {
                     self.layer(r, scopes);
                 }
                 continue;
@@ -150,22 +156,37 @@ impl Collector<'_> {
             lexical::token(self, token);
         }
     }
-}
 
-pub(super) struct Plan<'source> {
-    source: &'source str,
-    layers: Vec<Layer>,
-}
-
-impl Plan<'_> {
-    pub(super) fn finish(mut self) -> Result<VscodeSyntax, InvalidOutput> {
-        // Nest native PHP regions before registering them with the
-        // shared assembler. Equal envelopes retain CST/lexical registration order.
+    // The lexer owns PHP boundaries. Start both scopes at their actual
+    // positions and shorten them in place if a closing tag arrives.
+    fn open_region(&mut self, opening: ByteRange) -> (usize, usize) {
+        let end = self.source.len() as u32;
+        let line = self.source[opening.end as usize..]
+            .split_once('?')
+            .is_some_and(|(_, tail)| tail.starts_with('>'));
+        self.contexts_before((opening.start..end).into());
+        let region = self.layers.len();
+        self.layers.push((
+            (opening.start..end).into(),
+            if line {
+                &["meta.embedded.line.php"]
+            } else {
+                &["meta.embedded.block.php"]
+            },
+        ));
         self.layers
-            .sort_by_key(|layer| (layer.range.start, Reverse(layer.range.end)));
+            .push((opening, &["punctuation.section.embedded.begin.php"]));
+        let body = self.layers.len();
+        self.layers
+            .push(((opening.end..end).into(), &["source.php"]));
+        (region, body)
+    }
+
+    pub(super) fn finish(mut self) -> Result<VscodeSyntax, InvalidOutput> {
+        self.layers
+            .extend(self.contexts.map(|layer| (layer.range, layer.scopes)));
         self.layers
             .into_iter()
-            .map(|layer| (layer.range, layer.scopes))
             .collect::<VscodeSyntaxBuilder>()
             .finish(self.source)
     }
