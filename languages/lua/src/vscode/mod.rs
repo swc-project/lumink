@@ -23,7 +23,7 @@ struct Comment {
 
 pub(super) struct Collector<'source> {
     source: &'source str,
-    plan: VscodeSyntaxBuilder,
+    layers: Vec<(ByteRange, Scopes)>,
     headers: Vec<Header>,
     reserved: Vec<ByteRange>,
     comments: Vec<Comment>,
@@ -33,24 +33,23 @@ impl<'source> Collector<'source> {
     pub fn new(source: &'source str) -> Self {
         #[cfg(test)]
         crate::collect::record_syntax_collection();
-        let mut plan = VscodeSyntaxBuilder::new();
-        plan.push_layer((0..source.len() as u32).into(), &["source.lua"]);
         Self {
             source,
-            plan,
+            layers: Vec::new(),
             headers: Vec::new(),
             reserved: Vec::new(),
             comments: Vec::new(),
         }
     }
 
-    pub fn into_projection(mut self) -> Projection<'source> {
-        for comment in self.comments {
-            comments::collect(&mut self.plan, comment.range, &comment.tags, self.source);
-        }
+    pub fn into_projection(self) -> Projection<'source> {
+        let mut plan = VscodeSyntaxBuilder::new();
+        plan.push_layer((0..self.source.len() as u32).into(), &["source.lua"]);
         Projection {
             source: self.source,
-            plan: self.plan,
+            plan,
+            layers: self.layers.into_iter().peekable(),
+            comments: self.comments.into_iter().peekable(),
             headers: self.headers,
             reserved: self.reserved,
             header_index: 0,
@@ -78,7 +77,7 @@ impl crate::walk::Pass for Collector<'_> {
                     .children()
                     .find(|node| node.kind().to_syntax() == N::ClosureExpr)
                 {
-                    header(&mut self.plan, &mut self.headers, range.start, &closure);
+                    header(&mut self.layers, &mut self.headers, range.start, &closure);
                 }
             }
             N::ClosureExpr => {
@@ -87,11 +86,11 @@ impl crate::walk::Pass for Collector<'_> {
                     .filter_map(|element| element.into_token())
                     .any(|token| token.kind().to_token() == T::TkFunction)
                 {
-                    header(&mut self.plan, &mut self.headers, range.start, node);
+                    header(&mut self.layers, &mut self.headers, range.start, node);
                 }
             }
             N::LabelStat => {
-                self.plan.push_layer(range, &["string.tag.lua"]);
+                self.layers.push((range, &["string.tag.lua"]));
                 for token in node
                     .children_with_tokens()
                     .filter_map(|element| element.into_token())
@@ -102,13 +101,13 @@ impl crate::walk::Pass for Collector<'_> {
                         } else {
                             &["punctuation.section.embedded.end.lua"]
                         };
-                        self.plan.push_layer(token_range(&token), scopes);
+                        self.layers.push((token_range(&token), scopes));
                     }
                 }
                 self.reserved.push(range);
             }
             N::Attribute => {
-                self.plan.push_layer(range, &["storage.type.attribute.lua"]);
+                self.layers.push((range, &["storage.type.attribute.lua"]));
                 self.reserved.push(range);
             }
             N::Comment => {
@@ -126,6 +125,8 @@ impl crate::walk::Pass for Collector<'_> {
 pub(super) struct Projection<'source> {
     source: &'source str,
     plan: VscodeSyntaxBuilder,
+    layers: std::iter::Peekable<std::vec::IntoIter<(ByteRange, Scopes)>>,
+    comments: std::iter::Peekable<std::vec::IntoIter<Comment>>,
     headers: Vec<Header>,
     reserved: Vec<ByteRange>,
     header_index: usize,
@@ -136,6 +137,13 @@ pub(super) struct Projection<'source> {
 impl Projection<'_> {
     pub fn token(&mut self, token: &LuaSyntaxToken) {
         let range = token_range(token);
+        // Replay the CST contexts at their first leaf, before its lexical scope.
+        while let Some((context, scopes)) = self.layers.next_if(|(r, _)| r.start <= range.start) {
+            self.plan.push_layer(context, scopes);
+        }
+        while let Some(comment) = self.comments.next_if(|c| c.range.start <= range.start) {
+            comments::collect(&mut self.plan, comment.range, &comment.tags, self.source);
+        }
         while self
             .reserved
             .get(self.reserved_index)
@@ -227,7 +235,7 @@ impl Projection<'_> {
 }
 
 fn header(
-    plan: &mut VscodeSyntaxBuilder,
+    layers: &mut Vec<(ByteRange, Scopes)>,
     headers: &mut Vec<Header>,
     start: u32,
     closure: &LuaSyntaxNode,
@@ -243,8 +251,8 @@ fn header(
         start,
         end: parameters.end,
     };
-    plan.push_layer(range, &["meta.function.lua"]);
-    plan.push_layer(parameters, &["meta.parameter.lua"]);
+    layers.push((range, &["meta.function.lua"]));
+    layers.push((parameters, &["meta.parameter.lua"]));
     headers.push(Header { range, parameters });
 }
 

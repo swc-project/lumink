@@ -132,14 +132,14 @@ pub(super) fn string(plan: &mut VscodeSyntaxBuilder, source: &str, range: ByteRa
         (range.start..(range.start + delimiter as u32).min(range.end)).into(),
         &["punctuation.definition.string.begin.lua"],
     );
+    if !long {
+        escapes(plan, text, range.start);
+    }
     if closed {
         plan.push_layer(
             (range.end - delimiter as u32..end as u32).into(),
             &["punctuation.definition.string.end.lua"],
         );
-    }
-    if !long {
-        escapes(plan, text, range.start);
     }
 }
 
