@@ -3,12 +3,12 @@
 //! Contexts are emitted before their children. Physical-line prefixes stay
 //! outside nested contexts, as they do in the bundled Markdown grammar.
 
-use std::ops::Range;
+use std::{cmp::Reverse, ops::Range};
 
 use crate::parser::{
     SourceLine, Span, SyntaxCursor, SyntaxKind, SyntaxPart, SyntaxRole, SyntaxView,
 };
-use lumink_core::{InvalidOutput, VscodeSyntax, VscodeSyntaxBuilder};
+use lumink_core::{ByteRange, InvalidOutput, VscodeSyntax, VscodeSyntaxBuilder};
 
 type Scopes = &'static [&'static str];
 
@@ -48,17 +48,93 @@ pub(crate) fn project(
     let mut projection = Projection {
         source,
         lines: root.lines(),
-        layers: VscodeSyntaxBuilder::new(),
+        layers: Layers::default(),
     };
-    projection.layer(0..source.len(), ROOT);
+    projection
+        .layers
+        .builder
+        .push_layer((0..source.len() as u32).into(), ROOT);
     projection.visit(*root, Frame::default(), &mut Scratch::default());
-    projection.layers.finish(source)
+    projection.layers.builder.finish(source)
 }
 
 struct Projection<'a> {
     source: &'a str,
     lines: &'a [SourceLine],
-    layers: VscodeSyntaxBuilder,
+    layers: Layers,
+}
+
+type Layer = (ByteRange, Scopes);
+
+// The parser supplies physical fragments, fields and children in source
+// order, but a later line of a parent can follow a child on the first line.
+// Keep one cursor per open stream and consume its prefix as children arrive.
+#[derive(Default)]
+struct Layers {
+    builder: VscodeSyntaxBuilder,
+    entries: Vec<Layer>,
+    streams: Vec<Stream>,
+}
+
+struct Stream {
+    remaining: Range<usize>,
+    // First pending byte in this stream or any of its ancestors.
+    next: u32,
+}
+
+impl Layers {
+    fn defer(&mut self) {
+        let first = self.streams.last().map_or(0, |s| s.remaining.end);
+        if first < self.entries.len() {
+            let start = self.entries[first].0.start;
+            let next = self.streams.last().map_or(start, |s| s.next.min(start));
+            self.streams.push(Stream {
+                remaining: first..self.entries.len(),
+                next,
+            });
+        }
+    }
+
+    fn finish(&mut self, depth: usize) {
+        while self.streams.len() > depth {
+            let stream = self.streams.pop().unwrap();
+            for index in stream.remaining {
+                self.emit(self.entries[index]);
+            }
+        }
+        self.entries
+            .truncate(self.streams.last().map_or(0, |s| s.remaining.end));
+    }
+
+    fn emit(&mut self, (range, scopes): Layer) {
+        if self.streams.last().is_some_and(|s| s.next <= range.start) {
+            self.before(self.streams.len() - 1, range);
+        }
+        self.builder.push_layer(range, scopes);
+    }
+
+    fn before(&mut self, i: usize, range: ByteRange) {
+        let mut next = u32::MAX;
+        while !self.streams[i].remaining.is_empty() {
+            let (outer, names) = self.entries[self.streams[i].remaining.start];
+            if (outer.start, Reverse(outer.end)) > (range.start, Reverse(range.end)) {
+                next = outer.start;
+                break;
+            }
+            self.streams[i].remaining.start += 1;
+            if i != 0 && self.streams[i - 1].next <= outer.start {
+                self.before(i - 1, outer);
+            }
+            self.builder.push_layer(outer, names);
+        }
+        if i != 0 {
+            if self.streams[i - 1].next <= range.start {
+                self.before(i - 1, range);
+            }
+            next = next.min(self.streams[i - 1].next);
+        }
+        self.streams[i].next = next;
+    }
 }
 
 #[derive(Default)]
@@ -69,20 +145,25 @@ struct Scratch {
 
 impl Projection<'_> {
     fn visit(&mut self, node: SyntaxCursor<'_>, mut frame: Frame<'_>, scratch: &mut Scratch) {
-        if node.kind == SyntaxKind::Table {
-            frame.in_table = self.is_table(&node);
+        match node.kind {
+            SyntaxKind::Text => return self.literal_punctuation(&node),
+            SyntaxKind::HardBreak | SyntaxKind::SoftBreak | SyntaxKind::Blank => return,
+            SyntaxKind::Table => frame.in_table = self.is_table(&node),
+            _ => {}
         }
         let lines = node.container_lines().map(|iter| {
             let mut buffer = scratch.container_lines.pop().unwrap_or_default();
             buffer.extend(iter);
             buffer
         });
+        let depth = self.layers.streams.len();
         self.node(
             &node,
             frame,
             lines.as_deref().unwrap_or_default(),
             &mut scratch.fields,
         );
+        self.layers.defer();
         let context = match lines.as_deref() {
             Some(lines) => Some(Context {
                 lines,
@@ -93,10 +174,12 @@ impl Projection<'_> {
         };
         let mut list_scope = None;
         node.for_each_child(|child| {
+            let outer = self.layers.streams.len();
             let mut carried_list =
                 matches!(node.kind, SyntaxKind::List { .. }) && frame.carried_list;
             if let Some(scope) = list_scope {
                 let (began, continues) = self.carry_list(&child, context, scope);
+                self.layers.defer();
                 carried_list |= began;
                 if !continues {
                     list_scope = None;
@@ -121,7 +204,13 @@ impl Projection<'_> {
                 },
                 scratch,
             );
+            if self.layers.streams.len() > outer {
+                self.layers.finish(outer);
+            }
         });
+        if self.layers.streams.len() > depth {
+            self.layers.finish(depth);
+        }
         if let Some(mut buffer) = lines {
             buffer.clear();
             scratch.container_lines.push(buffer);
@@ -222,8 +311,8 @@ impl Projection<'_> {
                     self.autolink(node, text);
                 }
             }
-            SyntaxKind::Text => self.literal_punctuation(node),
-            SyntaxKind::Blank
+            SyntaxKind::Text
+            | SyntaxKind::Blank
             | SyntaxKind::Raw
             | SyntaxKind::Ignore
             | SyntaxKind::Cell
@@ -241,8 +330,11 @@ impl Projection<'_> {
     }
 
     fn layer(&mut self, range: Range<usize>, scopes: Scopes) {
-        self.layers
-            .push_layer((range.start as u32..range.end as u32).into(), scopes);
+        if !range.is_empty() && !scopes.is_empty() {
+            self.layers
+                .entries
+                .push(((range.start as u32..range.end as u32).into(), scopes));
+        }
     }
 
     fn span(&mut self, span: Span, scopes: Scopes) {
@@ -250,24 +342,34 @@ impl Projection<'_> {
     }
 
     fn fragments(&mut self, node: &SyntaxCursor<'_>, scopes: Scopes) {
-        self.field(node, node.span, scopes);
+        // The first fragment encloses the node's first child. Only line
+        // continuations can be interleaved with descendants.
+        let mut fragments = node.fragments().filter(|f| {
+            !f.is_empty() && !matches!(self.source.as_bytes().get(f.start), Some(b'\r' | b'\n'))
+        });
+        if let Some(first) = fragments.next() {
+            self.layers
+                .emit(((first.start as u32..first.end as u32).into(), scopes));
+        }
+        for fragment in fragments {
+            self.layers
+                .entries
+                .push(((fragment.start as u32..fragment.end as u32).into(), scopes));
+        }
+        self.layers.defer();
     }
 
     fn field(&mut self, node: &SyntaxCursor<'_>, field: Span, scopes: Scopes) {
-        let mut fragments = node.fragments_in(field);
-        let Some(mut range) = fragments.next() else {
-            return;
-        };
-        for fragment in fragments {
-            // The layer builder already breaks runs at physical line endings.
-            if range.end == fragment.start {
-                range.end = fragment.end;
-            } else {
-                self.span(range, scopes);
-                range = fragment;
+        // The parser separates physical content from line endings. Preserve
+        // that split so a lazy continuation can leave its quote or list.
+        for fragment in node.fragments_in(field) {
+            if !matches!(
+                self.source.as_bytes().get(fragment.start),
+                Some(b'\r' | b'\n')
+            ) {
+                self.span(fragment, scopes);
             }
         }
-        self.span(range, scopes);
     }
 
     fn carry_list(
@@ -362,6 +464,7 @@ impl Projection<'_> {
             }
             self.layer(start..line.ending.start, scope);
         }
+        self.layers.defer();
         for part in node.parts {
             match part.role {
                 SyntaxRole::Marker => {
@@ -399,9 +502,15 @@ impl Projection<'_> {
     }
 
     fn block(&mut self, node: &SyntaxCursor<'_>, context: Option<Context<'_>>, scopes: Scopes) {
-        for range in block_line_ranges(self.lines, node.span, context) {
+        let mut lines = block_line_ranges(self.lines, node.span, context);
+        if let Some(first) = lines.next() {
+            self.layers
+                .emit(((first.start as u32..first.end as u32).into(), scopes));
+        }
+        for range in lines {
             self.layer(range, scopes);
         }
+        self.layers.defer();
     }
 
     fn heading(
@@ -439,24 +548,32 @@ impl Projection<'_> {
             _ => &["heading.6.markdown"],
         };
         self.layer(opening.span.start..node.span.end, level_scope);
+        self.span(opening.span, &["punctuation.definition.heading.markdown"]);
         if let Some(content) = node.heading_content() {
             self.field(node, content, SECTION);
         }
-        for part in parts.iter().filter(|part| part.role == SyntaxRole::Marker) {
+        for part in parts
+            .iter()
+            .filter(|part| part.role == SyntaxRole::Marker)
+            .skip(1)
+        {
             self.span(part.span, &["punctuation.definition.heading.markdown"]);
         }
     }
 
     fn fence(&mut self, parts: &[SyntaxPart]) {
-        for part in parts.iter().filter(|part| part.role == SyntaxRole::Marker) {
-            self.span(part.span, &["punctuation.definition.markdown"]);
-        }
-        if let Some(language) = parts.iter().find(|part| part.role == SyntaxRole::Language) {
-            let end = parts
-                .iter()
-                .find(|part| part.role == SyntaxRole::Info)
-                .map_or(language.span.end, |part| part.span.end);
-            self.layer(language.span.start..end, &["fenced_code.block.language"]);
+        for part in parts {
+            match part.role {
+                SyntaxRole::Marker => self.span(part.span, &["punctuation.definition.markdown"]),
+                SyntaxRole::Language => {
+                    let end = parts
+                        .iter()
+                        .find(|p| p.role == SyntaxRole::Info)
+                        .map_or(part.span.end, |p| p.span.end);
+                    self.layer(part.span.start..end, &["fenced_code.block.language"]);
+                }
+                _ => {}
+            }
         }
     }
 
@@ -520,7 +637,7 @@ impl Projection<'_> {
                     if source.get(start + 1).is_none_or(|byte| {
                         !byte.is_ascii_alphabetic() && !matches!(*byte, b'/' | b'?' | b'$' | b'!')
                     }) {
-                        self.layer(start..start + 1, &["meta.other.valid-bracket.markdown"]);
+                        self.punctuation(start, &["meta.other.valid-bracket.markdown"]);
                     }
                     continue;
                 }
@@ -529,8 +646,8 @@ impl Projection<'_> {
                     end += 1;
                 }
                 let invalid_name = end > start + 1 && end < fragment.end && source[end] == b';';
-                self.layer(
-                    start..start + 1,
+                self.punctuation(
+                    start,
                     if invalid_name {
                         &["invalid.illegal.ambiguous-ampersand.html"]
                     } else {
@@ -539,6 +656,11 @@ impl Projection<'_> {
                 );
             }
         }
+    }
+
+    fn punctuation(&mut self, start: usize, scopes: Scopes) {
+        let start = start as u32;
+        self.layers.emit(((start..start + 1).into(), scopes));
     }
 
     fn escape(&mut self, node: &SyntaxCursor<'_>) {
@@ -577,23 +699,14 @@ impl Projection<'_> {
                 &["punctuation.definition.link.title.begin.markdown"]
             },
         );
-        self.span(
-            close.span,
-            if image {
-                &["punctuation.definition.link.description.end.markdown"]
-            } else {
-                &["punctuation.definition.link.title.end.markdown"]
-            },
-        );
-        for part in parts.iter().filter(|part| part.role == SyntaxRole::Label) {
-            self.field(
-                node,
-                part.span,
-                if image { IMAGE_TITLE } else { LINK_TITLE },
-            );
-        }
+        let title = title_bounds(parts);
         for part in parts {
             match part.role {
+                SyntaxRole::Label => self.field(
+                    node,
+                    part.span,
+                    if image { IMAGE_TITLE } else { LINK_TITLE },
+                ),
                 SyntaxRole::Destination => {
                     self.field(node, part.span, if image { IMAGE_URL } else { URL })
                 }
@@ -601,35 +714,43 @@ impl Projection<'_> {
                     self.field(node, part.span, REFERENCE)
                 }
                 SyntaxRole::Title => self.field(node, part.span, TITLE),
+                SyntaxRole::Marker if part.span == close.span => self.span(
+                    close.span,
+                    if image {
+                        &["punctuation.definition.link.description.end.markdown"]
+                    } else {
+                        &["punctuation.definition.link.title.end.markdown"]
+                    },
+                ),
+                SyntaxRole::Marker if part.span.start >= close.span.end => {
+                    let marker = part;
+                    let byte = self.source.as_bytes()[marker.span.start];
+                    let title_start = title.is_some_and(|(start, _)| start == marker.span.end);
+                    let title_end = title.is_some_and(|(_, end)| end == marker.span.start);
+                    let scopes: Scopes = if title_start {
+                        &[
+                            "string.other.link.description.title.markdown",
+                            "punctuation.definition.string.begin.markdown",
+                        ]
+                    } else if title_end {
+                        &[
+                            "string.other.link.description.title.markdown",
+                            "punctuation.definition.string.end.markdown",
+                        ]
+                    } else {
+                        match byte {
+                            b'(' | b')' => &["punctuation.definition.metadata.markdown"],
+                            b'<' | b'>' => &["punctuation.definition.link.markdown"],
+                            b'[' | b']' if image => &["punctuation.definition.constant.markdown"],
+                            b'[' => &["punctuation.definition.constant.begin.markdown"],
+                            b']' => &["punctuation.definition.constant.end.markdown"],
+                            _ => &[],
+                        }
+                    };
+                    self.span(marker.span, scopes);
+                }
                 _ => {}
             }
-        }
-        let title = title_bounds(parts);
-        for marker in markers {
-            let byte = self.source.as_bytes()[marker.span.start];
-            let title_start = title.is_some_and(|(start, _)| start == marker.span.end);
-            let title_end = title.is_some_and(|(_, end)| end == marker.span.start);
-            let scopes: Scopes = if title_start {
-                &[
-                    "string.other.link.description.title.markdown",
-                    "punctuation.definition.string.begin.markdown",
-                ]
-            } else if title_end {
-                &[
-                    "string.other.link.description.title.markdown",
-                    "punctuation.definition.string.end.markdown",
-                ]
-            } else {
-                match byte {
-                    b'(' | b')' => &["punctuation.definition.metadata.markdown"],
-                    b'<' | b'>' => &["punctuation.definition.link.markdown"],
-                    b'[' | b']' if image => &["punctuation.definition.constant.markdown"],
-                    b'[' => &["punctuation.definition.constant.begin.markdown"],
-                    b']' => &["punctuation.definition.constant.end.markdown"],
-                    _ => &[],
-                }
-            };
-            self.span(marker.span, scopes);
         }
     }
 
@@ -680,6 +801,8 @@ impl Projection<'_> {
     fn link_definition(&mut self, node: &SyntaxView<'_, '_>) {
         self.fragments(node, &["meta.link.reference.def.markdown"]);
         let parts = node.parts;
+        let source = self.source.as_bytes();
+        let title = title_bounds(parts);
         for part in parts {
             match part.role {
                 SyntaxRole::Label => self.field(node, part.span, REFERENCE),
@@ -688,34 +811,32 @@ impl Projection<'_> {
                 }
                 SyntaxRole::Destination => self.field(node, part.span, URL),
                 SyntaxRole::Title => self.field(node, part.span, TITLE),
+                SyntaxRole::Marker => {
+                    let start = part.span.start;
+                    let title_start = title.is_some_and(|(first, _)| first == part.span.end);
+                    let title_end = title.is_some_and(|(_, last)| last == start);
+                    if title_start || title_end {
+                        self.span(
+                            part.span,
+                            if title_start {
+                                &[
+                                    "string.other.link.description.title.markdown",
+                                    "punctuation.definition.string.begin.markdown",
+                                ]
+                            } else {
+                                &[
+                                    "string.other.link.description.title.markdown",
+                                    "punctuation.definition.string.end.markdown",
+                                ]
+                            },
+                        );
+                    } else if matches!(source[start], b'[' | b']') {
+                        self.span(part.span, &["punctuation.definition.constant.markdown"]);
+                    } else if matches!(source[start], b'<' | b'>') {
+                        self.span(part.span, &["punctuation.definition.link.markdown"]);
+                    }
+                }
                 _ => {}
-            }
-        }
-        let source = self.source.as_bytes();
-        let title = title_bounds(parts);
-        for part in parts.iter().filter(|part| part.role == SyntaxRole::Marker) {
-            let start = part.span.start;
-            let title_start = title.is_some_and(|(first, _)| first == part.span.end);
-            let title_end = title.is_some_and(|(_, last)| last == start);
-            if title_start || title_end {
-                self.span(
-                    part.span,
-                    if title_start {
-                        &[
-                            "string.other.link.description.title.markdown",
-                            "punctuation.definition.string.begin.markdown",
-                        ]
-                    } else {
-                        &[
-                            "string.other.link.description.title.markdown",
-                            "punctuation.definition.string.end.markdown",
-                        ]
-                    },
-                );
-            } else if matches!(source[start], b'[' | b']') {
-                self.span(part.span, &["punctuation.definition.constant.markdown"]);
-            } else if matches!(source[start], b'<' | b'>') {
-                self.span(part.span, &["punctuation.definition.link.markdown"]);
             }
         }
     }

@@ -64,3 +64,30 @@ fn multiline_link_fields_exclude_the_quote_prefix() {
         );
     }
 }
+
+#[test]
+fn nested_continuations_reopen_outer_scopes_before_link_fields() {
+    let source = "> - A **[first\n>   second](<a&amp;b>)**\n";
+    let document =
+        tokenize_with_syntax(&mut Markdown, source, Mode::SyntaxOnly, SyntaxMode::Vscode).unwrap();
+    let offset = source.find("amp").unwrap() as u32;
+    let (_, scopes) = document
+        .vscode_syntax()
+        .unwrap()
+        .runs()
+        .find(|(range, _)| range.contains(&offset))
+        .unwrap();
+    assert_eq!(
+        scopes.to_vec(),
+        [
+            "text.html.markdown",
+            "markup.quote.markdown",
+            "markup.list.unnumbered.markdown",
+            "meta.paragraph.markdown",
+            "markup.bold.markdown",
+            "meta.link.inline.markdown",
+            "markup.underline.link.markdown",
+            "constant.character.entity.named.amp.html",
+        ]
+    );
+}
