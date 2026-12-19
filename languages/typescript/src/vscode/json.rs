@@ -59,7 +59,7 @@ impl<'a, 'ast> Collector<'a, 'ast> {
 
     fn container(&mut self, span: Span, array: bool) {
         let source = self.ast.source().as_bytes();
-        let (left, right) = if array { (b'[', b']') } else { (b'{', b'}') };
+        let left = if array { b'[' } else { b'{' };
         self.projection.plan.add(
             span,
             if array {
@@ -75,16 +75,6 @@ impl<'a, 'ast> Collector<'a, 'ast> {
                     scopes!("punctuation.definition.array.begin.json")
                 } else {
                     scopes!("punctuation.definition.dictionary.begin.json")
-                },
-            );
-        }
-        if span.end > span.start && source.get(span.end as usize - 1) == Some(&right) {
-            self.projection.plan.add(
-                Span::new(span.end - 1, span.end),
-                if array {
-                    scopes!("punctuation.definition.array.end.json")
-                } else {
-                    scopes!("punctuation.definition.dictionary.end.json")
                 },
             );
         }
@@ -136,45 +126,40 @@ impl Pass for Collector<'_, '_> {
             _ => {}
         }
     }
+
+    // Emit the closing bracket after its children so nested JSON containers
+    // already form an ordered stream before comments are added.
+    fn exit(&mut self, node: NodeKindData) {
+        let (span, array) = match node {
+            NodeKindData::ObjectExpression(node) => (node.span(self.ast), false),
+            NodeKindData::ArrayExpression(node) => (node.span(self.ast), true),
+            _ => return,
+        };
+        let source = self.ast.source().as_bytes();
+        let right = if array { b']' } else { b'}' };
+        if span.end > span.start && source.get(span.end as usize - 1) == Some(&right) {
+            self.projection.plan.add(
+                Span::new(span.end - 1, span.end),
+                if array {
+                    scopes!("punctuation.definition.array.end.json")
+                } else {
+                    scopes!("punctuation.definition.dictionary.end.json")
+                },
+            );
+        }
+    }
 }
 
 impl TokenProjection for Projection<'_, '_> {
     type Output = Result<VscodeSyntax, InvalidOutput>;
 
     fn begin_tokens(&mut self) {
-        for comment in self.ast.comments() {
-            let span = comment.span;
-            let text = &self.ast.source()[span.start as usize..span.end as usize];
-            let block = text.starts_with("/*");
-            let doc = text.starts_with("/**") && !text.starts_with("/**/");
-            self.plan.add(
-                span,
-                if doc {
-                    scopes!("comment.block.documentation.json")
-                } else if block {
-                    scopes!("comment.block.json")
-                } else {
-                    scopes!("comment.line.double-slash.js")
-                },
-            );
-            self.plan.add(
-                Span::new(
-                    span.start,
-                    (span.start + if doc { 3 } else { 2 }).min(span.end),
-                ),
-                scopes!("punctuation.definition.comment.json"),
-            );
-            if block && text.ends_with("*/") {
-                self.plan.add(
-                    Span::new(span.end - 2, span.end),
-                    scopes!("punctuation.definition.comment.json"),
-                );
-            }
-        }
+        self.plan.begin_tokens();
     }
 
     fn token(&mut self, token: Token, _: bool) {
         let span = token.span();
+        self.plan.comments_before(self.ast, span.start);
         while self
             .active
             .last()
@@ -196,10 +181,10 @@ impl TokenProjection for Projection<'_, '_> {
         match token.tag() {
             TokenTag::StringLiteral => self.string(span),
             TokenTag::True | TokenTag::False | TokenTag::NullLiteral => {
-                self.plan.add(span, scopes!("constant.language.json"))
+                self.plan.token(span, scopes!("constant.language.json"))
             }
-            TokenTag::Minus => self.plan.add(span, scopes!("constant.numeric.json")),
-            TokenTag::Comma => self.plan.add(
+            TokenTag::Minus => self.plan.token(span, scopes!("constant.numeric.json")),
+            TokenTag::Comma => self.plan.token(
                 span,
                 if self
                     .active
@@ -212,7 +197,7 @@ impl TokenProjection for Projection<'_, '_> {
                 },
             ),
             tag if tag.is_numeric_literal() => {
-                self.plan.add(span, scopes!("constant.numeric.json"))
+                self.plan.token(span, scopes!("constant.numeric.json"))
             }
             _ => {}
         }
@@ -228,7 +213,7 @@ impl TokenProjection for Projection<'_, '_> {
             ..
         } = self;
         drop((keys, containers, active));
-        plan.finish(ast.source())
+        plan.finish(ast)
     }
 }
 
@@ -236,7 +221,7 @@ impl Projection<'_, '_> {
     fn string(&mut self, span: Span) {
         let key = self.keys.contains(&span);
         let text = &self.ast.source()[span.start as usize..span.end as usize];
-        self.plan.add(
+        self.plan.token(
             span,
             if key {
                 scopes!("string.json", "support.type.property-name.json")
@@ -244,7 +229,7 @@ impl Projection<'_, '_> {
                 scopes!("string.quoted.double.json")
             },
         );
-        self.plan.add(
+        self.plan.token(
             Span::new(span.start, span.start + 1),
             if key {
                 scopes!("punctuation.support.type.property-name.begin.json")
@@ -252,16 +237,6 @@ impl Projection<'_, '_> {
                 scopes!("punctuation.definition.string.begin.json")
             },
         );
-        if text.len() > 1 && text.ends_with('"') {
-            self.plan.add(
-                Span::new(span.end - 1, span.end),
-                if key {
-                    scopes!("punctuation.support.type.property-name.end.json")
-                } else {
-                    scopes!("punctuation.definition.string.end.json")
-                },
-            );
-        }
         let mut consumed = 0;
         for (offset, _) in text.match_indices('\\') {
             if offset < consumed {
@@ -282,12 +257,22 @@ impl Projection<'_, '_> {
             let valid = (next == 'u' && length == 5)
                 || matches!(next, '"' | '\\' | '/' | 'b' | 'f' | 'n' | 'r' | 't');
             consumed = offset + 1 + length;
-            self.plan.add(
+            self.plan.token(
                 Span::new(span.start + offset as u32, span.start + consumed as u32),
                 if valid {
                     scopes!("constant.character.escape.json")
                 } else {
                     scopes!("invalid.illegal.unrecognized-string-escape.json")
+                },
+            );
+        }
+        if text.len() > 1 && text.ends_with('"') {
+            self.plan.token(
+                Span::new(span.end - 1, span.end),
+                if key {
+                    scopes!("punctuation.support.type.property-name.end.json")
+                } else {
+                    scopes!("punctuation.definition.string.end.json")
                 },
             );
         }

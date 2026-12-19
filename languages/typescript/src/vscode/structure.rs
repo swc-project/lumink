@@ -128,7 +128,8 @@ impl Collector<'_, '_> {
 
     pub(super) fn class(&mut self, declaration: Class) {
         let ast = self.ast;
-        self.plan.add(
+        // A decorator can precede the export keyword that starts this scope.
+        self.plan.after_prefix(
             self.exported(declaration.span(ast)),
             scopes!("meta.class.ts"),
         );

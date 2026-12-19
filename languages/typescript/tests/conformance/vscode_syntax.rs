@@ -128,3 +128,43 @@ fn check_semantics(path: &Path) {
 fn syntax_selection_preserves_raw_and_lsp_semantic_output_for_all_fixtures() {
     check_semantics(&Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/inputs"));
 }
+
+#[test]
+fn decorators_before_export_and_nested_templates_preserve_scope_order() {
+    let source = r#"@dec
+export class C {
+    f<T>(this: C, xs: T[]) {
+        return `\n${xs[key()]} \t${`inner ${xs[0]}`}`;
+    }
+}"#;
+    let document = tokenize_with_syntax(
+        &mut TypeScript::default(),
+        source,
+        Mode::SyntaxOnly,
+        SyntaxMode::Vscode,
+    )
+    .unwrap();
+    let scopes_at = |text: &str| {
+        let offset = source.find(text).unwrap() as u32;
+        document
+            .vscode_syntax()
+            .unwrap()
+            .runs()
+            .find_map(|(range, scopes)| range.contains(&offset).then_some(scopes))
+            .unwrap()
+    };
+    assert_eq!(
+        scopes_at("@").to_vec(),
+        ["source.ts", "meta.decorator.ts", "punctuation.decorator.ts"]
+    );
+    assert!(scopes_at("export").contains("meta.class.ts"));
+    assert!(scopes_at("key").contains("meta.element.access.ts"));
+    assert!(scopes_at(r"\t").contains("constant.character.escape.ts"));
+    assert_eq!(
+        scopes_at("inner")
+            .iter_rev()
+            .filter(|&s| s == "string.template.ts")
+            .count(),
+        2
+    );
+}

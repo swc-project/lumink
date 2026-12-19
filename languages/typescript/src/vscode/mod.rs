@@ -101,61 +101,23 @@ impl TokenProjection for Projection<'_, '_> {
     type Output = Result<VscodeSyntax, InvalidOutput>;
 
     fn begin_tokens(&mut self) {
-        let source = self.ast.source();
-        for comment in self.ast.comments() {
-            let span = comment.span;
-            let text = &source[span.start as usize..span.end as usize];
-            let block = text.starts_with("/*");
-            let documentation = text.starts_with("/**") && !text.starts_with("/**/");
-            let scope = if documentation {
-                scopes!("comment.block.documentation.ts")
-            } else if block {
-                scopes!("comment.block.ts")
-            } else {
-                scopes!("comment.line.double-slash.ts")
-            };
-            self.plan.add(span, scope);
-            let opening = if documentation { 3 } else { 2 };
-            self.plan.add(
-                Span::new(span.start, (span.start + opening).min(span.end)),
-                scopes!("punctuation.definition.comment.ts"),
-            );
-            if block && text.ends_with("*/") {
-                self.plan.add(
-                    Span::new(span.end - 2, span.end),
-                    scopes!("punctuation.definition.comment.ts"),
-                );
-            }
-            if !block {
-                let start = source[..span.start as usize]
-                    .rfind(['\n', '\r'])
-                    .map_or(0, |index| index + 1);
-                if source[start..span.start as usize]
-                    .bytes()
-                    .all(|byte| matches!(byte, b' ' | b'\t'))
-                {
-                    self.plan.add(
-                        Span::new(start as u32, span.start),
-                        scopes!("punctuation.whitespace.comment.leading.ts"),
-                    );
-                }
-            }
-        }
+        self.plan.begin_tokens();
     }
 
     fn token(&mut self, token: Token, _: bool) {
         let span = token.span();
+        self.plan.comments_before(self.ast, span.start);
         let scopes = self.leaves.get(&span).copied().unwrap_or_else(|| {
             lexical::classify(
                 token.tag(),
                 &self.ast.source()[span.start as usize..span.end as usize],
             )
         });
-        self.plan.add(span, scopes);
+        self.plan.token(span, scopes);
     }
 
     fn finish(self) -> Self::Output {
-        self.plan.finish(self.ast.source())
+        self.plan.finish(self.ast)
     }
 }
 
@@ -274,25 +236,34 @@ impl Collector<'_, '_> {
             } else {
                 scopes!("meta.definition.variable.ts", "variable.other.readwrite.ts")
             };
-            let end = declarator
-                .init(ast)
-                .and_then(|init| self.index.before(init.span(ast).start))
-                .filter(|token| token.tag() == TokenTag::Assign)
-                .map_or_else(
-                    || {
-                        self.tail(
-                            declarator.span(ast).end,
-                            &[TokenTag::Comma, TokenTag::Semicolon],
-                        )
-                    },
-                    |token| token.span().start,
-                );
-            self.plan.add(
-                Span::new(name.span(ast).start, end),
-                scopes!("meta.var-single-variable.expr.ts"),
-            );
             self.name(name.span(ast), scopes);
         }
+    }
+
+    fn declarator(&mut self, declarator: swc_next_ecma_ast::VariableDeclarator) {
+        let ast = self.ast;
+        let BindingPatternData::BindingIdentifier(name) =
+            ast.binding_pattern_data(declarator.id(ast))
+        else {
+            return;
+        };
+        let end = declarator
+            .init(ast)
+            .and_then(|init| self.index.before(init.span(ast).start))
+            .filter(|token| token.tag() == TokenTag::Assign)
+            .map_or_else(
+                || {
+                    self.tail(
+                        declarator.span(ast).end,
+                        &[TokenTag::Comma, TokenTag::Semicolon],
+                    )
+                },
+                |token| token.span().start,
+            );
+        self.plan.add(
+            Span::new(name.span(ast).start, end),
+            scopes!("meta.var-single-variable.expr.ts"),
+        );
     }
 
     fn function(&mut self, function: swc_next_ecma_ast::Function) {
@@ -328,13 +299,13 @@ impl Collector<'_, '_> {
         }
     }
 
-    // SWC visits a typed this parameter before FormalParameters. Register
-    // the parent scope here and skip it when FormalParameters arrives.
+    // SWC visits a typed this parameter before FormalParameters. Open the
+    // parameter list after the type parameters, before this annotation.
     fn this_parameter(&mut self, params: swc_next_ecma_ast::FormalParameters) {
         let span = params.span(self.ast);
         if self.ast.source().as_bytes().get(span.start as usize) == Some(&b'(') {
             self.this_params.push(span);
-            self.plan.add(span, scopes!("meta.parameters.ts"));
+            self.plan.after_prefix(span, scopes!("meta.parameters.ts"));
         }
     }
 
@@ -415,7 +386,7 @@ impl Collector<'_, '_> {
                 self.index.before(property.start),
                 self.index.after(property.end),
             ) {
-                self.plan.add(
+                self.plan.after_prefix(
                     Span::new(left.span().start, right.span().end),
                     scopes!("meta.element.access.ts"),
                 );
@@ -493,34 +464,41 @@ impl Collector<'_, '_> {
             Span::new(span.start, span.start + 1),
             scopes!("punctuation.definition.string.template.begin.ts"),
         );
-        self.plan.add(
+        self.plan.after_prefix(
             Span::new(span.end - 1, span.end),
             scopes!("punctuation.definition.string.template.end.ts"),
         );
-        let mut previous = None;
-        for index in quasis.iter() {
-            let quasi = ast.get_node_in_sub_range(index).span(ast);
-            lexical::escapes(&mut self.plan, ast.source(), quasi);
-            if let Some(start) = previous {
-                self.plan.add(
-                    Span::new(start, quasi.start),
-                    scopes!("meta.template.expression.ts"),
-                );
-                self.plan.add(
-                    Span::new(start, start + 2),
-                    scopes!("punctuation.definition.template-expression.begin.ts"),
-                );
-                self.plan.add(
-                    Span::new(start + 2, quasi.start - 1),
-                    scopes!("meta.embedded.line.ts"),
-                );
-                self.plan.add(
-                    Span::new(quasi.start - 1, quasi.start),
-                    scopes!("punctuation.definition.template-expression.end.ts"),
-                );
-            }
-            previous = Some(quasi.end);
+        // SWC visits all quasis before the expressions. Save the boundaries
+        // right to left so each expression opens before its first child.
+        let mut quasis = quasis
+            .iter()
+            .rev()
+            .map(|i| ast.get_node_in_sub_range(i).span(ast));
+        let Some(mut next) = quasis.next() else {
+            return;
+        };
+        for quasi in quasis {
+            self.plan.quasi(ast.source(), next);
+            let (start, end) = (quasi.end, next.start);
+            self.plan.after_prefix(
+                Span::new(end - 1, end),
+                scopes!("punctuation.definition.template-expression.end.ts"),
+            );
+            self.plan.after_prefix(
+                Span::new(start + 2, end - 1),
+                scopes!("meta.embedded.line.ts"),
+            );
+            self.plan.after_prefix(
+                Span::new(start, start + 2),
+                scopes!("punctuation.definition.template-expression.begin.ts"),
+            );
+            self.plan.after_prefix(
+                Span::new(start, end),
+                scopes!("meta.template.expression.ts"),
+            );
+            next = quasi;
         }
+        self.plan.quasi(ast.source(), next);
     }
 }
 
@@ -611,7 +589,7 @@ impl Pass for Collector<'_, '_> {
             N::TsTupleType(node) => self.plan.add(node.span(ast), scopes!("meta.type.tuple.ts")),
             N::TsNamedTupleMember(node) => self.named_tuple(node),
             N::TsArrayType(node) => {
-                self.plan.add(
+                self.plan.after_prefix(
                     Span::new(node.element_type(ast).span(ast).end, node.span(ast).end),
                     scopes!("meta.type.tuple.ts"),
                 );
@@ -645,6 +623,7 @@ impl Pass for Collector<'_, '_> {
                 }
             }
             N::VariableDeclaration(node) => self.variable_declaration(node),
+            N::VariableDeclarator(node) => self.declarator(node),
             N::ObjectExpression(node) => self
                 .plan
                 .add(node.span(ast), scopes!("meta.objectliteral.ts")),
@@ -656,14 +635,16 @@ impl Pass for Collector<'_, '_> {
             N::CallExpression(node) => self.call(node),
             N::StringLiteral(node) => {
                 let span = node.span(ast);
-                lexical::string(&mut self.plan, ast.source(), span);
-                if self.jsx_string == Some(span) {
-                    self.jsx_entities(span);
-                }
+                lexical::string(
+                    &mut self.plan,
+                    ast.source(),
+                    span,
+                    self.jsx_string == Some(span),
+                );
             }
             N::TemplateLiteral(node) => self.template(node.span(ast), node.quasis(ast)),
             N::TsTemplateLiteralType(node) => self.template(node.span(ast), node.quasis(ast)),
-            N::TsIndexedAccessType(node) => self.plan.add(
+            N::TsIndexedAccessType(node) => self.plan.after_prefix(
                 Span::new(node.object_type(ast).span(ast).end, node.span(ast).end),
                 scopes!("meta.type.tuple.ts"),
             ),

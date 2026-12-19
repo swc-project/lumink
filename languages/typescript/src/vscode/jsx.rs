@@ -11,7 +11,7 @@ impl Collector<'_, '_> {
             N::JsxElement(node) => {
                 self.plan.add(node.span(ast), scopes!("meta.tag.ts"));
                 if let Some(closing) = node.closing_element(ast) {
-                    self.plan.add(
+                    self.plan.after_prefix(
                         Span::new(
                             node.opening_element(ast).span(ast).end,
                             closing.span(ast).start,
@@ -63,7 +63,9 @@ impl Collector<'_, '_> {
             N::JsxExpressionContainer(node) => self.jsx_expression(node.span(ast)),
             N::JsxSpreadAttribute(node) => self.jsx_expression(node.span(ast)),
             N::JsxSpreadChild(node) => self.jsx_expression(node.span(ast)),
-            N::JsxText(node) => self.jsx_entities(node.span(ast)),
+            N::JsxText(node) => crate::jsx::entities(ast.source(), node.span(ast), |span| {
+                entity(&mut self.plan, span)
+            }),
             _ => {}
         }
     }
@@ -85,20 +87,6 @@ impl Collector<'_, '_> {
                 scopes!("meta.embedded.expression.ts"),
             );
         }
-    }
-
-    pub(super) fn jsx_entities(&mut self, span: Span) {
-        crate::jsx::entities(self.ast.source(), span, |span| {
-            self.plan.add(span, scopes!("constant.character.entity.ts"));
-            self.plan.add(
-                Span::new(span.start, span.start + 1),
-                scopes!("punctuation.definition.entity.ts"),
-            );
-            self.plan.add(
-                Span::new(span.end - 1, span.end),
-                scopes!("punctuation.definition.entity.ts"),
-            );
-        });
     }
 
     fn jsx_delimiters(&mut self, span: Span, closing: bool, self_closing: bool) {
@@ -165,4 +153,16 @@ impl Collector<'_, '_> {
             );
         }
     }
+}
+
+pub(super) fn entity(plan: &mut super::Plan, span: Span) {
+    plan.add(span, scopes!("constant.character.entity.ts"));
+    plan.add(
+        Span::new(span.start, span.start + 1),
+        scopes!("punctuation.definition.entity.ts"),
+    );
+    plan.add(
+        Span::new(span.end - 1, span.end),
+        scopes!("punctuation.definition.entity.ts"),
+    );
 }

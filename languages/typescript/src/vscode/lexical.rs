@@ -76,7 +76,7 @@ pub(super) fn classify(tag: TokenTag, text: &str) -> Scopes {
     }
 }
 
-pub(super) fn string(plan: &mut Plan, source: &str, span: Span) {
+pub(super) fn string(plan: &mut Plan, source: &str, span: Span, jsx: bool) {
     let text = &source[span.start as usize..span.end as usize];
     let scope = match text.as_bytes().first() {
         Some(b'\'') => scopes!("string.quoted.single.ts"),
@@ -87,29 +87,38 @@ pub(super) fn string(plan: &mut Plan, source: &str, span: Span) {
         Span::new(span.start, span.start + 1),
         scopes!("punctuation.definition.string.begin.ts"),
     );
+    let mut escapes = escapes(source, span).peekable();
+    if jsx {
+        crate::jsx::entities(source, span, |entity| {
+            while let Some(escape) = escapes.next_if(|escape| escape.start < entity.start) {
+                plan.add(escape, scopes!("constant.character.escape.ts"));
+            }
+            super::jsx::entity(plan, entity);
+        });
+    }
+    for escape in escapes {
+        plan.add(escape, scopes!("constant.character.escape.ts"));
+    }
     if text.len() > 1 && text.as_bytes().first() == text.as_bytes().last() {
         plan.add(
             Span::new(span.end - 1, span.end),
             scopes!("punctuation.definition.string.end.ts"),
         );
     }
-    escapes(plan, source, span);
 }
 
-pub(super) fn escapes(plan: &mut Plan, source: &str, span: Span) {
+pub(super) fn escapes(source: &str, span: Span) -> impl Iterator<Item = Span> + '_ {
     let text = &source[span.start as usize..span.end as usize];
     let mut cursor = 0;
-    for (offset, _) in text.match_indices('\\') {
+    text.match_indices('\\').filter_map(move |(offset, _)| {
         if offset < cursor {
-            continue;
+            return None;
         }
-        let Some(length) = crate::syntax::escape_payload_len(&text[offset + 1..]) else {
-            continue;
-        };
+        let length = crate::syntax::escape_payload_len(&text[offset + 1..])?;
         cursor = offset + length + 1;
-        plan.add(
-            Span::new(span.start + offset as u32, span.start + cursor as u32),
-            scopes!("constant.character.escape.ts"),
-        );
-    }
+        Some(Span::new(
+            span.start + offset as u32,
+            span.start + cursor as u32,
+        ))
+    })
 }
