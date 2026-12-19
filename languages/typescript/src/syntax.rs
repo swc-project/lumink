@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::{cmp::Reverse, collections::HashMap};
 
 use crate::collect::{SyntaxCollector, TokenProjection};
 use crate::input::Profile;
@@ -6,7 +6,7 @@ use crate::walk::Pass;
 
 use lumink_core::{Capture, CaptureId};
 use swc_next_ecma_ast::{
-    Ast, CallExpression, Expr, ExprData, GetSpan, ImportDeclaration,
+    Ast, CallExpression, Comment, Expr, ExprData, GetSpan, ImportDeclaration,
     ImportDeclarationSpecifierData, ImportOrExportKind, MethodDefinitionKind, NodeKindData,
     PropertyKey, Span, SubRange, TsLiteralData, TsMappedTypeModifier, TsQualifiedName,
     TsQualifiedNameLeftData, TsType, TsTypeName, TsTypeNameData, TsTypeQueryExprNameData,
@@ -54,6 +54,7 @@ impl<'a, 'ast> Collector<'a, 'ast> {
     pub(super) fn new(ast: &'a Ast<'ast>, tokens: &[Token], profile: Profile) -> Self {
         Self {
             ast,
+            token_count: tokens.len(),
             punctuation: Punctuation::new(tokens),
             regex_flags: HashMap::new(),
             overrides: HashMap::new(),
@@ -62,27 +63,28 @@ impl<'a, 'ast> Collector<'a, 'ast> {
         }
     }
 
-    fn jsx_tag(&mut self, span: Span, name: Span, closing: bool, self_closing: bool) {
-        let source = self.ast.source();
-        crate::jsx::names(source, name, |part, _| {
-            push(&mut self.contextual, part, CaptureKind::Type);
-            push(&mut self.contextual, part, CaptureKind::JsxComponent);
-        });
-        let text = &source[name.start as usize..name.end as usize];
-        if text.as_bytes().first().is_some_and(u8::is_ascii_lowercase) && !text.contains('.') {
-            push(&mut self.contextual, name, CaptureKind::JsxTag);
-        }
+    fn jsx_tag(&mut self, span: Span, name: Span, closing: bool) {
         push(
             &mut self.contextual,
             Span::new(span.start, span.start + if closing { 2 } else { 1 }),
             CaptureKind::JsxBracket,
         );
-        if span.end > span.start && source.as_bytes().get(span.end as usize - 1) == Some(&b'>') {
-            push(
-                &mut self.contextual,
-                Span::new(span.end - if self_closing { 2 } else { 1 }, span.end),
-                CaptureKind::JsxBracket,
-            );
+        let source = self.ast.source();
+        let text = &source[name.start as usize..name.end as usize];
+        let tag =
+            text.as_bytes().first().is_some_and(u8::is_ascii_lowercase) && !text.contains('.');
+        // A namespaced tag encloses its parts. For a simple name the tag
+        // shares their range and follows the component capture.
+        let namespaced = tag && text.contains(':');
+        if namespaced {
+            push(&mut self.contextual, name, CaptureKind::JsxTag);
+        }
+        crate::jsx::names(source, name, |part, _| {
+            push(&mut self.contextual, part, CaptureKind::Type);
+            push(&mut self.contextual, part, CaptureKind::JsxComponent);
+        });
+        if tag && !namespaced {
+            push(&mut self.contextual, name, CaptureKind::JsxTag);
         }
     }
 }
@@ -96,8 +98,12 @@ impl<'a, 'ast> SyntaxCollector for Collector<'a, 'ast> {
             ast: self.ast,
             overrides: self.overrides,
             regex_flags: self.regex_flags,
-            captures: Vec::new(),
+            captures: Vec::with_capacity(
+                self.token_count + self.contextual.len() + self.ast.comments().len(),
+            ),
             contextual: self.contextual,
+            next_context: 0,
+            comments: self.ast.comments(),
         }
     }
 }
@@ -108,6 +114,33 @@ pub(super) struct Projection<'a, 'ast> {
     regex_flags: HashMap<Span, u32>,
     captures: Vec<Capture>,
     contextual: Vec<Capture>,
+    next_context: usize,
+    comments: &'a [Comment],
+}
+
+impl Projection<'_, '_> {
+    fn comments_before(&mut self, start: u32) {
+        while let Some((comment, rest)) = self.comments.split_first()
+            && comment.span.start <= start
+        {
+            self.comments = rest;
+            self.emit(comment.span, CaptureKind::Comment);
+        }
+    }
+
+    fn emit(&mut self, span: Span, kind: CaptureKind) {
+        if span.start >= span.end {
+            return;
+        }
+        // Contextual captures overlay lexical ones at identical ranges.
+        while let Some(&capture) = self.contextual.get(self.next_context)
+            && (capture.range.start, Reverse(capture.range.end)) < (span.start, Reverse(span.end))
+        {
+            self.next_context += 1;
+            self.captures.push(capture);
+        }
+        push(&mut self.captures, span, kind);
+    }
 }
 
 impl TokenProjection for Projection<'_, '_> {
@@ -115,31 +148,21 @@ impl TokenProjection for Projection<'_, '_> {
 
     fn begin_tokens(&mut self) {
         if let Some(hashbang) = self.ast.root_program().hashbang(self.ast) {
-            push(
-                &mut self.captures,
-                hashbang.span(self.ast),
-                CaptureKind::Comment,
-            );
-        }
-        for comment in self.ast.comments() {
-            push(&mut self.captures, comment.span, CaptureKind::Comment);
+            self.emit(hashbang.span(self.ast), CaptureKind::Comment);
         }
     }
 
     fn token(&mut self, token: Token, builtin_undefined: bool) {
         let span = token.span();
+        self.comments_before(span.start);
         match token.tag() {
             TokenTag::TemplateHead | TokenTag::TemplateMiddle | TokenTag::TemplateTail => {
-                template_segment(&mut self.captures, self.ast.source(), span, token.tag());
+                template_segment(self, self.ast.source(), span, token.tag());
             }
             TokenTag::RegexLiteral => {
-                push(&mut self.captures, span, CaptureKind::Regex);
+                self.emit(span, CaptureKind::Regex);
                 if let Some(&start) = self.regex_flags.get(&span) {
-                    push(
-                        &mut self.captures,
-                        Span::new(start, span.end),
-                        CaptureKind::RegexFlags,
-                    );
+                    self.emit(Span::new(start, span.end), CaptureKind::RegexFlags);
                 }
             }
             tag => {
@@ -153,9 +176,9 @@ impl TokenProjection for Projection<'_, '_> {
                 };
                 if let Some(kind) = kind {
                     if matches!(kind, CaptureKind::String) {
-                        string_segment(&mut self.captures, self.ast.source(), span);
+                        string_segment(self, self.ast.source(), span);
                     } else {
-                        push(&mut self.captures, span, kind);
+                        self.emit(span, kind);
                     }
                 }
             }
@@ -163,8 +186,9 @@ impl TokenProjection for Projection<'_, '_> {
     }
 
     fn finish(mut self) -> Self::Output {
-        // Contextual query captures overlay lexical roles at identical ranges.
-        self.captures.append(&mut self.contextual);
+        self.comments_before(u32::MAX);
+        self.captures
+            .extend_from_slice(&self.contextual[self.next_context..]);
         self.captures
     }
 }
@@ -243,7 +267,7 @@ fn push(captures: &mut Vec<Capture>, span: Span, kind: CaptureKind) {
     }
 }
 
-fn string_segment(captures: &mut Vec<Capture>, source: &str, span: Span) {
+fn string_segment(projection: &mut Projection<'_, '_>, source: &str, span: Span) {
     let Some(text) = source.get(span.start as usize..span.end as usize) else {
         return;
     };
@@ -257,16 +281,14 @@ fn string_segment(captures: &mut Vec<Capture>, source: &str, span: Span) {
         };
         let start = span.start + slash as u32;
         let end = start + 1 + length as u32;
-        push(
-            captures,
+        projection.emit(
             Span::new(span.start + cursor as u32, start),
             CaptureKind::String,
         );
-        push(captures, Span::new(start, end), CaptureKind::Escape);
+        projection.emit(Span::new(start, end), CaptureKind::Escape);
         cursor = slash + 1 + length;
     }
-    push(
-        captures,
+    projection.emit(
         Span::new(span.start + cursor as u32, span.end),
         CaptureKind::String,
     );
@@ -304,13 +326,17 @@ pub(super) fn escape_payload_len(payload: &str) -> Option<usize> {
     }
 }
 
-fn template_segment(captures: &mut Vec<Capture>, source: &str, mut span: Span, tag: TokenTag) {
+fn template_segment(
+    projection: &mut Projection<'_, '_>,
+    source: &str,
+    mut span: Span,
+    tag: TokenTag,
+) {
     let Some(text) = source.get(span.start as usize..span.end as usize) else {
         return;
     };
     if tag != TokenTag::TemplateHead && text.starts_with('}') {
-        push(
-            captures,
+        projection.emit(
             Span::new(span.start, span.start + 1),
             CaptureKind::SpecialPunctuation,
         );
@@ -319,10 +345,10 @@ fn template_segment(captures: &mut Vec<Capture>, source: &str, mut span: Span, t
     if tag != TokenTag::TemplateTail && text.ends_with("${") {
         let delimiter = Span::new(span.end - 2, span.end);
         span.end = delimiter.start;
-        string_segment(captures, source, span);
-        push(captures, delimiter, CaptureKind::SpecialPunctuation);
+        string_segment(projection, source, span);
+        projection.emit(delimiter, CaptureKind::SpecialPunctuation);
     } else {
-        string_segment(captures, source, span);
+        string_segment(projection, source, span);
     }
 }
 
@@ -331,6 +357,7 @@ pub(super) struct Collector<'a, 'ast> {
     overrides: HashMap<Span, Option<CaptureKind>>,
     contextual: Vec<Capture>,
     profile: Profile,
+    token_count: usize,
     punctuation: Punctuation,
     regex_flags: HashMap<Span, u32>,
 }
@@ -547,16 +574,11 @@ impl Pass for Collector<'_, '_> {
                 return;
             }
             N::JsxOpeningElement(node) => {
-                self.jsx_tag(
-                    node.span(ast),
-                    node.name(ast).span(ast),
-                    false,
-                    node.self_closing(ast),
-                );
+                self.jsx_tag(node.span(ast), node.name(ast).span(ast), false);
                 return;
             }
             N::JsxClosingElement(node) => {
-                self.jsx_tag(node.span(ast), node.name(ast).span(ast), true, false);
+                self.jsx_tag(node.span(ast), node.name(ast).span(ast), true);
                 return;
             }
             N::JsxAttribute(node) => {
@@ -565,15 +587,7 @@ impl Pass for Collector<'_, '_> {
                 push(&mut self.contextual, span, CaptureKind::JsxAttribute);
                 if let Some(value) = node.value(ast) {
                     let value_span = value.span(ast);
-                    if matches!(
-                        ast.source().as_bytes().get(value_span.start as usize),
-                        Some(b'"' | b'\'')
-                    ) {
-                        crate::jsx::entities(ast.source(), value_span, |span| {
-                            push(&mut self.contextual, span, CaptureKind::StringSpecial)
-                        });
-                    }
-                    let end = value.span(ast).start;
+                    let end = value_span.start;
                     if let Some(offset) = ast.source()[span.end as usize..end as usize].find('=') {
                         let start = span.end + offset as u32;
                         push(
@@ -581,6 +595,14 @@ impl Pass for Collector<'_, '_> {
                             Span::new(start, start + 1),
                             CaptureKind::JsxDelimiter,
                         );
+                    }
+                    if matches!(
+                        ast.source().as_bytes().get(value_span.start as usize),
+                        Some(b'"' | b'\'')
+                    ) {
+                        crate::jsx::entities(ast.source(), value_span, |span| {
+                            push(&mut self.contextual, span, CaptureKind::StringSpecial)
+                        });
                     }
                 }
                 return;
@@ -805,6 +827,28 @@ impl Pass for Collector<'_, '_> {
         // AST roles override lexer tags, including keyword-shaped names.
         // Parent nodes assign specific roles before leaves supply defaults.
         self.overrides.entry(identifier).or_insert(default);
+    }
+
+    fn exit(&mut self, node: NodeKindData) {
+        // Attribute expressions can contain more tags. Emit the closing
+        // bracket only after all children of this tag have been visited.
+        let ast = self.ast;
+        let (span, width) = match node {
+            NodeKindData::JsxOpeningElement(tag) => {
+                (tag.span(ast), 1 + u32::from(tag.self_closing(ast)))
+            }
+            NodeKindData::JsxClosingElement(tag) => (tag.span(ast), 1),
+            _ => return,
+        };
+        if span.end > span.start
+            && ast.source().as_bytes().get(span.end as usize - 1) == Some(&b'>')
+        {
+            push(
+                &mut self.contextual,
+                Span::new(span.end - width, span.end),
+                CaptureKind::JsxBracket,
+            );
+        }
     }
 }
 
