@@ -11,8 +11,9 @@ mod walk;
 
 use lexical::Scopes;
 use lumink_core::{ByteRange, InvalidOutput, VscodeSyntax, VscodeSyntaxBuilder};
-use ruff_python_ast::{ModModule, token::Token, visitor::Visitor};
+use ruff_python_ast::{ModModule, token::Token, visitor::source_order::SourceOrderVisitor};
 use ruff_text_size::{TextRange, TextSize};
+use std::cmp::Reverse;
 use std::collections::{HashMap, HashSet};
 use tokens::TokenIndex;
 
@@ -26,35 +27,50 @@ pub(super) fn collect<'a>(
     let mut projection = Projection {
         source,
         index: TokenIndex::new(tokens),
-        plan: VscodeSyntaxBuilder::new(),
+        layers: Vec::new(),
         leaves: HashMap::new(),
-        projected: HashSet::new(),
         docstrings: HashSet::new(),
         fstring_context: None,
         format_depth: 0,
         inheritance: false,
     };
     projection
-        .plan
-        .push_layer((0..source.len() as u32).into(), &["source.python"]);
+        .layers
+        .push(((0..source.len() as u32).into(), &["source.python"]));
     if let Some(module) = module {
         projection.visit_body(&module.body);
     }
+    let contexts = std::mem::take(&mut projection.layers);
     projection.lexical();
     Collected {
         source,
-        plan: projection.plan,
+        contexts,
+        tokens: projection.layers,
     }
 }
 
 pub(super) struct Collected<'a> {
     source: &'a str,
-    plan: VscodeSyntaxBuilder,
+    contexts: Vec<(ByteRange, Scopes)>,
+    tokens: Vec<(ByteRange, Scopes)>,
 }
 
 impl Collected<'_> {
     pub(super) fn finish(self) -> Result<VscodeSyntax, InvalidOutput> {
-        self.plan.finish(self.source)
+        let mut builder = VscodeSyntaxBuilder::new();
+        let mut contexts = self.contexts.into_iter().peekable();
+        for (range, scopes) in self.tokens {
+            while let Some((context, names)) = contexts
+                .next_if(|(r, _)| (r.start, Reverse(r.end)) <= (range.start, Reverse(range.end)))
+            {
+                builder.push_layer(context, names);
+            }
+            builder.push_layer(range, scopes);
+        }
+        for (range, scopes) in contexts {
+            builder.push_layer(range, scopes);
+        }
+        builder.finish(self.source)
     }
 }
 
@@ -69,9 +85,8 @@ fn range(start: u32, end: u32) -> TextRange {
 struct Projection<'a> {
     source: &'a str,
     index: TokenIndex<'a>,
-    plan: VscodeSyntaxBuilder,
+    layers: Vec<(ByteRange, Scopes)>,
     leaves: HashMap<TextRange, Scopes>,
-    projected: HashSet<TextRange>,
     docstrings: HashSet<TextRange>,
     fstring_context: Option<(bool, bool)>,
     format_depth: usize,
@@ -80,7 +95,9 @@ struct Projection<'a> {
 
 impl Projection<'_> {
     fn layer(&mut self, range: TextRange, scopes: Scopes) {
-        self.plan.push_layer(bytes(range), scopes);
+        if !scopes.is_empty() && !range.is_empty() {
+            self.layers.push((bytes(range), scopes));
+        }
     }
 
     fn leaf(&mut self, range: TextRange, scopes: Scopes) {

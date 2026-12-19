@@ -4,7 +4,7 @@ use super::Projection;
 use super::lexical;
 use ruff_python_ast::Expr;
 use ruff_python_ast::token::TokenKind;
-use ruff_python_ast::visitor::Visitor;
+use ruff_python_ast::visitor::source_order::SourceOrderVisitor;
 use ruff_text_size::{Ranged, TextRange, TextSize};
 
 impl Projection<'_> {
@@ -79,9 +79,7 @@ impl Projection<'_> {
     }
 
     pub(super) fn attribute(&mut self, attr: &ruff_python_ast::ExprAttribute, end: TextSize) {
-        if !self.projected.insert(attr.range()) {
-            return;
-        }
+        self.visit_expr(&attr.value);
         let Some(dot) = self
             .index
             .before(attr.attr.start())
@@ -107,7 +105,7 @@ impl Projection<'_> {
     pub(super) fn call(&mut self, call: &ruff_python_ast::ExprCall) {
         self.call_target(&call.func, call.end());
         self.arguments(call.arguments.range(), false);
-        self.keyword_arguments(call);
+        self.call_arguments(call);
     }
 
     pub(super) fn call_target(&mut self, target: &Expr, end: TextSize) {
@@ -149,16 +147,19 @@ impl Projection<'_> {
                     ),
                 );
             }
-            _ => {}
+            _ => self.visit_expr(target),
         }
     }
 
-    pub(super) fn keyword_arguments(&mut self, call: &ruff_python_ast::ExprCall) {
+    pub(super) fn call_arguments(&mut self, call: &ruff_python_ast::ExprCall) {
         for keyword in &call.arguments.keywords {
             if let Some(name) = &keyword.arg {
                 self.leaf(name.range(), &["variable.parameter.function-call.python"]);
             }
         }
+        let previous = std::mem::take(&mut self.inheritance);
+        self.visit_arguments(&call.arguments);
+        self.inheritance = previous;
     }
 
     pub(super) fn call_chain(&mut self, outer: &ruff_python_ast::ExprCall) {
@@ -170,9 +171,6 @@ impl Projection<'_> {
         }
         self.call_target(&inner.func, outer.end());
         self.argument_group(inner.arguments.start(), outer.arguments.range(), false);
-        self.visit_expr(&inner.func);
-        let previous = self.inheritance;
-        self.inheritance = false;
         for call in calls.into_iter().rev() {
             let span = call.arguments.range();
             if span.len() >= TextSize::new(2) {
@@ -184,15 +182,8 @@ impl Projection<'_> {
                     false,
                 );
             }
-            self.keyword_arguments(call);
-            for argument in &call.arguments.args {
-                self.visit_expr(argument);
-            }
-            for keyword in &call.arguments.keywords {
-                self.visit_expr(&keyword.value);
-            }
+            self.call_arguments(call);
         }
-        self.inheritance = previous;
     }
 
     pub(super) fn dict_colons(&mut self, span: TextRange) {

@@ -87,25 +87,23 @@ impl Projection<'_> {
             &["punctuation.definition.string.begin.python"],
         );
         let content_end = if closed { end - quote_len as u32 } else { end };
-        if closed {
-            self.layer(
-                range(content_end, end),
-                &["punctuation.definition.string.end.python"],
-            );
-        }
         let content = range(start + (prefix_len + quote_len) as u32, content_end);
         if regexp {
             self.regexp(content);
         } else {
             self.content(content, raw, !binary, doc, false, &[]);
         }
+        if closed {
+            self.layer(
+                range(content_end, end),
+                &["punctuation.definition.string.end.python"],
+            );
+        }
     }
 
-    pub(super) fn fstring(&mut self, span: TextRange) {
+    pub(super) fn fstring(&mut self, span: TextRange) -> Option<(TextRange, Scopes)> {
         let text = self.text(span);
-        let Some(prefix_len) = text.find(['\'', '"']) else {
-            return;
-        };
+        let prefix_len = text.find(['\'', '"'])?;
         let (raw, triple) = flags(text);
         let quote_len = if triple { 3 } else { 1 };
         let closed = text.len() >= prefix_len + quote_len * 2
@@ -185,9 +183,7 @@ impl Projection<'_> {
                 "string.quoted.raw.multi.python",
             ],
         };
-        if closed {
-            self.layer(range(end - quote_len as u32, end), finish);
-        }
+        closed.then(|| (range(end - quote_len as u32, end), finish))
     }
 
     pub(super) fn fstring_literal(&mut self, span: TextRange) {

@@ -4,13 +4,13 @@ use super::Projection;
 use super::lexical;
 use super::strings;
 use ruff_python_ast::token::TokenKind;
-use ruff_python_ast::visitor::{self, Visitor};
+use ruff_python_ast::visitor::source_order::{self as visitor, SourceOrderVisitor};
 use ruff_python_ast::{
     Decorator, Expr, FString, InterpolatedStringElement, Pattern, Stmt, TString,
 };
 use ruff_text_size::{Ranged, TextRange, TextSize};
 
-impl<'a> Visitor<'a> for Projection<'_> {
+impl<'a> SourceOrderVisitor<'a> for Projection<'_> {
     fn visit_stmt(&mut self, stmt: &'a Stmt) {
         match stmt {
             Stmt::Expr(statement) => {
@@ -21,6 +21,9 @@ impl<'a> Visitor<'a> for Projection<'_> {
                 }
             }
             Stmt::FunctionDef(function) => {
+                for decorator in &function.decorator_list {
+                    self.visit_decorator(decorator);
+                }
                 let end = function.body.first().map_or(function.end(), Ranged::start);
                 if let Some(colon) = self.header_colon(function.parameters.end(), end) {
                     let start = self.declaration_start(function.name.start(), function.is_async);
@@ -48,7 +51,11 @@ impl<'a> Visitor<'a> for Projection<'_> {
                 {
                     self.leaf(first.range(), &["storage.type.function.async.python"]);
                 }
+                if let Some(parameters) = &function.type_params {
+                    self.visit_type_params(parameters);
+                }
                 self.parameters(&function.parameters, false);
+                self.visit_parameters(&function.parameters);
                 if let Some(returns) = &function.returns
                     && let Some(arrow) = self.index.before(returns.start())
                 {
@@ -57,8 +64,16 @@ impl<'a> Visitor<'a> for Projection<'_> {
                         &["punctuation.separator.annotation.result.python"],
                     );
                 }
+                if let Some(returns) = &function.returns {
+                    self.visit_annotation(returns);
+                }
+                self.visit_body(&function.body);
+                return;
             }
             Stmt::ClassDef(class) => {
+                for decorator in &class.decorator_list {
+                    self.visit_decorator(decorator);
+                }
                 let after = class
                     .arguments
                     .as_ref()
@@ -82,13 +97,13 @@ impl<'a> Visitor<'a> for Projection<'_> {
                         &["entity.name.type.class.python"],
                     ),
                 );
+                if let Some(parameters) = &class.type_params {
+                    self.visit_type_params(parameters);
+                }
                 if let Some(arguments) = &class.arguments {
                     self.arguments(arguments.range(), true);
                     let previous = self.inheritance;
                     self.inheritance = true;
-                    for arg in &arguments.args {
-                        self.visit_expr(arg);
-                    }
                     for keyword in &arguments.keywords {
                         if let Some(name) = &keyword.arg {
                             self.leaf(
@@ -103,15 +118,9 @@ impl<'a> Visitor<'a> for Projection<'_> {
                                 },
                             );
                         }
-                        self.visit_expr(&keyword.value);
                     }
+                    self.visit_arguments(arguments);
                     self.inheritance = previous;
-                }
-                for decorator in &class.decorator_list {
-                    self.visit_decorator(decorator);
-                }
-                if let Some(parameters) = &class.type_params {
-                    self.visit_type_params(parameters);
                 }
                 self.visit_body(&class.body);
                 return;
@@ -185,15 +194,7 @@ impl<'a> Visitor<'a> for Projection<'_> {
             self.leaves.entry(token.range()).or_insert(scopes);
         }
         if let Expr::Call(call) = &decorator.expression {
-            for arg in &call.arguments.args {
-                self.visit_expr(arg);
-            }
-            for keyword in &call.arguments.keywords {
-                if let Some(name) = &keyword.arg {
-                    self.leaf(name.range(), &["variable.parameter.function-call.python"]);
-                }
-                self.visit_expr(&keyword.value);
-            }
+            self.call_arguments(call);
         }
     }
 
@@ -205,19 +206,12 @@ impl<'a> Visitor<'a> for Projection<'_> {
             }
             Expr::Call(call) => {
                 self.call(call);
-                self.visit_expr(&call.func);
-                let previous = self.inheritance;
-                self.inheritance = false;
-                for argument in &call.arguments.args {
-                    self.visit_expr(argument);
-                }
-                for keyword in &call.arguments.keywords {
-                    self.visit_expr(&keyword.value);
-                }
-                self.inheritance = previous;
                 return;
             }
-            Expr::Attribute(attr) => self.attribute(attr, attr.end()),
+            Expr::Attribute(attr) => {
+                self.attribute(attr, attr.end());
+                return;
+            }
             Expr::Name(name) if self.inheritance => self.leaf(
                 name.range(),
                 lexical::callable(
@@ -233,7 +227,10 @@ impl<'a> Visitor<'a> for Projection<'_> {
                         self.attribute(attr, subscript.end());
                         Some((attr.attr.range(), attr.attr.as_str(), true))
                     }
-                    _ => None,
+                    _ => {
+                        self.visit_expr(&subscript.value);
+                        None
+                    }
                 };
                 if let Some((name, text, member)) = name {
                     self.layer(
@@ -282,6 +279,8 @@ impl<'a> Visitor<'a> for Projection<'_> {
                         }
                     }
                 }
+                self.visit_expr(&subscript.slice);
+                return;
             }
             Expr::Slice(slice) => {
                 for token in self.index.top_level(slice.range()) {
@@ -335,11 +334,14 @@ impl<'a> Visitor<'a> for Projection<'_> {
     }
 
     fn visit_f_string(&mut self, string: &'a FString) {
-        self.fstring(string.range());
+        let closing = self.fstring(string.range());
         let previous = self.fstring_context;
         self.fstring_context = Some(strings::flags(self.text(string.range())));
         visitor::walk_f_string(self, string);
         self.fstring_context = previous;
+        if let Some((range, scopes)) = closing {
+            self.layer(range, scopes);
+        }
     }
 
     fn visit_t_string(&mut self, string: &'a TString) {
@@ -362,8 +364,8 @@ impl<'a> Visitor<'a> for Projection<'_> {
     fn visit_interpolated_string_element(&mut self, element: &'a InterpolatedStringElement) {
         match element {
             InterpolatedStringElement::Interpolation(interpolation) => {
-                self.interpolation(interpolation);
                 self.visit_expr(&interpolation.expression);
+                self.interpolation(interpolation);
                 if let Some(spec) = &interpolation.format_spec
                     && spec.elements.iter().any(|element| {
                         matches!(element, InterpolatedStringElement::Interpolation(_))

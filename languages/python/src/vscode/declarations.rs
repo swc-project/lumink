@@ -109,10 +109,10 @@ impl Projection<'_> {
         };
         for token in tokens {
             if previous.kind() == TokenKind::Dot && token.kind() == TokenKind::Identifier {
-                self.plan.push_layer(
+                self.layers.push((
                     bytes(TextRange::new(previous.start(), token.end())),
                     &["meta.member.access.python"],
-                );
+                ));
                 let scopes = lexical::member(self.text(token.range()));
                 self.leaves.entry(token.range()).or_insert(scopes);
             }

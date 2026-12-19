@@ -225,3 +225,22 @@ fn subscripts_open_on_the_bracket_after_a_parenthesized_receiver() {
         .collect();
     assert_eq!(delimiters, ["["]);
 }
+
+#[test]
+fn decorated_calls_and_comment_tags_follow_source_order() {
+    let source = concat!(
+        "@wrap(x=f(), *args())\n",
+        "def get(v: T[K] = g()):\n",
+        "    return obj()[v].fmt(f'{h(v)!r:>{v}}') # TODO 茶BUG FIXME _XXX NOTE\n",
+    );
+    let document =
+        tokenize_with_syntax(&mut Python, source, Mode::SyntaxOnly, SyntaxMode::Vscode).unwrap();
+    let tags: Vec<_> = document
+        .vscode_syntax()
+        .unwrap()
+        .runs()
+        .filter(|(_, scopes)| scopes.contains("keyword.codetag.notation.python"))
+        .map(|(range, _)| &source[range.start as usize..range.end as usize])
+        .collect();
+    assert_eq!(tags, ["TODO", "FIXME", "NOTE"]);
+}

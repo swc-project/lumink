@@ -26,24 +26,21 @@ impl Projection<'_> {
             TextRange::new(span.start(), span.start() + TextSize::new(1)),
             &["punctuation.definition.comment.python"],
         );
-        let text = self.text(span);
-        let mut tags = Vec::new();
-        for word in ["NOTE", "XXX", "HACK", "FIXME", "BUG", "TODO"] {
-            for (offset, _) in text.match_indices(word) {
-                let before = text[..offset].chars().next_back();
-                let after = text[offset + word.len()..].chars().next();
-                if !before.is_some_and(|c| c.is_alphanumeric() || c == '_')
-                    && !after.is_some_and(|c| c.is_alphanumeric() || c == '_')
-                {
-                    tags.push(range(
-                        u32::from(span.start()) + offset as u32,
-                        u32::from(span.start()) + (offset + word.len()) as u32,
-                    ));
-                }
+        let base = u32::from(span.start());
+        let text = &self.source[base as usize..u32::from(span.end()) as usize];
+        let mut start = 0;
+        for (end, c) in text.char_indices().chain([(text.len(), ' ')]) {
+            if c.is_alphanumeric() || c == '_' {
+                continue;
             }
-        }
-        for tag in tags {
-            self.layer(tag, &["keyword.codetag.notation.python"]);
+            let word = &text[start..end];
+            if matches!(word, "NOTE" | "XXX" | "HACK" | "FIXME" | "BUG" | "TODO") {
+                self.layer(
+                    range(base + start as u32, base + end as u32),
+                    &["keyword.codetag.notation.python"],
+                );
+            }
+            start = end + c.len_utf8();
         }
     }
 
