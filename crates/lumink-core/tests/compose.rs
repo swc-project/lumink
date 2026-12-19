@@ -31,10 +31,10 @@ fn style(name: &str) -> Style {
 fn overlays_capture_and_semantic_styles_field_by_field() {
     let mut language = Fixture(Some(TokenStreams::Zed {
         captures: vec![
-            capture(3, 4, 0),
-            capture(0, 3, 1),
             capture(0, 4, 0),
+            capture(0, 3, 1),
             capture(0, 3, 2),
+            capture(3, 4, 0),
         ],
         semantic: vec![token(3, 4, 0, 0), token(0, 3, 0, 1)],
     }));
@@ -462,12 +462,15 @@ fn interval_sweep_matches_pointwise_precedence() {
         .collect();
     for a in &intervals {
         for b in &intervals {
+            let first = capture(a.start, a.end, 1);
+            let second = capture(b.start, b.end, 2);
+            let (first, second) = if (a.start, Reverse(a.end)) <= (b.start, Reverse(b.end)) {
+                (first, second)
+            } else {
+                (second, first)
+            };
             let mut language = Fixture(Some(TokenStreams::Zed {
-                captures: vec![
-                    capture(0, 6, 0),
-                    capture(a.start, a.end, 1),
-                    capture(b.start, b.end, 2),
-                ],
+                captures: vec![capture(0, 6, 0), first, second],
                 semantic: vec![token(1, 4, 1, 0), token(5, 6, 1, 0)],
             }));
             let document = tokenize(&mut language, "abcdef", Mode::Combined).unwrap();

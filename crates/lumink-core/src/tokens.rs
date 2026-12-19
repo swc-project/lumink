@@ -43,6 +43,8 @@ pub enum Mode {
 #[derive(Debug)]
 pub enum TokenStreams {
     Zed {
+        /// Ordered by increasing start, then decreasing end. Equal ranges
+        /// retain their emission order during composition.
         captures: Vec<Capture>,
         semantic: Vec<SemanticToken>,
     },

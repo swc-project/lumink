@@ -128,8 +128,10 @@ pub trait Language {
 
     fn metadata(&self) -> &'static LanguageMetadata;
 
-    /// Project tokens in absolute UTF-8 coordinates. The core accepts streams
-    /// in any order and preserves the emission order of identical captures.
+    /// Project tokens in absolute UTF-8 coordinates. Emit Zed captures in
+    /// source order, longest first at a shared start. Identical ranges keep
+    /// emission order, with later captures taking precedence. Captures may
+    /// cross. Semantic tokens may arrive in any order.
     /// Preserve the semantic type and modifier indices declared in the Legend.
     /// SyntaxOnly must skip semantic analysis and return an empty semantic vector.
     fn collect_tokens(&mut self, source: &str, mode: Mode) -> Result<TokenStreams, Self::Error>;

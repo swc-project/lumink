@@ -8,13 +8,13 @@ use lumink_core::{
 use support::{Fixture, capture, token};
 
 #[test]
-fn normalizes_both_streams_and_preserves_capture_ties() {
+fn orders_semantic_tokens_and_preserves_capture_ties() {
     let mut language = Fixture(Some(TokenStreams::Zed {
         captures: vec![
-            capture(3, 4, 0),
-            capture(0, 3, 1),
             capture(0, 4, 0),
+            capture(0, 3, 1),
             capture(0, 3, 2),
+            capture(3, 4, 0),
         ],
         semantic: vec![token(3, 4, 0, 0), token(0, 3, 0, 1)],
     }));
@@ -60,6 +60,16 @@ fn stream_checks_follow_debug_assertions() {
             InvalidOutput::CaptureRange(0),
         ),
         (vec![capture(0, 3, 3)], vec![], InvalidOutput::CaptureId(0)),
+        (
+            vec![capture(3, 4, 0), capture(0, 3, 1)],
+            vec![],
+            InvalidOutput::CaptureOrder(1),
+        ),
+        (
+            vec![capture(0, 3, 0), capture(0, 4, 1)],
+            vec![],
+            InvalidOutput::CaptureOrder(1),
+        ),
         (
             vec![],
             vec![token(0, 0, 0, 0)],

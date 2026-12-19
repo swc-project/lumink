@@ -48,10 +48,16 @@ pub(super) fn streams(
             && document.source.is_char_boundary(range.end as usize)
     };
     if let Some(captures) = document.captures() {
+        let mut previous = None;
         for (index, capture) in captures.iter().enumerate() {
             if !valid(capture.range) {
                 return Err(InvalidOutput::CaptureRange(index));
             }
+            let key = (capture.range.start, std::cmp::Reverse(capture.range.end));
+            if previous.is_some_and(|last| last > key) {
+                return Err(InvalidOutput::CaptureOrder(index));
+            }
+            previous = Some(key);
             if capture.kind.0 as usize >= document.metadata.capture_names.len() {
                 return Err(InvalidOutput::CaptureId(index));
             }

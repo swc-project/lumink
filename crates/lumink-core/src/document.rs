@@ -3,7 +3,7 @@
 #[cfg(debug_assertions)]
 mod validate;
 
-use std::{cmp::Reverse, error::Error, fmt};
+use std::{error::Error, fmt};
 
 use crate::{
     Capture, EmbeddedRegion, Language, LanguageMetadata, LanguageOutput, Mode, SemanticToken,
@@ -84,6 +84,7 @@ pub enum InvalidOutput {
     VscodeOverlap(usize),
     TooManyModifiers,
     CaptureRange(usize),
+    CaptureOrder(usize),
     CaptureId(usize),
     SemanticRange(usize),
     SemanticType(usize),
@@ -117,6 +118,7 @@ impl fmt::Display for InvalidOutput {
             Self::VscodeOverlap(i) => write!(f, "syntax run {i} overlaps its predecessor"),
             Self::TooManyModifiers => f.write_str("legend has more than 32 modifiers"),
             Self::CaptureRange(i) => write!(f, "invalid byte range for capture {i}"),
+            Self::CaptureOrder(i) => write!(f, "capture {i} is out of source order"),
             Self::CaptureId(i) => write!(f, "unknown style name index for capture {i}"),
             Self::SemanticRange(i) => write!(f, "invalid byte range for semantic token {i}"),
             Self::SemanticType(i) => write!(f, "unknown type index for semantic token {i}"),
@@ -153,7 +155,8 @@ impl<E: Error + 'static> Error for TokenizeError<E> {
     }
 }
 
-/// Collect and order Zed tokens. See [`Language`] for output requirements.
+/// Preserve Zed capture order and sort semantic tokens by start.
+/// See [`Language`] for output requirements.
 pub fn tokenize<'source, L: Language + ?Sized>(
     language: &mut L,
     source: &'source str,
@@ -314,13 +317,9 @@ impl Collection {
         validate::streams(self.request, &document)?;
 
         let semantic = match &mut document.streams {
-            TokenStreams::Zed { captures, semantic } => {
-                order_by(captures, |c| (c.range.start, Reverse(c.range.end)));
-                semantic
-            }
-            TokenStreams::Vscode { semantic, .. } | TokenStreams::SemanticOnly { semantic } => {
-                semantic
-            }
+            TokenStreams::Zed { semantic, .. }
+            | TokenStreams::Vscode { semantic, .. }
+            | TokenStreams::SemanticOnly { semantic } => semantic,
         };
         order_by(semantic, |token| token.range.start);
         Ok(document)

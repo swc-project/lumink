@@ -229,12 +229,12 @@ fn direct_html_matches_composition_for_overlapping_captures() {
     let cases = [
         // Crossing ranges, nesting, equal starts and later emission on a tie.
         vec![
-            capture(2, 6, 1),
-            capture(0, 4, 0),
             capture(0, 9, 1),
+            capture(0, 4, 0),
+            capture(1, 2, 2),
+            capture(2, 6, 1),
             capture(3, 5, 1),
             capture(3, 5, 0),
-            capture(1, 2, 2),
         ],
         // Equal resolved styles merge across different capture kinds.
         vec![capture(0, 2, 0), capture(2, 4, 2), capture(5, 9, 0)],
