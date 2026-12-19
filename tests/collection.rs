@@ -1,10 +1,10 @@
-//! Semantic export is independent of the selected coloring vocabulary.
+//! Check raw capture order and semantic export across the language adapters.
 
 use std::fmt::Debug;
 
 use lumink_core::{
-    Language, Mode, PositionEncoding, SyntaxMode, encode_semantic_tokens, tokenize_semantic,
-    tokenize_with_syntax,
+    Language, Mode, PositionEncoding, SyntaxMode, TokenStreams, encode_semantic_tokens,
+    tokenize_semantic, tokenize_with_syntax,
 };
 
 fn assert_syntax_only<L: Language>(language: &mut L, source: &str)
@@ -156,4 +156,80 @@ fn syntax_only_covers_graphql_and_all_script_variants() {
     assert_syntax_only(&mut Jsx::default(), "const el = <Box>{name}</Box>;");
     assert_syntax_only(&mut Json::default(), r#"{"name":"示例"}"#);
     assert_syntax_only(&mut Jsonc::default(), "// 😀\r\n{\"name\":true,}");
+}
+
+#[test]
+fn zed_collectors_interleave_enclosing_and_lexical_captures_in_source_order() {
+    fn check<L: Language>(mut language: L, source: &str, text: &str, expected: &[&str])
+    where
+        L::Error: Debug,
+    {
+        let metadata = language.metadata();
+        for mode in [Mode::SyntaxOnly, Mode::Combined] {
+            if !metadata.modes.contains(&mode) {
+                continue;
+            }
+            let TokenStreams::Zed { captures, .. } = language.collect_tokens(source, mode).unwrap()
+            else {
+                panic!("expected Zed captures");
+            };
+            assert!(
+                captures.is_sorted_by_key(|c| (c.range.start, std::cmp::Reverse(c.range.end))),
+                "{} {mode:?}: {captures:?}",
+                metadata.language
+            );
+            // Check precedence and multiplicity at a shared range, too.
+            let start = source.find(text).unwrap() as u32;
+            let range = (start..start + text.len() as u32).into();
+            let names: Vec<_> = captures
+                .iter()
+                .filter(|c| c.range == range)
+                .map(|c| metadata.capture_names[c.kind.0 as usize])
+                .collect();
+            assert_eq!(names, expected, "{} {mode:?}: {text}", metadata.language);
+        }
+    }
+
+    check(
+        lumink_language_lua::Lua::default(),
+        "x=1\n---@type X\n--- b\ny=2",
+        "X",
+        &["variable", "type"],
+    );
+    check(
+        lumink_language_markdown::Markdown,
+        "> [*a*](b)\n> z\n",
+        "*a*",
+        &["link_text.markup", "emphasis.markup"],
+    );
+    check(
+        lumink_language_markdown::Markdown,
+        "| [**a**](b) | c |\n| --- | --- |\n| d | e |\n",
+        "**a**",
+        &["link_text.markup", "emphasis.strong.markup"],
+    );
+    check(
+        lumink_language_php::Php,
+        r#"<?php ( int )$this->a("x")->b;"#,
+        r#""x""#,
+        &["string", "string"],
+    );
+    check(
+        lumink_language_python::Python,
+        r#"f"{x}" is not None"#,
+        "{",
+        &["punctuation.bracket", "punctuation.special"],
+    );
+    check(
+        lumink_language_typescript::Tsx::default(),
+        "<x:a b={<T/>}/>",
+        "b",
+        &["property", "attribute.jsx"],
+    );
+    check(
+        lumink_language_typescript::Jsonc::default(),
+        r#"{"a":/*x*/"\n"}"#,
+        r#""a""#,
+        &["string", "property.json_key"],
+    );
 }

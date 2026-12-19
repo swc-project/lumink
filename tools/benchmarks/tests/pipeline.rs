@@ -84,8 +84,7 @@ where
     let composed = pipeline.compose();
     let highlighted = pipeline.highlight();
     assert_eq!(highlighted.tokens().mode(), Mode::SyntaxOnly);
-    let mut captures = captures;
-    captures.sort_by_key(|capture| (capture.range.start, std::cmp::Reverse(capture.range.end)));
+    assert!(captures.is_sorted_by_key(|c| (c.range.start, std::cmp::Reverse(c.range.end))));
     assert_eq!(highlighted.tokens().captures(), Some(captures.as_slice()));
     assert_eq!(highlighted.tokens().syntax_mode(), Some(SyntaxMode::Zed));
     assert!(highlighted.tokens().semantic_tokens().is_empty());
@@ -100,7 +99,13 @@ where
         let combined = tokenize(&mut language, source, Mode::Combined).unwrap();
         assert_eq!(combined.semantic_tokens(), reference.semantic_tokens());
         for mode in [Mode::Combined, Mode::SemanticOnly] {
-            let mut collected = pipeline.collect(mode).into_semantic_tokens();
+            let streams = pipeline.collect(mode);
+            if let TokenStreams::Zed { captures, .. } = &streams {
+                assert!(
+                    captures.is_sorted_by_key(|c| (c.range.start, std::cmp::Reverse(c.range.end)))
+                );
+            }
+            let mut collected = streams.into_semantic_tokens();
             collected.sort_by_key(|t| t.range.start);
             assert_eq!(collected, reference.semantic_tokens());
         }
