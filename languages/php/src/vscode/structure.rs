@@ -432,8 +432,15 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
             plan.class_name(name);
         }
         if let Some(args) = &node.argument_list {
+            // During recovery the parser can reuse the last argument's
+            // final token as the missing right parenthesis.
+            let close = args.right_parenthesis.start.offset;
+            let end = args
+                .arguments
+                .last()
+                .map_or(close, |arg| close.max(arg.span().end.offset));
             plan.layer(
-                (args.left_parenthesis.end.offset..args.right_parenthesis.start.offset).into(),
+                (args.left_parenthesis.end.offset..end).into(),
                 &["meta.function-call.php"],
             );
             plan.arguments(args);

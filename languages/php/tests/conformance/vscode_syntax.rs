@@ -67,3 +67,18 @@ fn complete_native_stacks_for_each_input() {
         }
     }
 }
+
+#[test]
+fn incomplete_constructors_contain_the_last_argument() {
+    let source = "<?php new T((fn($a) => 1)((fn($";
+    let document =
+        tokenize_with_syntax(&mut Php, source, Mode::SyntaxOnly, SyntaxMode::Vscode).unwrap();
+    let (_, scopes) = document.vscode_syntax().unwrap().runs().last().unwrap();
+    assert_eq!(
+        scopes
+            .iter_rev()
+            .filter(|s| *s == "meta.function-call.php")
+            .count(),
+        2
+    );
+}
