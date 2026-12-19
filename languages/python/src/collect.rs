@@ -147,16 +147,7 @@ mod tests {
             else {
                 panic!("expected combined Zed output");
             };
-            let normalized = |captures: Vec<lumink_core::Capture>| {
-                let mut captures = captures;
-                // Preserve multiplicity and equal-range emission priority using
-                // the same stable ordering as production document validation.
-                captures.sort_by_key(|capture| {
-                    (capture.range.start, std::cmp::Reverse(capture.range.end))
-                });
-                captures
-            };
-            assert_eq!(normalized(captures), normalized(expected), "prefix {end}");
+            assert_eq!(captures, expected, "prefix {end}");
         }
     }
 }

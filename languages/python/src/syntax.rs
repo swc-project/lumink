@@ -60,36 +60,8 @@ captures! {
     BuiltinClass => "type.class.builtin",
 }
 
-impl Kind {
-    // These ranks follow the upstream query's ordering for captures at one range.
-    fn rank(self) -> u8 {
-        match self {
-            Self::Variable => 0,
-            Self::Property => 1,
-            Self::Class => 2,
-            Self::Constant => 3,
-            Self::Type => 4,
-            Self::FunctionCall | Self::MethodCall => 5,
-            Self::Decorator | Self::DecoratorCall => 6,
-            Self::FunctionDefinition => 7,
-            Self::Parameter => 8,
-            Self::KeywordArgument => 9,
-            Self::ClassDefinition => 10,
-            Self::ClassInheritance => 11,
-            Self::ClassCall => 12,
-            Self::BuiltinFunction => 13,
-            Self::SpecialVariable => 14,
-            Self::BuiltinAttribute => 15,
-            Self::SpecialAttribute => 16,
-            Self::BuiltinType => 17,
-            Self::BuiltinClass => 18,
-            _ => 0,
-        }
-    }
-}
-
-/// Contextual roles are deduplicated and ranked with lexical roles at emission.
-/// Their collection order does not affect that existing query precedence.
+/// Identifier roles share a range. Their capture IDs follow query precedence,
+/// so visiting set bits emits each role once in the required order.
 #[derive(Clone, Copy, Default)]
 struct KindSet(u64);
 
@@ -117,8 +89,7 @@ pub(super) struct Projection<'a> {
     tokens: &'a [Token],
     overrides: HashMap<TextRange, KindSet>,
     suppressed: HashSet<TextRange>,
-    doc_ranges: Vec<TextRange>,
-    string_ranges: Vec<TextRange>,
+    string_ranges: HashMap<TextSize, TextRange>,
 }
 
 impl Projection<'_> {
@@ -128,77 +99,67 @@ impl Projection<'_> {
             tokens,
             overrides,
             suppressed,
-            doc_ranges,
             string_ranges,
         } = self;
         let mut captures = Vec::new();
-        for range in string_ranges {
-            push(&mut captures, range, Kind::String);
-        }
-        let mut doc_index = 0;
-        let mut kinds = Vec::new();
-        for token in tokens.iter().copied() {
-            kinds.clear();
+        for (i, &token) in tokens.iter().enumerate() {
             let range = token.range();
+            // Emit enclosing captures before the first token they cover.
+            match token.kind() {
+                TokenKind::FStringStart | TokenKind::TStringStart => {
+                    if let Some(&string) = string_ranges.get(&range.start()) {
+                        push(&mut captures, string, Kind::String);
+                    }
+                }
+                TokenKind::Is | TokenKind::Not => {
+                    if let Some(&next) = tokens.get(i + 1)
+                        && matches!(
+                            (token.kind(), next.kind()),
+                            (TokenKind::Is, TokenKind::Not) | (TokenKind::Not, TokenKind::In)
+                        )
+                        && source
+                            .get(usize::from(token.end())..usize::from(next.start()))
+                            .is_some_and(|gap| {
+                                !gap.is_empty() && gap.chars().all(char::is_whitespace)
+                            })
+                    {
+                        push(
+                            &mut captures,
+                            TextRange::new(token.start(), next.end()),
+                            Kind::KeywordOperator,
+                        );
+                    }
+                }
+                _ => {}
+            }
             if suppressed.contains(&range) {
                 continue;
             }
-            while doc_ranges
-                .get(doc_index)
-                .is_some_and(|doc| doc.end() <= range.start())
-            {
-                doc_index += 1;
-            }
-            let is_doc = doc_ranges
-                .get(doc_index)
-                .is_some_and(|doc| doc.contains_range(range));
-            if let Some(kind) = lexical_kind(
+            let mut roles = overrides.get(&range).copied().unwrap_or_default();
+            let lexical = lexical_kind(
                 token.kind(),
                 source.get(range_to_usize(range)).unwrap_or(""),
-            ) {
+            );
+            if let Some(kind) = lexical {
                 if token.kind() == TokenKind::Identifier {
-                    kinds.push(Kind::Variable);
+                    roles.insert(Kind::Variable);
                     if matches!(kind, Kind::Constant | Kind::BuiltinClass) {
-                        kinds.push(Kind::Class);
+                        roles.insert(Kind::Class);
                     }
-                }
-                kinds.push(kind);
-            }
-            if let Some(contextual) = overrides.get(&range) {
-                kinds.extend(contextual.iter());
-            }
-            kinds.sort_by_key(|kind| (kind.rank(), *kind as u32));
-            kinds.dedup();
-            for &kind in &kinds {
-                push(&mut captures, range, kind);
-                if matches!(kind, Kind::String) {
-                    if is_doc {
-                        push(&mut captures, range, Kind::DocString);
-                    }
-                    if !token
-                        .string_flags()
-                        .is_some_and(|flags| flags.is_raw_string())
-                    {
-                        string_escapes(&mut captures, source, range);
-                    }
+                    roles.insert(kind);
+                } else {
+                    push(&mut captures, range, kind);
                 }
             }
-        }
-
-        // The query also captures the entire two-word comparison, including its gap.
-        for pair in tokens.windows(2) {
-            if matches!(
-                (pair[0].kind(), pair[1].kind()),
-                (TokenKind::Is, TokenKind::Not) | (TokenKind::Not, TokenKind::In)
-            ) {
-                let range = TextRange::new(pair[0].start(), pair[1].end());
-                let gap = TextRange::new(pair[0].end(), pair[1].start());
-                if source
-                    .get(range_to_usize(gap))
-                    .is_some_and(|s| !s.is_empty() && s.chars().all(char::is_whitespace))
-                {
-                    push(&mut captures, range, Kind::KeywordOperator);
-                }
+            for role in roles.iter() {
+                push(&mut captures, range, role);
+            }
+            if lexical == Some(Kind::String)
+                && !token
+                    .string_flags()
+                    .is_some_and(|flags| flags.is_raw_string())
+            {
+                string_escapes(&mut captures, source, range);
             }
         }
         captures
@@ -492,8 +453,7 @@ pub(super) struct Collector<'a> {
     tokens: &'a [Token],
     overrides: HashMap<TextRange, KindSet>,
     suppressed: HashSet<TextRange>,
-    doc_ranges: Vec<TextRange>,
-    string_ranges: Vec<TextRange>,
+    string_ranges: HashMap<TextSize, TextRange>,
     annotation_depth: usize,
 }
 
@@ -506,8 +466,7 @@ impl<'a> Collector<'a> {
             tokens,
             overrides: HashMap::new(),
             suppressed: HashSet::new(),
-            doc_ranges: Vec::new(),
-            string_ranges: Vec::new(),
+            string_ranges: HashMap::new(),
             annotation_depth: 0,
         };
         if let Some(module) = module {
@@ -516,14 +475,12 @@ impl<'a> Collector<'a> {
         collector
     }
 
-    pub(super) fn into_projection(mut self) -> Projection<'a> {
-        self.doc_ranges.sort_by_key(|range| range.start());
+    pub(super) fn into_projection(self) -> Projection<'a> {
         let Self {
             source,
             tokens,
             overrides,
             suppressed,
-            doc_ranges,
             string_ranges,
             ..
         } = self;
@@ -532,7 +489,6 @@ impl<'a> Collector<'a> {
             tokens,
             overrides,
             suppressed,
-            doc_ranges,
             string_ranges,
         }
     }
@@ -548,7 +504,9 @@ impl<'a> Collector<'a> {
         if let Stmt::Expr(expr) = stmt
             && let Expr::StringLiteral(string) = expr.value.as_ref()
         {
-            self.doc_ranges.push(string.range());
+            for part in string.value.iter() {
+                self.set(part.range(), Kind::DocString);
+            }
             return true;
         }
         false
@@ -761,11 +719,11 @@ impl crate::walk::Pass for Collector<'_> {
     }
 
     fn f_string(&mut self, string: &FString) {
-        self.string_ranges.push(string.range());
+        self.string_ranges.insert(string.start(), string.range());
     }
 
     fn t_string(&mut self, string: &TString) {
-        self.string_ranges.push(string.range());
+        self.string_ranges.insert(string.start(), string.range());
     }
 
     fn interpolation(&mut self, element: &InterpolatedStringElement) {
