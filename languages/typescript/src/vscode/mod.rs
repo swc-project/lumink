@@ -73,6 +73,7 @@ impl<'a, 'ast> Collector<'a, 'ast> {
             annotations: HashMap::new(),
             exports: HashMap::new(),
             jsx_string: None,
+            this_params: Vec::new(),
         }
     }
 }
@@ -166,6 +167,7 @@ pub(super) struct Collector<'a, 'ast> {
     annotations: HashMap<Span, (Span, Scopes)>,
     exports: HashMap<Span, Span>,
     jsx_string: Option<Span>,
+    this_params: Vec<Span>,
 }
 
 impl Collector<'_, '_> {
@@ -326,13 +328,30 @@ impl Collector<'_, '_> {
         }
     }
 
+    // SWC visits a typed this parameter before FormalParameters. Register
+    // the parent scope here and skip it when FormalParameters arrives.
+    fn this_parameter(&mut self, params: swc_next_ecma_ast::FormalParameters) {
+        let span = params.span(self.ast);
+        if self.ast.source().as_bytes().get(span.start as usize) == Some(&b'(') {
+            self.this_params.push(span);
+            self.plan.add(span, scopes!("meta.parameters.ts"));
+        }
+    }
+
     fn parameters(&mut self, parameters: swc_next_ecma_ast::FormalParameters) {
         let span = parameters.span(self.ast);
         if self.ast.source().as_bytes().get(span.start as usize) == Some(&b'(') {
-            self.brackets(
-                span,
-                scopes!("meta.parameters.ts"),
+            if self.this_params.last() == Some(&span) {
+                self.this_params.pop();
+            } else {
+                self.plan.add(span, scopes!("meta.parameters.ts"));
+            }
+            self.name(
+                Span::new(span.start, span.start + 1),
                 scopes!("punctuation.definition.parameters.begin.ts"),
+            );
+            self.name(
+                Span::new(span.end - 1, span.end),
                 scopes!("punctuation.definition.parameters.end.ts"),
             );
         }
@@ -528,16 +547,36 @@ impl Pass for Collector<'_, '_> {
             | N::JsxSpreadChild(_) => self.jsx(node),
             N::ExportNamedDeclaration(node) => self.export(node),
             N::ImportDeclaration(node) => self.import(node),
-            N::Function(node) => self.function(node),
-            N::TsFunction(node) => self.declared_function(node),
+            N::Function(node) => {
+                self.function(node);
+                if node.this_param(ast).is_some() {
+                    self.this_parameter(node.params(ast));
+                }
+            }
+            N::TsFunction(node) => {
+                self.declared_function(node);
+                if node.this_param(ast).is_some() {
+                    self.this_parameter(node.params(ast));
+                }
+            }
             N::ArrowFunctionExpression(node) => self.arrow(node),
             N::Class(node) => self.class(node),
             N::TsInterfaceDeclaration(node) => self.interface(node),
             N::TsTypeAliasDeclaration(node) => self.type_alias(node),
             N::MethodDefinition(node) => self.method(node),
             N::TsMethodDefinition(node) => self.declared_method(node),
-            N::TsMethodSignature(node) => self.method_signature(node),
-            N::TsCallSignatureDeclaration(node) => self.call_signature(node),
+            N::TsMethodSignature(node) => {
+                self.method_signature(node);
+                if node.this_param(ast).is_some() {
+                    self.this_parameter(node.params(ast));
+                }
+            }
+            N::TsCallSignatureDeclaration(node) => {
+                self.call_signature(node);
+                if node.this_param(ast).is_some() {
+                    self.this_parameter(node.params(ast));
+                }
+            }
             N::PropertyDefinition(node) => {
                 self.field(
                     node.span(ast),
@@ -577,7 +616,12 @@ impl Pass for Collector<'_, '_> {
                     scopes!("meta.type.tuple.ts"),
                 );
             }
-            N::TsFunctionType(node) => self.function_type(node),
+            N::TsFunctionType(node) => {
+                self.function_type(node);
+                if node.this_param(ast).is_some() {
+                    self.this_parameter(node.params(ast));
+                }
+            }
             N::TsParenthesizedType(node) => self
                 .plan
                 .add(node.span(ast), scopes!("meta.type.paren.cover.ts")),

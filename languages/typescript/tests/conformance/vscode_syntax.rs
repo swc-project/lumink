@@ -29,6 +29,41 @@ fn complete_textmate_stacks_for_each_input() {
 }
 
 #[test]
+fn this_parameter_annotation_is_nested_inside_the_parameter_list() {
+    let source = "function settle(this: ReqWrap) {}";
+    let document = tokenize_with_syntax(
+        &mut TypeScript::default(),
+        source,
+        Mode::SyntaxOnly,
+        SyntaxMode::Vscode,
+    )
+    .unwrap();
+    let annotation = source.find(':').unwrap() as u32..source.find(')').unwrap() as u32;
+    let mut runs = document
+        .vscode_syntax()
+        .unwrap()
+        .runs()
+        .filter(|(range, _)| annotation.contains(&range.start));
+    for (text, leaf) in [
+        (":", Some("keyword.operator.type.annotation.ts")),
+        (" ", None),
+        ("ReqWrap", Some("entity.name.type.ts")),
+    ] {
+        let (range, stack) = runs.next().unwrap();
+        assert_eq!(&source[range.start as usize..range.end as usize], text);
+        let mut expected = vec![
+            "source.ts",
+            "meta.function.ts",
+            "meta.parameters.ts",
+            "meta.type.annotation.ts",
+        ];
+        expected.extend(leaf);
+        assert_eq!(stack, expected.as_slice());
+    }
+    assert!(runs.next().is_none());
+}
+
+#[test]
 fn preserves_byte_coordinates_with_crlf_and_a_final_empty_line() {
     let (source, adjusted) = lumink_test_support::textmate::with_crlf(
         include_str!("../inputs/syntax/comments-unicode.ts"),
