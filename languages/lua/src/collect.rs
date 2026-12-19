@@ -86,22 +86,18 @@ impl TokenProjection for () {
     }
 }
 
-impl<'source> SyntaxCollector for syntax::Collector<'source> {
-    type Projection = syntax::Projection<'source>;
+impl SyntaxCollector for syntax::Collector<'_> {
+    type Projection = Vec<lumink_core::Capture>;
 
     fn into_projection(self) -> Self::Projection {
-        self.into_projection()
+        self.finish()
     }
 }
 
-impl TokenProjection for syntax::Projection<'_> {
-    fn token(&mut self, token: &LuaSyntaxToken) {
-        self.token(token);
-    }
-
+impl TokenProjection for Vec<lumink_core::Capture> {
     fn finish(self, _: &str, semantic: Vec<SemanticToken>) -> Result<TokenStreams, LuaError> {
         Ok(TokenStreams::Zed {
-            captures: self.finish(),
+            captures: self,
             semantic,
         })
     }

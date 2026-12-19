@@ -88,8 +88,10 @@ pub(super) const CAPTURE_NAMES: &[&str] = &[
 pub(super) struct Collector<'source> {
     source: &'source str,
     captures: Vec<Capture>,
-    comments: Vec<ByteRange>,
-    documentation: Vec<ByteRange>,
+    comment_end: u32,
+    lines: Vec<ByteRange>,
+    next_line: usize,
+    doc_end: u32,
 }
 
 impl<'source> Collector<'source> {
@@ -99,17 +101,30 @@ impl<'source> Collector<'source> {
         Self {
             source,
             captures: Vec::new(),
-            comments: Vec::new(),
-            documentation: Vec::new(),
+            comment_end: 0,
+            lines: Vec::new(),
+            next_line: 0,
+            doc_end: 0,
         }
     }
 
-    pub fn into_projection(self) -> Projection<'source> {
-        Projection {
-            collector: self,
-            comment_index: 0,
-            doc_index: 0,
+    // One CST comment can span multiple documentation lines. Emit each
+    // outer range just before the first token belonging to that line.
+    fn lines_through(&mut self, offset: u32) {
+        while let Some(&line) = self.lines.get(self.next_line)
+            && line.start <= offset
+        {
+            push(&mut self.captures, line.start, line.end, Kind::Comment);
+            self.next_line += 1;
+            if self.source.as_bytes()[line.start as usize..line.end as usize].starts_with(b"---") {
+                self.doc_end = line.end;
+            }
         }
+    }
+
+    pub fn finish(mut self) -> Vec<Capture> {
+        self.lines_through(u32::MAX);
+        self.captures
     }
 }
 
@@ -118,66 +133,31 @@ impl crate::walk::Pass for Collector<'_> {
         if node.kind().to_syntax() != N::Comment {
             return;
         }
+        self.lines_through(u32::MAX);
+        self.lines.clear();
+        self.next_line = 0;
         let range = node.text_range();
         let start = u32::from(range.start());
-        let end = u32::from(range.end());
-        self.documentation
-            .extend(comment(&mut self.captures, self.source, start, end));
-        self.comments.push(ByteRange { start, end });
+        self.comment_end = u32::from(range.end());
+        comment_lines(&mut self.lines, self.source, start, self.comment_end);
     }
-}
 
-pub(super) struct Projection<'source> {
-    collector: Collector<'source>,
-    comment_index: usize,
-    doc_index: usize,
-}
-
-impl Projection<'_> {
-    pub fn token(&mut self, token: &LuaSyntaxToken) {
+    fn prepare_token(&mut self, token: &LuaSyntaxToken) -> bool {
+        if matches!(token.kind().to_token(), T::TkWhitespace | T::TkEndOfLine) {
+            return false;
+        }
         let range = token.text_range();
         let start = u32::from(range.start());
-        let end = u32::from(range.end());
-        while self
-            .collector
-            .comments
-            .get(self.comment_index)
-            .is_some_and(|range| range.end <= start)
-        {
-            self.comment_index += 1;
-        }
-        if self
-            .collector
-            .comments
-            .get(self.comment_index)
-            .is_some_and(|range| range.start <= start && end <= range.end)
-        {
-            while self
-                .collector
-                .documentation
-                .get(self.doc_index)
-                .is_some_and(|range| range.end <= start)
-            {
-                self.doc_index += 1;
+        self.lines_through(start);
+        if start < self.comment_end {
+            if u32::from(range.end()) <= self.doc_end {
+                doc_token(&mut self.captures, token, self.source, self.doc_end);
             }
-            if let Some(range) = self.collector.documentation.get(self.doc_index)
-                && range.start <= start
-                && end <= range.end
-            {
-                doc_token(
-                    &mut self.collector.captures,
-                    token,
-                    self.collector.source,
-                    range.end,
-                );
-            }
-            return;
+        } else {
+            self.token(token);
         }
-        self.collector.token(token);
-    }
-
-    pub fn finish(self) -> Vec<Capture> {
-        self.collector.captures
+        // Zed needs no second pass over the leaves.
+        false
     }
 }
 
@@ -392,11 +372,10 @@ fn is_builtin(name: &str) -> bool {
     )
 }
 
-fn comment(captures: &mut Vec<Capture>, source: &str, start: u32, end: u32) -> Vec<ByteRange> {
+fn comment_lines(lines: &mut Vec<ByteRange>, source: &str, start: u32, end: u32) {
     let text = &source[start as usize..end as usize];
     let bytes = text.as_bytes();
     let mut cursor = 0;
-    let mut documentation = Vec::new();
     while cursor < bytes.len() {
         if bytes[cursor].is_ascii_whitespace() {
             cursor += 1;
@@ -418,28 +397,15 @@ fn comment(captures: &mut Vec<Capture>, source: &str, start: u32, end: u32) -> V
                 cursor = text[cursor..]
                     .find(&closing)
                     .map_or(bytes.len(), |offset| cursor + offset + closing.len());
-                push(
-                    captures,
-                    start + begin as u32,
-                    start + cursor as u32,
-                    Kind::Comment,
-                );
+                lines.push((start + begin as u32..start + cursor as u32).into());
                 continue;
             }
         }
         while cursor < bytes.len() && !matches!(bytes[cursor], b'\r' | b'\n') {
             cursor += 1;
         }
-        let range = ByteRange {
-            start: start + begin as u32,
-            end: start + cursor as u32,
-        };
-        push(captures, range.start, range.end, Kind::Comment);
-        if bytes[begin..cursor].starts_with(b"---") {
-            documentation.push(range);
-        }
+        lines.push((start + begin as u32..start + cursor as u32).into());
     }
-    documentation
 }
 
 fn doc_token(captures: &mut Vec<Capture>, token: &LuaSyntaxToken, source: &str, limit: u32) {

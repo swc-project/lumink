@@ -77,13 +77,29 @@ pub fn language(file: &str) -> Lua {
 }
 
 pub fn zed_captures(file: &str) -> Vec<Capture> {
-    let metadata = Lua::default().metadata();
     let folder = fixtures().join("snapshots/zed");
-    let mut rows = fs::read_to_string(folder.join(format!("{file}.tsv"))).unwrap();
+    let lua = read_captures(&folder.join(format!("{file}.tsv")));
     let injection = folder.join(format!("{file}.emmyluadoc.tsv"));
-    if injection.exists() {
-        rows.push_str(&fs::read_to_string(injection).unwrap());
+    if !injection.exists() {
+        return lua;
     }
+    // Each query snapshot is already ordered. Lua wins ties in emission order.
+    let mut docs = read_captures(&injection).into_iter().peekable();
+    let mut captures = Vec::new();
+    for capture in lua {
+        let key = |c: &Capture| (c.range.start, std::cmp::Reverse(c.range.end));
+        while let Some(doc) = docs.next_if(|doc| key(doc) < key(&capture)) {
+            captures.push(doc);
+        }
+        captures.push(capture);
+    }
+    captures.extend(docs);
+    captures
+}
+
+fn read_captures(path: &Path) -> Vec<Capture> {
+    let metadata = Lua::default().metadata();
+    let rows = fs::read_to_string(path).unwrap();
     rows.lines()
         .filter(|row| !row.starts_with('#'))
         .map(|row| {

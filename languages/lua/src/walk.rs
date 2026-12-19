@@ -6,7 +6,7 @@ pub(crate) trait Pass {
     fn node(&mut self, _node: &LuaSyntaxNode) {}
 
     /// Collect prerequisites and request this leaf for the later projection.
-    /// Syntax projections consume all non-whitespace leaves.
+    /// By default, retain all non-whitespace leaves.
     fn prepare_token(&mut self, token: &LuaSyntaxToken) -> bool {
         !matches!(token.kind().to_token(), T::TkWhitespace | T::TkEndOfLine)
     }
