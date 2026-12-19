@@ -1,4 +1,6 @@
 //! Build the enclosing regions first so each token's scopes follow its parents.
+use std::cmp::Reverse;
+
 use crate::{
     parser::{self, CollectionKind, Event, EventKind, EventSink},
     token::{self, Kind},
@@ -164,9 +166,24 @@ pub(super) fn project(source: &str) -> Result<VscodeSyntax, InvalidOutput> {
         .structure
         .visit(source, SyntaxEvent::StreamEnd, size, size, false);
 
-    let mut builder = writer.structure.into_builder(size);
+    let (mut builder, contexts) = writer.structure.into_parts(size);
+    let mut contexts = contexts.peekable();
+    let mut push = |range: ByteRange, scopes: structure::Scopes| {
+        if range.is_empty() || scopes.is_empty() {
+            return;
+        }
+        while let Some((region, names)) = contexts
+            .next_if(|(r, _)| (r.start, Reverse(r.end)) <= (range.start, Reverse(range.end)))
+        {
+            builder.push_layer(region, names);
+        }
+        builder.push_layer(range, scopes);
+    };
     for (kind, range, context) in writer.facts {
-        layer::write(source, kind, range, context, &mut builder);
+        layer::write(source, kind, range, context, &mut push);
+    }
+    for (range, scopes) in contexts {
+        builder.push_layer(range, scopes);
     }
     builder.finish(source)
 }

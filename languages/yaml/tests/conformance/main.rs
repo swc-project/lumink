@@ -57,3 +57,27 @@ fn textmate_matches_the_complete_vscode_scope_stack() {
         textmate::assert_scopes(&input.name, &document, &snapshot);
     }
 }
+
+#[test]
+fn multiline_escapes_and_tag_delimiters_follow_source_order() {
+    let source = "key: !<a%20b> \"a\\n  \r\n  b\\t\\   \n  c\"\n";
+    let document =
+        tokenize_with_syntax(&mut Yaml, source, Mode::SyntaxOnly, SyntaxMode::Vscode).unwrap();
+    let spans: Vec<_> = document
+        .vscode_syntax()
+        .unwrap()
+        .runs()
+        .filter(|(_, scopes)| {
+            scopes.contains("constant.character.escape.unicode.8-bit.yaml")
+                || scopes.contains("punctuation.definition.tag.end.yaml")
+                || scopes.contains("constant.character.escape.yaml")
+                || scopes.contains("string.quoted.double.yaml")
+                    && scopes.contains("punctuation.whitespace.separator.yaml")
+        })
+        .map(|(range, _)| &source[range.start as usize..range.end as usize])
+        .collect();
+    assert_eq!(
+        spans,
+        ["%20", ">", "\\n", "  ", "  ", "\\t", "\\ ", "  ", "  "]
+    );
+}

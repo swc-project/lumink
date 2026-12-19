@@ -785,13 +785,21 @@ impl Structure {
     }
 
     #[inline]
-    pub(super) fn into_builder(mut self, size: u32) -> VscodeSyntaxBuilder {
+    pub(super) fn into_parts(
+        mut self,
+        size: u32,
+    ) -> (
+        VscodeSyntaxBuilder,
+        impl Iterator<Item = (ByteRange, Scopes)>,
+    ) {
         self.builder
             .push_layer((0..size).into(), &["source.yaml", "meta.stream.yaml"]);
-        for layer in self.layers {
-            self.builder.push_layer(layer.range, layer.scopes);
-        }
-        self.builder
+        let contexts = self
+            .layers
+            .into_iter()
+            .filter(|layer| !layer.range.is_empty() && !layer.scopes.is_empty())
+            .map(|layer| (layer.range, layer.scopes));
+        (self.builder, contexts)
     }
 }
 

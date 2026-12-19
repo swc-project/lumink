@@ -1,7 +1,7 @@
 //! Token-local scopes inside the enclosing YAML regions.
 use super::{Context, indices, line_breaks, structure::Scopes, tag};
 use crate::token::{Kind, plain_scalar, quote_escapes};
-use lumink_core::{ByteRange, VscodeSyntaxBuilder};
+use lumink_core::ByteRange;
 
 // The grammar version only affects TextMate. Zed classifies plain scalars
 // independently of the version directive.
@@ -154,50 +154,58 @@ fn token_scopes(kind: Kind, token: &str, context: Context) -> Scopes {
     }
 }
 
-fn line_separators(line: &str, double_quoted: bool, mut emit: impl FnMut(usize, usize)) {
-    let leading = line.len() - line.trim_start_matches([' ', '\t']).len();
-    if leading != 0 {
-        emit(0, leading);
-    }
-    let body = line.trim_end_matches([' ', '\t']);
-    let mut trailing = body.len();
-    if double_quoted && trailing < line.len() {
-        // An unpaired backslash consumes the first space or tab.
-        let slashes = trailing - body.trim_end_matches('\\').len();
-        trailing += slashes % 2;
-    }
-    if trailing >= leading && trailing < line.len() {
-        emit(trailing, line.len());
-    }
+fn separators(token: &str, base: u32) -> impl Iterator<Item = ByteRange> + '_ {
+    let double_quoted = token.starts_with('"');
+    let mut start = 0;
+    line_breaks(token)
+        .chain([token.len()])
+        .flat_map(move |end| {
+            let line = &token[start..end];
+            let offset = base + start as u32;
+            start = end + 1;
+            let leading = line.len() - line.trim_start_matches([' ', '\t']).len();
+            let body = line.trim_end_matches([' ', '\t']);
+            let mut trailing = body.len().max(leading);
+            if double_quoted && trailing < line.len() {
+                // An unpaired backslash consumes the first space or tab.
+                let slashes = trailing - body.trim_end_matches('\\').len();
+                trailing += slashes % 2;
+            }
+            [0..leading, trailing..line.len()]
+                .into_iter()
+                .filter(|r| !r.is_empty())
+                .map(move |r| (offset + r.start as u32..offset + r.end as u32).into())
+        })
 }
 
 fn scalar_lines(
     token: &str,
     base: u32,
     plain_value: bool,
-    version: Option<tag::Version>,
+    ctx: Context,
     mut push_layer: impl FnMut(ByteRange, Scopes),
 ) {
-    let double_quoted = token.starts_with('"');
-    let mut start = 0;
-    for end in line_breaks(token).chain([token.len()]) {
-        let line = &token[start..end];
-        if start == 0 && plain_value {
-            // TextMate colors a literal on the opening line even when Zed
-            // classifies the whole multiline node as a string.
-            let first = line.trim_end_matches([' ', '\t']);
-            if let Some(scopes) = literal(plain_scalar(first), first, version) {
-                push_layer((base..base + first.len() as u32).into(), scopes);
-            }
+    const SPACE: Scopes = &["punctuation.whitespace.separator.yaml"];
+    if plain_value {
+        // TextMate can color a literal on just the opening line.
+        let line = &token[..line_breaks(token).next().unwrap_or(token.len())];
+        let first = line.trim_end_matches([' ', '\t']);
+        if let Some(scopes) = literal(plain_scalar(first), first, ctx.version) {
+            push_layer((base..base + first.len() as u32).into(), scopes);
         }
-        let offset = base + start as u32;
-        line_separators(line, double_quoted, |from, to| {
-            push_layer(
-                (offset + from as u32..offset + to as u32).into(),
-                &["punctuation.whitespace.separator.yaml"],
-            );
+    }
+    let mut spaces = separators(token, base).peekable();
+    if ctx.has_escapes {
+        quote_escapes(token, |start, end, scope| {
+            let start = base + start as u32;
+            while let Some(space) = spaces.next_if(|space| space.start < start) {
+                push_layer(space, SPACE);
+            }
+            push_layer((start..base + end as u32).into(), scope);
         });
-        start = end + 1;
+    }
+    for space in spaces {
+        push_layer(space, SPACE);
     }
 }
 
@@ -206,10 +214,9 @@ pub(super) fn write(
     kind: Kind,
     range: ByteRange,
     ctx: Context,
-    builder: &mut VscodeSyntaxBuilder,
+    mut push_layer: impl FnMut(ByteRange, Scopes),
 ) {
     let token = &source[indices(range)];
-    let mut push_layer = |range, scopes| builder.push_layer(range, scopes);
     if kind == Kind::BlockString {
         // The structural emitter splits block bodies by line.
         return;
@@ -262,9 +269,8 @@ pub(super) fn write(
     if matches!(kind, Kind::Key | Kind::String) && token.starts_with(['"', '\'']) {
         push_layer(begin, &["punctuation.definition.string.begin.yaml"]);
         if kind == Kind::String && ctx.multiline {
-            scalar_lines(token, range.start, false, ctx.version, &mut push_layer);
-        }
-        if ctx.has_escapes {
+            scalar_lines(token, range.start, false, ctx, &mut push_layer);
+        } else if ctx.has_escapes {
             quote_escapes(token, |start, end, scope| {
                 push_layer(
                     (range.start + start as u32..range.start + end as u32).into(),
@@ -283,7 +289,7 @@ pub(super) fn write(
             token,
             range.start,
             kind == Kind::String,
-            ctx.version,
+            ctx,
             &mut push_layer,
         );
     } else if kind == Kind::Comment {
@@ -326,7 +332,7 @@ mod tests {
     fn multiline_literals_and_separators_keep_source_offsets() {
         let text = "true  \r\n  茶 \r\tlast";
         let mut spans = Vec::new();
-        scalar_lines(text, 9, true, None, |range, _| {
+        scalar_lines(text, 9, true, Default::default(), |range, _| {
             spans.push(&text[range.start as usize - 9..range.end as usize - 9]);
         });
         assert_eq!(spans, ["true", "  ", "  ", " ", "\t"]);

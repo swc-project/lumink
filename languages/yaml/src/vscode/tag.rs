@@ -13,13 +13,6 @@ pub(super) fn tag(token: &str, yaml_1_0: bool, mut push: impl FnMut(u32, u32, Sc
             (1, &["punctuation.definition.tag.global.yaml"])
         };
         push(0, width, scopes);
-        for (offset, _) in token.match_indices('^') {
-            push(
-                offset as u32,
-                offset as u32 + 1,
-                &["punctuation.definition.tag.prefix.yaml"],
-            );
-        }
         (width, end)
     } else if token == "!" {
         push(
@@ -34,13 +27,7 @@ pub(super) fn tag(token: &str, yaml_1_0: bool, mut push: impl FnMut(u32, u32, Sc
     } else if token.starts_with("!<") {
         push(0, end, &["storage.type.tag.verbatim.yaml"]);
         push(0, 2, &["punctuation.definition.tag.begin.yaml"]);
-        let body_end = if token.ends_with('>') {
-            push(end - 1, end, &["punctuation.definition.tag.end.yaml"]);
-            end - 1
-        } else {
-            end
-        };
-        (2, body_end)
+        (2, end - u32::from(token.ends_with('>')))
     } else {
         push(0, end, &["storage.type.tag.shorthand.yaml"]);
         let body_start = if token.starts_with("!!") {
@@ -62,14 +49,31 @@ pub(super) fn tag(token: &str, yaml_1_0: bool, mut push: impl FnMut(u32, u32, Sc
         };
         (body_start, end)
     };
-    escapes(token, body_start, body_end, &mut push);
+    escapes(token, body_start, body_end, yaml_1_0, &mut push);
+    if body_end < end {
+        push(body_end, end, &["punctuation.definition.tag.end.yaml"]);
+    }
 }
 
-fn escapes(token: &str, start: u32, end: u32, push: &mut impl FnMut(u32, u32, Scopes)) {
+fn escapes(
+    token: &str,
+    start: u32,
+    end: u32,
+    yaml_1_0: bool,
+    push: &mut impl FnMut(u32, u32, Scopes),
+) {
     let mut chars = token[start as usize..end as usize]
         .char_indices()
         .peekable();
     while let Some((index, ch)) = chars.next() {
+        let offset = start + index as u32;
+        if yaml_1_0 && ch == '^' {
+            push(
+                offset,
+                offset + 1,
+                &["punctuation.definition.tag.prefix.yaml"],
+            );
+        }
         if ch != '%' {
             continue;
         }
@@ -88,8 +92,14 @@ fn escapes(token: &str, start: u32, end: u32, push: &mut impl FnMut(u32, u32, Sc
         } else {
             &["invalid.illegal.constant.character.escape.unicode.8-bit.yaml"]
         };
-        let offset = start + index as u32;
         push(offset, offset + width, scope);
+        // A malformed percent escape can contain a legacy prefix marker.
+        if yaml_1_0 && !valid {
+            for (i, _) in token[offset as usize..(offset + width) as usize].match_indices('^') {
+                let at = offset + i as u32;
+                push(at, at + 1, &["punctuation.definition.tag.prefix.yaml"]);
+            }
+        }
     }
 }
 
@@ -223,6 +233,6 @@ fn tag_directive(token: &str, mut push: impl FnMut(u32, u32, Scopes)) {
     }
     if prefix_start < end {
         push(prefix_start, end, &["support.type.tag-prefix.yaml"]);
-        escapes(token, prefix_start, end, &mut push);
+        escapes(token, prefix_start, end, false, &mut push);
     }
 }
