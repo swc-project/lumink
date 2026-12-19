@@ -10,7 +10,7 @@ mod pipeline;
 // `INPUTS` gives the source of each sample. The build script embeds it.
 include!(concat!(env!("OUT_DIR"), "/inputs.rs"));
 
-use criterion::{Criterion, Throughput};
+use criterion::{BenchmarkId, Criterion, Throughput};
 use lumink_core::{Language, Mode};
 use pipeline::Pipeline;
 use std::{env::consts::ARCH, fmt::Debug, time::Duration};
@@ -23,8 +23,9 @@ pub fn config() -> Criterion {
 
 /// Measures the small, medium and large samples of one corpus language.
 ///
-/// The ID of each case is `<language>/<size>/<operation>/<arch>`, so the two
-/// CodSpeed runners report separate benchmarks.
+/// CodSpeed shows only the last `::` segment in GitHub reports. Passing the
+/// architecture as a parameter keeps the full case name visible as
+/// `<language>/<size>/<operation>[<arch>]`.
 pub fn bench<L: Language + Default>(c: &mut Criterion, language: &str)
 where
     L::Error: Debug,
@@ -50,7 +51,7 @@ where
                 let mut group =
                     c.benchmark_group(format!("{language}/{}/{}", sample.size, $operation));
                 group.throughput(Throughput::Bytes(sample.bytes as u64));
-                group.bench_function(ARCH, |b| {
+                group.bench_function(BenchmarkId::from_parameter(ARCH), |b| {
                     b.iter(|| {
                         let $p = &mut pipeline;
                         $run

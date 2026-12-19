@@ -79,9 +79,11 @@ The `codspeed` feature builds one Criterion target for each language crate:
 `go`, `graphql`, `lua`, `markdown`, `php`, `python`, `rust`, `toml`, `typescript`
 and `yaml`. The `typescript` target measures the six TypeScript-family variants.
 Each target times the same operations on the same samples as the wall time
-runner. The case IDs have the form `<language>/<size>/<operation>/<arch>`, for
-example `rust/large/highlight_html/syntax_only/zed/x86_64`, so CodSpeed reports
-each architecture as separate benchmarks.
+runner. Criterion uses the architecture as a parameter, so the CodSpeed report
+on GitHub shows the full case name, for example
+`rust/large/highlight_html/syntax_only/zed[x86_64]` or
+`rust/large/highlight_html/syntax_only/zed[aarch64]`. Local Criterion filters
+use the slash-separated ID `<language>/<size>/<operation>/<arch>`.
 
 The build script embeds the samples in the binaries, because CI builds them on
 one machine and runs them on another. Fetch the inputs before the build.
