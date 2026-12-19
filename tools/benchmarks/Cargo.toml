@@ -8,6 +8,8 @@ publish = false
 [features]
 # Keep the wall clock runner usable without the profiler or Rust analysis.
 all-languages = ["go", "graphql", "lua", "php", "python", "rust", "toml", "yaml"]
+# Build the CodSpeed targets with the corpus embedded. See build.rs.
+codspeed = ["all-languages"]
 profile = ["dep:gungraun", "all-languages"]
 python = ["dep:lumink-language-python"]
 lua = ["dep:lumink-language-lua"]
@@ -44,6 +46,7 @@ lumink-language-graphql = { workspace = true, optional = true }
 lumink-language-yaml = { workspace = true, optional = true }
 
 [dev-dependencies]
+criterion.workspace = true
 lumink-test-support.workspace = true
 lumink-core.workspace = true
 lumink-themes.workspace = true
@@ -69,6 +72,67 @@ name = "graphql_events"
 path = "graphql-events/profile.rs"
 harness = false
 required-features = ["graphql-events-profile"]
+
+# The CodSpeed targets. .github/scripts/codspeed-changes.mjs lists them.
+[[bench]]
+name = "go"
+path = "benches/codspeed/go.rs"
+harness = false
+required-features = ["codspeed"]
+
+[[bench]]
+name = "graphql"
+path = "benches/codspeed/graphql.rs"
+harness = false
+required-features = ["codspeed"]
+
+[[bench]]
+name = "lua"
+path = "benches/codspeed/lua.rs"
+harness = false
+required-features = ["codspeed"]
+
+[[bench]]
+name = "markdown"
+path = "benches/codspeed/markdown.rs"
+harness = false
+required-features = ["codspeed"]
+
+[[bench]]
+name = "php"
+path = "benches/codspeed/php.rs"
+harness = false
+required-features = ["codspeed"]
+
+[[bench]]
+name = "python"
+path = "benches/codspeed/python.rs"
+harness = false
+required-features = ["codspeed"]
+
+[[bench]]
+name = "rust"
+path = "benches/codspeed/rust.rs"
+harness = false
+required-features = ["codspeed"]
+
+[[bench]]
+name = "toml"
+path = "benches/codspeed/toml.rs"
+harness = false
+required-features = ["codspeed"]
+
+[[bench]]
+name = "typescript"
+path = "benches/codspeed/typescript.rs"
+harness = false
+required-features = ["codspeed"]
+
+[[bench]]
+name = "yaml"
+path = "benches/codspeed/yaml.rs"
+harness = false
+required-features = ["codspeed"]
 
 [lints]
 workspace = true
