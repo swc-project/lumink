@@ -63,6 +63,41 @@ fn adjacent_spans_keep_tuple_lengths_and_layer_order() {
 }
 
 #[test]
+fn colliding_layer_edges_share_prefixes_across_slices_and_exact_runs() {
+    // All names have the same short length. Exercise the probe limit and
+    // the sibling table, including a tuple whose first scope takes its slot.
+    const NAMES: [&str; 16] = [
+        "aa", "ab", "ac", "ad", "ae", "af", "ag", "ah", "ai", "aj", "ak", "al", "am", "an", "ao",
+        "ap",
+    ];
+    for exact in [false, true] {
+        let mut builder = VscodeSyntaxBuilder::new();
+        for (i, name) in NAMES.iter().enumerate() {
+            let start = 4 * i as u32;
+            let tuple = Box::leak(Box::new([*name, "xx"]));
+            let other = Box::leak(name.to_string().into_boxed_str());
+            let single = Box::leak(Box::new([&*other]));
+            builder.push_layer((start..start + 1).into(), tuple);
+            builder.push_layer((start + 1..start + 2).into(), single);
+            builder.push_layer((start + 1..start + 2).into(), &["xx"]);
+            builder.push_layer((start + 2..start + 3).into(), &tuple[..1]);
+            builder.push_layer((start + 3..start + 4).into(), single);
+        }
+        if exact {
+            builder.push_run((0..1).into(), &["aa", "xx"]);
+        }
+        let syntax = builder.finish(&"x".repeat(4 * NAMES.len())).unwrap();
+        assert_eq!(syntax.nodes.len(), 2 * NAMES.len());
+        assert_eq!(syntax.runs().len(), 4 * NAMES.len());
+        for (i, (_, stack)) in syntax.runs().enumerate() {
+            let expected = [NAMES[i / 4], "xx"];
+            let depth = if i % 4 < 2 { 2 } else { 1 };
+            assert_eq!(stack, &expected[..depth]);
+        }
+    }
+}
+
+#[test]
 fn prefix_ids_survive_appending_deeper_paths() {
     let mut builder = VscodeSyntaxBuilder::new();
     let names = ["scope"; 16];

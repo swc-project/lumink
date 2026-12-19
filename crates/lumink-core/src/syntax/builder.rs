@@ -7,6 +7,10 @@ use memchr::memchr2_iter;
 use super::{Prefix, VscodeSyntax};
 use crate::{ByteRange, InvalidOutput};
 
+mod strings;
+
+use strings::EdgeCache;
+
 type LayerScopes = &'static [&'static str];
 
 struct Layer {
@@ -17,67 +21,6 @@ struct Layer {
 impl Layer {
     fn new(range: ByteRange, scopes: LayerScopes) -> Option<Self> {
         (range.start != range.end && !scopes.is_empty()).then_some(Self { range, scopes })
-    }
-}
-
-/// One successful transition from a parent path through a static layer.
-/// Equal pointers and lengths are sufficient to reuse the result. Misses
-/// always go through the same value-based interner, even for equal slices.
-#[derive(Clone, Copy)]
-struct Edge {
-    parent: usize,
-    scopes: LayerScopes,
-    path: usize,
-}
-
-impl Edge {
-    const EMPTY: Self = Self {
-        parent: 0,
-        scopes: &[],
-        path: 0,
-    };
-
-    fn cache(layer_count: usize) -> Vec<Self> {
-        if layer_count < 64 {
-            Vec::new()
-        } else {
-            vec![Self::EMPTY; (layer_count / 2).min(256).next_power_of_two()]
-        }
-    }
-
-    #[inline]
-    fn resolve(
-        entries: &mut [Self],
-        table: &mut StackTable,
-        parent: usize,
-        scopes: LayerScopes,
-    ) -> usize {
-        if entries.is_empty() {
-            return table.descend(parent, scopes);
-        }
-        let address = scopes.as_ptr().addr() / size_of::<&str>();
-        let mixed = address ^ (address >> 8) ^ parent.wrapping_mul(0x9e37_79b9);
-        let mask = entries.len() - 1;
-        let first = mixed & mask;
-        let alternate = (first + 1) & mask;
-        for index in [first, alternate] {
-            let entry = entries[index];
-            if entry.parent == parent && std::ptr::eq(entry.scopes, scopes) {
-                return entry.path;
-            }
-        }
-        let path = table.descend(parent, scopes);
-        let index = if entries[first].path != 0 && entries[alternate].path == 0 {
-            alternate
-        } else {
-            first
-        };
-        entries[index] = Self {
-            parent,
-            scopes,
-            path,
-        };
-        path
     }
 }
 
@@ -301,7 +244,7 @@ impl VscodeSyntaxBuilder {
         // The implicit root leaves gaps unstyled. Only save ancestors when
         // the following layer starts inside this one.
         let mut parents = Vec::new();
-        let mut edges = Edge::cache(layers.len());
+        let mut edges = EdgeCache::new(layers.len(), table);
         let mut cursor = 0;
         let mut path = 0;
         for (index, layer) in layers.iter().enumerate() {
@@ -320,7 +263,7 @@ impl VscodeSyntaxBuilder {
             if cursor < range.start {
                 emit(table, cursor, range.start, path);
             }
-            let id = Edge::resolve(&mut edges, table, path, layer.scopes);
+            let id = edges.resolve(table, path, layer.scopes);
             if layers
                 .get(index + 1)
                 .is_some_and(|next| next.range.start < range.end)
