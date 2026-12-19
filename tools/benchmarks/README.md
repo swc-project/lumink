@@ -92,6 +92,18 @@ cargo run -p lumink-benchmarks --example fetch_corpus
 cargo bench -p lumink-benchmarks --features codspeed --bench rust
 ```
 
+The [CodSpeed workflow](../../.github/workflows/codspeed.yml) measures these
+targets on CodSpeed Macro Runners for x86_64 and arm64. GitHub-hosted runners
+fetch the inputs and build the benchmarks, so the Macro Runners only run them.
+A pull request runs the workflow when it has the `Codspeed` label, and measures
+only the targets that the change can affect. See
+[codspeed-changes.mjs](../../.github/scripts/codspeed-changes.mjs) for the
+rules. An hourly scheduled run on `main` refreshes the baseline of both
+architectures when `main` has benchmark-affecting commits since the last
+complete baseline. A manual run measures every target. CodSpeed must be enabled
+for the repository, and the runner group of the organization must allow the
+repository to use Macro Runners.
+
 ## CPU instructions and allocations
 
 On Linux with Valgrind and `gungraun-runner` 0.20.1 installed, run the
