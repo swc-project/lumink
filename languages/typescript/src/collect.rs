@@ -67,9 +67,9 @@ fn collect<P: TokenProjection>(
         walk::collect(crate::ast::read(context), &mut syntax);
         let mut projection = syntax.into_projection();
         projection.begin_tokens();
-        for &token in tokens {
+        for (index, &token) in tokens.iter().enumerate() {
             // Only binding can distinguish the builtin undefined from a local.
-            projection.token(token, false);
+            projection.token(index, token, false);
         }
         return (Vec::new(), projection.finish());
     }
@@ -91,7 +91,7 @@ fn collect<P: TokenProjection>(
     let mut occurrences = semantic::OccurrenceCursor::new(occurrences);
     let mut semantic_tokens = Vec::new();
     syntax.begin_tokens();
-    for &token in tokens {
+    for (index, &token) in tokens.iter().enumerate() {
         let mut builtin_undefined = false;
         if let Some(fact) = occurrences.take_for_token(token) {
             builtin_undefined = fact.provenance == semantic::OccurrenceProvenance::BuiltinUndefined;
@@ -99,7 +99,7 @@ fn collect<P: TokenProjection>(
                 semantic_tokens.push(token);
             }
         }
-        syntax.token(token, builtin_undefined);
+        syntax.token(index, token, builtin_undefined);
     }
     (semantic_tokens, syntax.finish())
 }
@@ -115,7 +115,7 @@ pub(super) trait TokenProjection {
     type Output;
 
     fn begin_tokens(&mut self) {}
-    fn token(&mut self, _token: Token, _builtin_undefined: bool) {}
+    fn token(&mut self, _index: usize, _token: Token, _builtin_undefined: bool) {}
     fn finish(self) -> Self::Output;
 }
 

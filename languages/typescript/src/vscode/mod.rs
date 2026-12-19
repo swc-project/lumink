@@ -34,11 +34,8 @@ mod jsx;
 mod lexical;
 mod plan;
 mod structure;
-mod token_index;
 
 use std::collections::HashMap;
-
-use crate::walk::Pass;
 
 use lumink_core::{InvalidOutput, VscodeSyntax};
 use swc_next_ecma_ast::{
@@ -50,8 +47,9 @@ use swc_next_ecma_parser::{Token, TokenTag};
 
 use crate::collect::{SyntaxCollector, TokenProjection};
 use crate::input::{Profile, SourceMap};
+use crate::token_index::{TokenFacts, TokenIndex};
+use crate::walk::Pass;
 use plan::{Plan, Scopes};
-use token_index::TokenIndex;
 
 impl<'a, 'ast> Collector<'a, 'ast> {
     pub(super) fn new(
@@ -60,6 +58,7 @@ impl<'a, 'ast> Collector<'a, 'ast> {
         profile: Profile,
         map: SourceMap,
     ) -> Self {
+        let index = TokenIndex::new(tokens);
         let mut plan = Plan::new(profile, map);
         plan.add(
             Span::new(0, ast.source().len() as u32),
@@ -67,9 +66,9 @@ impl<'a, 'ast> Collector<'a, 'ast> {
         );
         Self {
             ast,
-            index: TokenIndex::new(tokens),
+            leaves: index.facts(),
+            index,
             plan,
-            leaves: HashMap::new(),
             annotations: HashMap::new(),
             exports: HashMap::new(),
             jsx_string: None,
@@ -86,7 +85,7 @@ impl<'a, 'ast> SyntaxCollector for Collector<'a, 'ast> {
         Projection {
             ast: self.ast,
             plan: self.plan,
-            leaves: self.leaves,
+            leaves: self.leaves.finish(),
         }
     }
 }
@@ -94,7 +93,7 @@ impl<'a, 'ast> SyntaxCollector for Collector<'a, 'ast> {
 pub(super) struct Projection<'a, 'ast> {
     ast: &'a Ast<'ast>,
     plan: Plan,
-    leaves: HashMap<Span, Scopes>,
+    leaves: Vec<Option<Scopes>>,
 }
 
 impl TokenProjection for Projection<'_, '_> {
@@ -104,10 +103,10 @@ impl TokenProjection for Projection<'_, '_> {
         self.plan.begin_tokens();
     }
 
-    fn token(&mut self, token: Token, _: bool) {
+    fn token(&mut self, index: usize, token: Token, _: bool) {
         let span = token.span();
         self.plan.comments_before(self.ast, span.start);
-        let scopes = self.leaves.get(&span).copied().unwrap_or_else(|| {
+        let scopes = self.leaves[index].unwrap_or_else(|| {
             lexical::classify(
                 token.tag(),
                 &self.ast.source()[span.start as usize..span.end as usize],
@@ -125,7 +124,7 @@ pub(super) struct Collector<'a, 'ast> {
     ast: &'a Ast<'ast>,
     index: TokenIndex<'a>,
     plan: Plan,
-    leaves: HashMap<Span, Scopes>,
+    leaves: TokenFacts<'a, Scopes>,
     annotations: HashMap<Span, (Span, Scopes)>,
     exports: HashMap<Span, Span>,
     jsx_string: Option<Span>,
@@ -136,7 +135,7 @@ impl Collector<'_, '_> {
     fn name(&mut self, span: Span, scopes: Scopes) {
         // A containing construct can specialize a leaf before its node is
         // visited: a call target before a member, or a parameter before a name.
-        self.leaves.entry(span).or_insert(scopes);
+        self.leaves.or_insert(span, scopes);
     }
 
     fn brackets(&mut self, span: Span, scope: Scopes, open: Scopes, close: Scopes) {

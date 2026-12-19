@@ -2,6 +2,7 @@ use std::{cmp::Reverse, collections::HashMap};
 
 use crate::collect::{SyntaxCollector, TokenProjection};
 use crate::input::Profile;
+use crate::token_index::{TokenFacts, TokenIndex};
 use crate::walk::Pass;
 
 use lumink_core::{Capture, CaptureId};
@@ -51,13 +52,24 @@ vocabulary!(CaptureKind, pub(super) CAPTURE_NAMES, {
 });
 
 impl<'a, 'ast> Collector<'a, 'ast> {
-    pub(super) fn new(ast: &'a Ast<'ast>, tokens: &[Token], profile: Profile) -> Self {
+    pub(super) fn new(ast: &'a Ast<'ast>, tokens: &'a [Token], profile: Profile) -> Self {
+        use TokenTag as T;
+
+        let punctuation = TokenIndex::with_recovery_filter(
+            tokens,
+            |tag| matches!(tag, T::BitwiseOr | T::BitwiseAnd | T::Colon),
+            |tag| {
+                matches!(
+                    tag,
+                    T::Question | T::Colon | T::RightBracket | T::Plus | T::Minus
+                )
+            },
+        );
         Self {
             ast,
-            token_count: tokens.len(),
-            punctuation: Punctuation::new(tokens),
+            overrides: punctuation.facts(),
+            punctuation,
             regex_flags: HashMap::new(),
-            overrides: HashMap::new(),
             contextual: Vec::new(),
             profile,
         }
@@ -93,14 +105,14 @@ impl<'a, 'ast> SyntaxCollector for Collector<'a, 'ast> {
     type Projection = Projection<'a, 'ast>;
 
     fn into_projection(self) -> Self::Projection {
-        // Punctuation lookups are only needed during AST collection.
+        let overrides = self.overrides.finish();
+        let captures =
+            Vec::with_capacity(overrides.len() + self.contextual.len() + self.ast.comments().len());
         Projection {
             ast: self.ast,
-            overrides: self.overrides,
+            overrides,
             regex_flags: self.regex_flags,
-            captures: Vec::with_capacity(
-                self.token_count + self.contextual.len() + self.ast.comments().len(),
-            ),
+            captures,
             contextual: self.contextual,
             next_context: 0,
             comments: self.ast.comments(),
@@ -110,7 +122,9 @@ impl<'a, 'ast> SyntaxCollector for Collector<'a, 'ast> {
 
 pub(super) struct Projection<'a, 'ast> {
     ast: &'a Ast<'ast>,
-    overrides: HashMap<Span, Option<CaptureKind>>,
+    // None keeps the lexical classification. Some(None) suppresses a
+    // keyword-shaped identifier that the lexer would otherwise highlight.
+    overrides: Vec<Option<Option<CaptureKind>>>,
     regex_flags: HashMap<Span, u32>,
     captures: Vec<Capture>,
     contextual: Vec<Capture>,
@@ -152,7 +166,7 @@ impl TokenProjection for Projection<'_, '_> {
         }
     }
 
-    fn token(&mut self, token: Token, builtin_undefined: bool) {
+    fn token(&mut self, index: usize, token: Token, builtin_undefined: bool) {
         let span = token.span();
         self.comments_before(span.start);
         match token.tag() {
@@ -169,10 +183,7 @@ impl TokenProjection for Projection<'_, '_> {
                 let kind = if builtin_undefined {
                     Some(CaptureKind::BuiltinConstant)
                 } else {
-                    self.overrides
-                        .get(&span)
-                        .copied()
-                        .unwrap_or_else(|| classify(tag))
+                    self.overrides[index].unwrap_or_else(|| classify(tag))
                 };
                 if let Some(kind) = kind {
                     if matches!(kind, CaptureKind::String) {
@@ -354,39 +365,11 @@ fn template_segment(
 
 pub(super) struct Collector<'a, 'ast> {
     ast: &'a Ast<'ast>,
-    overrides: HashMap<Span, Option<CaptureKind>>,
+    overrides: TokenFacts<'a, Option<CaptureKind>>,
     contextual: Vec<Capture>,
     profile: Profile,
-    token_count: usize,
-    punctuation: Punctuation,
+    punctuation: TokenIndex<'a>,
     regex_flags: HashMap<Span, u32>,
-}
-
-#[derive(Default)]
-struct Punctuation {
-    before: HashMap<u32, Token>,
-    after: HashMap<u32, Token>,
-}
-
-impl Punctuation {
-    fn new(tokens: &[Token]) -> Self {
-        use TokenTag as T;
-
-        let mut index = Self::default();
-        for pair in tokens.windows(2) {
-            let [left, right] = [pair[0], pair[1]];
-            if matches!(left.tag(), T::BitwiseOr | T::BitwiseAnd | T::Colon) {
-                index.before.insert(right.span().start, left);
-            }
-            if matches!(
-                right.tag(),
-                T::Question | T::Colon | T::RightBracket | T::Plus | T::Minus
-            ) {
-                index.after.insert(left.span().end, right);
-            }
-        }
-        index
-    }
 }
 
 impl Collector<'_, '_> {
@@ -400,7 +383,7 @@ impl Collector<'_, '_> {
         for index in types.iter() {
             let start = self.ast.get_node_in_sub_range(index).span(self.ast).start;
             self.set_punctuation(
-                self.punctuation.before.get(&start).copied(),
+                self.punctuation.before(start),
                 tag,
                 CaptureKind::SpecialPunctuation,
             );
@@ -409,7 +392,7 @@ impl Collector<'_, '_> {
 
     fn type_colon_before(&mut self, start: u32) {
         self.set_punctuation(
-            self.punctuation.before.get(&start).copied(),
+            self.punctuation.before(start),
             TokenTag::Colon,
             CaptureKind::SpecialPunctuation,
         );
@@ -423,17 +406,17 @@ impl Collector<'_, '_> {
     }
 
     fn optional_marker(&mut self, end: u32, computed: bool) {
-        let mut token = self.punctuation.after.get(&end).copied();
+        let mut token = self.punctuation.after(end);
         if computed
             && let Some(bracket) = token.filter(|token| token.tag() == TokenTag::RightBracket)
         {
-            token = self.punctuation.after.get(&bracket.span().end).copied();
+            token = self.punctuation.after(bracket.span().end);
         }
         if computed
             && let Some(sign) =
                 token.filter(|token| matches!(token.tag(), TokenTag::Plus | TokenTag::Minus))
         {
-            token = self.punctuation.after.get(&sign.span().end).copied();
+            token = self.punctuation.after(sign.span().end);
         }
         self.set_punctuation(token, TokenTag::Question, CaptureKind::SpecialPunctuation);
     }
@@ -720,8 +703,7 @@ impl Pass for Collector<'_, '_> {
             }
             N::MemberExpression(node) if !node.computed(ast) => {
                 self.overrides
-                    .entry(node.property(ast).span(ast))
-                    .or_insert(Some(CaptureKind::Property));
+                    .or_insert(node.property(ast).span(ast), Some(CaptureKind::Property));
                 return;
             }
             N::ImportDeclaration(node) => return self.imports(node),
@@ -769,11 +751,7 @@ impl Pass for Collector<'_, '_> {
                     (node.test(ast).span(ast).end, TokenTag::Question),
                     (node.consequent(ast).span(ast).end, TokenTag::Colon),
                 ] {
-                    self.set_punctuation(
-                        self.punctuation.after.get(&end).copied(),
-                        tag,
-                        CaptureKind::Operator,
-                    );
+                    self.set_punctuation(self.punctuation.after(end), tag, CaptureKind::Operator);
                 }
                 return;
             }
@@ -826,7 +804,7 @@ impl Pass for Collector<'_, '_> {
         };
         // AST roles override lexer tags, including keyword-shaped names.
         // Parent nodes assign specific roles before leaves supply defaults.
-        self.overrides.entry(identifier).or_insert(default);
+        self.overrides.or_insert(identifier, default);
     }
 
     fn exit(&mut self, node: NodeKindData) {

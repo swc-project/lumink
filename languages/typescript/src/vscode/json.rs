@@ -4,9 +4,10 @@ use lumink_core::{InvalidOutput, VscodeSyntax};
 use swc_next_ecma_ast::{Ast, GetSpan, NodeKindData, Span};
 use swc_next_ecma_parser::{Token, TokenTag};
 
-use super::{TokenIndex, plan::Plan};
+use super::plan::Plan;
 use crate::collect::{SyntaxCollector, TokenProjection};
 use crate::input::{Profile, SourceMap};
+use crate::token_index::TokenIndex;
 use crate::walk::Pass;
 
 pub(crate) struct Collector<'a, 'ast> {
@@ -157,7 +158,7 @@ impl TokenProjection for Projection<'_, '_> {
         self.plan.begin_tokens();
     }
 
-    fn token(&mut self, token: Token, _: bool) {
+    fn token(&mut self, _: usize, token: Token, _: bool) {
         let span = token.span();
         self.plan.comments_before(self.ast, span.start);
         while self
