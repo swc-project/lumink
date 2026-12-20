@@ -7,6 +7,7 @@ use lumink_core::{InvalidOutput, Language, Mode, SyntaxMode, TokenStreams, token
 mod angular;
 mod awk;
 mod batch;
+mod blade;
 mod cfamily;
 mod cmake;
 mod components;
@@ -40,6 +41,7 @@ mod sparql;
 mod sql;
 mod stylesheet;
 mod surrealql;
+mod templ;
 mod vb;
 mod vue;
 mod xml;
@@ -106,6 +108,7 @@ fn stacks(
         "twig" => "text.html.twig",
         "nunjucks" => "text.html.nunjucks",
         "django" => "text.html.django",
+        "blade" => "text.html.php.blade",
         "pug" => "text.pug",
         "angular-html" => "text.html.derivative",
         "vue" => "text.html.vue",

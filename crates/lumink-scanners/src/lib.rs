@@ -52,6 +52,8 @@ pub mod angular_html;
 pub mod awk;
 #[cfg(feature = "bat")]
 pub mod bat;
+#[cfg(feature = "blade")]
+pub mod blade;
 #[cfg(feature = "cmake")]
 pub mod cmake;
 #[cfg(feature = "csharp")]
@@ -92,6 +94,8 @@ pub mod scala;
 pub mod sed;
 #[cfg(feature = "surrealql")]
 pub mod surrealql;
+#[cfg(feature = "templ")]
+pub mod templ;
 #[cfg(feature = "vb")]
 pub mod vb;
 

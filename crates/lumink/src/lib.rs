@@ -127,6 +127,8 @@ pub use lumink_scanners::bat;
 pub use lumink_scanners::bats;
 #[cfg(feature = "bigquery")]
 pub use lumink_scanners::bigquery;
+#[cfg(feature = "blade")]
+pub use lumink_scanners::blade;
 #[cfg(feature = "c")]
 pub use lumink_scanners::c;
 #[cfg(feature = "cmake")]
@@ -245,6 +247,8 @@ pub use lumink_scanners::surrealql;
 pub use lumink_scanners::svelte;
 #[cfg(feature = "svg")]
 pub use lumink_scanners::svg;
+#[cfg(feature = "templ")]
+pub use lumink_scanners::templ;
 #[cfg(feature = "tsql")]
 pub use lumink_scanners::tsql;
 #[cfg(feature = "turtle")]

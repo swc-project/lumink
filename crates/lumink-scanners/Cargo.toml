@@ -12,11 +12,11 @@ include = ["src/**", "LICENSE-MIT", "LICENSE-APACHE"]
 [features]
 default = ["all"]
 all = [
-    "angular-html", "awk", "bat", "cfamily", "cmake", "components", "config", "csharp", "cypher",
-    "dockerfile", "fish", "fsharp", "groovy", "haml", "handlebars", "html", "java", "jinja",
-    "just", "kotlin", "kusto", "liquid", "makefile", "nushell", "percent", "powershell", "pug",
-    "razor", "scala", "sed", "shader", "shell", "sparql", "sql", "stylesheet", "surrealql", "vb",
-    "vue", "xml",
+    "angular-html", "awk", "bat", "blade", "cfamily", "cmake", "components", "config", "csharp",
+    "cypher", "dockerfile", "fish", "fsharp", "groovy", "haml", "handlebars", "html", "java",
+    "jinja", "just", "kotlin", "kusto", "liquid", "makefile", "nushell", "percent", "powershell",
+    "pug", "razor", "scala", "sed", "shader", "shell", "sparql", "sql", "stylesheet", "surrealql",
+    "templ", "vb", "vue", "xml",
 ]
 
 # Shared identifier and literal scanning for code and embedded expressions.
@@ -26,6 +26,7 @@ code = ["dep:unicode-ident"]
 angular-html = ["html"]
 awk = []
 bat = []
+blade = ["html"]
 cfamily = ["code"]
 cmake = []
 components = ["html"]
@@ -59,6 +60,7 @@ sparql = []
 sql = ["code"]
 stylesheet = []
 surrealql = ["code"]
+templ = ["html"]
 vb = ["code"]
 vue = ["html"]
 xml = ["html"]

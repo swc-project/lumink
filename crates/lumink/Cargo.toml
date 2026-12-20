@@ -13,15 +13,15 @@ readme = "../../README.md"
 default = ["all_languages", "builtin_themes"]
 all_languages = [
     "dep:lumink-scanners", "angular-html", "apex", "astro", "awk", "bash", "bat", "bats",
-    "bigquery", "c", "cmake", "cpp", "cql", "csharp", "css", "cuda", "cypher", "dart", "django",
-    "dockerfile", "dotenv", "duckdb", "ejs", "erb", "fish", "fsharp", "glsl", "go", "graphql",
-    "groovy", "haml", "handlebars", "hlsl", "html", "ini", "java", "jinja", "json", "just",
-    "kotlin", "ksh", "kusto", "less", "liquid", "lua", "makefile", "markdown", "mustache",
+    "bigquery", "blade", "c", "cmake", "cpp", "cql", "csharp", "css", "cuda", "cypher", "dart",
+    "django", "dockerfile", "dotenv", "duckdb", "ejs", "erb", "fish", "fsharp", "glsl", "go",
+    "graphql", "groovy", "haml", "handlebars", "hlsl", "html", "ini", "java", "jinja", "json",
+    "just", "kotlin", "ksh", "kusto", "less", "liquid", "lua", "makefile", "markdown", "mustache",
     "mysql", "nunjucks", "nushell", "objective-c", "objective-cpp", "opencl", "php", "plsql",
     "postgresql", "powershell", "pug", "python", "razor", "rust", "sass", "scala", "scss", "sed",
     "sh", "shellsession", "slim", "snowflake", "sparql", "sql", "sqlite", "stylus", "surrealql",
-    "svelte", "svg", "toml", "tsql", "turtle", "twig", "typescript", "vb", "vue", "wxml", "xhtml",
-    "xml", "xslt", "yaml", "zsh",
+    "svelte", "svg", "templ", "toml", "tsql", "turtle", "twig", "typescript", "vb", "vue", "wxml",
+    "xhtml", "xml", "xslt", "yaml", "zsh",
 ]
 builtin_themes = ["dep:lumink-themes"]
 serde = ["lumink-core/serde"]
@@ -46,6 +46,7 @@ bash = ["lumink-scanners/shell"]
 bat = ["lumink-scanners/bat"]
 bats = ["lumink-scanners/shell"]
 bigquery = ["lumink-scanners/sql"]
+blade = ["lumink-scanners/blade"]
 c = ["lumink-scanners/cfamily"]
 cmake = ["lumink-scanners/cmake"]
 cpp = ["lumink-scanners/cfamily"]
@@ -105,6 +106,7 @@ stylus = ["lumink-scanners/stylesheet"]
 surrealql = ["lumink-scanners/surrealql"]
 svelte = ["lumink-scanners/components"]
 svg = ["lumink-scanners/xml"]
+templ = ["lumink-scanners/templ"]
 tsql = ["lumink-scanners/sql"]
 turtle = ["lumink-scanners/sparql"]
 twig = ["lumink-scanners/jinja"]

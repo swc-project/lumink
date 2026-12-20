@@ -246,9 +246,17 @@ fn markup_and_template_boundaries() {
         "<a href=\"<%= @user.url %>\"><% if ok %>你好<% end %></a>",
     );
     exercise(ejs::Ejs, "<% if (ok) { %><p><%= user.名 %></p><% } %>");
+    exercise(
+        blade::Blade,
+        "@if ($x)<x-item :name=\"$x\">你好 {{ $x }}</x-item>@endif",
+    );
     exercise(pug::Pug, "mixin hi(name)\n  p.名 Hi #{name}\n+hi('👋')");
     exercise(haml::Haml, "%p.名{title: user.name} 你好 #{@user.name}");
     exercise(slim::Slim, "p class=\"名\" 你好 #{@user.name}");
+    exercise(
+        templ::Templ,
+        "package demo\ntempl Hello(name string) { <p title={ name }>👋 { name }</p> }",
+    );
 }
 
 #[test]
@@ -363,6 +371,7 @@ fn scripts_use_original_offsets_in_both_projections() {
         &mut svelte::Svelte,
         &mut astro::Astro,
         &mut angular_html::AngularHtml,
+        &mut blade::Blade,
         &mut jinja::Jinja,
         &mut twig::Twig,
         &mut django::Django,
@@ -399,4 +408,13 @@ fn scripts_use_original_offsets_in_both_projections() {
             );
         }
     }
+    let templ = "package 名\ntempl Hello() { <script>foo()</script> }";
+    let regions = templ::Templ
+        .collect_embedded_tokens(templ, Mode::SyntaxOnly, SyntaxMode::Zed)
+        .unwrap()
+        .unwrap()
+        .embedded;
+    assert_eq!(regions.len(), 1);
+    let r = regions[0].range;
+    assert_eq!(&templ[r.start as usize..r.end as usize], "foo()");
 }
