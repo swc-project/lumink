@@ -458,7 +458,12 @@ impl Projection<'_> {
                 let base = outer.map_or(start, |context| {
                     prefix_start(context.parent_lines, line.raw.start)
                 });
-                start = list_indent_end(self.source.as_bytes(), base, line.ending.start);
+                // A nested item can start on the same line as its parent marker.
+                start = start.max(list_indent_end(
+                    self.source.as_bytes(),
+                    base,
+                    line.ending.start,
+                ));
                 if Some(line.raw.start) != first
                     && start == list_indent_end(self.source.as_bytes(), start, line.ending.start)
                 {
@@ -897,15 +902,15 @@ impl Projection<'_> {
     fn html_comment(&mut self, node: &SyntaxCursor<'_>) {
         let span = node.span;
         let text = span.text(self.source).trim_end_matches(['\r', '\n']);
-        if !text.starts_with("<!--") {
+        let Some(body) = text.strip_prefix("<!--") else {
             return;
-        }
+        };
         self.fragments(node, scopes!("comment.block.html"));
         self.layer(
             span.start..span.start + 4,
             scopes!("punctuation.definition.comment.html"),
         );
-        if text.ends_with("-->") {
+        if body.ends_with("-->") {
             let end = span.start + text.len();
             self.layer(end - 3..end, scopes!("punctuation.definition.comment.html"));
         }
