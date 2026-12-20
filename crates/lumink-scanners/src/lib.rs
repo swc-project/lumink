@@ -95,6 +95,10 @@ pub mod vb;
 mod binding_templates;
 #[cfg(feature = "vue")]
 pub use binding_templates::*;
+#[cfg(feature = "handlebars")]
+mod brace_templates;
+#[cfg(feature = "handlebars")]
+pub use brace_templates::*;
 #[cfg(feature = "cfamily")]
 mod c_family;
 #[cfg(feature = "cfamily")]

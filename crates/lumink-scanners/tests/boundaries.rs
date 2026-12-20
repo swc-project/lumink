@@ -214,6 +214,14 @@ fn markup_and_template_boundaries() {
     );
     exercise(svelte::Svelte, "{#each items as 名}<p>{名.text}</p>{/each}");
     exercise(
+        handlebars::Handlebars,
+        "<i title=\"{{名}}\">{{#each rows}}{{this.名}}{{/each}}</i>",
+    );
+    exercise(
+        mustache::Mustache,
+        "{{= « » =}}<i title=\"«名»\">«#ok»🎨«/ok»</i>",
+    );
+    exercise(
         jinja::Jinja,
         "{% for 名 in users %}<p>{{ 名 | upper }}</p>{% endfor %}",
     );
@@ -352,6 +360,8 @@ fn scripts_use_original_offsets_in_both_projections() {
         &mut django::Django,
         &mut nunjucks::Nunjucks,
         &mut liquid::Liquid,
+        &mut mustache::Mustache,
+        &mut handlebars::Handlebars,
     ] {
         for syntax in [SyntaxMode::Zed, SyntaxMode::Vscode] {
             let output = language

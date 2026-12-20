@@ -159,6 +159,8 @@ pub use lumink_scanners::fsharp;
 pub use lumink_scanners::glsl;
 #[cfg(feature = "groovy")]
 pub use lumink_scanners::groovy;
+#[cfg(feature = "handlebars")]
+pub use lumink_scanners::handlebars;
 #[cfg(feature = "hlsl")]
 pub use lumink_scanners::hlsl;
 #[cfg(feature = "html")]
@@ -183,6 +185,8 @@ pub use lumink_scanners::less;
 pub use lumink_scanners::liquid;
 #[cfg(feature = "makefile")]
 pub use lumink_scanners::makefile;
+#[cfg(feature = "mustache")]
+pub use lumink_scanners::mustache;
 #[cfg(feature = "mysql")]
 pub use lumink_scanners::mysql;
 #[cfg(feature = "nunjucks")]

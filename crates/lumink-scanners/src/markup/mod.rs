@@ -52,6 +52,7 @@ crate::captures! {
     Property => "property",
     Type => "type",
     BuiltinType => "type.builtin",
+    Constructor => "constructor",
     Module => "module",
     Embedded => "embedded",
     Label => "label",

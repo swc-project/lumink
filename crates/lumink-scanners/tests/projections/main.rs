@@ -17,6 +17,7 @@ mod dockerfile;
 mod fish;
 mod fsharp;
 mod groovy;
+mod handlebars;
 mod html;
 mod java;
 mod jinja;
@@ -109,6 +110,7 @@ fn stacks(
         "objective-c" => "source.objc",
         "objective-cpp" => "source.objcpp",
         "cuda" => "source.cuda-cpp",
+        "handlebars" => "text.html.handlebars",
         _ => &format!("source.{id}"),
     };
     let mut runs = Vec::new();
