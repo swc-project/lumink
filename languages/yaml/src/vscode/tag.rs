@@ -101,17 +101,6 @@ fn escapes(
             scopes!("invalid.illegal.constant.character.escape.unicode.8-bit.yaml")
         };
         push(offset, offset + width, scope);
-        // A malformed percent escape can contain a legacy prefix marker.
-        if yaml_1_0 && !valid {
-            for (i, _) in token[offset as usize..(offset + width) as usize].match_indices('^') {
-                let at = offset + i as u32;
-                push(
-                    at,
-                    at + 1,
-                    scopes!("punctuation.definition.tag.prefix.yaml"),
-                );
-            }
-        }
     }
 }
 

@@ -284,3 +284,19 @@ fn block_scalars_keep_spaces_beyond_the_explicit_indent() {
         .collect();
     assert_eq!(content, ["  first", "second"]);
 }
+
+#[test]
+fn legacy_tag_prefixes_are_only_recognized_outside_percent_escapes() {
+    let source = "%YAML:1.0\n---\nkey: !abc%a^b^c value\n";
+    let runs = vscode_runs(source);
+    let invalid = "invalid.illegal.constant.character.escape.unicode.8-bit.yaml";
+    let prefix = "punctuation.definition.tag.prefix.yaml";
+    let parts: Vec<_> = runs
+        .iter()
+        .filter_map(|(text, stack)| {
+            let scope = *stack.last()?;
+            (scope == invalid || scope == prefix).then_some((*text, scope))
+        })
+        .collect();
+    assert_eq!(parts, [("%a^", invalid), ("^", prefix)]);
+}
