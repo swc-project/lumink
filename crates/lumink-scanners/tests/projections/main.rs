@@ -13,6 +13,7 @@ mod java;
 mod kotlin;
 mod razor;
 mod scala;
+mod shader;
 mod stylesheet;
 mod vb;
 

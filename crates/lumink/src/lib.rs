@@ -104,8 +104,12 @@ pub use lumink_scanners::cuda;
 pub use lumink_scanners::dotenv;
 #[cfg(feature = "fsharp")]
 pub use lumink_scanners::fsharp;
+#[cfg(feature = "glsl")]
+pub use lumink_scanners::glsl;
 #[cfg(feature = "groovy")]
 pub use lumink_scanners::groovy;
+#[cfg(feature = "hlsl")]
+pub use lumink_scanners::hlsl;
 #[cfg(feature = "ini")]
 pub use lumink_scanners::ini;
 #[cfg(feature = "java")]

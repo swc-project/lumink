@@ -13,7 +13,7 @@ include = ["src/**", "LICENSE-MIT", "LICENSE-APACHE"]
 default = ["all"]
 all = [
     "cfamily", "config", "csharp", "fsharp", "groovy", "java", "kotlin", "razor", "scala",
-    "stylesheet", "vb",
+    "shader", "stylesheet", "vb",
 ]
 
 # Shared identifier and literal scanning for code and embedded expressions.
@@ -29,6 +29,7 @@ java = ["code"]
 kotlin = ["code"]
 razor = ["csharp", "stylesheet"]
 scala = ["code"]
+shader = ["code"]
 stylesheet = []
 vb = ["code"]
 

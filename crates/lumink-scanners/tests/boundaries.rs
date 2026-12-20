@@ -154,4 +154,12 @@ fn c_and_build_boundaries() {
         opencl::OpenCl,
         "__kernel void 名(__global float *p){ p[get_global_id(0)]=0; }",
     );
+    exercise(
+        glsl::Glsl,
+        "#version 450\nlayout(location=0) in vec3 名;\nvoid main(){gl_Position=vec4(名,1.0);}",
+    );
+    exercise(
+        hlsl::Hlsl,
+        "float4 名(float2 uv : TEXCOORD0) : SV_Target { return half4(uv,0,1); }",
+    );
 }

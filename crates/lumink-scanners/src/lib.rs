@@ -66,6 +66,10 @@ pub use config::*;
 mod java_family;
 #[cfg(feature = "java")]
 pub use java_family::*;
+#[cfg(feature = "shader")]
+mod shader;
+#[cfg(feature = "shader")]
+pub use shader::*;
 #[cfg(feature = "stylesheet")]
 mod stylesheet;
 #[cfg(feature = "stylesheet")]
