@@ -216,6 +216,22 @@ fn query_and_data_boundaries() {
         cql::Cql,
         "SELECT 名 FROM ks.t WHERE id = ? ALLOW FILTERING;",
     );
+    exercise(
+        cypher::Cypher,
+        "MATCH (甲:人 {name: $名})-[r:关系]->(乙) RETURN 乙.属性",
+    );
+    exercise(
+        surrealql::SurrealQl,
+        "RELATE person:⟨雪⟩->likes->post:1 SET data = fn::x($auth.id);",
+    );
+    exercise(
+        sparql::Sparql,
+        "SELECT ?名 WHERE { ?s <urn:a> ?名 . FILTER(?名 < 10) }",
+    );
+    exercise(
+        turtle::Turtle,
+        "@prefix e: <urn:名#> . e:s e:p \"你好\"@zh .",
+    );
 }
 
 #[test]

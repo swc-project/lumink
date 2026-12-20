@@ -47,6 +47,8 @@ pub mod bat;
 pub mod cmake;
 #[cfg(feature = "csharp")]
 pub mod csharp;
+#[cfg(feature = "cypher")]
+pub mod cypher;
 #[cfg(feature = "dockerfile")]
 pub mod dockerfile;
 #[cfg(feature = "fish")]
@@ -71,6 +73,8 @@ pub mod razor;
 pub mod scala;
 #[cfg(feature = "sed")]
 pub mod sed;
+#[cfg(feature = "surrealql")]
+pub mod surrealql;
 #[cfg(feature = "vb")]
 pub mod vb;
 
@@ -86,6 +90,10 @@ pub use config::*;
 mod java_family;
 #[cfg(feature = "java")]
 pub use java_family::*;
+#[cfg(feature = "sparql")]
+mod rdf;
+#[cfg(feature = "sparql")]
+pub use rdf::*;
 #[cfg(feature = "shader")]
 mod shader;
 #[cfg(feature = "shader")]

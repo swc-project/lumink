@@ -10,6 +10,7 @@ mod cfamily;
 mod cmake;
 mod config;
 mod csharp;
+mod cypher;
 mod dockerfile;
 mod fish;
 mod fsharp;
@@ -25,8 +26,10 @@ mod scala;
 mod sed;
 mod shader;
 mod shell;
+mod sparql;
 mod sql;
 mod stylesheet;
+mod surrealql;
 mod vb;
 
 fn check_prefixes(language: impl Language<Error = InvalidOutput> + Copy, source: &str) {

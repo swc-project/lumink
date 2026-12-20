@@ -12,9 +12,9 @@ include = ["src/**", "LICENSE-MIT", "LICENSE-APACHE"]
 [features]
 default = ["all"]
 all = [
-    "awk", "bat", "cfamily", "cmake", "config", "csharp", "dockerfile", "fish", "fsharp",
-    "groovy", "java", "just", "kotlin", "makefile", "nushell", "powershell", "razor", "scala",
-    "sed", "shader", "shell", "sql", "stylesheet", "vb",
+    "awk", "bat", "cfamily", "cmake", "config", "csharp", "cypher", "dockerfile", "fish",
+    "fsharp", "groovy", "java", "just", "kotlin", "makefile", "nushell", "powershell", "razor",
+    "scala", "sed", "shader", "shell", "sparql", "sql", "stylesheet", "surrealql", "vb",
 ]
 
 # Shared identifier and literal scanning for code and embedded expressions.
@@ -27,6 +27,7 @@ cfamily = ["code"]
 cmake = []
 config = []
 csharp = ["code"]
+cypher = ["code"]
 dockerfile = ["shell"]
 fish = []
 fsharp = ["code"]
@@ -42,8 +43,10 @@ scala = ["code"]
 sed = []
 shader = ["code"]
 shell = []
+sparql = []
 sql = ["code"]
 stylesheet = []
+surrealql = ["code"]
 vb = ["code"]
 
 [[test]]
