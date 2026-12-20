@@ -10,7 +10,7 @@ use apollo::Apollo;
 use lumink_core::{ByteRange, Capture, Mode, SyntaxMode, tokenize_with_syntax};
 use lumink_language_graphql::{
     Graphql,
-    parser::{ErrorKind, Event, EventKind, SyntaxKind as K, parse},
+    parser::{ErrorKind, EventKind, SyntaxKind as K, parse, span_text},
 };
 
 fn compare(name: &str, source: &str) {
@@ -80,25 +80,22 @@ fn check_stream(source: &str) -> Vec<ErrorKind> {
         s.chars()
             .all(|c| matches!(c, ' ' | '\n' | '\r' | '\t' | '\u{feff}'))
     };
-    parse(source, &mut |event: Event| {
-        assert!(event.range.start >= end);
-        assert!(whitespace(
-            &source[end as usize..event.range.start as usize]
-        ));
-        let raw = event.text(source);
+    parse(source, |event| {
+        assert!(event.span.start >= end);
+        assert!(whitespace(span_text(source, end..event.span.start)));
+        let raw = span_text(source, event.span);
         assert_eq!(
             raw.is_empty(),
             !matches!(event.kind, EventKind::Token { .. })
         );
-        end = event.range.end;
+        end = event.span.end;
         match event.kind {
             EventKind::Start(region) => stack.push(region),
             EventKind::End(region) => assert_eq!(stack.pop(), Some(region)),
             EventKind::Error(kind) => errors.push(kind),
             EventKind::Token { .. } => {}
         }
-    })
-    .unwrap();
+    });
     assert!(whitespace(&source[end as usize..]));
     assert!(stack.is_empty());
     errors
@@ -189,14 +186,13 @@ fn deep_nesting_recovers_at_the_next_definition() {
     );
     assert_eq!(check_stream(&source), [ErrorKind::NestingLimit]);
     let mut found = false;
-    parse(&source, &mut |event: Event| {
+    parse(&source, |event| {
         if let EventKind::Token { owner, .. } = event.kind
             && owner.parent == Some(K::ScalarTypeDefinition)
         {
-            found = event.text(&source) == "Tail";
+            found = span_text(&source, event.span) == "Tail";
         }
-    })
-    .unwrap();
+    });
     assert!(found);
 }
 
@@ -220,14 +216,13 @@ fn diagnostics_follow_trivia_even_in_nested_constants() {
     let source = "type T { a: 日本語 b: ID! broken c: String }";
     assert!(!check_stream(source).is_empty());
     let mut names = Vec::new();
-    parse(source, &mut |event: Event| {
+    parse(source, |event| {
         if let EventKind::Token { owner, .. } = event.kind
             && owner.parent == Some(K::FieldDefinition)
         {
-            names.push(event.text(source));
+            names.push(span_text(source, event.span));
         }
-    })
-    .unwrap();
+    });
     assert_eq!(names, ["a", "b", "broken", "c"]);
 }
 
@@ -243,12 +238,11 @@ fn recovered(source: &str, repaired: &str, invalid: &str, intact: &[&str]) {
         0
     );
     let mut rejected = String::new();
-    parse(source, &mut |event: Event| {
+    parse(source, |event| {
         if let EventKind::Token { kind: K::Error, .. } = event.kind {
-            rejected.push_str(event.text(source));
+            rejected.push_str(span_text(source, event.span));
         }
-    })
-    .unwrap();
+    });
     assert_eq!(rejected, invalid);
     let windows = intact
         .iter()
@@ -376,12 +370,11 @@ fn multibyte_type_errors_leave_subsequent_fields_intact() {
         &["b:", "c: String }"],
     );
     let mut errors = Vec::new();
-    parse(source, &mut |event: Event| {
+    parse(source, |event| {
         if let EventKind::Error(kind) = event.kind {
-            errors.push((event.range.start, kind));
+            errors.push((event.span.start, kind));
         }
-    })
-    .unwrap();
+    });
     assert_eq!(
         errors,
         [

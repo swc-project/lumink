@@ -21,7 +21,7 @@ use apollo::Apollo;
 use ast::Arena;
 use lumink::graphql::{
     Graphql, GraphqlError,
-    parser::{self, Event, EventKind},
+    parser::{self, EventKind},
 };
 use lumink::{
     Highlighter, Language, Mode, Style, SyntaxMode, Theme, VscodeSelector, render_ansi,

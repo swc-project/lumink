@@ -4,7 +4,7 @@ use lumink_core::{ByteRange, TokenStreams, VscodeSyntax};
 
 use crate::{
     GraphqlError,
-    parser::{self, Event, EventKind, EventSink, Owner, Region, SyntaxKind as K},
+    parser::{self, Event, EventKind, Owner, Region, Sink, SyntaxKind as K},
 };
 use scope_ids::{Builder, Scopes, scopes};
 
@@ -22,42 +22,40 @@ pub struct VscodeScopes<'source> {
 
 pub(super) fn collect(source: &str) -> Result<TokenStreams, GraphqlError> {
     let mut scopes = VscodeScopes::new(source)?;
-    parser::parse(source, &mut scopes)?;
+    parser::parse_with(source, &mut scopes);
     Ok(TokenStreams::Vscode {
         syntax: scopes.finish()?,
         semantic: Vec::new(),
     })
 }
 
-impl Region {
-    fn scopes(self) -> Scopes {
-        match self {
-            Self::SelectionSet => scopes!("meta.selectionset.graphql"),
-            Self::Arguments => scopes!("meta.arguments.graphql"),
-            Self::VariableDefinition | Self::ArgumentDefinition => {
-                scopes!("meta.variables.graphql")
-            }
-            Self::ListType => scopes!("meta.type.list.graphql"),
-            Self::ListValue => scopes!("meta.listvalues.graphql"),
-            Self::ObjectValue => scopes!("meta.objectvalues.graphql"),
-            Self::Fragment => scopes!("meta.fragment.graphql"),
-            Self::Enum => scopes!("meta.enum.graphql"),
-            Self::CompositeType => scopes!("meta.type.interface.graphql"),
-            Self::Fields { .. } => scopes!("meta.type.object.graphql"),
-            Self::Variable { definition: true } => scopes!("variable.parameter.graphql"),
-            Self::Variable { definition: false } => scopes!("variable.graphql"),
+fn region_scopes(region: Region) -> Scopes {
+    match region {
+        Region::SelectionSet => scopes!("meta.selectionset.graphql"),
+        Region::Arguments => scopes!("meta.arguments.graphql"),
+        Region::VariableDefinition | Region::ArgumentDefinition => {
+            scopes!("meta.variables.graphql")
         }
+        Region::ListType => scopes!("meta.type.list.graphql"),
+        Region::ListValue => scopes!("meta.listvalues.graphql"),
+        Region::ObjectValue => scopes!("meta.objectvalues.graphql"),
+        Region::Fragment => scopes!("meta.fragment.graphql"),
+        Region::Enum => scopes!("meta.enum.graphql"),
+        Region::CompositeType => scopes!("meta.type.interface.graphql"),
+        Region::Fields { .. } => scopes!("meta.type.object.graphql"),
+        Region::Variable { definition: true } => scopes!("variable.parameter.graphql"),
+        Region::Variable { definition: false } => scopes!("variable.graphql"),
     }
 }
 
-impl EventSink for VscodeScopes<'_> {
-    fn emit(&mut self, event: Event) {
-        let span = event.range;
+impl Sink for VscodeScopes<'_> {
+    fn event(&mut self, event: Event) {
+        let span = event.span;
         match event.kind {
             EventKind::Start(region) => {
                 let start = self.region_span(region, span);
                 self.open.push(self.layers.len());
-                self.layers.push((start, region.scopes()));
+                self.layers.push((start, region_scopes(region)));
             }
             EventKind::End(_) => {
                 if let Some(index) = self.open.pop() {
@@ -77,7 +75,7 @@ impl EventSink for VscodeScopes<'_> {
                 {
                     self.directive(at, span);
                 }
-                self.token(kind, span, event.text(self.source), owner);
+                self.token(kind, span, parser::span_text(self.source, span), owner);
             }
             EventKind::Error(_) => {}
         }

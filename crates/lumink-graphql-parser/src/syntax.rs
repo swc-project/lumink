@@ -1,4 +1,4 @@
-//! Source tokens and grammar roles shared by the parser and highlighters.
+//! Source tokens, grammar roles and region boundaries.
 
 /// A token, its enclosing production, or an expected item in a diagnostic.
 /// Names are classified as keywords only where the grammar requires one.
@@ -6,6 +6,7 @@
 #[non_exhaustive]
 pub enum SyntaxKind {
     Eof,
+    /// Source text rejected during lexing or recovery.
     Error,
     Comment,
     Ident,
@@ -183,32 +184,6 @@ impl SyntaxKind {
             _ => return None,
         })
     }
-
-    pub(crate) fn is_keyword(self) -> bool {
-        matches!(
-            self,
-            Self::QueryKw
-                | Self::MutationKw
-                | Self::SubscriptionKw
-                | Self::FragmentKw
-                | Self::OnKw
-                | Self::SchemaKw
-                | Self::ScalarKw
-                | Self::TypeKw
-                | Self::InterfaceKw
-                | Self::ImplementsKw
-                | Self::UnionKw
-                | Self::EnumKw
-                | Self::InputKw
-                | Self::DirectiveKw
-                | Self::RepeatableKw
-                | Self::ExtendKw
-                | Self::TrueKw
-                | Self::FalseKw
-                | Self::NullKw
-                | Self::Location
-        )
-    }
 }
 
 /// The owning production and up to two enclosing roles. For example, the
@@ -240,7 +215,8 @@ impl Owner {
     }
 }
 
-/// Productions that group multiple tokens into a single syntax region.
+/// Productions with paired [`Start`](crate::EventKind::Start) and
+/// [`End`](crate::EventKind::End) events. For other productions, use [`Owner`].
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Region {
     SelectionSet,
@@ -253,6 +229,13 @@ pub enum Region {
     Fragment,
     Enum,
     CompositeType,
-    Fields { implements: bool },
-    Variable { definition: bool },
+    /// A field or enum value block. `implements` records an implements clause
+    /// in the enclosing type's header.
+    Fields {
+        implements: bool,
+    },
+    /// The dollar sign and name of a variable declaration or reference.
+    Variable {
+        definition: bool,
+    },
 }

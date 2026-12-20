@@ -1,8 +1,6 @@
 //! Scan raw spellings. Names become keywords only in the relevant production.
 
-use lumink_core::ByteRange;
-
-use super::{ErrorKind, Event, EventKind, EventSink, Owner, SyntaxKind as K, recovery};
+use crate::{ErrorKind, Event, EventKind, Owner, Sink, Span, SyntaxKind as K, recovery};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum LexError {
@@ -23,7 +21,7 @@ impl From<LexError> for ErrorKind {
 #[derive(Clone, Copy)]
 pub(super) struct Token {
     pub kind: K,
-    pub range: ByteRange,
+    pub span: Span,
     pub error: Option<LexError>,
     leading: u32,
 }
@@ -35,30 +33,27 @@ impl Token {
 
     /// Delay comments and commas until the grammar has closed any preceding
     /// regions. Only a gap containing non-whitespace trivia needs a second pass.
-    pub(super) fn trivia(&mut self, bytes: &[u8], context: K, sink: &mut impl EventSink) {
-        if self.leading != self.range.start {
+    pub(super) fn trivia(&mut self, bytes: &[u8], context: K, sink: &mut (impl Sink + ?Sized)) {
+        if self.leading != self.span.start {
             self.emit_trivia(bytes, context, sink);
-            self.leading = self.range.start;
+            self.leading = self.span.start;
         }
     }
 
-    fn emit_trivia(&self, bytes: &[u8], context: K, sink: &mut impl EventSink) {
+    fn emit_trivia(&self, bytes: &[u8], context: K, sink: &mut (impl Sink + ?Sized)) {
         let mut start = self.leading as usize;
-        while start < self.range.start as usize {
+        while start < self.span.start as usize {
             let (kind, end) = if bytes[start] == b'#' {
                 (K::Comment, comment_end(bytes, start + 1))
             } else {
                 (K::Comma, start + 1)
             };
-            sink.emit(Event {
+            sink.event(Event {
                 kind: EventKind::Token {
                     kind,
                     owner: Owner::new(context),
                 },
-                range: ByteRange {
-                    start: start as u32,
-                    end: end as u32,
-                },
+                span: (start as u32..end as u32).into(),
             });
             start = whitespace(bytes, end);
         }
@@ -118,9 +113,9 @@ pub(super) fn name_end(bytes: &[u8], mut pos: usize) -> usize {
     pos
 }
 
-pub(super) fn scan(source: &str, pos: usize) -> Token {
+pub(super) fn scan(source: &str, pos: u32) -> Token {
     let bytes = source.as_bytes();
-    let leading = whitespace(bytes, pos);
+    let leading = whitespace(bytes, pos as usize);
     // Most gaps end at the first non-whitespace byte. Only comments and
     // commas need another pass when the parser emits the trivia.
     let start = match bytes.get(leading) {
@@ -166,10 +161,7 @@ pub(super) fn scan(source: &str, pos: usize) -> Token {
     Token {
         kind: if error.is_some() { K::Error } else { kind },
         leading: leading as u32,
-        range: ByteRange {
-            start: start as u32,
-            end: end as u32,
-        },
+        span: (start as u32..end as u32).into(),
         error,
     }
 }
@@ -263,7 +255,8 @@ fn unfinished_block_end(bytes: &[u8], mut from: usize) -> usize {
     {
         let end = from + n;
         from = significant(bytes, end);
-        if recovery::definition_header(bytes, from, name_end(bytes, from)) {
+        let word = (from as u32..name_end(bytes, from) as u32).into();
+        if recovery::definition_header(bytes, word) {
             return end;
         }
     }
@@ -326,37 +319,4 @@ pub(super) fn delimiters(bytes: &[u8], start: u32) -> impl Iterator<Item = Delim
         }
         None
     })
-}
-
-#[cfg(test)]
-mod tests {
-    use super::{Delimiter, K, delimiters, scan};
-
-    #[test]
-    fn delimiter_lookahead_matches_token_boundaries_during_edits() {
-        let source = concat!(
-            "query T { f_2(x: [0.1e-2, {k: \"😀\\\"})]\"}]) # ([{\r\n",
-            "g(s: \"\"\"text ] \\\"\"\" {\nquery X { h }\n\"\"\") }\n",
-            "type T { é: [ID!]! }\n",
-        );
-        for (offset, ch) in source.char_indices() {
-            let prefix = &source[..offset + ch.len_utf8()];
-            let mut actual = delimiters(prefix.as_bytes(), 0);
-            let mut pos = 0;
-            loop {
-                let token = scan(prefix, pos);
-                pos = token.range.end as usize;
-                let expected = match token.kind {
-                    K::Eof => break,
-                    K::LBrace | K::LBracket | K::LParen => Delimiter::Open(token.range.start),
-                    K::RBrace => Delimiter::Close(token.range.end, b'{'),
-                    K::RBracket => Delimiter::Close(token.range.end, b'['),
-                    K::RParen => Delimiter::Close(token.range.end, b'('),
-                    _ => continue,
-                };
-                assert_eq!(actual.next(), Some(expected), "{prefix:?}");
-            }
-            assert_eq!(actual.next(), None, "{prefix:?}");
-        }
-    }
 }

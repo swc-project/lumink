@@ -1,4 +1,4 @@
-use super::{ErrorKind, Event, EventKind, K, check_stream, compare, parse, recovered};
+use super::{ErrorKind, EventKind, K, check_stream, compare, parse, recovered, span_text};
 
 #[test]
 fn commas_before_declaration_lists_stay_outside_the_list() {
@@ -63,16 +63,15 @@ fn a_chain_of_incomplete_operations_keeps_balanced_inner_fields() {
     assert_eq!(errors, vec![ErrorKind::Expected(K::RBrace); 1_024]);
     let mut operations = 0;
     let mut fields = Vec::new();
-    parse(&source, &mut |event: Event| {
+    parse(&source, |event| {
         if let EventKind::Token { owner, .. } = event.kind {
             match owner.parent {
                 Some(K::OperationDefinition) if owner.kind == K::Name => operations += 1,
-                Some(K::Field) => fields.push(event.text(&source)),
+                Some(K::Field) => fields.push(span_text(&source, event.span)),
                 _ => {}
             }
         }
-    })
-    .unwrap();
+    });
     assert_eq!(operations, 1_025);
     assert!(fields.ends_with(&["query", "Foo", "text"]));
 }

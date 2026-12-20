@@ -1,13 +1,17 @@
 //! Recursive descent with a bounded call stack. Each loop either consumes
 //! an introducer or leaves the next token to its enclosing production.
 
-use lumink_core::ByteRange;
-
-use super::{
-    ErrorKind, Event, EventKind, EventSink, Owner, Region, SyntaxKind as K, lexer, recovery,
+use crate::{
+    ErrorKind, Event, EventKind, Owner, Region, Sink, SyntaxKind as K, lexer, recovery, span_text,
 };
 
-pub(super) fn document(source: &str, sink: &mut impl EventSink) {
+/// Parse a GraphQL document with a custom [`Sink`].
+///
+/// # Panics
+///
+/// Panics before emitting any events if the input exceeds [`u32::MAX`] bytes.
+pub fn parse_with(source: &str, sink: &mut (impl Sink + ?Sized)) {
+    u32::try_from(source.len()).expect("GraphQL source exceeds u32::MAX bytes");
     let mut parser = Parser {
         source,
         sink,
@@ -39,7 +43,7 @@ struct ValueContext {
     owner: K,
 }
 
-struct Parser<'src, 'sink, S> {
+struct Parser<'src, 'sink, S: ?Sized> {
     source: &'src str,
     sink: &'sink mut S,
     token: lexer::Token,
@@ -50,9 +54,9 @@ struct Parser<'src, 'sink, S> {
     delimiters: recovery::Delimiters,
 }
 
-impl<S: EventSink> Parser<'_, '_, S> {
+impl<S: Sink + ?Sized> Parser<'_, '_, S> {
     fn text(&self) -> &str {
-        &self.source[self.token.range.start as usize..self.token.range.end as usize]
+        span_text(self.source, self.token.span)
     }
 
     fn next_word(&self) -> &str {
@@ -61,13 +65,13 @@ impl<S: EventSink> Parser<'_, '_, S> {
     }
 
     fn next_start(&self) -> usize {
-        lexer::significant(self.source.as_bytes(), self.token.range.end as usize)
+        lexer::significant(self.source.as_bytes(), self.token.span.end as usize)
     }
 
     // Resolve an ambiguous name using the following token, then reuse
     // that token as the ordinary lookahead.
     fn after_name(&self) -> lexer::Token {
-        lexer::scan(self.source, self.token.range.end as usize)
+        lexer::scan(self.source, self.token.span.end)
     }
 
     fn commit_name(&mut self, context: K, next: lexer::Token) {
@@ -78,24 +82,19 @@ impl<S: EventSink> Parser<'_, '_, S> {
     }
 
     fn on_new_line(&self) -> bool {
-        self.source.as_bytes()[self.end as usize..self.token.range.start as usize]
+        self.source.as_bytes()[self.end as usize..self.token.span.start as usize]
             .iter()
             .any(|b| matches!(b, b'\r' | b'\n'))
     }
 
     fn definition_header(&self) -> bool {
-        let span = self.token.range;
-        recovery::definition_header(
-            self.source.as_bytes(),
-            span.start as usize,
-            span.end as usize,
-        )
+        recovery::definition_header(self.source.as_bytes(), self.token.span)
     }
 
     fn at_definition(&mut self, open: u32) -> bool {
         // The shortest definition keywords are `type` and `enum`.
         self.token.kind == K::Ident
-            && self.token.range.end - self.token.range.start >= 4
+            && self.token.span.end - self.token.span.start >= 4
             && self.on_new_line()
             && self.definition_header()
             && self.unclosed(open)
@@ -105,13 +104,13 @@ impl<S: EventSink> Parser<'_, '_, S> {
         // Neither a field name nor a definition keyword can contain a delimiter.
         debug_assert_eq!(self.token.kind, K::Ident);
         self.delimiters
-            .unclosed(self.source.as_bytes(), open, self.token.range.end)
+            .unclosed(self.source.as_bytes(), open, self.token.span.end)
     }
 
     fn boundary(&mut self, kind: EventKind, at: u32) {
-        self.sink.emit(Event {
+        self.sink.event(Event {
             kind,
-            range: ByteRange { start: at, end: at },
+            span: (at..at).into(),
         });
     }
 
@@ -121,7 +120,7 @@ impl<S: EventSink> Parser<'_, '_, S> {
 
     fn error_at_token(&mut self, error: ErrorKind) {
         self.trivia(K::Document);
-        self.boundary(EventKind::Error(error), self.token.range.start);
+        self.boundary(EventKind::Error(error), self.token.span.start);
     }
 
     fn unexpected(&mut self) {
@@ -138,7 +137,7 @@ impl<S: EventSink> Parser<'_, '_, S> {
 
     fn start(&mut self, region: Region) {
         self.trivia(K::Document);
-        self.boundary(EventKind::Start(region), self.token.range.start);
+        self.boundary(EventKind::Start(region), self.token.span.start);
     }
 
     fn finish(&mut self, region: Region) {
@@ -152,18 +151,18 @@ impl<S: EventSink> Parser<'_, '_, S> {
             context => context,
         });
         if let Some(error) = self.token.error {
-            self.boundary(EventKind::Error(error.into()), self.token.range.start);
+            self.boundary(EventKind::Error(error.into()), self.token.span.start);
         }
         self.emit_token(kind, owner);
-        self.token = lexer::scan(self.source, self.end as usize);
+        self.token = lexer::scan(self.source, self.end);
     }
 
     fn emit_token(&mut self, kind: K, owner: Owner) {
-        self.sink.emit(Event {
+        self.sink.event(Event {
             kind: EventKind::Token { kind, owner },
-            range: self.token.range,
+            span: self.token.span,
         });
-        self.end = self.token.range.end;
+        self.end = self.token.span.end;
     }
 
     fn bump(&mut self, context: K) {
@@ -297,7 +296,7 @@ impl<S: EventSink> Parser<'_, '_, S> {
             return;
         }
         self.nested(Region::SelectionSet, |p| {
-            let open = p.token.range.start;
+            let open = p.token.span.start;
             p.bump(K::SelectionSet);
             if p.token.kind == K::RBrace {
                 p.missing(K::Selection);
@@ -356,7 +355,7 @@ impl<S: EventSink> Parser<'_, '_, S> {
             return;
         }
         self.start(Region::Arguments);
-        let open = self.token.range.start;
+        let open = self.token.span.start;
         self.bump(K::Arguments);
         if self.token.kind == K::RParen {
             self.missing(K::Argument);
@@ -426,7 +425,7 @@ impl<S: EventSink> Parser<'_, '_, S> {
         }
         self.error_at_token(ErrorKind::Expected(K::Ident));
         self.bump(K::NamedType);
-        while self.token.range.start == self.end && self.token.is_unknown_char() {
+        while self.token.span.start == self.end && self.token.is_unknown_char() {
             self.bump(K::NamedType);
         }
     }
@@ -437,7 +436,7 @@ impl<S: EventSink> Parser<'_, '_, S> {
     fn recover_list_type(&mut self) {
         let mut cursor = self.token;
         while matches!(cursor.kind, K::Ident | K::Error | K::Bang) {
-            cursor = lexer::scan(self.source, cursor.range.end as usize);
+            cursor = lexer::scan(self.source, cursor.span.end);
         }
         if cursor.kind != K::RBracket {
             self.missing(K::RBracket);
@@ -502,7 +501,7 @@ impl<S: EventSink> Parser<'_, '_, S> {
         };
         let mut stop = false;
         self.nested(region, |p| {
-            let open = p.token.range.start;
+            let open = p.token.span.start;
             p.bump(owner);
             while !stop && !p.at_definition(open) {
                 match (owner, p.token.kind) {
@@ -574,7 +573,7 @@ impl<S: EventSink> Parser<'_, '_, S> {
     }
 }
 
-impl<S: EventSink> Parser<'_, '_, S> {
+impl<S: Sink + ?Sized> Parser<'_, '_, S> {
     fn type_system(&mut self) {
         // Look through "extend" before opening the region so the extension
         // keyword belongs to it. A preceding description stays outside.
@@ -654,7 +653,7 @@ impl<S: EventSink> Parser<'_, '_, S> {
     }
 
     fn schema(&mut self, owner: K) {
-        let open = self.token.range.start;
+        let open = self.token.span.start;
         if !self.eat(K::LBrace, owner) {
             self.missing(K::LBrace);
             return;
@@ -686,7 +685,7 @@ impl<S: EventSink> Parser<'_, '_, S> {
             _ => K::FieldsDefinition,
         };
         let region = Region::Fields { implements };
-        let open = self.token.range.start;
+        let open = self.token.span.start;
         self.start(region);
         self.bump(context);
         if self.token.kind == K::RBrace {
@@ -741,7 +740,7 @@ impl<S: EventSink> Parser<'_, '_, S> {
     }
 
     fn argument_definitions(&mut self) {
-        let open = self.token.range.start;
+        let open = self.token.span.start;
         if !self.open_parameters(K::ArgumentsDefinition, K::InputValueDefinition) {
             return;
         }

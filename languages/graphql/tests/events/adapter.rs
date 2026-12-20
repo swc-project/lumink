@@ -1,13 +1,10 @@
 //! Run a reference parser through the same two sinks as the native language.
 
 use lumink_core::{Language, LanguageMetadata, Mode, SemanticToken, TokenStreams};
-use lumink_language_graphql::{
-    Graphql, GraphqlError,
-    parser::{EventSink, VscodeScopes, ZedCaptures},
-};
+use lumink_language_graphql::{Graphql, GraphqlError, VscodeScopes, ZedCaptures, parser::Sink};
 
 pub trait ReferenceParser {
-    fn parse(&mut self, source: &str, sink: &mut impl EventSink) -> Result<(), GraphqlError>;
+    fn parse(&mut self, source: &str, sink: &mut impl Sink) -> Result<(), GraphqlError>;
 }
 
 pub struct Adapter<P>(pub P);

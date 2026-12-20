@@ -4,7 +4,7 @@
 use apollo_parser::{Parser, SyntaxKind as A, SyntaxNode, cst::CstNode};
 use lumink_language_graphql::{
     GraphqlError,
-    parser::{Event, EventKind, EventSink, Owner, Region, SyntaxKind as K},
+    parser::{Event, EventKind, Owner, Region, Sink, SyntaxKind as K},
 };
 use rowan::{GreenNodeData, NodeOrToken};
 
@@ -13,7 +13,7 @@ use super::adapter::ReferenceParser;
 pub struct Apollo;
 
 impl ReferenceParser for Apollo {
-    fn parse(&mut self, source: &str, sink: &mut impl EventSink) -> Result<(), GraphqlError> {
+    fn parse(&mut self, source: &str, sink: &mut impl Sink) -> Result<(), GraphqlError> {
         u32::try_from(source.len()).map_err(|_| GraphqlError::SourceTooLarge)?;
         let parsed = Parser::new(source).parse();
         project(parsed.document().syntax(), sink);
@@ -122,14 +122,14 @@ fn region(node: &GreenNodeData, parent: &GreenNodeData) -> Option<Region> {
     })
 }
 
-fn boundary(sink: &mut impl EventSink, kind: EventKind, at: u32) {
-    sink.emit(Event {
+fn boundary(sink: &mut impl Sink, kind: EventKind, at: u32) {
+    sink.event(Event {
         kind,
-        range: (at..at).into(),
+        span: (at..at).into(),
     });
 }
 
-fn project(root: &SyntaxNode, sink: &mut impl EventSink) {
+fn project(root: &SyntaxNode, sink: &mut impl Sink) {
     let green = root.green();
     let mut start = u32::from(root.text_range().start());
     let mut stack = vec![(
@@ -165,12 +165,12 @@ fn project(root: &SyntaxNode, sink: &mut impl EventSink) {
                         boundary(sink, EventKind::Start(r), start);
                         *open = group;
                     }
-                    sink.emit(Event {
+                    sink.event(Event {
                         kind: EventKind::Token {
                             kind,
                             owner: *owner,
                         },
-                        range: (start..end).into(),
+                        span: (start..end).into(),
                     });
                 }
                 start = end;
@@ -202,10 +202,13 @@ fn borrowed_leaves_match_parser_offsets_and_context_through_recovery() {
             let range = token.text_range();
             assert_eq!(kind, token_kind(token.kind(), token.text()));
             assert_eq!(
-                event.range,
+                event.span,
                 (u32::from(range.start())..u32::from(range.end())).into()
             );
-            assert_eq!(event.text(source), token.text());
+            assert_eq!(
+                lumink_language_graphql::parser::span_text(source, event.span),
+                token.text()
+            );
             let mut path = token.parent_ancestors().map(|n| role(n.kind()));
             assert_eq!(Some(owner.kind), path.next());
             assert_eq!(owner.parent, path.next());

@@ -6,14 +6,14 @@ use super::adapter::ReferenceParser;
 use lumink::ByteRange;
 use lumink::graphql::{
     GraphqlError,
-    parser::{Event, EventKind, EventSink, Owner, Region, SyntaxKind as K},
+    parser::{Event, EventKind, Owner, Region, Sink, SyntaxKind as K},
 };
 use reference::ast::*;
 
 pub struct Arena(pub Option<reference::Allocator>);
 
 impl ReferenceParser for Arena {
-    fn parse(&mut self, source: &str, sink: &mut impl EventSink) -> Result<(), GraphqlError> {
+    fn parse(&mut self, source: &str, sink: &mut impl Sink) -> Result<(), GraphqlError> {
         let len = u32::try_from(source.len()).map_err(|_| GraphqlError::SourceTooLarge)?;
         if let Some(arena) = &mut self.0 {
             project(arena, source, len, sink);
@@ -25,7 +25,7 @@ impl ReferenceParser for Arena {
     }
 }
 
-fn project(arena: &reference::Allocator, source: &str, len: u32, sink: &mut impl EventSink) {
+fn project(arena: &reference::Allocator, source: &str, len: u32, sink: &mut impl Sink) {
     let parsed = reference::Parser::new(arena, source).parse();
     let mut walker = Walker {
         source,
@@ -46,11 +46,11 @@ struct Walker<'a, S> {
     context: K,
 }
 
-impl<S: EventSink> Walker<'_, S> {
+impl<S: Sink> Walker<'_, S> {
     fn boundary(&mut self, kind: EventKind) {
-        self.sink.emit(Event {
+        self.sink.event(Event {
             kind,
-            range: ByteRange {
+            span: ByteRange {
                 start: self.pos,
                 end: self.pos,
             },
@@ -78,9 +78,9 @@ impl<S: EventSink> Walker<'_, S> {
     }
 
     fn emit(&mut self, span: Span, kind: K, owner: Owner) {
-        self.sink.emit(Event {
+        self.sink.event(Event {
             kind: EventKind::Token { kind, owner },
-            range: ByteRange {
+            span: ByteRange {
                 start: span.start,
                 end: span.end,
             },

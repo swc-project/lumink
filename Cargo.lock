@@ -1345,6 +1345,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "lumink-graphql-parser"
+version = "0.1.0"
+
+[[package]]
 name = "lumink-language-go"
 version = "0.1.0"
 dependencies = [
@@ -1362,6 +1366,7 @@ dependencies = [
  "apollo-parser",
  "insta",
  "lumink-core",
+ "lumink-graphql-parser",
  "lumink-scope-macros",
  "lumink-test-support",
  "rowan 0.16.1",

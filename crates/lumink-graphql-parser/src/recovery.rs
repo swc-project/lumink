@@ -1,18 +1,21 @@
 //! Recognize definition boundaries without treating keywords as reserved names.
 
-use super::lexer::{self, Delimiter};
+use crate::{
+    Span,
+    lexer::{self, Delimiter},
+};
 
 // Look past at most a name and its trivia. In particular, a keyword followed
 // by ':' can be an argument, object key, alias or field declaration.
-pub(super) fn definition_header(bytes: &[u8], start: usize, end: usize) -> bool {
-    let next = || lexer::significant(bytes, end);
+pub(super) fn definition_header(bytes: &[u8], span: Span) -> bool {
+    let next = || lexer::significant(bytes, span.end as usize);
     let after_name = |start| {
         matches!(bytes.get(start), Some(b'a'..=b'z' | b'A'..=b'Z' | b'_'))
             .then(|| lexer::significant(bytes, lexer::name_end(bytes, start)))
     };
     let name = || after_name(next());
     let word = |at| &bytes[at..lexer::name_end(bytes, at)];
-    match &bytes[start..end] {
+    match &bytes[span.start as usize..span.end as usize] {
         b"query" | b"mutation" | b"subscription" => {
             let start = next();
             matches!(

@@ -18,7 +18,7 @@ use lumink_core::{
 };
 use lumink_language_graphql::{
     Graphql, GraphqlError,
-    parser::{self, Event, EventKind, EventSink},
+    parser::{self, Event, EventKind, Sink},
 };
 
 // Only the projection control needs a recording. The full pipeline uses
@@ -26,9 +26,9 @@ use lumink_language_graphql::{
 struct Replay(Vec<Event>);
 
 impl ReferenceParser for &Replay {
-    fn parse(&mut self, _: &str, sink: &mut impl EventSink) -> Result<(), GraphqlError> {
+    fn parse(&mut self, _: &str, sink: &mut impl Sink) -> Result<(), GraphqlError> {
         for &event in &self.0 {
-            sink.emit(event);
+            sink.event(event);
         }
         Ok(())
     }
@@ -55,11 +55,10 @@ fn input() -> &'static mut Input {
     let source = workload::synthetic_sdl().leak();
     let theme = workload::vscode_theme();
     let mut events = Vec::new();
-    parser::parse(source, &mut |event: Event| {
+    parser::parse(source, |event| {
         assert!(!matches!(event.kind, EventKind::Error(_)));
         events.push(event);
-    })
-    .unwrap();
+    });
     let trace = Replay(events);
     let tokens = scopes(source, Graphql);
     let replayed = scopes(source, Adapter(&trace));

@@ -2,7 +2,7 @@
 
 use lumink_core::{Capture, CaptureId};
 
-use crate::parser::{Event, EventKind, EventSink, Owner, SyntaxKind};
+use crate::parser::{Event, EventKind, Owner, Sink, SyntaxKind};
 
 #[repr(u32)]
 #[derive(Clone, Copy)]
@@ -55,14 +55,14 @@ impl ZedCaptures {
     }
 }
 
-impl EventSink for ZedCaptures {
-    fn emit(&mut self, event: Event) {
+impl Sink for ZedCaptures {
+    fn event(&mut self, event: Event) {
         if let EventKind::Token { kind, owner } = event.kind
-            && !event.range.is_empty()
+            && !event.span.is_empty()
             && let Some(role) = classify(kind, owner)
         {
             self.0.push(Capture {
-                range: event.range,
+                range: event.span,
                 kind: CaptureId(role as u32),
             });
         }
@@ -108,7 +108,23 @@ fn classify(token: SyntaxKind, owner: Owner) -> Option<Kind> {
         | SyntaxKind::RBrace
         | SyntaxKind::LBracket
         | SyntaxKind::RBracket => Some(Kind::Bracket),
-        kind if kind.is_keyword() => Some(Kind::Keyword),
+        SyntaxKind::QueryKw
+        | SyntaxKind::MutationKw
+        | SyntaxKind::SubscriptionKw
+        | SyntaxKind::FragmentKw
+        | SyntaxKind::OnKw
+        | SyntaxKind::SchemaKw
+        | SyntaxKind::ScalarKw
+        | SyntaxKind::TypeKw
+        | SyntaxKind::InterfaceKw
+        | SyntaxKind::ImplementsKw
+        | SyntaxKind::UnionKw
+        | SyntaxKind::EnumKw
+        | SyntaxKind::InputKw
+        | SyntaxKind::DirectiveKw
+        | SyntaxKind::RepeatableKw
+        | SyntaxKind::ExtendKw
+        | SyntaxKind::Location => Some(Kind::Keyword),
         _ => None,
     }
 }
