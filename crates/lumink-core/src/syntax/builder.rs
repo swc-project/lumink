@@ -74,6 +74,9 @@ impl<K> Layer<K> {
 )]
 pub struct LayerBuilder<S: LayerKey> {
     layers: Vec<Layer<S::Key>>,
+    // Only streaming frontends need to remember the parents whose ends
+    // are still unknown. Empty scope lists still consume a matching close.
+    open: Vec<Option<usize>>,
     // Keep the context cache out of builders that only register layers.
     exact: Option<Box<ExactRuns>>,
 }
@@ -82,6 +85,7 @@ impl<S: LayerKey> Default for LayerBuilder<S> {
     fn default() -> Self {
         Self {
             layers: Vec::new(),
+            open: Vec::new(),
             exact: None,
         }
     }
@@ -95,7 +99,7 @@ impl<S: LayerKey> FromIterator<(ByteRange, S)> for LayerBuilder<S> {
                 .into_iter()
                 .filter_map(|(range, scopes)| Layer::new(range, scopes))
                 .collect(),
-            exact: None,
+            ..Self::default()
         }
     }
 }
@@ -122,6 +126,40 @@ impl<S: LayerKey> LayerBuilder<S> {
     pub fn push_layer(&mut self, range: ByteRange, scopes: S) {
         if let Some(layer) = Layer::new(range, scopes) {
             self.layers.push(layer);
+        }
+    }
+
+    /// Start a parent before its end is known. Children may use either
+    /// [`Self::push_layer`] or nested opens. Each open, including one with
+    /// no scopes, must be paired with [`Self::close_layer`] before finishing.
+    pub fn open_layer(&mut self, start: u32, scopes: S) {
+        let index = scopes.key().map(|scopes| {
+            let index = self.layers.len();
+            self.layers.push(Layer {
+                range: (start..start).into(),
+                scopes,
+            });
+            index
+        });
+        self.open.push(index);
+    }
+
+    /// Set the exclusive end of the innermost open layer in place. The
+    /// completed ranges must obey the same ordering as [`Self::push_layer`].
+    ///
+    /// # Panics
+    ///
+    /// Panics if no layer is open or an empty layer contains children.
+    pub fn close_layer(&mut self, end: u32) {
+        let Some(index) = self.open.pop().expect("no open layer") else {
+            return;
+        };
+        let range = &mut self.layers[index].range;
+        if range.start == end {
+            assert_eq!(self.layers.len(), index + 1, "empty layer with children");
+            self.layers.pop();
+        } else {
+            range.end = end;
         }
     }
 
@@ -213,6 +251,11 @@ impl<S: LayerKey> LayerBuilder<S> {
     /// The source length must fit in `u32` and all offsets must fall on UTF-8
     /// boundaries. Debug builds check these and the ordering requirements.
     pub fn finish(self, source: &str) -> Result<VscodeSyntax, InvalidOutput> {
+        if let Some(index) = self.open.first() {
+            return Err(InvalidOutput::VscodeLayer(
+                index.unwrap_or(self.layers.len()),
+            ));
+        }
         #[cfg(debug_assertions)]
         self.validate(source)?;
         S::finish(&self.layers, source, self.exact)
