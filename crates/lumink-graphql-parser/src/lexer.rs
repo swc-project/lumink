@@ -225,18 +225,11 @@ fn string(bytes: &[u8], start: usize) -> (usize, Option<LexError>) {
             b'"' => return (pos + 1, (!valid).then_some(LexError::String)),
             b'\n' | b'\r' => return (pos, Some(LexError::LineBreakInString)),
             b'\\' => {
-                pos += 1;
-                match bytes.get(pos) {
-                    Some(b'"' | b'\\' | b'/' | b'b' | b'f' | b'n' | b'r' | b't') => pos += 1,
-                    Some(b'u') => {
-                        pos += 1;
-                        if let Some(end) = unicode_escape(bytes, pos) {
-                            pos = end;
-                        } else {
-                            valid = false;
-                        }
-                    }
-                    _ => valid = false,
+                if let Some((_, end)) = escape(bytes, pos + 1) {
+                    pos = end;
+                } else {
+                    valid = false;
+                    pos += 1;
                 }
             }
             _ => pos += 1,
@@ -263,8 +256,30 @@ fn unfinished_block_end(bytes: &[u8], mut from: usize) -> usize {
     bytes.len()
 }
 
-// Check the scalar without allocating or replacing the original spelling.
-fn unicode_escape(bytes: &[u8], pos: usize) -> Option<usize> {
+/// Decode one leading escape in a quoted GraphQL string, including its
+/// backslash. Return the scalar and the remaining input, or `None` if the
+/// input does not start with a valid escape. Block strings use different rules.
+pub fn decode_escape(source: &str) -> Option<(char, &str)> {
+    let rest = source.strip_prefix('\\')?;
+    let (ch, end) = escape(rest.as_bytes(), 0)?;
+    Some((ch, &rest[end..]))
+}
+
+fn escape(bytes: &[u8], pos: usize) -> Option<(char, usize)> {
+    let ch = match *bytes.get(pos)? {
+        b'u' => return unicode_escape(bytes, pos + 1),
+        byte @ (b'"' | b'\\' | b'/') => char::from(byte),
+        b'b' => '\u{8}',
+        b'f' => '\u{c}',
+        b'n' => '\n',
+        b'r' => '\r',
+        b't' => '\t',
+        _ => return None,
+    };
+    Some((ch, pos + 1))
+}
+
+fn unicode_escape(bytes: &[u8], pos: usize) -> Option<(char, usize)> {
     fn hex(bytes: &[u8]) -> Option<u32> {
         bytes.iter().try_fold(0, |value, &byte| {
             Some(value * 16 + char::from(byte).to_digit(16)?)
@@ -272,21 +287,29 @@ fn unicode_escape(bytes: &[u8], pos: usize) -> Option<usize> {
     }
 
     if bytes.get(pos) == Some(&b'{') {
-        let digits = &bytes[pos + 1..];
-        let len = digits.iter().take(7).position(|&byte| byte == b'}')?;
-        if len == 0 {
-            return None;
+        // Leading zeros are unbounded, so check the value as we scan.
+        let mut value = 0;
+        for (len, &byte) in bytes[pos + 1..].iter().enumerate() {
+            if byte == b'}' && len > 0 {
+                return Some((char::from_u32(value)?, pos + len + 2));
+            }
+            value = value * 16 + char::from(byte).to_digit(16)?;
+            if value > 0x10ffff {
+                return None;
+            }
         }
-        char::from_u32(hex(&digits[..len])?)?;
-        return Some(pos + len + 2);
+        return None;
     }
     let value = hex(bytes.get(pos..pos + 4)?)?;
     if (0xd800..=0xdbff).contains(&value) && bytes[pos + 4..].starts_with(b"\\u") {
         let tail = hex(bytes.get(pos + 6..pos + 10)?)?;
-        return (0xdc00..=0xdfff).contains(&tail).then_some(pos + 10);
+        if !(0xdc00..=0xdfff).contains(&tail) {
+            return None;
+        }
+        let scalar = 0x10000 + ((value - 0xd800) << 10) + (tail - 0xdc00);
+        return Some((char::from_u32(scalar)?, pos + 10));
     }
-    char::from_u32(value)?;
-    Some(pos + 4)
+    Some((char::from_u32(value)?, pos + 4))
 }
 
 #[derive(Debug, PartialEq, Eq)]

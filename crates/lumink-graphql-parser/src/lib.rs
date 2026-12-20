@@ -4,13 +4,14 @@
 //! Tokens preserve the original spelling, including comments and commas.
 //! Whitespace and byte order marks between tokens remain in the source.
 //! [`Owner`] distinguishes names such as fields and aliases without a syntax tree.
+//! Both entry points also accept experimental fragment arguments.
 //!
 //! Syntax errors are events. The parser closes incomplete regions and tries
 //! to resume at the next definition. The parser tracks up to 128 nested
 //! selection sets, list types and composite values. Beyond that limit it scans
 //! for the closing delimiter without tracking inner roles.
-//! String tokens retain their original spelling. The parser does not resolve
-//! names or validate a schema.
+//! String tokens retain their original spelling. Use [`decode_escape`] to read
+//! individual escapes. The parser does not resolve names or validate a schema.
 //!
 //! ```
 //! use lumink_graphql_parser::{Event, EventKind, Sink, Span, SyntaxKind, parse_with, span_text};
@@ -41,6 +42,7 @@ mod parser;
 mod recovery;
 mod syntax;
 
+pub use lexer::decode_escape;
 pub use parser::parse_with;
 pub use syntax::{Owner, Region, SyntaxKind};
 

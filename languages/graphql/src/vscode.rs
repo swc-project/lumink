@@ -71,7 +71,10 @@ impl Sink for VscodeScopes<'_> {
                 } else if !matches!(kind, K::Comment | K::Comma)
                     && let Some(at) = self.at.take()
                     && owner.kind == K::Name
-                    && matches!(owner.parent, Some(K::Directive | K::DirectiveDefinition))
+                    && matches!(
+                        owner.parent,
+                        Some(K::Directive | K::DirectiveDefinition | K::DirectiveExtension)
+                    )
                 {
                     self.directive(at, span);
                 }
@@ -326,7 +329,7 @@ fn name_scopes(owner: Owner, text: &str) -> Scopes {
         return scopes!();
     };
     match context {
-        K::Variable | K::Directive | K::DirectiveDefinition => scopes!(),
+        K::Variable | K::Directive | K::DirectiveDefinition | K::DirectiveExtension => scopes!(),
         K::NamedType => {
             if matches!(text, "Int" | "Float" | "String" | "Boolean" | "ID") {
                 scopes!("support.type.builtin.graphql")

@@ -86,6 +86,7 @@ pub enum SyntaxKind {
     NonNullType,
     Directive,
     DirectiveDefinition,
+    DirectiveExtension,
     DirectiveLocations,
     DirectiveLocation,
     SchemaDefinition,
@@ -170,6 +171,7 @@ impl SyntaxKind {
             | "FRAGMENT_SPREAD"
             | "INLINE_FRAGMENT"
             | "VARIABLE_DEFINITION"
+            | "DIRECTIVE_DEFINITION"
             | "SCHEMA"
             | "SCALAR"
             | "OBJECT"

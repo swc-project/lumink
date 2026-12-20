@@ -137,6 +137,34 @@ fn schema_extensions_and_nested_defaults() {
 }
 
 #[test]
+fn directive_extensions_highlight_the_extended_name_and_its_directives() {
+    let source = "extend directive @tag @meta";
+    assert!(check_stream(source).is_empty());
+
+    let zed =
+        tokenize_with_syntax(&mut Graphql, source, Mode::SyntaxOnly, SyntaxMode::Zed).unwrap();
+    let types: Vec<_> = zed
+        .captures()
+        .unwrap()
+        .iter()
+        .filter(|c| zed.metadata().capture_names[c.kind.0 as usize] == "type")
+        .map(|c| span_text(source, c.range))
+        .collect();
+    assert_eq!(types, ["@", "tag", "@", "meta"]);
+
+    let vscode =
+        tokenize_with_syntax(&mut Graphql, source, Mode::SyntaxOnly, SyntaxMode::Vscode).unwrap();
+    let directives: Vec<_> = vscode
+        .vscode_syntax()
+        .unwrap()
+        .runs()
+        .filter(|(_, stack)| stack.contains("entity.name.function.directive.graphql"))
+        .map(|(span, _)| span_text(source, span))
+        .collect();
+    assert_eq!(directives, ["@tag", "@meta"]);
+}
+
+#[test]
 fn directive_locations_are_contextual() {
     let source = "
         directive @example on QUERY | MUTATION | SUBSCRIPTION | FIELD |

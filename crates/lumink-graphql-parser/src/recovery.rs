@@ -31,12 +31,26 @@ pub(super) fn definition_header(bytes: &[u8], span: Span) -> bool {
         b"input" | b"enum" => {
             name().is_some_and(|tail| matches!(bytes.get(tail), Some(b'{' | b'@')))
         }
-        b"fragment" => name().is_some_and(|tail| word(tail) == b"on"),
+        b"fragment" => {
+            name().is_some_and(|tail| word(tail) == b"on" || bytes.get(tail) == Some(&b'('))
+        }
         b"union" => name().is_some_and(|tail| matches!(bytes.get(tail), Some(b'=' | b'@'))),
-        b"extend" => matches!(
-            word(next()),
-            b"schema" | b"scalar" | b"type" | b"interface" | b"union" | b"enum" | b"input"
-        ),
+        b"extend" => {
+            // In `mode: extend type: 1`, the second name starts another argument.
+            let start = next();
+            let end = lexer::name_end(bytes, start);
+            matches!(
+                &bytes[start..end],
+                b"schema"
+                    | b"directive"
+                    | b"scalar"
+                    | b"type"
+                    | b"interface"
+                    | b"union"
+                    | b"enum"
+                    | b"input"
+            ) && bytes.get(lexer::significant(bytes, end)) != Some(&b':')
+        }
         b"scalar" => {
             name().is_some_and(|tail| !matches!(bytes.get(tail), Some(b']' | b')' | b'}' | b':')))
         }

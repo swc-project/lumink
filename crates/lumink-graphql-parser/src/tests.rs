@@ -131,6 +131,25 @@ fn operations() {
     assert_eq!(doc.names(K::FragmentName), ["F"]);
     assert_eq!(doc.spellings(K::Spread), ["..."]);
     assert_eq!(doc.regions.last().unwrap().0, Region::Fragment);
+
+    let doc = valid("\"Lookup\" query Q(\"Key\" $id: ID) {}");
+    assert_eq!(doc.names(K::OperationDefinition), ["Q"]);
+    assert!(
+        doc.regions
+            .contains(&(Region::VariableDefinition, "\"Key\" $id: ID"))
+    );
+    assert!(doc.regions.contains(&(Region::SelectionSet, "{}")));
+
+    let doc = valid("fragment F($id: ID) on User { profile(id: $id) }");
+    assert!(
+        doc.regions
+            .contains(&(Region::VariableDefinition, "$id: ID"))
+    );
+    assert_eq!(doc.names(K::FragmentName), ["F"]);
+
+    let doc = valid("{ ...F(id: 1) }");
+    assert_eq!(doc.names(K::FragmentName), ["F"]);
+    assert_eq!(doc.names(K::Argument), ["id"]);
 }
 
 #[test]
@@ -150,6 +169,14 @@ fn values() {
 
     let doc = valid(r#"{ f(s: "\u{1F600} \uD83D\uDE00 😀") }"#);
     assert_eq!(doc.spellings(K::String), [r#""\u{1F600} \uD83D\uDE00 😀""#]);
+    assert_eq!(super::decode_escape(r"\u{1F600}!"), Some(('😀', "!")));
+    assert_eq!(super::decode_escape(r"\uD83D\uDE00!"), Some(('😀', "!")));
+    assert_eq!(super::decode_escape(r"\uD83D!"), None);
+
+    let doc = valid(r#"{ f(s: "\u{0001F600}") }"#);
+    assert_eq!(doc.spellings(K::String), [r#""\u{0001F600}""#]);
+    assert_eq!(super::decode_escape(r"\u{0001F600}!"), Some(('😀', "!")));
+
     let doc = valid("{ f(s: \"\"\"a \\\"\"\"\nquery B { id }\n\"\"\") }");
     assert_eq!(
         doc.spellings(K::String),
@@ -200,6 +227,15 @@ fn directives() {
     assert_eq!(doc.spellings(K::RepeatableKw), ["repeatable"]);
     assert_eq!(doc.spellings(K::Location), ["FIELD", "OBJECT"]);
 
+    let doc = valid("directive @tag @meta on DIRECTIVE_DEFINITION");
+    assert_eq!(doc.names(K::DirectiveDefinition), ["tag"]);
+    assert_eq!(doc.names(K::Directive), ["meta"]);
+    assert_eq!(doc.spellings(K::Location), ["DIRECTIVE_DEFINITION"]);
+
+    let doc = valid("extend directive @tag @meta");
+    assert_eq!(doc.names(K::DirectiveExtension), ["tag"]);
+    assert_eq!(doc.names(K::Directive), ["meta"]);
+
     let doc = valid("query QUERY { FIELD: query }");
     assert_eq!(doc.names(K::OperationDefinition), ["QUERY"]);
     assert_eq!(doc.names(K::Alias), ["FIELD"]);
@@ -220,6 +256,9 @@ fn invalid_values() {
 
     let doc = record(r#"{ f(s: "\uD800") }"#);
     assert_eq!(doc.errors, [(7, InvalidString)]);
+
+    assert_eq!(super::decode_escape(r"\u{}"), None);
+    assert_eq!(super::decode_escape(r"\u{100000000}"), None);
 
     let doc = record("input T { a: Int = [1, $x] }");
     assert_eq!(doc.errors, [(23, Unexpected)]);
@@ -257,6 +296,19 @@ fn definition_recovery() {
     assert_eq!(doc.errors, [(12, Expected(K::RBrace))]);
     assert_eq!(doc.names(K::OperationDefinition), ["A", "B"]);
     assert_eq!(doc.names(K::Field), ["id", "name"]);
+
+    let doc = record("query A { f(a:\nquery B { id }");
+    assert_eq!(doc.errors[0], (14, Expected(K::Value)));
+    assert_eq!(doc.names(K::OperationDefinition), ["A", "B"]);
+    assert_eq!(doc.names(K::Field), ["f", "id"]);
+
+    let doc = record("{ f(a: {key:\nquery B { id }");
+    assert_eq!(doc.names(K::ObjectField), ["key"]);
+    assert_eq!(doc.names(K::OperationDefinition), ["B"]);
+
+    let doc = record("{ f(mode:\nextend type: 1");
+    assert_eq!(doc.names(K::EnumValue), ["extend"]);
+    assert_eq!(doc.names(K::Argument), ["mode", "type"]);
 
     let doc = record("{ f(x: [\"broken\nquery Q { id }");
     assert_eq!(doc.spellings(K::Error), ["\"broken"]);

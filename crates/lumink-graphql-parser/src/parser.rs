@@ -203,12 +203,7 @@ impl<S: Sink + ?Sized> Parser<'_, '_, S> {
 
     fn definition(&mut self) {
         if self.token.kind == K::String {
-            // Descriptions only introduce type system definitions in the
-            // grammar used by the existing highlighter.
-            if matches!(
-                self.next_word(),
-                "query" | "mutation" | "subscription" | "fragment" | "extend" | ""
-            ) {
+            if matches!(self.next_word(), "extend" | "") {
                 self.unexpected();
                 return;
             }
@@ -236,21 +231,32 @@ impl<S: Sink + ?Sized> Parser<'_, '_, S> {
         if self.token.kind == K::Ident {
             self.name(K::OperationDefinition);
         }
-        if self.open_parameters(K::VariableDefinitions, K::VariableDefinition) {
-            while self.token.kind == K::Dollar {
-                self.trivia(K::VariableDefinitions);
-                self.start(Region::VariableDefinition);
-                self.variable(K::VariableDefinition);
-                self.expect(K::Colon, K::VariableDefinition);
-                self.ty();
-                self.default_value();
-                self.directives(Values::Constant);
-                self.finish(Region::VariableDefinition);
-            }
-            self.expect(K::RParen, K::VariableDefinitions);
-        }
+        self.variable_definitions();
         self.directives(Values::Executable);
         self.selection_set();
+    }
+
+    fn variable_definitions(&mut self) {
+        if !self.open_parameters(K::VariableDefinitions, K::VariableDefinition) {
+            return;
+        }
+        while matches!(self.token.kind, K::Dollar | K::String) {
+            self.trivia(K::VariableDefinitions);
+            self.start(Region::VariableDefinition);
+            self.description();
+            if self.token.kind != K::Dollar {
+                self.missing(K::Dollar);
+                self.finish(Region::VariableDefinition);
+                break;
+            }
+            self.variable(K::VariableDefinition);
+            self.expect(K::Colon, K::VariableDefinition);
+            self.ty();
+            self.default_value();
+            self.directives(Values::Constant);
+            self.finish(Region::VariableDefinition);
+        }
+        self.expect(K::RParen, K::VariableDefinitions);
     }
 
     fn open_parameters(&mut self, list: K, item: K) -> bool {
@@ -275,6 +281,7 @@ impl<S: Sink + ?Sized> Parser<'_, '_, S> {
         } else {
             self.name_in(Owner::new(K::FragmentDefinition).child(K::FragmentName));
         }
+        self.variable_definitions();
         self.type_condition();
         self.directives(Values::Executable);
         self.selection_set();
@@ -298,9 +305,6 @@ impl<S: Sink + ?Sized> Parser<'_, '_, S> {
         self.nested(Region::SelectionSet, |p| {
             let open = p.token.span.start;
             p.bump(K::SelectionSet);
-            if p.token.kind == K::RBrace {
-                p.missing(K::Selection);
-            }
             while !p.at_definition(open) {
                 match p.token.kind {
                     K::Ident => p.field(),
@@ -333,6 +337,7 @@ impl<S: Sink + ?Sized> Parser<'_, '_, S> {
         self.bump(K::Selection);
         if self.token.kind == K::Ident && self.text() != "on" {
             self.name_in(Owner::new(K::FragmentSpread).child(K::FragmentName));
+            self.arguments(Values::Executable);
             self.directives(Values::Executable);
             return;
         }
@@ -369,7 +374,7 @@ impl<S: Sink + ?Sized> Parser<'_, '_, S> {
             }
             self.commit_name(K::Argument, next);
             self.expect(K::Colon, K::Argument);
-            if self.value(values) {
+            if self.missing_value_before_definition(open) || self.value(values) {
                 break;
             }
         }
@@ -454,6 +459,16 @@ impl<S: Sink + ?Sized> Parser<'_, '_, S> {
         }
     }
 
+    // After a colon, leave a new definition to the document parser before
+    // its keyword can be consumed as an enum value.
+    fn missing_value_before_definition(&mut self, open: u32) -> bool {
+        if !self.at_definition(open) {
+            return false;
+        }
+        self.missing(K::Value);
+        true
+    }
+
     // Return true when the caller must also leave its argument list.
     fn value(&mut self, mode: Values) -> bool {
         self.value_in(ValueContext {
@@ -509,6 +524,9 @@ impl<S: Sink + ?Sized> Parser<'_, '_, S> {
                         p.trivia(owner);
                         p.name(K::ObjectField);
                         p.expect(K::Colon, K::ObjectField);
+                        if p.missing_value_before_definition(open) {
+                            break;
+                        }
                     }
                     (K::ObjectValue, _) | (_, K::RBracket | K::RBrace | K::RParen | K::Eof) => {
                         break;
@@ -585,7 +603,11 @@ impl<S: Sink + ?Sized> Parser<'_, '_, S> {
         };
         let (keyword, definition, extended) = match word {
             "schema" => (K::SchemaKw, K::SchemaDefinition, K::SchemaExtension),
-            "directive" if !extension => return self.directive_definition(),
+            "directive" => (
+                K::DirectiveKw,
+                K::DirectiveDefinition,
+                K::DirectiveExtension,
+            ),
             "scalar" => (K::ScalarKw, K::ScalarTypeDefinition, K::ScalarTypeExtension),
             "type" => (K::TypeKw, K::ObjectTypeDefinition, K::ObjectTypeExtension),
             "interface" => (
@@ -615,6 +637,9 @@ impl<S: Sink + ?Sized> Parser<'_, '_, S> {
             self.bump_as(K::ExtendKw, Owner::new(owner));
         }
         self.bump_as(keyword, Owner::new(owner));
+        if keyword == K::DirectiveKw {
+            return self.directive_definition(owner);
+        }
         if keyword != K::SchemaKw {
             self.name(owner);
         }
@@ -762,11 +787,18 @@ impl<S: Sink + ?Sized> Parser<'_, '_, S> {
         self.expect(K::RParen, K::ArgumentsDefinition);
     }
 
-    fn directive_definition(&mut self) {
-        self.bump_as(K::DirectiveKw, Owner::new(K::DirectiveDefinition));
-        self.expect(K::At, K::DirectiveDefinition);
-        self.name(K::DirectiveDefinition);
+    fn directive_definition(&mut self, owner: K) {
+        self.expect(K::At, owner);
+        self.name(owner);
+        if owner == K::DirectiveExtension {
+            if self.token.kind != K::At {
+                self.missing(K::Directive);
+            }
+            self.directives(Values::Constant);
+            return;
+        }
         self.argument_definitions();
+        self.directives(Values::Constant);
         if self.text() == "repeatable" {
             self.bump_as(K::RepeatableKw, Owner::new(K::DirectiveDefinition));
         }

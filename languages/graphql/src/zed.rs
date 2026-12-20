@@ -94,7 +94,9 @@ fn classify(token: SyntaxKind, owner: Owner) -> Option<Kind> {
         SyntaxKind::At
             if matches!(
                 owner.kind,
-                SyntaxKind::Directive | SyntaxKind::DirectiveDefinition
+                SyntaxKind::Directive
+                    | SyntaxKind::DirectiveDefinition
+                    | SyntaxKind::DirectiveExtension
             ) =>
         {
             Some(Kind::Type)
@@ -145,7 +147,8 @@ fn classify_name(context: SyntaxKind, outer: Option<SyntaxKind>) -> Option<Kind>
         | SyntaxKind::EnumTypeExtension
         | SyntaxKind::InputObjectTypeExtension
         | SyntaxKind::Directive
-        | SyntaxKind::DirectiveDefinition => Some(Kind::Type),
+        | SyntaxKind::DirectiveDefinition
+        | SyntaxKind::DirectiveExtension => Some(Kind::Type),
         SyntaxKind::Field
         | SyntaxKind::Alias
         | SyntaxKind::ObjectField
