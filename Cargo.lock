@@ -1347,6 +1347,9 @@ dependencies = [
 [[package]]
 name = "lumink-graphql-parser"
 version = "0.1.0"
+dependencies = [
+ "memchr",
+]
 
 [[package]]
 name = "lumink-language-go"

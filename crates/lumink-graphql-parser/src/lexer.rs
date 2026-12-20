@@ -1,5 +1,7 @@
 //! Scan raw spellings. Names become keywords only in the relevant production.
 
+use memchr::memchr2;
+
 use crate::{ErrorKind, Event, EventKind, Owner, Sink, Span, SyntaxKind as K, recovery};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -70,14 +72,9 @@ fn whitespace(bytes: &[u8], mut pos: usize) -> usize {
     }
 }
 
-fn comment_end(bytes: &[u8], mut pos: usize) -> usize {
-    while let Some(byte) = bytes.get(pos) {
-        if matches!(byte, b'\n' | b'\r') {
-            break;
-        }
-        pos += 1;
-    }
-    pos
+#[inline]
+fn comment_end(bytes: &[u8], pos: usize) -> usize {
+    memchr2(b'\n', b'\r', &bytes[pos..]).map_or(bytes.len(), |offset| pos + offset)
 }
 
 /// Look through comments and commas without staging a list of trivia.
@@ -205,7 +202,8 @@ fn number(bytes: &[u8], start: usize) -> (usize, K, bool) {
 fn string(bytes: &[u8], start: usize) -> (usize, Option<LexError>) {
     if bytes[start..].starts_with(b"\"\"\"") {
         let mut pos = start + 3;
-        while pos < bytes.len() {
+        while let Some(offset) = memchr2(b'"', b'\\', &bytes[pos..]) {
+            pos += offset;
             match bytes[pos] {
                 b'\\' if bytes[pos + 1..].starts_with(b"\"\"\"") => pos += 4,
                 b'"' if bytes[pos..].starts_with(b"\"\"\"") => return (pos + 3, None),
