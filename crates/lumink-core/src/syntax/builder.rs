@@ -7,24 +7,67 @@ use memchr::memchr2_iter;
 use super::{Prefix, VscodeSyntax};
 use crate::{ByteRange, InvalidOutput};
 
+mod ids;
 mod strings;
 
-use strings::EdgeCache;
+pub use ids::{ScopeSequence, ScopeVocabulary};
 
 type LayerScopes = &'static [&'static str];
 
-struct Layer {
-    range: ByteRange,
-    scopes: LayerScopes,
+/// Assemble VS Code scope stacks from static slices of scope names.
+///
+/// See [`LayerBuilder`] for the ordering contract and construction methods.
+pub type VscodeSyntaxBuilder = LayerBuilder<LayerScopes>;
+
+// Keep the vocabulary in the builder's type. Erase it on insertion so every
+// integer adapter shares the same layer storage and assembly loop.
+trait LayerKey: Copy + 'static {
+    type Key: Copy + 'static;
+
+    fn key(self) -> Option<Self::Key>;
+
+    fn finish(
+        layers: &[Layer<Self::Key>],
+        source: &str,
+        exact: Option<Box<ExactRuns>>,
+    ) -> Result<VscodeSyntax, InvalidOutput>;
 }
 
-impl Layer {
-    fn new(range: ByteRange, scopes: LayerScopes) -> Option<Self> {
-        (range.start != range.end && !scopes.is_empty()).then_some(Self { range, scopes })
+trait Lookup<K> {
+    fn resolve(&mut self, table: &mut StackTable, parent: usize, key: K) -> usize;
+}
+
+// Both caches keep occupied slots in place. A key that overflows a probe
+// must keep using the sibling table for the rest of the layer walk.
+const EDGE_LIMIT: usize = 2048;
+const EDGE_PROBES: usize = 6;
+
+fn edge_capacity(layer_count: usize) -> usize {
+    if layer_count < 64 {
+        0
+    } else {
+        (layer_count / 2).min(EDGE_LIMIT).next_power_of_two()
+    }
+}
+
+struct Layer<K> {
+    range: ByteRange,
+    scopes: K,
+}
+
+impl<K> Layer<K> {
+    fn new(range: ByteRange, scopes: impl LayerKey<Key = K>) -> Option<Self> {
+        if range.start == range.end {
+            return None;
+        }
+        scopes.key().map(|scopes| Self { range, scopes })
     }
 }
 
 /// Assemble parser-owned context and token layers into complete scope stacks.
+///
+/// Use [`VscodeSyntaxBuilder`] for static strings or
+/// [`ScopeSequence`] for a vocabulary compiled by a language adapter.
 ///
 /// Supply layers in source order, parents before children. Siblings must be
 /// disjoint. Equal ranges nest in registration order. Scope names within
@@ -33,15 +76,27 @@ impl Layer {
 /// Exact runs form a separate ordered stream and can be supplied before,
 /// between or after the layers. They override every layer on their range.
 /// Include a root layer over the source for full coverage.
-#[derive(Default)]
-pub struct VscodeSyntaxBuilder {
-    layers: Vec<Layer>,
+#[expect(
+    private_bounds,
+    reason = "only static slices and typed scope IDs are valid layer keys"
+)]
+pub struct LayerBuilder<S: LayerKey> {
+    layers: Vec<Layer<S::Key>>,
     // Keep the context cache out of builders that only register layers.
     exact: Option<Box<ExactRuns>>,
 }
 
-impl FromIterator<(ByteRange, LayerScopes)> for VscodeSyntaxBuilder {
-    fn from_iter<T: IntoIterator<Item = (ByteRange, LayerScopes)>>(layers: T) -> Self {
+impl<S: LayerKey> Default for LayerBuilder<S> {
+    fn default() -> Self {
+        Self {
+            layers: Vec::new(),
+            exact: None,
+        }
+    }
+}
+
+impl<S: LayerKey> FromIterator<(ByteRange, S)> for LayerBuilder<S> {
+    fn from_iter<T: IntoIterator<Item = (ByteRange, S)>>(layers: T) -> Self {
         // An owned layer buffer can be filtered and collected in place.
         Self {
             layers: layers
@@ -53,7 +108,11 @@ impl FromIterator<(ByteRange, LayerScopes)> for VscodeSyntaxBuilder {
     }
 }
 
-impl VscodeSyntaxBuilder {
+#[expect(
+    private_bounds,
+    reason = "the layer key controls private stack assembly"
+)]
+impl<S: LayerKey> LayerBuilder<S> {
     #[must_use]
     pub fn new() -> Self {
         Self::default()
@@ -63,7 +122,7 @@ impl VscodeSyntaxBuilder {
     /// Starts must be nondecreasing. At a shared start, register the longest
     /// range first. Overlapping ranges must nest, including across line breaks.
     #[inline]
-    pub fn push_layer(&mut self, range: ByteRange, scopes: LayerScopes) {
+    pub fn push_layer(&mut self, range: ByteRange, scopes: S) {
         if let Some(layer) = Layer::new(range, scopes) {
             self.layers.push(layer);
         }
@@ -162,23 +221,36 @@ impl VscodeSyntaxBuilder {
     pub fn finish(self, source: &str) -> Result<VscodeSyntax, InvalidOutput> {
         #[cfg(debug_assertions)]
         self.validate(source)?;
-        let mut table = self.exact.map(|runs| runs.table).unwrap_or_default();
-        if self.layers.is_empty() {
+        S::finish(&self.layers, source, self.exact)
+    }
+}
+
+impl<K: Copy + 'static> Layer<K> {
+    fn finish<C: Lookup<K>>(
+        layers: &[Self],
+        source: &str,
+        exact: Option<Box<ExactRuns>>,
+        cache: impl FnOnce(usize, &StackTable) -> C,
+    ) -> Result<VscodeSyntax, InvalidOutput> {
+        let mut table = exact.map(|runs| runs.table).unwrap_or_default();
+        if layers.is_empty() {
             return Ok(table.finish());
         }
+        let edges = cache(layers.len(), &table);
         let runs = std::mem::take(&mut table.ranges);
         if runs.is_empty() {
-            Self::assemble(&self.layers, source, &mut table, std::iter::empty())?;
+            Layer::assemble(layers, source, edges, &mut table, std::iter::empty())?;
         } else {
-            Self::assemble(&self.layers, source, &mut table, runs.into_iter())?;
+            Layer::assemble(layers, source, edges, &mut table, runs.into_iter())?;
         }
         Ok(table.finish())
     }
 
     // The empty iterator removes exact-run merging from the layer-only path.
     fn assemble(
-        layers: &[Layer],
+        layers: &[Self],
         source: &str,
+        edges: impl Lookup<K>,
         table: &mut StackTable,
         mut runs: impl Iterator<Item = (ByteRange, usize)>,
     ) -> Result<(), InvalidOutput> {
@@ -229,22 +301,22 @@ impl VscodeSyntaxBuilder {
                 gap(table, start, end, path);
             }
         };
-        Self::walk_layers(layers, source.len() as u32, table, emit)?;
+        Self::walk_layers(layers, source.len() as u32, edges, table, emit)?;
         table.ranges.extend(next_run);
         table.ranges.extend(runs);
         Ok(())
     }
 
     fn walk_layers(
-        layers: &[Layer],
+        layers: &[Self],
         mut end: u32,
+        mut edges: impl Lookup<K>,
         table: &mut StackTable,
         mut emit: impl FnMut(&mut StackTable, u32, u32, usize),
     ) -> Result<(), InvalidOutput> {
         // The implicit root leaves gaps unstyled. Only save ancestors when
         // the following layer starts inside this one.
         let mut parents = Vec::new();
-        let mut edges = EdgeCache::new(layers.len(), table);
         let mut cursor = 0;
         let mut path = 0;
         for (index, layer) in layers.iter().enumerate() {

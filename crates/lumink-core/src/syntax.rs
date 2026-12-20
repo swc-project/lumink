@@ -6,7 +6,7 @@ mod tests;
 
 use std::fmt;
 
-pub use builder::VscodeSyntaxBuilder;
+pub use builder::{LayerBuilder, ScopeSequence, ScopeVocabulary, VscodeSyntaxBuilder};
 
 use crate::ByteRange;
 

@@ -1,6 +1,25 @@
 //! Resolve layers supplied as static slices of scope names.
 
-use super::{BuildPrefix, LayerScopes, StackTable};
+use super::{
+    BuildPrefix, EDGE_LIMIT, EDGE_PROBES, ExactRuns, InvalidOutput, Layer, LayerKey, LayerScopes,
+    Lookup, StackTable, VscodeSyntax, edge_capacity,
+};
+
+impl LayerKey for LayerScopes {
+    type Key = Self;
+
+    fn key(self) -> Option<Self> {
+        (!self.is_empty()).then_some(self)
+    }
+
+    fn finish(
+        layers: &[Layer<Self>],
+        source: &str,
+        exact: Option<Box<ExactRuns>>,
+    ) -> Result<VscodeSyntax, InvalidOutput> {
+        Layer::finish(layers, source, exact, EdgeCache::new)
+    }
+}
 
 /// A transition from a parent path through one or more static scope names.
 #[derive(Clone, Copy)]
@@ -10,28 +29,19 @@ struct Edge {
     path: usize,
 }
 
-/// Slots never move or get evicted. Once a probe overflows, that key will
-/// always overflow and can be interned by the regular sibling table.
-pub(super) struct EdgeCache {
+struct EdgeCache {
     slots: Vec<Edge>,
     layer_only: bool,
 }
 
 impl EdgeCache {
-    const LIMIT: usize = 2048;
-    const PROBES: usize = 6;
-
-    pub(super) fn new(layer_count: usize, table: &StackTable) -> Self {
+    fn new(layer_count: usize, table: &StackTable) -> Self {
         let empty = Edge {
             parent: 0,
             scopes: &[],
             path: 0,
         };
-        let slots = if layer_count < 64 {
-            Vec::new()
-        } else {
-            vec![empty; (layer_count / 2).min(Self::LIMIT).next_power_of_two()]
-        };
+        let slots = vec![empty; edge_capacity(layer_count)];
         Self {
             slots,
             layer_only: table.nodes.is_empty(),
@@ -49,16 +59,13 @@ impl EdgeCache {
             .last_chunk::<10>()
             .map_or(0, |&[a, b, c, d, ..]| u32::from_le_bytes([a, b, c, d]));
         let key = sample ^ name.len() as u32 ^ ((parent as u32) << 8);
-        (key.wrapping_mul(0x9e37_79b9) >> (u32::BITS - Self::LIMIT.ilog2())) as usize
+        (key.wrapping_mul(0x9e37_79b9) >> (u32::BITS - EDGE_LIMIT.ilog2())) as usize
     }
+}
 
+impl Lookup<LayerScopes> for EdgeCache {
     #[inline]
-    pub(super) fn resolve(
-        &mut self,
-        table: &mut StackTable,
-        parent: usize,
-        scopes: LayerScopes,
-    ) -> usize {
+    fn resolve(&mut self, table: &mut StackTable, parent: usize, scopes: LayerScopes) -> usize {
         if self.slots.is_empty() {
             return table.descend(parent, scopes);
         }
@@ -71,7 +78,9 @@ impl EdgeCache {
         }
         self.probe(table, parent, scopes, first)
     }
+}
 
+impl EdgeCache {
     #[inline(never)]
     fn probe(
         &mut self,
@@ -82,7 +91,7 @@ impl EdgeCache {
     ) -> usize {
         let mask = self.slots.len() - 1;
         let mut vacant = None;
-        for offset in 0..Self::PROBES {
+        for offset in 0..EDGE_PROBES {
             let index = (first + offset) & mask;
             let edge = self.slots[index];
             if edge.path == 0 {

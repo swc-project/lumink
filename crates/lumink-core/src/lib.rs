@@ -27,6 +27,9 @@ pub use language::{
 pub use portable::{Selector, Theme, ThemeError, VscodeSelector, validate_syntax_selector};
 pub use render::{StyledDocument, render_ansi, render_html};
 pub use style::{ColorPatch, Style, StylePatch};
-pub use syntax::{ScopeStack, SyntaxMode, VscodeSyntax, VscodeSyntaxBuilder};
+pub use syntax::{
+    LayerBuilder, ScopeSequence, ScopeStack, ScopeVocabulary, SyntaxMode, VscodeSyntax,
+    VscodeSyntaxBuilder,
+};
 pub use theme::{MetadataMismatch, PreparedTheme};
 pub use tokens::{ByteRange, Capture, CaptureId, Mode, SemanticToken, TokenStreams, TokenTypeId};
