@@ -6,6 +6,7 @@ use lumink_core::{InvalidOutput, Language, Mode, SyntaxMode, TokenStreams, token
 
 mod config;
 mod csharp;
+mod razor;
 mod stylesheet;
 
 fn check_prefixes(language: impl Language<Error = InvalidOutput> + Copy, source: &str) {
@@ -53,6 +54,7 @@ fn stacks(
         "scss" => "source.css.scss",
         "less" => "source.css.less",
         "csharp" => "source.cs",
+        "razor" => "text.html.cshtml",
         _ => &format!("source.{id}"),
     };
     let mut runs = Vec::new();

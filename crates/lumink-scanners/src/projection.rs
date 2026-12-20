@@ -16,6 +16,45 @@ pub(crate) trait Sink<P> {
     fn token(&mut self, part: P, range: Range<usize>);
     fn open(&mut self, part: P, start: usize);
     fn close(&mut self, end: usize);
+
+    /// Give a child scanner a local view of a source range while writing
+    /// into the host's projection. Both stacks stay open across the call.
+    fn region<Q>(&mut self, offset: usize, wrap: impl Fn(Q) -> P) -> impl Sink<Q>
+    where
+        Self: Sized,
+    {
+        Region {
+            sink: self,
+            offset,
+            wrap,
+        }
+    }
+}
+
+struct Region<'a, S, F> {
+    sink: &'a mut S,
+    offset: usize,
+    wrap: F,
+}
+
+impl<Q, P, S: Sink<P>, F: Fn(Q) -> P> Sink<Q> for Region<'_, S, F> {
+    #[inline]
+    fn token(&mut self, part: Q, range: Range<usize>) {
+        self.sink.token(
+            (self.wrap)(part),
+            self.offset + range.start..self.offset + range.end,
+        );
+    }
+
+    #[inline]
+    fn open(&mut self, part: Q, start: usize) {
+        self.sink.open((self.wrap)(part), self.offset + start);
+    }
+
+    #[inline]
+    fn close(&mut self, end: usize) {
+        self.sink.close(self.offset + end);
+    }
 }
 
 fn bytes(range: Range<usize>) -> ByteRange {

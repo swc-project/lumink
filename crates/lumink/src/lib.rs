@@ -98,6 +98,8 @@ pub use lumink_scanners::dotenv;
 pub use lumink_scanners::ini;
 #[cfg(feature = "less")]
 pub use lumink_scanners::less;
+#[cfg(feature = "razor")]
+pub use lumink_scanners::razor;
 #[cfg(feature = "sass")]
 pub use lumink_scanners::sass;
 #[cfg(feature = "scss")]

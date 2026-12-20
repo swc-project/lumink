@@ -72,10 +72,37 @@ crate::captures! {
 pub(super) struct Blocks<'src>(Vec<&'src str>);
 
 impl<'src> Blocks<'src> {
+    #[cfg(feature = "razor")]
+    pub(super) fn css<P>(
+        &mut self,
+        source: &'src str,
+        range: std::ops::Range<usize>,
+        sink: &mut impl Sink<P>,
+        wrap: impl Fn(CssFragment<'src>) -> P,
+    ) {
+        let mut child = sink.region(range.start, |part| wrap(CssFragment(Stylesheet::Css, part)));
+        scan::piece(Stylesheet::Css, &source[range], &mut child, self);
+    }
+
     pub(super) fn finish<P>(self, sink: &mut impl Sink<P>, end: usize) {
         for _ in self.0 {
             sink.close(end);
         }
+    }
+}
+
+#[cfg(feature = "razor")]
+#[derive(Clone, Copy)]
+pub(super) struct CssFragment<'src>(Stylesheet, Part<'src>);
+
+#[cfg(feature = "razor")]
+impl CssFragment<'_> {
+    pub(super) fn zed(self) -> Option<Kind> {
+        zed(self.0, self.1)
+    }
+
+    pub(super) fn vscode(self) -> crate::projection::Scopes {
+        vscode(self.0, self.1)
     }
 }
 

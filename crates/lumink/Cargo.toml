@@ -13,7 +13,7 @@ readme = "../../README.md"
 default = ["all_languages", "builtin_themes"]
 all_languages = [
     "dep:lumink-scanners", "csharp", "css", "dart", "dotenv", "go", "graphql", "ini", "json",
-    "less", "lua", "markdown", "php", "python", "rust", "sass", "scss", "stylus", "toml",
+    "less", "lua", "markdown", "php", "python", "razor", "rust", "sass", "scss", "stylus", "toml",
     "typescript", "yaml",
 ]
 builtin_themes = ["dep:lumink-themes"]
@@ -36,6 +36,7 @@ css = ["lumink-scanners/stylesheet"]
 dotenv = ["lumink-scanners/config"]
 ini = ["lumink-scanners/config"]
 less = ["lumink-scanners/stylesheet"]
+razor = ["lumink-scanners/razor"]
 sass = ["lumink-scanners/stylesheet"]
 scss = ["lumink-scanners/stylesheet"]
 stylus = ["lumink-scanners/stylesheet"]

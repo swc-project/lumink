@@ -168,6 +168,33 @@ crate::captures! {
     Parameter => "variable.parameter",
 }
 
+// Hosts can project a C# fragment without depending on the scanner's state
+// or inserting an extra source.cs layer around the fragment.
+#[cfg(feature = "razor")]
+#[derive(Clone, Copy)]
+pub(super) struct Fragment(Part);
+
+#[cfg(feature = "razor")]
+impl Fragment {
+    pub(super) fn scan<P>(
+        source: &str,
+        range: std::ops::Range<usize>,
+        sink: &mut impl Sink<P>,
+        wrap: impl Fn(Self) -> P,
+    ) {
+        let mut child = sink.region(range.start, |part| wrap(Self(part)));
+        scan(CSharp, &source[range], &mut child);
+    }
+
+    pub(super) fn zed(self) -> Option<Kind> {
+        zed(CSharp, self.0)
+    }
+
+    pub(super) fn vscode(self) -> Scopes {
+        vscode(CSharp, self.0)
+    }
+}
+
 // zed-extensions/csharp 1.3.0, languages/csharp/highlights.scm. Broad
 // identifier captures precede specific roles at the same byte range.
 fn zed(_: CSharp, part: Part) -> Option<Kind> {
