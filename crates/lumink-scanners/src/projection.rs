@@ -8,6 +8,8 @@ use lumink_core::{
     ByteRange, Capture, CaptureId, InvalidOutput, TokenStreams, VscodeSyntaxBuilder,
 };
 
+pub(crate) type Regions = Vec<lumink_core::EmbeddedRegion<'static>>;
+
 pub(crate) type Scopes = &'static [&'static str];
 
 /// All boundaries are absolute UTF-8 byte offsets. Emit parents first,
@@ -16,6 +18,10 @@ pub(crate) trait Sink<P> {
     fn token(&mut self, part: P, range: Range<usize>);
     fn open(&mut self, part: P, start: usize);
     fn close(&mut self, end: usize);
+
+    /// Offer a complete, contiguous child input to an opt-in registry.
+    /// Ordinary syntax collection still emits the host fallback.
+    fn embedded(&mut self, _language: &'static str, _range: Range<usize>) {}
 
     /// Give a child scanner a local view of a source range while writing
     /// into the host's projection. Both stacks stay open across the call.
@@ -55,21 +61,39 @@ impl<Q, P, S: Sink<P>, F: Fn(Q) -> P> Sink<Q> for Region<'_, S, F> {
     fn close(&mut self, end: usize) {
         self.sink.close(self.offset + end);
     }
+
+    fn embedded(&mut self, language: &'static str, range: Range<usize>) {
+        self.sink
+            .embedded(language, self.offset + range.start..self.offset + range.end);
+    }
 }
 
 fn bytes(range: Range<usize>) -> ByteRange {
     (range.start as u32..range.end as u32).into()
 }
 
-pub(crate) struct Zed<F> {
+fn record(regions: &mut Option<&mut Regions>, language_id: &'static str, range: Range<usize>) {
+    if let Some(regions) = regions
+        && !range.is_empty()
+    {
+        regions.push(lumink_core::EmbeddedRegion {
+            language_id,
+            range: bytes(range),
+        });
+    }
+}
+
+pub(crate) struct Zed<'a, F> {
+    regions: Option<&'a mut Regions>,
     classify: F,
     captures: Vec<Capture>,
     open: Vec<Option<usize>>,
 }
 
-impl<F> Zed<F> {
-    pub(crate) fn new(classify: F) -> Self {
+impl<'a, F> Zed<'a, F> {
+    pub(crate) fn new(regions: Option<&'a mut Regions>, classify: F) -> Self {
         Self {
+            regions,
             classify,
             captures: Vec::new(),
             open: Vec::new(),
@@ -85,7 +109,11 @@ impl<F> Zed<F> {
     }
 }
 
-impl<P, F: Fn(P) -> Option<CaptureId>> Sink<P> for Zed<F> {
+impl<P, F: Fn(P) -> Option<CaptureId>> Sink<P> for Zed<'_, F> {
+    fn embedded(&mut self, language: &'static str, range: Range<usize>) {
+        record(&mut self.regions, language, range);
+    }
+
     #[inline]
     fn token(&mut self, part: P, range: Range<usize>) {
         if !range.is_empty()
@@ -124,16 +152,26 @@ impl<P, F: Fn(P) -> Option<CaptureId>> Sink<P> for Zed<F> {
     }
 }
 
-pub(crate) struct Vscode<F> {
+pub(crate) struct Vscode<'a, F> {
+    regions: Option<&'a mut Regions>,
     classify: F,
     builder: VscodeSyntaxBuilder,
 }
 
-impl<F> Vscode<F> {
-    pub(crate) fn new(source: &str, root: Scopes, classify: F) -> Self {
+impl<'a, F> Vscode<'a, F> {
+    pub(crate) fn new(
+        source: &str,
+        root: Scopes,
+        regions: Option<&'a mut Regions>,
+        classify: F,
+    ) -> Self {
         let mut builder = VscodeSyntaxBuilder::new();
         builder.push_layer(bytes(0..source.len()), root);
-        Self { classify, builder }
+        Self {
+            classify,
+            builder,
+            regions,
+        }
     }
 
     pub(crate) fn finish(self, source: &str) -> Result<TokenStreams, InvalidOutput> {
@@ -144,7 +182,11 @@ impl<F> Vscode<F> {
     }
 }
 
-impl<P, F: Fn(P) -> Scopes> Sink<P> for Vscode<F> {
+impl<P, F: Fn(P) -> Scopes> Sink<P> for Vscode<'_, F> {
+    fn embedded(&mut self, language: &'static str, range: Range<usize>) {
+        record(&mut self.regions, language, range);
+    }
+
     #[inline]
     fn token(&mut self, part: P, range: Range<usize>) {
         self.builder.push_layer(bytes(range), (self.classify)(part));

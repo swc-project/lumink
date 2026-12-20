@@ -121,3 +121,63 @@ fn fence_aliases_preserve_the_selected_dialect_and_body_coordinates() {
         }
     }
 }
+
+#[cfg(all(
+    feature = "markdown",
+    feature = "typescript",
+    feature = "json",
+    feature = "html",
+    feature = "vue"
+))]
+#[test]
+fn markdown_templates_delegate_complete_scripts_to_the_registered_parser() {
+    use lumink::{
+        EmbeddedHighlighter, Highlighter, SyntaxMode, Theme,
+        html::Html,
+        json::Json,
+        markdown::Markdown,
+        typescript::{JavaScript, TypeScript},
+        vue::Vue,
+    };
+    let input = concat!(
+        "前言 🎨\r\n~~~vue\r\n<template>{{值}}</template>",
+        "<script setup lang='ts'>const 值: number = 1;</script>\r\n~~~\r\n",
+        "~~~html\r\n<script type=module>console.log('名');</script>",
+        "<script type='application/ld+json'>{\"名\":12}</script>",
+        "<script type=text/plain>not code</script><script></script>\r\n~~~\r\n"
+    );
+    for syntax in [SyntaxMode::Zed, SyntaxMode::Vscode] {
+        let theme = Theme {
+            vscode_syntax: (syntax == SyntaxMode::Vscode).then(Vec::new),
+            ..Theme::default()
+        };
+        let mut host = EmbeddedHighlighter::new(Highlighter::new(Markdown, &theme).unwrap());
+        host.register(Highlighter::new(Html, &theme).unwrap())
+            .unwrap();
+        host.register(Highlighter::new(Vue, &theme).unwrap())
+            .unwrap();
+        host.register(Highlighter::new(JavaScript::default(), &theme).unwrap())
+            .unwrap();
+        host.register(Highlighter::new(TypeScript::default(), &theme).unwrap())
+            .unwrap();
+        host.register(Highlighter::new(Json, &theme).unwrap())
+            .unwrap();
+        let doc = host.highlight_document(input).unwrap();
+        assert_eq!(doc.layers().len(), 6);
+        for (language, body) in [
+            ("typescript", "const 值: number = 1;"),
+            ("javascript", "console.log('名');"),
+            ("json", r#"{"名":12}"#),
+        ] {
+            let layer = doc
+                .layers()
+                .iter()
+                .find(|l| l.tokens().metadata().language == language)
+                .unwrap();
+            assert_eq!(layer.tokens().source(), body);
+            let range = layer.range();
+            assert_eq!(&input[range.start as usize..range.end as usize], body);
+            assert_eq!(layer.tokens().syntax_mode(), Some(syntax));
+        }
+    }
+}

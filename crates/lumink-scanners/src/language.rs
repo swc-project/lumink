@@ -24,14 +24,14 @@ pub(crate) fn check(source: &str, mode: Mode) -> Result<(), InvalidOutput> {
 }
 
 macro_rules! languages {
-    ($(#[$doc:meta])* struct $name:ident => $id:literal;) => {
+    ($(@$host:ident)? $(#[$doc:meta])* struct $name:ident => $id:literal;) => {
         $(#[$doc])*
         #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
         pub struct $name;
 
-        $crate::languages!(@impl $name; $name, $name, $id);
+        $crate::languages!(@impl [$($host)?] $name; $name, $name, $id);
     };
-    ($(#[$desc:meta])* $vis:vis enum $family:ident {
+    ($(@$host:ident)? $(#[$desc:meta])* $vis:vis enum $family:ident {
         $($(#[$doc:meta])* $module:ident::$name:ident $(=> $id:literal)?),+ $(,)?
     }) => {
         $(#[$desc])*
@@ -47,28 +47,29 @@ macro_rules! languages {
             }
         )+
 
-        $crate::languages!(@impl $family;
+        $crate::languages!(@impl [$($host)?] $family;
             $($module::$name, $family::$name, $crate::languages!(@id $module $($id)?));+
         );
     };
     (@id $module:ident) => { stringify!($module) };
     (@id $module:ident $id:literal) => { $id };
-    (@impl $profile:ident; $($ty:path, $lang:path, $id:expr);+) => {
+    (@impl $host:tt $profile:ident; $($ty:path, $lang:path, $id:expr);+) => {
         fn project(
             lang: $profile, source: &str, mode: lumink_core::Mode, syntax: lumink_core::SyntaxMode,
+            regions: Option<&mut $crate::projection::Regions>,
         ) -> Result<lumink_core::TokenStreams, lumink_core::InvalidOutput> {
             use $crate::projection::{Zed, Vscode};
             $crate::language::check(source, mode)?;
             match syntax {
                 lumink_core::SyntaxMode::Zed => {
-                    let mut sink = Zed::new(|part| {
+                    let mut sink = Zed::new(regions, |part| {
                         zed(lang, part).map(|kind| lumink_core::CaptureId(kind as u32))
                     });
                     scan(lang, source, &mut sink);
                     Ok(sink.finish())
                 }
                 lumink_core::SyntaxMode::Vscode => {
-                    let mut sink = Vscode::new(source, root(lang), |part| vscode(lang, part));
+                    let mut sink = Vscode::new(source, root(lang), regions, |part| vscode(lang, part));
                     scan(lang, source, &mut sink);
                     sink.finish(source)
                 }
@@ -87,14 +88,16 @@ macro_rules! languages {
                 fn collect_tokens(
                     &mut self, source: &str, mode: lumink_core::Mode,
                 ) -> Result<lumink_core::TokenStreams, Self::Error> {
-                    project($lang, source, mode, lumink_core::SyntaxMode::Zed)
+                    project($lang, source, mode, lumink_core::SyntaxMode::Zed, None)
                 }
 
                 fn collect_vscode_tokens(
                     &mut self, source: &str, mode: lumink_core::Mode,
                 ) -> Option<Result<lumink_core::TokenStreams, Self::Error>> {
-                    Some(project($lang, source, mode, lumink_core::SyntaxMode::Vscode))
+                    Some(project($lang, source, mode, lumink_core::SyntaxMode::Vscode, None))
                 }
+
+                $crate::languages!(@embedded $host $lang);
 
                 fn collect_semantic_tokens(
                     &mut self, _: &str,
@@ -103,6 +106,16 @@ macro_rules! languages {
                 }
             }
         )+
+    };
+    (@embedded [] $lang:path) => {};
+    (@embedded [host] $lang:path) => {
+        fn collect_embedded_tokens<'s>(
+            &mut self, source: &'s str, mode: lumink_core::Mode, syntax: lumink_core::SyntaxMode,
+        ) -> Option<Result<lumink_core::LanguageOutput<'s>, Self::Error>> {
+            let mut embedded = Vec::new();
+            let result = project($lang, source, mode, syntax, Some(&mut embedded));
+            Some(result.map(|tokens| lumink_core::LanguageOutput { tokens, embedded }))
+        }
     };
 }
 

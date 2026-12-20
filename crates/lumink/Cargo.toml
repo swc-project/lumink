@@ -12,13 +12,14 @@ readme = "../../README.md"
 [features]
 default = ["all_languages", "builtin_themes"]
 all_languages = [
-    "dep:lumink-scanners", "apex", "awk", "bash", "bat", "bats", "bigquery", "c", "cmake", "cpp",
-    "cql", "csharp", "css", "cuda", "cypher", "dart", "dockerfile", "dotenv", "duckdb", "fish",
-    "fsharp", "glsl", "go", "graphql", "groovy", "hlsl", "ini", "java", "json", "just", "kotlin",
-    "ksh", "kusto", "less", "lua", "makefile", "markdown", "mysql", "nushell", "objective-c",
-    "objective-cpp", "opencl", "php", "plsql", "postgresql", "powershell", "python", "razor",
-    "rust", "sass", "scala", "scss", "sed", "sh", "shellsession", "snowflake", "sparql", "sql",
-    "sqlite", "stylus", "surrealql", "toml", "tsql", "turtle", "typescript", "vb", "yaml", "zsh",
+    "dep:lumink-scanners", "angular-html", "apex", "awk", "bash", "bat", "bats", "bigquery", "c",
+    "cmake", "cpp", "cql", "csharp", "css", "cuda", "cypher", "dart", "dockerfile", "dotenv",
+    "duckdb", "fish", "fsharp", "glsl", "go", "graphql", "groovy", "hlsl", "html", "ini", "java",
+    "json", "just", "kotlin", "ksh", "kusto", "less", "lua", "makefile", "markdown", "mysql",
+    "nushell", "objective-c", "objective-cpp", "opencl", "php", "plsql", "postgresql",
+    "powershell", "python", "razor", "rust", "sass", "scala", "scss", "sed", "sh", "shellsession",
+    "snowflake", "sparql", "sql", "sqlite", "stylus", "surrealql", "toml", "tsql", "turtle",
+    "typescript", "vb", "vue", "wxml", "yaml", "zsh",
 ]
 builtin_themes = ["dep:lumink-themes"]
 serde = ["lumink-core/serde"]
@@ -35,6 +36,7 @@ markdown = ["dep:lumink-language-markdown"]
 yaml = ["dep:lumink-language-yaml"]
 dart = ["dep:lumink-language-dart"]
 
+angular-html = ["lumink-scanners/angular-html"]
 apex = ["lumink-scanners/java"]
 awk = ["lumink-scanners/awk"]
 bash = ["lumink-scanners/shell"]
@@ -57,6 +59,7 @@ fsharp = ["lumink-scanners/fsharp"]
 glsl = ["lumink-scanners/shader"]
 groovy = ["lumink-scanners/groovy"]
 hlsl = ["lumink-scanners/shader"]
+html = ["lumink-scanners/html"]
 ini = ["lumink-scanners/config"]
 java = ["lumink-scanners/java"]
 just = ["lumink-scanners/just"]
@@ -89,6 +92,8 @@ surrealql = ["lumink-scanners/surrealql"]
 tsql = ["lumink-scanners/sql"]
 turtle = ["lumink-scanners/sparql"]
 vb = ["lumink-scanners/vb"]
+vue = ["lumink-scanners/vue"]
+wxml = ["lumink-scanners/vue"]
 zsh = ["lumink-scanners/shell"]
 
 [dependencies]

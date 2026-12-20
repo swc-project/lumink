@@ -4,6 +4,7 @@ use std::cmp::Reverse;
 
 use lumink_core::{InvalidOutput, Language, Mode, SyntaxMode, TokenStreams, tokenize_with_syntax};
 
+mod angular;
 mod awk;
 mod batch;
 mod cfamily;
@@ -15,6 +16,7 @@ mod dockerfile;
 mod fish;
 mod fsharp;
 mod groovy;
+mod html;
 mod java;
 mod just;
 mod kotlin;
@@ -32,6 +34,7 @@ mod sql;
 mod stylesheet;
 mod surrealql;
 mod vb;
+mod vue;
 
 fn check_prefixes(language: impl Language<Error = InvalidOutput> + Copy, source: &str) {
     for end in source.char_indices().map(|(i, _)| i).chain([source.len()]) {
@@ -78,6 +81,7 @@ fn stacks(
         "sh" | "bash" | "zsh" | "ksh" => "source.shell",
         "bats" => "source.shell.bats",
         "shellsession" => "text.shell-session",
+        "html" => "text.html.basic",
         "bat" => "source.batchfile",
         "scss" => "source.css.scss",
         "less" => "source.css.less",
@@ -87,6 +91,9 @@ fn stacks(
         "plsql" => "source.plsql.oracle",
         "bigquery" => "source.sql-bigquery",
         "postgresql" | "mysql" | "sqlite" | "tsql" | "snowflake" | "duckdb" | "cql" => "source.sql",
+        "angular-html" => "text.html.derivative",
+        "vue" => "text.html.vue",
+        "wxml" => "text.html.wxml",
         "objective-c" => "source.objc",
         "objective-cpp" => "source.objcpp",
         "cuda" => "source.cuda-cpp",

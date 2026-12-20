@@ -26,7 +26,8 @@
 //! ```
 //!
 //! Individual language features use their language IDs. Hyphens become
-//! underscores in Rust paths. The `typescript` feature includes JavaScript,
+//! underscores in Rust paths, e.g. `angular-html` provides
+//! `angular_html::AngularHtml`. The `typescript` feature includes JavaScript,
 //! JSX and TSX. Enable `json` for JSON and JSONC. Syntax-only languages
 //! support [`Mode::Combined`] with an empty semantic stream.
 //!
@@ -110,6 +111,8 @@ pub use lumink_language_yaml as yaml;
 #[cfg(feature = "builtin_themes")]
 pub use lumink_themes as themes;
 
+#[cfg(feature = "angular-html")]
+pub use lumink_scanners::angular_html;
 #[cfg(feature = "apex")]
 pub use lumink_scanners::apex;
 #[cfg(feature = "awk")]
@@ -154,6 +157,8 @@ pub use lumink_scanners::glsl;
 pub use lumink_scanners::groovy;
 #[cfg(feature = "hlsl")]
 pub use lumink_scanners::hlsl;
+#[cfg(feature = "html")]
+pub use lumink_scanners::html;
 #[cfg(feature = "ini")]
 pub use lumink_scanners::ini;
 #[cfg(feature = "java")]
@@ -218,5 +223,9 @@ pub use lumink_scanners::tsql;
 pub use lumink_scanners::turtle;
 #[cfg(feature = "vb")]
 pub use lumink_scanners::vb;
+#[cfg(feature = "vue")]
+pub use lumink_scanners::vue;
+#[cfg(feature = "wxml")]
+pub use lumink_scanners::wxml;
 #[cfg(feature = "zsh")]
 pub use lumink_scanners::zsh;

@@ -12,15 +12,17 @@ include = ["src/**", "LICENSE-MIT", "LICENSE-APACHE"]
 [features]
 default = ["all"]
 all = [
-    "awk", "bat", "cfamily", "cmake", "config", "csharp", "cypher", "dockerfile", "fish",
-    "fsharp", "groovy", "java", "just", "kotlin", "kusto", "makefile", "nushell", "powershell",
-    "razor", "scala", "sed", "shader", "shell", "sparql", "sql", "stylesheet", "surrealql", "vb",
+    "angular-html", "awk", "bat", "cfamily", "cmake", "config", "csharp", "cypher", "dockerfile",
+    "fish", "fsharp", "groovy", "html", "java", "just", "kotlin", "kusto", "makefile", "nushell",
+    "powershell", "razor", "scala", "sed", "shader", "shell", "sparql", "sql", "stylesheet",
+    "surrealql", "vb", "vue",
 ]
 
 # Shared identifier and literal scanning for code and embedded expressions.
 code = ["dep:unicode-ident"]
 
 # Hosts enable only the scanners they embed.
+angular-html = ["html"]
 awk = []
 bat = []
 cfamily = ["code"]
@@ -32,6 +34,7 @@ dockerfile = ["shell"]
 fish = []
 fsharp = ["code"]
 groovy = ["code"]
+html = ["code", "stylesheet"]
 java = ["code"]
 just = ["shell"]
 kotlin = ["code"]
@@ -49,6 +52,7 @@ sql = ["code"]
 stylesheet = []
 surrealql = ["code"]
 vb = ["code"]
+vue = ["html"]
 
 [[test]]
 name = "boundaries"

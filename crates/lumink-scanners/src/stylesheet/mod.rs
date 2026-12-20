@@ -7,7 +7,7 @@ mod zed;
 
 use crate::projection::Sink;
 use scan::scan;
-use vscode::root;
+pub(crate) use vscode::root;
 use vscode::vscode;
 use zed::zed;
 
@@ -67,6 +67,18 @@ crate::captures! {
     Punctuation => "punctuation",
 }
 
+#[cfg(feature = "html")]
+pub(crate) fn fragment<'s, P>(
+    lang: Stylesheet,
+    source: &'s str,
+    range: std::ops::Range<usize>,
+    sink: &mut impl Sink<P>,
+    wrap: impl Fn(CssFragment<'s>) -> P,
+) {
+    let mut child = sink.region(range.start, |part| wrap(CssFragment(lang, part)));
+    scan(lang, &source[range], &mut child);
+}
+
 /// Keep rule blocks open when a host interrupts CSS with an expression.
 #[derive(Default)]
 pub(super) struct Blocks<'src>(Vec<&'src str>);
@@ -91,11 +103,11 @@ impl<'src> Blocks<'src> {
     }
 }
 
-#[cfg(feature = "razor")]
+#[cfg(any(feature = "razor", feature = "html"))]
 #[derive(Clone, Copy)]
 pub(super) struct CssFragment<'src>(Stylesheet, Part<'src>);
 
-#[cfg(feature = "razor")]
+#[cfg(any(feature = "razor", feature = "html"))]
 impl CssFragment<'_> {
     pub(super) fn zed(self) -> Option<Kind> {
         zed(self.0, self.1)

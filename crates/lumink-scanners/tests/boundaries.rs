@@ -178,6 +178,26 @@ fn shell_and_recipe_boundaries() {
 }
 
 #[test]
+fn markup_and_template_boundaries() {
+    exercise(
+        html::Html,
+        "<!doctype html><p title=\"名 &amp;\">🎨</p><script>f(`${名}`)</script>",
+    );
+    exercise(
+        vue::Vue,
+        "<template><i :title=\"label\">👋 {{ name }}</i></template><script lang=\"ts\">const 名: number=1</script>",
+    );
+    exercise(
+        wxml::Wxml,
+        "<view wx:if=\"{{user}}\">名 {{user.name}}</view>",
+    );
+    exercise(
+        angular_html::AngularHtml,
+        "@if (ready) { <p (click)=\"send($event)\">{{ 名 | json }}</p> }",
+    );
+}
+
+#[test]
 fn query_and_data_boundaries() {
     exercise(
         sql::Sql,
@@ -276,4 +296,42 @@ fn c_and_build_boundaries() {
         hlsl::Hlsl,
         "float4 名(float2 uv : TEXCOORD0) : SV_Target { return half4(uv,0,1); }",
     );
+}
+
+#[test]
+fn scripts_use_original_offsets_in_both_projections() {
+    use lumink_core::SyntaxMode;
+    let text = "前🎨<script lang=tsx>const x = <i>名</i>;</script><script type='text/plain'>1</script><script>foo()";
+    for language in [
+        &mut html::Html as &mut dyn Language<Error = InvalidOutput>,
+        &mut vue::Vue,
+        &mut wxml::Wxml,
+        &mut angular_html::AngularHtml,
+    ] {
+        for syntax in [SyntaxMode::Zed, SyntaxMode::Vscode] {
+            let output = language
+                .collect_embedded_tokens(text, Mode::SyntaxOnly, syntax)
+                .unwrap()
+                .unwrap();
+            let regions = output
+                .embedded
+                .iter()
+                .map(|r| {
+                    (
+                        r.language_id,
+                        &text[r.range.start as usize..r.range.end as usize],
+                    )
+                })
+                .collect::<Vec<_>>();
+            assert_eq!(
+                regions,
+                [
+                    ("typescriptreact", "const x = <i>名</i>;"),
+                    ("javascript", "foo()")
+                ],
+                "{}",
+                language.metadata().language
+            );
+        }
+    }
 }

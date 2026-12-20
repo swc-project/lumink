@@ -1,0 +1,358 @@
+use super::{captures, stacks};
+use lumink_scanners::{vue::Vue, wxml::Wxml};
+
+#[test]
+fn components_bindings_and_interpolation_have_nested_captures() {
+    let source = r#"<Card :id="n">{{ n }}</Card>"#;
+    assert_eq!(
+        captures(Vue, source),
+        [
+            (r#"<Card :id="n">"#, "tag"),
+            ("<", "punctuation.bracket"),
+            ("Card", "tag"),
+            ("Card", "tag.component.type.constructor"),
+            (r#":id="n""#, "property"),
+            (":", "punctuation.delimiter"),
+            ("id", "attribute"),
+            ("=", "punctuation.delimiter"),
+            (r#""n""#, "string"),
+            ("n", "variable"),
+            (">", "punctuation.bracket"),
+            ("{{ n }}", "punctuation.special"),
+            (" n ", "embedded"),
+            ("n", "variable"),
+            ("</Card>", "tag"),
+            ("</", "punctuation.bracket"),
+            ("Card", "tag"),
+            ("Card", "tag.component.type.constructor"),
+            (">", "punctuation.bracket"),
+        ]
+    );
+}
+
+#[test]
+fn vue_template_content_keeps_html_and_typescript_scopes() {
+    let root = "text.html.vue";
+    let body = "text.html.derivative";
+    let tag = "meta.tag.structure.div.start.html";
+    let end = "meta.tag.structure.div.end.html";
+    let control = "meta.attribute.directive.control.vue";
+    let interpolation = "expression.embedded.vue";
+    let code = "source.ts.embedded.html.vue";
+    let variable = "variable.other.readwrite.ts";
+    let open = "punctuation.definition.tag.begin.html.vue";
+    let close = "punctuation.definition.tag.end.html.vue";
+    let template = "entity.name.tag.template.html.vue";
+    let source = r#"<template><div v-if="ok">{{msg}}</div></template>"#;
+    assert_eq!(
+        stacks(Vue, source),
+        [
+            ("<", vec![root, open]),
+            ("template", vec![root, template]),
+            (">", vec![root, "meta.tag-stuff", close]),
+            (
+                "<",
+                vec![root, body, tag, "punctuation.definition.tag.begin.html"]
+            ),
+            ("div", vec![root, body, tag, "entity.name.tag.html"]),
+            (" ", vec![root, body, tag]),
+            (
+                "v-if",
+                vec![root, body, tag, control, "keyword.control.conditional.vue"]
+            ),
+            (
+                "=",
+                vec![
+                    root,
+                    body,
+                    tag,
+                    control,
+                    "punctuation.separator.key-value.html.vue"
+                ]
+            ),
+            (
+                "\"",
+                vec![
+                    root,
+                    body,
+                    tag,
+                    control,
+                    "punctuation.definition.string.begin.html.vue"
+                ]
+            ),
+            ("ok", vec![root, body, tag, control, code, variable]),
+            (
+                "\"",
+                vec![
+                    root,
+                    body,
+                    tag,
+                    control,
+                    "punctuation.definition.string.end.html.vue"
+                ]
+            ),
+            (
+                ">",
+                vec![root, body, tag, "punctuation.definition.tag.end.html"]
+            ),
+            (
+                "{{",
+                vec![
+                    root,
+                    body,
+                    interpolation,
+                    "punctuation.definition.interpolation.begin.html.vue"
+                ]
+            ),
+            ("msg", vec![root, body, interpolation, code, variable]),
+            (
+                "}}",
+                vec![
+                    root,
+                    body,
+                    interpolation,
+                    "punctuation.definition.interpolation.end.html.vue"
+                ]
+            ),
+            (
+                "</",
+                vec![root, body, end, "punctuation.definition.tag.begin.html"]
+            ),
+            ("div", vec![root, body, end, "entity.name.tag.html"]),
+            (
+                ">",
+                vec![root, body, end, "punctuation.definition.tag.end.html"]
+            ),
+            ("</", vec![root, open]),
+            ("template", vec![root, template]),
+            (">", vec![root, close]),
+        ]
+    );
+}
+
+#[test]
+fn vue_splits_dynamic_arguments_modifiers_and_event_shorthand() {
+    let source = r#"<Card v-bind:[columns[i]].prop="row" @update:model-value.stop="save" #item="{ user }" v-else />"#;
+    let output = captures(Vue, source);
+    let properties: Vec<_> = output
+        .iter()
+        .filter_map(|&(text, kind)| (kind == "property").then_some(text))
+        .collect();
+    assert_eq!(
+        properties,
+        [
+            r#"v-bind:[columns[i]].prop="row""#,
+            r#"@update:model-value.stop="save""#,
+            r##"#item="{ user }""##,
+            "v-else",
+        ]
+    );
+    assert!(output.contains(&("update:model-value", "attribute")));
+    assert!(output.contains(&("i", "variable")));
+    assert!(output.contains(&("item", "attribute")));
+    let paths = stacks(Vue, source);
+    for (token, scope) in [
+        ("v-bind", "entity.other.attribute-name.html.vue"),
+        ("i", "variable.other.readwrite.ts"),
+        ("prop", "entity.other.attribute-name.html.vue"),
+        ("@", "punctuation.attribute-shorthand.event.html.vue"),
+        ("stop", "entity.other.attribute-name.html.vue"),
+        ("#", "punctuation.attribute-shorthand.slot.html.vue"),
+        ("v-else", "keyword.control.conditional.vue"),
+    ] {
+        assert!(
+            paths
+                .iter()
+                .any(|(s, p)| *s == token && p.last() == Some(&scope)),
+            "{token} {paths:#?}"
+        );
+    }
+}
+
+#[test]
+fn wxml_attribute_keywords_and_js_injections_are_distinct() {
+    let source = r#"<view wx:if="{{ok}}" bind:tap="go"/>"#;
+    assert_eq!(
+        captures(Wxml, source),
+        [
+            ("<", "punctuation.bracket"),
+            ("view", "tag"),
+            ("wx:if", "attribute"),
+            ("wx:if", "keyword"),
+            ("=", "operator"),
+            (r#""{{ok}}""#, "string"),
+            ("\"", "punctuation.delimiter"),
+            ("{{ok}}", "emphasis.strong"),
+            ("ok", "embedded"),
+            ("ok", "variable"),
+            ("\"", "punctuation.delimiter"),
+            ("bind:tap", "attribute"),
+            ("bind:tap", "keyword"),
+            ("=", "operator"),
+            (r#""go""#, "string"),
+            ("\"", "punctuation.delimiter"),
+            ("\"", "punctuation.delimiter"),
+            ("/>", "punctuation.bracket"),
+        ]
+    );
+    let root = "text.html.wxml";
+    let tag = "meta.tag.other.html";
+    let quote = "string.quoted.double.html";
+    let binding = "expression.embedded.wxml";
+    let braces = "support.constant.handlebars.wxml";
+    let attr = "entity.other.attribute-name.html";
+    let directive = "meta.directive.wxml";
+    let handler = "source.directive.wxml";
+    assert_eq!(
+        stacks(Wxml, source),
+        [
+            (
+                "<",
+                vec![root, tag, "punctuation.definition.tag.begin.html"]
+            ),
+            ("view", vec![root, tag, "entity.name.tag.other.html"]),
+            (" ", vec![root, tag]),
+            ("wx:if", vec![root, tag, attr]),
+            ("=", vec![root, tag]),
+            (
+                "\"",
+                vec![root, tag, quote, "punctuation.definition.string.begin.html"]
+            ),
+            ("{{", vec![root, tag, quote, binding, braces]),
+            (
+                "ok",
+                vec![
+                    root,
+                    tag,
+                    quote,
+                    binding,
+                    "markup.blob",
+                    "markup.heading",
+                    "variable.other.readwrite.js"
+                ]
+            ),
+            ("}}", vec![root, tag, quote, binding, braces]),
+            (
+                "\"",
+                vec![root, tag, quote, "punctuation.definition.string.end.html"]
+            ),
+            (" ", vec![root, tag]),
+            ("bind:tap", vec![root, tag, directive, attr]),
+            (
+                "=",
+                vec![root, tag, directive, "punctuation.separator.key-value.html"]
+            ),
+            (
+                "\"",
+                vec![root, tag, directive, handler, "string.quoted.start.html"]
+            ),
+            (
+                "go",
+                vec![root, tag, directive, handler, "support.function.wxml"]
+            ),
+            (
+                "\"",
+                vec![root, tag, directive, handler, "string.quoted.end.html"]
+            ),
+            ("/>", vec![root, tag, "punctuation.definition.tag.end.html"]),
+        ]
+    );
+}
+
+#[test]
+fn ordinary_vue_attributes_stay_literal_while_wxml_values_interpolate() {
+    let source = r#"<view class="欢迎 {{user}}-{{index}}" data-name="n" capture-catch:tap="choose" model:value="{{name}}" />"#;
+    let vue = captures(Vue, source);
+    assert!(vue.contains(&(r#"class="欢迎 {{user}}-{{index}}""#, "attribute")));
+    assert!(
+        !vue.iter()
+            .any(|(_, kind)| *kind == "variable" || *kind == "keyword")
+    );
+    let wxml = captures(Wxml, source);
+    for word in ["data-name", "capture-catch:tap", "model:value"] {
+        assert!(wxml.contains(&(word, "keyword")));
+    }
+    for word in ["user", "index", "name"] {
+        assert!(wxml.contains(&(word, "variable")));
+    }
+}
+
+#[test]
+fn braces_in_literals_and_verbatim_sections_do_not_end_bindings() {
+    let source = r#"<template><div v-pre><div>{{a}}</div><x :value="b"/></div>{{ { x: '}}' } }}<!-- {{c}} --></template>"#;
+    let output = captures(Vue, source);
+    assert!(output.contains(&("{{ { x: '}}' } }}", "punctuation.special")));
+    for word in ["a", "b", "c"] {
+        assert!(!output.contains(&(word, "variable")));
+    }
+    let captures = captures(
+        Wxml,
+        r#"<view class="x {{invalid" wx:if="{{ready}}">{{text}}</view>"#,
+    );
+    assert!(captures.contains(&("{{invalid", "emphasis.strong")));
+    assert!(captures.contains(&("{{ready}}", "emphasis.strong")));
+    assert!(captures.contains(&("{{text}}", "emphasis.strong")));
+}
+
+#[test]
+fn wxs_bodies_and_vue_sfc_sections_reuse_the_embedded_scanners() {
+    let script = r#"<wxs module="fmt">var a = x < y && "{{raw}}";</wxs><view>{{name}}</view>"#;
+    let wx = captures(Wxml, script);
+    assert!(wx.contains(&("wxs", "keyword")));
+    assert!(wx.contains(&(r#"var a = x < y && "{{raw}}";"#, "embedded")));
+    assert!(!wx.contains(&("{{raw}}", "emphasis.strong")));
+    assert!(wx.contains(&("{{name}}", "emphasis.strong")));
+    let sfc = r#"<template><template #name><b>{{x}}</b></template></template><script lang="ts" setup>const count = 1</script><style scoped>.app { color: red }</style>"#;
+    let output = stacks(Vue, sfc);
+    for (word, scope) in [
+        ("x", "text.html.derivative"),
+        ("count", "source.ts"),
+        ("color", "source.css"),
+    ] {
+        let path = &output.iter().find(|(s, _)| *s == word).unwrap().1;
+        assert!(path.contains(&scope), "{word}: {path:?}");
+        assert_eq!(path.contains(&"text.html.derivative"), word == "x");
+    }
+}
+
+#[test]
+fn every_unicode_prefix_balances_the_host_and_expression_layers() {
+    super::check_prefixes(
+        Vue,
+        "<template>\r\n<Alert v-bind:[名字].prop=\"'🧩'\" @click.stop='save(名)'>{{ 名 }}</Alert></template>",
+    );
+    super::check_prefixes(
+        Wxml,
+        "<wxs module='示'>var x = a < b</wxs><block wx:if='{{a}}'><view bindtap=\"确认\">{{ 名 }}</view></block>",
+    );
+}
+#[test]
+fn an_unclosed_template_expression_cannot_steal_the_next_section() {
+    let source = "<template>{{oops</template>\r\n<script>let count = 1</script>";
+    let output = captures(Vue, source);
+    assert!(output.contains(&("{{oops", "punctuation.special")));
+    assert!(output.contains(&("</template>", "tag")));
+    assert!(output.contains(&("let count = 1", "embedded")));
+    let source = r#"<p>{{ '</p>' }}</p><p>{{name}}</p>"#;
+    assert!(captures(Vue, source).contains(&("{{ '</p>' }}", "punctuation.special")));
+}
+
+#[test]
+fn wxml_id_and_event_values_keep_separate_scopes() {
+    let source = r#"<button id="ok" mut-bind:tap="go" catchtouchmove="block"></button>"#;
+    let output = stacks(Wxml, source);
+    let path = |value| {
+        output
+            .iter()
+            .find(|(s, _)| *s == value)
+            .unwrap()
+            .1
+            .last()
+            .copied()
+            .unwrap()
+    };
+    assert_eq!(path("id"), "entity.other.attribute-name.id.html");
+    assert_eq!(path("ok"), "meta.toc-list.id.html");
+    assert_eq!(path("go"), "support.function.wxml");
+    assert_eq!(path("block"), "support.function.wxml");
+}

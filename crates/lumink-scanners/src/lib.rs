@@ -3,7 +3,8 @@
 //! code and can be registered independently.
 //!
 //! Both [`lumink_core::Mode::SyntaxOnly`] and [`lumink_core::Mode::Combined`]
-//! produce syntax without semantic tokens.
+//! produce syntax without semantic tokens. Hosts can delegate complete script
+//! elements to languages registered with [`lumink_core::EmbeddedHighlighter`].
 //!
 //! ```
 //! # #[cfg(feature = "config")]
@@ -39,6 +40,12 @@ mod projection;
 #[cfg_attr(not(feature = "all"), allow(unused_imports))]
 pub(crate) use {language::languages, projection::captures};
 
+#[cfg(feature = "html")]
+#[cfg_attr(not(feature = "all"), allow(dead_code))]
+mod markup;
+
+#[cfg(feature = "angular-html")]
+pub mod angular_html;
 #[cfg(feature = "awk")]
 pub mod awk;
 #[cfg(feature = "bat")]
@@ -57,6 +64,8 @@ pub mod fish;
 pub mod fsharp;
 #[cfg(feature = "groovy")]
 pub mod groovy;
+#[cfg(feature = "html")]
+pub mod html;
 #[cfg(feature = "just")]
 pub mod just;
 #[cfg(feature = "kotlin")]
@@ -80,6 +89,10 @@ pub mod surrealql;
 #[cfg(feature = "vb")]
 pub mod vb;
 
+#[cfg(feature = "vue")]
+mod binding_templates;
+#[cfg(feature = "vue")]
+pub use binding_templates::*;
 #[cfg(feature = "cfamily")]
 mod c_family;
 #[cfg(feature = "cfamily")]
