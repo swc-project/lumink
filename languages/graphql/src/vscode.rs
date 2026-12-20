@@ -1,13 +1,14 @@
 //! Project syntax into the official source.graphql scope vocabulary.
 
-use lumink_core::{ByteRange, TokenStreams, VscodeSyntax, VscodeSyntaxBuilder};
+use lumink_core::{ByteRange, TokenStreams, VscodeSyntax};
 
 use crate::{
     GraphqlError,
     parser::{self, Event, EventKind, EventSink, Owner, Region, SyntaxKind as K},
 };
+use scope_ids::{Builder, Scopes, scopes};
 
-type Scopes = &'static [&'static str];
+lumink_scope_macros::scope_catalog!(crate::vscode);
 
 /// Collect VS Code TextMate scope stacks for a single source document.
 pub struct VscodeScopes<'source> {
@@ -31,18 +32,20 @@ pub(super) fn collect(source: &str) -> Result<TokenStreams, GraphqlError> {
 impl Region {
     fn scopes(self) -> Scopes {
         match self {
-            Self::SelectionSet => &["meta.selectionset.graphql"],
-            Self::Arguments => &["meta.arguments.graphql"],
-            Self::VariableDefinition | Self::ArgumentDefinition => &["meta.variables.graphql"],
-            Self::ListType => &["meta.type.list.graphql"],
-            Self::ListValue => &["meta.listvalues.graphql"],
-            Self::ObjectValue => &["meta.objectvalues.graphql"],
-            Self::Fragment => &["meta.fragment.graphql"],
-            Self::Enum => &["meta.enum.graphql"],
-            Self::CompositeType => &["meta.type.interface.graphql"],
-            Self::Fields { .. } => &["meta.type.object.graphql"],
-            Self::Variable { definition: true } => &["variable.parameter.graphql"],
-            Self::Variable { definition: false } => &["variable.graphql"],
+            Self::SelectionSet => scopes!("meta.selectionset.graphql"),
+            Self::Arguments => scopes!("meta.arguments.graphql"),
+            Self::VariableDefinition | Self::ArgumentDefinition => {
+                scopes!("meta.variables.graphql")
+            }
+            Self::ListType => scopes!("meta.type.list.graphql"),
+            Self::ListValue => scopes!("meta.listvalues.graphql"),
+            Self::ObjectValue => scopes!("meta.objectvalues.graphql"),
+            Self::Fragment => scopes!("meta.fragment.graphql"),
+            Self::Enum => scopes!("meta.enum.graphql"),
+            Self::CompositeType => scopes!("meta.type.interface.graphql"),
+            Self::Fields { .. } => scopes!("meta.type.object.graphql"),
+            Self::Variable { definition: true } => scopes!("variable.parameter.graphql"),
+            Self::Variable { definition: false } => scopes!("variable.graphql"),
         }
     }
 }
@@ -66,7 +69,7 @@ impl EventSink for VscodeScopes<'_> {
                     // A comment or comma can separate @ from its name.
                     // Reserve the earlier position until we know the owner.
                     self.at = Some(self.layers.len());
-                    self.layers.push((span, &[]));
+                    self.layers.push((span, scopes!()));
                 } else if !matches!(kind, K::Comment | K::Comma)
                     && let Some(at) = self.at.take()
                     && owner.kind == K::Name
@@ -96,19 +99,19 @@ impl<'source> VscodeScopes<'source> {
             open: Vec::new(),
             at: None,
         };
-        scopes.layer((0..len).into(), &["source.graphql"]);
+        scopes.layer((0..len).into(), scopes!("source.graphql"));
         Ok(scopes)
     }
 
     /// Materialize scope stacks after all regions have closed.
     pub fn finish(self) -> Result<VscodeSyntax, GraphqlError> {
-        let builder: VscodeSyntaxBuilder = self.layers.into_iter().collect();
+        let builder: Builder = self.layers.into_iter().collect();
         builder.finish(self.source).map_err(GraphqlError::Syntax)
     }
 
     fn token(&mut self, kind: K, span: ByteRange, text: &str, owner: Owner) {
         if owner.kind == K::DirectiveLocation {
-            self.layer(span, &["support.type.location.graphql"]);
+            self.layer(span, scopes!("support.type.location.graphql"));
             return;
         }
         if owner.kind == K::Name {
@@ -122,13 +125,13 @@ impl<'source> VscodeScopes<'source> {
             return;
         }
         let scope: Scopes = match kind {
-            K::Dollar | K::At => &[],
+            K::Dollar | K::At => scopes!(),
             K::Comment => {
                 let whole = self.leading(span);
-                self.layer(whole, &["comment.line.graphql.js"]);
+                self.layer(whole, scopes!("comment.line.graphql.js"));
                 self.layer(
                     (whole.start..span.start).into(),
-                    &["punctuation.whitespace.comment.leading.graphql"],
+                    scopes!("punctuation.whitespace.comment.leading.graphql"),
                 );
                 return;
             }
@@ -136,63 +139,65 @@ impl<'source> VscodeScopes<'source> {
                 self.string(span, text, owner.parent == Some(K::Description));
                 return;
             }
-            K::Int | K::Float => &["constant.numeric.float.graphql"],
-            K::TrueKw | K::FalseKw => &["constant.language.boolean.graphql"],
-            K::NullKw => &["constant.language.null.graphql"],
-            K::Equals => &["punctuation.assignment.graphql"],
+            K::Int | K::Float => scopes!("constant.numeric.float.graphql"),
+            K::TrueKw | K::FalseKw => scopes!("constant.language.boolean.graphql"),
+            K::NullKw => scopes!("constant.language.null.graphql"),
+            K::Equals => scopes!("punctuation.assignment.graphql"),
             K::Colon => {
                 if owner.kind == K::ObjectField {
-                    &["punctuation.graphql"]
+                    scopes!("punctuation.graphql")
                 } else {
-                    &["punctuation.colon.graphql"]
+                    scopes!("punctuation.colon.graphql")
                 }
             }
             K::Comma => match owner.kind {
                 K::VariableDefinitions | K::ArgumentsDefinition => {
-                    &["meta.variables.graphql", "punctuation.comma.graphql"]
+                    scopes!("meta.variables.graphql", "punctuation.comma.graphql")
                 }
-                K::ObjectValue | K::ListValue => &[],
-                _ => &["punctuation.comma.graphql"],
+                K::ObjectValue | K::ListValue => scopes!(),
+                _ => scopes!("punctuation.comma.graphql"),
             },
-            K::Bang => &["keyword.operator.nulltype.graphql"],
-            K::Ampersand => &["keyword.operator.logical.graphql"],
-            K::Pipe if owner.kind == K::DirectiveLocations => &[],
-            K::Pipe => &["punctuation.or.graphql"],
-            K::Spread => &["keyword.operator.spread.graphql"],
+            K::Bang => scopes!("keyword.operator.nulltype.graphql"),
+            K::Ampersand => scopes!("keyword.operator.logical.graphql"),
+            K::Pipe if owner.kind == K::DirectiveLocations => scopes!(),
+            K::Pipe => scopes!("punctuation.or.graphql"),
+            K::Spread => scopes!("keyword.operator.spread.graphql"),
             K::LBrace | K::RBrace => {
                 if owner.kind == K::ObjectValue {
-                    &["meta.brace.curly.graphql"]
+                    scopes!("meta.brace.curly.graphql")
                 } else {
-                    &["punctuation.operation.graphql"]
+                    scopes!("punctuation.operation.graphql")
                 }
             }
             K::LParen | K::RParen => {
                 if owner.kind == K::Arguments {
-                    &["meta.brace.round.directive.graphql"]
+                    scopes!("meta.brace.round.directive.graphql")
                 } else {
-                    &["meta.brace.round.graphql"]
+                    scopes!("meta.brace.round.graphql")
                 }
             }
-            K::LBracket | K::RBracket => &["meta.brace.square.graphql"],
+            K::LBracket | K::RBracket => scopes!("meta.brace.square.graphql"),
             K::QueryKw | K::MutationKw | K::SubscriptionKw
                 if owner.parent == Some(K::RootOperationTypeDefinition) =>
             {
-                &["variable.arguments.graphql"]
+                scopes!("variable.arguments.graphql")
             }
-            K::QueryKw | K::MutationKw | K::SubscriptionKw => &["keyword.operation.graphql"],
-            K::FragmentKw => &["keyword.fragment.graphql"],
-            K::OnKw => &["keyword.on.graphql"],
-            K::ScalarKw => &["keyword.scalar.graphql"],
-            K::EnumKw => &["keyword.enum.graphql"],
-            K::InterfaceKw => &["keyword.interface.graphql"],
-            K::InputKw => &["keyword.input.graphql"],
-            K::UnionKw => &["keyword.union.graphql"],
-            K::SchemaKw => &["keyword.schema.graphql"],
-            K::DirectiveKw => &["keyword.directive.graphql"],
-            K::RepeatableKw => &["keyword.repeatable.graphql"],
-            K::ImplementsKw => &["keyword.implements.graphql"],
-            K::TypeKw | K::ExtendKw => &["keyword.type.graphql"],
-            _ => &[],
+            K::QueryKw | K::MutationKw | K::SubscriptionKw => {
+                scopes!("keyword.operation.graphql")
+            }
+            K::FragmentKw => scopes!("keyword.fragment.graphql"),
+            K::OnKw => scopes!("keyword.on.graphql"),
+            K::ScalarKw => scopes!("keyword.scalar.graphql"),
+            K::EnumKw => scopes!("keyword.enum.graphql"),
+            K::InterfaceKw => scopes!("keyword.interface.graphql"),
+            K::InputKw => scopes!("keyword.input.graphql"),
+            K::UnionKw => scopes!("keyword.union.graphql"),
+            K::SchemaKw => scopes!("keyword.schema.graphql"),
+            K::DirectiveKw => scopes!("keyword.directive.graphql"),
+            K::RepeatableKw => scopes!("keyword.repeatable.graphql"),
+            K::ImplementsKw => scopes!("keyword.implements.graphql"),
+            K::TypeKw | K::ExtendKw => scopes!("keyword.type.graphql"),
+            _ => scopes!(),
         };
         self.layer(span, scope);
     }
@@ -205,7 +210,7 @@ impl<'source> VscodeScopes<'source> {
     }
 
     fn directive(&mut self, index: usize, name: ByteRange) {
-        const DIRECTIVE: Scopes = &["entity.name.function.directive.graphql"];
+        const DIRECTIVE: Scopes = scopes!("entity.name.function.directive.graphql");
         let (at, scopes) = &mut self.layers[index];
         *scopes = DIRECTIVE;
         let gap = &self.source.as_bytes()[at.end as usize..name.start as usize];
@@ -237,15 +242,15 @@ impl<'source> VscodeScopes<'source> {
             self.layer(
                 span,
                 if triple {
-                    &["comment.block.documentation.graphql"]
+                    scopes!("comment.block.documentation.graphql")
                 } else {
-                    &["comment.line.documentation.graphql"]
+                    scopes!("comment.line.documentation.graphql")
                 },
             );
             if !triple && raw.starts_with('"') {
                 self.layer(
                     (span.start..span.start + 1).into(),
-                    &["punctuation.whitespace.comment.leading.graphql"],
+                    scopes!("punctuation.whitespace.comment.leading.graphql"),
                 );
             }
             return;
@@ -253,16 +258,16 @@ impl<'source> VscodeScopes<'source> {
         self.layer(
             span,
             if triple {
-                &["string.quoted.triple.graphql"]
+                scopes!("string.quoted.triple.graphql")
             } else {
-                &["string.quoted.double.graphql"]
+                scopes!("string.quoted.double.graphql")
             },
         );
         let width = if triple { 3 } else { 1 };
         if raw.starts_with('"') {
             self.layer(
                 (span.start..(span.start + width).min(span.end)).into(),
-                &["punctuation.definition.string.begin.graphql"],
+                scopes!("punctuation.definition.string.begin.graphql"),
             );
         }
         let closed = if triple {
@@ -304,7 +309,7 @@ impl<'source> VscodeScopes<'source> {
             if escaped {
                 self.layer(
                     (span.start + offset as u32..span.start + end as u32).into(),
-                    &["constant.character.escape.graphql"],
+                    scopes!("constant.character.escape.graphql"),
                 );
             }
             offset = end;
@@ -312,7 +317,7 @@ impl<'source> VscodeScopes<'source> {
         if closed {
             self.layer(
                 (span.end - width..span.end).into(),
-                &["punctuation.definition.string.end.graphql"],
+                scopes!("punctuation.definition.string.end.graphql"),
             );
         }
     }
@@ -320,19 +325,19 @@ impl<'source> VscodeScopes<'source> {
 
 fn name_scopes(owner: Owner, text: &str) -> Scopes {
     let Some(context) = owner.parent else {
-        return &[];
+        return scopes!();
     };
     match context {
-        K::Variable | K::Directive | K::DirectiveDefinition => &[],
+        K::Variable | K::Directive | K::DirectiveDefinition => scopes!(),
         K::NamedType => {
             if matches!(text, "Int" | "Float" | "String" | "Boolean" | "ID") {
-                &["support.type.builtin.graphql"]
+                scopes!("support.type.builtin.graphql")
             } else {
-                &["support.type.graphql"]
+                scopes!("support.type.graphql")
             }
         }
-        K::ScalarTypeDefinition | K::ScalarTypeExtension => &["entity.scalar.graphql"],
-        K::EnumTypeDefinition | K::EnumTypeExtension => &["support.type.enum.graphql"],
+        K::ScalarTypeDefinition | K::ScalarTypeExtension => scopes!("entity.scalar.graphql"),
+        K::EnumTypeDefinition | K::EnumTypeExtension => scopes!("support.type.enum.graphql"),
         K::ObjectTypeDefinition
         | K::InterfaceTypeDefinition
         | K::InputObjectTypeDefinition
@@ -340,28 +345,28 @@ fn name_scopes(owner: Owner, text: &str) -> Scopes {
         | K::ObjectTypeExtension
         | K::InterfaceTypeExtension
         | K::InputObjectTypeExtension
-        | K::UnionTypeExtension => &["support.type.graphql"],
+        | K::UnionTypeExtension => scopes!("support.type.graphql"),
         K::FragmentName => {
             if owner.grandparent == Some(K::FragmentDefinition) {
-                &["entity.name.fragment.graphql"]
+                scopes!("entity.name.fragment.graphql")
             } else {
-                &["variable.fragment.graphql"]
+                scopes!("variable.fragment.graphql")
             }
         }
-        K::OperationDefinition => &["entity.name.function.graphql"],
-        K::Field | K::FieldDefinition => &["variable.graphql"],
-        K::Alias => &["string.unquoted.alias.graphql"],
-        K::Argument => &["variable.parameter.graphql"],
+        K::OperationDefinition => scopes!("entity.name.function.graphql"),
+        K::Field | K::FieldDefinition => scopes!("variable.graphql"),
+        K::Alias => scopes!("string.unquoted.alias.graphql"),
+        K::Argument => scopes!("variable.parameter.graphql"),
         K::InputValueDefinition => {
             if owner.grandparent == Some(K::InputFieldsDefinition) {
-                &["variable.graphql"]
+                scopes!("variable.graphql")
             } else {
-                &["variable.parameter.graphql"]
+                scopes!("variable.parameter.graphql")
             }
         }
-        K::ObjectField => &["constant.object.key.graphql", "string.unquoted.graphql"],
-        K::EnumValue | K::EnumValueDefinition => &["constant.character.enum.graphql"],
-        K::DirectiveLocation => &["support.type.location.graphql"],
-        _ => &[],
+        K::ObjectField => scopes!("constant.object.key.graphql", "string.unquoted.graphql"),
+        K::EnumValue | K::EnumValueDefinition => scopes!("constant.character.enum.graphql"),
+        K::DirectiveLocation => scopes!("support.type.location.graphql"),
+        _ => scopes!(),
     }
 }
