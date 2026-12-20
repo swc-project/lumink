@@ -52,6 +52,10 @@ pub mod vb;
 mod config;
 #[cfg(feature = "config")]
 pub use config::*;
+#[cfg(feature = "java")]
+mod java_family;
+#[cfg(feature = "java")]
+pub use java_family::*;
 #[cfg(feature = "stylesheet")]
 mod stylesheet;
 #[cfg(feature = "stylesheet")]

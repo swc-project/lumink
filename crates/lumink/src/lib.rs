@@ -88,6 +88,8 @@ pub use lumink_language_yaml as yaml;
 #[cfg(feature = "builtin_themes")]
 pub use lumink_themes as themes;
 
+#[cfg(feature = "apex")]
+pub use lumink_scanners::apex;
 #[cfg(feature = "csharp")]
 pub use lumink_scanners::csharp;
 #[cfg(feature = "css")]
@@ -98,6 +100,8 @@ pub use lumink_scanners::dotenv;
 pub use lumink_scanners::fsharp;
 #[cfg(feature = "ini")]
 pub use lumink_scanners::ini;
+#[cfg(feature = "java")]
+pub use lumink_scanners::java;
 #[cfg(feature = "less")]
 pub use lumink_scanners::less;
 #[cfg(feature = "razor")]

@@ -7,6 +7,7 @@ use lumink_core::{InvalidOutput, Language, Mode, SyntaxMode, TokenStreams, token
 mod config;
 mod csharp;
 mod fsharp;
+mod java;
 mod razor;
 mod stylesheet;
 mod vb;

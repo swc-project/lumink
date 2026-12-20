@@ -94,6 +94,14 @@ fn scanners_recover_at_utf8_boundaries_and_eof() {
     exercise(sass::Sass, ".名\r\n  color: rgb(1, 2, 3)\r\n  // 👋");
     exercise(stylus::Stylus, "色 = #369\n.名\n  color 色");
     exercise(
+        java::Java,
+        "record 地址(String 城市) { String label() { return \"🏠\" + 城市; } }",
+    );
+    exercise(
+        apex::Apex,
+        "List<Account> rows = [SELECT Id FROM Account WHERE Name = :名];",
+    );
+    exercise(
         csharp::CSharp,
         "class C { string M(int 数) => $\"数量 {数:00}\"; }",
     );
