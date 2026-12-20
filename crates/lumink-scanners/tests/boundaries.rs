@@ -93,6 +93,12 @@ fn scanners_recover_at_utf8_boundaries_and_eof() {
     );
     exercise(sass::Sass, ".名\r\n  color: rgb(1, 2, 3)\r\n  // 👋");
     exercise(stylus::Stylus, "色 = #369\n.名\n  color 色");
+    exercise(sh::Sh, "cat <<-END\r\n\t${NAME:-你好}\r\n\tEND\r\n");
+    exercise(
+        bash::Bash,
+        "if [[ $x == 📦* ]]; then echo \"$(f ${x[1]})\"; fi",
+    );
+    exercise(zsh::Zsh, "print -r -- \"${(U)name}👋\"");
     exercise(
         java::Java,
         "record 地址(String 城市) { String label() { return \"🏠\" + 城市; } }",
@@ -125,6 +131,19 @@ fn scanners_recover_at_utf8_boundaries_and_eof() {
     exercise(
         razor::Razor,
         "@if (show) { <p class=\"@css\">👋 @Model.Format(名)</p> }",
+    );
+}
+
+#[test]
+fn shell_and_recipe_boundaries() {
+    exercise(ksh::Ksh, "typeset -A map=( [名]=42 )\nprint \"${map[名]}\"");
+    exercise(
+        bats::Bats,
+        "@test \"测试\" { run echo \"$x\"; [ \"$status\" -eq 0 ]; }",
+    );
+    exercise(
+        shellsession::ShellSession,
+        "$ printf '%s' \"$名\"\r\n# output\n名",
     );
 }
 

@@ -3,6 +3,28 @@
 //! [`Highlighter::new`] highlights syntax by default. Use
 //! [`Highlighter::with_mode`] with [`Mode::Combined`] to add semantic colors.
 //!
+//! With `default-features = false`, enable just the languages you need.
+//! For example, `features = ["go", "bash", "css"]` provides these three
+//! independent types. Each works with the same highlighting and registration API.
+//!
+//! ```
+//! # #[cfg(all(feature = "go", feature = "bash", feature = "css"))]
+//! # fn main() -> Result<(), Box<dyn std::error::Error>> {
+//! use lumink::{Highlighter, Theme, bash::Bash, css::Css, go::Go};
+//!
+//! let theme = Theme::default();
+//! let mut go = Highlighter::new(Go, &theme)?;
+//! let mut bash = Highlighter::new(Bash, &theme)?;
+//! let mut css = Highlighter::new(Css, &theme)?;
+//! go.highlight_ansi("package main")?;
+//! bash.highlight_ansi("echo $HOME")?;
+//! css.highlight_ansi("a { color: red; }")?;
+//! # Ok(())
+//! # }
+//! # #[cfg(not(all(feature = "go", feature = "bash", feature = "css")))]
+//! # fn main() {}
+//! ```
+//!
 //! Individual language features use their language IDs. Hyphens become
 //! underscores in Rust paths. The `typescript` feature includes JavaScript,
 //! JSX and TSX. Enable `json` for JSON and JSONC. Syntax-only languages
@@ -90,6 +112,10 @@ pub use lumink_themes as themes;
 
 #[cfg(feature = "apex")]
 pub use lumink_scanners::apex;
+#[cfg(feature = "bash")]
+pub use lumink_scanners::bash;
+#[cfg(feature = "bats")]
+pub use lumink_scanners::bats;
 #[cfg(feature = "c")]
 pub use lumink_scanners::c;
 #[cfg(feature = "cpp")]
@@ -116,6 +142,8 @@ pub use lumink_scanners::ini;
 pub use lumink_scanners::java;
 #[cfg(feature = "kotlin")]
 pub use lumink_scanners::kotlin;
+#[cfg(feature = "ksh")]
+pub use lumink_scanners::ksh;
 #[cfg(feature = "less")]
 pub use lumink_scanners::less;
 #[cfg(feature = "objective-c")]
@@ -132,7 +160,13 @@ pub use lumink_scanners::sass;
 pub use lumink_scanners::scala;
 #[cfg(feature = "scss")]
 pub use lumink_scanners::scss;
+#[cfg(feature = "sh")]
+pub use lumink_scanners::sh;
+#[cfg(feature = "shellsession")]
+pub use lumink_scanners::shellsession;
 #[cfg(feature = "stylus")]
 pub use lumink_scanners::stylus;
 #[cfg(feature = "vb")]
 pub use lumink_scanners::vb;
+#[cfg(feature = "zsh")]
+pub use lumink_scanners::zsh;

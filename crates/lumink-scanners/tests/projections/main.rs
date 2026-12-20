@@ -14,6 +14,7 @@ mod kotlin;
 mod razor;
 mod scala;
 mod shader;
+mod shell;
 mod stylesheet;
 mod vb;
 
@@ -59,6 +60,9 @@ fn stacks(
         .unwrap_or_else(|error| panic!("{source:?} {error}"));
     let id = doc.metadata().language;
     let root = match id {
+        "sh" | "bash" | "zsh" | "ksh" => "source.shell",
+        "bats" => "source.shell.bats",
+        "shellsession" => "text.shell-session",
         "scss" => "source.css.scss",
         "less" => "source.css.less",
         "csharp" => "source.cs",

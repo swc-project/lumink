@@ -70,6 +70,10 @@ pub use java_family::*;
 mod shader;
 #[cfg(feature = "shader")]
 pub use shader::*;
+#[cfg(feature = "shell")]
+mod shell;
+#[cfg(feature = "shell")]
+pub use shell::*;
 #[cfg(feature = "stylesheet")]
 mod stylesheet;
 #[cfg(feature = "stylesheet")]
