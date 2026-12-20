@@ -4,6 +4,7 @@ use std::cmp::Reverse;
 
 use lumink_core::{InvalidOutput, Language, Mode, SyntaxMode, TokenStreams, tokenize_with_syntax};
 
+mod awk;
 mod batch;
 mod cfamily;
 mod cmake;
@@ -21,6 +22,7 @@ mod nushell;
 mod powershell;
 mod razor;
 mod scala;
+mod sed;
 mod shader;
 mod shell;
 mod stylesheet;

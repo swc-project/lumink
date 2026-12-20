@@ -12,15 +12,16 @@ include = ["src/**", "LICENSE-MIT", "LICENSE-APACHE"]
 [features]
 default = ["all"]
 all = [
-    "bat", "cfamily", "cmake", "config", "csharp", "dockerfile", "fish", "fsharp", "groovy",
-    "java", "just", "kotlin", "makefile", "nushell", "powershell", "razor", "scala", "shader",
-    "shell", "stylesheet", "vb",
+    "awk", "bat", "cfamily", "cmake", "config", "csharp", "dockerfile", "fish", "fsharp",
+    "groovy", "java", "just", "kotlin", "makefile", "nushell", "powershell", "razor", "scala",
+    "sed", "shader", "shell", "stylesheet", "vb",
 ]
 
 # Shared identifier and literal scanning for code and embedded expressions.
 code = ["dep:unicode-ident"]
 
 # Hosts enable only the scanners they embed.
+awk = []
 bat = []
 cfamily = ["code"]
 cmake = []
@@ -38,6 +39,7 @@ nushell = []
 powershell = []
 razor = ["csharp", "stylesheet"]
 scala = ["code"]
+sed = []
 shader = ["code"]
 shell = []
 stylesheet = []

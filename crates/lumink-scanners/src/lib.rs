@@ -39,6 +39,8 @@ mod projection;
 #[cfg_attr(not(feature = "all"), allow(unused_imports))]
 pub(crate) use {language::languages, projection::captures};
 
+#[cfg(feature = "awk")]
+pub mod awk;
 #[cfg(feature = "bat")]
 pub mod bat;
 #[cfg(feature = "cmake")]
@@ -67,6 +69,8 @@ pub mod powershell;
 pub mod razor;
 #[cfg(feature = "scala")]
 pub mod scala;
+#[cfg(feature = "sed")]
+pub mod sed;
 #[cfg(feature = "vb")]
 pub mod vb;
 

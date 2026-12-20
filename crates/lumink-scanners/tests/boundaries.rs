@@ -162,6 +162,11 @@ fn shell_and_recipe_boundaries() {
         "$ printf '%s' \"$名\"\r\n# output\n名",
     );
     exercise(
+        awk::Awk,
+        "BEGIN { FS=\":\" }\r\n$1 ~ /[名/]/ { print $(NF-1), $2 / 2 }",
+    );
+    exercise(sed::Sed, "1,/名/s#\\([a-z]\\+\\)#\\1💡#gp\n");
+    exercise(
         makefile::Makefile,
         "all: $(SRC:.c=.o)\r\n\t@echo \"$(目录): $$HOME\"",
     );

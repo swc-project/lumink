@@ -112,6 +112,8 @@ pub use lumink_themes as themes;
 
 #[cfg(feature = "apex")]
 pub use lumink_scanners::apex;
+#[cfg(feature = "awk")]
+pub use lumink_scanners::awk;
 #[cfg(feature = "bash")]
 pub use lumink_scanners::bash;
 #[cfg(feature = "bat")]
@@ -176,6 +178,8 @@ pub use lumink_scanners::sass;
 pub use lumink_scanners::scala;
 #[cfg(feature = "scss")]
 pub use lumink_scanners::scss;
+#[cfg(feature = "sed")]
+pub use lumink_scanners::sed;
 #[cfg(feature = "sh")]
 pub use lumink_scanners::sh;
 #[cfg(feature = "shellsession")]
