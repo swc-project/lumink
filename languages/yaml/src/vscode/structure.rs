@@ -568,9 +568,12 @@ impl Structure {
         }
         self.is_key = is_key;
         if is_key {
+            // An empty explicit key has no scalar event. Once its value has
+            // started, a key on the same frame begins a new pair.
             let explicit = self
                 .frames
                 .last_mut()
+                .filter(|frame| frame.value.is_none())
                 .and_then(|frame| frame.explicit_key.as_mut());
             if let Some((_, state)) = explicit
                 && *state == ExplicitKey::Pending

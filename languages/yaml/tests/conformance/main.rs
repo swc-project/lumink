@@ -77,6 +77,23 @@ fn vscode_runs(source: &str) -> Vec<(&str, Vec<&'static str>)> {
 }
 
 #[test]
+fn nested_flow_pairs_recover_at_the_next_sequence_entry() {
+    let partial = vscode_runs("[? : r:");
+    assert!(partial.ends_with(&vscode_runs("[r:")[1..]));
+    let (text, scopes) = partial.last().unwrap();
+    assert_eq!(*text, ":");
+    assert!(scopes.ends_with(&[
+        "meta.flow.map.implicit.yaml",
+        "meta.flow.pair.value.yaml",
+        "punctuation.separator.map.value.yaml",
+    ]));
+
+    let complete = vscode_runs("[? : r: value, next]");
+    assert!(complete.starts_with(&partial));
+    assert!(complete.ends_with(&vscode_runs("[next]")[1..]));
+}
+
+#[test]
 fn empty_flow_keys_keep_the_first_line_outside_the_block_mapping() {
     for (key, collection) in [
         ("[]", "meta.flow.sequence.yaml"),
