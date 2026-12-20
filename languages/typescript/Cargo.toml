@@ -11,6 +11,7 @@ include = ["src/**", "licenses/**", "LICENSE-MIT", "LICENSE-APACHE"]
 
 [dependencies]
 lumink-core.workspace = true
+lumink-scope-macros.workspace = true
 swc_next_allocator = "=0.10.0"
 swc_next_ecma_ast = "=0.10.0"
 swc_next_ecma_parser = "=0.10.0"

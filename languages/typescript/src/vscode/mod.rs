@@ -3,32 +3,6 @@
 //! AST nodes supply structural parent scopes; original parser tokens supply
 //! lexical leaves. This module does not interpret or execute a TextMate grammar.
 
-// Resolve language-specific names in constant evaluation. Collection retains
-// static scope slices rather than allocating/replacing strings for each token.
-macro_rules! renamed_scope {
-    ($name:literal, $old:literal, $new:literal) => {{
-        const LENGTH: usize = $crate::vscode::plan::renamed_len($name, $old, $new);
-        const BYTES: [u8; LENGTH] = $crate::vscode::plan::rename::<LENGTH>($name, $old, $new);
-        const TEXT: &str = match std::str::from_utf8(&BYTES) {
-            Ok(text) => text,
-            Err(_) => panic!("invalid static scope"),
-        };
-        TEXT
-    }};
-}
-
-macro_rules! scopes {
-    ($($name:literal),* $(,)?) => {
-        &$crate::vscode::plan::ScopeSet {
-            typescript: &[$($name),*],
-            tsx: &[$(renamed_scope!($name, ".ts", ".tsx")),*],
-            javascript: &[$(renamed_scope!($name, ".ts", ".js")),*],
-            jsx: &[$(renamed_scope!($name, ".ts", ".js.jsx")),*],
-            jsonc: &[$(renamed_scope!($name, ".json", ".json.comments")),*],
-        }
-    };
-}
-
 pub(crate) mod json;
 mod jsx;
 mod lexical;
@@ -50,6 +24,18 @@ use crate::input::{Profile, SourceMap};
 use crate::token_index::{TokenFacts, TokenIndex};
 use crate::walk::Pass;
 use plan::{Plan, Scopes};
+use scope_ids::scopes;
+
+lumink_scope_macros::scope_catalog! {
+    crate::vscode;
+    profiles crate::vscode::plan::ScopeSet {
+        typescript,
+        tsx: ".ts" => ".tsx",
+        javascript: ".ts" => ".js",
+        jsx: ".ts" => ".js.jsx",
+        jsonc: ".json" => ".json.comments",
+    }
+}
 
 impl<'a, 'ast> Collector<'a, 'ast> {
     pub(super) fn new(

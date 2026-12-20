@@ -4,7 +4,7 @@ use lumink_core::{InvalidOutput, VscodeSyntax};
 use swc_next_ecma_ast::{Ast, GetSpan, NodeKindData, Span};
 use swc_next_ecma_parser::{Token, TokenTag};
 
-use super::plan::Plan;
+use super::{plan::Plan, scopes};
 use crate::collect::{SyntaxCollector, TokenProjection};
 use crate::input::{Profile, SourceMap};
 use crate::token_index::TokenIndex;

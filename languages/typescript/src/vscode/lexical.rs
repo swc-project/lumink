@@ -1,7 +1,10 @@
 use swc_next_ecma_ast::Span;
 use swc_next_ecma_parser::TokenTag;
 
-use super::plan::{Plan, Scopes};
+use super::{
+    plan::{Plan, Scopes},
+    scopes,
+};
 
 pub(super) fn classify(tag: TokenTag, text: &str) -> Scopes {
     use TokenTag as T;

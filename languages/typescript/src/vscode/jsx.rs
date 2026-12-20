@@ -1,5 +1,5 @@
 //! Structural JSX tags, attributes and expression contexts.
-use super::Collector;
+use super::{Collector, scopes};
 use swc_next_ecma_ast::{GetSpan, NodeKindData, Span};
 use swc_next_ecma_parser::TokenTag;
 
