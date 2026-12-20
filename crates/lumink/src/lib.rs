@@ -132,6 +132,8 @@ pub use lumink_scanners::cuda;
 pub use lumink_scanners::dockerfile;
 #[cfg(feature = "dotenv")]
 pub use lumink_scanners::dotenv;
+#[cfg(feature = "fish")]
+pub use lumink_scanners::fish;
 #[cfg(feature = "fsharp")]
 pub use lumink_scanners::fsharp;
 #[cfg(feature = "glsl")]
@@ -154,6 +156,8 @@ pub use lumink_scanners::ksh;
 pub use lumink_scanners::less;
 #[cfg(feature = "makefile")]
 pub use lumink_scanners::makefile;
+#[cfg(feature = "nushell")]
+pub use lumink_scanners::nushell;
 #[cfg(feature = "objective-c")]
 pub use lumink_scanners::objective_c;
 #[cfg(feature = "objective-cpp")]

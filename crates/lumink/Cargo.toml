@@ -13,10 +13,10 @@ readme = "../../README.md"
 default = ["all_languages", "builtin_themes"]
 all_languages = [
     "dep:lumink-scanners", "apex", "bash", "bats", "c", "cmake", "cpp", "csharp", "css", "cuda",
-    "dart", "dockerfile", "dotenv", "fsharp", "glsl", "go", "graphql", "groovy", "hlsl", "ini",
-    "java", "json", "just", "kotlin", "ksh", "less", "lua", "makefile", "markdown", "objective-c",
-    "objective-cpp", "opencl", "php", "python", "razor", "rust", "sass", "scala", "scss", "sh",
-    "shellsession", "stylus", "toml", "typescript", "vb", "yaml", "zsh",
+    "dart", "dockerfile", "dotenv", "fish", "fsharp", "glsl", "go", "graphql", "groovy", "hlsl",
+    "ini", "java", "json", "just", "kotlin", "ksh", "less", "lua", "makefile", "markdown",
+    "nushell", "objective-c", "objective-cpp", "opencl", "php", "python", "razor", "rust", "sass",
+    "scala", "scss", "sh", "shellsession", "stylus", "toml", "typescript", "vb", "yaml", "zsh",
 ]
 builtin_themes = ["dep:lumink-themes"]
 serde = ["lumink-core/serde"]
@@ -44,6 +44,7 @@ css = ["lumink-scanners/stylesheet"]
 cuda = ["lumink-scanners/cfamily"]
 dockerfile = ["lumink-scanners/dockerfile"]
 dotenv = ["lumink-scanners/config"]
+fish = ["lumink-scanners/fish"]
 fsharp = ["lumink-scanners/fsharp"]
 glsl = ["lumink-scanners/shader"]
 groovy = ["lumink-scanners/groovy"]
@@ -55,6 +56,7 @@ kotlin = ["lumink-scanners/kotlin"]
 ksh = ["lumink-scanners/shell"]
 less = ["lumink-scanners/stylesheet"]
 makefile = ["lumink-scanners/makefile"]
+nushell = ["lumink-scanners/nushell"]
 objective-c = ["lumink-scanners/cfamily"]
 objective-cpp = ["lumink-scanners/cfamily"]
 opencl = ["lumink-scanners/cfamily"]

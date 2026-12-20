@@ -45,6 +45,8 @@ pub mod cmake;
 pub mod csharp;
 #[cfg(feature = "dockerfile")]
 pub mod dockerfile;
+#[cfg(feature = "fish")]
+pub mod fish;
 #[cfg(feature = "fsharp")]
 pub mod fsharp;
 #[cfg(feature = "groovy")]
@@ -55,6 +57,8 @@ pub mod just;
 pub mod kotlin;
 #[cfg(feature = "makefile")]
 pub mod makefile;
+#[cfg(feature = "nushell")]
+pub mod nushell;
 #[cfg(feature = "razor")]
 pub mod razor;
 #[cfg(feature = "scala")]

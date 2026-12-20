@@ -100,6 +100,14 @@ fn scanners_recover_at_utf8_boundaries_and_eof() {
     );
     exercise(zsh::Zsh, "print -r -- \"${(U)name}👋\"");
     exercise(
+        fish::Fish,
+        "for x in (string split / $dir)\n echo \"$(f $x[1])名\"\nend",
+    );
+    exercise(
+        nushell::Nushell,
+        "let x = [{名: 1}]; $x | where 名 > 0 | get 名",
+    );
+    exercise(
         java::Java,
         "record 地址(String 城市) { String label() { return \"🏠\" + 城市; } }",
     );
