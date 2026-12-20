@@ -1350,6 +1350,7 @@ version = "0.1.0"
 dependencies = [
  "gosyn",
  "lumink-core",
+ "lumink-scope-macros",
  "lumink-test-support",
  "serde_json",
 ]

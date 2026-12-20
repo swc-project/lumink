@@ -10,11 +10,12 @@ mod roles;
 use gosyn::TokenSpan;
 use gosyn::ast::File;
 use gosyn::token::{Keyword, LitKind, Operator, TokenKind};
-use lumink_core::{ByteRange, InvalidOutput, VscodeSyntax, VscodeSyntaxBuilder};
+use lumink_core::{ByteRange, InvalidOutput, VscodeSyntax};
 
 use roles::{NameRole, Roles};
+use scope_ids::{Builder, Scopes, scopes};
 
-type Scopes = &'static [&'static str];
+lumink_scope_macros::scope_catalog!(crate::vscode);
 
 #[derive(Clone, Copy, Default, PartialEq)]
 enum LinePrefix {
@@ -27,7 +28,7 @@ enum LinePrefix {
 #[derive(Default)]
 pub(super) struct Projection {
     roles: Roles,
-    builder: VscodeSyntaxBuilder,
+    builder: Builder,
     import_group: bool,
     after_import: bool,
     line_prefix: LinePrefix,
@@ -45,7 +46,7 @@ impl Projection {
 
     pub(super) fn begin_tokens(&mut self, source: &str) {
         self.builder
-            .push_layer((0..source.len() as u32).into(), &["source.go"]);
+            .push_layer((0..source.len() as u32).into(), scopes!("source.go"));
     }
 
     pub(super) fn token(&mut self, source: &str, token: &TokenSpan) {
@@ -105,10 +106,10 @@ impl Projection {
             TokenKind::Operator(operator) => {
                 let scopes = if self.after_import && operator == Operator::ParenLeft {
                     self.import_group = true;
-                    &["punctuation.definition.imports.begin.bracket.round.go"][..]
+                    scopes!("punctuation.definition.imports.begin.bracket.round.go")
                 } else if self.import_group && operator == Operator::ParenRight {
                     self.import_group = false;
-                    &["punctuation.definition.imports.end.bracket.round.go"][..]
+                    scopes!("punctuation.definition.imports.end.bracket.round.go")
                 } else {
                     let operator_end = if matches!(operator, Operator::Star | Operator::And) {
                         if start >= self.address_chain_end {
