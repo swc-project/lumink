@@ -1,5 +1,5 @@
 //! Editor classifications shared by both syntax vocabularies.
-use crate::parser::{Event, EventKind, ScalarStyle};
+use crate::parser::{Event, EventKind, ScalarStyle, span_text};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) enum Kind {
@@ -96,7 +96,7 @@ fn digits_end(bytes: &[u8], start: usize) -> usize {
 /// Zero-width collection boundaries carry structure alone. Scalar tags
 /// are a projection of the source spelling and the parser's key role.
 pub(crate) fn classify(source: &str, event: &Event) -> Option<Kind> {
-    if event.range.is_empty() {
+    if event.span.is_empty() {
         return None;
     }
     Some(match event.kind {
@@ -110,7 +110,7 @@ pub(crate) fn classify(source: &str, event: &Event) -> Option<Kind> {
         EventKind::BlockBody(_) => Kind::BlockString,
         EventKind::Scalar(scalar) => {
             let kind = match scalar.style {
-                ScalarStyle::Plain => plain_scalar(event.text(source)),
+                ScalarStyle::Plain => plain_scalar(span_text(source, event.span)),
                 ScalarStyle::SingleQuoted | ScalarStyle::DoubleQuoted => Kind::String,
             };
             kind.with_key_role(event.is_key)

@@ -1,8 +1,8 @@
-//! A lightweight, SAX-style, event-driven YAML parser.
+//! Parse YAML as a stream of syntax events.
 //!
-//! [`parse`] walks a complete UTF-8 string and calls an [`EventSink`] as
-//! scalars and structural boundaries become known. The parser builds no
-//! syntax tree and does not resolve tags or decode scalar values.
+//! Use [`parse`] with a closure or [`parse_with`] with a custom [`Sink`].
+//! Events refer to the original UTF-8 source through byte spans. The parser
+//! builds no syntax tree and does not resolve tags or decode scalar values.
 //!
 //! Parsing is tolerant of incomplete documents. A closing flow delimiter
 //! closes the innermost flow collection, even on a mismatch. Open collections
@@ -10,31 +10,66 @@
 //! imply that the source is valid YAML.
 //!
 //! ```
-//! use lumink_yaml_parser::{Event, EventKind, parse};
+//! use lumink_yaml_parser::{Event, EventKind, Sink, Span, parse_with, span_text};
 //!
-//! let source = "items: [tea, coffee]\n";
-//! let mut values = Vec::new();
-//! parse(source, &mut |event: Event| {
-//!     if matches!(event.kind, EventKind::Scalar(_)) && !event.is_key {
-//!         values.push(event.text(source));
+//! struct Comments(Vec<Span>);
+//!
+//! impl Sink for Comments {
+//!     fn event(&mut self, event: Event) {
+//!         if event.kind == EventKind::Comment {
+//!             self.0.push(event.span);
+//!         }
 //!     }
-//! });
-//! assert_eq!(values, ["tea", "coffee"]);
+//! }
+//!
+//! let source = "items: [tea, coffee] # menu\n";
+//! let mut comments = Comments(Vec::new());
+//! parse_with(source, &mut comments);
+//! assert_eq!(span_text(source, comments.0[0]), "# menu");
 //! ```
 
-use std::range::Range;
+#![forbid(unsafe_code)]
 
 mod parser;
 
-pub use parser::parse;
+pub use parser::parse_with;
 
-/// Receives events synchronously in source order. Closures can also be sinks.
-pub trait EventSink {
-    fn emit(&mut self, event: Event);
+/// Half-open UTF-8 byte offsets into the original input.
+pub type Span = std::range::Range<u32>;
+
+/// Byte length of the optional UTF-8 BOM skipped at the start of the stream.
+/// Event spans still refer to the original input, including this prefix.
+pub fn bom_len(source: &str) -> usize {
+    if source.starts_with('\u{feff}') {
+        '\u{feff}'.len_utf8()
+    } else {
+        0
+    }
 }
 
-impl<F: FnMut(Event)> EventSink for F {
-    fn emit(&mut self, event: Event) {
+/// Read the original spelling of a source span or a `start..end` range.
+pub fn span_text(source: &str, span: impl Into<Span>) -> &str {
+    let span = span.into();
+    &source[span.start as usize..span.end as usize]
+}
+
+/// Parse a YAML stream, calling `emit` for each event in source order.
+///
+/// # Panics
+///
+/// Panics before emitting any events if the input exceeds [`u32::MAX`] bytes.
+pub fn parse(source: &str, mut emit: impl FnMut(Event)) {
+    parse_with(source, &mut emit);
+}
+
+/// Receives events synchronously in source order. Closures can also be sinks.
+pub trait Sink {
+    fn event(&mut self, event: Event);
+}
+
+impl<F: FnMut(Event)> Sink for F {
+    #[inline]
+    fn event(&mut self, event: Event) {
         self(event);
     }
 }
@@ -43,23 +78,16 @@ impl<F: FnMut(Event)> EventSink for F {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct Event {
     pub kind: EventKind,
-    /// Half-open UTF-8 byte offsets. Implicit collection boundaries and
-    /// empty block bodies may have zero width. Intervening whitespace stays
-    /// in the source and can be read between consecutive ranges.
-    pub range: Range<u32>,
+    /// Implicit collection boundaries and empty block bodies may have
+    /// zero width. Whitespace between events can be read with [`span_text`].
+    pub span: Span,
     /// Whether the parser recognized this node as a key when it began.
+    /// An empty key can carry its role on a tag or anchor. Otherwise,
+    /// properties leave the key role to the node they describe.
     /// Children retain their roles inside a collection key. For implicit
     /// pairs in flow sequences, a later colon can establish a key after
     /// the node was emitted. The separator is always a separate event.
     pub is_key: bool,
-}
-
-impl Event {
-    /// Borrow the original spelling from the source passed to [`parse`].
-    #[must_use]
-    pub fn text<'a>(&self, source: &'a str) -> &'a str {
-        &source[self.range.start as usize..self.range.end as usize]
-    }
 }
 
 /// YAML syntax in source order, including comments and explicit indicators.
@@ -74,7 +102,7 @@ pub enum EventKind {
         kind: CollectionKind,
         style: CollectionStyle,
     },
-    /// The closing delimiter in flow style, or an empty range for a
+    /// The closing delimiter in flow style, or an empty span for a
     /// dedent, implicit end or recovery boundary.
     CollectionEnd,
     /// A block sequence's `-` indicator.
@@ -112,7 +140,7 @@ pub enum CollectionStyle {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct Scalar {
     pub style: ScalarStyle,
-    /// The source range contains a physical CR or LF, including during recovery.
+    /// The source span contains a physical CR or LF, including during recovery.
     pub multiline: bool,
     /// The spelling contains a doubled single quote or a double-quoted
     /// backslash. The following escape may be invalid or incomplete.
@@ -131,7 +159,18 @@ pub enum ScalarStyle {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct BlockBody {
     pub content_indent: u32,
-    pub explicit_indent: bool,
+    pub indent_kind: BlockIndent,
+}
+
+/// How the parser determined a block scalar's content indentation.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum BlockIndent {
+    /// The header specifies an indentation indicator.
+    Explicit,
+    /// The first non-empty line determines the indentation.
+    Detected,
+    /// With no indicator or content, use the longest line of spaces.
+    Empty,
 }
 
 #[cfg(test)]

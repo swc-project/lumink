@@ -3,7 +3,7 @@
 use std::cmp::Reverse;
 
 use crate::{
-    parser::{self, CollectionKind, Event, EventKind, EventSink},
+    parser::{self, CollectionKind, Event, EventKind, Sink},
     token::{self, Kind},
 };
 use lumink_core::{ByteRange, InvalidOutput, VscodeSyntax};
@@ -93,10 +93,10 @@ impl Writer<'_> {
     }
 }
 
-impl EventSink for Writer<'_> {
-    fn emit(&mut self, event: Event) {
-        let start = event.range.start;
-        let end = event.range.end;
+impl Sink for Writer<'_> {
+    fn event(&mut self, event: Event) {
+        let start = event.span.start;
+        let end = event.span.end;
         self.gap(start);
         match event.kind {
             EventKind::DocumentStart => {
@@ -122,7 +122,7 @@ impl EventSink for Writer<'_> {
                 context.multiline = scalar.multiline;
                 context.has_escapes = scalar.has_escapes;
             }
-            self.facts.push((kind, event.range, context));
+            self.facts.push((kind, event.span, context));
         }
         self.cursor = end;
     }
@@ -159,11 +159,14 @@ fn transition(event: &Event) -> Option<SyntaxEvent> {
 
 pub(super) fn project(source: &str) -> Result<VscodeSyntax, InvalidOutput> {
     let size = u32::try_from(source.len()).map_err(|_| InvalidOutput::SourceTooLarge)?;
+    let start = parser::bom_len(source) as u32;
     let mut writer = Writer {
         source,
+        structure: Structure::new(start),
+        cursor: start,
         ..Writer::default()
     };
-    parser::parse(source, &mut writer);
+    parser::parse_with(source, &mut writer);
     writer.gap(size);
     writer.end(size);
     writer

@@ -6,7 +6,7 @@ use super::{
     tag::{self, Directive, ReservedWord, Version},
 };
 use crate::{
-    parser::{BlockBody, CollectionStyle, Scalar, ScalarStyle},
+    parser::{BlockBody, BlockIndent, CollectionStyle, Scalar, ScalarStyle},
     token::skip_trivia,
 };
 use lumink_core::ByteRange;
@@ -90,6 +90,13 @@ pub(super) struct Structure {
 }
 
 impl Structure {
+    pub(super) fn new(line_start: u32) -> Self {
+        Self {
+            line_start,
+            ..Self::default()
+        }
+    }
+
     pub(super) fn context(&self) -> Context {
         Context {
             has_escapes: false,
@@ -161,7 +168,7 @@ impl Structure {
         }
     }
 
-    fn block_body(&mut self, source: &str, start: u32, end: u32, header: BlockBody) {
+    fn block_body(&mut self, source: &str, start: u32, end: u32, body: BlockBody) {
         let Some(id) = self.block_scalar.take() else {
             return;
         };
@@ -169,18 +176,8 @@ impl Structure {
             self.close(id, end);
             return;
         }
-        // An explicit column is relative to the parent block. Extra spaces
-        // on the first content line are already part of the string.
-        let mut content_indent = header.content_indent;
-        if header.explicit_indent
-            && let Some(header_bytes) = source
-                .as_bytes()
-                .get(indices((self.layers[id].range.start..start).into()))
-            && let Some(&digit) = header_bytes.iter().take(3).find(|b| b.is_ascii_digit())
-        {
-            let parent = self.frames.last().map_or(0, |frame| frame.column);
-            content_indent = parent + u32::from(digit - b'0');
-        }
+        let explicit = body.indent_kind == BlockIndent::Explicit;
+        let mut content_indent = body.content_indent;
         let mut first_content = true;
         let mut leading_indent = 0;
         let mut offset = start;
@@ -191,7 +188,7 @@ impl Structure {
             let line_end = offset + line.len() as u32;
             let text = line.trim_start_matches(' ');
             let spaces = (line.len() - text.len()) as u32;
-            if first_content && !header.explicit_indent {
+            if first_content && !explicit {
                 // Initial empty lines establish a lower bound on the
                 // indentation of the first non-empty line.
                 leading_indent = leading_indent.max(spaces);
@@ -202,8 +199,7 @@ impl Structure {
             let indent_end = offset + indent;
             let scalar_start = self.write_block_columns(offset, indent, 0);
             if scalar_start < indent_end {
-                let scopes: Scopes = if header.explicit_indent || (first_content && !underindented)
-                {
+                let scopes: Scopes = if explicit || (first_content && !underindented) {
                     scopes!("punctuation.whitespace.indentation.yaml")
                 } else {
                     scopes!(
@@ -232,7 +228,7 @@ impl Structure {
         {
             self.line_start = end;
         }
-        let stop = if header.explicit_indent {
+        let stop = if explicit {
             end
         } else {
             self.block_scope_end(source, end)

@@ -1,6 +1,6 @@
 //! Ordered captures for the Zed YAML highlight query.
 use crate::{
-    parser::{self, Event, EventKind},
+    parser::{self, EventKind},
     token::{Kind, classify, quote_escapes, skip_trivia},
 };
 use lumink_core::{Capture, CaptureId};
@@ -70,12 +70,12 @@ pub(super) fn project(source: &str) -> Vec<Capture> {
         }
     };
     let mut block: Option<usize> = None;
-    parser::parse(source, &mut |event: Event| {
+    parser::parse(source, |event| {
         let Some(kind) = classify(source, &event) else {
             return;
         };
-        let token = event.text(source);
-        let range = event.range;
+        let range = event.span;
+        let token = parser::span_text(source, range);
         let end = range.end as usize;
         let kind = if kind == Kind::Key && ends_flow_entry(source.as_bytes(), end) {
             Kind::String

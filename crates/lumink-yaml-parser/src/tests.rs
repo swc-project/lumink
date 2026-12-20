@@ -1,4 +1,60 @@
-use super::*;
+use super::{
+    BlockBody, BlockIndent, CollectionKind, CollectionStyle, Event, EventKind, Scalar, ScalarStyle,
+    parse, span_text,
+};
+use CollectionKind::{Mapping, Sequence};
+use CollectionStyle::{Block, Flow};
+use ScalarStyle::{DoubleQuoted, Plain, SingleQuoted};
+
+fn record(source: &str) -> Vec<Event> {
+    let mut out = Vec::new();
+    let mut cursor = 0;
+    let mut depth = 0usize;
+    parse(source, |event| {
+        assert!(event.span.start >= cursor);
+        cursor = event.span.end;
+        let text = span_text(source, event.span);
+        match event.kind {
+            EventKind::CollectionStart { .. } => depth += 1,
+            EventKind::CollectionEnd => depth = depth.checked_sub(1).unwrap(),
+            EventKind::Scalar(scalar) => {
+                assert_eq!(scalar.multiline, text.contains(['\r', '\n']));
+            }
+            _ => {}
+        }
+        out.push(event);
+    });
+    assert_eq!(depth, 0);
+    out
+}
+
+fn events(source: &str) -> Vec<(EventKind, &str, bool)> {
+    record(source)
+        .into_iter()
+        .map(|event| (event.kind, span_text(source, event.span), event.is_key))
+        .collect()
+}
+
+fn scalar_roles<'a>(events: &[(EventKind, &'a str, bool)]) -> Vec<(&'a str, bool)> {
+    events
+        .iter()
+        .filter_map(|&(kind, text, key)| {
+            matches!(kind, EventKind::Scalar(_)).then_some((text, key))
+        })
+        .collect()
+}
+
+fn single_scalar(source: &str) -> Scalar {
+    let [(EventKind::Scalar(scalar), text, false)] = events(source)[..] else {
+        panic!("expected a single scalar");
+    };
+    assert_eq!(text, source);
+    scalar
+}
+
+fn collection(kind: CollectionKind, style: CollectionStyle) -> EventKind {
+    EventKind::CollectionStart { kind, style }
+}
 
 fn scalar(style: ScalarStyle) -> EventKind {
     EventKind::Scalar(Scalar {
@@ -8,92 +64,185 @@ fn scalar(style: ScalarStyle) -> EventKind {
     })
 }
 
-fn events(source: &str) -> Vec<(EventKind, &str, bool)> {
-    let mut out = Vec::new();
-    let mut cursor = 0;
-    let mut depth = 0usize;
-    parse(source, &mut |event: Event| {
-        assert!(event.range.start >= cursor);
-        cursor = event.range.end;
-        match event.kind {
-            EventKind::CollectionStart { .. } => depth += 1,
-            EventKind::CollectionEnd => depth = depth.checked_sub(1).unwrap(),
-            _ => {}
-        }
-        out.push((event.kind, event.text(source), event.is_key));
-    });
-    assert_eq!(depth, 0);
-    out
-}
-
 #[test]
-fn multiline_ranges_count_utf8_bytes_and_both_crlf_bytes() {
+fn source_spans() {
+    let source = "\u{feff}a: b\n";
+    let result = record(source);
+    assert_eq!(result[1].span, (3..4).into());
+    assert_eq!(span_text(source, result[1].span), "a");
+
     let source = "# 茶\r\n'一\r\n 二'";
-    let mut value = None;
-    parse(source, &mut |event: Event| {
-        if matches!(event.kind, EventKind::Scalar(_)) {
-            value = Some(event);
-        }
-    });
-    let value = value.unwrap();
-    assert_eq!(value.range, (7_u32..18).into());
-    assert_eq!(value.text(source), "'一\r\n 二'");
+    let result = record(source);
+    assert_eq!(result[0].span, (0..5).into());
+    assert_eq!(result[1].span, (7..18).into());
+    assert_eq!(
+        span_text(source, result[0].span.end..result[1].span.start),
+        "\r\n"
+    );
+    assert_eq!(span_text(source, result[1].span), "'一\r\n 二'");
+
+    let source = "x: a\n\nnext: b\n";
+    let result = record(source);
+    assert_eq!(span_text(source, result[3].span), "a");
+    assert_eq!(result.last().unwrap().span, (14..14).into());
+
+    let result = events("x: a\r\n  b\n");
+    assert_eq!(scalar_roles(&result), [("x", true), ("a\r\n  b", false)]);
+
+    let result = events("[alpha\n , beta\n gamma]");
+    assert_eq!(
+        scalar_roles(&result),
+        [("alpha", false), ("beta\n gamma", false)]
+    );
 }
 
 #[test]
-fn nested_collections_emit_boundaries_and_scalar_roles_in_source_order() {
+fn nested_collections() {
     use EventKind::*;
-    let source = "- 名称: ['tea', \"珈琲\"] # menu\r\n";
+
+    let result = events("- 名称: ['tea', \"珈琲\"] # menu\r\n");
     assert_eq!(
-        events(source),
+        result,
         [
-            (
-                CollectionStart {
-                    kind: CollectionKind::Sequence,
-                    style: CollectionStyle::Block
-                },
-                "",
-                false
-            ),
+            (collection(Sequence, Block), "", false),
             (SequenceEntry, "-", false),
-            (
-                CollectionStart {
-                    kind: CollectionKind::Mapping,
-                    style: CollectionStyle::Block
-                },
-                "",
-                false
-            ),
-            (scalar(ScalarStyle::Plain), "名称", true),
+            (collection(Mapping, Block), "", false),
+            (scalar(Plain), "名称", true),
             (MappingValue, ":", false),
-            (
-                CollectionStart {
-                    kind: CollectionKind::Sequence,
-                    style: CollectionStyle::Flow
-                },
-                "[",
-                false
-            ),
-            (scalar(ScalarStyle::SingleQuoted), "'tea'", false),
+            (collection(Sequence, Flow), "[", false),
+            (scalar(SingleQuoted), "'tea'", false),
             (FlowEntry, ",", false),
-            (scalar(ScalarStyle::DoubleQuoted), "\"珈琲\"", false),
+            (scalar(DoubleQuoted), "\"珈琲\"", false),
             (CollectionEnd, "]", false),
             (Comment, "# menu", false),
             (CollectionEnd, "", false),
             (CollectionEnd, "", false),
         ]
     );
+
+    let result = events("root: [{*a : [!tag x, &b y], tail: z}, 'pair':value, plain:word]\n");
+    assert!(result.contains(&(Alias, "*a", true)));
+    assert!(result.contains(&(Tag, "!tag", false)));
+    assert!(result.contains(&(Anchor, "&b", false)));
+    assert_eq!(
+        scalar_roles(&result),
+        [
+            ("root", true),
+            ("x", false),
+            ("y", false),
+            ("tail", true),
+            ("z", false),
+            ("'pair'", true),
+            ("value", false),
+            ("plain:word", false),
+        ]
+    );
 }
 
 #[test]
-fn flow_continuations_and_nested_quoted_delimiters_keep_their_roles() {
-    let source = "[? multi\n key : value, true\n story, {field\n %: 1\n}, last\n# note\n]";
-    let scalars = events(source)
-        .into_iter()
-        .filter_map(|(kind, text, key)| matches!(kind, EventKind::Scalar(_)).then_some((text, key)))
-        .collect::<Vec<_>>();
+fn collection_keys() {
+    let result = events("?\n  [a, b]\n: value\n");
+    assert!(result.contains(&(collection(Sequence, Flow), "[", true)));
     assert_eq!(
-        scalars,
+        scalar_roles(&result),
+        [("a", false), ("b", false), ("value", false)]
+    );
+
+    let result = events("? # key\n  - a\n  - b\n: 1\n");
+    assert!(result.contains(&(collection(Sequence, Block), "", true)));
+    assert_eq!(
+        scalar_roles(&result),
+        [("a", false), ("b", false), ("1", false)]
+    );
+
+    let result = events("?\n- a\n: value\nnext:\n- b\n");
+    assert_eq!(result[2], (collection(Sequence, Block), "", true));
+    assert_eq!(result[10], (collection(Sequence, Block), "", false));
+    assert_eq!(
+        scalar_roles(&result),
+        [("a", false), ("value", false), ("next", true), ("b", false)]
+    );
+
+    let result = events("{[a, b]: 1}");
+    assert!(result.contains(&(collection(Sequence, Flow), "[", true)));
+    assert_eq!(
+        scalar_roles(&result),
+        [("a", false), ("b", false), ("1", false)]
+    );
+
+    let result = events("[? [a, b] : 1]");
+    assert!(result.contains(&(EventKind::MappingKey, "?", false)));
+    assert!(result.contains(&(collection(Sequence, Flow), "[", true)));
+    assert_eq!(
+        scalar_roles(&result),
+        [("a", false), ("b", false), ("1", false)]
+    );
+
+    let result = events("? - a\n  - b\n: 1\n");
+    assert!(result.contains(&(collection(Sequence, Block), "", true)));
+    assert_eq!(
+        scalar_roles(&result),
+        [("a", false), ("b", false), ("1", false)]
+    );
+
+    let result = events("? ? - a\n");
+    assert_eq!(
+        &result[..6],
+        &[
+            (collection(Mapping, Block), "", false),
+            (EventKind::MappingKey, "?", false),
+            (collection(Mapping, Block), "", true),
+            (EventKind::MappingKey, "?", false),
+            (collection(Sequence, Block), "", true),
+            (EventKind::SequenceEntry, "-", false),
+        ]
+    );
+    assert_eq!(scalar_roles(&result), [("a", false)]);
+
+    let result = events("[rock 'n roll]: genre\n");
+    assert!(result.contains(&(collection(Sequence, Flow), "[", true)));
+    assert!(result.contains(&(EventKind::MappingValue, ":", false)));
+    assert_eq!(
+        scalar_roles(&result),
+        [("rock 'n roll", false), ("genre", false)]
+    );
+
+    let result = events("&key [x, {y: ']'}] : value\n");
+    assert_eq!(result[1], (EventKind::Anchor, "&key", false));
+    assert_eq!(result[2], (collection(Sequence, Flow), "[", true));
+    assert_eq!(result[result.len() - 2], (scalar(Plain), "value", false));
+
+    let result = events("{*name : one}");
+    assert!(result.contains(&(EventKind::Alias, "*name", true)));
+
+    let result = events("{!!str : value}");
+    assert_eq!(result[1], (EventKind::Tag, "!!str", true));
+
+    let result = events("{&key !!str : value}");
+    assert_eq!(result[1], (EventKind::Anchor, "&key", true));
+    assert_eq!(result[2], (EventKind::Tag, "!!str", false));
+
+    let result = events("{? !!str # key\n  : value}");
+    assert!(result.contains(&(EventKind::Tag, "!!str", true)));
+    assert!(result.contains(&(EventKind::Comment, "# key", false)));
+
+    let result = events("{? !!str\n  name : value}");
+    assert!(result.contains(&(EventKind::Tag, "!!str", false)));
+    assert_eq!(scalar_roles(&result), [("name", true), ("value", false)]);
+
+    let result = events("[!!str , !!str : value]");
+    assert_eq!(result[1], (EventKind::Tag, "!!str", false));
+    assert_eq!(result[3], (EventKind::Tag, "!!str", true));
+
+    let result = events("{name: !!str }");
+    assert!(result.contains(&(EventKind::Tag, "!!str", false)));
+}
+
+#[test]
+fn flow_entries() {
+    let result = events("[? multi\n key : value, true\n story, {field\n %: 1\n}, last\n# note\n]");
+    assert_eq!(
+        scalar_roles(&result),
         [
             ("multi\n key", true),
             ("value", false),
@@ -104,68 +253,20 @@ fn flow_continuations_and_nested_quoted_delimiters_keep_their_roles() {
         ]
     );
 
-    let source = "&key [x, {y: ']'}] : value\n";
-    let syntax = events(source);
-    assert_eq!(syntax[1], (EventKind::Anchor, "&key", false));
-    assert_eq!(
-        syntax[2],
-        (
-            EventKind::CollectionStart {
-                kind: CollectionKind::Sequence,
-                style: CollectionStyle::Flow,
-            },
-            "[",
-            true
-        )
-    );
-    assert_eq!(
-        syntax[syntax.len() - 2],
-        (scalar(ScalarStyle::Plain), "value", false)
-    );
-}
-
-#[test]
-fn only_sequence_items_fold_indented_dashes() {
-    let source = concat!(
-        "- alpha\n  - beta\n- key: gamma\n    - delta\n",
-        "---\n? - first\n   - second\n: - outer\n   - inner\n",
-    );
-    let scalars = events(source)
-        .into_iter()
-        .filter_map(|(kind, text, _)| matches!(kind, EventKind::Scalar(_)).then_some(text))
-        .collect::<Vec<_>>();
-    assert_eq!(
-        scalars,
-        [
-            "alpha\n  - beta",
-            "key",
-            "gamma",
-            "delta",
-            "first\n   - second",
-            "outer\n   - inner",
-        ]
-    );
-}
-
-#[test]
-fn multiline_flow_keys_keep_escapes_from_intermediate_lines() {
-    let syntax = events("[\"first\n  second\\n\n  third\":value]");
-    assert!(syntax.contains(&(
+    let result = events("[\"first\n  second\\n\n  third\":value]");
+    assert!(result.contains(&(
         EventKind::Scalar(Scalar {
-            style: ScalarStyle::DoubleQuoted,
+            style: DoubleQuoted,
             multiline: true,
             has_escapes: true,
         }),
         "\"first\n  second\\n\n  third\"",
         true,
     )));
-    assert!(syntax.contains(&(scalar(ScalarStyle::Plain), "value", false)));
-}
+    assert!(result.contains(&(scalar(Plain), "value", false)));
 
-#[test]
-fn comments_preserve_adjacent_flow_values_but_commas_reset_them() {
-    let syntax = events("['key' # gap\r\n :value, [a] # gap\n :other, 'x', :plain, plain:word]");
-    let tokens = syntax
+    let result = events("['key' # gap\r\n :value, [a] # gap\n :other, 'x', :plain, plain:word]");
+    let tokens = result
         .into_iter()
         .filter_map(|(kind, text, _)| {
             matches!(kind, EventKind::Scalar(_) | EventKind::MappingValue).then_some(text)
@@ -188,140 +289,168 @@ fn comments_preserve_adjacent_flow_values_but_commas_reset_them() {
 }
 
 #[test]
-fn block_body_indent_is_relative_to_the_owner_across_property_lines() {
-    let source = "outer:\n  nested:\n     !tag\n# note\n    >1\n   body\n  sibling: ok\n";
-    let syntax = events(source);
-    assert!(syntax.contains(&(EventKind::Tag, "!tag", false)));
-    assert!(syntax.contains(&(EventKind::BlockHeader, ">1", false)));
-    assert!(syntax.contains(&(
+fn block_sequences() {
+    let result = events("- alpha\n  - beta\n- key: gamma\n    - delta\n");
+    assert_eq!(
+        scalar_roles(&result),
+        [
+            ("alpha\n  - beta", false),
+            ("key", true),
+            ("gamma\n    - delta", false)
+        ]
+    );
+
+    let result = events("? - first\n   - second\n: - outer\n   - inner\n");
+    assert_eq!(
+        scalar_roles(&result),
+        [("first\n   - second", false), ("outer\n   - inner", false)]
+    );
+}
+
+#[test]
+fn block_scalars() {
+    let result = events("outer:\n  nested:\n     !tag\n# note\n    >1\n   body\n  sibling: ok\n");
+    assert!(result.contains(&(EventKind::Tag, "!tag", false)));
+    assert!(result.contains(&(EventKind::BlockHeader, ">1", false)));
+    assert!(result.contains(&(
         EventKind::BlockBody(BlockBody {
             content_indent: 3,
-            explicit_indent: true,
+            indent_kind: BlockIndent::Explicit,
         }),
         "   body\n",
         false
     )));
-    assert!(syntax.contains(&(scalar(ScalarStyle::Plain), "sibling", true)));
+    assert!(result.contains(&(scalar(Plain), "sibling", true)));
+
+    let result = events("a: |\r  one\r\n  二\nb: 42\r");
+    assert!(result.contains(&(
+        EventKind::BlockBody(BlockBody {
+            content_indent: 2,
+            indent_kind: BlockIndent::Detected,
+        }),
+        "  one\r\n  二\n",
+        false
+    )));
+    assert!(result.contains(&(scalar(Plain), "b", true)));
+    assert!(result.contains(&(scalar(Plain), "42", false)));
+
+    let result = events("body: |\n                \tfirst\n                二\nend: value\n");
+    assert!(result.contains(&(
+        EventKind::BlockBody(BlockBody {
+            content_indent: 16,
+            indent_kind: BlockIndent::Detected,
+        }),
+        "                \tfirst\n                二\n",
+        false
+    )));
+    assert!(result.contains(&(scalar(Plain), "end", true)));
+
+    let result = events("- >\n \t\n  detected\n x\n- next\n");
+    assert!(result.contains(&(
+        EventKind::BlockBody(BlockBody {
+            content_indent: 1,
+            indent_kind: BlockIndent::Detected,
+        }),
+        " \t\n  detected\n x\n",
+        false
+    )));
+    assert_eq!(scalar_roles(&result), [("next", false)]);
+
+    let result = events("- |+\n   \n \n");
+    assert!(result.contains(&(
+        EventKind::BlockBody(BlockBody {
+            content_indent: 3,
+            indent_kind: BlockIndent::Empty,
+        }),
+        "   \n \n",
+        false
+    )));
 }
 
 #[test]
-fn document_markers_require_separation_and_column_zero() {
-    let syntax = events("---text\n...more\n---\n  ...\n...\n");
+fn documents() {
+    use EventKind::{Comment, Directive, DocumentEnd, DocumentStart};
+
+    let result = record("\u{feff}---\na\n");
+    assert_eq!(result[0].kind, DocumentStart);
+    assert_eq!(result[0].span, (3..6).into());
+
+    let result = events("%YAML 1.2 # version\n---\nx\n...\n");
     assert_eq!(
-        syntax,
+        result,
+        [
+            (Directive, "%YAML 1.2", false),
+            (Comment, "# version", false),
+            (DocumentStart, "---", false),
+            (scalar(Plain), "x", false),
+            (DocumentEnd, "...", false),
+        ]
+    );
+
+    let result = events("\u{feff}%TAG !e!\t!example/\n---\n");
+    assert_eq!(result[0], (Directive, "%TAG !e!\t!example/", false));
+
+    let result = events("\t%YAML 1.1\n---\nflag: on");
+    assert_eq!(result[0], (scalar(Plain), "%YAML 1.1", false));
+    assert_eq!(result[1], (DocumentStart, "---", false));
+
+    let result = events("\t %TAG !e! !example/\n");
+    assert_eq!(result, [(scalar(Plain), "%TAG !e! !example/", false)]);
+
+    let result = events("---text\n...more\n---\n  ...\n...\n");
+    assert_eq!(
+        result,
         [
             (
                 EventKind::Scalar(Scalar {
-                    style: ScalarStyle::Plain,
+                    style: Plain,
                     multiline: true,
                     has_escapes: false,
                 }),
                 "---text\n...more",
                 false,
             ),
-            (EventKind::DocumentStart, "---", false),
-            (scalar(ScalarStyle::Plain), "...", false),
-            (EventKind::DocumentEnd, "...", false),
+            (DocumentStart, "---", false),
+            (scalar(Plain), "...", false),
+            (DocumentEnd, "...", false),
         ]
     );
 }
 
 #[test]
-fn document_markers_close_unfinished_quotes_and_collections() {
-    let syntax = events("a: [\"unfinished\n---\n- x\n...\n");
-    let at = syntax
-        .iter()
-        .position(|(kind, _, _)| *kind == EventKind::DocumentStart)
-        .unwrap();
+fn recovery() {
+    use EventKind::{CollectionEnd, DocumentEnd, DocumentStart};
+
+    let result = events("a: [\"unfinished\n---\n- x\n...\n");
     assert_eq!(
-        syntax[at - 3..at],
+        result[4..8],
         [
             (
-                EventKind::Scalar(crate::Scalar {
-                    style: ScalarStyle::DoubleQuoted,
+                EventKind::Scalar(Scalar {
+                    style: DoubleQuoted,
                     multiline: true,
                     has_escapes: false,
                 }),
                 "\"unfinished\n",
                 false
             ),
-            (EventKind::CollectionEnd, "", false),
-            (EventKind::CollectionEnd, "", false),
+            (CollectionEnd, "", false),
+            (CollectionEnd, "", false),
+            (DocumentStart, "---", false),
         ]
     );
-    assert_eq!(syntax.last(), Some(&(EventKind::DocumentEnd, "...", false)));
-}
+    assert_eq!(result.last(), Some(&(DocumentEnd, "...", false)));
 
-#[test]
-fn collection_keys_keep_their_role_without_marking_sequence_items_as_keys() {
-    use EventKind::*;
-    for source in ["{[a, b]: 1}", "[? [a, b] : 1]", "? - a\n  - b\n: 1\n"] {
-        let syntax = events(source);
-        assert!(
-            syntax.iter().any(|(kind, _, key)| *key
-                && matches!(
-                    kind,
-                    CollectionStart {
-                        kind: CollectionKind::Sequence,
-                        ..
-                    }
-                )),
-            "{source}"
-        );
-        assert!(syntax.contains(&(scalar(ScalarStyle::Plain), "a", false)));
-        assert!(syntax.contains(&(scalar(ScalarStyle::Plain), "b", false)));
-    }
-    assert!(events("{*name : one}").contains(&(Alias, "*name", true)));
-}
+    let result = events("[{key: value]");
+    assert_eq!(
+        result[result.len() - 2..],
+        [(CollectionEnd, "]", false), (CollectionEnd, "", false)]
+    );
 
-#[test]
-fn mixed_line_endings_preserve_block_boundaries_and_original_bytes() {
-    let source = "a: |\r  one\r\n  二\nb: 42\r";
-    let syntax = events(source);
-    assert!(syntax.iter().any(|(kind, text, _)| {
-        matches!(kind, EventKind::BlockBody(_)) && *text == "  one\r\n  二\n"
-    }));
-    assert!(syntax.contains(&(scalar(ScalarStyle::Plain), "b", true)));
-    assert!(syntax.contains(&(scalar(ScalarStyle::Plain), "42", false)));
-}
-
-#[test]
-fn plain_scalar_separators_can_cross_a_word_boundary() {
-    let syntax = events("abcdefg: abcdefg:word # note\n");
-    assert!(syntax.contains(&(scalar(ScalarStyle::Plain), "abcdefg", true)));
-    assert!(syntax.contains(&(scalar(ScalarStyle::Plain), "abcdefg:word", false)));
-    assert!(syntax.contains(&(EventKind::Comment, "# note", false)));
-}
-
-#[test]
-fn scalar_boundaries_preserve_embedded_delimiters_and_escapes() {
-    let syntax =
-        events("[https://example.org/a#b, '1234567''ok', \"123456789abcdef\\\"ok\"] # tail\r\n");
-    assert!(syntax.contains(&(scalar(ScalarStyle::Plain), "https://example.org/a#b", false)));
-    assert!(syntax.contains(&(
-        EventKind::Scalar(crate::Scalar {
-            style: ScalarStyle::SingleQuoted,
-            multiline: false,
-            has_escapes: true,
-        }),
-        "'1234567''ok'",
-        false
-    )));
-    assert!(syntax.contains(&(
-        EventKind::Scalar(crate::Scalar {
-            style: ScalarStyle::DoubleQuoted,
-            multiline: false,
-            has_escapes: true,
-        }),
-        "\"123456789abcdef\\\"ok\"",
-        false
-    )));
-    assert!(syntax.contains(&(EventKind::Comment, "# tail", false)));
-
-    let syntax = events("name: \"unfinished\\");
-    assert!(syntax.contains(&(
-        EventKind::Scalar(crate::Scalar {
-            style: ScalarStyle::DoubleQuoted,
+    let result = events("name: \"unfinished\\");
+    assert!(result.contains(&(
+        EventKind::Scalar(Scalar {
+            style: DoubleQuoted,
             multiline: false,
             has_escapes: true,
         }),
@@ -331,82 +460,49 @@ fn scalar_boundaries_preserve_embedded_delimiters_and_escapes() {
 }
 
 #[test]
-fn block_indentation_stops_before_tabs_and_multibyte_text() {
-    let syntax = events("body: |\n                \tfirst\n                二\nend: value\n");
-    assert!(syntax.contains(&(
-        EventKind::BlockBody(BlockBody {
-            content_indent: 16,
-            explicit_indent: false,
-        }),
-        "                \tfirst\n                二\n",
-        false
-    )));
-    assert!(syntax.contains(&(scalar(ScalarStyle::Plain), "end", true)));
-}
-
-#[test]
-fn multiline_tracks_physical_breaks_in_the_emitted_range() {
-    for source in [
-        "x: a\n\nnext: b\n",
-        "x: a\r\n  b\n",
-        "[alpha\n , beta\n gamma]",
-        "x: \"escaped\\n\"",
-        "x: \"open",
-        "x: \"open\r\n---\n",
-        "x: 'a\rb'",
-    ] {
-        for (kind, text, _) in events(source) {
-            if let EventKind::Scalar(scalar) = kind {
-                assert_eq!(scalar.multiline, text.contains(['\r', '\n']), "{text:?}");
-            }
-        }
-    }
-}
-
-#[test]
-fn escape_markers_survive_continuations_and_incomplete_quotes() {
-    for (source, expected) in [
-        ("no\\escape", false),
-        ("'a\\b'", false),
-        ("'it''s'", true),
-        ("'a\r\n b''c'", true),
-        ("\"abc\"", false),
-        ("\"a\\q\"", true),
-        ("\"a\\\r\n b\"", true),
-        ("\"a\n b\\n\"", true),
-        ("\"open\\", true),
-    ] {
-        let [(EventKind::Scalar(scalar), _, _)] = events(source)[..] else {
-            panic!("expected a single scalar in {source:?}");
-        };
-        assert_eq!(scalar.has_escapes, expected, "{source:?}");
-    }
-}
-
-#[test]
-fn nested_flows_restore_the_outer_role_across_properties_and_implicit_pairs() {
-    let syntax =
-        events("root: [{*a : [!tag x, &b y], tail: z}, 'pair':value, plain:word]\n---\nend: yes\n");
-    assert!(syntax.contains(&(EventKind::Alias, "*a", true)));
-    assert!(syntax.contains(&(EventKind::Tag, "!tag", false)));
-    assert!(syntax.contains(&(EventKind::Anchor, "&b", false)));
-    let roles = syntax
-        .into_iter()
-        .filter_map(|(kind, text, key)| matches!(kind, EventKind::Scalar(_)).then_some((text, key)))
-        .collect::<Vec<_>>();
+fn plain_scalars() {
+    let result = events("key:\n    first\n  second\nnext: value\n");
     assert_eq!(
-        roles,
+        scalar_roles(&result),
         [
-            ("root", true),
-            ("x", false),
-            ("y", false),
-            ("tail", true),
-            ("z", false),
-            ("'pair'", true),
-            ("value", false),
-            ("plain:word", false),
-            ("end", true),
-            ("yes", false),
+            ("key", true),
+            ("first\n  second", false),
+            ("next", true),
+            ("value", false)
         ]
     );
+
+    let result = events("key: abc\n  ? question\n");
+    assert_eq!(
+        scalar_roles(&result),
+        [("key", true), ("abc\n  ? question", false)]
+    );
+
+    let result = events("abcdefg: abcdefg:word # note\n");
+    assert!(result.contains(&(scalar(Plain), "abcdefg", true)));
+    assert!(result.contains(&(scalar(Plain), "abcdefg:word", false)));
+    assert!(result.contains(&(EventKind::Comment, "# note", false)));
+
+    let result = events("[https://example.org/a#b] # tail\r\n");
+    assert!(result.contains(&(scalar(Plain), "https://example.org/a#b", false)));
+    assert!(result.contains(&(EventKind::Comment, "# tail", false)));
+
+    assert!(!single_scalar("no\\escape").has_escapes);
+}
+
+#[test]
+fn quoted_scalars() {
+    assert!(!single_scalar("'a\\b'").has_escapes);
+    assert!(single_scalar("'1234567''ok'").has_escapes);
+    assert!(single_scalar("'a\r\n b''c'").has_escapes);
+    assert!(single_scalar("'a\rb'").multiline);
+
+    assert!(!single_scalar("\"abc\"").has_escapes);
+    assert!(single_scalar("\"123456789abcdef\\\"ok\"").has_escapes);
+    assert!(single_scalar("\"a\\q\"").has_escapes);
+    assert!(single_scalar("\"a\\\r\n b\"").has_escapes);
+    assert!(single_scalar("\"a\n b\\n\"").has_escapes);
+    assert!(!single_scalar("\"escaped\\n\"").multiline);
+    assert!(!single_scalar("\"open").multiline);
+    assert!(single_scalar("\"open\\").has_escapes);
 }

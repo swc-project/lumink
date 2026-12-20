@@ -1,5 +1,5 @@
 use lumink_core::{Mode, SyntaxMode, tokenize, tokenize_with_syntax};
-use lumink_language_yaml::Yaml;
+use lumink_language_yaml::{Yaml, parser::span_text};
 use lumink_test_support::{fixtures, textmate};
 use serde_json::Value;
 
@@ -164,6 +164,40 @@ fn indentation_only_switches_versions_between_documents() {
 }
 
 #[test]
+fn only_line_start_directives_change_the_yaml_version() {
+    for (prefix, directive) in [
+        ("", true),
+        ("\u{feff}", true),
+        ("\t", false),
+        ("\u{feff}\t", false),
+    ] {
+        let source = format!("{prefix}%YAML\t1.1\n---\nflag: on");
+        let runs = vscode_runs(&source);
+        let (value, scopes) = runs.last().unwrap();
+        assert_eq!(*value, "on");
+        assert_eq!(scopes.contains(&"meta.1.1.yaml"), directive, "{prefix:?}");
+        assert_eq!(
+            scopes.contains(&"constant.language.boolean.yaml"),
+            directive,
+            "{prefix:?}"
+        );
+
+        // Zed skips directives and highlights a recovered plain scalar as a string.
+        let document = tokenize(&mut Yaml, &source, Mode::SyntaxOnly).unwrap();
+        let marker = document
+            .captures()
+            .unwrap()
+            .iter()
+            .find(|capture| span_text(&source, capture.range) == "%YAML\t1.1");
+        assert_eq!(
+            marker.map(|capture| document.metadata().capture_names[capture.kind.0 as usize]),
+            (!directive).then_some("string"),
+            "{prefix:?}"
+        );
+    }
+}
+
+#[test]
 fn misplaced_version_directives_preserve_the_document_version() {
     for (source, legacy) in [
         ("a: 1\n%YAML 1.1\nb: on", false),
@@ -217,4 +251,36 @@ fn multiline_escapes_and_tag_delimiters_follow_source_order() {
         spans,
         ["%20", ">", "\\n", "  ", "  ", "\\t", "\\ ", "  ", "  "]
     );
+}
+
+#[test]
+fn bom_shifts_source_spans_without_changing_indentation() {
+    let source = "root:\n  nested:\n    - first\n    - second\n  next: true\n";
+    let with_bom = format!("\u{feff}{source}");
+    let offset = '\u{feff}'.len_utf8() as u32;
+    let syntax = SyntaxMode::Vscode;
+    let plain = tokenize_with_syntax(&mut Yaml, source, Mode::SyntaxOnly, syntax).unwrap();
+    let marked = tokenize_with_syntax(&mut Yaml, &with_bom, Mode::SyntaxOnly, syntax).unwrap();
+    let mut runs = marked.vscode_syntax().unwrap().runs();
+    assert_eq!(runs.next().unwrap().0, (0..offset).into());
+    for (span, scopes) in plain.vscode_syntax().unwrap().runs() {
+        let shifted = (span.start + offset..span.end + offset).into();
+        assert_eq!(runs.next(), Some((shifted, scopes)));
+    }
+    assert!(runs.next().is_none());
+}
+
+#[test]
+fn block_scalars_keep_spaces_beyond_the_explicit_indent() {
+    let source = "root:\n  explicit: |2-\n      first\n  detected: |-\n      second\n";
+    let document =
+        tokenize_with_syntax(&mut Yaml, source, Mode::SyntaxOnly, SyntaxMode::Vscode).unwrap();
+    let content: Vec<_> = document
+        .vscode_syntax()
+        .unwrap()
+        .runs()
+        .filter(|(_, stack)| stack.leaf() == Some("string.unquoted.block.yaml"))
+        .map(|(span, _)| span_text(source, span))
+        .collect();
+    assert_eq!(content, ["  first", "second"]);
 }
