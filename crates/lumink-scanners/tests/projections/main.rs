@@ -7,8 +7,11 @@ use lumink_core::{InvalidOutput, Language, Mode, SyntaxMode, TokenStreams, token
 mod config;
 mod csharp;
 mod fsharp;
+mod groovy;
 mod java;
+mod kotlin;
 mod razor;
+mod scala;
 mod stylesheet;
 mod vb;
 

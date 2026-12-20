@@ -102,6 +102,18 @@ fn scanners_recover_at_utf8_boundaries_and_eof() {
         "List<Account> rows = [SELECT Id FROM Account WHERE Name = :名];",
     );
     exercise(
+        groovy::Groovy,
+        "tasks.register('build') { println \"路径 ${file.name}\" }",
+    );
+    exercise(
+        kotlin::Kotlin,
+        "fun hi(名: String) = \"\"\"👋 ${名.trim()}\"\"\"",
+    );
+    exercise(
+        scala::Scala,
+        "case class 人(名: String) { def hello = s\"👋 ${名.trim}\" }",
+    );
+    exercise(
         csharp::CSharp,
         "class C { string M(int 数) => $\"数量 {数:00}\"; }",
     );
