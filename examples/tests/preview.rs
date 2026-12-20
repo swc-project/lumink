@@ -60,7 +60,7 @@ fn ansi_preview_preserves_unicode_and_crlf_for_every_supported_language() {
             ..StylePatch::default()
         },
         vscode_syntax: Some(
-            ["source", "text.html.markdown"]
+            ["source", "text"]
                 .into_iter()
                 .map(|selector| {
                     (
@@ -77,6 +77,37 @@ fn ansi_preview_preserves_unicode_and_crlf_for_every_supported_language() {
     };
     fs::write(&vscode_theme, theme.encode().unwrap()).unwrap();
     for (name, source) in [
+        (".env", "export HOST=\"😀${A}${B}\"\r\n"),
+        (".env.local", "NAME='👋'\r\n"),
+        ("sample.env", "ROOT=$HOME/目录\r\n"),
+        ("sample.ini", "[服务]\r\nport=8080 ; 😀\r\n"),
+        ("style.css", ".标签 { color: var(--c); } /* 😀 */\r\n"),
+        ("style.scss", "$c: blue; .标签 { color: $c; }\r\n"),
+        ("style.less", "@c: blue; .标签 { color: @c; }\r\n"),
+        ("style.sass", ".标签\r\n  color: red\r\n"),
+        ("style.styl", ".标签\r\n  color red\r\n"),
+        ("script.sh", "printf '%s' \"$HOME/示例\"\r\n"),
+        (".bashrc", "export PATH=\"$HOME/示例:$PATH\"\r\n"),
+        (".zshrc", "print -r -- \"$HOME/示例\"\r\n"),
+        ("config.fish", "set -l greeting '你好'\r\n"),
+        ("script.nu", "let name = '你好'\r\n"),
+        ("script.PS1", "Write-Host \"你好 $env:USERNAME\"\r\n"),
+        ("script.cmd", "@echo 你好 %USERNAME%\r\n"),
+        ("Demo.java", "record 记录(String 名字) {} // 👋\r\n"),
+        (
+            "Demo.cls",
+            "public class Demo { String title = '你好'; }\r\n",
+        ),
+        ("build.gradle.kts", "val title = \"你好\"\r\n"),
+        ("build.gradle", "println '你好'\r\n"),
+        ("Jenkinsfile", "node { echo '你好' }\r\n"),
+        ("build.sbt", "name := \"你好\"\r\n"),
+        ("Demo.scala", "val title = \"你好\"\r\n"),
+        ("Demo.cs", "var title = $\"你好 {user.Name}\";\r\n"),
+        ("Demo.fsx", "let title = \"你好\"\r\n"),
+        ("Demo.vb", "Dim title As String = \"你好\"\r\n"),
+        ("Demo.razor", "<b>你好 @User.Name</b>\r\n"),
+        ("Demo.cshtml", "<b>你好 @Model.Name</b>\r\n"),
         (
             "sample.go",
             "package main\r\nfunc main() { println(\"😀\") }\r\n",
@@ -121,7 +152,94 @@ fn ansi_preview_preserves_unicode_and_crlf_for_every_supported_language() {
         ("sample.toml", "title = \"😀\"\r\n[table]\r\nvalue = 42\r\n"),
         ("sample.yaml", "标题: \"😀\"\r\nitems: [true, 42]\r\n"),
         ("sample.yml", "标题: |\r\n  😀\r\n"),
+        ("profile.ksh", "print -r -- \"你好 $HOME\"\r\n"),
+        ("run.bats", "@test \"你好\" { run echo ok; }\r\n"),
+        ("sample.shellsession", "$ echo \"你好\"\r\n"),
+        ("scan.awk", "BEGIN { print \"你好\" }\r\n"),
+        ("fix.sed", "s/hello/你好/g\r\n"),
+        ("Makefile", "all:\r\n\t@echo \"你好 $$USER\"\r\n"),
+        ("Justfile", "hello name:\r\n  echo \"你好 {{name}}\"\r\n"),
+        (
+            "Dockerfile.dev",
+            "FROM alpine\r\nRUN echo \"你好 $HOME\"\r\n",
+        ),
+        (
+            "index.html",
+            "<script type=\"module\">const message = \"你好\";</script>\r\n",
+        ),
+        ("book.xml", "<p lang=\"zh\">你好</p>\r\n"),
+        ("icon.svg", "<svg><text>你好</text></svg>\r\n"),
+        ("page.xhtml", "<html><body>你好</body></html>\r\n"),
+        (
+            "style.xsl",
+            "<xsl:template match=\"/\">你好</xsl:template>\r\n",
+        ),
+        (
+            "page.vue",
+            "<script setup lang=\"ts\">let 值: number = 1</script><template>{{ 值 }}</template>\r\n",
+        ),
+        ("view.wxml", "<view wx:if=\"{{ok}}\">你好</view>\r\n"),
+        (
+            "app.component.html",
+            "<h1 [title]=\"user.name\">你好 {{ user }}</h1>\r\n",
+        ),
+        (
+            "page.astro",
+            "---\r\nconst name = \"你好\";\r\n---\r\n<h1>{name}</h1>\r\n",
+        ),
+        ("page.svelte", "{#if ok}<h1>你好 {name}</h1>{/if}\r\n"),
+        ("page.hbs", "{{#each people}}你好 {{name}}{{/each}}\r\n"),
+        ("page.mustache", "{{#person}}你好 {{name}}{{/person}}\r\n"),
+        ("page.jinja2", "{% if ok %}你好 {{ user }}{% endif %}\r\n"),
+        ("page.njk", "<p>你好 {{ name | upper }}</p>\r\n"),
+        ("view.twig", "你好 {{ user.name|e }}\r\n"),
+        ("page.django.html", "{% trans \"你好\" %}\r\n"),
+        ("product.liquid", "你好 {{ product.title | escape }}\r\n"),
+        ("page.html.erb", "你好 <%= @user.name %>\r\n"),
+        ("page.ejs", "你好 <%= user.name %>\r\n"),
+        ("page.blade.php", "你好 {{ $user->name }}\r\n"),
+        ("page.pug", "p 你好 #{name}\r\n"),
+        ("page.haml", "%p 你好 #{name}\r\n"),
+        ("page.slim", "p 你好 #{name}\r\n"),
+        (
+            "page.templ",
+            "package main\r\ntempl Hello() { <p>你好</p> }\r\n",
+        ),
+        ("query.sql", "SELECT '你好';\r\n"),
+        ("query.pg.sql", "SELECT $$你好$$::text;\r\n"),
+        ("query.mysql.sql", "SELECT '你好' AS `text`;\r\n"),
+        ("query.sqlite.sql", "SELECT '你好', ?1;\r\n"),
+        ("query.tsql", "SELECT N'你好' AS [hello];\r\n"),
+        (
+            "query.plsql",
+            "BEGIN DBMS_OUTPUT.PUT_LINE('你好'); END;\r\n",
+        ),
+        ("query.bqsql", "SELECT '你好' FROM `a.b.c`;\r\n"),
+        ("query.snowflake.sql", "SELECT $$你好$$;\r\n"),
+        ("query.duckdb.sql", "SELECT '你好' AS title;\r\n"),
+        ("query.cql", "SELECT * FROM messages WHERE id = '你好';\r\n"),
+        ("query.cypher", "MATCH (n:Message) RETURN n.名;\r\n"),
+        ("query.kql", "T | where name == \"你好\"\r\n"),
+        ("query.surql", "SELECT * FROM 你好:1;\r\n"),
+        ("query.rq", "SELECT ?名 WHERE { ?名 ?p ?o }\r\n"),
+        ("data.ttl", "<urn:s> <urn:p> \"你好\" .\r\n"),
+        ("main.c", "int main(void){return 0;} // 你好\r\n"),
+        ("main.cpp", "auto label = u8\"你好\";\r\n"),
+        ("main.m", "NSString *label = @\"你好\";\r\n"),
+        ("main.mm", "auto label = @\"你好\";\r\n"),
+        ("kernel.cu", "__global__ void hello() {} // 你好\r\n"),
+        ("kernel.cl", "__kernel void hello() {} // 你好\r\n"),
+        ("CMakeLists.txt", "message(STATUS \"你好\")\r\n"),
+        (
+            "sample.vert",
+            "void main() { gl_Position = vec4(1.0); } // 你好\r\n",
+        ),
+        (
+            "sample.hlsl",
+            "float4 main() : SV_Target { return 1; } // 你好\r\n",
+        ),
         ("sample.md", "# Héllo 😀\r\n\r\n*word*\r\n"),
+        ("scanners.md", include_str!("inputs/scanners.md")),
     ] {
         let path = directory.path().join(name);
         fs::write(&path, source).unwrap();
