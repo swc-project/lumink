@@ -14,7 +14,7 @@ default = ["all"]
 all = [
     "awk", "bat", "cfamily", "cmake", "config", "csharp", "dockerfile", "fish", "fsharp",
     "groovy", "java", "just", "kotlin", "makefile", "nushell", "powershell", "razor", "scala",
-    "sed", "shader", "shell", "stylesheet", "vb",
+    "sed", "shader", "shell", "sql", "stylesheet", "vb",
 ]
 
 # Shared identifier and literal scanning for code and embedded expressions.
@@ -42,6 +42,7 @@ scala = ["code"]
 sed = []
 shader = ["code"]
 shell = []
+sql = ["code"]
 stylesheet = []
 vb = ["code"]
 

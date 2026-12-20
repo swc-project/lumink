@@ -1,5 +1,37 @@
 //! Exercise the public language paths with individual features and defaults.
 
+#[cfg(all(feature = "go", feature = "bash", feature = "css", feature = "sql"))]
+#[test]
+fn dedicated_and_shared_frontends_accept_the_same_caller() {
+    use lumink::{
+        Highlighter, Language, Mode, SyntaxMode, Theme, bash::Bash, css::Css, go::Go, sql::Sql,
+    };
+
+    fn check<L: Language + Default>(language: L, id: &str, source: &str)
+    where
+        L::Error: std::fmt::Debug,
+    {
+        for syntax in [SyntaxMode::Zed, SyntaxMode::Vscode] {
+            let theme = Theme {
+                vscode_syntax: (syntax == SyntaxMode::Vscode).then(Vec::new),
+                ..Theme::default()
+            };
+            let mut highlighter: Highlighter<L> =
+                Highlighter::with_mode(L::default(), &theme, Mode::Combined).unwrap();
+            let document = highlighter.highlight_document(source).unwrap();
+            assert_eq!(document.tokens().metadata().language, id);
+            assert_eq!(document.tokens().syntax_mode(), Some(syntax));
+            assert_eq!(document.tokens().source(), source);
+        }
+        assert_eq!(language.metadata().language, id);
+    }
+
+    check(Go, "go", "package main");
+    check(Bash, "bash", "echo $HOME");
+    check(Css, "css", "a { color: red; }");
+    check(Sql, "sql", "SELECT 1");
+}
+
 #[cfg(all(feature = "ini", feature = "dotenv", feature = "markdown"))]
 #[test]
 fn languages_sharing_a_scanner_register_independently() {

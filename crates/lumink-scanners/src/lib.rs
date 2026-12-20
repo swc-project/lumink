@@ -94,6 +94,10 @@ pub use shader::*;
 mod shell;
 #[cfg(feature = "shell")]
 pub use shell::*;
+#[cfg(feature = "sql")]
+mod sql_dialects;
+#[cfg(feature = "sql")]
+pub use sql_dialects::*;
 #[cfg(feature = "stylesheet")]
 mod stylesheet;
 #[cfg(feature = "stylesheet")]

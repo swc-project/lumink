@@ -25,6 +25,7 @@ mod scala;
 mod sed;
 mod shader;
 mod shell;
+mod sql;
 mod stylesheet;
 mod vb;
 
@@ -79,6 +80,9 @@ fn stacks(
         "csharp" => "source.cs",
         "vb" => "source.asp.vb.net",
         "razor" => "text.html.cshtml",
+        "plsql" => "source.plsql.oracle",
+        "bigquery" => "source.sql-bigquery",
+        "postgresql" | "mysql" | "sqlite" | "tsql" | "snowflake" | "duckdb" | "cql" => "source.sql",
         "objective-c" => "source.objc",
         "objective-cpp" => "source.objcpp",
         "cuda" => "source.cuda-cpp",

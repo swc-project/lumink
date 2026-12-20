@@ -178,6 +178,47 @@ fn shell_and_recipe_boundaries() {
 }
 
 #[test]
+fn query_and_data_boundaries() {
+    exercise(
+        sql::Sql,
+        "SELECT \"名\", count(*) FROM users WHERE a = '你好' AND b IS NULL",
+    );
+    exercise(
+        postgresql::PostgreSql,
+        "DO $q$ BEGIN RAISE NOTICE '名'; END $q$;\nSELECT $1::text;",
+    );
+    exercise(
+        mysql::MySql,
+        "SELECT `名`, @@version FROM db.t WHERE a = ? # 👋",
+    );
+    exercise(
+        sqlite::Sqlite,
+        "SELECT [名] FROM [t] WHERE id = ?2 OR k = :key",
+    );
+    exercise(tsql::TSql, "DECLARE @名 int; SELECT [a]]b] FROM #t;\r\nGO");
+    exercise(
+        plsql::PlSql,
+        "BEGIN dbms_output.put_line(q'[你好]'); END;\n/",
+    );
+    exercise(
+        bigquery::BigQuery,
+        "SELECT `p.d.名`, STRUCT(1 AS a) FROM UNNEST([@x])",
+    );
+    exercise(
+        snowflake::Snowflake,
+        "SELECT payload:名::string FROM t QUALIFY row_number() OVER ()=1;",
+    );
+    exercise(
+        duckdb::DuckDb,
+        "FROM '名.csv' SELECT * EXCLUDE (n) WHERE key = $1",
+    );
+    exercise(
+        cql::Cql,
+        "SELECT 名 FROM ks.t WHERE id = ? ALLOW FILTERING;",
+    );
+}
+
+#[test]
 fn c_and_build_boundaries() {
     exercise(
         c::C,
