@@ -221,6 +221,10 @@ fn query_and_data_boundaries() {
         "MATCH (甲:人 {name: $名})-[r:关系]->(乙) RETURN 乙.属性",
     );
     exercise(
+        kusto::Kusto,
+        "let d=dynamic({\"名\":[1,true,null]});\r\nT | where t > ago(5m) | project-away extra",
+    );
+    exercise(
         surrealql::SurrealQl,
         "RELATE person:⟨雪⟩->likes->post:1 SET data = fn::x($auth.id);",
     );

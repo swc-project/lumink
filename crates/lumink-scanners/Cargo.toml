@@ -13,8 +13,8 @@ include = ["src/**", "LICENSE-MIT", "LICENSE-APACHE"]
 default = ["all"]
 all = [
     "awk", "bat", "cfamily", "cmake", "config", "csharp", "cypher", "dockerfile", "fish",
-    "fsharp", "groovy", "java", "just", "kotlin", "makefile", "nushell", "powershell", "razor",
-    "scala", "sed", "shader", "shell", "sparql", "sql", "stylesheet", "surrealql", "vb",
+    "fsharp", "groovy", "java", "just", "kotlin", "kusto", "makefile", "nushell", "powershell",
+    "razor", "scala", "sed", "shader", "shell", "sparql", "sql", "stylesheet", "surrealql", "vb",
 ]
 
 # Shared identifier and literal scanning for code and embedded expressions.
@@ -35,6 +35,7 @@ groovy = ["code"]
 java = ["code"]
 just = ["shell"]
 kotlin = ["code"]
+kusto = ["code"]
 makefile = ["shell"]
 nushell = []
 powershell = []

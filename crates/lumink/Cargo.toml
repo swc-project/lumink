@@ -15,7 +15,7 @@ all_languages = [
     "dep:lumink-scanners", "apex", "awk", "bash", "bat", "bats", "bigquery", "c", "cmake", "cpp",
     "cql", "csharp", "css", "cuda", "cypher", "dart", "dockerfile", "dotenv", "duckdb", "fish",
     "fsharp", "glsl", "go", "graphql", "groovy", "hlsl", "ini", "java", "json", "just", "kotlin",
-    "ksh", "less", "lua", "makefile", "markdown", "mysql", "nushell", "objective-c",
+    "ksh", "kusto", "less", "lua", "makefile", "markdown", "mysql", "nushell", "objective-c",
     "objective-cpp", "opencl", "php", "plsql", "postgresql", "powershell", "python", "razor",
     "rust", "sass", "scala", "scss", "sed", "sh", "shellsession", "snowflake", "sparql", "sql",
     "sqlite", "stylus", "surrealql", "toml", "tsql", "turtle", "typescript", "vb", "yaml", "zsh",
@@ -62,6 +62,7 @@ java = ["lumink-scanners/java"]
 just = ["lumink-scanners/just"]
 kotlin = ["lumink-scanners/kotlin"]
 ksh = ["lumink-scanners/shell"]
+kusto = ["lumink-scanners/kusto"]
 less = ["lumink-scanners/stylesheet"]
 makefile = ["lumink-scanners/makefile"]
 mysql = ["lumink-scanners/sql"]

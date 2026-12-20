@@ -164,6 +164,8 @@ pub use lumink_scanners::just;
 pub use lumink_scanners::kotlin;
 #[cfg(feature = "ksh")]
 pub use lumink_scanners::ksh;
+#[cfg(feature = "kusto")]
+pub use lumink_scanners::kusto;
 #[cfg(feature = "less")]
 pub use lumink_scanners::less;
 #[cfg(feature = "makefile")]

@@ -61,6 +61,8 @@ pub mod groovy;
 pub mod just;
 #[cfg(feature = "kotlin")]
 pub mod kotlin;
+#[cfg(feature = "kusto")]
+pub mod kusto;
 #[cfg(feature = "makefile")]
 pub mod makefile;
 #[cfg(feature = "nushell")]

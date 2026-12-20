@@ -18,6 +18,7 @@ mod groovy;
 mod java;
 mod just;
 mod kotlin;
+mod kusto;
 mod make;
 mod nushell;
 mod powershell;
