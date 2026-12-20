@@ -37,11 +37,13 @@ crate::captures! {
     Number => "number",
     Keyword => "keyword",
     Control => "keyword.control",
+    Conditional => "keyword.conditional",
     Repeat => "keyword.repeat",
     Directive => "keyword.directive",
     Import => "keyword.import",
     Function => "function",
     Method => "function.method",
+    Builtin => "function.builtin",
     Operator => "operator",
     KeywordOperator => "keyword.operator",
     Variable => "variable",
@@ -54,7 +56,15 @@ crate::captures! {
     Embedded => "embedded",
     Label => "label",
     Doctype => "tag.doctype",
+    Call => "function.call",
+    Spell => "spell",
     TagDelimiter => "tag.delimiter",
+    TwigConditional => "conditional",
+    TwigRepeat => "repeat",
+    TwigMethod => "method",
+    TwigParameter => "parameter",
+    Float => "number.float",
+    BuiltinAttribute => "attribute.builtin",
     AttributeFunction => "attribute.function",
     AttributeSpecial => "attribute.special",
     TagProperty => "tag.property",
@@ -344,6 +354,15 @@ pub(crate) fn stylesheet<'s, P>(
     wrap: impl Fn(Fragment<'s>) -> P,
 ) {
     stylesheet::fragment(lang, source, range, sink, |part| wrap(Fragment::from(part)));
+}
+
+pub(crate) fn style<'s, P>(
+    source: &'s str,
+    range: Range<usize>,
+    sink: &mut impl Sink<P>,
+    wrap: impl Fn(Fragment<'s>) -> P,
+) {
+    stylesheet(Stylesheet::Css, source, range, sink, wrap);
 }
 
 impl From<stylesheet::Kind> for Kind {

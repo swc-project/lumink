@@ -143,6 +143,8 @@ pub use lumink_scanners::css;
 pub use lumink_scanners::cuda;
 #[cfg(feature = "cypher")]
 pub use lumink_scanners::cypher;
+#[cfg(feature = "django")]
+pub use lumink_scanners::django;
 #[cfg(feature = "dockerfile")]
 pub use lumink_scanners::dockerfile;
 #[cfg(feature = "dotenv")]
@@ -165,6 +167,8 @@ pub use lumink_scanners::html;
 pub use lumink_scanners::ini;
 #[cfg(feature = "java")]
 pub use lumink_scanners::java;
+#[cfg(feature = "jinja")]
+pub use lumink_scanners::jinja;
 #[cfg(feature = "just")]
 pub use lumink_scanners::just;
 #[cfg(feature = "kotlin")]
@@ -175,10 +179,14 @@ pub use lumink_scanners::ksh;
 pub use lumink_scanners::kusto;
 #[cfg(feature = "less")]
 pub use lumink_scanners::less;
+#[cfg(feature = "liquid")]
+pub use lumink_scanners::liquid;
 #[cfg(feature = "makefile")]
 pub use lumink_scanners::makefile;
 #[cfg(feature = "mysql")]
 pub use lumink_scanners::mysql;
+#[cfg(feature = "nunjucks")]
+pub use lumink_scanners::nunjucks;
 #[cfg(feature = "nushell")]
 pub use lumink_scanners::nushell;
 #[cfg(feature = "objective-c")]
@@ -227,6 +235,8 @@ pub use lumink_scanners::svg;
 pub use lumink_scanners::tsql;
 #[cfg(feature = "turtle")]
 pub use lumink_scanners::turtle;
+#[cfg(feature = "twig")]
+pub use lumink_scanners::twig;
 #[cfg(feature = "vb")]
 pub use lumink_scanners::vb;
 #[cfg(feature = "vue")]

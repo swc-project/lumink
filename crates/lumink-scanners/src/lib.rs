@@ -72,6 +72,8 @@ pub mod just;
 pub mod kotlin;
 #[cfg(feature = "kusto")]
 pub mod kusto;
+#[cfg(feature = "liquid")]
+pub mod liquid;
 #[cfg(feature = "makefile")]
 pub mod makefile;
 #[cfg(feature = "nushell")]
@@ -109,6 +111,10 @@ pub use config::*;
 mod java_family;
 #[cfg(feature = "java")]
 pub use java_family::*;
+#[cfg(feature = "jinja")]
+mod jinja_family;
+#[cfg(feature = "jinja")]
+pub use jinja_family::*;
 #[cfg(feature = "sparql")]
 mod rdf;
 #[cfg(feature = "sparql")]

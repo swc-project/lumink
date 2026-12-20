@@ -213,6 +213,26 @@ fn markup_and_template_boundaries() {
         "---\nconst 名 = '🎨'\n---\n<Panel title={名}>{items.map(x => <i>{x}</i>)}</Panel>",
     );
     exercise(svelte::Svelte, "{#each items as 名}<p>{名.text}</p>{/each}");
+    exercise(
+        jinja::Jinja,
+        "{% for 名 in users %}<p>{{ 名 | upper }}</p>{% endfor %}",
+    );
+    exercise(
+        nunjucks::Nunjucks,
+        "{% if 名 %}<i>{{ 名 | escape }}</i>{% endif %}",
+    );
+    exercise(
+        twig::Twig,
+        "{{ 名 | default(\"你好\") }}{% verbatim %}{{user}}{% endverbatim %}",
+    );
+    exercise(
+        django::Django,
+        "{% load i18n %}{% trans \"名\" %}{{ user.name|default:\"无\" }}",
+    );
+    exercise(
+        liquid::Liquid,
+        "{% style %}.名{color: {{ settings.color }}}{% endstyle %}",
+    );
 }
 
 #[test]
@@ -327,6 +347,11 @@ fn scripts_use_original_offsets_in_both_projections() {
         &mut svelte::Svelte,
         &mut astro::Astro,
         &mut angular_html::AngularHtml,
+        &mut jinja::Jinja,
+        &mut twig::Twig,
+        &mut django::Django,
+        &mut nunjucks::Nunjucks,
+        &mut liquid::Liquid,
     ] {
         for syntax in [SyntaxMode::Zed, SyntaxMode::Vscode] {
             let output = language

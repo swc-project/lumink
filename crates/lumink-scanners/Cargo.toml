@@ -13,9 +13,9 @@ include = ["src/**", "LICENSE-MIT", "LICENSE-APACHE"]
 default = ["all"]
 all = [
     "angular-html", "awk", "bat", "cfamily", "cmake", "components", "config", "csharp", "cypher",
-    "dockerfile", "fish", "fsharp", "groovy", "html", "java", "just", "kotlin", "kusto",
-    "makefile", "nushell", "powershell", "razor", "scala", "sed", "shader", "shell", "sparql",
-    "sql", "stylesheet", "surrealql", "vb", "vue", "xml",
+    "dockerfile", "fish", "fsharp", "groovy", "html", "java", "jinja", "just", "kotlin", "kusto",
+    "liquid", "makefile", "nushell", "powershell", "razor", "scala", "sed", "shader", "shell",
+    "sparql", "sql", "stylesheet", "surrealql", "vb", "vue", "xml",
 ]
 
 # Shared identifier and literal scanning for code and embedded expressions.
@@ -37,9 +37,11 @@ fsharp = ["code"]
 groovy = ["code"]
 html = ["code", "stylesheet"]
 java = ["code"]
+jinja = ["html"]
 just = ["shell"]
 kotlin = ["code"]
 kusto = ["code"]
+liquid = ["html"]
 makefile = ["shell"]
 nushell = []
 powershell = []

@@ -19,9 +19,11 @@ mod fsharp;
 mod groovy;
 mod html;
 mod java;
+mod jinja;
 mod just;
 mod kotlin;
 mod kusto;
+mod liquid;
 mod make;
 mod nushell;
 mod powershell;
@@ -93,6 +95,11 @@ fn stacks(
         "plsql" => "source.plsql.oracle",
         "bigquery" => "source.sql-bigquery",
         "postgresql" | "mysql" | "sqlite" | "tsql" | "snowflake" | "duckdb" | "cql" => "source.sql",
+        "liquid" => "text.html.liquid",
+        "jinja" => "text.html.jinja",
+        "twig" => "text.html.twig",
+        "nunjucks" => "text.html.nunjucks",
+        "django" => "text.html.django",
         "angular-html" => "text.html.derivative",
         "vue" => "text.html.vue",
         "wxml" => "text.html.wxml",

@@ -13,14 +13,14 @@ readme = "../../README.md"
 default = ["all_languages", "builtin_themes"]
 all_languages = [
     "dep:lumink-scanners", "angular-html", "apex", "astro", "awk", "bash", "bat", "bats",
-    "bigquery", "c", "cmake", "cpp", "cql", "csharp", "css", "cuda", "cypher", "dart",
+    "bigquery", "c", "cmake", "cpp", "cql", "csharp", "css", "cuda", "cypher", "dart", "django",
     "dockerfile", "dotenv", "duckdb", "fish", "fsharp", "glsl", "go", "graphql", "groovy", "hlsl",
-    "html", "ini", "java", "json", "just", "kotlin", "ksh", "kusto", "less", "lua", "makefile",
-    "markdown", "mysql", "nushell", "objective-c", "objective-cpp", "opencl", "php", "plsql",
-    "postgresql", "powershell", "python", "razor", "rust", "sass", "scala", "scss", "sed", "sh",
-    "shellsession", "snowflake", "sparql", "sql", "sqlite", "stylus", "surrealql", "svelte",
-    "svg", "toml", "tsql", "turtle", "typescript", "vb", "vue", "wxml", "xhtml", "xml", "xslt",
-    "yaml", "zsh",
+    "html", "ini", "java", "jinja", "json", "just", "kotlin", "ksh", "kusto", "less", "liquid",
+    "lua", "makefile", "markdown", "mysql", "nunjucks", "nushell", "objective-c", "objective-cpp",
+    "opencl", "php", "plsql", "postgresql", "powershell", "python", "razor", "rust", "sass",
+    "scala", "scss", "sed", "sh", "shellsession", "snowflake", "sparql", "sql", "sqlite",
+    "stylus", "surrealql", "svelte", "svg", "toml", "tsql", "turtle", "twig", "typescript", "vb",
+    "vue", "wxml", "xhtml", "xml", "xslt", "yaml", "zsh",
 ]
 builtin_themes = ["dep:lumink-themes"]
 serde = ["lumink-core/serde"]
@@ -53,6 +53,7 @@ csharp = ["lumink-scanners/csharp"]
 css = ["lumink-scanners/stylesheet"]
 cuda = ["lumink-scanners/cfamily"]
 cypher = ["lumink-scanners/cypher"]
+django = ["lumink-scanners/jinja"]
 dockerfile = ["lumink-scanners/dockerfile"]
 dotenv = ["lumink-scanners/config"]
 duckdb = ["lumink-scanners/sql"]
@@ -64,13 +65,16 @@ hlsl = ["lumink-scanners/shader"]
 html = ["lumink-scanners/html"]
 ini = ["lumink-scanners/config"]
 java = ["lumink-scanners/java"]
+jinja = ["lumink-scanners/jinja"]
 just = ["lumink-scanners/just"]
 kotlin = ["lumink-scanners/kotlin"]
 ksh = ["lumink-scanners/shell"]
 kusto = ["lumink-scanners/kusto"]
 less = ["lumink-scanners/stylesheet"]
+liquid = ["lumink-scanners/liquid"]
 makefile = ["lumink-scanners/makefile"]
 mysql = ["lumink-scanners/sql"]
+nunjucks = ["lumink-scanners/jinja"]
 nushell = ["lumink-scanners/nushell"]
 objective-c = ["lumink-scanners/cfamily"]
 objective-cpp = ["lumink-scanners/cfamily"]
@@ -95,6 +99,7 @@ svelte = ["lumink-scanners/components"]
 svg = ["lumink-scanners/xml"]
 tsql = ["lumink-scanners/sql"]
 turtle = ["lumink-scanners/sparql"]
+twig = ["lumink-scanners/jinja"]
 vb = ["lumink-scanners/vb"]
 vue = ["lumink-scanners/vue"]
 wxml = ["lumink-scanners/vue"]

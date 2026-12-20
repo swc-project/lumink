@@ -84,7 +84,7 @@ pub(crate) fn fragment<'s, P>(
 pub(super) struct Blocks<'src>(Vec<&'src str>);
 
 impl<'src> Blocks<'src> {
-    #[cfg(feature = "razor")]
+    #[cfg(any(feature = "razor", feature = "liquid"))]
     pub(super) fn css<P>(
         &mut self,
         source: &'src str,
