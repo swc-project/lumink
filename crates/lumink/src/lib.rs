@@ -221,6 +221,8 @@ pub use lumink_scanners::stylus;
 pub use lumink_scanners::surrealql;
 #[cfg(feature = "svelte")]
 pub use lumink_scanners::svelte;
+#[cfg(feature = "svg")]
+pub use lumink_scanners::svg;
 #[cfg(feature = "tsql")]
 pub use lumink_scanners::tsql;
 #[cfg(feature = "turtle")]
@@ -231,5 +233,11 @@ pub use lumink_scanners::vb;
 pub use lumink_scanners::vue;
 #[cfg(feature = "wxml")]
 pub use lumink_scanners::wxml;
+#[cfg(feature = "xhtml")]
+pub use lumink_scanners::xhtml;
+#[cfg(feature = "xml")]
+pub use lumink_scanners::xml;
+#[cfg(feature = "xslt")]
+pub use lumink_scanners::xslt;
 #[cfg(feature = "zsh")]
 pub use lumink_scanners::zsh;

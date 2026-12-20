@@ -184,6 +184,19 @@ fn markup_and_template_boundaries() {
         "<!doctype html><p title=\"名 &amp;\">🎨</p><script>f(`${名}`)</script>",
     );
     exercise(
+        xml::Xml,
+        "<?xml version=\"1.0\"?><名 xmlns:x=\"a\"><![CDATA[👋]]></名>",
+    );
+    exercise(
+        svg::Svg,
+        "<svg><style>.名 { fill:#abc }</style><path d=\"M1 1\"/></svg>",
+    );
+    exercise(
+        xhtml::Xhtml,
+        "<html><br/><span class=\"名\">&amp;</span></html>",
+    );
+    exercise(xslt::Xslt, "<xsl:value-of select=\"/名/@id\"/>");
+    exercise(
         vue::Vue,
         "<template><i :title=\"label\">👋 {{ name }}</i></template><script lang=\"ts\">const 名: number=1</script>",
     );

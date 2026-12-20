@@ -36,6 +36,7 @@ mod stylesheet;
 mod surrealql;
 mod vb;
 mod vue;
+mod xml;
 
 fn check_prefixes(language: impl Language<Error = InvalidOutput> + Copy, source: &str) {
     for end in source.char_indices().map(|(i, _)| i).chain([source.len()]) {
@@ -95,6 +96,9 @@ fn stacks(
         "angular-html" => "text.html.derivative",
         "vue" => "text.html.vue",
         "wxml" => "text.html.wxml",
+        "xml" | "svg" => "text.xml",
+        "xhtml" => "text.html.derivative",
+        "xslt" => "text.xml.xsl",
         "objective-c" => "source.objc",
         "objective-cpp" => "source.objcpp",
         "cuda" => "source.cuda-cpp",

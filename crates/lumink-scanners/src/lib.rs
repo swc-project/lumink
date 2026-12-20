@@ -129,3 +129,7 @@ pub use sql_dialects::*;
 mod stylesheet;
 #[cfg(feature = "stylesheet")]
 pub use stylesheet::*;
+#[cfg(feature = "xml")]
+mod xml_family;
+#[cfg(feature = "xml")]
+pub use xml_family::*;

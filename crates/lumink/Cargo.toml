@@ -19,7 +19,8 @@ all_languages = [
     "markdown", "mysql", "nushell", "objective-c", "objective-cpp", "opencl", "php", "plsql",
     "postgresql", "powershell", "python", "razor", "rust", "sass", "scala", "scss", "sed", "sh",
     "shellsession", "snowflake", "sparql", "sql", "sqlite", "stylus", "surrealql", "svelte",
-    "toml", "tsql", "turtle", "typescript", "vb", "vue", "wxml", "yaml", "zsh",
+    "svg", "toml", "tsql", "turtle", "typescript", "vb", "vue", "wxml", "xhtml", "xml", "xslt",
+    "yaml", "zsh",
 ]
 builtin_themes = ["dep:lumink-themes"]
 serde = ["lumink-core/serde"]
@@ -91,11 +92,15 @@ sqlite = ["lumink-scanners/sql"]
 stylus = ["lumink-scanners/stylesheet"]
 surrealql = ["lumink-scanners/surrealql"]
 svelte = ["lumink-scanners/components"]
+svg = ["lumink-scanners/xml"]
 tsql = ["lumink-scanners/sql"]
 turtle = ["lumink-scanners/sparql"]
 vb = ["lumink-scanners/vb"]
 vue = ["lumink-scanners/vue"]
 wxml = ["lumink-scanners/vue"]
+xhtml = ["lumink-scanners/xml"]
+xml = ["lumink-scanners/xml"]
+xslt = ["lumink-scanners/xml"]
 zsh = ["lumink-scanners/shell"]
 
 [dependencies]
