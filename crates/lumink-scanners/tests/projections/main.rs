@@ -5,6 +5,7 @@ use std::cmp::Reverse;
 use lumink_core::{InvalidOutput, Language, Mode, SyntaxMode, TokenStreams, tokenize_with_syntax};
 
 mod cfamily;
+mod cmake;
 mod config;
 mod csharp;
 mod dockerfile;

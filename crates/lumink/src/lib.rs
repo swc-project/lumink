@@ -118,6 +118,8 @@ pub use lumink_scanners::bash;
 pub use lumink_scanners::bats;
 #[cfg(feature = "c")]
 pub use lumink_scanners::c;
+#[cfg(feature = "cmake")]
+pub use lumink_scanners::cmake;
 #[cfg(feature = "cpp")]
 pub use lumink_scanners::cpp;
 #[cfg(feature = "csharp")]

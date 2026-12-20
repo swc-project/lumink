@@ -39,6 +39,8 @@ mod projection;
 #[cfg_attr(not(feature = "all"), allow(unused_imports))]
 pub(crate) use {language::languages, projection::captures};
 
+#[cfg(feature = "cmake")]
+pub mod cmake;
 #[cfg(feature = "csharp")]
 pub mod csharp;
 #[cfg(feature = "dockerfile")]

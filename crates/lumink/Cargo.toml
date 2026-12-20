@@ -12,9 +12,9 @@ readme = "../../README.md"
 [features]
 default = ["all_languages", "builtin_themes"]
 all_languages = [
-    "dep:lumink-scanners", "apex", "bash", "bats", "c", "cpp", "csharp", "css", "cuda", "dart",
-    "dockerfile", "dotenv", "fsharp", "glsl", "go", "graphql", "groovy", "hlsl", "ini", "java",
-    "json", "just", "kotlin", "ksh", "less", "lua", "makefile", "markdown", "objective-c",
+    "dep:lumink-scanners", "apex", "bash", "bats", "c", "cmake", "cpp", "csharp", "css", "cuda",
+    "dart", "dockerfile", "dotenv", "fsharp", "glsl", "go", "graphql", "groovy", "hlsl", "ini",
+    "java", "json", "just", "kotlin", "ksh", "less", "lua", "makefile", "markdown", "objective-c",
     "objective-cpp", "opencl", "php", "python", "razor", "rust", "sass", "scala", "scss", "sh",
     "shellsession", "stylus", "toml", "typescript", "vb", "yaml", "zsh",
 ]
@@ -37,6 +37,7 @@ apex = ["lumink-scanners/java"]
 bash = ["lumink-scanners/shell"]
 bats = ["lumink-scanners/shell"]
 c = ["lumink-scanners/cfamily"]
+cmake = ["lumink-scanners/cmake"]
 cpp = ["lumink-scanners/cfamily"]
 csharp = ["lumink-scanners/csharp"]
 css = ["lumink-scanners/stylesheet"]

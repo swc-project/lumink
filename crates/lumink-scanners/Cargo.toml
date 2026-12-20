@@ -12,8 +12,8 @@ include = ["src/**", "LICENSE-MIT", "LICENSE-APACHE"]
 [features]
 default = ["all"]
 all = [
-    "cfamily", "config", "csharp", "dockerfile", "fsharp", "groovy", "java", "just", "kotlin",
-    "makefile", "razor", "scala", "shader", "shell", "stylesheet", "vb",
+    "cfamily", "cmake", "config", "csharp", "dockerfile", "fsharp", "groovy", "java", "just",
+    "kotlin", "makefile", "razor", "scala", "shader", "shell", "stylesheet", "vb",
 ]
 
 # Shared identifier and literal scanning for code and embedded expressions.
@@ -21,6 +21,7 @@ code = ["dep:unicode-ident"]
 
 # Hosts enable only the scanners they embed.
 cfamily = ["code"]
+cmake = []
 config = []
 csharp = ["code"]
 dockerfile = ["shell"]

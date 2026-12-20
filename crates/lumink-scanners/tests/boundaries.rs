@@ -183,6 +183,10 @@ fn c_and_build_boundaries() {
         "__kernel void 名(__global float *p){ p[get_global_id(0)]=0; }",
     );
     exercise(
+        cmake::CMake,
+        "set(X \"${pre_${i}}:$ENV{HOME}\")\nmessage([==[名]==])\nfoo($<$<CONFIG:Debug>:${v}>)",
+    );
+    exercise(
         glsl::Glsl,
         "#version 450\nlayout(location=0) in vec3 名;\nvoid main(){gl_Position=vec4(名,1.0);}",
     );
