@@ -1449,6 +1449,7 @@ name = "lumink-language-toml"
 version = "0.1.0"
 dependencies = [
  "lumink-core",
+ "lumink-scope-macros",
  "lumink-test-support",
  "serde_json",
  "toml_parser",
