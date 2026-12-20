@@ -121,6 +121,58 @@ fn delayed_mapping_waits_for_multiline_values_to_close() {
 }
 
 #[test]
+fn indentation_only_switches_versions_between_documents() {
+    // The second mapping first uses its indentation after a stray directive.
+    // Only the next document's header can change the version.
+    let source = concat!(
+        "a:\n  x: y\n\tz: 1\n%YAML 1.1\n  # end\n",
+        "...\n%YAML 1.1\n---\na:\n  x: y\n",
+    );
+    let document =
+        tokenize_with_syntax(&mut Yaml, source, Mode::SyntaxOnly, SyntaxMode::Vscode).unwrap();
+    let versions: Vec<_> = document
+        .vscode_syntax()
+        .unwrap()
+        .runs()
+        .filter(|(_, scopes)| scopes.leaf() == Some("punctuation.whitespace.indentation.yaml"))
+        .map(|(_, scopes)| scopes.contains("meta.1.1.yaml"))
+        .collect();
+    assert_eq!(versions, [false, false, true]);
+}
+
+#[test]
+fn misplaced_version_directives_preserve_the_document_version() {
+    for (source, legacy) in [
+        ("a: 1\n%YAML 1.1\nb: on", false),
+        ("%YAML 1.1\n---\n%YAML 1.2\nb: on", true),
+    ] {
+        let document =
+            tokenize_with_syntax(&mut Yaml, source, Mode::SyntaxOnly, SyntaxMode::Vscode).unwrap();
+        let (span, stack) = document.vscode_syntax().unwrap().runs().last().unwrap();
+        assert_eq!(&source[span.start as usize..span.end as usize], "on");
+        assert_eq!(stack.contains("constant.language.boolean.yaml"), legacy);
+        assert_eq!(stack.contains("meta.1.1.yaml"), legacy);
+        assert!(!stack.contains("meta.1.2.yaml"));
+        assert!(!stack.contains("meta.directives.yaml"));
+    }
+}
+
+#[test]
+fn misplaced_tag_directives_only_cover_their_own_tokens() {
+    let source = "---\n%TAG !e! a # comment\nkey: 1\n%TAG !f! b\n...";
+    let document =
+        tokenize_with_syntax(&mut Yaml, source, Mode::SyntaxOnly, SyntaxMode::Vscode).unwrap();
+    let scoped: String = document
+        .vscode_syntax()
+        .unwrap()
+        .runs()
+        .filter(|(_, stack)| stack.contains("meta.directives.yaml"))
+        .map(|(span, _)| &source[span.start as usize..span.end as usize])
+        .collect();
+    assert_eq!(scoped, "%TAG !e! a%TAG !f! b");
+}
+
+#[test]
 fn multiline_escapes_and_tag_delimiters_follow_source_order() {
     let source = "key: !<a%20b> \"a\\n  \r\n  b\\t\\   \n  c\"\n";
     let document =

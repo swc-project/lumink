@@ -565,6 +565,11 @@ impl Structure {
         }
 
         match kind {
+            // Only header directives can change the document version. During
+            // recovery a directive can also occur inside an open collection.
+            SyntaxEvent::Directive if self.document.is_some() => {
+                self.layer(start, end, scopes!("meta.directives.yaml"));
+            }
             SyntaxEvent::Directive => {
                 self.directive(&source[indices(ByteRange { start, end })], start)
             }
