@@ -7,10 +7,13 @@ use lumink_core::{InvalidOutput, Language, Mode, SyntaxMode, TokenStreams, token
 mod cfamily;
 mod config;
 mod csharp;
+mod dockerfile;
 mod fsharp;
 mod groovy;
 mod java;
+mod just;
 mod kotlin;
+mod make;
 mod razor;
 mod scala;
 mod shader;

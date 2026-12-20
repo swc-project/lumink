@@ -126,6 +126,8 @@ pub use lumink_scanners::csharp;
 pub use lumink_scanners::css;
 #[cfg(feature = "cuda")]
 pub use lumink_scanners::cuda;
+#[cfg(feature = "dockerfile")]
+pub use lumink_scanners::dockerfile;
 #[cfg(feature = "dotenv")]
 pub use lumink_scanners::dotenv;
 #[cfg(feature = "fsharp")]
@@ -140,12 +142,16 @@ pub use lumink_scanners::hlsl;
 pub use lumink_scanners::ini;
 #[cfg(feature = "java")]
 pub use lumink_scanners::java;
+#[cfg(feature = "just")]
+pub use lumink_scanners::just;
 #[cfg(feature = "kotlin")]
 pub use lumink_scanners::kotlin;
 #[cfg(feature = "ksh")]
 pub use lumink_scanners::ksh;
 #[cfg(feature = "less")]
 pub use lumink_scanners::less;
+#[cfg(feature = "makefile")]
+pub use lumink_scanners::makefile;
 #[cfg(feature = "objective-c")]
 pub use lumink_scanners::objective_c;
 #[cfg(feature = "objective-cpp")]

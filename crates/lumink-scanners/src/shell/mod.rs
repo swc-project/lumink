@@ -31,27 +31,53 @@ crate::languages! {
     }
 }
 
-crate::captures! {
-    String => "string",
-    Variable => "variable",
-    Keyword => "keyword",
-    Control => "keyword.control",
-    Comment => "comment",
-    Directive => "keyword.directive",
-    Function => "function",
-    Number => "number",
-    Regex => "string.regex",
-    Embedded => "embedded",
-    Operator => "operator",
-    Test => "keyword.operator",
-    Delimiter => "punctuation.delimiter",
-    Bracket => "punctuation.bracket",
-    Special => "punctuation.special",
-    Constant => "constant",
-    SpecialVariable => "variable.special",
-    BuiltinFunction => "function.builtin",
-    SpecialString => "string.special",
+// Host-specific names follow the ordinary shell captures. Translate the
+// shared variants by name so their numeric IDs stay local to each language.
+macro_rules! captures {
+    (@define [$($common:tt)*]) => {
+        $crate::captures! { $($common)* }
+    };
+    (@define [$($kind:ident => $name:literal,)*] $($extra:tt)+) => {
+        $crate::captures! { $($kind => $name,)* $($extra)+ }
+
+        impl From<$crate::shell::Kind> for Kind {
+            fn from(kind: $crate::shell::Kind) -> Self {
+                match kind {
+                    $($crate::shell::Kind::$kind => Self::$kind,)*
+                }
+            }
+        }
+    };
+    ($($extra:tt)*) => {
+        $crate::shell::captures! {
+            @define [
+                String => "string",
+                Variable => "variable",
+                Keyword => "keyword",
+                Control => "keyword.control",
+                Comment => "comment",
+                Directive => "keyword.directive",
+                Function => "function",
+                Number => "number",
+                Regex => "string.regex",
+                Embedded => "embedded",
+                Operator => "operator",
+                Test => "keyword.operator",
+                Delimiter => "punctuation.delimiter",
+                Bracket => "punctuation.bracket",
+                Special => "punctuation.special",
+                Constant => "constant",
+                SpecialVariable => "variable.special",
+                BuiltinFunction => "function.builtin",
+                SpecialString => "string.special",
+            ]
+            $($extra)*
+        }
+    };
 }
+pub(crate) use captures;
+
+captures!();
 
 fn root(shell: ShellDialect) -> Scopes {
     match shell {
@@ -252,3 +278,10 @@ enum Part {
     Match,
     Regex,
 }
+
+#[cfg(any(feature = "dockerfile", feature = "just", feature = "makefile"))]
+mod recipe;
+#[cfg(any(feature = "makefile", feature = "dockerfile"))]
+pub(crate) use recipe::script;
+#[cfg(any(feature = "dockerfile", feature = "just", feature = "makefile"))]
+pub(crate) use recipe::{Edit, Fragment, script_with};

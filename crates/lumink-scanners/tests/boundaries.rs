@@ -145,6 +145,15 @@ fn shell_and_recipe_boundaries() {
         shellsession::ShellSession,
         "$ printf '%s' \"$名\"\r\n# output\n名",
     );
+    exercise(
+        makefile::Makefile,
+        "all: $(SRC:.c=.o)\r\n\t@echo \"$(目录): $$HOME\"",
+    );
+    exercise(just::Just, "run name:\r\n  @-echo \"👋 {{name}} $USER\"");
+    exercise(
+        dockerfile::Dockerfile,
+        "FROM busybox AS 名\r\nRUN echo \"${\\\n}\" && echo \"$HOME\"\r\n",
+    );
 }
 
 #[test]
