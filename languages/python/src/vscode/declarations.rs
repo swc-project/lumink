@@ -1,9 +1,6 @@
 //! Declaration headers, parameter lists, and import contexts.
 
-use super::Projection;
-use super::lexical;
-use super::lexical::Scopes;
-use super::{bytes, range};
+use super::{Projection, Scopes, bytes, lexical, range, scopes};
 use ruff_python_ast::Parameters;
 use ruff_python_ast::token::{Token, TokenKind};
 use ruff_text_size::{Ranged, TextRange, TextSize};
@@ -32,17 +29,17 @@ impl Projection<'_> {
         let open = !lambda && self.text(span).starts_with('(');
         let closed = open && self.index.closing(span, TokenKind::Rpar).is_some();
         if !lambda {
-            self.layer(span, &["meta.function.parameters.python"]);
+            self.layer(span, scopes!("meta.function.parameters.python"));
             if open {
                 self.leaf(
                     range(u32::from(span.start()), u32::from(span.start()) + 1),
-                    &["punctuation.definition.parameters.begin.python"],
+                    scopes!("punctuation.definition.parameters.begin.python"),
                 );
             }
             if closed {
                 self.leaf(
                     range(u32::from(span.end()) - 1, u32::from(span.end())),
-                    &["punctuation.definition.parameters.end.python"],
+                    scopes!("punctuation.definition.parameters.end.python"),
                 );
             }
         }
@@ -50,31 +47,34 @@ impl Projection<'_> {
             let name = parameter.name();
             let special = parameter.annotation().is_none() && parameter.default().is_none();
             let scopes: Scopes = match name.as_str() {
-                "self" if special && !lambda => &[
+                "self" if special && !lambda => scopes!(
                     "variable.parameter.function.language.python",
-                    "variable.parameter.function.language.special.self.python",
-                ],
-                "cls" if special && !lambda => &[
+                    "variable.parameter.function.language.special.self.python"
+                ),
+                "cls" if special && !lambda => scopes!(
                     "variable.parameter.function.language.python",
-                    "variable.parameter.function.language.special.cls.python",
-                ],
-                _ => &["variable.parameter.function.language.python"],
+                    "variable.parameter.function.language.special.cls.python"
+                ),
+                _ => scopes!("variable.parameter.function.language.python"),
             };
             self.leaf(name.range(), scopes);
             if parameter.annotation().is_some()
                 && let Some(colon) = self.index.after(name.end())
                 && colon.kind() == TokenKind::Colon
             {
-                self.leaf(colon.range(), &["punctuation.separator.annotation.python"]);
+                self.leaf(
+                    colon.range(),
+                    scopes!("punctuation.separator.annotation.python"),
+                );
                 if let Some(default) = parameter.default()
                     && let Some(equal) = self.index.before(default.start())
                 {
-                    self.leaf(equal.range(), &["keyword.operator.assignment.python"]);
+                    self.leaf(equal.range(), scopes!("keyword.operator.assignment.python"));
                 }
             } else if let Some(default) = parameter.default()
                 && let Some(equal) = self.index.before(default.start())
             {
-                self.leaf(equal.range(), &["keyword.operator.python"]);
+                self.leaf(equal.range(), scopes!("keyword.operator.python"));
             }
             let end = parameter.default().map_or_else(
                 || parameter.annotation().map_or(name.end(), Ranged::end),
@@ -83,7 +83,10 @@ impl Projection<'_> {
             if let Some(comma) = self.index.after(end)
                 && comma.kind() == TokenKind::Comma
             {
-                self.leaf(comma.range(), &["punctuation.separator.parameters.python"]);
+                self.leaf(
+                    comma.range(),
+                    scopes!("punctuation.separator.parameters.python"),
+                );
             }
         }
         let start = span.start() + TextSize::new(u32::from(open));
@@ -91,11 +94,11 @@ impl Projection<'_> {
         let interior = TextRange::new(start.min(end), end);
         for token in self.index.top_level(interior) {
             let scopes = match token.kind() {
-                TokenKind::Slash => &["keyword.operator.positional.parameter.python"][..],
+                TokenKind::Slash => scopes!("keyword.operator.positional.parameter.python"),
                 TokenKind::Star | TokenKind::DoubleStar => {
-                    &["keyword.operator.unpacking.parameter.python"][..]
+                    scopes!("keyword.operator.unpacking.parameter.python")
                 }
-                TokenKind::Comma => &[],
+                TokenKind::Comma => scopes!(),
                 _ => continue,
             };
             self.leaves.entry(token.range()).or_insert(scopes);
@@ -111,7 +114,7 @@ impl Projection<'_> {
             if previous.kind() == TokenKind::Dot && token.kind() == TokenKind::Identifier {
                 self.layers.push((
                     bytes(TextRange::new(previous.start(), token.end())),
-                    &["meta.member.access.python"],
+                    scopes!("meta.member.access.python"),
                 ));
                 let scopes = lexical::member(self.text(token.range()));
                 self.leaves.entry(token.range()).or_insert(scopes);

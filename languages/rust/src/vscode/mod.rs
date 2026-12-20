@@ -8,12 +8,13 @@ mod lexical;
 mod literals;
 mod structure;
 
-use lumink_core::{ByteRange, InvalidOutput, VscodeSyntax, VscodeSyntaxBuilder};
+use lumink_core::{ByteRange, InvalidOutput, VscodeSyntax};
 use ra_ap_syntax::{AstNode, NodeOrToken, SyntaxKind, ast};
 
 use lexical::{function_name, mark_turbofish_calls, punctuation};
+use scope_ids::{Builder, Scopes, scopes};
 
-type Scopes = &'static [&'static str];
+lumink_scope_macros::scope_catalog!(crate::vscode);
 
 struct Layer {
     range: ByteRange,
@@ -114,12 +115,12 @@ pub(super) fn collect(source: &str, file: ast::SourceFile) -> Result<VscodeSynta
         covered_until: 0,
         closed_at: None,
     };
-    projection.add((0..source.len() as u32).into(), &["source.rust"]);
+    projection.add((0..source.len() as u32).into(), scopes!("source.rust"));
     projection
         .project()
         .into_iter()
         .map(|layer| (layer.range, layer.scopes))
-        .collect::<VscodeSyntaxBuilder>()
+        .collect::<Builder>()
         .finish(source)
 }
 
@@ -238,7 +239,7 @@ impl Projection<'_> {
             }
             if region.closes(token.text) {
                 let scopes = if region == Region::Attribute {
-                    &["punctuation.brackets.attribute.rust"][..]
+                    scopes!("punctuation.brackets.attribute.rust")
                 } else {
                     punctuation(token.text)
                 };
@@ -263,11 +264,15 @@ impl Projection<'_> {
                     0
                 };
                 if length != 0 {
-                    self.enter(token.start, Region::Attribute, &["meta.attribute.rust"]);
-                    self.leaf(index, &["punctuation.definition.attribute.rust"]);
+                    self.enter(
+                        token.start,
+                        Region::Attribute,
+                        scopes!("meta.attribute.rust"),
+                    );
+                    self.leaf(index, scopes!("punctuation.definition.attribute.rust"));
                     self.add(
                         (token.start + length - 1..token.start + length).into(),
-                        &["punctuation.brackets.attribute.rust"],
+                        scopes!("punctuation.brackets.attribute.rust"),
                     );
                     index = self.skip_to(index + 1, token.start + length);
                     continue;
@@ -283,16 +288,16 @@ impl Projection<'_> {
                     self.enter(
                         token.start,
                         Region::Function,
-                        &["meta.function.definition.rust"],
+                        scopes!("meta.function.definition.rust"),
                     );
-                    self.leaf(index, &["keyword.other.fn.rust"]);
-                    self.leaf(name, &["entity.name.function.rust"]);
+                    self.leaf(index, scopes!("keyword.other.fn.rust"));
+                    self.leaf(name, scopes!("entity.name.function.rust"));
                     self.add(
                         (name_token.end()..name_token.end() + 1).into(),
                         if opening == Some(&b'(') {
-                            &["punctuation.brackets.round.rust"]
+                            scopes!("punctuation.brackets.round.rust")
                         } else {
-                            &["punctuation.brackets.angle.rust"]
+                            scopes!("punctuation.brackets.angle.rust")
                         },
                     );
                     index = self.skip_to(name + 1, name_token.end() + 1);
@@ -320,18 +325,18 @@ impl Projection<'_> {
                     if token.text.bytes().all(|byte| {
                         byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'_'
                     }) {
-                        self.leaf(index, &["variable.other.rust"]);
+                        self.leaf(index, scopes!("variable.other.rust"));
                     }
                 }
                 SyntaxKind::LIFETIME_IDENT if region != Region::Import => {
                     if token.text[1..].is_ascii() {
                         self.add(
                             (token.start..token.start + 1).into(),
-                            &["punctuation.definition.lifetime.rust"],
+                            scopes!("punctuation.definition.lifetime.rust"),
                         );
                         self.add(
                             (token.start + 1..token.end()).into(),
-                            &["entity.name.type.lifetime.rust"],
+                            scopes!("entity.name.type.lifetime.rust"),
                         );
                     }
                 }

@@ -1,8 +1,6 @@
 //! Walk recovering AST structure and register its enclosing syntax contexts.
 
-use super::Projection;
-use super::lexical;
-use super::strings;
+use super::{Projection, lexical, scopes, strings};
 use ruff_python_ast::token::TokenKind;
 use ruff_python_ast::visitor::source_order::{self as visitor, SourceOrderVisitor};
 use ruff_python_ast::{
@@ -29,11 +27,11 @@ impl<'a> SourceOrderVisitor<'a> for Projection<'_> {
                     let start = self.declaration_start(function.name.start(), function.is_async);
                     self.layer(
                         TextRange::new(start, colon.end()),
-                        &["meta.function.python"],
+                        scopes!("meta.function.python"),
                     );
                     self.leaf(
                         colon.range(),
-                        &["punctuation.section.function.begin.python"],
+                        scopes!("punctuation.section.function.begin.python"),
                     );
                 }
                 self.leaf(
@@ -41,7 +39,7 @@ impl<'a> SourceOrderVisitor<'a> for Projection<'_> {
                     lexical::callable(
                         function.name.as_str(),
                         false,
-                        &["entity.name.function.python"],
+                        scopes!("entity.name.function.python"),
                     ),
                 );
                 if let Some(first) = self
@@ -49,7 +47,7 @@ impl<'a> SourceOrderVisitor<'a> for Projection<'_> {
                     .after(self.declaration_start(function.name.start(), function.is_async))
                     && first.kind() == TokenKind::Async
                 {
-                    self.leaf(first.range(), &["storage.type.function.async.python"]);
+                    self.leaf(first.range(), scopes!("storage.type.function.async.python"));
                 }
                 if let Some(parameters) = &function.type_params {
                     self.visit_type_params(parameters);
@@ -61,7 +59,7 @@ impl<'a> SourceOrderVisitor<'a> for Projection<'_> {
                 {
                     self.leaf(
                         arrow.range(),
-                        &["punctuation.separator.annotation.result.python"],
+                        scopes!("punctuation.separator.annotation.result.python"),
                     );
                 }
                 if let Some(returns) = &function.returns {
@@ -85,16 +83,19 @@ impl<'a> SourceOrderVisitor<'a> for Projection<'_> {
                             self.declaration_start(class.name.start(), false),
                             colon.end(),
                         ),
-                        &["meta.class.python"],
+                        scopes!("meta.class.python"),
                     );
-                    self.leaf(colon.range(), &["punctuation.section.class.begin.python"]);
+                    self.leaf(
+                        colon.range(),
+                        scopes!("punctuation.section.class.begin.python"),
+                    );
                 }
                 self.leaf(
                     class.name.range(),
                     lexical::callable(
                         class.name.as_str(),
                         false,
-                        &["entity.name.type.class.python"],
+                        scopes!("entity.name.type.class.python"),
                     ),
                 );
                 if let Some(parameters) = &class.type_params {
@@ -109,12 +110,12 @@ impl<'a> SourceOrderVisitor<'a> for Projection<'_> {
                             self.leaf(
                                 name.range(),
                                 if name.as_str() == "metaclass" {
-                                    &["support.type.metaclass.python"]
+                                    scopes!("support.type.metaclass.python")
                                 } else {
-                                    &[
+                                    scopes!(
                                         "entity.other.inherited-class.python",
-                                        "variable.parameter.class.python",
-                                    ]
+                                        "variable.parameter.class.python"
+                                    )
                                 },
                             );
                         }
@@ -127,12 +128,12 @@ impl<'a> SourceOrderVisitor<'a> for Projection<'_> {
             }
             Stmt::ImportFrom(import) => {
                 if let Some(first) = self.index.after(import.start()) {
-                    self.leaf(first.range(), &["keyword.control.import.python"]);
+                    self.leaf(first.range(), scopes!("keyword.control.import.python"));
                 }
                 let tokens = self.index.within(import.range()).to_vec();
                 for token in tokens {
                     if token.kind() == TokenKind::As {
-                        self.leaf(token.range(), &["keyword.control.import.python"]);
+                        self.leaf(token.range(), scopes!("keyword.control.import.python"));
                     }
                 }
             }
@@ -140,7 +141,7 @@ impl<'a> SourceOrderVisitor<'a> for Projection<'_> {
                 let tokens = self.index.within(import.range()).to_vec();
                 for token in tokens {
                     if token.kind() == TokenKind::As {
-                        self.leaf(token.range(), &["keyword.control.import.python"]);
+                        self.leaf(token.range(), scopes!("keyword.control.import.python"));
                     }
                 }
                 for alias in &import.names {
@@ -162,14 +163,14 @@ impl<'a> SourceOrderVisitor<'a> for Projection<'_> {
             });
         self.layer(
             TextRange::new(self.prefix(span.start()), TextSize::new(end as u32)),
-            &["meta.function.decorator.python"],
+            scopes!("meta.function.decorator.python"),
         );
         self.leaf(
             TextRange::new(span.start(), span.start() + TextSize::new(1)),
-            &[
+            scopes!(
                 "entity.name.function.decorator.python",
-                "punctuation.definition.decorator.python",
-            ],
+                "punctuation.definition.decorator.python"
+            ),
         );
         let target = match &decorator.expression {
             Expr::Call(call) => {
@@ -183,12 +184,12 @@ impl<'a> SourceOrderVisitor<'a> for Projection<'_> {
                 TokenKind::Identifier => lexical::callable(
                     self.text(token.range()),
                     false,
-                    &["entity.name.function.decorator.python"],
+                    scopes!("entity.name.function.decorator.python"),
                 ),
-                TokenKind::Dot => &[
+                TokenKind::Dot => scopes!(
                     "entity.name.function.decorator.python",
-                    "punctuation.separator.period.python",
-                ],
+                    "punctuation.separator.period.python"
+                ),
                 _ => continue,
             };
             self.leaves.entry(token.range()).or_insert(scopes);
@@ -217,7 +218,7 @@ impl<'a> SourceOrderVisitor<'a> for Projection<'_> {
                 lexical::callable(
                     name.id.as_str(),
                     false,
-                    &["entity.other.inherited-class.python"],
+                    scopes!("entity.other.inherited-class.python"),
                 ),
             ),
             Expr::Subscript(subscript) => {
@@ -235,7 +236,7 @@ impl<'a> SourceOrderVisitor<'a> for Projection<'_> {
                 if let Some((name, text, member)) = name {
                     self.layer(
                         TextRange::new(name.start(), subscript.end()),
-                        &["meta.item-access.python"],
+                        scopes!("meta.item-access.python"),
                     );
                     let special = if member {
                         lexical::member(text)
@@ -245,10 +246,10 @@ impl<'a> SourceOrderVisitor<'a> for Projection<'_> {
                     self.leaves.insert(
                         name,
                         if special.is_empty()
-                            || special == ["support.type.python"]
-                            || special == ["meta.attribute.python"]
+                            || special == scopes!("support.type.python")
+                            || special == scopes!("meta.attribute.python")
                         {
-                            &["meta.indexed-name.python"]
+                            scopes!("meta.indexed-name.python")
                         } else {
                             special
                         },
@@ -262,19 +263,19 @@ impl<'a> SourceOrderVisitor<'a> for Projection<'_> {
                     if let Some(open) = open {
                         self.leaf(
                             open.range(),
-                            &["punctuation.definition.arguments.begin.python"],
+                            scopes!("punctuation.definition.arguments.begin.python"),
                         );
                         let brackets = TextRange::new(open.start(), subscript.end());
                         let close = self.index.closing(brackets, TokenKind::Rsqb);
                         let end = close.map_or(subscript.end(), |token| token.start());
                         self.layer(
                             TextRange::new(open.end().min(end), end),
-                            &["meta.item-access.arguments.python"],
+                            scopes!("meta.item-access.arguments.python"),
                         );
                         if let Some(close) = close {
                             self.leaf(
                                 close.range(),
-                                &["punctuation.definition.arguments.end.python"],
+                                scopes!("punctuation.definition.arguments.end.python"),
                             );
                         }
                     }
@@ -287,7 +288,7 @@ impl<'a> SourceOrderVisitor<'a> for Projection<'_> {
                     if token.kind() == TokenKind::Colon {
                         self.leaves
                             .entry(token.range())
-                            .or_insert(&["punctuation.separator.slice.python"]);
+                            .or_insert(scopes!("punctuation.separator.slice.python"));
                     }
                 }
             }
@@ -301,18 +302,21 @@ impl<'a> SourceOrderVisitor<'a> for Projection<'_> {
                 if let Some(colon) = self.header_colon(after, lambda.body.start()) {
                     self.layer(
                         TextRange::new(lambda.start(), colon.end()),
-                        &["meta.lambda-function.python"],
+                        scopes!("meta.lambda-function.python"),
                     );
                     if let Some(keyword) = self.index.after(lambda.start()) {
-                        self.leaf(keyword.range(), &["storage.type.function.lambda.python"]);
+                        self.leaf(
+                            keyword.range(),
+                            scopes!("storage.type.function.lambda.python"),
+                        );
                         self.layer(
                             TextRange::new(keyword.end(), colon.start()),
-                            &["meta.function.lambda.parameters.python"],
+                            scopes!("meta.function.lambda.parameters.python"),
                         );
                     }
                     self.leaf(
                         colon.range(),
-                        &["punctuation.section.function.lambda.begin.python"],
+                        scopes!("punctuation.section.function.lambda.begin.python"),
                     );
                 }
                 if let Some(parameters) = &lambda.parameters {
@@ -357,7 +361,7 @@ impl<'a> SourceOrderVisitor<'a> for Projection<'_> {
         );
         let tokens = self.index.within(span).to_vec();
         for token in tokens {
-            self.leaves.insert(token.range(), &[]);
+            self.leaves.insert(token.range(), scopes!());
         }
     }
 

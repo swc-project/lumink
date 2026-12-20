@@ -1350,6 +1350,7 @@ version = "0.1.0"
 dependencies = [
  "gosyn",
  "lumink-core",
+ "lumink-scope-macros",
  "lumink-test-support",
  "serde_json",
 ]
@@ -1361,6 +1362,7 @@ dependencies = [
  "apollo-parser",
  "insta",
  "lumink-core",
+ "lumink-scope-macros",
  "lumink-test-support",
  "rowan 0.16.1",
  "serde_json",
@@ -1373,6 +1375,7 @@ dependencies = [
  "emmylua_parser",
  "insta",
  "lumink-core",
+ "lumink-scope-macros",
  "lumink-test-support",
  "lumink-theme-compiler",
  "serde_json",
@@ -1383,6 +1386,7 @@ name = "lumink-language-markdown"
 version = "0.1.0"
 dependencies = [
  "lumink-core",
+ "lumink-scope-macros",
  "lumink-test-support",
  "memchr",
  "serde_json",
@@ -1395,6 +1399,7 @@ version = "0.1.0"
 dependencies = [
  "insta",
  "lumink-core",
+ "lumink-scope-macros",
  "lumink-test-support",
  "mago-allocator",
  "mago-database",
@@ -1410,6 +1415,7 @@ version = "0.1.0"
 dependencies = [
  "insta",
  "lumink-core",
+ "lumink-scope-macros",
  "lumink-test-support",
  "lumink-theme-compiler",
  "ruff_python_ast",
@@ -1425,6 +1431,7 @@ version = "0.1.0"
 dependencies = [
  "insta",
  "lumink-core",
+ "lumink-scope-macros",
  "lumink-test-support",
  "lumink-theme-compiler",
  "ra_ap_base_db",
@@ -1442,6 +1449,7 @@ name = "lumink-language-toml"
 version = "0.1.0"
 dependencies = [
  "lumink-core",
+ "lumink-scope-macros",
  "lumink-test-support",
  "serde_json",
  "toml_parser",
@@ -1453,6 +1461,7 @@ version = "0.1.0"
 dependencies = [
  "insta",
  "lumink-core",
+ "lumink-scope-macros",
  "lumink-test-support",
  "lumink-theme-compiler",
  "lumink-themes",
@@ -1468,6 +1477,7 @@ name = "lumink-language-yaml"
 version = "0.1.0"
 dependencies = [
  "lumink-core",
+ "lumink-scope-macros",
  "lumink-test-support",
  "lumink-yaml-parser",
  "serde_json",
@@ -1479,6 +1489,16 @@ version = "0.1.0"
 dependencies = [
  "lumink",
  "lumink-themes",
+ "tempfile",
+]
+
+[[package]]
+name = "lumink-scope-macros"
+version = "0.1.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
  "tempfile",
 ]
 

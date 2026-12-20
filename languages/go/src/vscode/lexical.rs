@@ -1,40 +1,42 @@
 use gosyn::token::{Keyword, Operator};
-use lumink_core::{ByteRange, VscodeSyntaxBuilder};
+use lumink_core::ByteRange;
 
-use super::{LinePrefix, Scopes};
+use super::{Builder, LinePrefix, Scopes, scopes};
 
 pub(super) fn identifier(name: &str) -> Scopes {
     match name {
-        "true" | "false" => &["constant.language.boolean.go"],
-        "nil" => &["constant.language.null.go"],
-        "iota" => &["constant.language.iota.go"],
-        "bool" => &["storage.type.boolean.go"],
-        "byte" => &["storage.type.byte.go"],
-        "error" => &["storage.type.error.go"],
-        "rune" => &["storage.type.rune.go"],
-        "string" => &["storage.type.string.go"],
-        "uintptr" => &["storage.type.uintptr.go"],
-        "any" => &["entity.name.type.any.go"],
-        "comparable" => &["entity.name.type.comparable.go"],
+        "true" | "false" => scopes!("constant.language.boolean.go"),
+        "nil" => scopes!("constant.language.null.go"),
+        "iota" => scopes!("constant.language.iota.go"),
+        "bool" => scopes!("storage.type.boolean.go"),
+        "byte" => scopes!("storage.type.byte.go"),
+        "error" => scopes!("storage.type.error.go"),
+        "rune" => scopes!("storage.type.rune.go"),
+        "string" => scopes!("storage.type.string.go"),
+        "uintptr" => scopes!("storage.type.uintptr.go"),
+        "any" => scopes!("entity.name.type.any.go"),
+        "comparable" => scopes!("entity.name.type.comparable.go"),
         "complex64" | "complex128" | "float32" | "float64" | "int" | "int8" | "int16" | "int32"
         | "int64" | "uint" | "uint8" | "uint16" | "uint32" | "uint64" => {
-            &["storage.type.numeric.go"]
+            scopes!("storage.type.numeric.go")
         }
-        _ => &["variable.other.go"],
+        _ => scopes!("variable.other.go"),
     }
 }
 
 pub(super) fn callee(name: &str, before: &str) -> Scopes {
     if before.ends_with('.') {
-        return &["entity.name.function.support.go"];
+        return scopes!("entity.name.function.support.go");
     }
     match name {
         "append" | "cap" | "clear" | "close" | "complex" | "copy" | "delete" | "imag" | "len"
         | "make" | "max" | "min" | "new" | "panic" | "print" | "println" | "real" | "recover" => {
-            &["entity.name.function.support.builtin.go"]
+            scopes!("entity.name.function.support.builtin.go")
         }
         _ => match identifier(name) {
-            ["variable.other.go"] => &["entity.name.function.support.go"],
+            id if id == scopes!("variable.other.go") => {
+                scopes!("entity.name.function.support.go")
+            }
             scopes => scopes,
         },
     }
@@ -43,7 +45,7 @@ pub(super) fn callee(name: &str, before: &str) -> Scopes {
 pub(super) fn label(source: &str, start: usize, end: usize, prefix: LinePrefix) -> Scopes {
     if prefix == LinePrefix::Other {
         return if source[end..].starts_with(':') {
-            &["variable.other.property.go"]
+            scopes!("variable.other.property.go")
         } else {
             identifier(&source[start..end])
         };
@@ -56,9 +58,9 @@ pub(super) fn label(source: &str, start: usize, end: usize, prefix: LinePrefix) 
         || (prefix == LinePrefix::Branch
             && (after.is_empty() || (after.starts_with("//") || after.starts_with("/*"))))
     {
-        &["variable.other.label.go"]
+        scopes!("variable.other.label.go")
     } else if source[end..].starts_with(':') {
-        &["variable.other.property.go"]
+        scopes!("variable.other.property.go")
     } else {
         identifier(&source[start..end])
     }
@@ -66,41 +68,41 @@ pub(super) fn label(source: &str, start: usize, end: usize, prefix: LinePrefix) 
 
 pub(super) fn keyword(keyword: Keyword) -> Scopes {
     match keyword {
-        Keyword::Package => &["keyword.package.go"],
-        Keyword::Import => &["keyword.control.import.go"],
-        Keyword::Chan => &["keyword.channel.go"],
-        Keyword::Const => &["keyword.const.go"],
-        Keyword::Var => &["keyword.var.go"],
-        Keyword::Func => &["keyword.function.go"],
-        Keyword::Interface => &["keyword.interface.go"],
-        Keyword::Map => &["keyword.map.go"],
-        Keyword::Struct => &["keyword.struct.go"],
-        Keyword::Type => &["keyword.type.go"],
-        _ => &["keyword.control.go"],
+        Keyword::Package => scopes!("keyword.package.go"),
+        Keyword::Import => scopes!("keyword.control.import.go"),
+        Keyword::Chan => scopes!("keyword.channel.go"),
+        Keyword::Const => scopes!("keyword.const.go"),
+        Keyword::Var => scopes!("keyword.var.go"),
+        Keyword::Func => scopes!("keyword.function.go"),
+        Keyword::Interface => scopes!("keyword.interface.go"),
+        Keyword::Map => scopes!("keyword.map.go"),
+        Keyword::Struct => scopes!("keyword.struct.go"),
+        Keyword::Type => scopes!("keyword.type.go"),
+        _ => scopes!("keyword.control.go"),
     }
 }
 
 pub(super) fn operator(operator: Operator, source: &str, start: usize, end: usize) -> Scopes {
     use Operator as O;
     match operator {
-        O::ParenLeft => &["punctuation.definition.begin.bracket.round.go"],
-        O::ParenRight => &["punctuation.definition.end.bracket.round.go"],
-        O::BraceLeft => &["punctuation.definition.begin.bracket.curly.go"],
-        O::BraceRight => &["punctuation.definition.end.bracket.curly.go"],
-        O::BarackLeft => &["punctuation.definition.begin.bracket.square.go"],
-        O::BarackRight => &["punctuation.definition.end.bracket.square.go"],
-        O::Comma => &["punctuation.other.comma.go"],
-        O::Colon => &["punctuation.other.colon.go"],
-        O::Dot => &["punctuation.other.period.go"],
-        O::SemiColon => &["punctuation.terminator.go"],
-        O::DotDotDot => &["keyword.operator.ellipsis.go"],
-        O::Arrow => &["keyword.operator.channel.go"],
-        O::Inc => &["keyword.operator.increment.go"],
-        O::Dec => &["keyword.operator.decrement.go"],
+        O::ParenLeft => scopes!("punctuation.definition.begin.bracket.round.go"),
+        O::ParenRight => scopes!("punctuation.definition.end.bracket.round.go"),
+        O::BraceLeft => scopes!("punctuation.definition.begin.bracket.curly.go"),
+        O::BraceRight => scopes!("punctuation.definition.end.bracket.curly.go"),
+        O::BarackLeft => scopes!("punctuation.definition.begin.bracket.square.go"),
+        O::BarackRight => scopes!("punctuation.definition.end.bracket.square.go"),
+        O::Comma => scopes!("punctuation.other.comma.go"),
+        O::Colon => scopes!("punctuation.other.colon.go"),
+        O::Dot => scopes!("punctuation.other.period.go"),
+        O::SemiColon => scopes!("punctuation.terminator.go"),
+        O::DotDotDot => scopes!("keyword.operator.ellipsis.go"),
+        O::Arrow => scopes!("keyword.operator.channel.go"),
+        O::Inc => scopes!("keyword.operator.increment.go"),
+        O::Dec => scopes!("keyword.operator.decrement.go"),
         O::Equal | O::NotEqual | O::Less | O::Greater | O::LessEqual | O::GreaterEqual => {
-            &["keyword.operator.comparison.go"]
+            scopes!("keyword.operator.comparison.go")
         }
-        O::AndAnd | O::OrOr | O::Not => &["keyword.operator.logical.go"],
+        O::AndAnd | O::OrOr | O::Not => scopes!("keyword.operator.logical.go"),
         O::Assign
         | O::Define
         | O::AddAssign
@@ -113,10 +115,12 @@ pub(super) fn operator(operator: Operator, source: &str, start: usize, end: usiz
         | O::XorAssign
         | O::ShlAssign
         | O::ShrAssign
-        | O::AndNotAssign => &["keyword.operator.assignment.go"],
-        O::Star | O::And if address(source, start, end) => &["keyword.operator.address.go"],
-        O::Add | O::Sub | O::Star | O::Quo | O::Rem => &["keyword.operator.arithmetic.go"],
-        _ => &["keyword.operator.arithmetic.bitwise.go"],
+        | O::AndNotAssign => scopes!("keyword.operator.assignment.go"),
+        O::Star | O::And if address(source, start, end) => {
+            scopes!("keyword.operator.address.go")
+        }
+        O::Add | O::Sub | O::Star | O::Quo | O::Rem => scopes!("keyword.operator.arithmetic.go"),
+        _ => scopes!("keyword.operator.arithmetic.bitwise.go"),
     }
 }
 
@@ -130,15 +134,15 @@ fn address(source: &str, start: usize, end: usize) -> bool {
             || after.starts_with("<-"))
 }
 
-pub(super) fn comment(builder: &mut VscodeSyntaxBuilder, start: u32, text: &str) {
+pub(super) fn comment(builder: &mut Builder, start: u32, text: &str) {
     let end = start + text.len() as u32;
     let block = text.starts_with("/*");
     builder.push_layer(
         ByteRange { start, end },
         if block {
-            &["comment.block.go"]
+            scopes!("comment.block.go")
         } else {
-            &["comment.line.double-slash.go"]
+            scopes!("comment.line.double-slash.go")
         },
     );
     builder.push_layer(
@@ -146,7 +150,7 @@ pub(super) fn comment(builder: &mut VscodeSyntaxBuilder, start: u32, text: &str)
             start,
             end: start + 2,
         },
-        &["punctuation.definition.comment.go"],
+        scopes!("punctuation.definition.comment.go"),
     );
     if block {
         builder.push_layer(
@@ -154,20 +158,20 @@ pub(super) fn comment(builder: &mut VscodeSyntaxBuilder, start: u32, text: &str)
                 start: end - 2,
                 end,
             },
-            &["punctuation.definition.comment.go"],
+            scopes!("punctuation.definition.comment.go"),
         );
     }
 }
 
-pub(super) fn string(builder: &mut VscodeSyntaxBuilder, start: u32, text: &str, import: bool) {
+pub(super) fn string(builder: &mut Builder, start: u32, text: &str, import: bool) {
     let end = start + text.len() as u32;
     let quote = text.as_bytes()[0];
     builder.push_layer(
         ByteRange { start, end },
         match quote {
-            b'`' => &["string.quoted.raw.go"],
-            b'\'' => &["string.quoted.rune.go"],
-            _ => &["string.quoted.double.go"],
+            b'`' => scopes!("string.quoted.raw.go"),
+            b'\'' => scopes!("string.quoted.rune.go"),
+            _ => scopes!("string.quoted.double.go"),
         },
     );
     builder.push_layer(
@@ -175,12 +179,18 @@ pub(super) fn string(builder: &mut VscodeSyntaxBuilder, start: u32, text: &str, 
             start,
             end: start + 1,
         },
-        &["punctuation.definition.string.begin.go"],
+        scopes!("punctuation.definition.string.begin.go"),
     );
     if import && quote == b'"' {
-        builder.push_layer((start + 1..end - 1).into(), &["entity.name.import.go"]);
+        builder.push_layer(
+            (start + 1..end - 1).into(),
+            scopes!("entity.name.import.go"),
+        );
     } else if quote == b'\'' {
-        builder.push_layer((start + 1..end - 1).into(), &["constant.other.rune.go"]);
+        builder.push_layer(
+            (start + 1..end - 1).into(),
+            scopes!("constant.other.rune.go"),
+        );
     } else {
         string_contents(builder, start, text.as_bytes(), quote);
     }
@@ -189,11 +199,11 @@ pub(super) fn string(builder: &mut VscodeSyntaxBuilder, start: u32, text: &str, 
             start: end - 1,
             end,
         },
-        &["punctuation.definition.string.end.go"],
+        scopes!("punctuation.definition.string.end.go"),
     );
 }
 
-fn string_contents(builder: &mut VscodeSyntaxBuilder, start: u32, bytes: &[u8], quote: u8) {
+fn string_contents(builder: &mut Builder, start: u32, bytes: &[u8], quote: u8) {
     let mut cursor = 1;
     while cursor + 1 < bytes.len() {
         let (length, scopes) = if quote != b'`' && bytes[cursor] == b'\\' {
@@ -204,13 +214,13 @@ fn string_contents(builder: &mut VscodeSyntaxBuilder, start: u32, bytes: &[u8], 
                 b'0'..=b'7' => 4,
                 _ => 2,
             };
-            (length, &["constant.character.escape.go"][..])
+            (length, scopes!("constant.character.escape.go"))
         } else if bytes[cursor] == b'%' {
             let Some(length) = placeholder(&bytes[cursor..bytes.len() - 1]) else {
                 cursor += 1;
                 continue;
             };
-            (length, &["constant.other.placeholder.go"][..])
+            (length, scopes!("constant.other.placeholder.go"))
         } else {
             cursor += 1;
             continue;
@@ -277,28 +287,28 @@ fn index(bytes: &[u8], cursor: &mut usize) -> bool {
     }
 }
 
-pub(super) fn number(builder: &mut VscodeSyntaxBuilder, start: u32, text: &str) {
+pub(super) fn number(builder: &mut Builder, start: u32, text: &str) {
     let bytes = text.as_bytes();
     let (mut cursor, digits, prefix, exponent) = match bytes.get(..2) {
         Some(b"0x" | b"0X") => (
             2,
-            &["constant.numeric.hexadecimal.go"][..],
-            &["keyword.other.unit.hexadecimal.go"][..],
+            scopes!("constant.numeric.hexadecimal.go"),
+            scopes!("keyword.other.unit.hexadecimal.go"),
             b'p',
         ),
         Some(b"0b" | b"0B") => (
             2,
-            &["constant.numeric.binary.go"][..],
-            &["keyword.other.unit.binary.go"][..],
+            scopes!("constant.numeric.binary.go"),
+            scopes!("keyword.other.unit.binary.go"),
             0,
         ),
         Some(b"0o" | b"0O") => (
             2,
-            &["constant.numeric.octal.go"][..],
-            &["keyword.other.unit.octal.go"][..],
+            scopes!("constant.numeric.octal.go"),
+            scopes!("keyword.other.unit.octal.go"),
             0,
         ),
-        _ => (0, &["constant.numeric.decimal.go"][..], &[][..], b'e'),
+        _ => (0, scopes!("constant.numeric.decimal.go"), scopes!(), b'e'),
     };
     if cursor != 0 {
         builder.push_layer(
@@ -317,31 +327,31 @@ pub(super) fn number(builder: &mut VscodeSyntaxBuilder, start: u32, text: &str) 
         let from = cursor;
         let scopes = if bytes[cursor] == b'i' {
             cursor += 1;
-            &["keyword.other.unit.imaginary.go"][..]
+            scopes!("keyword.other.unit.imaginary.go")
         } else if exponent != 0 && bytes[cursor].to_ascii_lowercase() == exponent {
             cursor += 1;
             exponent_digits = true;
             if exponent == b'p' {
-                &["keyword.other.unit.exponent.hexadecimal.go"][..]
+                scopes!("keyword.other.unit.exponent.hexadecimal.go")
             } else {
-                &["keyword.other.unit.exponent.decimal.go"][..]
+                scopes!("keyword.other.unit.exponent.decimal.go")
             }
         } else if bytes[cursor] == b'+' || bytes[cursor] == b'-' {
             cursor += 1;
             match (exponent, bytes[from]) {
-                (b'p', b'+') => &["keyword.operator.plus.exponent.hexadecimal.go"][..],
-                (b'p', _) => &["keyword.operator.minus.exponent.hexadecimal.go"][..],
-                (_, b'+') => &["keyword.operator.plus.exponent.decimal.go"][..],
-                _ => &["keyword.operator.minus.exponent.decimal.go"][..],
+                (b'p', b'+') => scopes!("keyword.operator.plus.exponent.hexadecimal.go"),
+                (b'p', _) => scopes!("keyword.operator.minus.exponent.hexadecimal.go"),
+                (_, b'+') => scopes!("keyword.operator.plus.exponent.decimal.go"),
+                _ => scopes!("keyword.operator.minus.exponent.decimal.go"),
             }
         } else if bytes[cursor] == b'.' {
             cursor += 1;
             if from == 0 {
-                &["punctuation.other.period.go"][..]
+                scopes!("punctuation.other.period.go")
             } else if exponent == b'p' {
                 digits
             } else {
-                &["constant.numeric.decimal.point.go"][..]
+                scopes!("constant.numeric.decimal.point.go")
             }
         } else {
             while cursor < bytes.len()
@@ -355,9 +365,9 @@ pub(super) fn number(builder: &mut VscodeSyntaxBuilder, start: u32, text: &str) 
             }
             if exponent_digits {
                 if exponent == b'p' {
-                    &["constant.numeric.exponent.hexadecimal.go"][..]
+                    scopes!("constant.numeric.exponent.hexadecimal.go")
                 } else {
-                    &["constant.numeric.exponent.decimal.go"][..]
+                    scopes!("constant.numeric.exponent.decimal.go")
                 }
             } else {
                 digits
@@ -369,7 +379,7 @@ pub(super) fn number(builder: &mut VscodeSyntaxBuilder, start: u32, text: &str) 
                 let position = start + (from + offset) as u32;
                 builder.push_layer(
                     (position..position + 1).into(),
-                    &["punctuation.separator.constant.numeric.go"],
+                    scopes!("punctuation.separator.constant.numeric.go"),
                 );
             }
         }

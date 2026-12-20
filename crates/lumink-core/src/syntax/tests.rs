@@ -63,6 +63,41 @@ fn adjacent_spans_keep_tuple_lengths_and_layer_order() {
 }
 
 #[test]
+fn colliding_layer_edges_share_prefixes_across_slices_and_exact_runs() {
+    // All names have the same short length. Exercise the probe limit and
+    // the sibling table, including a tuple whose first scope takes its slot.
+    const NAMES: [&str; 16] = [
+        "aa", "ab", "ac", "ad", "ae", "af", "ag", "ah", "ai", "aj", "ak", "al", "am", "an", "ao",
+        "ap",
+    ];
+    for exact in [false, true] {
+        let mut builder = VscodeSyntaxBuilder::new();
+        for (i, name) in NAMES.iter().enumerate() {
+            let start = 4 * i as u32;
+            let tuple = Box::leak(Box::new([*name, "xx"]));
+            let other = Box::leak(name.to_string().into_boxed_str());
+            let single = Box::leak(Box::new([&*other]));
+            builder.push_layer((start..start + 1).into(), tuple);
+            builder.push_layer((start + 1..start + 2).into(), single);
+            builder.push_layer((start + 1..start + 2).into(), &["xx"]);
+            builder.push_layer((start + 2..start + 3).into(), &tuple[..1]);
+            builder.push_layer((start + 3..start + 4).into(), single);
+        }
+        if exact {
+            builder.push_run((0..1).into(), &["aa", "xx"]);
+        }
+        let syntax = builder.finish(&"x".repeat(4 * NAMES.len())).unwrap();
+        assert_eq!(syntax.nodes.len(), 2 * NAMES.len());
+        assert_eq!(syntax.runs().len(), 4 * NAMES.len());
+        for (i, (_, stack)) in syntax.runs().enumerate() {
+            let expected = [NAMES[i / 4], "xx"];
+            let depth = if i % 4 < 2 { 2 } else { 1 };
+            assert_eq!(stack, &expected[..depth]);
+        }
+    }
+}
+
+#[test]
 fn prefix_ids_survive_appending_deeper_paths() {
     let mut builder = VscodeSyntaxBuilder::new();
     let names = ["scope"; 16];
@@ -560,4 +595,88 @@ fn exact_runs_require_ordered_disjoint_utf8_ranges_and_nonempty_stacks() {
     builder.push_run((0..2).into(), &[]);
     let result = builder.finish(source);
     assert_eq!(result.unwrap_err(), InvalidOutput::VscodeRun(0));
+}
+
+#[test]
+fn integer_layers_share_prefixes_with_nested_layers_and_exact_runs() {
+    #[derive(Clone, Copy)]
+    struct TestVocab;
+    impl ScopeVocabulary for TestVocab {
+        const NAMES: &'static [&'static str] = &["", "leaf", "other", "outer"];
+        const GROUPS: &'static [&'static [u16]] = &[&[3, 1], &[2, 1], &[1, 3]];
+    }
+    type Seq = ScopeSequence<TestVocab>;
+    // Five nonempty layers per block. Cross the 64-layer cache threshold.
+    for blocks in [1u32, 12, 13, 1000] {
+        let source = "abcd\r\n".repeat(blocks as usize);
+        for exact in [false, true] {
+            let mut ids = LayerBuilder::<Seq>::new();
+            let mut old = VscodeSyntaxBuilder::new();
+            if exact {
+                ids.push_run((0..1).into(), &["outer", "leaf"]);
+                old.push_run((0..1).into(), &["outer", "leaf"]);
+            }
+            for i in 0..blocks {
+                let start = i * 6;
+                let layers: &[(u32, u32, u32, &'static [&'static str])] = &[
+                    (0, 0, 4, &["outer", "leaf"]),
+                    (0, 4, 0, &[]),
+                    (0, 1, 4, &["outer", "leaf"]),
+                    (1, 2, 3, &["outer"]),
+                    (1, 2, 1, &["leaf"]),
+                    (2, 3, 5, &["other", "leaf"]),
+                    (3, 6, 6, &["leaf", "outer"]),
+                ];
+                for &(a, b, id, names) in layers {
+                    let range = (start + a..start + b).into();
+                    ids.push_layer(range, Seq::new(id));
+                    old.push_layer(range, names);
+                }
+            }
+            let left = old.finish(&source).unwrap();
+            let right = ids.finish(&source).unwrap();
+            assert_eq!(left.nodes.len(), right.nodes.len());
+            assert_eq!(left.runs().len(), right.runs().len());
+            for ((a, x), (b, y)) in left.runs().zip(right.runs()) {
+                assert_eq!(a, b);
+                assert!(x.iter_rev().eq(y.iter_rev()));
+            }
+        }
+    }
+}
+
+#[test]
+fn integer_cache_overflow_preserves_all_paths() {
+    #[derive(Clone, Copy)]
+    struct Dense;
+    impl ScopeVocabulary for Dense {
+        const NAMES: &'static [&'static str] = &[
+            "", "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m",
+        ];
+        const GROUPS: &'static [&'static [u16]] = &[];
+    }
+    type Id = ScopeSequence<Dense>;
+    let mut ids = LayerBuilder::<Id>::new();
+    let mut widths = 0;
+    // 13^3 distinct leaf paths exceed the fixed cache limit. Visit twice.
+    for _ in 0..2 {
+        for a in 1..=13 {
+            for b in 1..=13 {
+                for c in 1..=13 {
+                    for v in [a, b, c] {
+                        ids.push_layer((widths..widths + 1).into(), Id::new(v));
+                    }
+                    widths += 1;
+                }
+            }
+        }
+    }
+    let out = ids.finish(&"x".repeat(widths as usize)).unwrap();
+    assert_eq!(out.nodes.len(), 13 + 169 + 2197);
+    assert_eq!(out.runs().len(), widths as usize);
+    for (i, (range, stack)) in out.runs().enumerate() {
+        let v = [i / 169, i / 13, i].map(|n| Dense::NAMES[1 + n % 13]);
+        assert_eq!(range, (i as u32..i as u32 + 1).into());
+        assert_eq!(stack, v.as_slice());
+    }
 }

@@ -1,16 +1,16 @@
 //! Lexical tag and directive scopes for the stock VS Code grammar.
-use super::structure::Scopes;
+use super::{Scopes, scopes};
 
 pub(super) fn tag(token: &str, yaml_1_0: bool, mut push: impl FnMut(u32, u32, Scopes)) {
     let end = token.len() as u32;
     let (body_start, body_end) = if yaml_1_0 {
-        push(0, end, &["storage.type.tag.yaml"]);
+        push(0, end, scopes!("storage.type.tag.yaml"));
         let (width, scopes): (u32, Scopes) = if token == "!" {
-            (1, &["punctuation.definition.tag.non-specific.yaml"])
+            (1, scopes!("punctuation.definition.tag.non-specific.yaml"))
         } else if token.starts_with("!!") {
-            (2, &["punctuation.definition.tag.private.yaml"])
+            (2, scopes!("punctuation.definition.tag.private.yaml"))
         } else {
-            (1, &["punctuation.definition.tag.global.yaml"])
+            (1, scopes!("punctuation.definition.tag.global.yaml"))
         };
         push(0, width, scopes);
         (width, end)
@@ -18,20 +18,20 @@ pub(super) fn tag(token: &str, yaml_1_0: bool, mut push: impl FnMut(u32, u32, Sc
         push(
             0,
             end,
-            &[
+            scopes!(
                 "storage.type.tag.non-specific.yaml",
-                "punctuation.definition.tag.non-specific.yaml",
-            ],
+                "punctuation.definition.tag.non-specific.yaml"
+            ),
         );
         return;
     } else if token.starts_with("!<") {
-        push(0, end, &["storage.type.tag.verbatim.yaml"]);
-        push(0, 2, &["punctuation.definition.tag.begin.yaml"]);
+        push(0, end, scopes!("storage.type.tag.verbatim.yaml"));
+        push(0, 2, scopes!("punctuation.definition.tag.begin.yaml"));
         (2, end - u32::from(token.ends_with('>')))
     } else {
-        push(0, end, &["storage.type.tag.shorthand.yaml"]);
+        push(0, end, scopes!("storage.type.tag.shorthand.yaml"));
         let body_start = if token.starts_with("!!") {
-            push(0, 2, &["punctuation.definition.tag.secondary.yaml"]);
+            push(0, 2, scopes!("punctuation.definition.tag.secondary.yaml"));
             2
         } else if let Some(handle) = token[1..].find('!').filter(|&i| {
             i > 0
@@ -40,18 +40,26 @@ pub(super) fn tag(token: &str, yaml_1_0: bool, mut push: impl FnMut(u32, u32, Sc
                     .all(|b| b.is_ascii_alphanumeric() || b == b'-')
         }) {
             let close = handle as u32 + 1;
-            push(0, 1, &["punctuation.definition.tag.named.yaml"]);
-            push(close, close + 1, &["punctuation.definition.tag.named.yaml"]);
+            push(0, 1, scopes!("punctuation.definition.tag.named.yaml"));
+            push(
+                close,
+                close + 1,
+                scopes!("punctuation.definition.tag.named.yaml"),
+            );
             close + 1
         } else {
-            push(0, 1, &["punctuation.definition.tag.primary.yaml"]);
+            push(0, 1, scopes!("punctuation.definition.tag.primary.yaml"));
             1
         };
         (body_start, end)
     };
     escapes(token, body_start, body_end, yaml_1_0, &mut push);
     if body_end < end {
-        push(body_end, end, &["punctuation.definition.tag.end.yaml"]);
+        push(
+            body_end,
+            end,
+            scopes!("punctuation.definition.tag.end.yaml"),
+        );
     }
 }
 
@@ -71,7 +79,7 @@ fn escapes(
             push(
                 offset,
                 offset + 1,
-                &["punctuation.definition.tag.prefix.yaml"],
+                scopes!("punctuation.definition.tag.prefix.yaml"),
             );
         }
         if ch != '%' {
@@ -88,16 +96,20 @@ fn escapes(
             width += next.len_utf8() as u32;
         }
         let scope: Scopes = if valid {
-            &["constant.character.escape.unicode.8-bit.yaml"]
+            scopes!("constant.character.escape.unicode.8-bit.yaml")
         } else {
-            &["invalid.illegal.constant.character.escape.unicode.8-bit.yaml"]
+            scopes!("invalid.illegal.constant.character.escape.unicode.8-bit.yaml")
         };
         push(offset, offset + width, scope);
         // A malformed percent escape can contain a legacy prefix marker.
         if yaml_1_0 && !valid {
             for (i, _) in token[offset as usize..(offset + width) as usize].match_indices('^') {
                 let at = offset + i as u32;
-                push(at, at + 1, &["punctuation.definition.tag.prefix.yaml"]);
+                push(
+                    at,
+                    at + 1,
+                    scopes!("punctuation.definition.tag.prefix.yaml"),
+                );
             }
         }
     }
@@ -114,10 +126,10 @@ pub(super) enum Version {
 impl Version {
     pub(super) fn scopes(self) -> Scopes {
         match self {
-            Self::V1_0 => &["meta.1.0.yaml"],
-            Self::V1_1 => &["meta.1.1.yaml"],
-            Self::V1_2 => &["meta.1.2.yaml"],
-            Self::V1_3 => &["meta.1.3.yaml"],
+            Self::V1_0 => scopes!("meta.1.0.yaml"),
+            Self::V1_1 => scopes!("meta.1.1.yaml"),
+            Self::V1_2 => scopes!("meta.1.2.yaml"),
+            Self::V1_3 => scopes!("meta.1.3.yaml"),
         }
     }
 }
@@ -158,12 +170,12 @@ pub(super) fn reserved_words(
         let rest = &token[at..];
         let scope: Scopes = if rest.starts_with([' ', '\t']) {
             at = token.len() - rest.trim_start_matches([' ', '\t']).len();
-            &["punctuation.whitespace.separator.yaml"]
+            scopes!("punctuation.whitespace.separator.yaml")
         } else {
             at += rest.find([' ', '\t']).unwrap_or(rest.len());
             match std::mem::replace(&mut word, ReservedWord::Parameter) {
-                ReservedWord::Name => &["string.unquoted.directive-name.yaml"],
-                ReservedWord::Parameter => &["string.unquoted.directive-parameter.yaml"],
+                ReservedWord::Name => scopes!("string.unquoted.directive-name.yaml"),
+                ReservedWord::Parameter => scopes!("string.unquoted.directive-parameter.yaml"),
             }
         };
         push(start as u32, at as u32, scope);
@@ -171,29 +183,37 @@ pub(super) fn reserved_words(
 }
 
 pub(super) fn directive(token: &str, mut push: impl FnMut(u32, u32, Scopes)) {
-    push(0, 1, &["punctuation.definition.directive.begin.yaml"]);
+    push(0, 1, scopes!("punctuation.definition.directive.begin.yaml"));
     match classify(token) {
         Directive::Version(_) => {
             let value = token[5..].trim_start_matches([' ', '\t', ':']);
             let start = (token.len() - value.len()) as u32;
             let end = start + value.find([' ', '\t']).unwrap_or(value.len()) as u32;
-            push(1, 5, &["keyword.other.directive.yaml.yaml"]);
-            push(5, start, &["punctuation.whitespace.separator.yaml"]);
-            push(start, end, &["constant.numeric.yaml-version.yaml"]);
+            push(1, 5, scopes!("keyword.other.directive.yaml.yaml"));
+            push(5, start, scopes!("punctuation.whitespace.separator.yaml"));
+            push(start, end, scopes!("constant.numeric.yaml-version.yaml"));
             if end < token.len() as u32 {
                 let extra = token[end as usize..].trim_start_matches([' ', '\t']);
                 let offset = (token.len() - extra.len()) as u32;
-                push(end, offset, &["punctuation.whitespace.separator.yaml"]);
+                push(
+                    end,
+                    offset,
+                    scopes!("punctuation.whitespace.separator.yaml"),
+                );
                 push(
                     offset,
                     token.len() as u32,
-                    &["invalid.illegal.unrecognized.yaml"],
+                    scopes!("invalid.illegal.unrecognized.yaml"),
                 );
             }
         }
         Directive::Tag => tag_directive(token, push),
         Directive::Reserved(name_end) => {
-            push(1, name_end as u32, &["keyword.other.directive.other.yaml"]);
+            push(
+                1,
+                name_end as u32,
+                scopes!("keyword.other.directive.other.yaml"),
+            );
             reserved_words(token, name_end, ReservedWord::Name, push);
         }
     }
@@ -206,19 +226,27 @@ fn tag_directive(token: &str, mut push: impl FnMut(u32, u32, Scopes)) {
     let end = token.len() as u32;
     let handle_start = end - rest.len() as u32;
     let handle_end = handle_start + handle.len() as u32;
-    push(1, 4, &["keyword.other.directive.tag.yaml"]);
-    push(4, handle_start, &["punctuation.whitespace.separator.yaml"]);
-    push(handle_start, handle_end, &["storage.type.tag-handle.yaml"]);
+    push(1, 4, scopes!("keyword.other.directive.tag.yaml"));
+    push(
+        4,
+        handle_start,
+        scopes!("punctuation.whitespace.separator.yaml"),
+    );
+    push(
+        handle_start,
+        handle_end,
+        scopes!("storage.type.tag-handle.yaml"),
+    );
     push(
         handle_start,
         handle_start + 1,
-        &["punctuation.definition.tag.begin.yaml"],
+        scopes!("punctuation.definition.tag.begin.yaml"),
     );
     if handle.len() > 1 && handle.ends_with('!') {
         push(
             handle_end - 1,
             handle_end,
-            &["punctuation.definition.tag.end.yaml"],
+            scopes!("punctuation.definition.tag.end.yaml"),
         );
     }
     let tail = &token[handle_end as usize..];
@@ -228,11 +256,11 @@ fn tag_directive(token: &str, mut push: impl FnMut(u32, u32, Scopes)) {
         push(
             handle_end,
             prefix_start,
-            &["punctuation.whitespace.separator.yaml"],
+            scopes!("punctuation.whitespace.separator.yaml"),
         );
     }
     if prefix_start < end {
-        push(prefix_start, end, &["support.type.tag-prefix.yaml"]);
+        push(prefix_start, end, scopes!("support.type.tag-prefix.yaml"));
         escapes(token, prefix_start, end, false, &mut push);
     }
 }

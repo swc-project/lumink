@@ -124,10 +124,16 @@ pub(crate) fn classify(source: &str, event: &Event) -> Option<Kind> {
     })
 }
 
-pub(crate) fn quote_escapes(
-    token: &str,
-    mut emit: impl FnMut(usize, usize, &'static [&'static str]),
-) {
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(crate) enum Escape {
+    SingleQuote,
+    Simple,
+    Hex8,
+    Hex16,
+    Hex32,
+}
+
+pub(crate) fn quote_escapes(token: &str, mut emit: impl FnMut(usize, usize, Escape)) {
     let bytes = token.as_bytes();
     match bytes.first() {
         Some(b'\'') => {
@@ -139,7 +145,7 @@ pub(crate) fn quote_escapes(
                     break;
                 }
                 at += 1;
-                emit(start, at, &["constant.character.escape.single-quote.yaml"]);
+                emit(start, at, Escape::SingleQuote);
             }
             return;
         }
@@ -152,19 +158,19 @@ pub(crate) fn quote_escapes(
         at = start + 1;
         let Some(&next) = bytes.get(at) else { break };
         at += 1;
-        let (digits, scope): (usize, &'static [&'static str]) = match next {
+        let (digits, escape) = match next {
             b'\r' | b'\n' => {
                 // The escape is the backslash alone. The physical line break
                 // remains outside the highlight range in both editors.
-                emit(start, start + 1, &["constant.character.escape.yaml"]);
+                emit(start, start + 1, Escape::Simple);
                 continue;
             }
-            b'x' => (2, &["constant.character.escape.unicode.8-bit.yaml"]),
-            b'u' => (4, &["constant.character.escape.unicode.16-bit.yaml"]),
-            b'U' => (8, &["constant.character.escape.unicode.32-bit.yaml"]),
+            b'x' => (2, Escape::Hex8),
+            b'u' => (4, Escape::Hex16),
+            b'U' => (8, Escape::Hex32),
             b'0' | b'a' | b'b' | b't' | b'\t' | b'n' | b'v' | b'f' | b'r' | b'e' | b' ' | b'"'
             | b'/' | b'\\' | b'N' | b'_' | b'L' | b'P' => {
-                emit(start, at, &["constant.character.escape.yaml"]);
+                emit(start, at, Escape::Simple);
                 continue;
             }
             _ => continue,
@@ -174,7 +180,7 @@ pub(crate) fn quote_escapes(
             .is_some_and(|run| run.iter().all(u8::is_ascii_hexdigit))
         {
             at += digits;
-            emit(start, at, scope);
+            emit(start, at, escape);
         }
     }
 }

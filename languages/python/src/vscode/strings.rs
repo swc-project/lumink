@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use ruff_python_ast::{InterpolatedElement, InterpolatedStringElement};
 use ruff_text_size::{Ranged, TextRange};
 
-use super::{Projection, bytes, lexical::Scopes, range};
+use super::{Projection, Scopes, bytes, range, scopes};
 
 pub(super) fn flags(text: &str) -> (bool, bool) {
     let quote = text.find(['\'', '"']).unwrap_or(0);
@@ -16,35 +16,35 @@ pub(super) fn flags(text: &str) -> (bool, bool) {
 
 fn string_scope(raw: bool, binary: bool, triple: bool, doc: bool, regexp: bool) -> Scopes {
     match (raw, binary, triple, doc, regexp) {
-        (_, _, false, _, true) => &["string.regexp.quoted.single.python"],
-        (_, _, true, _, true) => &["string.regexp.quoted.multi.python"],
-        (false, _, false, true, _) => &["string.quoted.docstring.single.python"],
-        (false, _, true, true, _) => &["string.quoted.docstring.multi.python"],
-        (true, _, false, true, _) => &["string.quoted.docstring.raw.single.python"],
-        (true, _, true, true, _) => &["string.quoted.docstring.raw.multi.python"],
-        (false, false, false, _, _) => &["string.quoted.single.python"],
-        (false, false, true, _, _) => &["string.quoted.multi.python"],
-        (true, false, false, _, _) => &["string.quoted.raw.single.python"],
-        (true, false, true, _, _) => &["string.quoted.raw.multi.python"],
-        (false, true, false, _, _) => &["string.quoted.binary.single.python"],
-        (false, true, true, _, _) => &["string.quoted.binary.multi.python"],
-        (true, true, false, _, _) => &["string.quoted.raw.binary.single.python"],
-        (true, true, true, _, _) => &["string.quoted.raw.binary.multi.python"],
+        (_, _, false, _, true) => scopes!("string.regexp.quoted.single.python"),
+        (_, _, true, _, true) => scopes!("string.regexp.quoted.multi.python"),
+        (false, _, false, true, _) => scopes!("string.quoted.docstring.single.python"),
+        (false, _, true, true, _) => scopes!("string.quoted.docstring.multi.python"),
+        (true, _, false, true, _) => scopes!("string.quoted.docstring.raw.single.python"),
+        (true, _, true, true, _) => scopes!("string.quoted.docstring.raw.multi.python"),
+        (false, false, false, _, _) => scopes!("string.quoted.single.python"),
+        (false, false, true, _, _) => scopes!("string.quoted.multi.python"),
+        (true, false, false, _, _) => scopes!("string.quoted.raw.single.python"),
+        (true, false, true, _, _) => scopes!("string.quoted.raw.multi.python"),
+        (false, true, false, _, _) => scopes!("string.quoted.binary.single.python"),
+        (false, true, true, _, _) => scopes!("string.quoted.binary.multi.python"),
+        (true, true, false, _, _) => scopes!("string.quoted.raw.binary.single.python"),
+        (true, true, true, _, _) => scopes!("string.quoted.raw.binary.multi.python"),
     }
 }
 
 fn interpolated_scope(raw: bool, triple: bool) -> Scopes {
     match (raw, triple) {
-        (false, false) => &["string.interpolated.python", "string.quoted.single.python"],
-        (false, true) => &["string.interpolated.python", "string.quoted.multi.python"],
-        (true, false) => &[
+        (false, false) => scopes!("string.interpolated.python", "string.quoted.single.python"),
+        (false, true) => scopes!("string.interpolated.python", "string.quoted.multi.python"),
+        (true, false) => scopes!(
             "string.interpolated.python",
-            "string.quoted.raw.single.python",
-        ],
-        (true, true) => &[
+            "string.quoted.raw.single.python"
+        ),
+        (true, true) => scopes!(
             "string.interpolated.python",
-            "string.quoted.raw.multi.python",
-        ],
+            "string.quoted.raw.multi.python"
+        ),
     }
 }
 
@@ -76,7 +76,7 @@ impl Projection<'_> {
         if prefix_len > 0 {
             self.layer(
                 range(start, start + prefix_len as u32),
-                &["storage.type.string.python"],
+                scopes!("storage.type.string.python"),
             );
         }
         self.layer(
@@ -84,19 +84,19 @@ impl Projection<'_> {
                 start + prefix_len as u32,
                 start + (prefix_len + quote_len) as u32,
             ),
-            &["punctuation.definition.string.begin.python"],
+            scopes!("punctuation.definition.string.begin.python"),
         );
         let content_end = if closed { end - quote_len as u32 } else { end };
         let content = range(start + (prefix_len + quote_len) as u32, content_end);
         if regexp {
             self.regexp(content);
         } else {
-            self.content(content, raw, !binary, doc, false, &[]);
+            self.content(content, raw, !binary, doc, false, scopes!());
         }
         if closed {
             self.layer(
                 range(content_end, end),
-                &["punctuation.definition.string.end.python"],
+                scopes!("punctuation.definition.string.end.python"),
             );
         }
     }
@@ -110,49 +110,49 @@ impl Projection<'_> {
             && text.ends_with(&text[prefix_len..prefix_len + quote_len]);
         let start = u32::from(span.start());
         let end = u32::from(span.end());
-        self.layer(span, &["meta.fstring.python"]);
+        self.layer(span, scopes!("meta.fstring.python"));
         let prefix_scope: Scopes = match (raw, triple) {
-            (false, false) => &[
+            (false, false) => scopes!(
                 "string.interpolated.python",
                 "string.quoted.single.python",
-                "storage.type.string.python",
-            ],
-            (false, true) => &[
+                "storage.type.string.python"
+            ),
+            (false, true) => scopes!(
                 "string.interpolated.python",
                 "string.quoted.multi.python",
-                "storage.type.string.python",
-            ],
-            (true, false) => &[
+                "storage.type.string.python"
+            ),
+            (true, false) => scopes!(
                 "string.interpolated.python",
                 "string.quoted.raw.single.python",
-                "storage.type.string.python",
-            ],
-            (true, true) => &[
+                "storage.type.string.python"
+            ),
+            (true, true) => scopes!(
                 "string.interpolated.python",
                 "string.quoted.raw.multi.python",
-                "storage.type.string.python",
-            ],
+                "storage.type.string.python"
+            ),
         };
         self.layer(range(start, start + prefix_len as u32), prefix_scope);
         let begin: Scopes = match (raw, triple) {
-            (false, false) => &[
+            (false, false) => scopes!(
                 "punctuation.definition.string.begin.python",
                 "string.interpolated.python",
-                "string.quoted.single.python",
-            ],
-            (false, true) => &[
+                "string.quoted.single.python"
+            ),
+            (false, true) => scopes!(
                 "punctuation.definition.string.begin.python",
                 "string.interpolated.python",
-                "string.quoted.multi.python",
-            ],
-            (true, false) => &[
+                "string.quoted.multi.python"
+            ),
+            (true, false) => scopes!(
                 "punctuation.definition.string.begin.python",
-                "string.quoted.raw.single.python",
-            ],
-            (true, true) => &[
+                "string.quoted.raw.single.python"
+            ),
+            (true, true) => scopes!(
                 "punctuation.definition.string.begin.python",
-                "string.quoted.raw.multi.python",
-            ],
+                "string.quoted.raw.multi.python"
+            ),
         };
         self.layer(
             range(
@@ -162,26 +162,26 @@ impl Projection<'_> {
             begin,
         );
         let finish: Scopes = match (raw, triple) {
-            (false, false) => &[
+            (false, false) => scopes!(
                 "punctuation.definition.string.end.python",
                 "string.interpolated.python",
-                "string.quoted.single.python",
-            ],
-            (false, true) => &[
+                "string.quoted.single.python"
+            ),
+            (false, true) => scopes!(
                 "punctuation.definition.string.end.python",
                 "string.interpolated.python",
-                "string.quoted.multi.python",
-            ],
-            (true, false) => &[
+                "string.quoted.multi.python"
+            ),
+            (true, false) => scopes!(
                 "punctuation.definition.string.end.python",
                 "string.interpolated.python",
-                "string.quoted.raw.single.python",
-            ],
-            (true, true) => &[
+                "string.quoted.raw.single.python"
+            ),
+            (true, true) => scopes!(
                 "punctuation.definition.string.end.python",
                 "string.interpolated.python",
-                "string.quoted.raw.multi.python",
-            ],
+                "string.quoted.raw.multi.python"
+            ),
         };
         closed.then(|| (range(end - quote_len as u32, end), finish))
     }
@@ -203,14 +203,14 @@ impl Projection<'_> {
         if self.source.as_bytes().get(span.start as usize) == Some(&b'{') {
             self.leaf(
                 range(span.start, span.start + 1),
-                &["constant.character.format.placeholder.other.python"],
+                scopes!("constant.character.format.placeholder.other.python"),
             );
         }
         if span.end > span.start && self.source.as_bytes().get(span.end as usize - 1) == Some(&b'}')
         {
             self.leaf(
                 range(span.end - 1, span.end),
-                &["constant.character.format.placeholder.other.python"],
+                scopes!("constant.character.format.placeholder.other.python"),
             );
         }
         let tail_start = u32::from(element.expression.end());
@@ -229,7 +229,7 @@ impl Projection<'_> {
             if u32::from(token.start()) >= if nested { limit } else { tail_end } {
                 break;
             }
-            self.leaves.insert(token.range(), &[]);
+            self.leaves.insert(token.range(), scopes!());
         }
         if tail_start < tail_end {
             let tail = &self.source[tail_start as usize..tail_end as usize];
@@ -241,7 +241,7 @@ impl Projection<'_> {
                 } else {
                     tail_end
                 };
-                self.layer(range(start, end), &["storage.type.format.python"]);
+                self.layer(range(start, end), scopes!("storage.type.format.python"));
             }
         }
     }
@@ -272,7 +272,7 @@ impl Projection<'_> {
             }
             self.layer(
                 range(bounds.start + start as u32, bounds.start + cursor as u32),
-                &["storage.type.format.python"],
+                scopes!("storage.type.format.python"),
             );
         }
     }
@@ -286,6 +286,10 @@ impl Projection<'_> {
         fstring: bool,
         plain: Scopes,
     ) {
+        const BRACE_FIELD: Scopes = scopes!(
+            "meta.format.brace.python",
+            "constant.character.format.placeholder.other.python",
+        );
         let bounds = bytes(span);
         let source = self.source;
         let text = &source[bounds.start as usize..bounds.end as usize];
@@ -294,25 +298,25 @@ impl Projection<'_> {
         let mut start = 0;
         while cursor < text.len() {
             let tail = &text.as_bytes()[cursor..];
-            let mut scopes: Scopes = &[];
+            let mut scopes: Scopes = scopes!();
             let mut length = 0;
             if !raw && tail[0] == b'\\' {
                 length = escape(tail, unicode);
                 if length > 0 {
-                    scopes = &["constant.character.escape.python"];
+                    scopes = scopes!("constant.character.escape.python");
                 }
             }
             if fstring && (tail.starts_with(b"{{") || tail.starts_with(b"}}")) {
                 length = 2;
-                scopes = &["constant.character.escape.python"];
+                scopes = scopes!("constant.character.escape.python");
             }
             if !doc && !fstring && tail[0] == b'%' {
                 length = percent(tail);
                 if length > 0 {
-                    scopes = &[
+                    scopes = scopes!(
                         "meta.format.percent.python",
-                        "constant.character.format.placeholder.other.python",
-                    ];
+                        "constant.character.format.placeholder.other.python"
+                    );
                 }
             }
             if !doc && !fstring && tail[0] == b'{' {
@@ -322,18 +326,12 @@ impl Projection<'_> {
                     fields.get(&cursor).map_or(0, |end| end - cursor + 1)
                 };
                 if length > 0 {
-                    scopes = &[
-                        "meta.format.brace.python",
-                        "constant.character.format.placeholder.other.python",
-                    ];
+                    scopes = BRACE_FIELD;
                 }
             }
             if !doc && !fstring && tail.starts_with(b"}}") {
                 length = 2;
-                scopes = &[
-                    "meta.format.brace.python",
-                    "constant.character.format.placeholder.other.python",
-                ];
+                scopes = BRACE_FIELD;
             }
             if length == 0 {
                 cursor += text[cursor..].chars().next().map_or(1, char::len_utf8);
@@ -350,7 +348,7 @@ impl Projection<'_> {
                 ),
                 scopes,
             );
-            if scopes.first() == Some(&"meta.format.brace.python") {
+            if scopes == BRACE_FIELD {
                 let field = &text[cursor..cursor + length];
                 self.format_field(bounds.start + cursor as u32, field);
             }
@@ -379,13 +377,13 @@ impl Projection<'_> {
                 {
                     self.layer(
                         range(start + offset as u32, start + offset as u32 + 2),
-                        &["storage.type.format.python"],
+                        scopes!("storage.type.format.python"),
                     );
                 }
                 b':' if brackets == 0 => {
                     self.layer(
                         range(start + offset as u32, start + field.len() as u32 - 1),
-                        &["storage.type.format.python"],
+                        scopes!("storage.type.format.python"),
                     );
                     break;
                 }
@@ -414,69 +412,69 @@ impl Projection<'_> {
                                 bounds.start + cursor as u32,
                                 bounds.start + (cursor + end + 1) as u32,
                             ),
-                            &["meta.character.set.regexp"],
+                            scopes!("meta.character.set.regexp"),
                         );
                         self.layer(
                             range(
                                 bounds.start + cursor as u32,
                                 bounds.start + cursor as u32 + 1,
                             ),
-                            &[
+                            scopes!(
                                 "punctuation.character.set.begin.regexp",
-                                "constant.other.set.regexp",
-                            ],
+                                "constant.other.set.regexp"
+                            ),
                         );
                         self.layer(
                             range(
                                 bounds.start + cursor as u32 + 1,
                                 bounds.start + (cursor + end) as u32,
                             ),
-                            &["constant.character.set.regexp"],
+                            scopes!("constant.character.set.regexp"),
                         );
                         self.layer(
                             range(
                                 bounds.start + (cursor + end) as u32,
                                 bounds.start + (cursor + end + 1) as u32,
                             ),
-                            &[
+                            scopes!(
                                 "punctuation.character.set.end.regexp",
-                                "constant.other.set.regexp",
-                            ],
+                                "constant.other.set.regexp"
+                            ),
                         );
                         cursor += end + 1;
                         continue;
                     }
                     cursor += 1;
-                    &[]
+                    scopes!()
                 }
                 [b'(', b'?', b':', ..] => {
                     cursor += 3;
                     groups.push(true);
-                    &[
+                    scopes!(
                         "support.other.parenthesis.regexp",
-                        "punctuation.parenthesis.non-capturing.begin.regexp",
-                    ]
+                        "punctuation.parenthesis.non-capturing.begin.regexp"
+                    )
                 }
                 [b'(', ..] => {
                     cursor += 1;
                     groups.push(false);
-                    &[
+                    scopes!(
                         "support.other.parenthesis.regexp",
-                        "punctuation.parenthesis.begin.regexp",
-                    ]
+                        "punctuation.parenthesis.begin.regexp"
+                    )
                 }
                 [b')', ..] => {
                     cursor += 1;
                     if groups.pop().unwrap_or(false) {
-                        &[
+                        scopes!(
                             "support.other.parenthesis.regexp",
-                            "punctuation.parenthesis.non-capturing.end.regexp",
-                        ]
+                            "punctuation.parenthesis.non-capturing.end.regexp"
+                        )
                     } else {
-                        &[
+                        scopes!(
                             "support.other.parenthesis.regexp",
-                            "punctuation.parenthesis.end.regexp",
-                        ]
+                            "punctuation.parenthesis.end.regexp"
+                        )
                     }
                 }
                 [
@@ -485,15 +483,15 @@ impl Projection<'_> {
                     ..,
                 ] => {
                     cursor += 2;
-                    &["support.other.escape.special.regexp"]
+                    scopes!("support.other.escape.special.regexp")
                 }
                 [b'\\', _, ..] => {
                     cursor += 1 + text[cursor + 1..].chars().next().map_or(1, char::len_utf8);
-                    &["constant.character.escape.regexp"]
+                    scopes!("constant.character.escape.regexp")
                 }
                 [b'+' | b'*' | b'?', ..] => {
                     cursor += 1;
-                    &["keyword.operator.quantifier.regexp"]
+                    scopes!("keyword.operator.quantifier.regexp")
                 }
                 [b'{', ..] => {
                     if let Some(&end) = fields.get(&cursor) {
@@ -504,31 +502,31 @@ impl Projection<'_> {
                                 .all(|byte| byte.is_ascii_digit() || *byte == b',')
                         {
                             cursor = end + 1;
-                            &["keyword.operator.quantifier.regexp"]
+                            scopes!("keyword.operator.quantifier.regexp")
                         } else {
                             cursor += 1;
-                            &[]
+                            scopes!()
                         }
                     } else {
                         cursor += 1;
-                        &[]
+                        scopes!()
                     }
                 }
                 [b'.', ..] => {
                     cursor += 1;
-                    &["support.other.any.regexp"]
+                    scopes!("support.other.any.regexp")
                 }
                 [b'^' | b'$', ..] => {
                     cursor += 1;
-                    &["keyword.control.anchor.regexp"]
+                    scopes!("keyword.control.anchor.regexp")
                 }
                 [b'|', ..] => {
                     cursor += 1;
-                    &["keyword.operator.disjunction.regexp"]
+                    scopes!("keyword.operator.disjunction.regexp")
                 }
                 _ => {
                     cursor += text[cursor..].chars().next().map_or(1, char::len_utf8);
-                    &[]
+                    scopes!()
                 }
             };
             self.layer(

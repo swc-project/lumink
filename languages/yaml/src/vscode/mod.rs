@@ -1,4 +1,5 @@
 //! Build the enclosing regions first so each token's scopes follow its parents.
+
 use std::cmp::Reverse;
 
 use crate::{
@@ -6,11 +7,14 @@ use crate::{
     token::{self, Kind},
 };
 use lumink_core::{ByteRange, InvalidOutput, VscodeSyntax};
+use scope_ids::{Builder, Scopes, scopes};
 use structure::{Structure, SyntaxEvent};
 
 mod layer;
 mod structure;
 mod tag;
+
+lumink_scope_macros::scope_catalog!(crate::vscode);
 
 #[derive(Clone, Copy, Default)]
 struct Context {
@@ -168,7 +172,7 @@ pub(super) fn project(source: &str) -> Result<VscodeSyntax, InvalidOutput> {
 
     let (mut builder, contexts) = writer.structure.into_parts(size);
     let mut contexts = contexts.peekable();
-    let mut push = |range: ByteRange, scopes: structure::Scopes| {
+    let mut push = |range: ByteRange, scopes: Scopes| {
         if range.is_empty() || scopes.is_empty() {
             return;
         }

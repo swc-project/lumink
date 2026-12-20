@@ -1,6 +1,6 @@
 //! Context-sensitive token leaves and punctuation.
 
-use super::{Projection, Region, Scopes, Token};
+use super::{Projection, Region, Scopes, Token, scopes};
 
 impl Projection<'_> {
     pub(super) fn word(&mut self, index: usize, region: Region) -> bool {
@@ -19,8 +19,10 @@ impl Projection<'_> {
         }
         let next = &self.source[token.end() as usize..];
         let local = match text {
-            "Self" | "self" if region != Region::Import => &["variable.language.self.rust"][..],
-            "super" if region != Region::Import => &["variable.language.super.rust"][..],
+            "Self" | "self" if region != Region::Import => {
+                scopes!("variable.language.self.rust")
+            }
+            "super" if region != Region::Import => scopes!("variable.language.super.rust"),
             "Some" | "None"
                 if matches!(
                     region,
@@ -31,7 +33,7 @@ impl Projection<'_> {
                         | Region::Boxed
                 ) =>
             {
-                &["entity.name.type.option.rust"][..]
+                scopes!("entity.name.type.option.rust")
             }
             "Ok" | "Err"
                 if matches!(
@@ -43,16 +45,16 @@ impl Projection<'_> {
                         | Region::Boxed
                 ) =>
             {
-                &["entity.name.type.result.rust"][..]
+                scopes!("entity.name.type.result.rust")
             }
-            _ => &[],
+            _ => scopes!(),
         };
         if !local.is_empty() {
             self.leaf(index, local);
             return true;
         }
         if region.constants() && caps(text) {
-            self.leaf(index, &["constant.other.caps.rust"]);
+            self.leaf(index, scopes!("constant.other.caps.rust"));
             return true;
         }
         if region == Region::Root
@@ -61,18 +63,18 @@ impl Projection<'_> {
             && type_name(self.tokens[name].text)
             && !self.tokens[name].text.starts_with('_')
         {
-            self.leaf(index, &["storage.type.rust"]);
+            self.leaf(index, scopes!("storage.type.rust"));
             // A later word visit keeps the default constant classification.
             let name_token = self.tokens[name];
             self.add(
                 (name_token.start..name_token.end()).into(),
-                &["constant.other.caps.rust"],
+                scopes!("constant.other.caps.rust"),
             );
             self.covered_until = name_token.end();
             return true;
         }
         if region.functions() && text == "pub" {
-            self.leaf(index, &["storage.modifier.visibility.rust"]);
+            self.leaf(index, scopes!("storage.modifier.visibility.rust"));
             return true;
         }
         // Signatures and calls consult keywords before nested function
@@ -88,18 +90,22 @@ impl Projection<'_> {
             && function_name(text)
             && (next.starts_with('(') || token.turbofish_call)
         {
-            self.enter(token.start, Region::Call, &["meta.function.call.rust"]);
-            self.leaf(index, &["entity.name.function.rust"]);
+            self.enter(
+                token.start,
+                Region::Call,
+                scopes!("meta.function.call.rust"),
+            );
+            self.leaf(index, scopes!("entity.name.function.rust"));
             return true;
         }
         if region.types() && type_name(text) && next.starts_with('<') {
-            self.enter(token.start, Region::Type, &[]);
-            self.leaf(index, &["entity.name.type.rust"]);
+            self.enter(token.start, Region::Type, scopes!());
+            self.leaf(index, scopes!("entity.name.type.rust"));
             return true;
         }
         if region.keywords() {
             if region.constants() && matches!(text, "true" | "false") {
-                self.leaf(index, &["constant.language.bool.rust"]);
+                self.leaf(index, scopes!("constant.language.bool.rust"));
                 return true;
             }
             let scopes = keyword(text);
@@ -112,16 +118,20 @@ impl Projection<'_> {
             && namespace_name(text)
             && next.starts_with("::")
         {
-            self.leaf(index, &["entity.name.namespace.rust"]);
+            self.leaf(index, scopes!("entity.name.namespace.rust"));
             return true;
         }
         if region.types() {
             let scopes = match text {
                 "f32" | "f64" | "i128" | "i16" | "i32" | "i64" | "i8" | "isize" | "u128"
-                | "u16" | "u32" | "u64" | "u8" | "usize" => &["entity.name.type.numeric.rust"][..],
-                "bool" | "char" | "str" => &["entity.name.type.primitive.rust"][..],
-                _ if type_name(text) && !next.starts_with('!') => &["entity.name.type.rust"][..],
-                _ => &[],
+                | "u16" | "u32" | "u64" | "u8" | "usize" => {
+                    scopes!("entity.name.type.numeric.rust")
+                }
+                "bool" | "char" | "str" => scopes!("entity.name.type.primitive.rust"),
+                _ if type_name(text) && !next.starts_with('!') => {
+                    scopes!("entity.name.type.rust")
+                }
+                _ => scopes!(),
             };
             if !scopes.is_empty() {
                 self.leaf(index, scopes);
@@ -129,20 +139,23 @@ impl Projection<'_> {
             }
         }
         if region.functions() && namespace_name(text) && next.starts_with('!') {
-            self.add((token.start..token.end() + 1).into(), &["meta.macro.rust"]);
+            self.add(
+                (token.start..token.end() + 1).into(),
+                scopes!("meta.macro.rust"),
+            );
             self.add(
                 (token.start..token.end() + 1).into(),
                 if text.starts_with(|character: char| character.is_ascii_uppercase()) {
-                    &["entity.name.type.macro.rust"]
+                    scopes!("entity.name.type.macro.rust")
                 } else {
-                    &["entity.name.function.macro.rust"]
+                    scopes!("entity.name.function.macro.rust")
                 },
             );
             self.covered_until = token.end() + 1;
             return true;
         }
         if region.functions() && namespace_name(text) && next.starts_with("::") {
-            self.leaf(index, &["entity.name.namespace.rust"]);
+            self.leaf(index, scopes!("entity.name.namespace.rust"));
             return true;
         }
         let plain = text.strip_prefix("r#").unwrap_or(text);
@@ -160,7 +173,7 @@ impl Projection<'_> {
                 .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'_')
             && (previous != Some(&b'.') || before_previous == Some(&b'.'))
         {
-            self.leaf(index, &["variable.other.rust"]);
+            self.leaf(index, scopes!("variable.other.rust"));
         }
         true
     }
@@ -171,53 +184,59 @@ impl Projection<'_> {
         if region.keywords() {
             for operator in ["<<=", ">>=", "+=", "-=", "*=", "/=", "%=", "^=", "&=", "|="] {
                 if tail.starts_with(operator) {
-                    return (operator.len() as u32, &["keyword.operator.assignment.rust"]);
+                    return (
+                        operator.len() as u32,
+                        scopes!("keyword.operator.assignment.rust"),
+                    );
                 }
             }
             for operator in ["||", "&&", "<<", ">>", "^", "|", "!"] {
                 if tail.starts_with(operator) && tail.as_bytes().get(operator.len()) != Some(&b'=')
                 {
-                    return (operator.len() as u32, &["keyword.operator.logical.rust"]);
+                    return (
+                        operator.len() as u32,
+                        scopes!("keyword.operator.logical.rust"),
+                    );
                 }
             }
             for operator in ["==", "!=", "<=", ">="] {
                 if tail.starts_with(operator) {
-                    return (2, &["keyword.operator.comparison.rust"]);
+                    return (2, scopes!("keyword.operator.comparison.rust"));
                 }
             }
             for (operator, scopes) in [
-                ("::", &["keyword.operator.namespace.rust"][..]),
-                ("->", &["keyword.operator.arrow.skinny.rust"]),
-                ("<-", &["keyword.operator.arrow.skinny.rust"]),
-                ("=>", &["keyword.operator.arrow.fat.rust"]),
-                ("..=", &["keyword.operator.range.rust"]),
-                ("...", &["keyword.operator.range.rust"]),
-                ("..", &["keyword.operator.range.rust"]),
+                ("::", scopes!("keyword.operator.namespace.rust")),
+                ("->", scopes!("keyword.operator.arrow.skinny.rust")),
+                ("<-", scopes!("keyword.operator.arrow.skinny.rust")),
+                ("=>", scopes!("keyword.operator.arrow.fat.rust")),
+                ("..=", scopes!("keyword.operator.range.rust")),
+                ("...", scopes!("keyword.operator.range.rust")),
+                ("..", scopes!("keyword.operator.range.rust")),
             ] {
                 if tail.starts_with(operator) {
                     return (operator.len() as u32, scopes);
                 }
             }
             let scopes = match token.text {
-                "&" => &["keyword.operator.borrow.and.rust"][..],
-                "=" => &["keyword.operator.assignment.equal.rust"][..],
-                "+" | "%" | "-" | "/" => &["keyword.operator.math.rust"][..],
+                "&" => scopes!("keyword.operator.borrow.and.rust"),
+                "=" => scopes!("keyword.operator.assignment.equal.rust"),
+                "+" | "%" | "-" | "/" => scopes!("keyword.operator.math.rust"),
                 "*" if tail[1..].starts_with(|character: char| {
                     character.is_alphanumeric() || character == '_'
                 }) =>
                 {
-                    &["keyword.operator.dereference.rust"][..]
+                    scopes!("keyword.operator.dereference.rust")
                 }
-                "*" => &["keyword.operator.math.rust"][..],
-                "@" => &["keyword.operator.subpattern.rust"][..],
-                "." => &["keyword.operator.access.dot.rust"][..],
-                ":" => &["keyword.operator.key-value.rust"][..],
-                "$" => &["keyword.operator.macro.dollar.rust"][..],
-                "?" => &["keyword.operator.question.rust"][..],
+                "*" => scopes!("keyword.operator.math.rust"),
+                "@" => scopes!("keyword.operator.subpattern.rust"),
+                "." => scopes!("keyword.operator.access.dot.rust"),
+                ":" => scopes!("keyword.operator.key-value.rust"),
+                "$" => scopes!("keyword.operator.macro.dollar.rust"),
+                "?" => scopes!("keyword.operator.question.rust"),
                 "<" | ">" if comparison(self.source, &self.tokens, index, self.closed_at) => {
-                    &["keyword.operator.comparison.rust"][..]
+                    scopes!("keyword.operator.comparison.rust")
                 }
-                _ => &[],
+                _ => scopes!(),
             };
             if !scopes.is_empty() {
                 return (1, scopes);
@@ -265,33 +284,33 @@ fn caps(text: &str) -> bool {
 
 pub(super) fn punctuation(text: &str) -> Scopes {
     match text {
-        "," => &["punctuation.comma.rust"],
-        "{" | "}" => &["punctuation.brackets.curly.rust"],
-        "(" | ")" => &["punctuation.brackets.round.rust"],
-        ";" => &["punctuation.semi.rust"],
-        "[" | "]" => &["punctuation.brackets.square.rust"],
-        "<" | ">" => &["punctuation.brackets.angle.rust"],
-        _ => &[],
+        "," => scopes!("punctuation.comma.rust"),
+        "{" | "}" => scopes!("punctuation.brackets.curly.rust"),
+        "(" | ")" => scopes!("punctuation.brackets.round.rust"),
+        ";" => scopes!("punctuation.semi.rust"),
+        "[" | "]" => scopes!("punctuation.brackets.square.rust"),
+        "<" | ">" => scopes!("punctuation.brackets.angle.rust"),
+        _ => scopes!(),
     }
 }
 
 pub(super) fn keyword(text: &str) -> Scopes {
     match text {
         "await" | "break" | "continue" | "do" | "else" | "for" | "if" | "loop" | "match"
-        | "return" | "try" | "while" | "yield" => &["keyword.control.rust"],
-        "extern" | "let" | "macro" | "mod" => &["keyword.other.rust", "storage.type.rust"],
-        "const" | "abstract" | "static" => &["storage.modifier.rust"],
-        "type" => &["keyword.declaration.type.rust", "storage.type.rust"],
-        "enum" => &["keyword.declaration.enum.rust", "storage.type.rust"],
-        "trait" => &["keyword.declaration.trait.rust", "storage.type.rust"],
-        "struct" => &["keyword.declaration.struct.rust", "storage.type.rust"],
+        | "return" | "try" | "while" | "yield" => scopes!("keyword.control.rust"),
+        "extern" | "let" | "macro" | "mod" => scopes!("keyword.other.rust", "storage.type.rust"),
+        "const" | "abstract" | "static" => scopes!("storage.modifier.rust"),
+        "type" => scopes!("keyword.declaration.type.rust", "storage.type.rust"),
+        "enum" => scopes!("keyword.declaration.enum.rust", "storage.type.rust"),
+        "trait" => scopes!("keyword.declaration.trait.rust", "storage.type.rust"),
+        "struct" => scopes!("keyword.declaration.struct.rust", "storage.type.rust"),
         "as" | "async" | "become" | "box" | "dyn" | "move" | "final" | "gen" | "impl" | "in"
         | "override" | "priv" | "ref" | "typeof" | "union" | "unsafe" | "unsized" | "use"
-        | "virtual" | "where" => &["keyword.other.rust"],
-        "fn" => &["keyword.other.fn.rust"],
-        "crate" => &["keyword.other.crate.rust"],
-        "mut" => &["storage.modifier.mut.rust"],
-        _ => &[],
+        | "virtual" | "where" => scopes!("keyword.other.rust"),
+        "fn" => scopes!("keyword.other.fn.rust"),
+        "crate" => scopes!("keyword.other.crate.rust"),
+        "mut" => scopes!("storage.modifier.mut.rust"),
+        _ => scopes!(),
     }
 }
 

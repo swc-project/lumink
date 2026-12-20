@@ -9,13 +9,15 @@ mod token_projection;
 mod tokens;
 mod walk;
 
-use lexical::Scopes;
-use lumink_core::{ByteRange, InvalidOutput, VscodeSyntax, VscodeSyntaxBuilder};
+use lumink_core::{ByteRange, InvalidOutput, VscodeSyntax};
 use ruff_python_ast::{ModModule, token::Token, visitor::source_order::SourceOrderVisitor};
 use ruff_text_size::{TextRange, TextSize};
+use scope_ids::{Builder, Scopes, scopes};
 use std::cmp::Reverse;
 use std::collections::{HashMap, HashSet};
 use tokens::TokenIndex;
+
+lumink_scope_macros::scope_catalog!(crate::vscode);
 
 pub(super) fn collect<'a>(
     module: Option<&ModModule>,
@@ -36,7 +38,7 @@ pub(super) fn collect<'a>(
     };
     projection
         .layers
-        .push(((0..source.len() as u32).into(), &["source.python"]));
+        .push(((0..source.len() as u32).into(), scopes!("source.python")));
     if let Some(module) = module {
         projection.visit_body(&module.body);
     }
@@ -57,7 +59,7 @@ pub(super) struct Collected<'a> {
 
 impl Collected<'_> {
     pub(super) fn finish(self) -> Result<VscodeSyntax, InvalidOutput> {
-        let mut builder = VscodeSyntaxBuilder::new();
+        let mut builder = Builder::new();
         let mut contexts = self.contexts.into_iter().peekable();
         for (range, scopes) in self.tokens {
             while let Some((context, names)) = contexts

@@ -58,6 +58,143 @@ fn textmate_matches_the_complete_vscode_scope_stack() {
     }
 }
 
+fn vscode_runs(source: &str) -> Vec<(&str, Vec<&'static str>)> {
+    let document =
+        tokenize_with_syntax(&mut Yaml, source, Mode::SyntaxOnly, SyntaxMode::Vscode).unwrap();
+    let mut cursor = 0;
+    let mut runs = Vec::new();
+    for (range, stack) in document.vscode_syntax().unwrap().runs() {
+        let start = range.start as usize;
+        let end = range.end as usize;
+        assert!(cursor <= start && start < end, "{source:?} at {range:?}");
+        assert!(source[cursor..start].trim_matches(['\r', '\n']).is_empty());
+        assert!(!source[start..end].contains(['\r', '\n']));
+        runs.push((&source[start..end], stack.to_vec()));
+        cursor = end;
+    }
+    assert!(source[cursor..].trim_matches(['\r', '\n']).is_empty());
+    runs
+}
+
+#[test]
+fn empty_flow_keys_keep_the_first_line_outside_the_block_mapping() {
+    for (key, collection) in [
+        ("[]", "meta.flow.sequence.yaml"),
+        ("{}", "meta.flow.mapping.yaml"),
+    ] {
+        let simple = format!("{key}:");
+        let expected = vscode_runs(&simple);
+        assert_eq!(expected.len(), 3);
+        assert!(
+            expected[..2]
+                .iter()
+                .all(|(_, stack)| stack.contains(&collection))
+        );
+        assert_eq!(vscode_runs(&format!("{simple}\n")), expected);
+
+        for tail in [" 1 # hi", " text  "] {
+            let first = format!("{simple}{tail}");
+            let next = "next: true";
+            let mut expected = vscode_runs(&first);
+            expected.extend(vscode_runs(next));
+            for newline in ["\n", "\r\n", "\r"] {
+                assert_eq!(vscode_runs(&format!("{first}{newline}{next}")), expected);
+            }
+        }
+    }
+}
+
+#[test]
+fn delayed_mapping_waits_for_multiline_values_to_close() {
+    let next = "next: true";
+    for entry in ["[]: [x,\n  y]", "{}: |\n  value"] {
+        let source = format!("{entry}\n{next}");
+        let runs = vscode_runs(&source);
+        let split = runs.iter().position(|(text, _)| *text == "next").unwrap();
+        assert!(
+            runs[..split]
+                .iter()
+                .all(|(_, stack)| !stack.contains(&"meta.mapping.yaml"))
+        );
+        assert_eq!(runs[split..], vscode_runs(next));
+    }
+}
+
+#[test]
+fn indentation_follows_ancestors_across_sibling_collections() {
+    let source = concat!(
+        "first:\n  nested:\n    child:\n      leaf: a\n",
+        "second:\n  - child:\n      leaf: b\n  - child:\n      leaf: c\n",
+    );
+    let document =
+        tokenize_with_syntax(&mut Yaml, source, Mode::SyntaxOnly, SyntaxMode::Vscode).unwrap();
+    // The innermost mapping is the same in all three cases. Only the
+    // latter two share the enclosing sequence and its indentation stack.
+    let in_sequence: Vec<_> = document
+        .vscode_syntax()
+        .unwrap()
+        .runs()
+        .filter(|(range, scopes)| {
+            scopes.leaf() == Some("punctuation.whitespace.indentation.yaml")
+                && source[range.end as usize..].starts_with("leaf:")
+        })
+        .map(|(_, scopes)| scopes.contains("meta.block.sequence.yaml"))
+        .collect();
+    assert_eq!(in_sequence, [false, true, true]);
+}
+
+#[test]
+fn indentation_only_switches_versions_between_documents() {
+    // The second mapping first uses its indentation after a stray directive.
+    // Only the next document's header can change the version.
+    let source = concat!(
+        "a:\n  x: y\n\tz: 1\n%YAML 1.1\n  # end\n",
+        "...\n%YAML 1.1\n---\na:\n  x: y\n",
+    );
+    let document =
+        tokenize_with_syntax(&mut Yaml, source, Mode::SyntaxOnly, SyntaxMode::Vscode).unwrap();
+    let versions: Vec<_> = document
+        .vscode_syntax()
+        .unwrap()
+        .runs()
+        .filter(|(_, scopes)| scopes.leaf() == Some("punctuation.whitespace.indentation.yaml"))
+        .map(|(_, scopes)| scopes.contains("meta.1.1.yaml"))
+        .collect();
+    assert_eq!(versions, [false, false, true]);
+}
+
+#[test]
+fn misplaced_version_directives_preserve_the_document_version() {
+    for (source, legacy) in [
+        ("a: 1\n%YAML 1.1\nb: on", false),
+        ("%YAML 1.1\n---\n%YAML 1.2\nb: on", true),
+    ] {
+        let document =
+            tokenize_with_syntax(&mut Yaml, source, Mode::SyntaxOnly, SyntaxMode::Vscode).unwrap();
+        let (span, stack) = document.vscode_syntax().unwrap().runs().last().unwrap();
+        assert_eq!(&source[span.start as usize..span.end as usize], "on");
+        assert_eq!(stack.contains("constant.language.boolean.yaml"), legacy);
+        assert_eq!(stack.contains("meta.1.1.yaml"), legacy);
+        assert!(!stack.contains("meta.1.2.yaml"));
+        assert!(!stack.contains("meta.directives.yaml"));
+    }
+}
+
+#[test]
+fn misplaced_tag_directives_only_cover_their_own_tokens() {
+    let source = "---\n%TAG !e! a # comment\nkey: 1\n%TAG !f! b\n...";
+    let document =
+        tokenize_with_syntax(&mut Yaml, source, Mode::SyntaxOnly, SyntaxMode::Vscode).unwrap();
+    let scoped: String = document
+        .vscode_syntax()
+        .unwrap()
+        .runs()
+        .filter(|(_, stack)| stack.contains("meta.directives.yaml"))
+        .map(|(span, _)| &source[span.start as usize..span.end as usize])
+        .collect();
+    assert_eq!(scoped, "%TAG !e! a%TAG !f! b");
+}
+
 #[test]
 fn multiline_escapes_and_tag_delimiters_follow_source_order() {
     let source = "key: !<a%20b> \"a\\n  \r\n  b\\t\\   \n  c\"\n";

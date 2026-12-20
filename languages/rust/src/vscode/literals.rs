@@ -1,6 +1,6 @@
 //! Literal subranges retain their spelling, including unsupported C prefixes.
 
-use super::{Projection, Scopes, Token};
+use super::{Projection, Scopes, Token, scopes};
 
 impl Projection<'_> {
     pub(super) fn comment(&mut self, token: Token<'_>) {
@@ -9,14 +9,14 @@ impl Projection<'_> {
             self.add(
                 (token.start..token.end()).into(),
                 if documentation {
-                    &["comment.line.documentation.rust"]
+                    scopes!("comment.line.documentation.rust")
                 } else {
-                    &["comment.line.double-slash.rust"]
+                    scopes!("comment.line.double-slash.rust")
                 },
             );
             self.add(
                 (token.start..token.start + if documentation { 3 } else { 2 }).into(),
-                &["punctuation.definition.comment.rust"],
+                scopes!("punctuation.definition.comment.rust"),
             );
             return;
         }
@@ -32,9 +32,9 @@ impl Projection<'_> {
                 self.add(
                     (token.start + index as u32..token.end()).into(),
                     if !empty && bytes[index..].starts_with(b"/**") {
-                        &["comment.block.documentation.rust"]
+                        scopes!("comment.block.documentation.rust")
                     } else {
-                        &["comment.block.rust"]
+                        scopes!("comment.block.rust")
                     },
                 );
                 stack.push(layer);
@@ -59,15 +59,15 @@ impl Projection<'_> {
     pub(super) fn number(&mut self, token: Token<'_>) {
         let text = token.text;
         let scope = if text.starts_with("0x") {
-            &["constant.numeric.hex.rust"][..]
+            scopes!("constant.numeric.hex.rust")
         } else if text.starts_with("0o") {
-            &["constant.numeric.oct.rust"][..]
+            scopes!("constant.numeric.oct.rust")
         } else if text.starts_with("0b") {
-            &["constant.numeric.bin.rust"][..]
+            scopes!("constant.numeric.bin.rust")
         } else {
-            &["constant.numeric.decimal.rust"][..]
+            scopes!("constant.numeric.decimal.rust")
         };
-        let decimal = scope == ["constant.numeric.decimal.rust"];
+        let decimal = scope == scopes!("constant.numeric.decimal.rust");
         let tail = &self.source[token.end() as usize..];
         let extends_dot = decimal
             && tail.starts_with('.')
@@ -93,13 +93,13 @@ impl Projection<'_> {
             {
                 self.add(
                     (token.start + dot as u32..token.start + dot as u32 + 1).into(),
-                    &["punctuation.separator.dot.decimal.rust"],
+                    scopes!("punctuation.separator.dot.decimal.rust"),
                 );
             }
             if let Some(exponent) = text[..end].find(['e', 'E']) {
                 self.add(
                     (token.start + exponent as u32..token.start + exponent as u32 + 1).into(),
-                    &["keyword.operator.exponent.rust"],
+                    scopes!("keyword.operator.exponent.rust"),
                 );
                 let mut mantissa = exponent + 1;
                 if text
@@ -109,32 +109,32 @@ impl Projection<'_> {
                 {
                     self.add(
                         (token.start + mantissa as u32..token.start + mantissa as u32 + 1).into(),
-                        &["keyword.operator.exponent.sign.rust"],
+                        scopes!("keyword.operator.exponent.sign.rust"),
                     );
                     mantissa += 1;
                 }
                 self.add(
                     (token.start + mantissa as u32..token.start + end as u32).into(),
-                    &["constant.numeric.decimal.exponent.mantissa.rust"],
+                    scopes!("constant.numeric.decimal.exponent.mantissa.rust"),
                 );
             }
         }
         if suffix.is_some() {
             self.add(
                 (token.start + end as u32..token.end()).into(),
-                &["entity.name.type.numeric.rust"],
+                scopes!("entity.name.type.numeric.rust"),
             );
         }
         if extends_dot {
             self.add(
                 (token.end()..token.end() + 1).into(),
-                &["punctuation.separator.dot.decimal.rust"],
+                scopes!("punctuation.separator.dot.decimal.rust"),
             );
             self.covered_until = token.end() + 1;
         } else if trailing_dot {
             self.add(
                 (token.end() - 1..token.end()).into(),
-                &["keyword.operator.access.dot.rust"],
+                scopes!("keyword.operator.access.dot.rust"),
             );
         }
     }
@@ -162,34 +162,34 @@ impl Projection<'_> {
             let end = prefix.find('#').unwrap_or(prefix.len());
             self.add(
                 (token.start..token.start + end as u32).into(),
-                &["variable.other.rust"],
+                scopes!("variable.other.rust"),
             );
         }
         self.add(
             (token.start + start as u32..string_end).into(),
             if character {
-                &["string.quoted.single.char.rust"]
+                scopes!("string.quoted.single.char.rust")
             } else {
-                &["string.quoted.double.rust"]
+                scopes!("string.quoted.double.rust")
             },
         );
         if !c_string && !prefix.is_empty() {
             let end = prefix.find('#').unwrap_or(prefix.len());
             self.add(
                 (token.start..token.start + end as u32).into(),
-                &["string.quoted.byte.raw.rust"],
+                scopes!("string.quoted.byte.raw.rust"),
             );
             if raw {
                 self.add(
                     (token.start + end as u32..token.start + quote as u32).into(),
-                    &["punctuation.definition.string.raw.rust"],
+                    scopes!("punctuation.definition.string.raw.rust"),
                 );
             }
         }
         let quote_scope: Scopes = if character {
-            &["punctuation.definition.char.rust"]
+            scopes!("punctuation.definition.char.rust")
         } else {
-            &["punctuation.definition.string.rust"]
+            scopes!("punctuation.definition.string.rust")
         };
         self.add(
             (token.start + quote as u32..token.start + quote as u32 + 1).into(),
@@ -207,7 +207,7 @@ impl Projection<'_> {
             if raw {
                 self.add(
                     (token.start + end_quote as u32 + 1..token.end()).into(),
-                    &["punctuation.definition.string.raw.rust"],
+                    scopes!("punctuation.definition.string.raw.rust"),
                 );
             }
         }
@@ -255,19 +255,19 @@ impl Projection<'_> {
                 }
                 self.add(
                     (token.start + start as u32..token.start + escape_end as u32).into(),
-                    &["constant.character.escape.rust"],
+                    scopes!("constant.character.escape.rust"),
                 );
                 self.add(
                     (token.start + start as u32..token.start + start as u32 + 1).into(),
-                    &["constant.character.escape.backslash.rust"],
+                    scopes!("constant.character.escape.backslash.rust"),
                 );
                 if bit || unicode {
                     self.add(
                         (token.start + start as u32 + 1..token.start + escape_end as u32).into(),
                         if bit {
-                            &["constant.character.escape.bit.rust"]
+                            scopes!("constant.character.escape.bit.rust")
                         } else {
-                            &["constant.character.escape.unicode.rust"]
+                            scopes!("constant.character.escape.unicode.rust")
                         },
                     );
                 }
@@ -275,7 +275,7 @@ impl Projection<'_> {
                     for offset in [start + 2, escape_end - 1] {
                         self.add(
                             (token.start + offset as u32..token.start + offset as u32 + 1).into(),
-                            &["constant.character.escape.unicode.punctuation.rust"],
+                            scopes!("constant.character.escape.unicode.punctuation.rust"),
                         );
                     }
                 }
@@ -290,12 +290,12 @@ impl Projection<'_> {
                 if bytes.get(close) == Some(&b'}') {
                     self.add(
                         (token.start + index as u32..token.start + close as u32 + 1).into(),
-                        &["meta.interpolation.rust"],
+                        scopes!("meta.interpolation.rust"),
                     );
                     for offset in [index, close] {
                         self.add(
                             (token.start + offset as u32..token.start + offset as u32 + 1).into(),
-                            &["punctuation.definition.interpolation.rust"],
+                            scopes!("punctuation.definition.interpolation.rust"),
                         );
                     }
                     index = close + 1;

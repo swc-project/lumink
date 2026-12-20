@@ -7,9 +7,10 @@ mod comments;
 mod lexical;
 
 use emmylua_parser::{LuaSyntaxKind as N, LuaSyntaxNode, LuaSyntaxToken, LuaTokenKind as T};
-use lumink_core::{ByteRange, InvalidOutput, VscodeSyntax, VscodeSyntaxBuilder};
+use lumink_core::{ByteRange, InvalidOutput, VscodeSyntax};
+use scope_ids::{Builder, Scopes, scopes};
 
-type Scopes = &'static [&'static str];
+lumink_scope_macros::scope_catalog!(crate::vscode);
 
 struct Header {
     range: ByteRange,
@@ -43,8 +44,8 @@ impl<'source> Collector<'source> {
     }
 
     pub fn into_projection(self) -> Projection<'source> {
-        let mut plan = VscodeSyntaxBuilder::new();
-        plan.push_layer((0..self.source.len() as u32).into(), &["source.lua"]);
+        let mut plan = Builder::new();
+        plan.push_layer((0..self.source.len() as u32).into(), scopes!("source.lua"));
         Projection {
             source: self.source,
             plan,
@@ -90,16 +91,16 @@ impl crate::walk::Pass for Collector<'_> {
                 }
             }
             N::LabelStat => {
-                self.layers.push((range, &["string.tag.lua"]));
+                self.layers.push((range, scopes!("string.tag.lua")));
                 for token in node
                     .children_with_tokens()
                     .filter_map(|element| element.into_token())
                 {
                     if token.kind().to_token() == T::TkDbColon {
                         let scopes: Scopes = if token_range(&token).start == range.start {
-                            &["punctuation.section.embedded.begin.lua"]
+                            scopes!("punctuation.section.embedded.begin.lua")
                         } else {
-                            &["punctuation.section.embedded.end.lua"]
+                            scopes!("punctuation.section.embedded.end.lua")
                         };
                         self.layers.push((token_range(&token), scopes));
                     }
@@ -107,7 +108,8 @@ impl crate::walk::Pass for Collector<'_> {
                 self.reserved.push(range);
             }
             N::Attribute => {
-                self.layers.push((range, &["storage.type.attribute.lua"]));
+                self.layers
+                    .push((range, scopes!("storage.type.attribute.lua")));
                 self.reserved.push(range);
             }
             N::Comment => {
@@ -124,7 +126,7 @@ impl crate::walk::Pass for Collector<'_> {
 
 pub(super) struct Projection<'source> {
     source: &'source str,
-    plan: VscodeSyntaxBuilder,
+    plan: Builder,
     layers: std::iter::Peekable<std::vec::IntoIter<(ByteRange, Scopes)>>,
     comments: std::iter::Peekable<std::vec::IntoIter<Comment>>,
     headers: Vec<Header>,
@@ -174,20 +176,20 @@ impl Projection<'_> {
         if let Some(context) = context {
             if kind == T::TkName {
                 let scopes: Scopes = if range.start >= context.parameters.start {
-                    &["variable.parameter.function.lua"]
+                    scopes!("variable.parameter.function.lua")
                 } else if suffix(self.source, range.end).starts_with(':') {
-                    &["entity.name.class.lua"]
+                    scopes!("entity.name.class.lua")
                 } else {
-                    &["entity.name.function.lua"]
+                    scopes!("entity.name.function.lua")
                 };
                 self.plan.push_layer(range, scopes);
                 return;
             }
             let scopes: Scopes = match kind {
-                T::TkLeftParen => &["punctuation.definition.parameters.begin.lua"],
-                T::TkRightParen => &["punctuation.definition.parameters.finish.lua"],
-                T::TkComma => &["punctuation.separator.arguments.lua"],
-                T::TkDots => &[],
+                T::TkLeftParen => scopes!("punctuation.definition.parameters.begin.lua"),
+                T::TkRightParen => scopes!("punctuation.definition.parameters.finish.lua"),
+                T::TkComma => scopes!("punctuation.separator.arguments.lua"),
+                T::TkDots => scopes!(),
                 _ => lexical::classify(kind),
             };
             self.plan.push_layer(range, scopes);
@@ -206,17 +208,19 @@ impl Projection<'_> {
         } else if matches!(kind, T::TkInt | T::TkFloat | T::TkComplex) {
             lexical::number(&mut self.plan, self.source, range);
         } else if kind == T::TkShebang {
-            self.plan.push_layer(range, &["comment.line.shebang.lua"]);
+            self.plan
+                .push_layer(range, scopes!("comment.line.shebang.lua"));
             self.plan.push_layer(
                 (range.start..(range.start + 2).min(range.end)).into(),
-                &["punctuation.definition.comment.lua"],
+                scopes!("punctuation.definition.comment.lua"),
             );
         } else if kind == T::TkGoto
             && token
                 .parent()
                 .is_some_and(|node| node.kind().to_syntax() == N::GotoStat)
         {
-            self.plan.push_layer(range, &["keyword.control.goto.lua"]);
+            self.plan
+                .push_layer(range, scopes!("keyword.control.goto.lua"));
         } else {
             self.plan.push_layer(range, lexical::classify(kind));
         }
@@ -251,8 +255,8 @@ fn header(
         start,
         end: parameters.end,
     };
-    layers.push((range, &["meta.function.lua"]));
-    layers.push((parameters, &["meta.parameter.lua"]));
+    layers.push((range, scopes!("meta.function.lua")));
+    layers.push((parameters, scopes!("meta.parameter.lua")));
     headers.push(Header { range, parameters });
 }
 
@@ -261,7 +265,7 @@ fn name(token: &LuaSyntaxToken, source: &str) -> Scopes {
     let next = suffix(source, range.end);
     let parent = token.parent().map(|node| node.kind().to_syntax());
     if parent == Some(N::GotoStat) {
-        return &["string.tag.lua"];
+        return scopes!("string.tag.lua");
     }
     let member = matches!(
         source
@@ -271,37 +275,37 @@ fn name(token: &LuaSyntaxToken, source: &str) -> Scopes {
     );
     if !member {
         if matches!(token.text(), "_G" | "_ENV" | "_VERSION") {
-            return &["constant.language.lua"];
+            return scopes!("constant.language.lua");
         }
         if token.text() == "self" {
-            return &["variable.language.self.lua"];
+            return scopes!("variable.language.self.lua");
         }
         let assigned = next.starts_with('=') && !next.starts_with("==");
         if !assigned && lexical::builtin(token.text()) {
-            return &["support.function.lua"];
+            return scopes!("support.function.lua");
         }
         if !assigned && token.text() == "async" {
-            return &["entity.name.tag.lua"];
+            return scopes!("entity.name.tag.lua");
         }
     }
     if matches!(next.as_bytes().first(), Some(b'(' | b'{' | b'\'' | b'"')) || next.starts_with("[[")
     {
-        return &["support.function.any-method.lua"];
+        return scopes!("support.function.any-method.lua");
     }
     if next.starts_with(':') {
-        return &["entity.name.class.lua"];
+        return scopes!("entity.name.class.lua");
     }
     if next_token(token)
         .filter(|next| next.kind().to_token() == T::TkAssign)
         .and_then(|assign| next_token(&assign))
         .is_some_and(|value| value.kind().to_token() == T::TkFunction)
     {
-        return &["entity.name.function.lua"];
+        return scopes!("entity.name.function.lua");
     }
     if member {
-        &["entity.other.attribute.lua"]
+        scopes!("entity.other.attribute.lua")
     } else {
-        &["variable.other.lua"]
+        scopes!("variable.other.lua")
     }
 }
 
@@ -344,7 +348,7 @@ fn library(token: &LuaSyntaxToken, source: &str) -> Option<(ByteRange, Scopes)> 
     let text = &source[range.start as usize..range.end as usize];
     let scopes = lexical::library(text)?;
     let next = suffix(source, range.end);
-    if scopes == ["support.function.library.lua"]
+    if scopes == scopes!("support.function.library.lua")
         && next.starts_with('=')
         && !next.starts_with("==")
     {

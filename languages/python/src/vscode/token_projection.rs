@@ -1,8 +1,6 @@
 //! Apply AST refinements and lexical leaves to original parser tokens.
 
-use super::Projection;
-use super::lexical;
-use super::lexical::Scopes;
+use super::{Projection, lexical, scopes};
 use ruff_python_ast::token::{Token, TokenKind};
 use ruff_text_size::{Ranged, TextRange, TextSize};
 
@@ -18,10 +16,10 @@ impl Projection<'_> {
                 generator = true;
             }
             if token.kind() == TokenKind::In && generator {
-                self.leaf(span, &["keyword.control.flow.python"]);
+                self.leaf(span, scopes!("keyword.control.flow.python"));
                 generator = false;
             }
-            if let Some(scopes) = self.leaves.get(&span) {
+            if let Some(&scopes) = self.leaves.get(&span) {
                 self.layer(span, scopes);
                 continue;
             }
@@ -34,7 +32,7 @@ impl Projection<'_> {
                     if self.source[u32::from(token.end()) as usize..].starts_with(['\r', '\n'])
                         || token.end() == TextSize::of(self.source) =>
                 {
-                    self.layer(span, &["invalid.deprecated.semicolon.python"]);
+                    self.layer(span, scopes!("invalid.deprecated.semicolon.python"));
                 }
                 _ => self.layer(span, lexical::classify(token.kind(), self.text(span))),
             }
@@ -43,33 +41,26 @@ impl Projection<'_> {
 
     pub(super) fn number(&mut self, token: Token) {
         let text = self.text(token.range());
-        let scopes: Scopes = if text.starts_with("0x") || text.starts_with("0X") {
-            &["constant.numeric.hex.python"]
-        } else if text.starts_with("0o") || text.starts_with("0O") {
-            &["constant.numeric.oct.python"]
-        } else if text.starts_with("0b") || text.starts_with("0B") {
-            &["constant.numeric.bin.python"]
-        } else if text.contains(['.', 'e', 'E']) {
-            &["constant.numeric.float.python"]
-        } else {
-            &["constant.numeric.dec.python"]
+        let (scopes, prefixed) = match text.as_bytes() {
+            [b'0', b'x' | b'X', ..] => (scopes!("constant.numeric.hex.python"), true),
+            [b'0', b'o' | b'O', ..] => (scopes!("constant.numeric.oct.python"), true),
+            [b'0', b'b' | b'B', ..] => (scopes!("constant.numeric.bin.python"), true),
+            _ if text.contains(['.', 'e', 'E']) => {
+                (scopes!("constant.numeric.float.python"), false)
+            }
+            _ => (scopes!("constant.numeric.dec.python"), false),
         };
         self.layer(token.range(), scopes);
-        if matches!(
-            scopes[0],
-            "constant.numeric.hex.python"
-                | "constant.numeric.oct.python"
-                | "constant.numeric.bin.python"
-        ) {
+        if prefixed {
             self.layer(
                 TextRange::new(token.start(), token.start() + TextSize::new(2)),
-                &["storage.type.number.python"],
+                scopes!("storage.type.number.python"),
             );
         }
         if token.kind() == TokenKind::Complex {
             self.layer(
                 TextRange::new(token.end() - TextSize::new(1), token.end()),
-                &["storage.type.imaginary.number.python"],
+                scopes!("storage.type.imaginary.number.python"),
             );
         }
     }

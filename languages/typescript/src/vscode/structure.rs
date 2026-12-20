@@ -9,7 +9,7 @@ use swc_next_ecma_ast::{
 };
 use swc_next_ecma_parser::TokenTag;
 
-use super::{Collector, lexical};
+use super::{Collector, lexical, scopes};
 
 impl Collector<'_, '_> {
     pub(super) fn exported(&self, span: Span) -> Span {

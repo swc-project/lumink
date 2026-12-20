@@ -12,6 +12,7 @@ include = ["src/**", "THIRD_PARTY_NOTICES.md", "licenses/**", "LICENSE-MIT", "LI
 [dependencies]
 gosyn = "=0.2.17"
 lumink-core.workspace = true
+lumink-scope-macros.workspace = true
 
 [dev-dependencies]
 lumink-test-support.workspace = true

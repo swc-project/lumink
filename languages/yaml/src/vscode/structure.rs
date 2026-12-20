@@ -2,14 +2,14 @@
 //! Track enclosing collections, mapping pairs and indentation as events arrive.
 
 use super::{
-    Context, indices, line_breaks,
+    Builder, Context, Scopes, indices, line_breaks, scopes,
     tag::{self, Directive, ReservedWord, Version},
 };
 use crate::{
     parser::{BlockBody, CollectionStyle, Scalar, ScalarStyle},
     token::skip_trivia,
 };
-use lumink_core::{ByteRange, VscodeSyntaxBuilder};
+use lumink_core::ByteRange;
 
 #[derive(Clone, Copy)]
 pub(super) enum SyntaxEvent {
@@ -34,8 +34,6 @@ pub(super) enum SyntaxEvent {
     KeyProperty,
 }
 
-pub(super) type Scopes = &'static [&'static str];
-
 struct Layer {
     range: ByteRange,
     scopes: Scopes,
@@ -46,6 +44,18 @@ enum ExplicitKey {
     Pending,
     Plain,
     Closed,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct BlockContext {
+    mapping: bool,
+    in_key: bool,
+    in_value: bool,
+}
+
+struct IndentColumn {
+    context: BlockContext,
+    key: usize,
 }
 
 struct Frame {
@@ -72,7 +82,9 @@ pub(super) struct Structure {
     line_start: u32,
     trailing_trivia: Option<ByteRange>,
     pending_indent: Option<usize>,
-    builder: VscodeSyntaxBuilder,
+    pending_mapping: Option<usize>, // Frame index of a delayed block mapping.
+    builder: Builder,
+    indent_columns: Vec<IndentColumn>,
     indent_stack: Vec<&'static str>,
     is_key: bool,
 }
@@ -188,26 +200,26 @@ impl Structure {
             let underindented = spaces < leading_indent;
             let indent = spaces.min(content_indent);
             let indent_end = offset + indent;
-            let scalar_start = self.write_block_columns(offset, indent);
+            let scalar_start = self.write_block_columns(offset, indent, 0);
             if scalar_start < indent_end {
                 let scopes: Scopes = if header.explicit_indent || (first_content && !underindented)
                 {
-                    &["punctuation.whitespace.indentation.yaml"]
+                    scopes!("punctuation.whitespace.indentation.yaml")
                 } else {
-                    &[
+                    scopes!(
                         "string.unquoted.block.yaml",
-                        "punctuation.whitespace.indentation.yaml",
-                    ]
+                        "punctuation.whitespace.indentation.yaml"
+                    )
                 };
                 self.layer(scalar_start, indent_end, scopes);
             }
             if indent_end < line_end {
-                self.layer(indent_end, line_end, &["string.unquoted.block.yaml"]);
+                self.layer(indent_end, line_end, scopes!("string.unquoted.block.yaml"));
                 if underindented && let Some(first) = text.chars().next() {
                     self.layer(
                         indent_end,
                         indent_end + first.len_utf8() as u32,
-                        &["invalid.illegal.expected-indentation.yaml"],
+                        scopes!("invalid.illegal.expected-indentation.yaml"),
                     );
                 }
                 first_content = false;
@@ -231,14 +243,18 @@ impl Structure {
     fn whitespace(&mut self, source: &str, start: u32, end: u32) {
         let parent = self.frames.last();
         if start != self.line_start {
-            self.layer(start, end, &["punctuation.whitespace.separator.yaml"]);
+            self.layer(start, end, scopes!("punctuation.whitespace.separator.yaml"));
             return;
         }
         if parent.is_some_and(|frame| frame.flow) {
             // A flow collection does not consume the enclosing block's
             // indentation columns on a continuation line.
             let cursor = self.line_prefix(source, start, end);
-            self.layer(cursor, end, &["punctuation.whitespace.separator.yaml"]);
+            self.layer(
+                cursor,
+                end,
+                scopes!("punctuation.whitespace.separator.yaml"),
+            );
             return;
         }
 
@@ -249,9 +265,9 @@ impl Structure {
                 && (!frame.mapping || frame.value.is_some() || frame.explicit_key.is_some())
         });
         let scopes: Scopes = if before_node && self.block_scalar.is_none() {
-            &["punctuation.whitespace.separator.yaml"]
+            scopes!("punctuation.whitespace.separator.yaml")
         } else {
-            &["punctuation.whitespace.indentation.yaml"]
+            scopes!("punctuation.whitespace.indentation.yaml")
         };
         self.pending_indent = Some(self.layer(start, end, scopes));
 
@@ -275,7 +291,7 @@ impl Structure {
         if self.layers[layer].range.end != end
             || self.document.is_none()
             || self.block_scalar.is_some()
-            || self.frames.iter().any(|f| f.flow)
+            || self.frames.last().is_some_and(|frame| frame.flow)
         {
             return;
         }
@@ -296,9 +312,11 @@ impl Structure {
                             });
                     if end <= content_start {
                         self.build_parent_stack(index);
-                        self.indent_stack
-                            .extend(self.layers[self.frames[index].layer].scopes);
-                        self.indent_stack.extend(self.layers[value].scopes);
+                        append_scopes(
+                            &mut self.indent_stack,
+                            self.layers[self.frames[index].layer].scopes,
+                        );
+                        append_scopes(&mut self.indent_stack, self.layers[value].scopes);
                         self.indent_stack
                             .push("punctuation.whitespace.separator.yaml");
                         self.builder
@@ -318,22 +336,66 @@ impl Structure {
             .iter()
             .take_while(|&&b| b == b' ')
             .count();
-        self.write_block_columns(start, width as u32)
+        self.write_block_columns(start, width as u32, 0)
+    }
+
+    // At each depth, keep the first layer ID that produced this block prefix.
+    // Siblings can share it across lines and columns. A different prefix
+    // invalidates every deeper entry, even if the next child looks the same.
+    fn remember_indent(&mut self, layer: usize, mapping: bool) {
+        let Some(parent) = self.frames.last() else {
+            // The version is fixed for the document. A new root starts a
+            // fresh set of columns even if the block structure is identical.
+            self.indent_columns.clear();
+            return;
+        };
+        let depth = self.frames.len() - 1;
+        // The parser only opens blocks outside flow collections. The last
+        // frame therefore suffices to tell whether a prefix is in flow.
+        debug_assert!(!parent.flow);
+        let context = BlockContext {
+            mapping,
+            in_key: parent.explicit_key.is_some(),
+            in_value: parent.value.is_some(),
+        };
+        if let Some(column) = self.indent_columns.get(depth)
+            && column.context == context
+        {
+            return;
+        }
+        self.indent_columns.truncate(depth);
+        self.indent_columns.push(IndentColumn {
+            context,
+            key: layer,
+        });
     }
 
     // A block scalar's physical lines and ordinary line prefixes share
-    // the same enclosing columns. Return the first byte owned by the node.
-    fn write_block_columns(&mut self, start: u32, width: u32) -> u32 {
+    // the same enclosing columns. A compact collection starts at its own
+    // column after the indicator. Return the first byte owned by the node.
+    fn write_block_columns(&mut self, start: u32, width: u32, first: usize) -> u32 {
         let mut cursor = start;
-        for index in 0..self.frames.len() {
-            if cursor == start + width || self.frames[index].flow {
+        for (index, frame) in self.frames.iter().enumerate().skip(first) {
+            if cursor == start + width || frame.flow {
                 break;
             }
-            let boundary = start + self.frames[index].column.min(width);
+            let boundary = start + frame.column.min(width);
             if boundary <= cursor {
                 continue;
             }
-            self.push_indent(index, cursor, boundary);
+            let stack = &mut self.indent_stack;
+            let key = if index == 0 {
+                frame.layer
+            } else {
+                self.indent_columns[index - 1].key
+            };
+            self.builder
+                .push_run_in_context((cursor..boundary).into(), index, key, || {
+                    parent_stack(stack, self.version, &self.frames[..index], &self.layers);
+                    append_scopes(stack, self.layers[frame.layer].scopes);
+                    stack.push("punctuation.whitespace.indentation.yaml");
+                    stack
+                });
             cursor = boundary;
         }
         cursor
@@ -349,8 +411,8 @@ impl Structure {
             || marker < self.line_start
             || gap_start >= start
             || gap.range.end != start
-            || gap.scopes != ["punctuation.whitespace.separator.yaml"]
-            || self.frames.iter().any(|frame| frame.flow)
+            || gap.scopes != scopes!("punctuation.whitespace.separator.yaml")
+            || parent.flow
             || !source.as_bytes()[indices((gap_start..start).into())]
                 .iter()
                 .all(|&b| b == b' ')
@@ -395,21 +457,6 @@ impl Structure {
         self.builder.push_run(range, &self.indent_stack);
     }
 
-    #[inline]
-    fn push_indent(&mut self, index: usize, start: u32, end: u32) {
-        // Every collection has its own layer. Its ancestor scopes stay fixed
-        // until the collection closes, including across physical lines.
-        let layer = self.frames[index].layer;
-        let stack = &mut self.indent_stack;
-        self.builder
-            .push_run_in_context(ByteRange { start, end }, index, layer, || {
-                parent_stack(stack, self.version, &self.frames[..index], &self.layers);
-                stack.extend(self.layers[layer].scopes);
-                stack.push("punctuation.whitespace.indentation.yaml");
-                stack
-            });
-    }
-
     fn build_parent_stack(&mut self, index: usize) {
         parent_stack(
             &mut self.indent_stack,
@@ -445,6 +492,25 @@ impl Structure {
         Some(end as u32)
     }
 
+    // An empty first key still opens a parser frame, but its first line is
+    // outside the TextMate mapping. Keep the original layer empty and open
+    // the real one only after the line and any multiline value have ended.
+    fn before_mapping(&mut self, start: u32) -> bool {
+        let Some(index) = self.pending_mapping else {
+            return false;
+        };
+        if self.frames.len() != index + 1 || self.block_scalar.is_some() {
+            return false;
+        }
+        let pending = &self.layers[self.frames[index].layer];
+        if start < pending.range.start {
+            return true;
+        }
+        self.frames[index].layer = self.open(start, pending.scopes);
+        self.pending_mapping = None;
+        false
+    }
+
     fn close_directives(&mut self, at: u32) {
         if let Some(id) = self.directives.take() {
             self.close(id, at);
@@ -473,9 +539,9 @@ impl Structure {
             Directive::Tag => {}
         }
         let scopes: Scopes = if nested {
-            &["meta.directives.yaml", "meta.directives.yaml"]
+            scopes!("meta.directives.yaml", "meta.directives.yaml")
         } else {
-            &["meta.directives.yaml"]
+            scopes!("meta.directives.yaml")
         };
         self.directives = Some(self.open(start, scopes));
     }
@@ -488,6 +554,8 @@ impl Structure {
         end: u32,
         is_key: bool,
     ) {
+        let before_mapping = self.before_mapping(start);
+
         // Token-only markers and node properties can pass without an
         // event. Resolve their prefix before the next transition when
         // it reaches the current block's column.
@@ -534,19 +602,24 @@ impl Structure {
             && matches!(kind, SyntaxEvent::Scalar(_))
             && self.frames.last().is_some_and(|frame| frame.flow)
         {
-            let pair = self.open(start, &["meta.flow.map.implicit.yaml"]);
+            let pair = self.open(start, scopes!("meta.flow.map.implicit.yaml"));
             if let Some(frame) = self.frames.last_mut() {
                 frame.pair = Some(pair);
             }
         }
 
         match kind {
+            // Only header directives can change the document version. During
+            // recovery a directive can also occur inside an open collection.
+            SyntaxEvent::Directive if self.document.is_some() => {
+                self.layer(start, end, scopes!("meta.directives.yaml"));
+            }
             SyntaxEvent::Directive => {
                 self.directive(&source[indices(ByteRange { start, end })], start)
             }
             SyntaxEvent::DocumentStart => {
                 self.close_directives(start);
-                self.document = Some(self.open(start, &["meta.document.yaml"]));
+                self.document = Some(self.open(start, scopes!("meta.document.yaml")));
             }
             SyntaxEvent::DocumentEnd => {
                 if let Some(id) = self.block_scalar.take() {
@@ -571,10 +644,10 @@ impl Structure {
             SyntaxEvent::CollectionStart { mapping, style } => {
                 let flow = !matches!(style, CollectionStyle::Block);
                 let scopes: Scopes = match (mapping, style) {
-                    (true, CollectionStyle::Block) => &["meta.mapping.yaml"],
-                    (true, CollectionStyle::Flow) => &["meta.flow.mapping.yaml"],
-                    (false, CollectionStyle::Block) => &["meta.block.sequence.yaml"],
-                    (false, CollectionStyle::Flow) => &["meta.flow.sequence.yaml"],
+                    (true, CollectionStyle::Block) => scopes!("meta.mapping.yaml"),
+                    (true, CollectionStyle::Flow) => scopes!("meta.flow.mapping.yaml"),
+                    (false, CollectionStyle::Block) => scopes!("meta.block.sequence.yaml"),
+                    (false, CollectionStyle::Flow) => scopes!("meta.flow.sequence.yaml"),
                 };
                 // Flow keys and values start at their opening delimiters.
                 // Resolve the surrounding block prefix before entering flow.
@@ -594,6 +667,12 @@ impl Structure {
                     None
                 };
                 let layer = self.open(delayed.unwrap_or(start), scopes);
+                if delayed.is_some() {
+                    self.pending_mapping = Some(self.frames.len());
+                }
+                if !flow {
+                    self.remember_indent(layer, mapping);
+                }
                 self.frames.push(Frame {
                     layer,
                     value: None,
@@ -606,7 +685,7 @@ impl Structure {
                     column: start.saturating_sub(self.line_start),
                 });
                 if let Some(prefix) = prefix {
-                    self.push_indent(self.frames.len() - 1, prefix, start);
+                    self.write_block_columns(prefix, start - prefix, self.frames.len() - 1);
                 }
                 // Block collections own their first item's leading
                 // indentation when reported at the first token.
@@ -637,20 +716,16 @@ impl Structure {
                 let flow = frame.flow;
                 self.end_pair(start);
                 let scopes: Scopes = if flow {
-                    &["meta.flow.map.explicit.yaml"]
+                    scopes!("meta.flow.map.explicit.yaml")
                 } else {
-                    &["meta.map.explicit.yaml"]
+                    scopes!("meta.map.explicit.yaml")
                 };
                 let key = self.open(start, scopes);
                 if let Some(frame) = self.frames.last_mut() {
                     frame.explicit_key = Some((key, ExplicitKey::Pending));
                 }
             }
-            SyntaxEvent::MappingValue
-                if self
-                    .frames
-                    .last()
-                    .is_some_and(|frame| self.layers[frame.layer].range.start > start) => {}
+            SyntaxEvent::MappingValue if before_mapping => {}
             SyntaxEvent::MappingValue => {
                 let explicit_key = self
                     .frames
@@ -667,9 +742,9 @@ impl Structure {
                 }
                 if let Some(flow) = self.frames.last().map(|frame| frame.flow) {
                     let scopes: Scopes = if flow {
-                        &["meta.flow.pair.value.yaml"]
+                        scopes!("meta.flow.pair.value.yaml")
                     } else {
-                        &["meta.map.value.yaml"]
+                        scopes!("meta.map.value.yaml")
                     };
                     let value = self.open(start, scopes);
                     if let Some(frame) = self.frames.last_mut() {
@@ -684,10 +759,14 @@ impl Structure {
                     self.close(id, start);
                 }
                 self.settle_indent(source, start, true);
-                self.block_scalar = Some(self.open(start, &["meta.scalar.yaml"]));
+                self.block_scalar = Some(self.open(start, scopes!("meta.scalar.yaml")));
             }
             SyntaxEvent::BlockBody(body) => self.block_body(source, start, end, body),
-            SyntaxEvent::Scalar(scalar) if !is_key && scalar.style == ScalarStyle::Plain => {
+            // The unrecognized text after an empty flow key has no scalar
+            // scope. Its trailing spaces are ordinary separators.
+            SyntaxEvent::Scalar(scalar)
+                if !is_key && scalar.style == ScalarStyle::Plain && !before_mapping =>
+            {
                 self.plain_trailing_space(source, end);
             }
             SyntaxEvent::Comment => {
@@ -776,9 +855,9 @@ impl Structure {
         }
         if first_space < stop {
             let scopes: Scopes = if self.frames.last().is_some_and(|frame| frame.flow) {
-                &["string.unquoted.plain.in.yaml"]
+                scopes!("string.unquoted.plain.in.yaml")
             } else {
-                &["string.unquoted.plain.out.yaml"]
+                scopes!("string.unquoted.plain.out.yaml")
             };
             self.layer(end, stop as u32, scopes);
         }
@@ -788,12 +867,9 @@ impl Structure {
     pub(super) fn into_parts(
         mut self,
         size: u32,
-    ) -> (
-        VscodeSyntaxBuilder,
-        impl Iterator<Item = (ByteRange, Scopes)>,
-    ) {
+    ) -> (Builder, impl Iterator<Item = (ByteRange, Scopes)>) {
         self.builder
-            .push_layer((0..size).into(), &["source.yaml", "meta.stream.yaml"]);
+            .push_layer((0..size).into(), scopes!("source.yaml", "meta.stream.yaml"));
         let contexts = self
             .layers
             .into_iter()
@@ -801,6 +877,12 @@ impl Structure {
             .map(|layer| (layer.range, layer.scopes));
         (self.builder, contexts)
     }
+}
+
+fn append_scopes(stack: &mut Vec<&'static str>, scopes: Scopes) {
+    // Structural layers usually contribute one name. Push it directly
+    // without computing the length of the sequence for each ancestor.
+    scopes.iter().for_each(|name| stack.push(name));
 }
 
 fn parent_stack(
@@ -815,16 +897,16 @@ fn parent_stack(
     stack.reserve(8);
     stack.extend(["source.yaml", "meta.stream.yaml"]);
     if let Some((version, _)) = version {
-        stack.extend(version.scopes());
+        append_scopes(stack, version.scopes());
     }
     stack.push("meta.document.yaml");
     for ancestor in ancestors {
-        stack.extend(layers[ancestor.layer].scopes);
+        append_scopes(stack, layers[ancestor.layer].scopes);
         if let Some((key, _)) = ancestor.explicit_key {
-            stack.extend(layers[key].scopes);
+            append_scopes(stack, layers[key].scopes);
         }
         if let Some(value) = ancestor.value {
-            stack.extend(layers[value].scopes);
+            append_scopes(stack, layers[value].scopes);
         }
     }
 }

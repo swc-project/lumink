@@ -18,6 +18,7 @@ mod jsx;
 mod semantic;
 mod semantic_scope_defaults;
 mod syntax;
+mod token_index;
 mod vscode;
 mod walk;
 

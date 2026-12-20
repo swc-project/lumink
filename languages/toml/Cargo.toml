@@ -11,6 +11,7 @@ include = ["src/**", "licenses/**", "LICENSE-MIT", "LICENSE-APACHE"]
 
 [dependencies]
 lumink-core.workspace = true
+lumink-scope-macros.workspace = true
 toml_parser = { version = "=1.1.7", default-features = false, features = ["alloc"] }
 
 [dev-dependencies]
