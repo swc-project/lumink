@@ -1477,6 +1477,7 @@ name = "lumink-language-yaml"
 version = "0.1.0"
 dependencies = [
  "lumink-core",
+ "lumink-scope-macros",
  "lumink-test-support",
  "lumink-yaml-parser",
  "serde_json",
