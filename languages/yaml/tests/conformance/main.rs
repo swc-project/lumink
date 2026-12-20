@@ -121,6 +121,29 @@ fn delayed_mapping_waits_for_multiline_values_to_close() {
 }
 
 #[test]
+fn indentation_follows_ancestors_across_sibling_collections() {
+    let source = concat!(
+        "first:\n  nested:\n    child:\n      leaf: a\n",
+        "second:\n  - child:\n      leaf: b\n  - child:\n      leaf: c\n",
+    );
+    let document =
+        tokenize_with_syntax(&mut Yaml, source, Mode::SyntaxOnly, SyntaxMode::Vscode).unwrap();
+    // The innermost mapping is the same in all three cases. Only the
+    // latter two share the enclosing sequence and its indentation stack.
+    let in_sequence: Vec<_> = document
+        .vscode_syntax()
+        .unwrap()
+        .runs()
+        .filter(|(range, scopes)| {
+            scopes.leaf() == Some("punctuation.whitespace.indentation.yaml")
+                && source[range.end as usize..].starts_with("leaf:")
+        })
+        .map(|(_, scopes)| scopes.contains("meta.block.sequence.yaml"))
+        .collect();
+    assert_eq!(in_sequence, [false, true, true]);
+}
+
+#[test]
 fn indentation_only_switches_versions_between_documents() {
     // The second mapping first uses its indentation after a stray directive.
     // Only the next document's header can change the version.

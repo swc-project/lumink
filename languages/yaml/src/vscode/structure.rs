@@ -46,6 +46,18 @@ enum ExplicitKey {
     Closed,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct BlockContext {
+    mapping: bool,
+    in_key: bool,
+    in_value: bool,
+}
+
+struct IndentColumn {
+    context: BlockContext,
+    key: usize,
+}
+
 struct Frame {
     layer: usize,
     value: Option<usize>,
@@ -72,6 +84,7 @@ pub(super) struct Structure {
     pending_indent: Option<usize>,
     pending_mapping: Option<usize>, // Frame index of a delayed block mapping.
     builder: Builder,
+    indent_columns: Vec<IndentColumn>,
     indent_stack: Vec<&'static str>,
     is_key: bool,
 }
@@ -187,7 +200,7 @@ impl Structure {
             let underindented = spaces < leading_indent;
             let indent = spaces.min(content_indent);
             let indent_end = offset + indent;
-            let scalar_start = self.write_block_columns(offset, indent);
+            let scalar_start = self.write_block_columns(offset, indent, 0);
             if scalar_start < indent_end {
                 let scopes: Scopes = if header.explicit_indent || (first_content && !underindented)
                 {
@@ -278,7 +291,7 @@ impl Structure {
         if self.layers[layer].range.end != end
             || self.document.is_none()
             || self.block_scalar.is_some()
-            || self.frames.iter().any(|f| f.flow)
+            || self.frames.last().is_some_and(|frame| frame.flow)
         {
             return;
         }
@@ -299,9 +312,11 @@ impl Structure {
                             });
                     if end <= content_start {
                         self.build_parent_stack(index);
-                        self.indent_stack
-                            .extend(self.layers[self.frames[index].layer].scopes.iter());
-                        self.indent_stack.extend(self.layers[value].scopes.iter());
+                        append_scopes(
+                            &mut self.indent_stack,
+                            self.layers[self.frames[index].layer].scopes,
+                        );
+                        append_scopes(&mut self.indent_stack, self.layers[value].scopes);
                         self.indent_stack
                             .push("punctuation.whitespace.separator.yaml");
                         self.builder
@@ -321,22 +336,66 @@ impl Structure {
             .iter()
             .take_while(|&&b| b == b' ')
             .count();
-        self.write_block_columns(start, width as u32)
+        self.write_block_columns(start, width as u32, 0)
+    }
+
+    // At each depth, keep the first layer ID that produced this block prefix.
+    // Siblings can share it across lines and columns. A different prefix
+    // invalidates every deeper entry, even if the next child looks the same.
+    fn remember_indent(&mut self, layer: usize, mapping: bool) {
+        let Some(parent) = self.frames.last() else {
+            // The version is fixed for the document. A new root starts a
+            // fresh set of columns even if the block structure is identical.
+            self.indent_columns.clear();
+            return;
+        };
+        let depth = self.frames.len() - 1;
+        // The parser only opens blocks outside flow collections. The last
+        // frame therefore suffices to tell whether a prefix is in flow.
+        debug_assert!(!parent.flow);
+        let context = BlockContext {
+            mapping,
+            in_key: parent.explicit_key.is_some(),
+            in_value: parent.value.is_some(),
+        };
+        if let Some(column) = self.indent_columns.get(depth)
+            && column.context == context
+        {
+            return;
+        }
+        self.indent_columns.truncate(depth);
+        self.indent_columns.push(IndentColumn {
+            context,
+            key: layer,
+        });
     }
 
     // A block scalar's physical lines and ordinary line prefixes share
-    // the same enclosing columns. Return the first byte owned by the node.
-    fn write_block_columns(&mut self, start: u32, width: u32) -> u32 {
+    // the same enclosing columns. A compact collection starts at its own
+    // column after the indicator. Return the first byte owned by the node.
+    fn write_block_columns(&mut self, start: u32, width: u32, first: usize) -> u32 {
         let mut cursor = start;
-        for index in 0..self.frames.len() {
-            if cursor == start + width || self.frames[index].flow {
+        for (index, frame) in self.frames.iter().enumerate().skip(first) {
+            if cursor == start + width || frame.flow {
                 break;
             }
-            let boundary = start + self.frames[index].column.min(width);
+            let boundary = start + frame.column.min(width);
             if boundary <= cursor {
                 continue;
             }
-            self.push_indent(index, cursor, boundary);
+            let stack = &mut self.indent_stack;
+            let key = if index == 0 {
+                frame.layer
+            } else {
+                self.indent_columns[index - 1].key
+            };
+            self.builder
+                .push_run_in_context((cursor..boundary).into(), index, key, || {
+                    parent_stack(stack, self.version, &self.frames[..index], &self.layers);
+                    append_scopes(stack, self.layers[frame.layer].scopes);
+                    stack.push("punctuation.whitespace.indentation.yaml");
+                    stack
+                });
             cursor = boundary;
         }
         cursor
@@ -353,7 +412,7 @@ impl Structure {
             || gap_start >= start
             || gap.range.end != start
             || gap.scopes != scopes!("punctuation.whitespace.separator.yaml")
-            || self.frames.iter().any(|frame| frame.flow)
+            || parent.flow
             || !source.as_bytes()[indices((gap_start..start).into())]
                 .iter()
                 .all(|&b| b == b' ')
@@ -396,21 +455,6 @@ impl Structure {
         self.indent_stack
             .push("punctuation.whitespace.separator.yaml");
         self.builder.push_run(range, &self.indent_stack);
-    }
-
-    #[inline]
-    fn push_indent(&mut self, index: usize, start: u32, end: u32) {
-        // Every collection has its own layer. Its ancestor scopes stay fixed
-        // until the collection closes, including across physical lines.
-        let layer = self.frames[index].layer;
-        let stack = &mut self.indent_stack;
-        self.builder
-            .push_run_in_context(ByteRange { start, end }, index, layer, || {
-                parent_stack(stack, self.version, &self.frames[..index], &self.layers);
-                stack.extend(self.layers[layer].scopes.iter());
-                stack.push("punctuation.whitespace.indentation.yaml");
-                stack
-            });
     }
 
     fn build_parent_stack(&mut self, index: usize) {
@@ -626,6 +670,9 @@ impl Structure {
                 if delayed.is_some() {
                     self.pending_mapping = Some(self.frames.len());
                 }
+                if !flow {
+                    self.remember_indent(layer, mapping);
+                }
                 self.frames.push(Frame {
                     layer,
                     value: None,
@@ -638,7 +685,7 @@ impl Structure {
                     column: start.saturating_sub(self.line_start),
                 });
                 if let Some(prefix) = prefix {
-                    self.push_indent(self.frames.len() - 1, prefix, start);
+                    self.write_block_columns(prefix, start - prefix, self.frames.len() - 1);
                 }
                 // Block collections own their first item's leading
                 // indentation when reported at the first token.
@@ -832,6 +879,12 @@ impl Structure {
     }
 }
 
+fn append_scopes(stack: &mut Vec<&'static str>, scopes: Scopes) {
+    // Structural layers usually contribute one name. Push it directly
+    // without computing the length of the sequence for each ancestor.
+    scopes.iter().for_each(|name| stack.push(name));
+}
+
 fn parent_stack(
     stack: &mut Vec<&'static str>,
     version: Option<(Version, usize)>,
@@ -844,16 +897,16 @@ fn parent_stack(
     stack.reserve(8);
     stack.extend(["source.yaml", "meta.stream.yaml"]);
     if let Some((version, _)) = version {
-        stack.extend(version.scopes().iter());
+        append_scopes(stack, version.scopes());
     }
     stack.push("meta.document.yaml");
     for ancestor in ancestors {
-        stack.extend(layers[ancestor.layer].scopes.iter());
+        append_scopes(stack, layers[ancestor.layer].scopes);
         if let Some((key, _)) = ancestor.explicit_key {
-            stack.extend(layers[key].scopes.iter());
+            append_scopes(stack, layers[key].scopes);
         }
         if let Some(value) = ancestor.value {
-            stack.extend(layers[value].scopes.iter());
+            append_scopes(stack, layers[value].scopes);
         }
     }
 }
