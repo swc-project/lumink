@@ -1,0 +1,20 @@
+[package]
+name = "lumink-parser-dart"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = ["crates-io"]
+license = "(MIT OR Apache-2.0) AND BSD-3-Clause"
+repository.workspace = true
+description = "A recovering, event-based Dart parser for syntax highlighting"
+include = ["src/**", "THIRD_PARTY_NOTICES.md", "licenses/**", "LICENSE-MIT", "LICENSE-APACHE"]
+
+[dependencies]
+memchr = "2"
+swc_next_simd.workspace = true
+
+[dev-dependencies]
+sha2.workspace = true
+
+[lints]
+workspace = true
