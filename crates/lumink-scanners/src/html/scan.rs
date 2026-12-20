@@ -7,6 +7,14 @@ pub(crate) fn document<'s>(source: &'s str, visitor: &mut impl Visitor<'s>) {
     Scanner::new(source, visitor).content(0, None);
 }
 
+/// Scan one HTML construct at a template expression boundary. The caller
+/// owns sibling elements and the nesting limit for nested expressions.
+#[cfg(feature = "components")]
+pub(crate) fn markup<'s>(source: &'s str, at: usize, visitor: &mut impl Visitor<'s>) -> usize {
+    debug_assert_eq!(source.as_bytes().get(at), Some(&b'<'));
+    Scanner::new(source, visitor).markup(at)
+}
+
 struct Scanner<'s, 'out, V> {
     source: &'s str,
     bytes: &'s [u8],

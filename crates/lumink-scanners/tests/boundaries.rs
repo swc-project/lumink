@@ -195,6 +195,11 @@ fn markup_and_template_boundaries() {
         angular_html::AngularHtml,
         "@if (ready) { <p (click)=\"send($event)\">{{ 名 | json }}</p> }",
     );
+    exercise(
+        astro::Astro,
+        "---\nconst 名 = '🎨'\n---\n<Panel title={名}>{items.map(x => <i>{x}</i>)}</Panel>",
+    );
+    exercise(svelte::Svelte, "{#each items as 名}<p>{名.text}</p>{/each}");
 }
 
 #[test]
@@ -306,6 +311,8 @@ fn scripts_use_original_offsets_in_both_projections() {
         &mut html::Html as &mut dyn Language<Error = InvalidOutput>,
         &mut vue::Vue,
         &mut wxml::Wxml,
+        &mut svelte::Svelte,
+        &mut astro::Astro,
         &mut angular_html::AngularHtml,
     ] {
         for syntax in [SyntaxMode::Zed, SyntaxMode::Vscode] {

@@ -97,6 +97,10 @@ pub use binding_templates::*;
 mod c_family;
 #[cfg(feature = "cfamily")]
 pub use c_family::*;
+#[cfg(feature = "components")]
+mod components;
+#[cfg(feature = "components")]
+pub use components::*;
 #[cfg(feature = "config")]
 mod config;
 #[cfg(feature = "config")]

@@ -115,6 +115,8 @@ pub use lumink_themes as themes;
 pub use lumink_scanners::angular_html;
 #[cfg(feature = "apex")]
 pub use lumink_scanners::apex;
+#[cfg(feature = "astro")]
+pub use lumink_scanners::astro;
 #[cfg(feature = "awk")]
 pub use lumink_scanners::awk;
 #[cfg(feature = "bash")]
@@ -217,6 +219,8 @@ pub use lumink_scanners::sqlite;
 pub use lumink_scanners::stylus;
 #[cfg(feature = "surrealql")]
 pub use lumink_scanners::surrealql;
+#[cfg(feature = "svelte")]
+pub use lumink_scanners::svelte;
 #[cfg(feature = "tsql")]
 pub use lumink_scanners::tsql;
 #[cfg(feature = "turtle")]

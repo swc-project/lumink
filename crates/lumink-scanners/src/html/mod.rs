@@ -9,6 +9,8 @@ use crate::{
     projection::{Scopes, Sink},
 };
 pub(crate) use scan::document;
+#[cfg(feature = "components")]
+pub(crate) use scan::markup;
 
 crate::languages! {
     @host

@@ -12,10 +12,10 @@ include = ["src/**", "LICENSE-MIT", "LICENSE-APACHE"]
 [features]
 default = ["all"]
 all = [
-    "angular-html", "awk", "bat", "cfamily", "cmake", "config", "csharp", "cypher", "dockerfile",
-    "fish", "fsharp", "groovy", "html", "java", "just", "kotlin", "kusto", "makefile", "nushell",
-    "powershell", "razor", "scala", "sed", "shader", "shell", "sparql", "sql", "stylesheet",
-    "surrealql", "vb", "vue",
+    "angular-html", "awk", "bat", "cfamily", "cmake", "components", "config", "csharp", "cypher",
+    "dockerfile", "fish", "fsharp", "groovy", "html", "java", "just", "kotlin", "kusto",
+    "makefile", "nushell", "powershell", "razor", "scala", "sed", "shader", "shell", "sparql",
+    "sql", "stylesheet", "surrealql", "vb", "vue",
 ]
 
 # Shared identifier and literal scanning for code and embedded expressions.
@@ -27,6 +27,7 @@ awk = []
 bat = []
 cfamily = ["code"]
 cmake = []
+components = ["html"]
 config = []
 csharp = ["code"]
 cypher = ["code"]

@@ -9,6 +9,7 @@ mod awk;
 mod batch;
 mod cfamily;
 mod cmake;
+mod components;
 mod config;
 mod csharp;
 mod cypher;
