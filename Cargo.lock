@@ -1483,6 +1483,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "lumink-scope-macros"
+version = "0.1.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+ "tempfile",
+]
+
+[[package]]
 name = "lumink-test-support"
 version = "0.1.0"
 dependencies = [
