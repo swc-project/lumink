@@ -12,9 +12,10 @@ readme = "../../README.md"
 [features]
 default = ["all_languages", "builtin_themes"]
 all_languages = [
-    "dep:lumink-scanners", "apex", "csharp", "css", "dart", "dotenv", "fsharp", "go", "graphql",
-    "groovy", "ini", "java", "json", "kotlin", "less", "lua", "markdown", "php", "python",
-    "razor", "rust", "sass", "scala", "scss", "stylus", "toml", "typescript", "vb", "yaml",
+    "dep:lumink-scanners", "apex", "c", "cpp", "csharp", "css", "cuda", "dart", "dotenv",
+    "fsharp", "go", "graphql", "groovy", "ini", "java", "json", "kotlin", "less", "lua",
+    "markdown", "objective-c", "objective-cpp", "opencl", "php", "python", "razor", "rust",
+    "sass", "scala", "scss", "stylus", "toml", "typescript", "vb", "yaml",
 ]
 builtin_themes = ["dep:lumink-themes"]
 serde = ["lumink-core/serde"]
@@ -32,8 +33,11 @@ yaml = ["dep:lumink-language-yaml"]
 dart = ["dep:lumink-language-dart"]
 
 apex = ["lumink-scanners/java"]
+c = ["lumink-scanners/cfamily"]
+cpp = ["lumink-scanners/cfamily"]
 csharp = ["lumink-scanners/csharp"]
 css = ["lumink-scanners/stylesheet"]
+cuda = ["lumink-scanners/cfamily"]
 dotenv = ["lumink-scanners/config"]
 fsharp = ["lumink-scanners/fsharp"]
 groovy = ["lumink-scanners/groovy"]
@@ -41,6 +45,9 @@ ini = ["lumink-scanners/config"]
 java = ["lumink-scanners/java"]
 kotlin = ["lumink-scanners/kotlin"]
 less = ["lumink-scanners/stylesheet"]
+objective-c = ["lumink-scanners/cfamily"]
+objective-cpp = ["lumink-scanners/cfamily"]
+opencl = ["lumink-scanners/cfamily"]
 razor = ["lumink-scanners/razor"]
 sass = ["lumink-scanners/stylesheet"]
 scala = ["lumink-scanners/scala"]

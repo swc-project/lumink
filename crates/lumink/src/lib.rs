@@ -90,10 +90,16 @@ pub use lumink_themes as themes;
 
 #[cfg(feature = "apex")]
 pub use lumink_scanners::apex;
+#[cfg(feature = "c")]
+pub use lumink_scanners::c;
+#[cfg(feature = "cpp")]
+pub use lumink_scanners::cpp;
 #[cfg(feature = "csharp")]
 pub use lumink_scanners::csharp;
 #[cfg(feature = "css")]
 pub use lumink_scanners::css;
+#[cfg(feature = "cuda")]
+pub use lumink_scanners::cuda;
 #[cfg(feature = "dotenv")]
 pub use lumink_scanners::dotenv;
 #[cfg(feature = "fsharp")]
@@ -108,6 +114,12 @@ pub use lumink_scanners::java;
 pub use lumink_scanners::kotlin;
 #[cfg(feature = "less")]
 pub use lumink_scanners::less;
+#[cfg(feature = "objective-c")]
+pub use lumink_scanners::objective_c;
+#[cfg(feature = "objective-cpp")]
+pub use lumink_scanners::objective_cpp;
+#[cfg(feature = "opencl")]
+pub use lumink_scanners::opencl;
 #[cfg(feature = "razor")]
 pub use lumink_scanners::razor;
 #[cfg(feature = "sass")]

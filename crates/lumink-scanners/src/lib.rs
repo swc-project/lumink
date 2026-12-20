@@ -54,6 +54,10 @@ pub mod scala;
 #[cfg(feature = "vb")]
 pub mod vb;
 
+#[cfg(feature = "cfamily")]
+mod c_family;
+#[cfg(feature = "cfamily")]
+pub use c_family::*;
 #[cfg(feature = "config")]
 mod config;
 #[cfg(feature = "config")]

@@ -12,14 +12,15 @@ include = ["src/**", "LICENSE-MIT", "LICENSE-APACHE"]
 [features]
 default = ["all"]
 all = [
-    "config", "csharp", "fsharp", "groovy", "java", "kotlin", "razor", "scala", "stylesheet",
-    "vb",
+    "cfamily", "config", "csharp", "fsharp", "groovy", "java", "kotlin", "razor", "scala",
+    "stylesheet", "vb",
 ]
 
 # Shared identifier and literal scanning for code and embedded expressions.
 code = ["dep:unicode-ident"]
 
 # Hosts enable only the scanners they embed.
+cfamily = ["code"]
 config = []
 csharp = ["code"]
 fsharp = ["code"]

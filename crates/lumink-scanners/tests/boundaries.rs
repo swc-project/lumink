@@ -127,3 +127,31 @@ fn scanners_recover_at_utf8_boundaries_and_eof() {
         "@if (show) { <p class=\"@css\">👋 @Model.Format(名)</p> }",
     );
 }
+
+#[test]
+fn c_and_build_boundaries() {
+    exercise(
+        c::C,
+        "#define 名(x) ((x)+1)\nint main(void){ return 名(1); }",
+    );
+    exercise(
+        cpp::Cpp,
+        "template<class T> auto 名(T t){return R\"sql(你好)sql\"; }",
+    );
+    exercise(
+        objective_c::ObjectiveC,
+        "@interface 名 : NSObject\n@property NSString *name;\n@end",
+    );
+    exercise(
+        objective_cpp::ObjectiveCpp,
+        "auto v = [obj 名:@\"你好\"]; std::vector<int> a;",
+    );
+    exercise(
+        cuda::Cuda,
+        "__global__ void 名(float* x) { x[threadIdx.x] = 1.f; }\n名<<<1,2>>>(a);",
+    );
+    exercise(
+        opencl::OpenCl,
+        "__kernel void 名(__global float *p){ p[get_global_id(0)]=0; }",
+    );
+}

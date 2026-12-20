@@ -4,6 +4,7 @@ use std::cmp::Reverse;
 
 use lumink_core::{InvalidOutput, Language, Mode, SyntaxMode, TokenStreams, tokenize_with_syntax};
 
+mod cfamily;
 mod config;
 mod csharp;
 mod fsharp;
@@ -62,6 +63,9 @@ fn stacks(
         "csharp" => "source.cs",
         "vb" => "source.asp.vb.net",
         "razor" => "text.html.cshtml",
+        "objective-c" => "source.objc",
+        "objective-cpp" => "source.objcpp",
+        "cuda" => "source.cuda-cpp",
         _ => &format!("source.{id}"),
     };
     let mut runs = Vec::new();
