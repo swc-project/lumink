@@ -1431,6 +1431,7 @@ version = "0.1.0"
 dependencies = [
  "insta",
  "lumink-core",
+ "lumink-scope-macros",
  "lumink-test-support",
  "lumink-theme-compiler",
  "ra_ap_base_db",
