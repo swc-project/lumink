@@ -38,17 +38,36 @@ impl<'languages> EmbeddedHighlighter<'languages> {
         L: Language + 'languages,
         L::Error: Error + 'static,
     {
-        let id = highlighter.metadata().language;
-        match self.ids.entry(id) {
-            std::collections::hash_map::Entry::Occupied(_) => {
-                Err(EmbeddedError::DuplicateLanguage(id))
-            }
-            std::collections::hash_map::Entry::Vacant(entry) => {
-                entry.insert(self.languages.len());
-                self.languages.push(Box::new(highlighter));
-                Ok(())
-            }
+        self.register_with_aliases(highlighter, &[])
+    }
+
+    /// Register one child under its canonical ID and additional exact names.
+    ///
+    /// For instance, a host may use both `powershell` and `pwsh` in fences.
+    /// All names share the same bound highlighter. Documents and errors
+    /// retain its canonical language ID.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`EmbeddedError::DuplicateLanguage`] without registering any
+    /// names if another highlighter already owns one of them.
+    pub fn register_with_aliases<L>(
+        &mut self,
+        highlighter: Highlighter<L>,
+        aliases: &[&'static str],
+    ) -> Result<(), EmbeddedError>
+    where
+        L: Language + 'languages,
+        L::Error: Error + 'static,
+    {
+        let names = std::iter::once(highlighter.metadata().language).chain(aliases.iter().copied());
+        if let Some(name) = names.clone().find(|name| self.ids.contains_key(name)) {
+            return Err(EmbeddedError::DuplicateLanguage(name));
         }
+        let index = self.languages.len();
+        self.languages.push(Box::new(highlighter));
+        self.ids.extend(names.map(|name| (name, index)));
+        Ok(())
     }
 
     /// Highlight the host and its embedded regions. A child supplies all
