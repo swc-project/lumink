@@ -12,9 +12,9 @@ readme = "../../README.md"
 [features]
 default = ["all_languages", "builtin_themes"]
 all_languages = [
-    "dep:lumink-scanners", "csharp", "css", "dart", "dotenv", "go", "graphql", "ini", "json",
-    "less", "lua", "markdown", "php", "python", "razor", "rust", "sass", "scss", "stylus", "toml",
-    "typescript", "yaml",
+    "dep:lumink-scanners", "csharp", "css", "dart", "dotenv", "fsharp", "go", "graphql", "ini",
+    "json", "less", "lua", "markdown", "php", "python", "razor", "rust", "sass", "scss", "stylus",
+    "toml", "typescript", "vb", "yaml",
 ]
 builtin_themes = ["dep:lumink-themes"]
 serde = ["lumink-core/serde"]
@@ -34,12 +34,14 @@ dart = ["dep:lumink-language-dart"]
 csharp = ["lumink-scanners/csharp"]
 css = ["lumink-scanners/stylesheet"]
 dotenv = ["lumink-scanners/config"]
+fsharp = ["lumink-scanners/fsharp"]
 ini = ["lumink-scanners/config"]
 less = ["lumink-scanners/stylesheet"]
 razor = ["lumink-scanners/razor"]
 sass = ["lumink-scanners/stylesheet"]
 scss = ["lumink-scanners/stylesheet"]
 stylus = ["lumink-scanners/stylesheet"]
+vb = ["lumink-scanners/vb"]
 
 [dependencies]
 lumink-core.workspace = true

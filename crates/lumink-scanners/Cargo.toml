@@ -12,7 +12,7 @@ include = ["src/**", "LICENSE-MIT", "LICENSE-APACHE"]
 [features]
 default = ["all"]
 all = [
-    "config", "csharp", "razor", "stylesheet",
+    "config", "csharp", "fsharp", "razor", "stylesheet", "vb",
 ]
 
 # Shared identifier and literal scanning for code and embedded expressions.
@@ -21,8 +21,10 @@ code = ["dep:unicode-ident"]
 # Hosts enable only the scanners they embed.
 config = []
 csharp = ["code"]
+fsharp = ["code"]
 razor = ["csharp", "stylesheet"]
 stylesheet = []
+vb = ["code"]
 
 [[test]]
 name = "boundaries"

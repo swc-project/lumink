@@ -6,8 +6,10 @@ use lumink_core::{InvalidOutput, Language, Mode, SyntaxMode, TokenStreams, token
 
 mod config;
 mod csharp;
+mod fsharp;
 mod razor;
 mod stylesheet;
+mod vb;
 
 fn check_prefixes(language: impl Language<Error = InvalidOutput> + Copy, source: &str) {
     for end in source.char_indices().map(|(i, _)| i).chain([source.len()]) {
@@ -54,6 +56,7 @@ fn stacks(
         "scss" => "source.css.scss",
         "less" => "source.css.less",
         "csharp" => "source.cs",
+        "vb" => "source.asp.vb.net",
         "razor" => "text.html.cshtml",
         _ => &format!("source.{id}"),
     };

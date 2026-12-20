@@ -41,8 +41,12 @@ pub(crate) use {language::languages, projection::captures};
 
 #[cfg(feature = "csharp")]
 pub mod csharp;
+#[cfg(feature = "fsharp")]
+pub mod fsharp;
 #[cfg(feature = "razor")]
 pub mod razor;
+#[cfg(feature = "vb")]
+pub mod vb;
 
 #[cfg(feature = "config")]
 mod config;

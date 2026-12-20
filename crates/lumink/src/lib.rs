@@ -94,6 +94,8 @@ pub use lumink_scanners::csharp;
 pub use lumink_scanners::css;
 #[cfg(feature = "dotenv")]
 pub use lumink_scanners::dotenv;
+#[cfg(feature = "fsharp")]
+pub use lumink_scanners::fsharp;
 #[cfg(feature = "ini")]
 pub use lumink_scanners::ini;
 #[cfg(feature = "less")]
@@ -106,3 +108,5 @@ pub use lumink_scanners::sass;
 pub use lumink_scanners::scss;
 #[cfg(feature = "stylus")]
 pub use lumink_scanners::stylus;
+#[cfg(feature = "vb")]
+pub use lumink_scanners::vb;

@@ -97,6 +97,11 @@ fn scanners_recover_at_utf8_boundaries_and_eof() {
         csharp::CSharp,
         "class C { string M(int 数) => $\"数量 {数:00}\"; }",
     );
+    exercise(fsharp::FSharp, "let f (x: 'a) = (* 注 (* 👋 *) *) $\"{x}\"");
+    exercise(
+        vb::VisualBasic,
+        "Dim 值 As Integer = &HFF\r\nConsole.WriteLine($\"数值 {值}\")",
+    );
     exercise(
         razor::Razor,
         "@if (show) { <p class=\"@css\">👋 @Model.Format(名)</p> }",
