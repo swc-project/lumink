@@ -1,22 +1,21 @@
 //! Lexical TextMate leaves from original Ruff tokens.
 
+use super::{Scopes, scopes};
 use ruff_python_ast::token::TokenKind;
-
-pub(super) type Scopes = &'static [&'static str];
 
 pub(super) fn classify(kind: TokenKind, text: &str) -> Scopes {
     use TokenKind as T;
     match kind {
         T::Identifier => identifier(text),
-        T::Type => &["support.type.python"],
-        T::Lazy => &[],
-        T::True | T::False | T::None => &["constant.language.python"],
-        T::Ellipsis => &["constant.other.ellipsis.python"],
-        T::Def => &["storage.type.function.python"],
-        T::Class => &["storage.type.class.python"],
-        T::Global | T::Nonlocal => &["storage.modifier.declaration.python"],
-        T::Import => &["keyword.control.import.python"],
-        T::And | T::Or | T::Not | T::In | T::Is => &["keyword.operator.logical.python"],
+        T::Type => scopes!("support.type.python"),
+        T::Lazy => scopes!(),
+        T::True | T::False | T::None => scopes!("constant.language.python"),
+        T::Ellipsis => scopes!("constant.other.ellipsis.python"),
+        T::Def => scopes!("storage.type.function.python"),
+        T::Class => scopes!("storage.type.class.python"),
+        T::Global | T::Nonlocal => scopes!("storage.modifier.declaration.python"),
+        T::Import => scopes!("keyword.control.import.python"),
+        T::And | T::Or | T::Not | T::In | T::Is => scopes!("keyword.operator.logical.python"),
         T::Equal
         | T::ColonEqual
         | T::PlusEqual
@@ -31,7 +30,7 @@ pub(super) fn classify(kind: TokenKind, text: &str) -> Scopes {
         | T::AmperEqual
         | T::VbarEqual
         | T::CircumflexEqual
-        | T::AtEqual => &["keyword.operator.assignment.python"],
+        | T::AtEqual => scopes!("keyword.operator.assignment.python"),
         T::Plus
         | T::Minus
         | T::Star
@@ -39,84 +38,84 @@ pub(super) fn classify(kind: TokenKind, text: &str) -> Scopes {
         | T::Slash
         | T::DoubleSlash
         | T::Percent
-        | T::At => &["keyword.operator.arithmetic.python"],
+        | T::At => scopes!("keyword.operator.arithmetic.python"),
         T::LeftShift | T::RightShift | T::Amper | T::Vbar | T::CircumFlex | T::Tilde => {
-            &["keyword.operator.bitwise.python"]
+            scopes!("keyword.operator.bitwise.python")
         }
         T::EqEqual | T::NotEqual | T::Less | T::Greater | T::LessEqual | T::GreaterEqual => {
-            &["keyword.operator.comparison.python"]
+            scopes!("keyword.operator.comparison.python")
         }
-        T::Lpar => &["punctuation.parenthesis.begin.python"],
-        T::Rpar => &["punctuation.parenthesis.end.python"],
-        T::Lsqb => &["punctuation.definition.list.begin.python"],
-        T::Rsqb => &["punctuation.definition.list.end.python"],
-        T::Lbrace => &["punctuation.definition.dict.begin.python"],
-        T::Rbrace => &["punctuation.definition.dict.end.python"],
-        T::Comma => &["punctuation.separator.element.python"],
-        T::Colon => &["punctuation.separator.colon.python"],
-        T::Dot => &["punctuation.separator.period.python"],
-        T::Rarrow => &["invalid.illegal.annotation.python"],
-        _ if kind.is_keyword() => &["keyword.control.flow.python"],
-        _ => &[],
+        T::Lpar => scopes!("punctuation.parenthesis.begin.python"),
+        T::Rpar => scopes!("punctuation.parenthesis.end.python"),
+        T::Lsqb => scopes!("punctuation.definition.list.begin.python"),
+        T::Rsqb => scopes!("punctuation.definition.list.end.python"),
+        T::Lbrace => scopes!("punctuation.definition.dict.begin.python"),
+        T::Rbrace => scopes!("punctuation.definition.dict.end.python"),
+        T::Comma => scopes!("punctuation.separator.element.python"),
+        T::Colon => scopes!("punctuation.separator.colon.python"),
+        T::Dot => scopes!("punctuation.separator.period.python"),
+        T::Rarrow => scopes!("invalid.illegal.annotation.python"),
+        _ if kind.is_keyword() => scopes!("keyword.control.flow.python"),
+        _ => scopes!(),
     }
 }
 
 pub(super) fn identifier(name: &str) -> Scopes {
     if matches!(name, "NotImplemented" | "Ellipsis") {
-        return &["constant.language.python"];
+        return scopes!("constant.language.python");
     }
     if builtin_function(name) {
-        return &["support.function.builtin.python"];
+        return scopes!("support.function.builtin.python");
     }
     if builtin_type(name) {
-        return &["support.type.python"];
+        return scopes!("support.type.python");
     }
     if builtin_exception(name) {
-        return &["support.type.exception.python"];
+        return scopes!("support.type.exception.python");
     }
     if magic_function(name) {
-        return &["support.function.magic.python"];
+        return scopes!("support.function.magic.python");
     }
     if magic_variable(name) {
-        return &["support.variable.magic.python"];
+        return scopes!("support.variable.magic.python");
     }
     if matches!(name, "self") {
-        return &["variable.language.special.self.python"];
+        return scopes!("variable.language.special.self.python");
     }
     if matches!(name, "cls") {
-        return &["variable.language.special.cls.python"];
+        return scopes!("variable.language.special.cls.python");
     }
     if caps(name) {
-        return &["constant.other.caps.python"];
+        return scopes!("constant.other.caps.python");
     }
-    &[]
+    scopes!()
 }
 
 pub(super) fn member(name: &str) -> Scopes {
     if magic_function(name) {
-        &["support.function.magic.python"]
+        scopes!("support.function.magic.python")
     } else if magic_variable(name) {
-        &["support.variable.magic.python"]
+        scopes!("support.variable.magic.python")
     } else if caps(name) {
-        &["constant.other.caps.python"]
+        scopes!("constant.other.caps.python")
     } else {
-        &["meta.attribute.python"]
+        scopes!("meta.attribute.python")
     }
 }
 
 pub(super) fn callable(name: &str, member: bool, generic: Scopes) -> Scopes {
     let scopes = if member {
         if magic_function(name) {
-            &["support.function.magic.python"][..]
+            scopes!("support.function.magic.python")
         } else if magic_variable(name) {
-            &["support.variable.magic.python"][..]
+            scopes!("support.variable.magic.python")
         } else {
-            &[]
+            scopes!()
         }
     } else {
         identifier(name)
     };
-    if scopes.is_empty() || scopes == ["constant.other.caps.python"] {
+    if scopes.is_empty() || scopes == scopes!("constant.other.caps.python") {
         generic
     } else {
         scopes

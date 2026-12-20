@@ -1,7 +1,6 @@
 //! Expression ownership, call chains, and collection separators.
 
-use super::Projection;
-use super::lexical;
+use super::{Projection, lexical, scopes};
 use ruff_python_ast::Expr;
 use ruff_python_ast::token::TokenKind;
 use ruff_python_ast::visitor::source_order::SourceOrderVisitor;
@@ -26,25 +25,25 @@ impl Projection<'_> {
         let end = close.map_or(span.end(), |token| token.start());
         let interior = TextRange::new(open.end(), end.max(open.end()));
         if inheritance {
-            self.layer(span, &["meta.class.inheritance.python"]);
+            self.layer(span, scopes!("meta.class.inheritance.python"));
         } else {
-            self.layer(interior, &["meta.function-call.arguments.python"]);
+            self.layer(interior, scopes!("meta.function-call.arguments.python"));
         }
         self.leaf(
             open.range(),
             if inheritance {
-                &["punctuation.definition.inheritance.begin.python"]
+                scopes!("punctuation.definition.inheritance.begin.python")
             } else {
-                &["punctuation.definition.arguments.begin.python"]
+                scopes!("punctuation.definition.arguments.begin.python")
             },
         );
         if let Some(close) = close {
             self.leaf(
                 close.range(),
                 if inheritance {
-                    &["punctuation.definition.inheritance.end.python"]
+                    scopes!("punctuation.definition.inheritance.end.python")
                 } else {
-                    &["punctuation.definition.arguments.end.python"]
+                    scopes!("punctuation.definition.arguments.end.python")
                 },
             );
         }
@@ -56,22 +55,22 @@ impl Projection<'_> {
             let scopes = match token.kind() {
                 TokenKind::Comma => {
                     if inheritance {
-                        &["punctuation.separator.inheritance.python"]
+                        scopes!("punctuation.separator.inheritance.python")
                     } else {
-                        &["punctuation.separator.arguments.python"]
+                        scopes!("punctuation.separator.arguments.python")
                     }
                 }
                 TokenKind::Star | TokenKind::DoubleStar => {
                     if self.index.before(token.start()).is_some_and(|previous| {
                         matches!(previous.kind(), TokenKind::Lpar | TokenKind::Comma)
                     }) {
-                        &["keyword.operator.unpacking.arguments.python"]
+                        scopes!("keyword.operator.unpacking.arguments.python")
                     } else {
                         continue;
                     }
                 }
-                TokenKind::Rpar => &["punctuation.definition.arguments.end.python"],
-                TokenKind::Lpar => &["punctuation.definition.arguments.begin.python"],
+                TokenKind::Rpar => scopes!("punctuation.definition.arguments.end.python"),
+                TokenKind::Lpar => scopes!("punctuation.definition.arguments.begin.python"),
                 _ => continue,
             };
             self.leaves.entry(token.range()).or_insert(scopes);
@@ -89,13 +88,13 @@ impl Projection<'_> {
         };
         self.layer(
             TextRange::new(dot.start(), end),
-            &["meta.member.access.python"],
+            scopes!("meta.member.access.python"),
         );
-        self.leaf(dot.range(), &["punctuation.separator.period.python"]);
+        self.leaf(dot.range(), scopes!("punctuation.separator.period.python"));
         self.leaf(
             attr.attr.range(),
             if self.inheritance {
-                &["entity.other.inherited-class.python"]
+                scopes!("entity.other.inherited-class.python")
             } else {
                 lexical::member(attr.attr.as_str())
             },
@@ -113,7 +112,7 @@ impl Projection<'_> {
             Expr::Name(name) => {
                 self.layer(
                     TextRange::new(name.start(), end),
-                    &["meta.function-call.python"],
+                    scopes!("meta.function-call.python"),
                 );
                 self.leaf(
                     name.range(),
@@ -121,9 +120,9 @@ impl Projection<'_> {
                         name.id.as_str(),
                         false,
                         if self.inheritance {
-                            &["entity.other.inherited-class.python"]
+                            scopes!("entity.other.inherited-class.python")
                         } else {
-                            &["meta.function-call.generic.python"]
+                            scopes!("meta.function-call.generic.python")
                         },
                     ),
                 );
@@ -132,7 +131,7 @@ impl Projection<'_> {
                 self.attribute(attr, end);
                 self.layer(
                     TextRange::new(attr.attr.start(), end),
-                    &["meta.function-call.python"],
+                    scopes!("meta.function-call.python"),
                 );
                 self.leaves.insert(
                     attr.attr.range(),
@@ -140,9 +139,9 @@ impl Projection<'_> {
                         attr.attr.as_str(),
                         true,
                         if self.inheritance {
-                            &["entity.other.inherited-class.python"]
+                            scopes!("entity.other.inherited-class.python")
                         } else {
-                            &["meta.function-call.generic.python"]
+                            scopes!("meta.function-call.generic.python")
                         },
                     ),
                 );
@@ -154,7 +153,10 @@ impl Projection<'_> {
     pub(super) fn call_arguments(&mut self, call: &ruff_python_ast::ExprCall) {
         for keyword in &call.arguments.keywords {
             if let Some(name) = &keyword.arg {
-                self.leaf(name.range(), &["variable.parameter.function-call.python"]);
+                self.leaf(
+                    name.range(),
+                    scopes!("variable.parameter.function-call.python"),
+                );
             }
         }
         let previous = std::mem::take(&mut self.inheritance);
@@ -196,7 +198,7 @@ impl Projection<'_> {
             if token.kind() == TokenKind::Colon {
                 self.leaves
                     .entry(token.range())
-                    .or_insert(&["punctuation.separator.dict.python"]);
+                    .or_insert(scopes!("punctuation.separator.dict.python"));
             }
         }
     }
