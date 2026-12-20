@@ -58,6 +58,68 @@ fn textmate_matches_the_complete_vscode_scope_stack() {
     }
 }
 
+fn vscode_runs(source: &str) -> Vec<(&str, Vec<&'static str>)> {
+    let document =
+        tokenize_with_syntax(&mut Yaml, source, Mode::SyntaxOnly, SyntaxMode::Vscode).unwrap();
+    let mut cursor = 0;
+    let mut runs = Vec::new();
+    for (range, stack) in document.vscode_syntax().unwrap().runs() {
+        let start = range.start as usize;
+        let end = range.end as usize;
+        assert!(cursor <= start && start < end, "{source:?} at {range:?}");
+        assert!(source[cursor..start].trim_matches(['\r', '\n']).is_empty());
+        assert!(!source[start..end].contains(['\r', '\n']));
+        runs.push((&source[start..end], stack.to_vec()));
+        cursor = end;
+    }
+    assert!(source[cursor..].trim_matches(['\r', '\n']).is_empty());
+    runs
+}
+
+#[test]
+fn empty_flow_keys_keep_the_first_line_outside_the_block_mapping() {
+    for (key, collection) in [
+        ("[]", "meta.flow.sequence.yaml"),
+        ("{}", "meta.flow.mapping.yaml"),
+    ] {
+        let simple = format!("{key}:");
+        let expected = vscode_runs(&simple);
+        assert_eq!(expected.len(), 3);
+        assert!(
+            expected[..2]
+                .iter()
+                .all(|(_, stack)| stack.contains(&collection))
+        );
+        assert_eq!(vscode_runs(&format!("{simple}\n")), expected);
+
+        for tail in [" 1 # hi", " text  "] {
+            let first = format!("{simple}{tail}");
+            let next = "next: true";
+            let mut expected = vscode_runs(&first);
+            expected.extend(vscode_runs(next));
+            for newline in ["\n", "\r\n", "\r"] {
+                assert_eq!(vscode_runs(&format!("{first}{newline}{next}")), expected);
+            }
+        }
+    }
+}
+
+#[test]
+fn delayed_mapping_waits_for_multiline_values_to_close() {
+    let next = "next: true";
+    for entry in ["[]: [x,\n  y]", "{}: |\n  value"] {
+        let source = format!("{entry}\n{next}");
+        let runs = vscode_runs(&source);
+        let split = runs.iter().position(|(text, _)| *text == "next").unwrap();
+        assert!(
+            runs[..split]
+                .iter()
+                .all(|(_, stack)| !stack.contains(&"meta.mapping.yaml"))
+        );
+        assert_eq!(runs[split..], vscode_runs(next));
+    }
+}
+
 #[test]
 fn multiline_escapes_and_tag_delimiters_follow_source_order() {
     let source = "key: !<a%20b> \"a\\n  \r\n  b\\t\\   \n  c\"\n";

@@ -70,6 +70,7 @@ pub(super) struct Structure {
     line_start: u32,
     trailing_trivia: Option<ByteRange>,
     pending_indent: Option<usize>,
+    pending_mapping: Option<usize>, // Frame index of a delayed block mapping.
     builder: Builder,
     indent_stack: Vec<&'static str>,
     is_key: bool,
@@ -447,6 +448,25 @@ impl Structure {
         Some(end as u32)
     }
 
+    // An empty first key still opens a parser frame, but its first line is
+    // outside the TextMate mapping. Keep the original layer empty and open
+    // the real one only after the line and any multiline value have ended.
+    fn before_mapping(&mut self, start: u32) -> bool {
+        let Some(index) = self.pending_mapping else {
+            return false;
+        };
+        if self.frames.len() != index + 1 || self.block_scalar.is_some() {
+            return false;
+        }
+        let pending = &self.layers[self.frames[index].layer];
+        if start < pending.range.start {
+            return true;
+        }
+        self.frames[index].layer = self.open(start, pending.scopes);
+        self.pending_mapping = None;
+        false
+    }
+
     fn close_directives(&mut self, at: u32) {
         if let Some(id) = self.directives.take() {
             self.close(id, at);
@@ -490,6 +510,8 @@ impl Structure {
         end: u32,
         is_key: bool,
     ) {
+        let before_mapping = self.before_mapping(start);
+
         // Token-only markers and node properties can pass without an
         // event. Resolve their prefix before the next transition when
         // it reaches the current block's column.
@@ -596,6 +618,9 @@ impl Structure {
                     None
                 };
                 let layer = self.open(delayed.unwrap_or(start), scopes);
+                if delayed.is_some() {
+                    self.pending_mapping = Some(self.frames.len());
+                }
                 self.frames.push(Frame {
                     layer,
                     value: None,
@@ -648,11 +673,7 @@ impl Structure {
                     frame.explicit_key = Some((key, ExplicitKey::Pending));
                 }
             }
-            SyntaxEvent::MappingValue
-                if self
-                    .frames
-                    .last()
-                    .is_some_and(|frame| self.layers[frame.layer].range.start > start) => {}
+            SyntaxEvent::MappingValue if before_mapping => {}
             SyntaxEvent::MappingValue => {
                 let explicit_key = self
                     .frames
@@ -689,7 +710,11 @@ impl Structure {
                 self.block_scalar = Some(self.open(start, scopes!("meta.scalar.yaml")));
             }
             SyntaxEvent::BlockBody(body) => self.block_body(source, start, end, body),
-            SyntaxEvent::Scalar(scalar) if !is_key && scalar.style == ScalarStyle::Plain => {
+            // The unrecognized text after an empty flow key has no scalar
+            // scope. Its trailing spaces are ordinary separators.
+            SyntaxEvent::Scalar(scalar)
+                if !is_key && scalar.style == ScalarStyle::Plain && !before_mapping =>
+            {
                 self.plain_trailing_space(source, end);
             }
             SyntaxEvent::Comment => {
