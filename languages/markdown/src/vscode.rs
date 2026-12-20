@@ -8,23 +8,24 @@ use std::{cmp::Reverse, ops::Range};
 use crate::parser::{
     SourceLine, Span, SyntaxCursor, SyntaxKind, SyntaxPart, SyntaxRole, SyntaxView,
 };
-use lumink_core::{ByteRange, InvalidOutput, VscodeSyntax, VscodeSyntaxBuilder};
+use lumink_core::{ByteRange, InvalidOutput, VscodeSyntax};
+use scope_ids::{Builder, Scopes, scopes};
 
-type Scopes = &'static [&'static str];
+lumink_scope_macros::scope_catalog!(crate::vscode);
 
-const ROOT: Scopes = &["text.html.markdown"];
-const PARAGRAPH: Scopes = &["meta.paragraph.markdown"];
-const QUOTE: Scopes = &["markup.quote.markdown"];
-const LIST_UNORDERED: Scopes = &["markup.list.unnumbered.markdown"];
-const LIST_ORDERED: Scopes = &["markup.list.numbered.markdown"];
-const HEADING: Scopes = &["markup.heading.markdown"];
-const SECTION: Scopes = &["entity.name.section.markdown"];
-const LINK_TITLE: Scopes = &["string.other.link.title.markdown"];
-const IMAGE_TITLE: Scopes = &["string.other.link.description.markdown"];
-const URL: Scopes = &["markup.underline.link.markdown"];
-const IMAGE_URL: Scopes = &["markup.underline.link.image.markdown"];
-const TITLE: Scopes = &["string.other.link.description.title.markdown"];
-const REFERENCE: Scopes = &["constant.other.reference.link.markdown"];
+const ROOT: Scopes = scopes!("text.html.markdown");
+const PARAGRAPH: Scopes = scopes!("meta.paragraph.markdown");
+const QUOTE: Scopes = scopes!("markup.quote.markdown");
+const LIST_UNORDERED: Scopes = scopes!("markup.list.unnumbered.markdown");
+const LIST_ORDERED: Scopes = scopes!("markup.list.numbered.markdown");
+const HEADING: Scopes = scopes!("markup.heading.markdown");
+const SECTION: Scopes = scopes!("entity.name.section.markdown");
+const LINK_TITLE: Scopes = scopes!("string.other.link.title.markdown");
+const IMAGE_TITLE: Scopes = scopes!("string.other.link.description.markdown");
+const URL: Scopes = scopes!("markup.underline.link.markdown");
+const IMAGE_URL: Scopes = scopes!("markup.underline.link.image.markdown");
+const TITLE: Scopes = scopes!("string.other.link.description.title.markdown");
+const REFERENCE: Scopes = scopes!("constant.other.reference.link.markdown");
 
 #[derive(Clone, Copy)]
 struct Context<'a> {
@@ -71,7 +72,7 @@ type Layer = (ByteRange, Scopes);
 // Keep one cursor per open stream and consume its prefix as children arrive.
 #[derive(Default)]
 struct Layers {
-    builder: VscodeSyntaxBuilder,
+    builder: Builder,
     entries: Vec<Layer>,
     streams: Vec<Stream>,
 }
@@ -247,15 +248,17 @@ impl Projection<'_> {
             SyntaxKind::Heading { level, setext } => {
                 self.heading(&node.read(fields), level, setext, context)
             }
-            SyntaxKind::ThematicBreak => self.block(node, context, &["meta.separator.markdown"]),
+            SyntaxKind::ThematicBreak => {
+                self.block(node, context, scopes!("meta.separator.markdown"))
+            }
             SyntaxKind::Code { fenced } => {
                 self.block(
                     node,
                     context,
                     if fenced {
-                        &["markup.fenced_code.block.markdown"]
+                        scopes!("markup.fenced_code.block.markdown")
                     } else {
-                        &["markup.raw.block.markdown"]
+                        scopes!("markup.raw.block.markdown")
                     },
                 );
                 if fenced {
@@ -270,29 +273,29 @@ impl Projection<'_> {
                     .iter()
                     .filter(|part| part.role == SyntaxRole::Marker)
                 {
-                    self.span(part.span, &["punctuation.definition.table.markdown"]);
+                    self.span(part.span, scopes!("punctuation.definition.table.markdown"));
                 }
             }
             SyntaxKind::LinkDefinition => self.link_definition(&node.read(fields)),
             SyntaxKind::CodeSpan => self.delimited(
                 &node.read(fields),
-                &["markup.inline.raw.string.markdown"],
-                &["punctuation.definition.raw.markdown"],
+                scopes!("markup.inline.raw.string.markdown"),
+                scopes!("punctuation.definition.raw.markdown"),
             ),
             SyntaxKind::Emphasis => self.delimited(
                 &node.read(fields),
-                &["markup.italic.markdown"],
-                &["punctuation.definition.italic.markdown"],
+                scopes!("markup.italic.markdown"),
+                scopes!("punctuation.definition.italic.markdown"),
             ),
             SyntaxKind::Strong => self.delimited(
                 &node.read(fields),
-                &["markup.bold.markdown"],
-                &["punctuation.definition.bold.markdown"],
+                scopes!("markup.bold.markdown"),
+                scopes!("punctuation.definition.bold.markdown"),
             ),
             SyntaxKind::Delete => self.delimited(
                 &node.read(fields),
-                &["markup.strikethrough.markdown"],
-                &["punctuation.definition.strikethrough.markdown"],
+                scopes!("markup.strikethrough.markdown"),
+                scopes!("punctuation.definition.strikethrough.markdown"),
             ),
             SyntaxKind::Link { image, reference } => {
                 self.link(&node.read(fields), image, reference.is_some())
@@ -423,7 +426,7 @@ impl Projection<'_> {
             self.layer(start..line.ending.start, QUOTE);
             self.span(
                 marker.span,
-                &["punctuation.definition.quote.begin.markdown"],
+                scopes!("punctuation.definition.quote.begin.markdown"),
             );
         }
     }
@@ -467,9 +470,10 @@ impl Projection<'_> {
         self.layers.defer();
         for part in node.parts {
             match part.role {
-                SyntaxRole::Marker => {
-                    self.span(part.span, &["punctuation.definition.list.begin.markdown"])
-                }
+                SyntaxRole::Marker => self.span(
+                    part.span,
+                    scopes!("punctuation.definition.list.begin.markdown"),
+                ),
                 SyntaxRole::Task { checked } => {
                     let padding = self.source.as_bytes()[part.span.end..]
                         .iter()
@@ -489,15 +493,15 @@ impl Projection<'_> {
     }
 
     fn task(&mut self, span: Span) {
-        self.span(span, &["meta.link.reference.markdown"]);
+        self.span(span, scopes!("meta.link.reference.markdown"));
         self.layer(
             span.start..span.start + 1,
-            &["punctuation.definition.link.title.begin.markdown"],
+            scopes!("punctuation.definition.link.title.begin.markdown"),
         );
         self.layer(span.start + 1..span.end - 1, LINK_TITLE);
         self.layer(
             span.end - 1..span.end,
-            &["punctuation.definition.link.title.end.markdown"],
+            scopes!("punctuation.definition.link.title.end.markdown"),
         );
     }
 
@@ -527,9 +531,9 @@ impl Projection<'_> {
                 self.span(
                     part.span,
                     if level == 1 {
-                        &["markup.heading.setext.1.markdown"]
+                        scopes!("markup.heading.setext.1.markdown")
                     } else {
-                        &["markup.heading.setext.2.markdown"]
+                        scopes!("markup.heading.setext.2.markdown")
                     },
                 );
             }
@@ -540,15 +544,18 @@ impl Projection<'_> {
         };
         self.block(node, context, HEADING);
         let level_scope: Scopes = match level {
-            1 => &["heading.1.markdown"],
-            2 => &["heading.2.markdown"],
-            3 => &["heading.3.markdown"],
-            4 => &["heading.4.markdown"],
-            5 => &["heading.5.markdown"],
-            _ => &["heading.6.markdown"],
+            1 => scopes!("heading.1.markdown"),
+            2 => scopes!("heading.2.markdown"),
+            3 => scopes!("heading.3.markdown"),
+            4 => scopes!("heading.4.markdown"),
+            5 => scopes!("heading.5.markdown"),
+            _ => scopes!("heading.6.markdown"),
         };
         self.layer(opening.span.start..node.span.end, level_scope);
-        self.span(opening.span, &["punctuation.definition.heading.markdown"]);
+        self.span(
+            opening.span,
+            scopes!("punctuation.definition.heading.markdown"),
+        );
         if let Some(content) = node.heading_content() {
             self.field(node, content, SECTION);
         }
@@ -557,20 +564,25 @@ impl Projection<'_> {
             .filter(|part| part.role == SyntaxRole::Marker)
             .skip(1)
         {
-            self.span(part.span, &["punctuation.definition.heading.markdown"]);
+            self.span(
+                part.span,
+                scopes!("punctuation.definition.heading.markdown"),
+            );
         }
     }
 
     fn fence(&mut self, parts: &[SyntaxPart]) {
         for part in parts {
             match part.role {
-                SyntaxRole::Marker => self.span(part.span, &["punctuation.definition.markdown"]),
+                SyntaxRole::Marker => {
+                    self.span(part.span, scopes!("punctuation.definition.markdown"))
+                }
                 SyntaxRole::Language => {
                     let end = parts
                         .iter()
                         .find(|p| p.role == SyntaxRole::Info)
                         .map_or(part.span.end, |p| p.span.end);
-                    self.layer(part.span.start..end, &["fenced_code.block.language"]);
+                    self.layer(part.span.start..end, scopes!("fenced_code.block.language"));
                 }
                 _ => {}
             }
@@ -587,7 +599,7 @@ impl Projection<'_> {
             self.block(node, context, PARAGRAPH);
             return;
         }
-        self.block(node, context, &["markup.table.markdown"]);
+        self.block(node, context, scopes!("markup.table.markdown"));
         for part in node
             .parts
             .iter()
@@ -598,7 +610,7 @@ impl Projection<'_> {
                 if source[cursor] == b'|' {
                     self.layer(
                         cursor..cursor + 1,
-                        &["punctuation.definition.table.markdown"],
+                        scopes!("punctuation.definition.table.markdown"),
                     );
                     cursor += 1;
                 } else if matches!(source[cursor], b'-' | b':') {
@@ -606,7 +618,10 @@ impl Projection<'_> {
                     while cursor < part.span.end && matches!(source[cursor], b'-' | b':') {
                         cursor += 1;
                     }
-                    self.layer(begin..cursor, &["punctuation.separator.table.markdown"]);
+                    self.layer(
+                        begin..cursor,
+                        scopes!("punctuation.separator.table.markdown"),
+                    );
                 } else {
                     cursor += 1;
                 }
@@ -637,7 +652,7 @@ impl Projection<'_> {
                     if source.get(start + 1).is_none_or(|byte| {
                         !byte.is_ascii_alphabetic() && !matches!(*byte, b'/' | b'?' | b'$' | b'!')
                     }) {
-                        self.punctuation(start, &["meta.other.valid-bracket.markdown"]);
+                        self.punctuation(start, scopes!("meta.other.valid-bracket.markdown"));
                     }
                     continue;
                 }
@@ -649,9 +664,9 @@ impl Projection<'_> {
                 self.punctuation(
                     start,
                     if invalid_name {
-                        &["invalid.illegal.ambiguous-ampersand.html"]
+                        scopes!("invalid.illegal.ambiguous-ampersand.html")
                     } else {
-                        &["meta.other.valid-ampersand.markdown"]
+                        scopes!("meta.other.valid-ampersand.markdown")
                     },
                 );
             }
@@ -667,16 +682,16 @@ impl Projection<'_> {
         let span = node.span;
         let escaped = self.source.as_bytes().get(span.start + 1);
         if escaped.is_some_and(|byte| b"-`*_#+.!(){}[]\\>".contains(byte)) {
-            self.fragments(node, &["constant.character.escape.markdown"]);
+            self.fragments(node, scopes!("constant.character.escape.markdown"));
         }
     }
 
     fn link(&mut self, node: &SyntaxView<'_, '_>, image: bool, reference: bool) {
         let scope: Scopes = match (image, reference) {
-            (false, false) => &["meta.link.inline.markdown"],
-            (true, false) => &["meta.image.inline.markdown"],
-            (false, true) => &["meta.link.reference.markdown"],
-            (true, true) => &["meta.image.reference.markdown"],
+            (false, false) => scopes!("meta.link.inline.markdown"),
+            (true, false) => scopes!("meta.image.inline.markdown"),
+            (false, true) => scopes!("meta.link.reference.markdown"),
+            (true, true) => scopes!("meta.image.reference.markdown"),
         };
         self.fragments(node, scope);
         let parts = node.parts;
@@ -694,9 +709,9 @@ impl Projection<'_> {
         self.span(
             open,
             if image {
-                &["punctuation.definition.link.description.begin.markdown"]
+                scopes!("punctuation.definition.link.description.begin.markdown")
             } else {
-                &["punctuation.definition.link.title.begin.markdown"]
+                scopes!("punctuation.definition.link.title.begin.markdown")
             },
         );
         let title = title_bounds(parts);
@@ -717,9 +732,9 @@ impl Projection<'_> {
                 SyntaxRole::Marker if part.span == close.span => self.span(
                     close.span,
                     if image {
-                        &["punctuation.definition.link.description.end.markdown"]
+                        scopes!("punctuation.definition.link.description.end.markdown")
                     } else {
-                        &["punctuation.definition.link.title.end.markdown"]
+                        scopes!("punctuation.definition.link.title.end.markdown")
                     },
                 ),
                 SyntaxRole::Marker if part.span.start >= close.span.end => {
@@ -728,23 +743,25 @@ impl Projection<'_> {
                     let title_start = title.is_some_and(|(start, _)| start == marker.span.end);
                     let title_end = title.is_some_and(|(_, end)| end == marker.span.start);
                     let scopes: Scopes = if title_start {
-                        &[
+                        scopes!(
                             "string.other.link.description.title.markdown",
-                            "punctuation.definition.string.begin.markdown",
-                        ]
+                            "punctuation.definition.string.begin.markdown"
+                        )
                     } else if title_end {
-                        &[
+                        scopes!(
                             "string.other.link.description.title.markdown",
-                            "punctuation.definition.string.end.markdown",
-                        ]
+                            "punctuation.definition.string.end.markdown"
+                        )
                     } else {
                         match byte {
-                            b'(' | b')' => &["punctuation.definition.metadata.markdown"],
-                            b'<' | b'>' => &["punctuation.definition.link.markdown"],
-                            b'[' | b']' if image => &["punctuation.definition.constant.markdown"],
-                            b'[' => &["punctuation.definition.constant.begin.markdown"],
-                            b']' => &["punctuation.definition.constant.end.markdown"],
-                            _ => &[],
+                            b'(' | b')' => scopes!("punctuation.definition.metadata.markdown"),
+                            b'<' | b'>' => scopes!("punctuation.definition.link.markdown"),
+                            b'[' | b']' if image => {
+                                scopes!("punctuation.definition.constant.markdown")
+                            }
+                            b'[' => scopes!("punctuation.definition.constant.begin.markdown"),
+                            b']' => scopes!("punctuation.definition.constant.end.markdown"),
+                            _ => scopes!(),
                         }
                     };
                     self.span(marker.span, scopes);
@@ -765,50 +782,51 @@ impl Projection<'_> {
         self.fragments(
             node,
             if email {
-                &["meta.link.email.lt-gt.markdown"]
+                scopes!("meta.link.email.lt-gt.markdown")
             } else {
-                &["meta.link.inet.markdown"]
+                scopes!("meta.link.inet.markdown")
             },
         );
         let span = node.span;
         self.layer(
             span.start..span.start + 1,
-            &["punctuation.definition.link.markdown"],
+            scopes!("punctuation.definition.link.markdown"),
         );
         self.layer(span.start + 1..span.end - 1, URL);
         if !email {
             self.layer(
                 span.end - 1..span.end,
-                &["punctuation.definition.link.markdown"],
+                scopes!("punctuation.definition.link.markdown"),
             );
         }
     }
 
     fn footnote(&mut self, node: &SyntaxCursor<'_>) {
         let span = node.span;
-        self.fragments(node, &["meta.link.reference.markdown"]);
+        self.fragments(node, scopes!("meta.link.reference.markdown"));
         self.layer(
             span.start..span.start + 1,
-            &["punctuation.definition.link.title.begin.markdown"],
+            scopes!("punctuation.definition.link.title.begin.markdown"),
         );
         self.layer(span.start + 1..span.end - 1, LINK_TITLE);
         self.layer(
             span.end - 1..span.end,
-            &["punctuation.definition.link.title.end.markdown"],
+            scopes!("punctuation.definition.link.title.end.markdown"),
         );
     }
 
     fn link_definition(&mut self, node: &SyntaxView<'_, '_>) {
-        self.fragments(node, &["meta.link.reference.def.markdown"]);
+        self.fragments(node, scopes!("meta.link.reference.def.markdown"));
         let parts = node.parts;
         let source = self.source.as_bytes();
         let title = title_bounds(parts);
         for part in parts {
             match part.role {
                 SyntaxRole::Label => self.field(node, part.span, REFERENCE),
-                SyntaxRole::Separator => {
-                    self.span(part.span, &["punctuation.separator.key-value.markdown"])
-                }
+                SyntaxRole::Separator => self.span(
+                    part.span,
+                    scopes!("punctuation.separator.key-value.markdown"),
+                ),
                 SyntaxRole::Destination => self.field(node, part.span, URL),
                 SyntaxRole::Title => self.field(node, part.span, TITLE),
                 SyntaxRole::Marker => {
@@ -819,21 +837,24 @@ impl Projection<'_> {
                         self.span(
                             part.span,
                             if title_start {
-                                &[
+                                scopes!(
                                     "string.other.link.description.title.markdown",
-                                    "punctuation.definition.string.begin.markdown",
-                                ]
+                                    "punctuation.definition.string.begin.markdown"
+                                )
                             } else {
-                                &[
+                                scopes!(
                                     "string.other.link.description.title.markdown",
-                                    "punctuation.definition.string.end.markdown",
-                                ]
+                                    "punctuation.definition.string.end.markdown"
+                                )
                             },
                         );
                     } else if matches!(source[start], b'[' | b']') {
-                        self.span(part.span, &["punctuation.definition.constant.markdown"]);
+                        self.span(
+                            part.span,
+                            scopes!("punctuation.definition.constant.markdown"),
+                        );
                     } else if matches!(source[start], b'<' | b'>') {
-                        self.span(part.span, &["punctuation.definition.link.markdown"]);
+                        self.span(part.span, scopes!("punctuation.definition.link.markdown"));
                     }
                 }
                 _ => {}
@@ -845,30 +866,30 @@ impl Projection<'_> {
         let span = node.span;
         let text = span.text(self.source);
         let scope: Scopes = if text.starts_with("&#x") || text.starts_with("&#X") {
-            &["constant.character.entity.numeric.hexadecimal.html"]
+            scopes!("constant.character.entity.numeric.hexadecimal.html")
         } else if text.starts_with("&#") {
-            &["constant.character.entity.numeric.decimal.html"]
+            scopes!("constant.character.entity.numeric.decimal.html")
         } else {
             match text {
-                "&amp;" => &["constant.character.entity.named.amp.html"],
-                "&lt;" => &["constant.character.entity.named.lt.html"],
-                "&gt;" => &["constant.character.entity.named.gt.html"],
-                "&quot;" => &["constant.character.entity.named.quot.html"],
-                "&apos;" => &["constant.character.entity.named.apos.html"],
-                "&copy;" => &["constant.character.entity.named.copy.html"],
-                "&nbsp;" => &["constant.character.entity.named.nbsp.html"],
+                "&amp;" => scopes!("constant.character.entity.named.amp.html"),
+                "&lt;" => scopes!("constant.character.entity.named.lt.html"),
+                "&gt;" => scopes!("constant.character.entity.named.gt.html"),
+                "&quot;" => scopes!("constant.character.entity.named.quot.html"),
+                "&apos;" => scopes!("constant.character.entity.named.apos.html"),
+                "&copy;" => scopes!("constant.character.entity.named.copy.html"),
+                "&nbsp;" => scopes!("constant.character.entity.named.nbsp.html"),
                 _ => return,
             }
         };
         self.fragments(node, scope);
         self.layer(
             span.start..span.start + 1,
-            &["punctuation.definition.entity.html"],
+            scopes!("punctuation.definition.entity.html"),
         );
         if !text.starts_with("&#") {
             self.layer(
                 span.end - 1..span.end,
-                &["punctuation.definition.entity.html"],
+                scopes!("punctuation.definition.entity.html"),
             );
         }
     }
@@ -879,14 +900,14 @@ impl Projection<'_> {
         if !text.starts_with("<!--") {
             return;
         }
-        self.fragments(node, &["comment.block.html"]);
+        self.fragments(node, scopes!("comment.block.html"));
         self.layer(
             span.start..span.start + 4,
-            &["punctuation.definition.comment.html"],
+            scopes!("punctuation.definition.comment.html"),
         );
         if text.ends_with("-->") {
             let end = span.start + text.len();
-            self.layer(end - 3..end, &["punctuation.definition.comment.html"]);
+            self.layer(end - 3..end, scopes!("punctuation.definition.comment.html"));
         }
     }
 
@@ -898,12 +919,15 @@ impl Projection<'_> {
         self.fragments(
             node,
             if block {
-                &["markup.math.block.markdown"]
+                scopes!("markup.math.block.markdown")
             } else {
-                &["markup.math.inline.markdown"]
+                scopes!("markup.math.inline.markdown")
             },
         );
-        self.span(open.span, &["punctuation.definition.math.begin.markdown"]);
+        self.span(
+            open.span,
+            scopes!("punctuation.definition.math.begin.markdown"),
+        );
         let source = self.source.as_bytes();
         for fragment in node.fragments() {
             let start = fragment.start.max(open.span.end);
@@ -911,17 +935,20 @@ impl Projection<'_> {
             if start >= end {
                 continue;
             }
-            self.layer(start..end, &["meta.embedded.math.markdown"]);
+            self.layer(start..end, scopes!("meta.embedded.math.markdown"));
             for (offset, byte) in source[start..end].iter().enumerate() {
                 if matches!(*byte, b'+' | b'*' | b'/' | b'_' | b'^' | b'-') {
                     self.layer(
                         start + offset..start + offset + 1,
-                        &["punctuation.math.operator.latex"],
+                        scopes!("punctuation.math.operator.latex"),
                     );
                 }
             }
         }
-        self.span(close.span, &["punctuation.definition.math.end.markdown"]);
+        self.span(
+            close.span,
+            scopes!("punctuation.definition.math.end.markdown"),
+        );
     }
 }
 

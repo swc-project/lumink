@@ -1386,6 +1386,7 @@ name = "lumink-language-markdown"
 version = "0.1.0"
 dependencies = [
  "lumink-core",
+ "lumink-scope-macros",
  "lumink-test-support",
  "memchr",
  "serde_json",

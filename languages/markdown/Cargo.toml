@@ -11,6 +11,7 @@ include = ["src/**", "LICENSE-MIT", "LICENSE-APACHE"]
 
 [dependencies]
 lumink-core.workspace = true
+lumink-scope-macros.workspace = true
 memchr = "2"
 swc_next_markdown_parser = "=0.10.0"
 
