@@ -43,6 +43,8 @@ pub(crate) use {language::languages, projection::captures};
 #[cfg(feature = "html")]
 #[cfg_attr(not(feature = "all"), allow(dead_code))]
 mod markup;
+#[cfg(any(feature = "haml", feature = "percent"))]
+mod ruby_expr;
 
 #[cfg(feature = "angular-html")]
 pub mod angular_html;
@@ -80,6 +82,8 @@ pub mod makefile;
 pub mod nushell;
 #[cfg(feature = "powershell")]
 pub mod powershell;
+#[cfg(feature = "pug")]
+pub mod pug;
 #[cfg(feature = "razor")]
 pub mod razor;
 #[cfg(feature = "scala")]
@@ -111,6 +115,10 @@ pub use components::*;
 mod config;
 #[cfg(feature = "config")]
 pub use config::*;
+#[cfg(feature = "haml")]
+mod indented_templates;
+#[cfg(feature = "haml")]
+pub use indented_templates::*;
 #[cfg(feature = "java")]
 mod java_family;
 #[cfg(feature = "java")]
@@ -119,6 +127,10 @@ pub use java_family::*;
 mod jinja_family;
 #[cfg(feature = "jinja")]
 pub use jinja_family::*;
+#[cfg(feature = "percent")]
+mod percent_templates;
+#[cfg(feature = "percent")]
+pub use percent_templates::*;
 #[cfg(feature = "sparql")]
 mod rdf;
 #[cfg(feature = "sparql")]

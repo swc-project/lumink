@@ -241,6 +241,14 @@ fn markup_and_template_boundaries() {
         liquid::Liquid,
         "{% style %}.名{color: {{ settings.color }}}{% endstyle %}",
     );
+    exercise(
+        erb::Erb,
+        "<a href=\"<%= @user.url %>\"><% if ok %>你好<% end %></a>",
+    );
+    exercise(ejs::Ejs, "<% if (ok) { %><p><%= user.名 %></p><% } %>");
+    exercise(pug::Pug, "mixin hi(name)\n  p.名 Hi #{name}\n+hi('👋')");
+    exercise(haml::Haml, "%p.名{title: user.name} 你好 #{@user.name}");
+    exercise(slim::Slim, "p class=\"名\" 你好 #{@user.name}");
 }
 
 #[test]
@@ -360,6 +368,8 @@ fn scripts_use_original_offsets_in_both_projections() {
         &mut django::Django,
         &mut nunjucks::Nunjucks,
         &mut liquid::Liquid,
+        &mut erb::Erb,
+        &mut ejs::Ejs,
         &mut mustache::Mustache,
         &mut handlebars::Handlebars,
     ] {

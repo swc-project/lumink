@@ -14,14 +14,14 @@ default = ["all_languages", "builtin_themes"]
 all_languages = [
     "dep:lumink-scanners", "angular-html", "apex", "astro", "awk", "bash", "bat", "bats",
     "bigquery", "c", "cmake", "cpp", "cql", "csharp", "css", "cuda", "cypher", "dart", "django",
-    "dockerfile", "dotenv", "duckdb", "fish", "fsharp", "glsl", "go", "graphql", "groovy",
-    "handlebars", "hlsl", "html", "ini", "java", "jinja", "json", "just", "kotlin", "ksh",
-    "kusto", "less", "liquid", "lua", "makefile", "markdown", "mustache", "mysql", "nunjucks",
-    "nushell", "objective-c", "objective-cpp", "opencl", "php", "plsql", "postgresql",
-    "powershell", "python", "razor", "rust", "sass", "scala", "scss", "sed", "sh", "shellsession",
-    "snowflake", "sparql", "sql", "sqlite", "stylus", "surrealql", "svelte", "svg", "toml",
-    "tsql", "turtle", "twig", "typescript", "vb", "vue", "wxml", "xhtml", "xml", "xslt", "yaml",
-    "zsh",
+    "dockerfile", "dotenv", "duckdb", "ejs", "erb", "fish", "fsharp", "glsl", "go", "graphql",
+    "groovy", "haml", "handlebars", "hlsl", "html", "ini", "java", "jinja", "json", "just",
+    "kotlin", "ksh", "kusto", "less", "liquid", "lua", "makefile", "markdown", "mustache",
+    "mysql", "nunjucks", "nushell", "objective-c", "objective-cpp", "opencl", "php", "plsql",
+    "postgresql", "powershell", "pug", "python", "razor", "rust", "sass", "scala", "scss", "sed",
+    "sh", "shellsession", "slim", "snowflake", "sparql", "sql", "sqlite", "stylus", "surrealql",
+    "svelte", "svg", "toml", "tsql", "turtle", "twig", "typescript", "vb", "vue", "wxml", "xhtml",
+    "xml", "xslt", "yaml", "zsh",
 ]
 builtin_themes = ["dep:lumink-themes"]
 serde = ["lumink-core/serde"]
@@ -58,10 +58,13 @@ django = ["lumink-scanners/jinja"]
 dockerfile = ["lumink-scanners/dockerfile"]
 dotenv = ["lumink-scanners/config"]
 duckdb = ["lumink-scanners/sql"]
+ejs = ["lumink-scanners/percent"]
+erb = ["lumink-scanners/percent"]
 fish = ["lumink-scanners/fish"]
 fsharp = ["lumink-scanners/fsharp"]
 glsl = ["lumink-scanners/shader"]
 groovy = ["lumink-scanners/groovy"]
+haml = ["lumink-scanners/haml"]
 handlebars = ["lumink-scanners/handlebars"]
 hlsl = ["lumink-scanners/shader"]
 html = ["lumink-scanners/html"]
@@ -85,6 +88,7 @@ opencl = ["lumink-scanners/cfamily"]
 plsql = ["lumink-scanners/sql"]
 postgresql = ["lumink-scanners/sql"]
 powershell = ["lumink-scanners/powershell"]
+pug = ["lumink-scanners/pug"]
 razor = ["lumink-scanners/razor"]
 sass = ["lumink-scanners/stylesheet"]
 scala = ["lumink-scanners/scala"]
@@ -92,6 +96,7 @@ scss = ["lumink-scanners/stylesheet"]
 sed = ["lumink-scanners/sed"]
 sh = ["lumink-scanners/shell"]
 shellsession = ["lumink-scanners/shell"]
+slim = ["lumink-scanners/haml"]
 snowflake = ["lumink-scanners/sql"]
 sparql = ["lumink-scanners/sparql"]
 sql = ["lumink-scanners/sql"]

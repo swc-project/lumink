@@ -151,6 +151,10 @@ pub use lumink_scanners::dockerfile;
 pub use lumink_scanners::dotenv;
 #[cfg(feature = "duckdb")]
 pub use lumink_scanners::duckdb;
+#[cfg(feature = "ejs")]
+pub use lumink_scanners::ejs;
+#[cfg(feature = "erb")]
+pub use lumink_scanners::erb;
 #[cfg(feature = "fish")]
 pub use lumink_scanners::fish;
 #[cfg(feature = "fsharp")]
@@ -159,6 +163,8 @@ pub use lumink_scanners::fsharp;
 pub use lumink_scanners::glsl;
 #[cfg(feature = "groovy")]
 pub use lumink_scanners::groovy;
+#[cfg(feature = "haml")]
+pub use lumink_scanners::haml;
 #[cfg(feature = "handlebars")]
 pub use lumink_scanners::handlebars;
 #[cfg(feature = "hlsl")]
@@ -205,6 +211,8 @@ pub use lumink_scanners::plsql;
 pub use lumink_scanners::postgresql;
 #[cfg(feature = "powershell")]
 pub use lumink_scanners::powershell;
+#[cfg(feature = "pug")]
+pub use lumink_scanners::pug;
 #[cfg(feature = "razor")]
 pub use lumink_scanners::razor;
 #[cfg(feature = "sass")]
@@ -219,6 +227,8 @@ pub use lumink_scanners::sed;
 pub use lumink_scanners::sh;
 #[cfg(feature = "shellsession")]
 pub use lumink_scanners::shellsession;
+#[cfg(feature = "slim")]
+pub use lumink_scanners::slim;
 #[cfg(feature = "snowflake")]
 pub use lumink_scanners::snowflake;
 #[cfg(feature = "sparql")]

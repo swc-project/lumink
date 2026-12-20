@@ -17,6 +17,7 @@ mod dockerfile;
 mod fish;
 mod fsharp;
 mod groovy;
+mod haml;
 mod handlebars;
 mod html;
 mod java;
@@ -27,7 +28,9 @@ mod kusto;
 mod liquid;
 mod make;
 mod nushell;
+mod percent;
 mod powershell;
+mod pug;
 mod razor;
 mod scala;
 mod sed;
@@ -97,13 +100,18 @@ fn stacks(
         "bigquery" => "source.sql-bigquery",
         "postgresql" | "mysql" | "sqlite" | "tsql" | "snowflake" | "duckdb" | "cql" => "source.sql",
         "liquid" => "text.html.liquid",
+        "erb" => "text.html.erb",
+        "ejs" => "text.html.ejs",
         "jinja" => "text.html.jinja",
         "twig" => "text.html.twig",
         "nunjucks" => "text.html.nunjucks",
         "django" => "text.html.django",
+        "pug" => "text.pug",
         "angular-html" => "text.html.derivative",
         "vue" => "text.html.vue",
         "wxml" => "text.html.wxml",
+        "haml" => "text.haml",
+        "slim" => "text.slim",
         "xml" | "svg" => "text.xml",
         "xhtml" => "text.html.derivative",
         "xslt" => "text.xml.xsl",
