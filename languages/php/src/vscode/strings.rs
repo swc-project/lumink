@@ -1,4 +1,4 @@
-use super::{Collector, range};
+use super::{Collector, range, scopes};
 use lumink_core::ByteRange;
 use mago_span::HasSpan;
 use mago_syntax::cst::{DocumentKind, DocumentString};
@@ -11,19 +11,19 @@ impl Collector<'_> {
         let text = &self.source[span.start as usize..span.end as usize];
         let quote = text.as_bytes().first().copied();
         let scope = match quote {
-            Some(b'\'') => &["string.quoted.single.php"][..],
-            Some(b'`') => &["string.interpolated.php"][..],
-            _ => &["string.quoted.double.php"][..],
+            Some(b'\'') => scopes!("string.quoted.single.php"),
+            Some(b'`') => scopes!("string.interpolated.php"),
+            _ => scopes!("string.quoted.double.php"),
         };
         self.layer(span, scope);
         self.layer(
             (span.start..span.start + 1).into(),
-            &["punctuation.definition.string.begin.php"],
+            scopes!("punctuation.definition.string.begin.php"),
         );
         if span.end > span.start + 1 && text.as_bytes().last().copied() == quote {
             self.after_prefix(
                 (span.end - 1..span.end).into(),
-                &["punctuation.definition.string.end.php"],
+                scopes!("punctuation.definition.string.end.php"),
             );
         }
     }
@@ -45,16 +45,16 @@ impl Collector<'_> {
                     while end < text.len() && end < offset + 4 && matches!(text[end], b'0'..=b'7') {
                         end += 1;
                     }
-                    &["constant.character.escape.octal.php"]
+                    scopes!("constant.character.escape.octal.php")
                 }
                 (Quote::Double, b'x') => {
                     while end < text.len() && end < offset + 4 && text[end].is_ascii_hexdigit() {
                         end += 1;
                     }
                     if end > offset + 2 {
-                        &["constant.character.escape.hex.php"]
+                        scopes!("constant.character.escape.hex.php")
                     } else {
-                        &[]
+                        scopes!()
                     }
                 }
                 (Quote::Double, b'u') if text.get(end) == Some(&b'{') => {
@@ -65,17 +65,17 @@ impl Collector<'_> {
                     }
                     if end > digits && text.get(end) == Some(&b'}') {
                         end += 1;
-                        &["constant.character.escape.unicode.php"]
+                        scopes!("constant.character.escape.unicode.php")
                     } else {
-                        &[]
+                        scopes!()
                     }
                 }
                 (Quote::Single, b'\\' | b'\'')
                 | (Quote::Shell, b'`')
                 | (Quote::Double, b'\\' | b'"' | b'$' | b'n' | b'r' | b't' | b'e' | b'v' | b'f') => {
-                    &["constant.character.escape.php"]
+                    scopes!("constant.character.escape.php")
                 }
-                _ => &[],
+                _ => scopes!(),
             };
             self.layer(
                 (span.start + offset as u32..span.start + end as u32).into(),
@@ -90,19 +90,19 @@ impl Collector<'_> {
         self.layer(
             span,
             if nowdoc {
-                &["string.unquoted.nowdoc.php"]
+                scopes!("string.unquoted.nowdoc.php")
             } else {
-                &["string.unquoted.heredoc.php"]
+                scopes!("string.unquoted.heredoc.php")
             },
         );
         self.layer(
             (node.open.start.offset..(node.open.start.offset + 3).min(node.open.end.offset)).into(),
-            &["punctuation.definition.string.php"],
+            scopes!("punctuation.definition.string.php"),
         );
         let scope: super::Scopes = if nowdoc {
-            &["keyword.operator.nowdoc.php"]
+            scopes!("keyword.operator.nowdoc.php")
         } else {
-            &["keyword.operator.heredoc.php"]
+            scopes!("keyword.operator.heredoc.php")
         };
         let opening =
             &self.source.as_bytes()[node.open.start.offset as usize..node.open.end.offset as usize];
@@ -151,20 +151,20 @@ impl super::Plan<'_> {
             {
                 self.layer(
                     (start as u32..span.start).into(),
-                    &["punctuation.whitespace.comment.leading.php"],
+                    scopes!("punctuation.whitespace.comment.leading.php"),
                 );
             }
         }
         self.layer(
             span,
             if doc {
-                &["comment.block.documentation.phpdoc.php"]
+                scopes!("comment.block.documentation.phpdoc.php")
             } else if block {
-                &["comment.block.php"]
+                scopes!("comment.block.php")
             } else if text.starts_with(b"#") {
-                &["comment.line.number-sign.php"]
+                scopes!("comment.line.number-sign.php")
             } else {
-                &["comment.line.double-slash.php"]
+                scopes!("comment.line.double-slash.php")
             },
         );
         self.layer(
@@ -180,12 +180,12 @@ impl super::Plan<'_> {
                     })
                 .min(span.end),
             },
-            &["punctuation.definition.comment.php"],
+            scopes!("punctuation.definition.comment.php"),
         );
         if block && text.ends_with(b"*/") {
             self.layer(
                 (span.end - 2..span.end).into(),
-                &["punctuation.definition.comment.php"],
+                scopes!("punctuation.definition.comment.php"),
             );
         }
     }

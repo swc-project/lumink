@@ -1,6 +1,6 @@
 //! Native CST contexts and lexer leaves for VS Code's PHP scope vocabulary.
 
-use lumink_core::{ByteRange, InvalidOutput, VscodeSyntax, VscodeSyntaxBuilder};
+use lumink_core::{ByteRange, InvalidOutput, VscodeSyntax};
 use mago_database::file::FileId;
 use mago_span::{HasSpan, Span};
 use mago_syntax::{
@@ -8,6 +8,7 @@ use mago_syntax::{
     token::{Token, TokenKind},
     walker::Walker,
 };
+use scope_ids::{Builder, Scopes, scopes};
 use std::{cmp::Reverse, collections::HashMap};
 
 mod builtins;
@@ -15,7 +16,7 @@ mod lexical;
 mod strings;
 mod structure;
 
-type Scopes = &'static [&'static str];
+lumink_scope_macros::scope_catalog!(crate::vscode);
 
 struct Layer {
     range: ByteRange,
@@ -54,7 +55,7 @@ pub(super) fn collect<'source>(
     };
     output
         .layers
-        .push(((0..source.len() as u32).into(), &["text.html.php"]));
+        .push(((0..source.len() as u32).into(), scopes!("text.html.php")));
     output.project_tokens(file, &plan.leaves);
     output
 }
@@ -116,7 +117,7 @@ impl Plan<'_> {
         if self.source.as_bytes().get(range.start as usize) == Some(&b'$') {
             self.layer(
                 (range.start..range.start + 1).into(),
-                &["punctuation.definition.variable.php"],
+                scopes!("punctuation.definition.variable.php"),
             );
         }
     }
@@ -134,8 +135,8 @@ impl Plan<'_> {
                     if let Some((region, body)) = open.take() {
                         self.layers[region].0.end = r.end;
                         self.layers[body].0.end = r.start;
-                        self.layer(r, &["punctuation.section.embedded.end.php"]);
-                        self.layer((r.start..r.start + 1).into(), &["source.php"]);
+                        self.layer(r, scopes!("punctuation.section.embedded.end.php"));
+                        self.layer((r.start..r.start + 1).into(), scopes!("source.php"));
                     }
                     continue;
                 }
@@ -169,16 +170,16 @@ impl Plan<'_> {
         self.layers.push((
             (opening.start..end).into(),
             if line {
-                &["meta.embedded.line.php"]
+                scopes!("meta.embedded.line.php")
             } else {
-                &["meta.embedded.block.php"]
+                scopes!("meta.embedded.block.php")
             },
         ));
         self.layers
-            .push((opening, &["punctuation.section.embedded.begin.php"]));
+            .push((opening, scopes!("punctuation.section.embedded.begin.php")));
         let body = self.layers.len();
         self.layers
-            .push(((opening.end..end).into(), &["source.php"]));
+            .push(((opening.end..end).into(), scopes!("source.php")));
         (region, body)
     }
 
@@ -187,7 +188,7 @@ impl Plan<'_> {
             .extend(self.contexts.map(|layer| (layer.range, layer.scopes)));
         self.layers
             .into_iter()
-            .collect::<VscodeSyntaxBuilder>()
+            .collect::<Builder>()
             .finish(self.source)
     }
 }

@@ -1,4 +1,4 @@
-use super::{Collector, range};
+use super::{Collector, range, scopes};
 use lumink_core::ByteRange;
 use mago_span::HasSpan;
 use mago_syntax::{cst::*, walker::Walker};
@@ -11,12 +11,12 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
         node: &'ast AttributeList<'arena>,
         plan: &mut Collector<'source>,
     ) {
-        plan.node(node, &["meta.attribute.php"]);
-        plan.name(&node.hash_left_bracket, &[]);
-        plan.name(&node.right_bracket, &[]);
+        plan.node(node, scopes!("meta.attribute.php"));
+        plan.name(&node.hash_left_bracket, scopes!());
+        plan.name(&node.right_bracket, scopes!());
     }
     fn walk_in_attribute(&self, node: &'ast Attribute<'arena>, plan: &mut Collector<'source>) {
-        plan.qualified(&node.name, &["support.attribute.php"], true);
+        plan.qualified(&node.name, scopes!("support.attribute.php"), true);
         if let Some(args) = &node.argument_list {
             plan.argument_delimiters(args.left_parenthesis, args.right_parenthesis);
         }
@@ -28,38 +28,38 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
     ) {
         plan.layer(
             (node.r#catch.span().start.offset..node.right_parenthesis.end.offset).into(),
-            &["meta.catch.php"],
+            scopes!("meta.catch.php"),
         );
         // The hint precedes the catch body, so nested catches replace this
         // context only after its entire hint has been visited.
         plan.exception_hint = Some(range(node.hint.span()));
         plan.name(
             &node.left_parenthesis,
-            &["punctuation.definition.parameters.begin.bracket.round.php"],
+            scopes!("punctuation.definition.parameters.begin.bracket.round.php"),
         );
         plan.name(
             &node.right_parenthesis,
-            &["punctuation.definition.parameters.end.bracket.round.php"],
+            scopes!("punctuation.definition.parameters.end.bracket.round.php"),
         );
     }
     fn walk_in_match(&self, node: &'ast Match<'arena>, plan: &mut Collector<'source>) {
-        plan.node(node, &["meta.match-statement.php"]);
-        plan.name(&node.r#match, &["keyword.control.match.php"]);
+        plan.node(node, scopes!("meta.match-statement.php"));
+        plan.name(&node.r#match, scopes!("keyword.control.match.php"));
         plan.name(
             &node.left_parenthesis,
-            &["punctuation.definition.match-expression.begin.bracket.round.php"],
+            scopes!("punctuation.definition.match-expression.begin.bracket.round.php"),
         );
         plan.name(
             &node.right_parenthesis,
-            &["punctuation.definition.match-expression.end.bracket.round.php"],
+            scopes!("punctuation.definition.match-expression.end.bracket.round.php"),
         );
         plan.name(
             &node.left_brace,
-            &["punctuation.definition.section.match-block.begin.bracket.curly.php"],
+            scopes!("punctuation.definition.section.match-block.begin.bracket.curly.php"),
         );
         plan.name(
             &node.right_brace,
-            &["punctuation.definition.section.match-block.end.bracket.curly.php"],
+            scopes!("punctuation.definition.section.match-block.end.bracket.curly.php"),
         );
     }
     fn walk_in_match_expression_arm(
@@ -67,21 +67,21 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
         node: &'ast MatchExpressionArm<'arena>,
         plan: &mut Collector<'source>,
     ) {
-        plan.name(&node.arrow, &["keyword.definition.arrow.php"]);
+        plan.name(&node.arrow, scopes!("keyword.definition.arrow.php"));
     }
     fn walk_in_match_default_arm(
         &self,
         node: &'ast MatchDefaultArm<'arena>,
         plan: &mut Collector<'source>,
     ) {
-        plan.name(&node.arrow, &["keyword.definition.arrow.php"]);
+        plan.name(&node.arrow, scopes!("keyword.definition.arrow.php"));
     }
     fn walk_in_goto(&self, node: &'ast Goto<'arena>, plan: &mut Collector<'source>) {
-        plan.name(&node.label, &["support.other.php"]);
+        plan.name(&node.label, scopes!("support.other.php"));
     }
     fn walk_in_label(&self, node: &'ast Label<'arena>, plan: &mut Collector<'source>) {
-        plan.name(&node.name, &["entity.name.goto-label.php"]);
-        plan.name(&node.colon, &[]);
+        plan.name(&node.name, scopes!("entity.name.goto-label.php"));
+        plan.name(&node.colon, scopes!());
     }
     fn walk_in_trait_use(&self, node: &'ast TraitUse<'arena>, plan: &mut Collector<'source>) {
         let end = match &node.specification {
@@ -93,7 +93,7 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
                 start: node.r#use.span().start.offset,
                 end,
             },
-            &["meta.use.php"],
+            scopes!("meta.use.php"),
         );
         for name in node.trait_names.iter() {
             plan.class_name(name);
@@ -108,11 +108,11 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
         plan: &mut Collector<'source>,
     ) {
         if let TraitUseMethodReference::Identifier(name) = &node.method_reference {
-            plan.name(name, &["entity.name.function.php"]);
+            plan.name(name, scopes!("entity.name.function.php"));
         }
-        plan.name(&node.r#as, &["keyword.other.use-as.php"]);
+        plan.name(&node.r#as, scopes!("keyword.other.use-as.php"));
         if let Some(name) = &node.alias {
-            plan.name(name, &["entity.other.alias.php"]);
+            plan.name(name, scopes!("entity.other.alias.php"));
         }
     }
     fn walk_in_mixed_use_item_list(
@@ -155,13 +155,13 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
                     hint.span().end.offset
                 })
         };
-        plan.after_prefix(ByteRange { start, end }, &["meta.function.php"]);
+        plan.after_prefix(ByteRange { start, end }, scopes!("meta.function.php"));
         plan.name(
             &node.name,
             if node.name.value == b"__construct" {
-                &["support.function.constructor.php"]
+                scopes!("support.function.constructor.php")
             } else {
-                &["entity.name.function.php"]
+                scopes!("entity.name.function.php")
             },
         );
         plan.return_type(node.return_type_hint.as_ref());
@@ -173,9 +173,9 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
     ) {
         plan.after_prefix(
             (node.r#fn.span().start.offset..node.arrow.end.offset).into(),
-            &["meta.function.closure.php"],
+            scopes!("meta.function.closure.php"),
         );
-        plan.name(&node.arrow, &["punctuation.definition.arrow.php"]);
+        plan.name(&node.arrow, scopes!("punctuation.definition.arrow.php"));
         plan.return_type(node.return_type_hint.as_ref());
     }
     fn walk_in_closure(&self, node: &'ast Closure<'arena>, plan: &mut Collector<'source>) {
@@ -190,7 +190,7 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
                 start: node.function.span().start.offset,
                 end,
             },
-            &["meta.function.closure.php"],
+            scopes!("meta.function.closure.php"),
         );
         plan.return_type(node.return_type_hint.as_ref());
     }
@@ -236,17 +236,17 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
             ClassKind::Enum,
         );
         if let Some(hint) = &node.backing_type_hint {
-            plan.name(&hint.colon, &["keyword.operator.return-value.php"]);
+            plan.name(&hint.colon, scopes!("keyword.operator.return-value.php"));
         }
     }
     fn walk_in_extends(&self, node: &'ast Extends<'arena>, plan: &mut Collector<'source>) {
         for name in node.types.iter() {
-            plan.qualified(name, &["entity.other.inherited-class.php"], true);
+            plan.qualified(name, scopes!("entity.other.inherited-class.php"), true);
         }
     }
     fn walk_in_implements(&self, node: &'ast Implements<'arena>, plan: &mut Collector<'source>) {
         for name in node.types.iter() {
-            plan.qualified(name, &["entity.other.inherited-class.php"], true);
+            plan.qualified(name, scopes!("entity.other.inherited-class.php"), true);
         }
     }
     fn walk_in_namespace(&self, node: &'ast Namespace<'arena>, plan: &mut Collector<'source>) {
@@ -259,16 +259,16 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
                 start: node.namespace.span().start.offset,
                 end,
             },
-            &["meta.namespace.php"],
+            scopes!("meta.namespace.php"),
         );
         if let Some(name) = &node.name {
-            plan.qualified(name, &["entity.name.type.namespace.php"], false);
+            plan.qualified(name, scopes!("entity.name.type.namespace.php"), false);
         }
     }
     fn walk_in_use(&self, node: &'ast Use<'arena>, plan: &mut Collector<'source>) {
         plan.layer(
             (node.r#use.span().start.offset..node.terminator.span().start.offset).into(),
-            &["meta.use.php"],
+            scopes!("meta.use.php"),
         );
     }
     fn walk_in_use_item(&self, node: &'ast UseItem<'arena>, plan: &mut Collector<'source>) {
@@ -279,18 +279,21 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
         node: &'ast UseItemAlias<'arena>,
         plan: &mut Collector<'source>,
     ) {
-        plan.name(&node.r#as, &["keyword.other.use-as.php"]);
-        plan.name(&node.identifier, &["entity.other.alias.php"]);
+        plan.name(&node.r#as, scopes!("keyword.other.use-as.php"));
+        plan.name(&node.identifier, scopes!("entity.other.alias.php"));
     }
     fn walk_in_union_hint(&self, node: &'ast UnionHint<'arena>, plan: &mut Collector<'source>) {
-        plan.name(&node.pipe, &["punctuation.separator.delimiter.php"]);
+        plan.name(&node.pipe, scopes!("punctuation.separator.delimiter.php"));
     }
     fn walk_in_intersection_hint(
         &self,
         node: &'ast IntersectionHint<'arena>,
         plan: &mut Collector<'source>,
     ) {
-        plan.name(&node.ampersand, &["punctuation.separator.delimiter.php"]);
+        plan.name(
+            &node.ampersand,
+            scopes!("punctuation.separator.delimiter.php"),
+        );
     }
     fn walk_in_parenthesized_hint(
         &self,
@@ -299,11 +302,11 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
     ) {
         plan.name(
             &node.left_parenthesis,
-            &["punctuation.definition.type.begin.bracket.round.php"],
+            scopes!("punctuation.definition.type.begin.bracket.round.php"),
         );
         plan.name(
             &node.right_parenthesis,
-            &["punctuation.definition.type.end.bracket.round.php"],
+            scopes!("punctuation.definition.type.end.bracket.round.php"),
         );
     }
     fn walk_in_class_like_constant_item(
@@ -311,25 +314,25 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
         node: &'ast ClassLikeConstantItem<'arena>,
         plan: &mut Collector<'source>,
     ) {
-        plan.name(&node.name, &["constant.other.php"]);
+        plan.name(&node.name, scopes!("constant.other.php"));
     }
     fn walk_in_enum_case(&self, node: &'ast EnumCase<'arena>, plan: &mut Collector<'source>) {
         plan.name(
             &node.case,
-            &["storage.modifier.php", "storage.type.enum.case.php"],
+            scopes!("storage.modifier.php", "storage.type.enum.case.php"),
         );
         match &node.item {
-            EnumCaseItem::Unit(item) => plan.name(&item.name, &["constant.enum.php"]),
-            EnumCaseItem::Backed(item) => plan.name(&item.name, &["constant.enum.php"]),
+            EnumCaseItem::Unit(item) => plan.name(&item.name, scopes!("constant.enum.php")),
+            EnumCaseItem::Backed(item) => plan.name(&item.name, scopes!("constant.enum.php")),
         }
     }
     fn walk_in_method_call(&self, node: &'ast MethodCall<'arena>, plan: &mut Collector<'source>) {
         plan.after_prefix(
             (node.arrow.start.offset..node.argument_list.right_parenthesis.end.offset).into(),
-            &["meta.method-call.php"],
+            scopes!("meta.method-call.php"),
         );
         if let ClassLikeMemberSelector::Identifier(name) = &node.method {
-            plan.name(name, &["entity.name.function.php"]);
+            plan.name(name, scopes!("entity.name.function.php"));
         }
         plan.arguments(&node.argument_list);
     }
@@ -342,10 +345,10 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
             (node.question_mark_arrow.start.offset
                 ..node.argument_list.right_parenthesis.end.offset)
                 .into(),
-            &["meta.method-call.php"],
+            scopes!("meta.method-call.php"),
         );
         if let ClassLikeMemberSelector::Identifier(name) = &node.method {
-            plan.name(name, &["entity.name.function.php"]);
+            plan.name(name, scopes!("entity.name.function.php"));
         }
         plan.arguments(&node.argument_list);
     }
@@ -357,13 +360,13 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
         plan.after_prefix(
             (node.double_colon.start.offset..node.argument_list.right_parenthesis.end.offset)
                 .into(),
-            &["meta.method-call.static.php"],
+            scopes!("meta.method-call.static.php"),
         );
         if let Expression::Identifier(name) = node.class {
             plan.class_name(name);
         }
         if let ClassLikeMemberSelector::Identifier(name) = &node.method {
-            plan.name(name, &["entity.name.function.php"]);
+            plan.name(name, scopes!("entity.name.function.php"));
         }
         plan.arguments(&node.argument_list);
     }
@@ -373,7 +376,7 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
         plan: &mut Collector<'source>,
     ) {
         if let ClassLikeMemberSelector::Identifier(name) = &node.property {
-            plan.name(name, &["variable.other.property.php"]);
+            plan.name(name, scopes!("variable.other.property.php"));
         }
     }
     fn walk_in_null_safe_property_access(
@@ -382,7 +385,7 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
         plan: &mut Collector<'source>,
     ) {
         if let ClassLikeMemberSelector::Identifier(name) = &node.property {
-            plan.name(name, &["variable.other.property.php"]);
+            plan.name(name, scopes!("variable.other.property.php"));
         }
     }
     fn walk_in_static_property_access(
@@ -394,7 +397,7 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
             plan.class_name(name);
         }
         if let Variable::Direct(variable) = &node.property {
-            plan.name(variable, &["variable.other.class.php"]);
+            plan.name(variable, scopes!("variable.other.class.php"));
         }
     }
     fn walk_out_binary(&self, node: &'ast Binary<'arena>, plan: &mut Collector<'source>) {
@@ -416,9 +419,9 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
             plan.name(
                 name,
                 if name.value.eq_ignore_ascii_case(b"class") {
-                    &["keyword.other.class.php"]
+                    scopes!("keyword.other.class.php")
                 } else {
-                    &["constant.other.class.php"]
+                    scopes!("constant.other.class.php")
                 },
             );
         }
@@ -441,7 +444,7 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
                 .map_or(close, |arg| close.max(arg.span().end.offset));
             plan.after_prefix(
                 (args.left_parenthesis.end.offset..end).into(),
-                &["meta.function-call.php"],
+                scopes!("meta.function-call.php"),
             );
             plan.arguments(args);
         }
@@ -457,9 +460,9 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
                         hint.span().end.offset
                     }),
             },
-            &["meta.function.php"],
+            scopes!("meta.function.php"),
         );
-        plan.name(&node.name, &["entity.name.function.php"]);
+        plan.name(&node.name, scopes!("entity.name.function.php"));
         plan.return_type(node.return_type_hint.as_ref());
     }
     fn walk_in_function_like_parameter_list(
@@ -469,15 +472,15 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
     ) {
         plan.layer(
             (node.left_parenthesis.end.offset..node.right_parenthesis.start.offset).into(),
-            &["meta.function.parameters.php"],
+            scopes!("meta.function.parameters.php"),
         );
         plan.name(
             &node.left_parenthesis,
-            &["punctuation.definition.parameters.begin.bracket.round.php"],
+            scopes!("punctuation.definition.parameters.begin.bracket.round.php"),
         );
         plan.name(
             &node.right_parenthesis,
-            &["punctuation.definition.parameters.end.bracket.round.php"],
+            scopes!("punctuation.definition.parameters.end.bracket.round.php"),
         );
     }
     fn walk_in_function_like_parameter(
@@ -493,13 +496,13 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
                 value.span().end.offset
             });
         let scope = if !node.modifiers.is_empty() {
-            &["meta.function.parameter.promoted-property.php"][..]
+            scopes!("meta.function.parameter.promoted-property.php")
         } else if node.ellipsis.is_some() {
-            &["meta.function.parameter.variadic.php"][..]
+            scopes!("meta.function.parameter.variadic.php")
         } else if node.hint.is_some() {
-            &["meta.function.parameter.typehinted.php"][..]
+            scopes!("meta.function.parameter.typehinted.php")
         } else {
-            &[][..]
+            scopes!()
         };
         plan.layer(
             ByteRange {
@@ -509,10 +512,10 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
             scope,
         );
         if let Some(amp) = node.ampersand {
-            plan.name(&amp, &["storage.modifier.reference.php"]);
+            plan.name(&amp, scopes!("storage.modifier.reference.php"));
         }
         if let Some(dots) = node.ellipsis {
-            plan.name(&dots, &["keyword.operator.variadic.php"]);
+            plan.name(&dots, scopes!("keyword.operator.variadic.php"));
         }
     }
     fn walk_in_hint(&self, node: &'ast Hint<'arena>, plan: &mut Collector<'source>) {
@@ -524,17 +527,17 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
                     .as_ref()
                     .is_some_and(|hint| hint.start <= span.start && span.end <= hint.end)
                 {
-                    plan.qualified(name, &["support.class.exception.php"], true);
+                    plan.qualified(name, scopes!("support.class.exception.php"), true);
                 } else {
                     plan.class_name(name);
                 }
             }
             Hint::Self_(name) | Hint::Parent(name) | Hint::Static(name) => {
-                plan.name(name, &["storage.type.php"])
+                plan.name(name, scopes!("storage.type.php"))
             }
             Hint::Nullable(node) => plan.nullable(node),
             Hint::Union(_) | Hint::Intersection(_) | Hint::Parenthesized(_) => {}
-            _ => plan.name(node, &["keyword.other.type.php"]),
+            _ => plan.name(node, scopes!("keyword.other.type.php")),
         }
     }
     fn walk_in_function_call(
@@ -545,9 +548,9 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
         plan.node(
             node,
             if matches!(node.function, Expression::Variable(_)) {
-                &["meta.function-call.invoke.php"]
+                scopes!("meta.function-call.invoke.php")
             } else {
-                &["meta.function-call.php"]
+                scopes!("meta.function-call.php")
             },
         );
         if let Expression::Identifier(name) = node.function {
@@ -560,7 +563,7 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
         node: &'ast NamedArgument<'arena>,
         plan: &mut Collector<'source>,
     ) {
-        plan.name(&node.name, &["entity.name.variable.parameter.php"]);
+        plan.name(&node.name, scopes!("entity.name.variable.parameter.php"));
     }
     fn walk_in_literal_string(
         &self,
@@ -623,8 +626,14 @@ impl<'ast, 'arena, 'source> Walker<'ast, 'arena, Collector<'source>> for Context
         node: &'ast BracedExpressionStringPart<'arena>,
         plan: &mut Collector<'source>,
     ) {
-        plan.name(&node.left_brace, &["punctuation.definition.variable.php"]);
-        plan.name(&node.right_brace, &["punctuation.definition.variable.php"]);
+        plan.name(
+            &node.left_brace,
+            scopes!("punctuation.definition.variable.php"),
+        );
+        plan.name(
+            &node.right_brace,
+            scopes!("punctuation.definition.variable.php"),
+        );
     }
     fn walk_in_document_string(
         &self,
@@ -662,12 +671,12 @@ impl Collector<'_> {
     fn qualified(&mut self, node: &impl HasSpan, terminal: super::Scopes, namespace: bool) {
         let r = range(node.span());
         let text = &self.source[r.start as usize..r.end as usize];
-        self.name(node, &[]);
+        self.name(node, scopes!());
         let last = text.rfind('\\').filter(|_| namespace);
         if let Some(slash) = last {
             self.layer(
                 (r.start..r.start + slash as u32 + 1).into(),
-                &["support.other.namespace.php"],
+                scopes!("support.other.namespace.php"),
             );
         } else {
             self.layer(r, terminal);
@@ -675,7 +684,7 @@ impl Collector<'_> {
         for (offset, _) in text.match_indices('\\') {
             self.layer(
                 (r.start + offset as u32..r.start + offset as u32 + 1).into(),
-                &["punctuation.separator.inheritance.php"],
+                scopes!("punctuation.separator.inheritance.php"),
             );
         }
         if let Some(slash) = last {
@@ -684,7 +693,7 @@ impl Collector<'_> {
     }
     fn return_type(&mut self, hint: Option<&FunctionLikeReturnTypeHint<'_>>) {
         if let Some(hint) = hint {
-            self.name(&hint.colon, &["keyword.operator.return-value.php"]);
+            self.name(&hint.colon, scopes!("keyword.operator.return-value.php"));
         }
     }
     fn arguments(&mut self, args: &ArgumentList<'_>) {
@@ -693,28 +702,31 @@ impl Collector<'_> {
     fn argument_delimiters(&mut self, left: mago_span::Span, right: mago_span::Span) {
         self.name(
             &left,
-            &["punctuation.definition.arguments.begin.bracket.round.php"],
+            scopes!("punctuation.definition.arguments.begin.bracket.round.php"),
         );
         self.name(
             &right,
-            &["punctuation.definition.arguments.end.bracket.round.php"],
+            scopes!("punctuation.definition.arguments.end.bracket.round.php"),
         );
     }
     fn nullable(&mut self, node: &NullableHint<'_>) {
-        self.name(&node.question_mark, &["keyword.operator.nullable-type.php"]);
+        self.name(
+            &node.question_mark,
+            scopes!("keyword.operator.nullable-type.php"),
+        );
     }
     fn class_name(&mut self, node: &impl HasSpan) {
         let r = range(node.span());
         let text = &self.source.as_bytes()[r.start as usize..r.end as usize];
         let scope = super::builtins::class(text.strip_prefix(b"\\").unwrap_or(text))
-            .unwrap_or(&["support.class.php"]);
+            .unwrap_or(scopes!("support.class.php"));
         self.qualified(node, scope, true);
     }
     fn function_name(&mut self, node: &impl HasSpan) {
         let r = range(node.span());
         let text = &self.source.as_bytes()[r.start as usize..r.end as usize];
         let scope = super::builtins::function(text.strip_prefix(b"\\").unwrap_or(text))
-            .unwrap_or(&["entity.name.function.php"]);
+            .unwrap_or(scopes!("entity.name.function.php"));
         self.qualified(node, scope, true);
     }
     fn use_group(
@@ -724,24 +736,24 @@ impl Collector<'_> {
         left: mago_span::Span,
         right: mago_span::Span,
     ) {
-        self.qualified(namespace, &["support.other.namespace.php"], false);
+        self.qualified(namespace, scopes!("support.other.namespace.php"), false);
         self.layer(
             range(separator),
-            &[
+            scopes!(
                 "support.other.namespace.php",
-                "punctuation.separator.inheritance.php",
-            ],
+                "punctuation.separator.inheritance.php"
+            ),
         );
         self.use_braces(left, right);
     }
     fn use_braces(&mut self, left: mago_span::Span, right: mago_span::Span) {
         self.name(
             &left,
-            &["punctuation.definition.use.begin.bracket.curly.php"],
+            scopes!("punctuation.definition.use.begin.bracket.curly.php"),
         );
         self.name(
             &right,
-            &["punctuation.definition.use.end.bracket.curly.php"],
+            scopes!("punctuation.definition.use.end.bracket.curly.php"),
         );
     }
 }
@@ -764,32 +776,32 @@ impl ClassKind {
     ) {
         match self {
             Self::Class => (
-                &["meta.class.php"],
-                &["meta.class.body.php"],
-                &["entity.name.type.class.php"],
-                &["punctuation.definition.class.begin.bracket.curly.php"],
-                &["punctuation.definition.class.end.bracket.curly.php"],
+                scopes!("meta.class.php"),
+                scopes!("meta.class.body.php"),
+                scopes!("entity.name.type.class.php"),
+                scopes!("punctuation.definition.class.begin.bracket.curly.php"),
+                scopes!("punctuation.definition.class.end.bracket.curly.php"),
             ),
             Self::Interface => (
-                &["meta.interface.php"],
-                &["meta.interface.body.php"],
-                &["entity.name.type.interface.php"],
-                &["punctuation.definition.interface.begin.bracket.curly.php"],
-                &["punctuation.definition.interface.end.bracket.curly.php"],
+                scopes!("meta.interface.php"),
+                scopes!("meta.interface.body.php"),
+                scopes!("entity.name.type.interface.php"),
+                scopes!("punctuation.definition.interface.begin.bracket.curly.php"),
+                scopes!("punctuation.definition.interface.end.bracket.curly.php"),
             ),
             Self::Trait => (
-                &["meta.trait.php"],
-                &["meta.trait.body.php"],
-                &["entity.name.type.trait.php"],
-                &["punctuation.definition.trait.begin.bracket.curly.php"],
-                &["punctuation.definition.trait.end.bracket.curly.php"],
+                scopes!("meta.trait.php"),
+                scopes!("meta.trait.body.php"),
+                scopes!("entity.name.type.trait.php"),
+                scopes!("punctuation.definition.trait.begin.bracket.curly.php"),
+                scopes!("punctuation.definition.trait.end.bracket.curly.php"),
             ),
             Self::Enum => (
-                &["meta.enum.php"],
-                &["meta.enum.body.php"],
-                &["entity.name.type.enum.php"],
-                &["punctuation.definition.enum.begin.bracket.curly.php"],
-                &["punctuation.definition.enum.end.bracket.curly.php"],
+                scopes!("meta.enum.php"),
+                scopes!("meta.enum.body.php"),
+                scopes!("entity.name.type.enum.php"),
+                scopes!("punctuation.definition.enum.begin.bracket.curly.php"),
+                scopes!("punctuation.definition.enum.end.bracket.curly.php"),
             ),
         }
     }

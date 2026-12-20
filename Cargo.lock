@@ -1399,6 +1399,7 @@ version = "0.1.0"
 dependencies = [
  "insta",
  "lumink-core",
+ "lumink-scope-macros",
  "lumink-test-support",
  "mago-allocator",
  "mago-database",
