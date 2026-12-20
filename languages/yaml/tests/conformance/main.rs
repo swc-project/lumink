@@ -138,6 +138,36 @@ fn delayed_mapping_waits_for_multiline_values_to_close() {
 }
 
 #[test]
+fn delayed_mapping_respects_the_block_scalar_comment_boundary() {
+    let next = "next: true";
+    for (entry, parent) in [
+        ("[]: |\n  text", "meta.scalar.yaml"),
+        ("{}: >\n", "meta.scalar.yaml"),
+        ("{}: >", "meta.mapping.yaml"),
+        ("[]: |2\n  text", "meta.mapping.yaml"),
+    ] {
+        let first = format!("{entry}\n# comment");
+        let source = format!("{first}\n{next}");
+        let runs = vscode_runs(&source);
+        let mut expected = vscode_runs(&first);
+        let (text, scopes) = expected.last().unwrap();
+        assert_eq!(*text, " comment");
+        assert_eq!(
+            scopes,
+            &[
+                "source.yaml",
+                "meta.stream.yaml",
+                "meta.document.yaml",
+                parent,
+                "comment.line.number-sign.yaml",
+            ]
+        );
+        expected.extend(vscode_runs(next));
+        assert_eq!(runs, expected);
+    }
+}
+
+#[test]
 fn indentation_follows_ancestors_across_sibling_collections() {
     let source = concat!(
         "first:\n  nested:\n    child:\n      leaf: a\n",

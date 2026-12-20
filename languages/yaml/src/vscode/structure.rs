@@ -234,6 +234,15 @@ impl Structure {
             self.block_scope_end(source, end)
         };
         self.close(id, stop);
+
+        // With inferred indentation, the scalar scope extends through
+        // trailing comments. Delay the mapping until that scope ends.
+        if stop > end
+            && let Some(index) = self.pending_mapping_frame()
+        {
+            let layer = self.frames[index].layer;
+            self.layers[layer].range = (stop..stop).into();
+        }
     }
 
     fn whitespace(&mut self, source: &str, start: u32, end: u32) {
@@ -488,14 +497,19 @@ impl Structure {
         Some(end as u32)
     }
 
+    fn pending_mapping_frame(&self) -> Option<usize> {
+        self.pending_mapping
+            .filter(|&index| self.frames.len() == index + 1)
+    }
+
     // An empty first key still opens a parser frame, but its first line is
     // outside the TextMate mapping. Keep the original layer empty and open
     // the real one only after the line and any multiline value have ended.
     fn before_mapping(&mut self, start: u32) -> bool {
-        let Some(index) = self.pending_mapping else {
+        let Some(index) = self.pending_mapping_frame() else {
             return false;
         };
-        if self.frames.len() != index + 1 || self.block_scalar.is_some() {
+        if self.block_scalar.is_some() {
             return false;
         }
         let pending = &self.layers[self.frames[index].layer];
