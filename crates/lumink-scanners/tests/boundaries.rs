@@ -108,6 +108,14 @@ fn scanners_recover_at_utf8_boundaries_and_eof() {
         "let x = [{名: 1}]; $x | where 名 > 0 | get 名",
     );
     exercise(
+        powershell::PowerShell,
+        "$x = @\"\r\n🎨 $($env:HOME)\r\n\"@\r\n",
+    );
+    exercise(
+        bat::Batch,
+        "@echo off\r\nfor %%i in (你好) do (echo %%~i %PATH%)",
+    );
+    exercise(
         java::Java,
         "record 地址(String 城市) { String label() { return \"🏠\" + 城市; } }",
     );

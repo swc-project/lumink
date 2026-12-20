@@ -39,6 +39,8 @@ mod projection;
 #[cfg_attr(not(feature = "all"), allow(unused_imports))]
 pub(crate) use {language::languages, projection::captures};
 
+#[cfg(feature = "bat")]
+pub mod bat;
 #[cfg(feature = "cmake")]
 pub mod cmake;
 #[cfg(feature = "csharp")]
@@ -59,6 +61,8 @@ pub mod kotlin;
 pub mod makefile;
 #[cfg(feature = "nushell")]
 pub mod nushell;
+#[cfg(feature = "powershell")]
+pub mod powershell;
 #[cfg(feature = "razor")]
 pub mod razor;
 #[cfg(feature = "scala")]

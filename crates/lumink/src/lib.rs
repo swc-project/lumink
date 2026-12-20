@@ -114,6 +114,8 @@ pub use lumink_themes as themes;
 pub use lumink_scanners::apex;
 #[cfg(feature = "bash")]
 pub use lumink_scanners::bash;
+#[cfg(feature = "bat")]
+pub use lumink_scanners::bat;
 #[cfg(feature = "bats")]
 pub use lumink_scanners::bats;
 #[cfg(feature = "c")]
@@ -164,6 +166,8 @@ pub use lumink_scanners::objective_c;
 pub use lumink_scanners::objective_cpp;
 #[cfg(feature = "opencl")]
 pub use lumink_scanners::opencl;
+#[cfg(feature = "powershell")]
+pub use lumink_scanners::powershell;
 #[cfg(feature = "razor")]
 pub use lumink_scanners::razor;
 #[cfg(feature = "sass")]

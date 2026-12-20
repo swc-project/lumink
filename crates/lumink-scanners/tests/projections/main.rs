@@ -4,6 +4,7 @@ use std::cmp::Reverse;
 
 use lumink_core::{InvalidOutput, Language, Mode, SyntaxMode, TokenStreams, tokenize_with_syntax};
 
+mod batch;
 mod cfamily;
 mod cmake;
 mod config;
@@ -17,6 +18,7 @@ mod just;
 mod kotlin;
 mod make;
 mod nushell;
+mod powershell;
 mod razor;
 mod scala;
 mod shader;
@@ -69,6 +71,7 @@ fn stacks(
         "sh" | "bash" | "zsh" | "ksh" => "source.shell",
         "bats" => "source.shell.bats",
         "shellsession" => "text.shell-session",
+        "bat" => "source.batchfile",
         "scss" => "source.css.scss",
         "less" => "source.css.less",
         "csharp" => "source.cs",

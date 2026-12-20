@@ -12,11 +12,12 @@ readme = "../../README.md"
 [features]
 default = ["all_languages", "builtin_themes"]
 all_languages = [
-    "dep:lumink-scanners", "apex", "bash", "bats", "c", "cmake", "cpp", "csharp", "css", "cuda",
-    "dart", "dockerfile", "dotenv", "fish", "fsharp", "glsl", "go", "graphql", "groovy", "hlsl",
-    "ini", "java", "json", "just", "kotlin", "ksh", "less", "lua", "makefile", "markdown",
-    "nushell", "objective-c", "objective-cpp", "opencl", "php", "python", "razor", "rust", "sass",
-    "scala", "scss", "sh", "shellsession", "stylus", "toml", "typescript", "vb", "yaml", "zsh",
+    "dep:lumink-scanners", "apex", "bash", "bat", "bats", "c", "cmake", "cpp", "csharp", "css",
+    "cuda", "dart", "dockerfile", "dotenv", "fish", "fsharp", "glsl", "go", "graphql", "groovy",
+    "hlsl", "ini", "java", "json", "just", "kotlin", "ksh", "less", "lua", "makefile", "markdown",
+    "nushell", "objective-c", "objective-cpp", "opencl", "php", "powershell", "python", "razor",
+    "rust", "sass", "scala", "scss", "sh", "shellsession", "stylus", "toml", "typescript", "vb",
+    "yaml", "zsh",
 ]
 builtin_themes = ["dep:lumink-themes"]
 serde = ["lumink-core/serde"]
@@ -35,6 +36,7 @@ dart = ["dep:lumink-language-dart"]
 
 apex = ["lumink-scanners/java"]
 bash = ["lumink-scanners/shell"]
+bat = ["lumink-scanners/bat"]
 bats = ["lumink-scanners/shell"]
 c = ["lumink-scanners/cfamily"]
 cmake = ["lumink-scanners/cmake"]
@@ -60,6 +62,7 @@ nushell = ["lumink-scanners/nushell"]
 objective-c = ["lumink-scanners/cfamily"]
 objective-cpp = ["lumink-scanners/cfamily"]
 opencl = ["lumink-scanners/cfamily"]
+powershell = ["lumink-scanners/powershell"]
 razor = ["lumink-scanners/razor"]
 sass = ["lumink-scanners/stylesheet"]
 scala = ["lumink-scanners/scala"]
