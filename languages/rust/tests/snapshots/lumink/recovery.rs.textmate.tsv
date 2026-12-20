@@ -1,0 +1,5 @@
+0	2	"//"	source.rust comment.line.double-slash.rust punctuation.definition.comment.rust	source.rust comment.line.documentation.rust punctuation.definition.comment.rust
+2	3	"!"	source.rust comment.line.double-slash.rust	source.rust comment.line.documentation.rust punctuation.definition.comment.rust
+3	77	" Incomplete input still receives a complete full-document server response."	source.rust comment.line.double-slash.rust	source.rust comment.line.documentation.rust
+268	269	"\\"	source.rust string.quoted.double.rust constant.character.escape.rust constant.character.escape.backslash.rust	source.rust string.quoted.double.rust invalid.illegal.escape.rust
+269	270	"q"	source.rust string.quoted.double.rust constant.character.escape.rust	source.rust string.quoted.double.rust invalid.illegal.escape.rust

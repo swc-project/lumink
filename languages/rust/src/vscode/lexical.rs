@@ -1,19 +1,23 @@
 //! Context-sensitive token leaves and punctuation.
 
-use super::{Projection, Region, Scopes, Token, scopes};
+use ra_ap_syntax::SyntaxKind;
+
+use super::{Projection, Region, Role, Scopes, Token, scopes};
 
 impl Projection<'_> {
     pub(super) fn word(&mut self, index: usize, region: Region) -> bool {
         let token = self.tokens[index];
         let text = token.text;
         self.covered_until = token.end();
-        if !text
-            .as_bytes()
-            .first()
-            .is_some_and(|byte| byte.is_ascii_alphabetic() || *byte == b'_')
-            || !text
-                .bytes()
-                .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'#'))
+        let identifier = token.kind == SyntaxKind::IDENT;
+        if !identifier
+            && (!text
+                .as_bytes()
+                .first()
+                .is_some_and(|byte| byte.is_ascii_alphabetic() || *byte == b'_')
+                || !text
+                    .bytes()
+                    .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'#')))
         {
             return false;
         }
@@ -59,6 +63,7 @@ impl Projection<'_> {
         }
         if region == Region::Root
             && text == "const"
+            && token.role != Role::PointerQualifier
             && let Some(name) = self.after_space(index)
             && type_name(self.tokens[name].text)
             && !self.tokens[name].text.starts_with('_')
@@ -87,19 +92,15 @@ impl Projection<'_> {
             }
         }
         if region.functions()
-            && function_name(text)
-            && (next.starts_with('(') || token.turbofish_call)
+            && identifier
+            && (next.starts_with('(') || token.role == Role::GenericCall)
         {
-            self.enter(
-                token.start,
-                Region::Call,
-                scopes!("meta.function.call.rust"),
-            );
+            self.enter(token, Region::Call, scopes!("meta.function.call.rust"));
             self.leaf(index, scopes!("entity.name.function.rust"));
             return true;
         }
         if region.types() && type_name(text) && next.starts_with('<') {
-            self.enter(token.start, Region::Type, scopes!());
+            self.enter(token, Region::Type, scopes!());
             self.leaf(index, scopes!("entity.name.type.rust"));
             return true;
         }
@@ -114,7 +115,7 @@ impl Projection<'_> {
                 return true;
             }
         }
-        if matches!(region, Region::Use | Region::Function | Region::Call)
+        if matches!(region, Region::Use | Region::Function)
             && namespace_name(text)
             && next.starts_with("::")
         {
@@ -168,9 +169,10 @@ impl Projection<'_> {
             .as_bytes()
             .get(token.start.saturating_sub(2) as usize);
         if region.variables()
-            && plain
-                .bytes()
-                .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'_')
+            && ((identifier && !plain.is_ascii())
+                || plain
+                    .bytes()
+                    .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'_'))
             && (previous != Some(&b'.') || before_previous == Some(&b'.'))
         {
             self.leaf(index, scopes!("variable.other.rust"));
@@ -233,7 +235,10 @@ impl Projection<'_> {
                 ":" => scopes!("keyword.operator.key-value.rust"),
                 "$" => scopes!("keyword.operator.macro.dollar.rust"),
                 "?" => scopes!("keyword.operator.question.rust"),
-                "<" | ">" if comparison(self.source, &self.tokens, index, self.closed_at) => {
+                "<" | ">"
+                    if token.role == Role::Comparison
+                        || comparison(self.source, &self.tokens, index, self.closed_at) =>
+                {
                     scopes!("keyword.operator.comparison.rust")
                 }
                 _ => scopes!(),
@@ -352,6 +357,8 @@ pub(super) fn mark_turbofish_calls(source: &str, tokens: &mut [Token<'_>]) {
         if token.text == ">" && tail.starts_with('(') {
             closing = true;
         }
-        token.turbofish_call = closing && tail.starts_with("::<");
+        if closing && tail.starts_with("::<") {
+            token.role = Role::GenericCall;
+        }
     }
 }

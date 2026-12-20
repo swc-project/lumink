@@ -17,6 +17,7 @@ macro_rules! vocabulary {
 
 mod collect;
 mod defaults;
+mod literal;
 mod semantic;
 mod session;
 mod syntax;
@@ -32,8 +33,9 @@ static METADATA: LanguageMetadata = LanguageMetadata {
     semantic_fallbacks: defaults::FALLBACKS,
 };
 
-/// Rust 2024 highlighting. Syntax-only requests parse directly.
-/// Semantic analysis uses an isolated rust-analyzer database.
+/// Rust 2024 highlighting. Syntax-only requests consume parser events without building a tree.
+/// Combined highlighting replays syntax events from the isolated rust-analyzer
+/// database's cached parse and overlays its semantic tokens.
 /// For repeated edits or a document's Rust code blocks, see [`RustSession`].
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Rust;

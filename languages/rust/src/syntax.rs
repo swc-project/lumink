@@ -1,11 +1,10 @@
-//! Syntax roles from the lossless native Rust tree, independent of name resolution.
+//! Syntax roles from parser events, independent of name resolution.
 
 use lumink_core::{ByteRange, Capture, CaptureId};
-use ra_ap_syntax::ast::IsString;
-use ra_ap_syntax::{
-    AstNode, AstToken, Edition, NodeOrToken, SyntaxKind, SyntaxNode, SyntaxToken, T, TextRange,
-    WalkEvent, ast,
-};
+use ra_ap_syntax::{Edition, SyntaxKind, T};
+
+use crate::collect::{Event, Input};
+use crate::literal::Literal;
 
 vocabulary!(Kind, pub(super) CAPTURE_NAMES, {
     Variable => "variable",
@@ -45,10 +44,12 @@ struct Context {
     token_tree: bool,
     macro_definition: bool,
     attribute_tree_depth: u32,
+    has_colon: bool,
 }
 
 impl Context {
     fn enter(mut self, kind: SyntaxKind) -> Self {
+        self.has_colon = false;
         match kind {
             SyntaxKind::ATTR => self.attribute = true,
             SyntaxKind::TOKEN_TREE => {
@@ -71,48 +72,74 @@ impl Context {
     }
 }
 
-pub(super) fn collect(file: &ast::SourceFile) -> Vec<Capture> {
+// Each frame holds the inherited roles and the state of this node's direct children.
+type Path = [(SyntaxKind, Context)];
+
+pub(super) fn collect(input: Input<'_>) -> Vec<Capture> {
+    let source = input.source;
     let mut captures = Vec::new();
-    let mut contexts = vec![Context::default()];
+    let mut path: Vec<(SyntaxKind, Context)> = Vec::new();
     let mut previous = [SyntaxKind::EOF; 3];
-    // Context follows the tree once rather than repeatedly walking ancestors
-    // for each token, including deeply nested type and macro syntax.
-    for event in file.syntax().preorder_with_tokens() {
-        match event {
-            WalkEvent::Enter(NodeOrToken::Node(node)) => {
-                let context = contexts
-                    .last()
-                    .copied()
-                    .unwrap_or_default()
-                    .enter(node.kind());
-                contexts.push(context);
-            }
-            WalkEvent::Leave(NodeOrToken::Node(_)) => {
-                contexts.pop();
-            }
-            WalkEvent::Enter(NodeOrToken::Token(token)) => {
-                let context = contexts.last().copied().unwrap_or_default();
-                if let Some(kind) = classify(&token, context, previous) {
-                    push(&mut captures, token.text_range(), kind);
-                }
-                add_escapes(&mut captures, &token);
-                if !token.kind().is_trivia() {
-                    previous.rotate_left(1);
-                    previous[2] = token.kind();
-                }
-            }
-            WalkEvent::Leave(NodeOrToken::Token(_)) => {}
+    input.walk(|event| match event {
+        Event::Enter(kind) => {
+            let outer = path
+                .last()
+                .map_or(Context::default(), |&(_, context)| context);
+            path.push((kind, outer.enter(kind)));
         }
-    }
+        Event::Exit => {
+            path.pop();
+        }
+        Event::Token(kind, range) => {
+            // In both record patterns and expressions a direct colon precedes
+            // the value. A colon inside an attribute or a nested path doesn't count.
+            let token = Token { kind, source, range };
+            if kind == T![:]
+                && let Some((SyntaxKind::RECORD_EXPR_FIELD | SyntaxKind::RECORD_PAT_FIELD, context)) = path.last_mut()
+            {
+                context.has_colon = true;
+            }
+            if let Some(role) = classify(token, &path, previous) {
+                push(&mut captures, range, role);
+                if matches!(role, Kind::String) {
+                    add_escapes(&mut captures, kind, token.text(), range.start);
+                }
+            }
+            if !kind.is_trivia() {
+                previous.rotate_left(1);
+                previous[2] = kind;
+            }
+        }
+    });
     captures
 }
 
-fn classify(token: &SyntaxToken, context: Context, previous: [SyntaxKind; 3]) -> Option<Kind> {
+#[derive(Clone, Copy)]
+struct Token<'s> {
+    kind: SyntaxKind,
+    source: &'s str,
+    range: ByteRange,
+}
+
+impl<'s> Token<'s> {
+    fn text(self) -> &'s str {
+        &self.source[self.range.start as usize..self.range.end as usize]
+    }
+
+    // Within a token tree the parser emits each colon separately.
+    fn adjacent_colon(self) -> bool {
+        self.source.as_bytes().get(self.range.end as usize) == Some(&b':')
+            || self.source[..self.range.start as usize].ends_with(':')
+    }
+}
+
+fn classify(token: Token<'_>, path: &Path, previous: [SyntaxKind; 3]) -> Option<Kind> {
     use SyntaxKind::{
         BYTE, BYTE_STRING, C_STRING, CHAR, COMMENT, FLOAT_NUMBER, IDENT, INT_NUMBER,
         LIFETIME_IDENT, STRING,
     };
-    let kind = token.kind();
+    let kind = token.kind;
+    let (&(parent, context), ancestors) = path.split_last()?;
     match kind {
         COMMENT => return Some(Kind::Comment),
         SyntaxKind::INNER_DOC_COMMENT | SyntaxKind::OUTER_DOC_COMMENT => {
@@ -127,7 +154,7 @@ fn classify(token: &SyntaxToken, context: Context, previous: [SyntaxKind; 3]) ->
         _ => {}
     }
     if context.attribute && matches!(kind, IDENT | T![cfg] | T![cfg_attr]) {
-        return Some(attribute_name(token, context));
+        return Some(attribute_name(token.text(), context, ancestors));
     }
     if kind.is_keyword(Edition::CURRENT) {
         return Some(
@@ -144,10 +171,7 @@ fn classify(token: &SyntaxToken, context: Context, previous: [SyntaxKind; 3]) ->
                     | T![return]
                     | T![while]
                     | T![yield]
-            ) || (kind == T![for]
-                && token
-                    .parent()
-                    .is_some_and(|node| node.kind() == SyntaxKind::FOR_EXPR))
+            ) || (kind == T![for] && parent == SyntaxKind::FOR_EXPR)
             {
                 Kind::Control
             } else {
@@ -156,27 +180,27 @@ fn classify(token: &SyntaxToken, context: Context, previous: [SyntaxKind; 3]) ->
         );
     }
     if kind.is_punct() {
-        return punctuation(token, context);
+        return punctuation(token, parent, context);
     }
     if kind != IDENT {
         return None;
     }
 
-    let parent = token.parent()?;
-    if parent.kind() == SyntaxKind::NAME {
-        return Some(definition(&parent, context, token.text()));
+    let text = token.text();
+    if parent == SyntaxKind::NAME {
+        return Some(definition(ancestors, context, text));
     }
-    if parent.kind() == SyntaxKind::NAME_REF {
-        return Some(reference(&parent, context, token.text()));
+    if parent == SyntaxKind::NAME_REF {
+        return Some(reference(ancestors, context, text));
     }
     if context.token_tree {
-        if is_primitive(token.text()) {
+        if is_primitive(text) {
             return Some(Kind::BuiltinType);
         }
         if context.macro_definition
             && previous == [T![$], IDENT, T![:]]
             && matches!(
-                token.text(),
+                text,
                 "block"
                     | "expr"
                     | "expr_2021"
@@ -196,120 +220,81 @@ fn classify(token: &SyntaxToken, context: Context, previous: [SyntaxKind; 3]) ->
         {
             return Some(Kind::Type);
         }
-        return Some(convention(token.text(), Kind::Variable));
+        return Some(convention(text, Kind::Variable));
     }
     Some(convention(
-        token.text(),
+        text,
         context.type_role.unwrap_or(Kind::Variable),
     ))
 }
 
-fn definition(name: &SyntaxNode, context: Context, text: &str) -> Kind {
-    let Some(owner) = name.parent() else {
-        return Kind::Variable;
-    };
-    match owner.kind() {
-        SyntaxKind::FN => Kind::FunctionDefinition,
-        SyntaxKind::MACRO_RULES | SyntaxKind::MACRO_DEF => Kind::MacroDefinition,
-        SyntaxKind::TRAIT => Kind::Interface,
-        SyntaxKind::STRUCT
-        | SyntaxKind::ENUM
-        | SyntaxKind::UNION
-        | SyntaxKind::TYPE_ALIAS
-        | SyntaxKind::TYPE_PARAM
-        | SyntaxKind::VARIANT => Kind::Type,
-        SyntaxKind::CONST | SyntaxKind::STATIC | SyntaxKind::CONST_PARAM => Kind::Constant,
-        SyntaxKind::RECORD_FIELD => Kind::Property,
-        SyntaxKind::IDENT_PAT
-            if owner
-                .parent()
-                .and_then(ast::RecordPatField::cast)
-                .is_some_and(|field| field.colon_token().is_none()) =>
-        {
-            Kind::Property
-        }
-        SyntaxKind::IDENT_PAT if context.parameter => Kind::Parameter,
+fn definition(ancestors: &Path, context: Context, text: &str) -> Kind {
+    use SyntaxKind::*;
+    match ancestors {
+        [.., (FN, _)] => Kind::FunctionDefinition,
+        [.., (MACRO_RULES | MACRO_DEF, _)] => Kind::MacroDefinition,
+        [.., (TRAIT, _)] => Kind::Interface,
+        [
+            ..,
+            (STRUCT | ENUM | UNION | TYPE_ALIAS | TYPE_PARAM | VARIANT, _),
+        ] => Kind::Type,
+        [.., (CONST | STATIC | CONST_PARAM, _)] => Kind::Constant,
+        [.., (RECORD_FIELD, _)] => Kind::Property,
+        [.., (RECORD_PAT_FIELD, field), (IDENT_PAT, _)] if !field.has_colon => Kind::Property,
+        [.., (IDENT_PAT, _)] if context.parameter => Kind::Parameter,
         _ => convention(text, Kind::Variable),
     }
 }
 
-fn reference(name: &SyntaxNode, context: Context, text: &str) -> Kind {
-    let Some(owner) = name.parent() else {
-        return Kind::Variable;
-    };
-    match owner.kind() {
-        SyntaxKind::METHOD_CALL_EXPR => Kind::Method,
-        SyntaxKind::FIELD_EXPR | SyntaxKind::RECORD_EXPR_FIELD | SyntaxKind::RECORD_PAT_FIELD => {
-            Kind::Property
-        }
-        SyntaxKind::ASSOC_TYPE_ARG => Kind::Type,
-        SyntaxKind::PATH_SEGMENT => {
-            if let Some(path) = owner.parent()
-                && let Some(parent) = path.parent()
-            {
-                if parent.kind() == SyntaxKind::MACRO_CALL {
-                    return Kind::Macro;
-                }
-                if parent.kind() == SyntaxKind::PATH_EXPR
-                    && parent
-                        .parent()
-                        .and_then(ast::RecordExprField::cast)
-                        .is_some_and(|field| field.colon_token().is_none())
-                {
-                    return Kind::Property;
-                }
-                if parent.kind() == SyntaxKind::PATH_EXPR
-                    && let Some(call) = parent.parent().and_then(ast::CallExpr::cast)
-                    && call.expr().is_some_and(|expr| expr.syntax() == &parent)
-                {
-                    return Kind::Function;
-                }
-            }
-            if context.type_role.is_some() && is_primitive(text) {
-                return Kind::BuiltinType;
-            }
-            convention(text, context.type_role.unwrap_or(Kind::Variable))
+fn reference(ancestors: &Path, context: Context, text: &str) -> Kind {
+    use SyntaxKind::*;
+    match ancestors {
+        [.., (METHOD_CALL_EXPR, _)] => Kind::Method,
+        [.., (FIELD_EXPR | RECORD_EXPR_FIELD | RECORD_PAT_FIELD, _)] => Kind::Property,
+        [.., (ASSOC_TYPE_ARG, _)] => Kind::Type,
+        [.., (MACRO_CALL, _), (PATH, _), (PATH_SEGMENT, _)] => Kind::Macro,
+        [
+            ..,
+            (RECORD_EXPR_FIELD, field),
+            (PATH_EXPR, _),
+            (PATH, _),
+            (PATH_SEGMENT, _),
+        ] if !field.has_colon => Kind::Property,
+        // Arguments are nested under ARG_LIST. Only the callee is a direct child.
+        [
+            ..,
+            (CALL_EXPR, _),
+            (PATH_EXPR, _),
+            (PATH, _),
+            (PATH_SEGMENT, _),
+        ] => Kind::Function,
+        [.., (PATH_SEGMENT, _)] if context.type_role.is_some() && is_primitive(text) => {
+            Kind::BuiltinType
         }
         _ => convention(text, context.type_role.unwrap_or(Kind::Variable)),
     }
 }
 
-fn attribute_name(token: &SyntaxToken, context: Context) -> Kind {
+fn attribute_name(text: &str, context: Context, ancestors: &Path) -> Kind {
     if context.token_tree {
-        if is_primitive(token.text()) {
+        if is_primitive(text) {
             return Kind::BuiltinType;
         }
         if context.attribute_tree_depth > 1 {
-            return convention(token.text(), Kind::Variable);
+            return convention(text, Kind::Variable);
         }
-        if token
-            .text()
+        if text
             .bytes()
             .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'_')
         {
             return Kind::Attribute;
         }
-        return convention(token.text(), Kind::Variable);
+        return convention(text, Kind::Variable);
     }
-    if let Some(path) = token
-        .parent()
-        .and_then(|name| name.parent())
-        .and_then(|segment| segment.parent())
-        && path
-            .parent()
-            .is_some_and(|parent| parent.kind() == SyntaxKind::PATH)
-    {
-        return convention(token.text(), Kind::Variable);
+    if matches!(ancestors, [.., (SyntaxKind::PATH, _), _, _]) {
+        return convention(text, Kind::Variable);
     }
     Kind::Attribute
-}
-
-fn is_path_separator(token: &SyntaxToken) -> bool {
-    token.kind() == T![::]
-        || (token.kind() == T![:]
-            && token.next_token().is_some_and(|next| {
-                next.kind() == T![:] && next.text_range().start() == token.text_range().end()
-            }))
 }
 
 fn convention(text: &str, fallback: Kind) -> Kind {
@@ -356,84 +341,49 @@ fn is_primitive(text: &str) -> bool {
     )
 }
 
-fn punctuation(token: &SyntaxToken, context: Context) -> Option<Kind> {
-    let parent = token.parent().map(|node| node.kind());
-    Some(match token.kind() {
+fn punctuation(token: Token<'_>, parent: SyntaxKind, context: Context) -> Option<Kind> {
+    Some(match token.kind {
         T!['('] | T![')'] | T!['['] | T![']'] | T!['{'] | T!['}'] => Kind::Bracket,
         T![<] | T![>]
             if matches!(
                 parent,
-                Some(
-                    SyntaxKind::GENERIC_ARG_LIST
-                        | SyntaxKind::GENERIC_PARAM_LIST
-                        | SyntaxKind::FOR_BINDER
-                )
+                SyntaxKind::GENERIC_ARG_LIST
+                    | SyntaxKind::GENERIC_PARAM_LIST
+                    | SyntaxKind::FOR_BINDER
             ) =>
         {
             Kind::Bracket
         }
         T![.] | T![;] | T![,] | T![::] => Kind::Delimiter,
-        T![:]
-            if context.token_tree
-                && (is_path_separator(token)
-                    || token.prev_token().is_some_and(|previous| {
-                        previous.kind() == T![:]
-                            && previous.text_range().end() == token.text_range().start()
-                    })) =>
-        {
-            Kind::Delimiter
-        }
+        T![:] if context.token_tree && token.adjacent_colon() => Kind::Delimiter,
         T![#] => Kind::Special,
         T![$] if context.token_tree => Kind::Variable,
-        T![!] if parent == Some(SyntaxKind::MACRO_CALL) => Kind::Macro,
-        T![!] if parent == Some(SyntaxKind::MACRO_RULES) => Kind::Keyword,
+        T![!] if parent == SyntaxKind::MACRO_CALL => Kind::Macro,
+        T![!] if parent == SyntaxKind::MACRO_RULES => Kind::Keyword,
         T![!] if context.attribute => return None,
         T![_] => return None,
         _ => Kind::Operator,
     })
 }
 
-fn add_escapes(captures: &mut Vec<Capture>, token: &SyntaxToken) {
-    if let Some(string) = ast::AnyString::cast(token.clone()) {
-        if string.is_raw() {
-            return;
-        }
-        let text = string.text();
-        string.escaped_char_ranges(&mut |range, value| {
-            if value.is_ok() && text[usize::from(range.start())..].starts_with('\\') {
-                push(captures, range + token.text_range().start(), Kind::Escape);
+fn add_escapes(captures: &mut Vec<Capture>, kind: SyntaxKind, text: &str, start: u32) {
+    if let Some(literal) = Literal::new(kind, text) {
+        literal.escapes(|range, valid| {
+            if valid {
+                push(
+                    captures,
+                    (start + range.start as u32..start + range.end as u32).into(),
+                    Kind::Escape,
+                );
             }
-        });
-        return;
-    }
-    let prefix = match token.kind() {
-        SyntaxKind::CHAR
-            if ast::Char::cast(token.clone()).is_some_and(|literal| literal.value().is_ok()) =>
-        {
-            1
-        }
-        SyntaxKind::BYTE
-            if ast::Byte::cast(token.clone()).is_some_and(|literal| literal.value().is_ok()) =>
-        {
-            2
-        }
-        _ => return,
-    };
-    let text = token.text();
-    if text[prefix..].starts_with('\\') && text.ends_with('\'') {
-        let start = u32::from(token.text_range().start()) + prefix as u32;
-        let end = u32::from(token.text_range().end()) - 1;
-        captures.push(Capture {
-            range: ByteRange { start, end },
-            kind: CaptureId(Kind::Escape as u32),
         });
     }
 }
 
-fn push(captures: &mut Vec<Capture>, range: TextRange, kind: Kind) {
+fn push(captures: &mut Vec<Capture>, range: ByteRange, kind: Kind) {
     if !range.is_empty() {
         captures.push(Capture {
-            range: (u32::from(range.start())..u32::from(range.end())).into(),
+            range,
             kind: CaptureId(kind as u32),
         });
     }
