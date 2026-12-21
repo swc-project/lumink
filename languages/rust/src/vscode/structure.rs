@@ -13,7 +13,7 @@ impl Projection<'_> {
             return self.metavariable(index);
         }
         if token.text == "<" && self.source[token.end() as usize..].starts_with('[') {
-            self.enter(token.start, Region::Boxed, scopes!());
+            self.enter(token, Region::Boxed, scopes!());
             self.leaf(index, scopes!("punctuation.brackets.angle.rust"));
             return Some(index + 1);
         }
@@ -67,7 +67,7 @@ impl Projection<'_> {
             }
         }
         if token.text == "use" && self.after_space(index).is_some() {
-            self.enter(token.start, Region::Use, scopes!("meta.use.rust"));
+            self.enter(token, Region::Use, scopes!("meta.use.rust"));
             self.leaf(index, scopes!("keyword.other.rust"));
             return Some(index + 1);
         }
@@ -89,7 +89,7 @@ impl Projection<'_> {
         if token.text == "extern" {
             let name = self.after_space(index)?;
             if self.tokens[name].text == "crate" {
-                self.enter(token.start, Region::Import, scopes!("meta.import.rust"));
+                self.enter(token, Region::Import, scopes!("meta.import.rust"));
                 self.leaf(index, scopes!("storage.type.rust"));
                 self.leaf(name, scopes!("keyword.other.crate.rust"));
                 return Some(name + 1);

@@ -1,11 +1,15 @@
-//! Literal subranges retain their spelling, including unsupported C prefixes.
+//! Project Rust's literal and comment boundaries onto TextMate scopes.
+
+use ra_ap_syntax::SyntaxKind;
+
+use crate::literal::Literal;
 
 use super::{Projection, Scopes, Token, scopes};
 
 impl Projection<'_> {
     pub(super) fn comment(&mut self, token: Token<'_>) {
         if token.text.starts_with("//") {
-            let documentation = token.text.starts_with("///");
+            let documentation = token.kind != SyntaxKind::COMMENT;
             self.add(
                 (token.start..token.end()).into(),
                 if documentation {
@@ -28,23 +32,19 @@ impl Projection<'_> {
         while index + 1 < bytes.len() {
             if bytes[index..].starts_with(b"/*") {
                 let layer = self.layers.len();
-                let empty = bytes[index..].starts_with(b"/**/");
+                let documentation = bytes[index..].starts_with(b"/*!")
+                    || (bytes[index..].starts_with(b"/**")
+                        && !matches!(bytes.get(index + 3), Some(b'*' | b'/')));
                 self.add(
                     (token.start + index as u32..token.end()).into(),
-                    if !empty && bytes[index..].starts_with(b"/**") {
+                    if documentation {
                         scopes!("comment.block.documentation.rust")
                     } else {
                         scopes!("comment.block.rust")
                     },
                 );
                 stack.push(layer);
-                index += if empty {
-                    2
-                } else if bytes[index..].starts_with(b"/**") {
-                    3
-                } else {
-                    2
-                };
+                index += 2;
             } else if bytes[index..].starts_with(b"*/") {
                 if let Some(layer) = stack.pop() {
                     self.layers[layer].range.end = token.start + index as u32 + 2;
@@ -68,18 +68,7 @@ impl Projection<'_> {
             scopes!("constant.numeric.decimal.rust")
         };
         let decimal = scope == scopes!("constant.numeric.decimal.rust");
-        let tail = &self.source[token.end() as usize..];
-        let extends_dot = decimal
-            && tail.starts_with('.')
-            && tail[1..]
-                .starts_with(|character: char| character.is_alphanumeric() || character == '_');
-        let trailing_dot = decimal && text.ends_with('.');
-        let number_end = if extends_dot {
-            token.end() + 1
-        } else {
-            token.end() - u32::from(trailing_dot)
-        };
-        self.add((token.start..number_end).into(), scope);
+        self.add((token.start..token.end()).into(), scope);
         let suffix = [
             "isize", "usize", "i128", "u128", "i16", "i32", "i64", "u16", "u32", "u64", "f32",
             "f64", "i8", "u8",
@@ -88,9 +77,7 @@ impl Projection<'_> {
         .find(|suffix| text.ends_with(suffix));
         let end = suffix.map_or(text.len(), |suffix| text.len() - suffix.len());
         if decimal {
-            if let Some(dot) = text[..end].find('.')
-                && !trailing_dot
-            {
+            if let Some(dot) = text[..end].find('.') {
                 self.add(
                     (token.start + dot as u32..token.start + dot as u32 + 1).into(),
                     scopes!("punctuation.separator.dot.decimal.rust"),
@@ -125,66 +112,35 @@ impl Projection<'_> {
                 scopes!("entity.name.type.numeric.rust"),
             );
         }
-        if extends_dot {
-            self.add(
-                (token.end()..token.end() + 1).into(),
-                scopes!("punctuation.separator.dot.decimal.rust"),
-            );
-            self.covered_until = token.end() + 1;
-        } else if trailing_dot {
-            self.add(
-                (token.end() - 1..token.end()).into(),
-                scopes!("keyword.operator.access.dot.rust"),
-            );
-        }
     }
 
     pub(super) fn string(&mut self, token: Token<'_>) {
-        let text = token.text;
-        let Some(quote) = text.find(['\'', '"']) else {
+        let Some(literal) = Literal::new(token.kind, token.text) else {
             return;
         };
-        let character = text.as_bytes()[quote] == b'\'';
-        let prefix = &text[..quote];
-        let c_string = prefix.starts_with('c');
-        let raw = !c_string && prefix.contains('r');
-        let start = if c_string { quote } else { 0 };
-        let terminator = prefix.bytes().filter(|&byte| byte == b'#').count();
-        let end_quote = text.len().saturating_sub(terminator + 1);
-        let closed =
-            end_quote > quote && text.as_bytes().get(end_quote) == Some(&text.as_bytes()[quote]);
-        let string_end = if c_string && closed {
-            token.start + end_quote as u32 + 1
-        } else {
-            token.end()
-        };
-        if c_string {
-            let end = prefix.find('#').unwrap_or(prefix.len());
-            self.add(
-                (token.start..token.start + end as u32).into(),
-                scopes!("variable.other.rust"),
-            );
-        }
+        let quote = literal.body.start - 1;
+        let prefix = &token.text[..quote];
+        let character = matches!(token.kind, SyntaxKind::CHAR | SyntaxKind::BYTE);
         self.add(
-            (token.start + start as u32..string_end).into(),
+            (token.start..token.end()).into(),
             if character {
                 scopes!("string.quoted.single.char.rust")
             } else {
                 scopes!("string.quoted.double.rust")
             },
         );
-        if !c_string && !prefix.is_empty() {
-            let end = prefix.find('#').unwrap_or(prefix.len());
+        let end = prefix.find('#').unwrap_or(prefix.len());
+        if !prefix.is_empty() && token.kind != SyntaxKind::C_STRING {
             self.add(
                 (token.start..token.start + end as u32).into(),
                 scopes!("string.quoted.byte.raw.rust"),
             );
-            if raw {
-                self.add(
-                    (token.start + end as u32..token.start + quote as u32).into(),
-                    scopes!("punctuation.definition.string.raw.rust"),
-                );
-            }
+        }
+        if literal.raw {
+            self.add(
+                (token.start + end as u32..token.start + quote as u32).into(),
+                scopes!("punctuation.definition.string.raw.rust"),
+            );
         }
         let quote_scope: Scopes = if character {
             scopes!("punctuation.definition.char.rust")
@@ -195,99 +151,72 @@ impl Projection<'_> {
             (token.start + quote as u32..token.start + quote as u32 + 1).into(),
             quote_scope,
         );
-        let body_end = if closed { end_quote } else { text.len() };
-        if !raw {
-            self.string_contents(token, quote + 1, body_end, !character);
-        }
-        if closed {
+        let end_quote = literal.body.end;
+        let interpolation = token.kind == SyntaxKind::STRING && !literal.raw;
+        let mut cursor = literal.body.start;
+        literal.escapes(|range, valid| {
+            if interpolation {
+                self.interpolations(token, cursor, range.start);
+            }
+            cursor = range.end;
+            let start = token.start + range.start as u32;
+            let end = token.start + range.end as u32;
+            if !valid {
+                self.add((start..end).into(), scopes!("invalid.illegal.escape.rust"));
+                return;
+            }
             self.add(
-                (token.start + end_quote as u32..token.start + end_quote as u32 + 1).into(),
-                quote_scope,
+                (start..end).into(),
+                scopes!("constant.character.escape.rust"),
             );
-            if raw {
+            self.add(
+                (start..start + 1).into(),
+                scopes!("constant.character.escape.backslash.rust"),
+            );
+            match token.text.as_bytes()[range.start + 1] {
+                b'x' => self.add(
+                    (start + 1..end).into(),
+                    scopes!("constant.character.escape.bit.rust"),
+                ),
+                b'u' => {
+                    self.add(
+                        (start + 1..end).into(),
+                        scopes!("constant.character.escape.unicode.rust"),
+                    );
+                    for offset in [start + 2, end - 1] {
+                        self.add(
+                            (offset..offset + 1).into(),
+                            scopes!("constant.character.escape.unicode.punctuation.rust"),
+                        );
+                    }
+                }
+                _ => {}
+            }
+        });
+        if interpolation {
+            self.interpolations(token, cursor, end_quote);
+        }
+        if end_quote < token.text.len() {
+            let close = token.start + end_quote as u32;
+            self.add((close..close + 1).into(), quote_scope);
+            if literal.raw {
                 self.add(
-                    (token.start + end_quote as u32 + 1..token.end()).into(),
+                    (close + 1..close + 1 + (quote - end) as u32).into(),
                     scopes!("punctuation.definition.string.raw.rust"),
                 );
             }
         }
     }
 
-    fn string_contents(
-        &mut self,
-        token: Token<'_>,
-        mut index: usize,
-        end: usize,
-        interpolation: bool,
-    ) {
+    fn interpolations(&mut self, token: Token<'_>, mut index: usize, end: usize) {
         let bytes = token.text.as_bytes();
         while index < end {
-            if bytes[index] == b'\\'
-                && index + 1 < end
-                && !matches!(bytes[index + 1], b'\n' | b'\r')
-            {
-                let start = index;
-                let escaped = token.text[index + 1..]
-                    .chars()
-                    .next()
-                    .map_or(1, char::len_utf8);
-                let mut escape_end = index + 1 + escaped;
-                let mut bit = false;
-                let mut unicode = false;
-                if bytes[index + 1] == b'x'
-                    && index + 3 < end
-                    && matches!(bytes[index + 2], b'0'..=b'7')
-                    && bytes[index + 3].is_ascii_hexdigit()
-                {
-                    escape_end = index + 4;
-                    bit = true;
-                } else if bytes[index + 1] == b'u' && bytes.get(index + 2) == Some(&b'{') {
-                    let mut digit_end = index + 3;
-                    while digit_end < end && bytes[digit_end].is_ascii_hexdigit() {
-                        digit_end += 1;
-                    }
-                    if (4..=6).contains(&(digit_end - index - 3))
-                        && bytes.get(digit_end) == Some(&b'}')
-                    {
-                        escape_end = digit_end + 1;
-                        unicode = true;
-                    }
-                }
-                self.add(
-                    (token.start + start as u32..token.start + escape_end as u32).into(),
-                    scopes!("constant.character.escape.rust"),
-                );
-                self.add(
-                    (token.start + start as u32..token.start + start as u32 + 1).into(),
-                    scopes!("constant.character.escape.backslash.rust"),
-                );
-                if bit || unicode {
-                    self.add(
-                        (token.start + start as u32 + 1..token.start + escape_end as u32).into(),
-                        if bit {
-                            scopes!("constant.character.escape.bit.rust")
-                        } else {
-                            scopes!("constant.character.escape.unicode.rust")
-                        },
-                    );
-                }
-                if unicode {
-                    for offset in [start + 2, escape_end - 1] {
-                        self.add(
-                            (token.start + offset as u32..token.start + offset as u32 + 1).into(),
-                            scopes!("constant.character.escape.unicode.punctuation.rust"),
-                        );
-                    }
-                }
-                index = escape_end;
-                continue;
-            }
-            if interpolation && bytes[index] == b'{' {
+            if bytes[index] == b'{' {
                 let mut close = index + 1;
                 while close < end && !matches!(bytes[close], b'{' | b'}' | b'"' | b'\r' | b'\n') {
                     close += 1;
                 }
-                if bytes.get(close) == Some(&b'}') {
+                if close < end && bytes[close] == b'}' {
                     self.add(
                         (token.start + index as u32..token.start + close as u32 + 1).into(),
                         scopes!("meta.interpolation.rust"),

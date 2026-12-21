@@ -313,3 +313,161 @@ fn returns_empty_streams_for_empty_input() {
         );
     }
 }
+
+#[test]
+fn syntax_only_preserves_nested_names_and_macro_punctuation() {
+    let source = r#"#[outer::check(test(foo))]
+macro_rules! m { ($e /* gap */ :expr) => { a::b : : c } }
+fn f(S { ref key, other: value }: S) {
+    let _ = S { key, other: make::<Vec<u8>>(value) };
+    let _ = a.0.1;
+}"#;
+    let doc = tokenize(&mut Rust, source, Mode::SyntaxOnly).unwrap();
+    let roles = |name: &str| {
+        doc.captures()
+            .unwrap()
+            .iter()
+            .filter_map(|capture| {
+                let range = capture.range;
+                (&source[range.start as usize..range.end as usize] == name)
+                    .then(|| doc.metadata().capture_names[capture.kind.0 as usize])
+            })
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(roles("outer"), ["variable"]);
+    assert_eq!(roles("check"), ["attribute"]);
+    assert_eq!(roles("expr"), ["type"]);
+    assert_eq!(roles("::"), ["punctuation.delimiter"; 2]);
+    assert_eq!(
+        roles(":"),
+        [
+            "operator",
+            "punctuation.delimiter",
+            "punctuation.delimiter",
+            "operator",
+            "operator",
+            "operator",
+            "operator",
+            "operator",
+        ]
+    );
+    assert_eq!(roles("key"), ["property"; 2]);
+    assert_eq!(roles("value"), ["variable.parameter", "variable"]);
+    assert_eq!(roles("make"), ["function"]);
+    assert_eq!(roles("."), ["punctuation.delimiter"; 2]);
+    assert_eq!(roles("0"), ["number"]);
+    assert_eq!(roles("1"), ["number"]);
+}
+
+#[test]
+fn syntax_only_uses_the_literal_specific_escape_rules() {
+    let source = r##"fn 名() { let _ = ("é\n", b"\xF0", c"\xFF", r#"\n"#, br"\t", cr#"\n"#, b'\t', '\u{1F980}'); }"##;
+    let doc = tokenize(&mut Rust, source, Mode::SyntaxOnly).unwrap();
+    let escapes: Vec<_> = doc
+        .captures()
+        .unwrap()
+        .iter()
+        .filter(|c| doc.metadata().capture_names[c.kind.0 as usize] == "string.escape")
+        .map(|c| &source[c.range.start as usize..c.range.end as usize])
+        .collect();
+    assert_eq!(escapes, [r"\n", r"\xF0", r"\xFF", r"\t", r"\u{1F980}"]);
+}
+
+#[test]
+fn preserves_following_items_after_local_errors() {
+    for broken in [
+        r#"fn bad() { let _ = c"\q"; }"#,
+        "fn bad() { let x = ; }",
+        "fn bad() { call(1, ; }",
+        "fn bad() { 名. ; }",
+        "fn bad() { let _ = S { a: , b: 1 }; }",
+        "fn bad() { m!([a, b]); let = ; }",
+    ] {
+        let source = format!("{broken}\r\nfn after() {{}}");
+        let start = source.find("after").unwrap() as u32;
+        for syntax in [SyntaxMode::Zed, SyntaxMode::Vscode] {
+            for mode in [Mode::SyntaxOnly, Mode::Combined] {
+                let doc = tokenize_with_syntax(&mut Rust, &source, mode, syntax).unwrap();
+                if let Some(captures) = doc.captures() {
+                    assert!(captures.iter().any(|c| c.range == (start..start + 5).into()
+                        && doc.metadata().capture_names[c.kind.0 as usize]
+                            == "function.definition"));
+                }
+                if let Some(scopes) = doc.vscode_syntax() {
+                    assert!(scopes.runs().any(|(range, stack)| {
+                        range == (start..start + 5).into()
+                            && stack.iter_rev().any(|s| s == "entity.name.function.rust")
+                            && stack
+                                .iter_rev()
+                                .any(|s| s == "meta.function.definition.rust")
+                            && !stack.iter_rev().any(|s| s == "meta.function.call.rust")
+                    }));
+                }
+                if mode == Mode::Combined {
+                    assert_eq!(
+                        semantic_names(&doc, "after"),
+                        [("function", vec!["declaration"])],
+                        "{broken}"
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn vscode_uses_parser_boundaries_for_names_dots_and_generic_calls() {
+    let source = "//! 文档\nfn 名称(参数: u8) { let café = Type::<T>::new::<Vec<(T, T)>>((参数, 参数), café); let n = 2.; 0.into(); }";
+    for mode in [Mode::SyntaxOnly, Mode::Combined] {
+        let doc = tokenize_with_syntax(&mut Rust, source, mode, SyntaxMode::Vscode).unwrap();
+        let scopes_at = |text: &str, relative| {
+            let index = source.find(text).unwrap() as u32 + relative;
+            doc.vscode_syntax()
+                .unwrap()
+                .runs()
+                .find(|(range, _)| range.start <= index && index < range.end)
+                .unwrap()
+                .1
+                .to_vec()
+        };
+        assert!(scopes_at("//!", 0).contains(&"comment.line.documentation.rust"));
+        assert!(scopes_at("名称", 0).contains(&"entity.name.function.rust"));
+        assert!(scopes_at("café", 0).contains(&"variable.other.rust"));
+        assert!(!scopes_at("Type", 0).contains(&"meta.function.call.rust"));
+        assert!(scopes_at("new", 0).contains(&"meta.function.call.rust"));
+        assert!(scopes_at("café)", 0).contains(&"meta.function.call.rust"));
+        assert!(!scopes_at("let n", 0).contains(&"meta.function.call.rust"));
+        assert!(scopes_at("2.", 1).contains(&"punctuation.separator.dot.decimal.rust"));
+        assert!(scopes_at("0.", 1).contains(&"keyword.operator.access.dot.rust"));
+    }
+}
+
+#[test]
+fn block_arguments_keep_local_syntax_and_the_enclosing_call() {
+    let source =
+        "fn f() { run(|| { use core::str::FromStr; let t: fn(*const Value) = g; t(ptr) }); }";
+    let doc =
+        tokenize_with_syntax(&mut Rust, source, Mode::SyntaxOnly, SyntaxMode::Vscode).unwrap();
+    let scopes = |text: &str| {
+        let start = source.find(text).unwrap() as u32;
+        doc.vscode_syntax()
+            .unwrap()
+            .runs()
+            .find(|(range, _)| range.start == start)
+            .unwrap()
+            .1
+            .to_vec()
+    };
+    assert!(scopes("use").contains(&"meta.use.rust"));
+    assert!(scopes("str::").contains(&"entity.name.namespace.rust"));
+    assert!(scopes("fn(*").contains(&"keyword.other.fn.rust"));
+    assert!(scopes("const").contains(&"storage.modifier.rust"));
+    assert!(scopes("Value").contains(&"entity.name.type.rust"));
+    assert_eq!(
+        scopes("ptr")
+            .iter()
+            .filter(|&&s| s == "meta.function.call.rust")
+            .count(),
+        2
+    );
+}

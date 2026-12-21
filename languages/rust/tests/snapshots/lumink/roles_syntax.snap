@@ -1,8 +1,7 @@
 ---
 source: languages/rust/tests/conformance/zed_conformance.rs
-expression: syntax
 ---
-3620 bytes; 3541 agree; 79 differ
+3620 bytes; 3539 agree; 81 differ
 75..76	base	comment.doc	"\n"
 237..238	punctuation.bracket	operator	"<"
 255..256	punctuation.bracket	operator	">"
@@ -42,3 +41,4 @@ expression: syntax
 3110..3115	function	type	"Ready"
 3445..3447	string.escape	string	"\\n"
 3467..3471	string.escape	string	"\\x41"
+3609..3611	string	string.escape	"\\0"

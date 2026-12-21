@@ -113,7 +113,11 @@ pub(super) fn highlight_config() -> HighlightConfig<'static> {
         inject_doc_comment: true,
         macro_bang: true,
         syntactic_name_ref_highlighting: false,
-        ra_fixture: RaFixtureConfig::default(),
+        // Keep fixture strings as literals and avoid embedding MiniCore's test source.
+        ra_fixture: RaFixtureConfig {
+            disable_ra_fixture: true,
+            minicore: ra_ap_ide_db::MiniCore::new(""),
+        },
     }
 }
 

@@ -1,4 +1,4 @@
-//! TextMate scope stacks projected from the lossless native Rust token tree.
+//! TextMate scope stacks projected from the lossless Rust parser tokens.
 //!
 //! The contexts below describe the measured VS Code Rust syntax vocabulary.
 //! They do not load or evaluate a TextMate grammar. Tokens, including recovery
@@ -8,8 +8,12 @@ mod lexical;
 mod literals;
 mod structure;
 
+use std::num::NonZeroU32;
+
 use lumink_core::{ByteRange, InvalidOutput, VscodeSyntax};
-use ra_ap_syntax::{AstNode, NodeOrToken, SyntaxKind, ast};
+use ra_ap_syntax::{AstNode, SyntaxKind, ast};
+
+use crate::collect::{Input, Sink};
 
 use lexical::{function_name, mark_turbofish_calls, punctuation};
 use scope_ids::{Builder, Scopes, scopes};
@@ -21,10 +25,21 @@ struct Layer {
     scopes: Scopes,
 }
 
+#[derive(Clone, Copy, PartialEq)]
+enum Role {
+    Plain,
+    GenericCall,
+    PointerQualifier,
+    Comparison,
+}
+
 #[derive(Clone, Copy)]
 struct Token<'a> {
     kind: SyntaxKind,
-    turbofish_call: bool,
+    role: Role,
+    item_end: bool,
+    call_end: Option<NonZeroU32>,
+    block_depth: u32,
     start: u32,
     text: &'a str,
 }
@@ -90,6 +105,8 @@ impl Region {
 struct Context {
     region: Region,
     layer: Option<usize>,
+    call_end: Option<NonZeroU32>,
+    block_depth: u32,
 }
 
 struct Projection<'a> {
@@ -101,16 +118,18 @@ struct Projection<'a> {
     closed_at: Option<u32>,
 }
 
-pub(super) fn collect(source: &str, file: ast::SourceFile) -> Result<VscodeSyntax, InvalidOutput> {
-    let tokens = collect_tokens(source, &file);
-    drop(file);
+pub(super) fn collect(input: Input<'_>) -> Result<VscodeSyntax, InvalidOutput> {
+    let source = input.source;
+    let tokens = collect_tokens(input);
     let mut projection = Projection {
         source,
+        layers: Vec::with_capacity(tokens.len()),
         tokens,
-        layers: Vec::new(),
         contexts: vec![Context {
             region: Region::Root,
             layer: None,
+            call_end: None,
+            block_depth: 0,
         }],
         covered_until: 0,
         closed_at: None,
@@ -124,40 +143,127 @@ pub(super) fn collect(source: &str, file: ast::SourceFile) -> Result<VscodeSynta
         .finish(source)
 }
 
-fn collect_tokens<'source>(source: &'source str, file: &ast::SourceFile) -> Vec<Token<'source>> {
-    let mut tokens = Vec::new();
-    for element in file.syntax().descendants_with_tokens() {
-        let NodeOrToken::Token(token) = element else {
-            continue;
+fn collect_tokens(input: Input<'_>) -> Vec<Token<'_>> {
+    let mut buffer = TokenBuffer {
+        source: input.source,
+        tokens: Vec::new(),
+        path: Vec::new(),
+        blocks: 0,
+        generic_callee: None,
+    };
+    input.walk(&mut buffer);
+    buffer.tokens
+}
+
+struct TokenBuffer<'a> {
+    source: &'a str,
+    tokens: Vec<Token<'a>>,
+    path: Vec<(SyntaxKind, usize)>,
+    blocks: u32,
+    generic_callee: Option<usize>,
+}
+
+impl Sink for TokenBuffer<'_> {
+    fn reserve(&mut self, tokens: usize) {
+        self.tokens.reserve(tokens);
+    }
+
+    fn enter(&mut self, kind: SyntaxKind) {
+        let first = if kind == SyntaxKind::ARG_LIST {
+            // Remember the callee rather than the opening parenthesis.
+            self.generic_callee
+                .take()
+                .unwrap_or_else(|| self.tokens.len().saturating_sub(1))
+        } else {
+            self.tokens.len()
         };
-        let range = token.text_range();
-        let start = u32::from(range.start());
-        let end = u32::from(range.end());
-        let text = &source[start as usize..end as usize];
-        if token.kind().is_punct() {
+        self.path.push((kind, first));
+        self.blocks += u32::from(kind == SyntaxKind::STMT_LIST);
+    }
+
+    fn exit(&mut self) {
+        let (kind, first) = self.path.pop().expect("balanced parser events");
+        self.blocks -= u32::from(kind == SyntaxKind::STMT_LIST);
+        let parent = self.path.last().map(|&(kind, _)| kind);
+        if kind == SyntaxKind::GENERIC_ARG_LIST {
+            // Only the actual argument list can decide whether this
+            // is a call. Another `>(` later on the line is unrelated.
+            if first != 0
+                && let Some(last) = self.tokens.last()
+                && last.text == ">"
+                && self.source[last.end() as usize..].starts_with('(')
+                && self.source[self.tokens[first - 1].end() as usize..].starts_with("::<")
+            {
+                self.tokens[first - 1].role = Role::GenericCall;
+                self.generic_callee = Some(first - 1);
+            }
+        } else if kind == SyntaxKind::ARG_LIST {
+            if let Some(last) = self.tokens.last()
+                && last.text == ")"
+            {
+                self.tokens[first].call_end = NonZeroU32::new(last.end());
+            }
+        } else if kind == SyntaxKind::TOKEN_TREE && parent != Some(SyntaxKind::TOKEN_TREE) {
+            // Macro bodies have no generic argument nodes.
+            mark_turbofish_calls(self.source, &mut self.tokens[first..]);
+        } else if self.blocks == 0
+            && ast::Item::can_cast(kind)
+            && matches!(
+                parent,
+                Some(
+                    SyntaxKind::SOURCE_FILE
+                        | SyntaxKind::ITEM_LIST
+                        | SyntaxKind::ASSOC_ITEM_LIST
+                        | SyntaxKind::EXTERN_ITEM_LIST
+                )
+            )
+            && let Some(token) = self.tokens.last_mut()
+        {
+            // Bound unclosed scopes at sibling items. Local items can
+            // occur inside a call argument and must keep its context.
+            token.item_end = true;
+        }
+    }
+
+    fn token(&mut self, kind: SyntaxKind, range: ByteRange) {
+        self.generic_callee = None;
+        let start = range.start;
+        let text = &self.source[start as usize..range.end as usize];
+        let role = match (kind, self.path.last().map(|&(kind, _)| kind)) {
+            (SyntaxKind::CONST_KW, Some(SyntaxKind::PTR_TYPE)) => Role::PointerQualifier,
+            (SyntaxKind::L_ANGLE | SyntaxKind::R_ANGLE, Some(SyntaxKind::BIN_EXPR)) => {
+                Role::Comparison
+            }
+            _ => Role::Plain,
+        };
+        if text.len() > 1 && kind.is_punct() {
             // Native compound punctuation can cross a scope boundary, such as
             // the two closing angles in a nested parameterized type.
             for (offset, character) in text.char_indices() {
                 let start = start + offset as u32;
                 let end = start + character.len_utf8() as u32;
-                tokens.push(Token {
-                    kind: token.kind(),
-                    turbofish_call: false,
+                self.tokens.push(Token {
+                    kind,
+                    role,
+                    item_end: false,
+                    call_end: None,
+                    block_depth: self.blocks,
                     start,
-                    text: &source[start as usize..end as usize],
+                    text: &self.source[start as usize..end as usize],
                 });
             }
         } else {
-            tokens.push(Token {
-                kind: token.kind(),
-                turbofish_call: false,
+            self.tokens.push(Token {
+                kind,
+                role,
+                item_end: false,
+                call_end: None,
+                block_depth: self.blocks,
                 start,
                 text,
             });
         }
     }
-    mark_turbofish_calls(source, &mut tokens);
-    tokens
 }
 
 impl Projection<'_> {
@@ -172,21 +278,26 @@ impl Projection<'_> {
         self.add((token.start..token.end()).into(), scopes);
     }
 
-    fn enter(&mut self, start: u32, region: Region, scopes: Scopes) {
+    fn enter(&mut self, token: Token<'_>, region: Region, scopes: Scopes) {
         let layer = if scopes.is_empty() {
             None
         } else {
             let index = self.layers.len();
             self.add(
                 ByteRange {
-                    start,
+                    start: token.start,
                     end: self.source.len() as u32,
                 },
                 scopes,
             );
             Some(index)
         };
-        self.contexts.push(Context { region, layer });
+        self.contexts.push(Context {
+            region,
+            layer,
+            call_end: token.call_end,
+            block_depth: token.block_depth,
+        });
     }
 
     fn close(&mut self, end: u32) {
@@ -219,16 +330,26 @@ impl Projection<'_> {
     fn project(mut self) -> Vec<Layer> {
         let mut index = 0;
         while index < self.tokens.len() {
+            if index != 0 && self.tokens[index - 1].item_end {
+                while self.contexts.len() > 1 {
+                    self.close(self.tokens[index - 1].end());
+                }
+            }
             let token = self.tokens[index];
-            self.covered_until = token.end();
-            let region = self
-                .contexts
-                .last()
-                .map_or(Region::Root, |context| context.region);
             if token.kind == SyntaxKind::WHITESPACE {
                 index += 1;
                 continue;
             }
+            self.covered_until = token.end();
+            let context = self.contexts.last().expect("root context");
+            // Statements in a block argument keep the call layer, but have
+            // their own declarations, imports and expression contexts.
+            let region =
+                if context.region == Region::Call && token.block_depth > context.block_depth {
+                    Region::Root
+                } else {
+                    context.region
+                };
             if matches!(
                 token.kind,
                 SyntaxKind::COMMENT | SyntaxKind::INNER_DOC_COMMENT | SyntaxKind::OUTER_DOC_COMMENT
@@ -237,7 +358,9 @@ impl Projection<'_> {
                 index += 1;
                 continue;
             }
-            if region.closes(token.text) {
+            if region.closes(token.text)
+                && context.call_end.is_none_or(|end| token.end() == end.get())
+            {
                 let scopes = if region == Region::Attribute {
                     scopes!("punctuation.brackets.attribute.rust")
                 } else {
@@ -245,6 +368,12 @@ impl Projection<'_> {
                 };
                 self.leaf(index, scopes);
                 self.close(token.end());
+                index += 1;
+                continue;
+            }
+            // Delimiters that did not close a context have no operator or name role.
+            if matches!(token.text, "," | ";" | "(" | ")" | "{" | "}" | "[" | "]") {
+                self.leaf(index, punctuation(token.text));
                 index += 1;
                 continue;
             }
@@ -264,11 +393,7 @@ impl Projection<'_> {
                     0
                 };
                 if length != 0 {
-                    self.enter(
-                        token.start,
-                        Region::Attribute,
-                        scopes!("meta.attribute.rust"),
-                    );
+                    self.enter(token, Region::Attribute, scopes!("meta.attribute.rust"));
                     self.leaf(index, scopes!("punctuation.definition.attribute.rust"));
                     self.add(
                         (token.start + length - 1..token.start + length).into(),
@@ -284,9 +409,11 @@ impl Projection<'_> {
             {
                 let name_token = self.tokens[name];
                 let opening = self.source.as_bytes().get(name_token.end() as usize);
-                if function_name(name_token.text) && matches!(opening, Some(b'(' | b'<')) {
+                if (name_token.kind == SyntaxKind::IDENT || function_name(name_token.text))
+                    && matches!(opening, Some(b'(' | b'<'))
+                {
                     self.enter(
-                        token.start,
+                        token,
                         Region::Function,
                         scopes!("meta.function.definition.rust"),
                     );
