@@ -13,7 +13,7 @@ use std::num::NonZeroU32;
 use lumink_core::{ByteRange, InvalidOutput, VscodeSyntax};
 use ra_ap_syntax::{AstNode, SyntaxKind, ast};
 
-use crate::collect::{Event, Input};
+use crate::collect::{Input, Sink};
 
 use lexical::{function_name, mark_turbofish_calls, punctuation};
 use scope_ids::{Builder, Scopes, scopes};
@@ -123,8 +123,8 @@ pub(super) fn collect(input: Input<'_>) -> Result<VscodeSyntax, InvalidOutput> {
     let tokens = collect_tokens(input);
     let mut projection = Projection {
         source,
+        layers: Vec::with_capacity(tokens.len()),
         tokens,
-        layers: Vec::new(),
         contexts: vec![Context {
             region: Region::Root,
             layer: None,
@@ -144,111 +144,126 @@ pub(super) fn collect(input: Input<'_>) -> Result<VscodeSyntax, InvalidOutput> {
 }
 
 fn collect_tokens(input: Input<'_>) -> Vec<Token<'_>> {
-    let source = input.source;
-    let mut tokens: Vec<Token<'_>> = Vec::new();
-    let mut path = Vec::new();
-    let mut blocks = 0;
-    let mut generic_callee = None;
-    input.walk(|event| {
-        let (kind, range) = match event {
-            Event::Enter(kind) => {
-                let first = if kind == SyntaxKind::ARG_LIST {
-                    // Remember the callee rather than the opening parenthesis.
-                    generic_callee
-                        .take()
-                        .unwrap_or_else(|| tokens.len().saturating_sub(1))
-                } else {
-                    tokens.len()
-                };
-                path.push((kind, first));
-                blocks += u32::from(kind == SyntaxKind::STMT_LIST);
-                return;
-            }
-            Event::Exit => {
-                let (kind, first) = path.pop().expect("balanced parser events");
-                blocks -= u32::from(kind == SyntaxKind::STMT_LIST);
-                let parent = path.last().map(|&(kind, _)| kind);
-                if kind == SyntaxKind::GENERIC_ARG_LIST {
-                    // Only the actual argument list can decide whether this
-                    // is a call. Another `>(` later on the line is unrelated.
-                    if first != 0
-                        && let Some(last) = tokens.last()
-                        && last.text == ">"
-                        && source[last.end() as usize..].starts_with('(')
-                        && source[tokens[first - 1].end() as usize..].starts_with("::<")
-                    {
-                        tokens[first - 1].role = Role::GenericCall;
-                        generic_callee = Some(first - 1);
-                    }
-                } else if kind == SyntaxKind::ARG_LIST {
-                    if let Some(last) = tokens.last()
-                        && last.text == ")"
-                    {
-                        tokens[first].call_end = NonZeroU32::new(last.end());
-                    }
-                } else if kind == SyntaxKind::TOKEN_TREE && parent != Some(SyntaxKind::TOKEN_TREE) {
-                    // Macro bodies have no generic argument nodes.
-                    mark_turbofish_calls(source, &mut tokens[first..]);
-                } else if blocks == 0
-                    && ast::Item::can_cast(kind)
-                    && matches!(
-                        parent,
-                        Some(
-                            SyntaxKind::SOURCE_FILE
-                                | SyntaxKind::ITEM_LIST
-                                | SyntaxKind::ASSOC_ITEM_LIST
-                                | SyntaxKind::EXTERN_ITEM_LIST
-                        )
-                    )
-                    && let Some(token) = tokens.last_mut()
-                {
-                    // Bound unclosed scopes at sibling items. Local items can
-                    // occur inside a call argument and must keep its context.
-                    token.item_end = true;
-                }
-                return;
-            }
-            Event::Token(kind, range) => (kind, range),
+    let mut buffer = TokenBuffer {
+        source: input.source,
+        tokens: Vec::new(),
+        path: Vec::new(),
+        blocks: 0,
+        generic_callee: None,
+    };
+    input.walk(&mut buffer);
+    buffer.tokens
+}
+
+struct TokenBuffer<'a> {
+    source: &'a str,
+    tokens: Vec<Token<'a>>,
+    path: Vec<(SyntaxKind, usize)>,
+    blocks: u32,
+    generic_callee: Option<usize>,
+}
+
+impl Sink for TokenBuffer<'_> {
+    fn reserve(&mut self, tokens: usize) {
+        self.tokens.reserve(tokens);
+    }
+
+    fn enter(&mut self, kind: SyntaxKind) {
+        let first = if kind == SyntaxKind::ARG_LIST {
+            // Remember the callee rather than the opening parenthesis.
+            self.generic_callee
+                .take()
+                .unwrap_or_else(|| self.tokens.len().saturating_sub(1))
+        } else {
+            self.tokens.len()
         };
-        generic_callee = None;
+        self.path.push((kind, first));
+        self.blocks += u32::from(kind == SyntaxKind::STMT_LIST);
+    }
+
+    fn exit(&mut self) {
+        let (kind, first) = self.path.pop().expect("balanced parser events");
+        self.blocks -= u32::from(kind == SyntaxKind::STMT_LIST);
+        let parent = self.path.last().map(|&(kind, _)| kind);
+        if kind == SyntaxKind::GENERIC_ARG_LIST {
+            // Only the actual argument list can decide whether this
+            // is a call. Another `>(` later on the line is unrelated.
+            if first != 0
+                && let Some(last) = self.tokens.last()
+                && last.text == ">"
+                && self.source[last.end() as usize..].starts_with('(')
+                && self.source[self.tokens[first - 1].end() as usize..].starts_with("::<")
+            {
+                self.tokens[first - 1].role = Role::GenericCall;
+                self.generic_callee = Some(first - 1);
+            }
+        } else if kind == SyntaxKind::ARG_LIST {
+            if let Some(last) = self.tokens.last()
+                && last.text == ")"
+            {
+                self.tokens[first].call_end = NonZeroU32::new(last.end());
+            }
+        } else if kind == SyntaxKind::TOKEN_TREE && parent != Some(SyntaxKind::TOKEN_TREE) {
+            // Macro bodies have no generic argument nodes.
+            mark_turbofish_calls(self.source, &mut self.tokens[first..]);
+        } else if self.blocks == 0
+            && ast::Item::can_cast(kind)
+            && matches!(
+                parent,
+                Some(
+                    SyntaxKind::SOURCE_FILE
+                        | SyntaxKind::ITEM_LIST
+                        | SyntaxKind::ASSOC_ITEM_LIST
+                        | SyntaxKind::EXTERN_ITEM_LIST
+                )
+            )
+            && let Some(token) = self.tokens.last_mut()
+        {
+            // Bound unclosed scopes at sibling items. Local items can
+            // occur inside a call argument and must keep its context.
+            token.item_end = true;
+        }
+    }
+
+    fn token(&mut self, kind: SyntaxKind, range: ByteRange) {
+        self.generic_callee = None;
         let start = range.start;
-        let text = &source[start as usize..range.end as usize];
-        let role = match (kind, path.last().map(|&(kind, _)| kind)) {
+        let text = &self.source[start as usize..range.end as usize];
+        let role = match (kind, self.path.last().map(|&(kind, _)| kind)) {
             (SyntaxKind::CONST_KW, Some(SyntaxKind::PTR_TYPE)) => Role::PointerQualifier,
             (SyntaxKind::L_ANGLE | SyntaxKind::R_ANGLE, Some(SyntaxKind::BIN_EXPR)) => {
                 Role::Comparison
             }
             _ => Role::Plain,
         };
-        if kind.is_punct() {
+        if text.len() > 1 && kind.is_punct() {
             // Native compound punctuation can cross a scope boundary, such as
             // the two closing angles in a nested parameterized type.
             for (offset, character) in text.char_indices() {
                 let start = start + offset as u32;
                 let end = start + character.len_utf8() as u32;
-                tokens.push(Token {
+                self.tokens.push(Token {
                     kind,
                     role,
                     item_end: false,
                     call_end: None,
-                    block_depth: blocks,
+                    block_depth: self.blocks,
                     start,
-                    text: &source[start as usize..end as usize],
+                    text: &self.source[start as usize..end as usize],
                 });
             }
         } else {
-            tokens.push(Token {
+            self.tokens.push(Token {
                 kind,
                 role,
                 item_end: false,
                 call_end: None,
-                block_depth: blocks,
+                block_depth: self.blocks,
                 start,
                 text,
             });
         }
-    });
-    tokens
+    }
 }
 
 impl Projection<'_> {
@@ -321,6 +336,10 @@ impl Projection<'_> {
                 }
             }
             let token = self.tokens[index];
+            if token.kind == SyntaxKind::WHITESPACE {
+                index += 1;
+                continue;
+            }
             self.covered_until = token.end();
             let context = self.contexts.last().expect("root context");
             // Statements in a block argument keep the call layer, but have
@@ -331,10 +350,6 @@ impl Projection<'_> {
                 } else {
                     context.region
                 };
-            if token.kind == SyntaxKind::WHITESPACE {
-                index += 1;
-                continue;
-            }
             if matches!(
                 token.kind,
                 SyntaxKind::COMMENT | SyntaxKind::INNER_DOC_COMMENT | SyntaxKind::OUTER_DOC_COMMENT
@@ -353,6 +368,12 @@ impl Projection<'_> {
                 };
                 self.leaf(index, scopes);
                 self.close(token.end());
+                index += 1;
+                continue;
+            }
+            // Delimiters that did not close a context have no operator or name role.
+            if matches!(token.text, "," | ";" | "(" | ")" | "{" | "}" | "[" | "]") {
+                self.leaf(index, punctuation(token.text));
                 index += 1;
                 continue;
             }

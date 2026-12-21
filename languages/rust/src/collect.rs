@@ -4,7 +4,7 @@ use lumink_core::{ByteRange, Mode, SemanticToken, SyntaxMode, TokenStreams};
 use ra_ap_parser::{Edition, LexedStr, StrStep, SyntaxKind, TopEntryPoint};
 use ra_ap_syntax::{AstNode, NodeOrToken, ast};
 
-use crate::{RustError, RustSession, semantic, session, syntax, vscode};
+use crate::{RustError, RustSession, events, semantic, session, syntax, vscode};
 
 pub(super) fn tokens(
     source: &str,
@@ -71,23 +71,28 @@ pub(super) struct Input<'a> {
     tree: Option<ast::SourceFile>,
 }
 
-pub(super) enum Event {
-    Enter(SyntaxKind),
-    Token(SyntaxKind, ByteRange),
-    Exit,
+pub(super) trait Sink {
+    fn reserve(&mut self, tokens: usize);
+    fn enter(&mut self, kind: SyntaxKind);
+    fn exit(&mut self);
+    fn token(&mut self, kind: SyntaxKind, range: ByteRange);
 }
 
 impl Input<'_> {
-    pub fn walk(self, mut emit: impl FnMut(Event)) {
+    pub fn walk(self, sink: &mut impl Sink) {
+        if self.tree.is_none() && !events::script(self.source) {
+            events::walk(self.source, sink);
+            return;
+        }
         // Count bytes from the lossless stream. Joint punctuation and tuple
         // fields like x.0.1 can consume more or fewer lexer tokens than they emit.
         let mut start = 0;
         let mut step = |step: StrStep<'_>| match step {
-            StrStep::Enter { kind } => emit(Event::Enter(kind)),
-            StrStep::Exit => emit(Event::Exit),
+            StrStep::Enter { kind } => sink.enter(kind),
+            StrStep::Exit => sink.exit(),
             StrStep::Token { kind, text } => {
                 let end = start + text.len() as u32;
-                emit(Event::Token(kind, (start..end).into()));
+                sink.token(kind, (start..end).into());
                 start = end;
             }
             // Diagnostics consume no bytes. Recovery nodes and tokens still flow through.
@@ -141,6 +146,11 @@ mod tests {
     #[test]
     fn event_spans_match_the_tree_at_each_edit_boundary() {
         let cases = [
+            "\r\n---cargo\n[dependencies]\n---\nfn after() {}\n// trailing",
+            "#! [no_std]\nfn a() {} /* gap */ fn b() { let _ = a /* */ ::<T> (1); }",
+            "#![allow(unused)]\nfn f<'r#gen>(x: &'r#gen str) { g!(a::<B<C>>(x)); }",
+            "fn f() { a. /* gap */ 0.1; x += a.0. /* comment */ await; } // é",
+            "k#fn f(r#type: u32) { let _ = r#type; }\nfn after() {}",
             "#!/usr/bin/env rust-script\r\n//! 🦀\r\n#[a::b(nested(名, r#gen))]\nfn f() {}",
             "fn f(S { ref x, y: z }: S) { let _ = S { x, y: a::b::<Vec<Vec<u8>>>(z) }; }",
             "fn f() { a.0.1.2 += b.0.await; n >>= 1; x..=y; t.1e0; /* a /* b */ c */ }",

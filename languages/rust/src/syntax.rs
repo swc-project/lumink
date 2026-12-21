@@ -3,7 +3,7 @@
 use lumink_core::{ByteRange, Capture, CaptureId};
 use ra_ap_syntax::{Edition, SyntaxKind, T};
 
-use crate::collect::{Event, Input};
+use crate::collect::{Input, Sink};
 use crate::literal::Literal;
 
 vocabulary!(Kind, pub(super) CAPTURE_NAMES, {
@@ -36,14 +36,23 @@ vocabulary!(Kind, pub(super) CAPTURE_NAMES, {
     Operator => "operator",
 });
 
+// Only the outermost attribute argument list treats keys as attributes.
+#[derive(Clone, Copy, Default, PartialEq)]
+enum Attribute {
+    #[default]
+    Outside,
+    Path,
+    Arguments,
+    Nested,
+}
+
 #[derive(Clone, Copy, Default)]
 struct Context {
     type_role: Option<Kind>,
-    attribute: bool,
+    attribute: Attribute,
     parameter: bool,
     token_tree: bool,
     macro_definition: bool,
-    attribute_tree_depth: u32,
     has_colon: bool,
 }
 
@@ -51,12 +60,14 @@ impl Context {
     fn enter(mut self, kind: SyntaxKind) -> Self {
         self.has_colon = false;
         match kind {
-            SyntaxKind::ATTR => self.attribute = true,
+            SyntaxKind::ATTR => self.attribute = Attribute::Path,
             SyntaxKind::TOKEN_TREE => {
                 self.token_tree = true;
-                if self.attribute {
-                    self.attribute_tree_depth += 1;
-                }
+                self.attribute = match self.attribute {
+                    Attribute::Outside => Attribute::Outside,
+                    Attribute::Path => Attribute::Arguments,
+                    Attribute::Arguments | Attribute::Nested => Attribute::Nested,
+                };
             }
             SyntaxKind::MACRO_RULES | SyntaxKind::MACRO_DEF => self.macro_definition = true,
             SyntaxKind::PARAM => self.parameter = true,
@@ -76,42 +87,67 @@ impl Context {
 type Path = [(SyntaxKind, Context)];
 
 pub(super) fn collect(input: Input<'_>) -> Vec<Capture> {
-    let source = input.source;
-    let mut captures = Vec::new();
-    let mut path: Vec<(SyntaxKind, Context)> = Vec::new();
-    let mut previous = [SyntaxKind::EOF; 3];
-    input.walk(|event| match event {
-        Event::Enter(kind) => {
-            let outer = path
-                .last()
-                .map_or(Context::default(), |&(_, context)| context);
-            path.push((kind, outer.enter(kind)));
+    let mut collector = Collector {
+        source: input.source,
+        captures: Vec::new(),
+        path: Vec::new(),
+        previous: [SyntaxKind::EOF; 3],
+    };
+    input.walk(&mut collector);
+    collector.captures
+}
+
+struct Collector<'s> {
+    source: &'s str,
+    captures: Vec<Capture>,
+    path: Vec<(SyntaxKind, Context)>,
+    previous: [SyntaxKind; 3],
+}
+
+impl Sink for Collector<'_> {
+    fn reserve(&mut self, tokens: usize) {
+        self.captures.reserve(tokens);
+    }
+
+    fn enter(&mut self, kind: SyntaxKind) {
+        let outer = self
+            .path
+            .last()
+            .map_or(Context::default(), |&(_, context)| context);
+        self.path.push((kind, outer.enter(kind)));
+    }
+
+    fn exit(&mut self) {
+        self.path.pop();
+    }
+
+    fn token(&mut self, kind: SyntaxKind, range: ByteRange) {
+        if kind == SyntaxKind::WHITESPACE {
+            return;
         }
-        Event::Exit => {
-            path.pop();
+        // In both record patterns and expressions a direct colon precedes
+        // the value. A colon inside an attribute or a nested path doesn't count.
+        if kind == T![:]
+            && let Some((SyntaxKind::RECORD_EXPR_FIELD | SyntaxKind::RECORD_PAT_FIELD, context)) =
+                self.path.last_mut()
+        {
+            context.has_colon = true;
         }
-        Event::Token(kind, range) => {
-            // In both record patterns and expressions a direct colon precedes
-            // the value. A colon inside an attribute or a nested path doesn't count.
-            let token = Token { kind, source, range };
-            if kind == T![:]
-                && let Some((SyntaxKind::RECORD_EXPR_FIELD | SyntaxKind::RECORD_PAT_FIELD, context)) = path.last_mut()
-            {
-                context.has_colon = true;
-            }
-            if let Some(role) = classify(token, &path, previous) {
-                push(&mut captures, range, role);
-                if matches!(role, Kind::String) {
-                    add_escapes(&mut captures, kind, token.text(), range.start);
-                }
-            }
-            if !kind.is_trivia() {
-                previous.rotate_left(1);
-                previous[2] = kind;
+        let token = Token {
+            kind,
+            source: self.source,
+            range,
+        };
+        if let Some(role) = classify(token, &self.path, self.previous) {
+            push(&mut self.captures, range, role);
+            if matches!(role, Kind::String) {
+                add_escapes(&mut self.captures, kind, token.text(), range.start);
             }
         }
-    });
-    captures
+        if !kind.is_trivia() {
+            self.previous = [self.previous[1], self.previous[2], kind];
+        }
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -153,7 +189,7 @@ fn classify(token: Token<'_>, path: &Path, previous: [SyntaxKind; 3]) -> Option<
         T![Self] => return Some(Kind::Type),
         _ => {}
     }
-    if context.attribute && matches!(kind, IDENT | T![cfg] | T![cfg_attr]) {
+    if context.attribute != Attribute::Outside && matches!(kind, IDENT | T![cfg] | T![cfg_attr]) {
         return Some(attribute_name(token.text(), context, ancestors));
     }
     if kind.is_keyword(Edition::CURRENT) {
@@ -280,7 +316,7 @@ fn attribute_name(text: &str, context: Context, ancestors: &Path) -> Kind {
         if is_primitive(text) {
             return Kind::BuiltinType;
         }
-        if context.attribute_tree_depth > 1 {
+        if context.attribute == Attribute::Nested {
             return convention(text, Kind::Variable);
         }
         if text
@@ -360,7 +396,7 @@ fn punctuation(token: Token<'_>, parent: SyntaxKind, context: Context) -> Option
         T![$] if context.token_tree => Kind::Variable,
         T![!] if parent == SyntaxKind::MACRO_CALL => Kind::Macro,
         T![!] if parent == SyntaxKind::MACRO_RULES => Kind::Keyword,
-        T![!] if context.attribute => return None,
+        T![!] if context.attribute != Attribute::Outside => return None,
         T![_] => return None,
         _ => Kind::Operator,
     })

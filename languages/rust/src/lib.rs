@@ -8,7 +8,6 @@ use lumink_core::{Language, LanguageMetadata, Mode, SyntaxMode, TokenStreams};
 macro_rules! vocabulary {
     ($(#[$meta:meta])* $kind:ident, $visibility:vis $names:ident, {$($variant:ident => $name:literal),+ $(,)?}) => {
         $(#[$meta])*
-        #[repr(u32)]
         #[derive(Clone, Copy, Debug)]
         enum $kind { $($variant),+ }
         $visibility const $names: &[&str] = &[$($name),+];
@@ -17,6 +16,7 @@ macro_rules! vocabulary {
 
 mod collect;
 mod defaults;
+mod events;
 mod literal;
 mod semantic;
 mod session;

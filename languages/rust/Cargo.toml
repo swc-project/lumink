@@ -12,6 +12,7 @@ include = ["src/**", "licenses/**", "LICENSE-MIT", "LICENSE-APACHE"]
 [dependencies]
 lumink-core.workspace = true
 lumink-scope-macros.workspace = true
+ra-ap-rustc_lexer = "=0.180.0"
 ra_ap_base_db = { version = "=0.0.370", default-features = false }
 ra_ap_hir = { version = "=0.0.370", default-features = false }
 ra_ap_ide = { version = "=0.0.370", default-features = false }

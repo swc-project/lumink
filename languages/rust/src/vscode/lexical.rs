@@ -8,7 +8,6 @@ impl Projection<'_> {
     pub(super) fn word(&mut self, index: usize, region: Region) -> bool {
         let token = self.tokens[index];
         let text = token.text;
-        self.covered_until = token.end();
         let identifier = token.kind == SyntaxKind::IDENT;
         if !identifier
             && (!text
@@ -99,16 +98,16 @@ impl Projection<'_> {
             self.leaf(index, scopes!("entity.name.function.rust"));
             return true;
         }
-        if region.types() && type_name(text) && next.starts_with('<') {
+        if region.types() && next.starts_with('<') && type_name(text) {
             self.enter(token, Region::Type, scopes!());
             self.leaf(index, scopes!("entity.name.type.rust"));
             return true;
         }
-        if region.keywords() {
-            if region.constants() && matches!(text, "true" | "false") {
-                self.leaf(index, scopes!("constant.language.bool.rust"));
-                return true;
-            }
+        if region.constants() && matches!(text, "true" | "false") {
+            self.leaf(index, scopes!("constant.language.bool.rust"));
+            return true;
+        }
+        if region == Region::Root {
             let scopes = keyword(text);
             if !scopes.is_empty() {
                 self.leaf(index, scopes);
@@ -116,8 +115,8 @@ impl Projection<'_> {
             }
         }
         if matches!(region, Region::Use | Region::Function)
-            && namespace_name(text)
             && next.starts_with("::")
+            && namespace_name(text)
         {
             self.leaf(index, scopes!("entity.name.namespace.rust"));
             return true;
@@ -139,7 +138,7 @@ impl Projection<'_> {
                 return true;
             }
         }
-        if region.functions() && namespace_name(text) && next.starts_with('!') {
+        if region.functions() && next.starts_with('!') && namespace_name(text) {
             self.add(
                 (token.start..token.end() + 1).into(),
                 scopes!("meta.macro.rust"),
@@ -155,7 +154,7 @@ impl Projection<'_> {
             self.covered_until = token.end() + 1;
             return true;
         }
-        if region.functions() && namespace_name(text) && next.starts_with("::") {
+        if region.functions() && next.starts_with("::") && namespace_name(text) {
             self.leaf(index, scopes!("entity.name.namespace.rust"));
             return true;
         }
