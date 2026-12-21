@@ -1,17 +1,17 @@
 name: CodSpeed Benchmarks
 
-# For a pull request, the `changes` job selects only the benchmarks that the
-# change can affect: the benchmarks that use a changed crate, directly or
-# through other crates. A scheduled hourly run on `main` measures every
-# benchmark on both architectures when `main` has benchmark-affecting commits
-# since the last complete baseline, and skips otherwise. A manual run always
-# measures every benchmark on both architectures. See
-# .github/scripts/codspeed-changes.mjs and .github/scripts/codspeed-baseline.mjs.
+# Keep both instruments in one workflow so CodSpeed aggregates their reports.
+# Pull requests simulate affected targets and also measure wall time if labeled
+# Codspeed. Pushes to main refresh the full simulation baseline. The hourly
+# schedule refreshes both walltime baselines only after relevant changes.
+# Manual runs measure all targets with both instruments.
 #
 # Free GitHub-hosted runners build the benchmarks. The CodSpeed Macro Runners,
 # which bill by the minute, only run them.
 
 on:
+  push:
+    branches: [main]
   pull_request:
     types: [opened, reopened, synchronize, labeled]
   schedule:
@@ -23,16 +23,14 @@ on:
 permissions:
   contents: read
 
-# A pull request event that the `changes` job skips, for example a label other
-# than `Codspeed`, gets its own group. Otherwise it would cancel a measurement
-# in progress and measure nothing in its place.
+# Unrelated labels must not cancel a measurement. Keep pushes independent of
+# the scheduled and manual walltime runs on main.
 concurrency:
   group: >-
     ${{
-      (github.event_name == 'pull_request' &&
-      (!contains(github.event.pull_request.labels.*.name, 'Codspeed') ||
-      (github.event.action == 'labeled' && github.event.label.name != 'Codspeed')))
-      && format('codspeed-skipped-{0}', github.run_id)
+      (github.event_name == 'push' ||
+      (github.event.action == 'labeled' && github.event.label.name != 'Codspeed'))
+      && format('codspeed-run-{0}', github.run_id)
       || format('codspeed-{0}', github.event.pull_request.number || github.ref)
     }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -40,10 +38,7 @@ concurrency:
 jobs:
   changes:
     name: Select benchmarks
-    if: >-
-      github.event_name != 'pull_request' ||
-      (contains(github.event.pull_request.labels.*.name, 'Codspeed') &&
-      (github.event.action != 'labeled' || github.event.label.name == 'Codspeed'))
+    if: github.event.action != 'labeled' || github.event.label.name == 'Codspeed'
     permissions:
       contents: read
       actions: read
@@ -65,22 +60,59 @@ jobs:
         env:
           RUSTUP_TOOLCHAIN: stable
           EVENT_NAME: ${{ github.event_name }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ github.event_name == 'schedule' && secrets.GITHUB_TOKEN || '' }}
         run: |
-          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
-            node .github/scripts/codspeed-changes.mjs --all
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            node .github/scripts/codspeed-changes.mjs --base HEAD^1
           elif [ "$EVENT_NAME" = "schedule" ]; then
             node .github/scripts/codspeed-baseline.mjs
           else
-            node .github/scripts/codspeed-changes.mjs --base HEAD^1
+            node .github/scripts/codspeed-changes.mjs --all
           fi
+
+  profile-perf:
+    name: Profile performance (CPU simulation)
+    needs: changes
+    if: github.event_name != 'schedule' && needs.changes.outputs.bench-args != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - &rust
+        uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
+      - &install-codspeed
+        name: Install cargo-codspeed
+        uses: taiki-e/install-action@8ec25d6ca4de8cb6c8261af8377a9b9bab4fa112 # v2.91.5
+        with:
+          tool: cargo-codspeed@6.2.0
+      - &fetch-corpus
+        name: Fetch benchmark inputs
+        run: cargo run --locked -p lumink-benchmarks --example fetch_corpus
+      # The selector only emits --bench arguments from its fixed TARGETS list.
+      - name: Build simulation benchmarks
+        env:
+          BENCH_ARGS: ${{ needs.changes.outputs.bench-args }}
+        run: |
+          read -ra args <<< "$BENCH_ARGS"
+          cargo codspeed build --locked -m simulation -p lumink-benchmarks --features codspeed "${args[@]}"
+      - name: Run CPU simulation
+        uses: CodSpeedHQ/action@01e9a8a1ba73bc29137fe35fcee980e6c565fe16 # v5.8.3
+        with:
+          mode: simulation
+          run: cargo codspeed run -m simulation -p lumink-benchmarks ${{ needs.changes.outputs.bench-args }}
 
   # The build runner of each architecture uses the Ubuntu release of its Macro
   # Runner, so the binaries link against the same glibc.
   build:
     name: Build walltime benchmarks (${{ matrix.arch }})
     needs: changes
-    if: needs.changes.outputs.bench-args != ''
+    if: >-
+      needs.changes.outputs.bench-args != '' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' ||
+      contains(github.event.pull_request.labels.*.name, 'Codspeed'))
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     strategy:
@@ -92,27 +124,18 @@ jobs:
           - arch: arm64
             runner: ubuntu-22.04-arm
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-      - uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
-      - name: Install cargo-codspeed
-        uses: taiki-e/install-action@8ec25d6ca4de8cb6c8261af8377a9b9bab4fa112 # v2.91.5
-        with:
-          tool: cargo-codspeed@6.2.0
+      - *checkout
+      - *rust
+      - *install-codspeed
       # The build script embeds the corpus in the benchmarks, so the Macro
       # Runners do not need the inputs.
-      - name: Fetch benchmark inputs
-        run: cargo run --locked -p lumink-benchmarks --example fetch_corpus
-      # codspeed-changes.mjs makes `bench-args` only from the fixed target
-      # names in its TARGETS list.
+      - *fetch-corpus
       - name: Build walltime benchmarks
         env:
           BENCH_ARGS: ${{ needs.changes.outputs.bench-args }}
-        # Split BENCH_ARGS into one argument for each word.
         run: |
-          # shellcheck disable=SC2086
-          cargo codspeed build --locked -m walltime -p lumink-benchmarks --features codspeed $BENCH_ARGS
+          read -ra args <<< "$BENCH_ARGS"
+          cargo codspeed build --locked -m walltime -p lumink-benchmarks --features codspeed "${args[@]}"
       # Artifacts do not keep the executable bit, so pack the binaries in a
       # tarball. Keep the debug info: CodSpeed uses it for profiles.
       - name: Pack walltime benchmarks
@@ -139,18 +162,13 @@ jobs:
       matrix:
         arch: [x86_64, arm64]
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
+      - *checkout
       # `cargo codspeed run` reads `cargo metadata`, so it needs the toolchain.
       # It does not compile, so the build cache is not necessary.
       - uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
         with:
           cache: false
-      - name: Install cargo-codspeed
-        uses: taiki-e/install-action@8ec25d6ca4de8cb6c8261af8377a9b9bab4fa112 # v2.91.5
-        with:
-          tool: cargo-codspeed@6.2.0
+      - *install-codspeed
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: codspeed-walltime-${{ matrix.arch }}
