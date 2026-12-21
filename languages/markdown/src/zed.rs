@@ -1,9 +1,9 @@
 //! Project Markdown source structure into Zed's Markdown capture vocabulary.
 
-use crate::parser::{
+use lumink_core::{Capture, CaptureId};
+use markdown_tree::{
     ReferenceKind, SourceLine, Span, SyntaxCursor, SyntaxKind, SyntaxPart, SyntaxRole, SyntaxView,
 };
-use lumink_core::{Capture, CaptureId};
 
 pub(crate) const CAPTURE_NAMES: &[&str] = &[
     "text",
