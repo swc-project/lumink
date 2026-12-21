@@ -1,6 +1,6 @@
 //! Native Markdown highlighting over the SWC Markdown parser.
 //!
-//! VS Code scope stacks are projected from parser events. Zed uses the syntax tree.
+//! Zed captures and VS Code scope stacks are projections of parser events.
 //! Markdown supplies no semantic tokens. Opt-in collection reports borrowed
 //! fence bodies. The high-level dispatcher chooses and invokes child languages.
 
@@ -82,20 +82,10 @@ fn collect(
                 semantic: Vec::new(),
             }
         }
-        (_, SyntaxMode::Zed) => {
-            let options = markdown_tree::ParseOptions {
-                dialect: markdown_tree::Dialect::Extended,
-                ..Default::default()
-            };
-            let document = markdown_tree::parse_with_options(source, options);
-            if let Some(regions) = input.regions {
-                embedded::collect(source, &document.blocks, regions);
-            }
-            TokenStreams::Zed {
-                captures: zed::project(source, &document.syntax()),
-                semantic: Vec::new(),
-            }
-        }
+        (_, SyntaxMode::Zed) => TokenStreams::Zed {
+            captures: zed::project(input),
+            semantic: Vec::new(),
+        },
         (_, SyntaxMode::Vscode) => TokenStreams::Vscode {
             syntax: vscode::project(input).map_err(MarkdownError::Syntax)?,
             semantic: Vec::new(),

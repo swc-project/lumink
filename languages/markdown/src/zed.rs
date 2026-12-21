@@ -1,9 +1,13 @@
 //! Project Markdown source structure into Zed's Markdown capture vocabulary.
 
-use lumink_core::{Capture, CaptureId};
-use markdown_tree::{
-    ReferenceKind, SourceLine, Span, SyntaxCursor, SyntaxKind, SyntaxPart, SyntaxRole, SyntaxView,
+use std::collections::VecDeque;
+
+use crate::Input;
+use crate::parser::{
+    Event, EventKind, ReferenceKind, SourceLine, Span, SyntaxKind, SyntaxPart, SyntaxRole,
+    span_text,
 };
+use lumink_core::{Capture, CaptureId};
 
 pub(crate) const CAPTURE_NAMES: &[&str] = &[
     "text",
@@ -31,335 +35,308 @@ const STRONG: CaptureId = CaptureId(8);
 const LITERAL: CaptureId = CaptureId(9);
 const STRIKETHROUGH: CaptureId = CaptureId(10);
 
-pub(crate) fn project(source: &str, root: &SyntaxCursor<'_>) -> Vec<Capture> {
-    let mut captures = Captures::default();
+pub(super) fn project(input: Input<'_, '_>) -> Vec<Capture> {
+    let mut projection = Projection {
+        source: input.source,
+        ..Projection::default()
+    };
     let mut fields = Vec::new();
-    root.for_each_child(|block| {
-        project_node(source, &block, &mut fields, &mut captures);
-        captures.finish_block();
-    });
-    captures.output
+    input.parse(|event| projection.event(event, &mut fields));
+    projection.finish()
 }
 
 #[derive(Default)]
-struct Captures {
-    output: Vec<Capture>,
-    prefixes: Vec<Span>,
-    next: usize,
+struct Projection<'a> {
+    source: &'a str,
+    captures: Vec<Capture>,
+    prefixes: VecDeque<Span>,
+    targets: Vec<LinkTarget>,
+    row_cursor: u32,
+    table_separator: Option<Span>,
 }
 
-impl Captures {
-    // Each container covers consecutive physical lines. The outer container
-    // supplies one slot per continuation line, including empty slots for lazy
-    // continuations. Nested containers only extend the corresponding prefix.
-    fn container(&mut self, lines: impl Iterator<Item = SourceLine>) {
-        let mut i = self.next;
-        for line in lines.skip(1) {
-            let start = line.raw.start;
-            while self.prefixes.get(i).is_some_and(|p| p.start < start) {
-                i += 1;
+impl Projection<'_> {
+    fn event(&mut self, event: Event<'_>, fields: &mut Vec<SyntaxPart>) {
+        use EventKind::{End, Start, Token};
+
+        let span = event.span;
+        match event.kind {
+            Start(SyntaxKind::Paragraph) => self.block(span, TEXT),
+            Start(SyntaxKind::Table) => {
+                self.block(span, TEXT);
+                self.table_separator = event
+                    .parts(fields)
+                    .iter()
+                    .find(|p| p.role == SyntaxRole::Separator)
+                    .map(|p| p.span);
             }
-            if i == self.prefixes.len() {
-                self.prefixes.push(Span::new(start, start));
+            Start(SyntaxKind::Row { .. }) => self.row_cursor = span.start,
+            Start(SyntaxKind::Cell) => {
+                // Only the gaps between cells can contain unescaped pipes.
+                self.table_markers(Span::from(self.row_cursor..span.start));
+                self.row_cursor = span.end;
             }
-            let prefix = &mut self.prefixes[i];
-            debug_assert_eq!(prefix.start, start);
-            if !line.lazy {
-                prefix.end = prefix.end.max(line.content.start);
+            End(SyntaxKind::Row { header }) => {
+                self.table_markers(Span::from(self.row_cursor..span.end));
+                if header && let Some(separator) = self.table_separator.take() {
+                    self.table_markers(separator);
+                }
             }
-            i += 1;
+            Start(SyntaxKind::Heading { setext, .. }) => {
+                self.block(span, TITLE);
+                if setext
+                    && let Some(marker) = event
+                        .parts(fields)
+                        .iter()
+                        .find(|part| part.role == SyntaxRole::Marker)
+                {
+                    let paragraph = Span::from(span.start..marker.span.start);
+                    self.emit(paragraph, TEXT);
+                    self.emit(paragraph, TITLE);
+                }
+            }
+            Token(SyntaxKind::ThematicBreak) => self.block(span, TITLE),
+            Token(SyntaxKind::Code { fenced: false }) => {
+                let end = trailing_blank_lines(self.source, span.end);
+                self.block(Span::from(span.start..end), TEXT);
+                self.continuations(event.lines().iter().copied());
+            }
+            Start(SyntaxKind::Quote | SyntaxKind::Alert | SyntaxKind::ListItem) => {
+                self.container(event, event.parts(fields));
+            }
+            Start(SyntaxKind::LinkDefinition) => {
+                self.block(span, LINK_TEXT);
+                if let Some(uri) = destination(self.source, event.parts(fields)) {
+                    self.emit(uri, LINK_URI);
+                }
+            }
+            Start(SyntaxKind::Link { image, reference }) => {
+                self.emit(span, LINK_TEXT);
+                let parts = event.parts(fields);
+                let target = if let Some(label) = parts.iter().find(|p| p.role == SyntaxRole::Label)
+                {
+                    if !image {
+                        self.emit(label.span, LINK_TEXT);
+                    }
+                    LinkTarget::new(self.source, parts, label.span, reference)
+                } else {
+                    LinkTarget::None
+                };
+                self.targets.push(target);
+            }
+            End(SyntaxKind::Link { .. }) => self.end_link(),
+            Token(SyntaxKind::Autolink) if span_text(self.source, span).starts_with('<') => {
+                self.emit(span, LINK_URI);
+            }
+            Token(SyntaxKind::Code { fenced: true }) => self.fence(event, event.parts(fields)),
+            Token(SyntaxKind::FootnoteReference) => {
+                self.emit(span, LINK_TEXT);
+                self.emit(Span::from(span.start + 1..span.end - 1), LINK_TEXT);
+            }
+            Start(SyntaxKind::Emphasis) => self.emit(span, EMPHASIS),
+            Start(SyntaxKind::Strong) => self.emit(span, STRONG),
+            Start(SyntaxKind::Delete) => self.emit(span, STRIKETHROUGH),
+            Token(SyntaxKind::CodeSpan) => self.emit(span, LITERAL),
+            _ => {}
         }
     }
 
-    // Blocks are visited in source order. Only look ahead through this block.
-    fn prefix_end(&self, offset: usize) -> usize {
-        for prefix in &self.prefixes[self.next..] {
-            if prefix.start == offset {
-                return prefix.end;
-            }
-            if prefix.start > offset {
-                break;
+    fn container(&mut self, event: Event<'_>, parts: &[SyntaxPart]) {
+        if let Some(marker) = parts.iter().find(|part| part.role == SyntaxRole::Marker) {
+            let mut end = marker.span.end;
+            if event.kind == EventKind::Start(SyntaxKind::ListItem) {
+                while self
+                    .source
+                    .as_bytes()
+                    .get(end as usize)
+                    .is_some_and(is_space)
+                {
+                    end += 1;
+                }
+                self.emit(Span::from(marker.span.start..end), LIST_MARKER);
+            } else {
+                if self
+                    .source
+                    .as_bytes()
+                    .get(end as usize)
+                    .is_some_and(is_space)
+                {
+                    end += 1;
+                }
+                self.emit(Span::from(event.span.start..end), PUNCTUATION);
             }
         }
-        offset
+        if let Some(lines) = event.container_lines() {
+            self.continuations(lines);
+        }
     }
 
-    fn block(&mut self, source: &str, span: Span, kind: CaptureId) {
+    fn end_link(&mut self) {
+        // Nested images and formatting in the label precede the target.
+        match self.targets.pop().unwrap() {
+            LinkTarget::Reference(target) => self.emit(target, LINK_TEXT),
+            LinkTarget::Inline { open, uri, close } => {
+                self.emit(open, LINK_URI);
+                if let Some(uri) = uri {
+                    self.emit(uri, LINK_URI);
+                }
+                self.emit(close, LINK_URI);
+            }
+            LinkTarget::None => {}
+        }
+    }
+
+    fn table_markers(&mut self, span: Span) {
+        for (offset, byte) in span_text(self.source, span).bytes().enumerate() {
+            if matches!(byte, b'|' | b'-') {
+                let start = span.start + offset as u32;
+                self.emit(Span::from(start..start + 1), PUNCTUATION);
+            }
+        }
+    }
+
+    fn block(&mut self, span: Span, kind: CaptureId) {
         // Zed includes the final line ending and the next container prefix.
         let end = span.end
-            + match &source.as_bytes()[span.end..] {
+            + match &self.source.as_bytes()[span.end as usize..] {
                 [b'\r', b'\n', ..] => 2,
                 [b'\r' | b'\n', ..] => 1,
                 _ => 0,
             };
-        self.emit(Span::new(span.start, self.prefix_end(end)), kind);
+        self.emit(Span::from(span.start..self.prefix_end(end)), kind);
     }
 
-    fn finish_block(&mut self) {
-        for i in self.next..self.prefixes.len() {
-            self.push(self.prefixes[i], PUNCTUATION);
+    fn fence(&mut self, event: Event<'_>, parts: &[SyntaxPart]) {
+        let mut markers = parts.iter().filter(|part| part.role == SyntaxRole::Marker);
+        if let Some(opening) = markers.next() {
+            self.emit(Span::from(event.span.start..opening.span.end), EMBEDDED);
         }
-        self.prefixes.clear();
-        self.next = 0;
-    }
-
-    fn emit(&mut self, span: Span, kind: CaptureId) {
-        if span.start >= span.end {
-            return;
+        if let Some(info) = parts.iter().find(|part| part.role == SyntaxRole::Info) {
+            self.emit(info.span, EMBEDDED);
         }
-        while let Some(&prefix) = self.prefixes.get(self.next)
-            && (prefix.start < span.start || prefix.start == span.start && prefix.end > span.end)
+        if let Some(closing) = markers.next()
+            && let Some(last) = event.surface_lines().last()
         {
-            self.next += 1;
-            self.push(prefix, PUNCTUATION);
+            let start = self.prefix_end(last.raw.start);
+            self.emit(
+                Span::from(start.min(closing.span.start)..closing.span.end),
+                EMBEDDED,
+            );
         }
-        self.push(span, kind);
     }
 
-    fn push(&mut self, span: Span, kind: CaptureId) {
-        if span.start >= span.end {
-            return;
-        }
-        self.output.push(Capture {
-            // Lumink checks that the source fits u32 before collection.
-            range: (span.start as u32..span.end as u32).into(),
-            kind,
-        });
-    }
-}
-
-fn project_node(
-    source: &str,
-    node: &SyntaxCursor<'_>,
-    fields: &mut Vec<SyntaxPart>,
-    captures: &mut Captures,
-) {
-    match node.kind {
-        SyntaxKind::Paragraph => {
-            captures.block(source, node.span, TEXT);
-        }
-        SyntaxKind::Heading { setext, .. } => {
-            captures.block(source, node.span, TITLE);
-            if setext
-                && let Some(marker) = node
-                    .read(fields)
-                    .parts
-                    .iter()
-                    .find(|part| part.role == SyntaxRole::Marker)
-            {
-                let paragraph = Span::new(node.span.start, marker.span.start);
-                captures.emit(paragraph, TEXT);
-                captures.emit(paragraph, TITLE);
+    // Each open container describes the same consecutive physical rows as its
+    // parent. Keep one slot per future row, widening prefixes as we descend.
+    fn continuations(&mut self, lines: impl Iterator<Item = SourceLine>) {
+        let mut index = 0;
+        for line in lines.skip(1) {
+            let start = line.raw.start;
+            let end = if line.lazy { start } else { line.content.start };
+            while self.prefixes.get(index).is_some_and(|s| s.start < start) {
+                index += 1;
             }
-        }
-        SyntaxKind::ThematicBreak => {
-            captures.block(source, node.span, TITLE);
-        }
-        SyntaxKind::Code { fenced: false } => {
-            captures.container(node.lines().iter().copied());
-            let end = trailing_blank_lines(source, node.span.end);
-            let span = Span::new(node.span.start, end);
-            captures.block(source, span, TEXT);
-        }
-        SyntaxKind::Quote | SyntaxKind::Alert => {
-            if let Some(lines) = node.container_lines() {
-                captures.container(lines);
+            if let Some(prefix) = self.prefixes.get_mut(index) {
+                debug_assert_eq!(prefix.start, start);
+                prefix.end = prefix.end.max(end);
+            } else {
+                self.prefixes.push_back(Span { start, end });
             }
-            if let Some(marker) = node
-                .read(fields)
-                .parts
-                .iter()
-                .find(|part| part.role == SyntaxRole::Marker)
-            {
-                let mut end = marker.span.end;
-                if source.as_bytes().get(end).is_some_and(is_space) {
-                    end += 1;
-                }
-                captures.emit(Span::new(node.span.start, end), PUNCTUATION);
-            }
+            index += 1;
         }
-        SyntaxKind::ListItem => {
-            if let Some(lines) = node.container_lines() {
-                captures.container(lines);
-            }
-            if let Some(marker) = node
-                .read(fields)
-                .parts
-                .iter()
-                .find(|part| part.role == SyntaxRole::Marker)
-            {
-                let mut end = marker.span.end;
-                while source.as_bytes().get(end).is_some_and(is_space) {
-                    end += 1;
-                }
-                captures.emit(Span::new(marker.span.start, end), LIST_MARKER);
-            }
-        }
-        SyntaxKind::Table => {
-            captures.block(source, node.span, TEXT);
-            project_table(source, node, fields, captures);
-            return;
-        }
-        SyntaxKind::LinkDefinition => {
-            captures.block(source, node.span, LINK_TEXT);
-            if let Some(span) = destination(source, node.read(fields).parts) {
-                captures.emit(span, LINK_URI);
-            }
-            // Escapes and entities inside definition fields have no Zed captures.
-            return;
-        }
-        SyntaxKind::Link { image, reference } => {
-            project_link(source, node, fields, image, reference, captures);
-            return;
-        }
-        SyntaxKind::Autolink if node.span.text(source).starts_with('<') => {
-            captures.emit(node.span, LINK_URI);
-        }
-        SyntaxKind::Code { fenced: true } => project_fence(source, &node.read(fields), captures),
-        SyntaxKind::FootnoteReference => {
-            captures.emit(node.span, LINK_TEXT);
-            captures.emit(Span::new(node.span.start + 1, node.span.end - 1), LINK_TEXT);
-        }
-        SyntaxKind::Emphasis => captures.emit(node.span, EMPHASIS),
-        SyntaxKind::Strong => captures.emit(node.span, STRONG),
-        SyntaxKind::Delete => captures.emit(node.span, STRIKETHROUGH),
-        SyntaxKind::CodeSpan => captures.emit(node.span, LITERAL),
-        SyntaxKind::Text
-        | SyntaxKind::Blank
-        | SyntaxKind::HardBreak
-        | SyntaxKind::SoftBreak
-        | SyntaxKind::Escape
-        | SyntaxKind::Entity
-        | SyntaxKind::InlineHtml => return,
-        _ => {}
     }
 
-    node.for_each_child(|child| project_node(source, &child, fields, captures));
-}
-
-fn project_table(
-    source: &str,
-    table: &SyntaxCursor<'_>,
-    fields: &mut Vec<SyntaxPart>,
-    captures: &mut Captures,
-) {
-    let mut row_fields = Vec::new();
-    table.for_each_child(|row| {
-        let mut pipes = row
-            .read(&mut row_fields)
-            .parts
+    // Only leaf blocks look ahead. Subsequent captures drain the scanned rows.
+    fn prefix_end(&self, start: u32) -> u32 {
+        self.prefixes
             .iter()
-            .filter(|part| part.role == SyntaxRole::Marker)
-            .peekable();
-        row.for_each_child(|cell| {
-            while let Some(pipe) = pipes.next_if(|part| part.span.start < cell.span.start) {
-                captures.emit(pipe.span, PUNCTUATION);
-            }
-            project_node(source, &cell, fields, captures);
-        });
-        for pipe in pipes {
-            captures.emit(pipe.span, PUNCTUATION);
+            .find(|s| s.start >= start)
+            .filter(|s| s.start == start)
+            .map_or(start, |s| s.end)
+    }
+
+    fn emit(&mut self, range: Span, kind: CaptureId) {
+        if range.is_empty() {
+            return;
         }
-        // The delimiter line belongs to the table between the header and body.
-        if let SyntaxKind::Row { header: true } = row.kind
-            && let Some(part) = table
-                .read(fields)
-                .parts
-                .iter()
-                .find(|p| p.role == SyntaxRole::Separator)
+        // A wider capture goes first at a shared start. Equal keys keep
+        // regular captures ahead of the continuation punctuation.
+        while let Some(&p) = self.prefixes.front()
+            && (p.start < range.start || p.start == range.start && p.end > range.end)
         {
-            for (offset, byte) in part.span.text(source).as_bytes().iter().enumerate() {
-                if matches!(byte, b'|' | b'-') {
-                    let start = part.span.start + offset;
-                    captures.emit(Span::new(start, start + 1), PUNCTUATION);
-                }
+            self.prefixes.pop_front();
+            if !p.is_empty() {
+                self.captures.push(Capture {
+                    range: p,
+                    kind: PUNCTUATION,
+                });
             }
         }
-    });
-}
+        self.captures.push(Capture { range, kind });
+    }
 
-fn project_fence(source: &str, node: &SyntaxView<'_, '_>, captures: &mut Captures) {
-    let mut markers = node
-        .parts
-        .iter()
-        .filter(|part| part.role == SyntaxRole::Marker);
-    if let Some(opening) = markers.next() {
-        captures.emit(Span::new(node.span.start, opening.span.end), EMBEDDED);
-    }
-    if let Some(info) = node.parts.iter().find(|part| part.role == SyntaxRole::Info) {
-        captures.emit(info.span, EMBEDDED);
-    }
-    if let Some(closing) = markers.next() {
-        let line_start = source.as_bytes()[..closing.span.start]
-            .iter()
-            .rposition(|byte| matches!(byte, b'\r' | b'\n'))
-            .map_or(0, |position| position + 1);
-        let start = captures.prefix_end(line_start);
-        captures.emit(
-            Span::new(start.min(closing.span.start), closing.span.end),
-            EMBEDDED,
-        );
+    fn finish(mut self) -> Vec<Capture> {
+        for range in self.prefixes {
+            if !range.is_empty() {
+                self.captures.push(Capture {
+                    range,
+                    kind: PUNCTUATION,
+                });
+            }
+        }
+        self.captures
     }
 }
 
-fn project_link(
-    source: &str,
-    node: &SyntaxCursor<'_>,
-    fields: &mut Vec<SyntaxPart>,
-    image: bool,
-    reference: Option<ReferenceKind>,
-    captures: &mut Captures,
-) {
-    captures.emit(node.span, LINK_TEXT);
-    let parts = node.read(fields).parts;
-    let label = parts.iter().find(|part| part.role == SyntaxRole::Label);
-    if !image && let Some(label) = label {
-        captures.emit(label.span, LINK_TEXT);
-    }
-    let brackets = label.and_then(|label| {
+enum LinkTarget {
+    None,
+    Inline {
+        open: Span,
+        uri: Option<Span>,
+        close: Span,
+    },
+    Reference(Span),
+}
+
+impl LinkTarget {
+    fn new(
+        source: &str,
+        parts: &[SyntaxPart],
+        label: Span,
+        reference: Option<ReferenceKind>,
+    ) -> Self {
+        // The closing bracket of the label itself starts at label.end.
         let mut markers = parts
             .iter()
-            .filter(|part| part.role == SyntaxRole::Marker && part.span.start > label.span.end);
-        Some((markers.next()?.span, markers.next_back()?.span))
-    });
-    let target = if reference.is_none() && label.is_some() {
-        destination(source, parts)
-    } else {
-        None
-    };
-
-    // Children contribute to the label before the destination or reference.
-    node.for_each_child(|child| project_node(source, &child, fields, captures));
-    match (reference, brackets) {
-        (Some(ReferenceKind::Full), Some((open, close))) => {
-            captures.emit(Span::new(open.start, close.end), LINK_TEXT);
+            .filter(|p| p.role == SyntaxRole::Marker && p.span.start > label.end);
+        let (Some(open), Some(close)) = (markers.next(), markers.next_back()) else {
+            return Self::None;
+        };
+        match reference {
+            Some(ReferenceKind::Full) => {
+                Self::Reference(Span::from(open.span.start..close.span.end))
+            }
+            None => Self::Inline {
+                open: open.span,
+                uri: destination(source, parts),
+                close: close.span,
+            },
+            _ => Self::None,
         }
-        (None, _) => {
-            if let Some((open, _)) = brackets {
-                captures.emit(open, LINK_URI);
-            }
-            if let Some(target) = target {
-                captures.emit(target, LINK_URI);
-            }
-            if let Some((_, close)) = brackets {
-                captures.emit(close, LINK_URI);
-            }
-        }
-        _ => {}
     }
 }
 
 fn destination(source: &str, parts: &[SyntaxPart]) -> Option<Span> {
-    let mut destination = parts.iter().filter(|part| {
+    let mut fields = parts.iter().filter(|part| {
         part.role == SyntaxRole::Destination
-            || part.role == SyntaxRole::Marker && matches!(part.span.text(source), "<" | ">")
+            || part.role == SyntaxRole::Marker && matches!(span_text(source, part.span), "<" | ">")
     });
-    let first = destination.next()?;
-    let last = destination.next_back().unwrap_or(first);
-    Some(Span::new(first.span.start, last.span.end))
+    let first = fields.next()?;
+    let last = fields.next_back().unwrap_or(first);
+    Some(Span::from(first.span.start..last.span.end))
 }
 
-fn trailing_blank_lines(source: &str, mut end: usize) -> usize {
+fn trailing_blank_lines(source: &str, end: u32) -> u32 {
+    let mut end = end as usize;
     let bytes = source.as_bytes();
     while end < bytes.len() {
         let mut cursor = end;
@@ -369,11 +346,11 @@ fn trailing_blank_lines(source: &str, mut end: usize) -> usize {
         match bytes.get(cursor) {
             Some(b'\r') if bytes.get(cursor + 1) == Some(&b'\n') => end = cursor + 2,
             Some(b'\r' | b'\n') => end = cursor + 1,
-            None => return cursor,
+            None => return cursor as u32,
             _ => break,
         }
     }
-    end
+    end as u32
 }
 
 fn is_space(byte: &u8) -> bool {

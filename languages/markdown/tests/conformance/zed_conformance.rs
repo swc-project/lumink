@@ -1,12 +1,13 @@
 use std::{
+    cmp::Reverse,
     collections::{BTreeMap, BTreeSet},
     fmt::Write,
     path::Path,
 };
 
 use lumink_core::{
-    ByteRange, Language, Mode, PositionEncoding, SyntaxMode, encode_semantic_tokens, tokenize,
-    tokenize_with_syntax,
+    ByteRange, Capture, Language, Mode, PositionEncoding, SyntaxMode, TokenStreams,
+    encode_semantic_tokens, tokenize, tokenize_with_syntax,
 };
 use lumink_language_markdown::Markdown;
 use serde_json::Value;
@@ -120,6 +121,98 @@ fn every_fixture_retains_source_and_empty_semantics_in_both_syntax_modes() {
             }
         }
     }
+}
+
+// Inspect the language output before core can repair an out-of-order stream.
+fn raw_captures(source: &str) -> Vec<Capture> {
+    let TokenStreams::Zed { captures, .. } =
+        Markdown.collect_tokens(source, Mode::SyntaxOnly).unwrap()
+    else {
+        unreachable!()
+    };
+    assert!(
+        captures.is_sorted_by_key(|c| (c.range.start, Reverse(c.range.end))),
+        "out of order for {source:?}: {captures:?}"
+    );
+    captures
+}
+
+#[test]
+fn zed_captures_are_emitted_in_source_order() {
+    for input in inputs() {
+        raw_captures(&input.source);
+    }
+    for source in [
+        "> a\nlazy\n> *b*\n",
+        "> - a\n>   \n>   ```js\n>   x\n>   ```\n",
+        "    a\n    b\n\n    c\n",
+        "[*x*][id]\n\n[id]: /u\n",
+        "[**x** ![*alt*](img)](<url> \"title\")\n",
+    ] {
+        raw_captures(source);
+    }
+}
+
+#[test]
+fn setext_keeps_text_before_title_for_equal_ranges() {
+    let captures = raw_captures("*hi*\n----\n");
+    assert_eq!(captures[1].range, captures[2].range);
+    let names = Markdown.metadata().capture_names;
+    assert_eq!(names[captures[1].kind.0 as usize], "text");
+    assert_eq!(names[captures[2].kind.0 as usize], "title.markup");
+}
+
+#[test]
+fn link_targets_follow_their_nested_labels() {
+    let source = "[![*y*](img)](<u>)\n";
+    let names = Markdown.metadata().capture_names;
+    let spans: Vec<_> = raw_captures(source)
+        .iter()
+        .map(|c| {
+            (
+                names[c.kind.0 as usize],
+                &source[c.range.start as usize..c.range.end as usize],
+            )
+        })
+        .collect();
+    assert_eq!(
+        spans,
+        [
+            ("text", source),
+            ("link_text.markup", "[![*y*](img)](<u>)"),
+            ("link_text.markup", "![*y*](img)"),
+            ("link_text.markup", "![*y*](img)"),
+            ("emphasis.markup", "*y*"),
+            ("link_uri.markup", "("),
+            ("link_uri.markup", "img"),
+            ("link_uri.markup", ")"),
+            ("link_uri.markup", "("),
+            ("link_uri.markup", "<u>"),
+            ("link_uri.markup", ")"),
+        ]
+    );
+}
+
+#[test]
+fn continuation_prefixes_and_table_markers_are_emitted_once() {
+    let punctuation = |source: &str| {
+        raw_captures(source)
+            .iter()
+            .filter(|c| {
+                Markdown.metadata().capture_names[c.kind.0 as usize] == "punctuation.markup"
+            })
+            .map(|c| (c.range.start, c.range.end))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        punctuation("> -\ta\r\n>\t*b*\r\n>   - `c`\r\n>     **d**\r\n"),
+        [(0, 2), (7, 9), (14, 18), (25, 31)]
+    );
+    let table = "| *a* | `x\\|y` |\n| -- | -- |\n| | [b](c) |\n";
+    assert_eq!(
+        punctuation(table),
+        [0, 6, 15, 17, 19, 20, 22, 24, 25, 27, 29, 31, 40].map(|i| (i, i + 1))
+    );
 }
 
 #[test]

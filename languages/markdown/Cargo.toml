@@ -12,7 +12,6 @@ include = ["src/**", "LICENSE-MIT", "LICENSE-APACHE"]
 [dependencies]
 lumink-core.workspace = true
 memchr = "2"
-markdown_tree = { package = "swc_next_markdown_parser", version = "=0.10.1" }
 swc_next_markdown_parser = { version = "=0.12.0", default-features = false }
 
 [dev-dependencies]

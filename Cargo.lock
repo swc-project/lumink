@@ -1355,8 +1355,7 @@ dependencies = [
  "lumink-test-support",
  "memchr",
  "serde_json",
- "swc_next_markdown_parser 0.10.1",
- "swc_next_markdown_parser 0.12.0",
+ "swc_next_markdown_parser",
 ]
 
 [[package]]
@@ -3584,20 +3583,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "64d8ffe3a53073a2681a833c81335f9e1ab2fcde4ae99fee22ac9be8cfc7c170"
 dependencies = [
  "memchr",
-]
-
-[[package]]
-name = "swc_next_markdown_parser"
-version = "0.10.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3fe5eaad62b930f877f25bc67cc625e79fa0c5d1c40c7811adab73c8772bdb8c"
-dependencies = [
- "html-escape",
- "memchr",
- "smallvec",
- "swc_next_simd 0.10.1",
- "unicase",
- "unicode-properties",
 ]
 
 [[package]]
