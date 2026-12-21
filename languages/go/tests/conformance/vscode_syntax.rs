@@ -80,6 +80,9 @@ fn check_semantics(path: &Path) {
 #[test]
 fn syntax_selection_preserves_raw_and_lsp_semantics_for_every_fixture() {
     check_semantics(&Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/inputs"));
+    let parser_tests = Path::new(super::PARSER_DIR).join("tests");
+    check_semantics(&parser_tests.join("inputs"));
+    check_semantics(&parser_tests.join("fixtures/go/src/strings"));
 }
 
 #[test]
@@ -93,7 +96,7 @@ fn both_syntax_modes_highlight_the_source_after_a_parse_error() {
     for (text, capture, scope) in [
         ("package", "keyword", "keyword.package.go"),
         ("broken", "variable", "variable.other.go"),
-        ("结果", "variable", "variable.other.go"),
+        ("结果", "variable", "variable.other.assignment.go"),
         ("42", "number", "constant.numeric.decimal.go"),
     ] {
         let start = source.find(text).unwrap() as u32;

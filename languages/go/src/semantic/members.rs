@@ -4,16 +4,49 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 
 use super::{Analysis, SymbolId, Type, TypeId};
 
+// A direct lookup follows a single path through aliases, pointers and
+// instantiated types. Reuse the visited slots across selectors in this file.
+#[derive(Default)]
+pub(super) struct MemberPath {
+    seen: Vec<usize>,
+    generation: usize,
+}
+
+impl MemberPath {
+    fn begin(&mut self) {
+        if self.generation == usize::MAX {
+            self.seen.clear();
+            self.generation = 0;
+        }
+        self.generation += 1;
+    }
+
+    fn visit(&mut self, id: TypeId) -> bool {
+        if id >= self.seen.len() {
+            self.seen.resize(id + 1, 0);
+        }
+        std::mem::replace(&mut self.seen[id], self.generation) != self.generation
+    }
+}
+
 impl Analysis<'_> {
     pub(super) fn member(&mut self, typ: TypeId, name: &str) -> Option<(SymbolId, TypeId)> {
+        // Most selectors resolve directly or have no known receiver. Only
+        // allocate a search frontier when promotion can change the result.
+        let (direct, children) = self.direct_member(typ, name);
+        if direct.is_some() || children.is_empty() {
+            return direct;
+        }
+
         // Only the shallowest matching depth participates. Coalescing identical
         // nodes must retain multiplicity: two paths to one declaration are
         // ambiguous too. Counts above two cannot change that decision.
-        let mut level = BTreeMap::from([(typ, 1u8)]);
+        let mut level = BTreeMap::new();
+        add_children(&mut level, children, 1);
         // Interface embedding combines method sets. Repeating the same method
         // through compatible interfaces does not introduce struct promotion ambiguity.
         let is_interface = matches!(self.types[self.underlying(typ)], Type::Interface(_));
-        let mut visited = HashSet::new();
+        let mut visited = HashSet::from([typ]);
         while !level.is_empty() {
             let mut next = BTreeMap::<TypeId, u8>::new();
             let mut found = None;
@@ -28,12 +61,7 @@ impl Analysis<'_> {
                     }
                     found.get_or_insert(candidate);
                 }
-                for child in children {
-                    if !visited.contains(&child) {
-                        let count = next.entry(child).or_default();
-                        *count = (*count + paths).min(2);
-                    }
-                }
+                add_children(&mut next, children, paths);
             }
             if found.is_some() {
                 return found;
@@ -50,10 +78,10 @@ impl Analysis<'_> {
     ) -> (Option<(SymbolId, TypeId)>, Vec<TypeId>) {
         let mut current = typ;
         let mut substitutions = HashMap::new();
-        let mut visited = HashSet::new();
+        self.member_path.begin();
         let symbol = loop {
             current = self.base(current);
-            if !visited.insert(current) {
+            if !self.member_path.visit(current) {
                 return (None, Vec::new());
             }
             if let Some(&id) = self.methods.get(&current).and_then(|m| m.get(name)) {
@@ -95,5 +123,12 @@ impl Analysis<'_> {
             )),
             Vec::new(),
         )
+    }
+}
+
+fn add_children(level: &mut BTreeMap<TypeId, u8>, children: Vec<TypeId>, paths: u8) {
+    for child in children {
+        let count = level.entry(child).or_default();
+        *count = (*count + paths).min(2);
     }
 }

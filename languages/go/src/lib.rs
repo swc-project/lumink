@@ -1,9 +1,11 @@
-//! Go highlighting from a native parser and single-file declaration facts.
+//! Single-file Go highlighting.
+//!
+//! [`Go`] resolves declarations and projects syntax into the selected editor
+//! vocabulary. Use [`lumink_parser_go`] directly for source spans and syntax events.
 
 use lumink_core::{Language, LanguageMetadata, Mode, SemanticFallback, SyntaxMode, TokenStreams};
 
 mod collect;
-mod context;
 mod format;
 mod semantic;
 mod syntax;
@@ -22,9 +24,9 @@ static METADATA: LanguageMetadata = LanguageMetadata {
 
 /// A Go source highlighter. Each request owns its parser and scope tables.
 ///
-/// Method type parameters and generic receivers use the published parser.
-/// If parsing fails, the whole file receives lexical highlighting without
-/// declaration or type information. Lexical errors still abort collection.
+/// The event parser handles method type parameters and generic receivers.
+/// Incomplete statements and declarations receive lexical highlighting.
+/// Binding analysis continues for the remaining complete productions.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Go;
 
@@ -32,9 +34,6 @@ pub struct Go;
 pub enum GoError {
     SourceTooLarge,
     Syntax(lumink_core::InvalidOutput),
-    Lexical(String),
-    /// Retained for compatibility. Parse failures now use lexical highlighting.
-    Parse(String),
 }
 
 impl std::fmt::Display for GoError {
@@ -42,8 +41,6 @@ impl std::fmt::Display for GoError {
         match self {
             Self::Syntax(error) => write!(f, "syntax output: {error}"),
             Self::SourceTooLarge => f.write_str("Go source exceeds the UTF-8 byte range"),
-            Self::Lexical(error) => write!(f, "failed to tokenize Go source: {error}"),
-            Self::Parse(error) => write!(f, "failed to parse Go source: {error}"),
         }
     }
 }

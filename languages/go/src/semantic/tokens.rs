@@ -1,8 +1,8 @@
 //! Project declaration facts and source fragments into the server token legend.
 
-use gosyn::TokenSpan;
-use gosyn::token::{LitKind, Operator, TokenKind};
 use lumink_core::{SemanticToken, TokenTypeId};
+use lumink_parser_go::Token;
+use lumink_parser_go::token::{LitKind, Operator, TokenGroup};
 
 use super::{Classification, Facts, Kind, StringRole, TokenFacts, docs};
 
@@ -10,52 +10,48 @@ const DEFAULT_LIBRARY: u32 = 1 << 2;
 
 pub(crate) struct Projection<'a> {
     source: &'a str,
-    facts: Option<&'a Facts>,
     doc_links: &'a [docs::Mark],
     output: Vec<SemanticToken>,
 }
 
 impl<'a> Projection<'a> {
-    pub(crate) fn new(source: &'a str, facts: Option<&'a Facts>) -> Self {
+    pub(crate) fn new(source: &'a str, facts: &'a Facts) -> Self {
         Self {
             source,
-            facts,
-            doc_links: facts.map_or(&[], |facts| &facts.doc_links),
+            doc_links: &facts.doc_links,
             output: Vec::new(),
         }
     }
 
     #[inline(always)]
-    pub(crate) fn token(&mut self, token: &TokenSpan, facts: TokenFacts<'_>) {
-        let (start, end) = (token.byte_start, token.byte_end);
-        match token.kind {
-            TokenKind::Literal(LitKind::Ident) => {
+    pub(crate) fn token(&mut self, token: &Token, facts: TokenFacts<'_>) {
+        let (start, end) = (token.span.start as usize, token.span.end as usize);
+        match token.kind.group() {
+            TokenGroup::Literal(LitKind::Ident) => {
                 if let Some(mark) = facts.name {
                     push_classification(&mut self.output, start, end, mark);
-                } else if self.facts.is_none() {
+                } else if token.recovered {
                     push(&mut self.output, start, end, Kind::Variable as u32, 0);
                 }
             }
-            TokenKind::Keyword(_) => push(&mut self.output, start, end, 9, 0),
-            TokenKind::Literal(LitKind::String) => self.string(start, end, facts.string),
-            TokenKind::Literal(_) => push(&mut self.output, start, end, 12, 0),
-            TokenKind::Comment => self.comment(start, end),
-            TokenKind::Operator(op)
+            TokenGroup::Keyword(_) => push(&mut self.output, start, end, 9, 0),
+            TokenGroup::Literal(LitKind::String) => self.string(start, end, facts.string),
+            TokenGroup::Literal(_) => push(&mut self.output, start, end, 12, 0),
+            TokenGroup::Comment => self.comment(start, end),
+            TokenGroup::Operator(op)
                 if !matches!(
                     op,
                     Operator::ParenLeft
                         | Operator::ParenRight
-                        | Operator::BarackLeft
-                        | Operator::BarackRight
+                        | Operator::BracketLeft
+                        | Operator::BracketRight
                         | Operator::BraceLeft
                         | Operator::BraceRight
                         | Operator::Comma
                         | Operator::Colon
                         | Operator::Dot
-                        | Operator::SemiColon
-                ) && self
-                    .facts
-                    .is_none_or(|facts| facts.operators.contains(&token.start)) =>
+                        | Operator::Semicolon
+                ) && (token.recovered || facts.operator) =>
             {
                 push(&mut self.output, start, end, 13, 0)
             }

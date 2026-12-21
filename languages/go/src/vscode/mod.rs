@@ -1,18 +1,17 @@
 //! Parser contexts and lexical leaves for the bundled VS Code Go scopes.
 //!
-//! The native AST identifies declarations, types, parameters and expressions.
+//! The parser identifies declarations, types, parameters and expressions.
 //! Original lexer ranges preserve comments, whitespace and literal spelling.
 //! No TextMate grammar is interpreted or loaded during highlighting.
 
 mod lexical;
 mod roles;
 
-use gosyn::TokenSpan;
-use gosyn::ast::File;
-use gosyn::token::{Keyword, LitKind, Operator, TokenKind};
-use lumink_core::{ByteRange, InvalidOutput, VscodeSyntax};
+use lumink_core::{InvalidOutput, VscodeSyntax};
+use lumink_parser_go::token::{Keyword, LitKind, Operator, TokenGroup};
+use lumink_parser_go::{NameRole as Role, Token};
 
-use roles::{NameRole, Roles};
+use roles::NameRole;
 use scope_ids::{Builder, Scopes, scopes};
 
 lumink_scope_macros::scope_catalog!(crate::vscode);
@@ -27,7 +26,6 @@ enum LinePrefix {
 
 #[derive(Default)]
 pub(super) struct Projection {
-    roles: Roles,
     builder: Builder,
     import_group: bool,
     after_import: bool,
@@ -36,21 +34,31 @@ pub(super) struct Projection {
     address_chain_end: usize,
 }
 
-impl Projection {
-    pub(super) fn collect(file: &File) -> Self {
-        Self {
-            roles: Roles::collect(file),
-            ..Self::default()
-        }
-    }
+fn event_role(role: Role) -> Option<NameRole> {
+    Some(match role {
+        Role::Package => NameRole::Package,
+        Role::Import | Role::BlankImport => NameRole::Import,
+        Role::Type | Role::TypeDefinition | Role::Qualifier => NameRole::Type,
+        Role::TypeParameter | Role::Parameter => NameRole::Parameter,
+        Role::Receiver => NameRole::Receiver,
+        Role::Constant => NameRole::Constant,
+        Role::Assignment => NameRole::Assignment,
+        Role::Function | Role::Method => NameRole::Function,
+        Role::InterfaceMethod | Role::Call | Role::MethodCall => NameRole::Call,
+        Role::Field | Role::Key => NameRole::Property,
+        Role::Label => NameRole::Label,
+        Role::Variable | Role::Property => return None,
+    })
+}
 
+impl Projection {
     pub(super) fn begin_tokens(&mut self, source: &str) {
         self.builder
             .push_layer((0..source.len() as u32).into(), scopes!("source.go"));
     }
 
-    pub(super) fn token(&mut self, source: &str, token: &TokenSpan) {
-        let (start, end) = (token.byte_start, token.byte_end);
+    pub(super) fn token(&mut self, source: &str, token: &Token) {
+        let (start, end) = (token.span.start as usize, token.span.end as usize);
         if source[self.line_cursor..start].contains(['\r', '\n']) {
             self.line_prefix = LinePrefix::Empty;
         }
@@ -58,30 +66,33 @@ impl Projection {
         let prefix = self.line_prefix;
         self.line_prefix = if prefix == LinePrefix::Empty
             && matches!(
-                token.kind,
-                TokenKind::Keyword(Keyword::Break | Keyword::Goto | Keyword::Continue)
+                token.kind.group(),
+                TokenGroup::Keyword(Keyword::Break | Keyword::Goto | Keyword::Continue)
             ) {
             LinePrefix::Branch
         } else {
             LinePrefix::Other
         };
         let text = &source[start..end];
-        let mut range = ByteRange {
-            start: start as u32,
-            end: end as u32,
-        };
-        match token.kind {
-            TokenKind::Comment => lexical::comment(&mut self.builder, range.start, text),
-            TokenKind::Literal(LitKind::String | LitKind::Char) => {
-                let import_string =
-                    matches!(self.roles.names.get(&token.start), Some(NameRole::Import));
-                lexical::string(&mut self.builder, range.start, text, import_string);
+        let mut range = token.span;
+        match token.kind.group() {
+            TokenGroup::Invalid => {}
+            TokenGroup::Comment => lexical::comment(&mut self.builder, range.start, text),
+            TokenGroup::Literal(LitKind::String | LitKind::Rune) => {
+                let import_string = token.role == Some(Role::Import);
+                lexical::string(
+                    &mut self.builder,
+                    range.start,
+                    text,
+                    import_string,
+                    token.recovered,
+                );
             }
-            TokenKind::Literal(LitKind::Integer | LitKind::Float | LitKind::Imag) => {
+            TokenGroup::Literal(LitKind::Integer | LitKind::Float | LitKind::Imag) => {
                 lexical::number(&mut self.builder, range.start, text);
             }
-            TokenKind::Literal(LitKind::Ident) => {
-                let role = self.roles.names.get(&token.start).copied();
+            TokenGroup::Literal(LitKind::Ident) => {
+                let role = token.role.and_then(event_role);
                 let scopes = match role {
                     Some(NameRole::Label) => lexical::label(source, start, end, prefix),
                     Some(NameRole::Call) if source[end..].starts_with(['(', '[']) => {
@@ -98,12 +109,12 @@ impl Projection {
                 }
                 self.builder.push_layer(range, scopes);
             }
-            TokenKind::Keyword(keyword) => {
+            TokenGroup::Keyword(keyword) => {
                 self.builder.push_layer(range, lexical::keyword(keyword));
                 self.after_import = keyword == Keyword::Import;
                 return;
             }
-            TokenKind::Operator(operator) => {
+            TokenGroup::Operator(operator) => {
                 let scopes = if self.after_import && operator == Operator::ParenLeft {
                     self.import_group = true;
                     scopes!("punctuation.definition.imports.begin.bracket.round.go")
@@ -132,7 +143,6 @@ impl Projection {
     }
 
     pub(super) fn finish(self, source: &str) -> Result<VscodeSyntax, InvalidOutput> {
-        drop(self.roles);
         self.builder.finish(source)
     }
 }
