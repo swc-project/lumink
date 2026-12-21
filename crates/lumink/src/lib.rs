@@ -47,6 +47,8 @@ pub use lumink_core::*;
 pub use lumink_language_go as go;
 #[cfg(feature = "graphql")]
 pub use lumink_language_graphql as graphql;
+#[cfg(feature = "json")]
+pub use lumink_language_json as json;
 #[cfg(feature = "lua")]
 pub use lumink_language_lua as lua;
 #[cfg(feature = "markdown")]

@@ -13,13 +13,14 @@ use std::{
 
 use lumink::go::Go;
 use lumink::graphql::Graphql;
+use lumink::json::{Json, Jsonc};
 use lumink::lua::Lua;
 use lumink::markdown::Markdown;
 use lumink::php::Php;
 use lumink::python::Python;
 use lumink::rust::Rust;
 use lumink::toml::Toml;
-use lumink::typescript::{JavaScript, Json, Jsonc, Jsx, Tsx, TypeScript};
+use lumink::typescript::{JavaScript, Jsx, Tsx, TypeScript};
 use lumink::yaml::Yaml;
 use lumink::{EmbeddedHighlighter, Highlighter, Language, Mode, Theme, render_ansi};
 

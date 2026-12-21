@@ -11,10 +11,11 @@ readme = "../../README.md"
 
 [features]
 default = ["all_languages", "builtin_themes"]
-all_languages = ["typescript", "python", "rust", "php", "go", "lua", "graphql", "toml", "markdown", "yaml"]
+all_languages = ["typescript", "json", "python", "rust", "php", "go", "lua", "graphql", "toml", "markdown", "yaml"]
 builtin_themes = ["dep:lumink-themes"]
 serde = ["lumink-core/serde"]
 typescript = ["dep:lumink-language-typescript"]
+json = ["dep:lumink-language-json"]
 python = ["dep:lumink-language-python"]
 rust = ["dep:lumink-language-rust"]
 php = ["dep:lumink-language-php"]
@@ -28,6 +29,7 @@ yaml = ["dep:lumink-language-yaml"]
 [dependencies]
 lumink-core.workspace = true
 lumink-themes = { workspace = true, optional = true }
+lumink-language-json = { workspace = true, optional = true }
 lumink-language-typescript = { workspace = true, optional = true }
 lumink-language-python = { workspace = true, optional = true }
 lumink-language-rust = { workspace = true, optional = true }
