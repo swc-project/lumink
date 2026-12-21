@@ -71,11 +71,16 @@ fn direct_regions<'source>(
     syntax: SyntaxMode,
 ) -> Vec<EmbeddedRegion<'source>> {
     // The language hook also exposes regions for unregistered IDs in emission order.
-    Markdown
-        .collect_embedded_tokens(source, Mode::Combined, syntax)
-        .unwrap_or_else(|| panic!("{name} {syntax:?} requires a specialized collector"))
-        .unwrap_or_else(|error| panic!("{name} {syntax:?} embedded collection: {error}"))
-        .embedded
+    let collect = |mode| {
+        Markdown
+            .collect_embedded_tokens(source, mode, syntax)
+            .unwrap_or_else(|| panic!("{name} {syntax:?} requires a specialized collector"))
+            .unwrap_or_else(|error| panic!("{name} {syntax:?} embedded collection: {error}"))
+            .embedded
+    };
+    let regions = collect(Mode::Combined);
+    assert_eq!(collect(Mode::SemanticOnly), regions, "{name} {syntax:?}");
+    regions
 }
 
 #[test]

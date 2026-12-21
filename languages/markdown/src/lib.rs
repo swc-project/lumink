@@ -1,15 +1,15 @@
 //! Native Markdown highlighting over the SWC Markdown parser.
 //!
-//! Zed captures and VS Code scope stacks are projections of the same structure.
+//! Zed captures and VS Code scope stacks are projections of parser events.
 //! Markdown supplies no semantic tokens. Opt-in collection reports borrowed
-//! fence bodies; the high-level dispatcher chooses and invokes child languages.
+//! fence bodies. The high-level dispatcher chooses and invokes child languages.
 
 use lumink_core::{
     Language, LanguageMetadata, LanguageOutput, Legend, Mode, SyntaxMode, TokenStreams,
 };
 
-use parser::{Dialect, ParseOptions};
-pub use swc_next_markdown_parser as parser;
+use embedded::Input;
+use swc_next_markdown_parser as parser;
 
 mod embedded;
 mod vscode;
@@ -70,38 +70,28 @@ fn collect(
     include_fences: bool,
 ) -> Result<LanguageOutput<'_>, MarkdownError> {
     u32::try_from(source.len()).map_err(|_| MarkdownError::SourceTooLarge)?;
-    let mut output = LanguageOutput {
-        tokens: TokenStreams::SemanticOnly {
+    let mut embedded = Vec::new();
+    let input = Input {
+        source,
+        regions: include_fences.then_some(&mut embedded),
+    };
+    let tokens = match (mode, syntax) {
+        (Mode::SemanticOnly, _) => {
+            input.collect_fences();
+            TokenStreams::SemanticOnly {
+                semantic: Vec::new(),
+            }
+        }
+        (_, SyntaxMode::Zed) => TokenStreams::Zed {
+            captures: zed::project(input),
             semantic: Vec::new(),
         },
-        embedded: Vec::new(),
+        (_, SyntaxMode::Vscode) => TokenStreams::Vscode {
+            syntax: vscode::project(input).map_err(MarkdownError::Syntax)?,
+            semantic: Vec::new(),
+        },
     };
-    if mode == Mode::SemanticOnly && !include_fences {
-        return Ok(output);
-    }
-
-    let options = ParseOptions {
-        dialect: Dialect::Extended,
-        ..ParseOptions::default()
-    };
-    let document = parser::parse_with_options(source, options);
-    if mode != Mode::SemanticOnly {
-        let root = document.syntax();
-        output.tokens = match syntax {
-            SyntaxMode::Zed => TokenStreams::Zed {
-                captures: zed::project(source, &root),
-                semantic: Vec::new(),
-            },
-            SyntaxMode::Vscode => TokenStreams::Vscode {
-                syntax: vscode::project(source, &root).map_err(MarkdownError::Syntax)?,
-                semantic: Vec::new(),
-            },
-        };
-    }
-    if include_fences {
-        embedded::collect(source, &document.blocks, &mut output.embedded);
-    }
-    Ok(output)
+    Ok(LanguageOutput { tokens, embedded })
 }
 
 impl Language for Markdown {

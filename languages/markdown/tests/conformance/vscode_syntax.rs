@@ -124,3 +124,110 @@ fn html_comment_delimiters_do_not_overlap() {
         }
     }
 }
+
+#[test]
+fn forward_references_in_quoted_headings_keep_their_scope_boundaries() {
+    let source = "> ## [手册][API] ##\r\n\r\n[api]: /guide\r\n";
+    let document =
+        tokenize_with_syntax(&mut Markdown, source, Mode::Combined, SyntaxMode::Vscode).unwrap();
+    let title = scopes_at(&document, "手册");
+    assert!(title.contains("markup.quote.markdown"));
+    assert!(title.contains("entity.name.section.markdown"));
+    assert!(title.contains("meta.link.reference.markdown"));
+    assert!(scopes_at(&document, "API").contains("constant.other.reference.link.markdown"));
+    assert!(!scopes_at(&document, "##\r").contains("entity.name.section.markdown"));
+    let destination = scopes_at(&document, "/guide");
+    assert!(destination.contains("meta.link.reference.def.markdown"));
+    assert!(!destination.contains("markup.quote.markdown"));
+}
+
+#[test]
+fn list_whitespace_and_literal_ampersands_keep_their_scopes() {
+    let source = "- a & b\n \n";
+    let document =
+        tokenize_with_syntax(&mut Markdown, source, Mode::SyntaxOnly, SyntaxMode::Vscode).unwrap();
+    assert_eq!(
+        scopes_at(&document, "&").leaf(),
+        Some("meta.other.valid-ampersand.markdown")
+    );
+    assert_eq!(
+        scopes_at(&document, " \n").to_vec(),
+        ["text.html.markdown", "markup.list.unnumbered.markdown"]
+    );
+}
+
+#[test]
+fn table_code_preserves_padding_and_escaped_pipes_in_the_source_range() {
+    let source = "| key |\r\n| --- |\r\n| ` 中\\|文 ` |\r\n";
+    let document =
+        tokenize_with_syntax(&mut Markdown, source, Mode::SyntaxOnly, SyntaxMode::Vscode).unwrap();
+    let (range, _) = document
+        .vscode_syntax()
+        .unwrap()
+        .runs()
+        .find(|(_, scopes)| scopes.leaf() == Some("markup.inline.raw.string.markdown"))
+        .unwrap();
+    assert_eq!(
+        &source[range.start as usize..range.end as usize],
+        " 中\\|文 "
+    );
+}
+
+#[test]
+fn code_in_a_link_resumes_after_the_quote_and_list_prefix() {
+    let source = "> - [`a` and `b\r\n>   c`](url) tail";
+    let document =
+        tokenize_with_syntax(&mut Markdown, source, Mode::SyntaxOnly, SyntaxMode::Vscode).unwrap();
+    let code = scopes_at(&document, "a`");
+    assert!(code.contains("string.other.link.title.markdown"));
+    assert_eq!(code.leaf(), Some("markup.inline.raw.string.markdown"));
+    assert_eq!(scopes_at(&document, "b\r"), code);
+    assert_eq!(scopes_at(&document, "c`"), code);
+    let start = source.find("b\r").unwrap();
+    let mut runs = document
+        .vscode_syntax()
+        .unwrap()
+        .runs()
+        .skip_while(|(span, _)| (span.start as usize) < start);
+    for (text, leaf) in [
+        ("b", "markup.inline.raw.string.markdown"),
+        (">", "punctuation.definition.quote.begin.markdown"),
+        (" ", "markup.quote.markdown"),
+        ("  ", "markup.list.unnumbered.markdown"),
+        ("c", "markup.inline.raw.string.markdown"),
+        ("`", "punctuation.definition.raw.markdown"),
+        ("]", "punctuation.definition.link.title.end.markdown"),
+    ] {
+        let (range, scopes) = runs.next().unwrap();
+        assert_eq!(&source[range.start as usize..range.end as usize], text);
+        assert_eq!(scopes.leaf(), Some(leaf), "{text:?}");
+    }
+    assert_eq!(
+        scopes_at(&document, " tail").leaf(),
+        Some("meta.paragraph.markdown")
+    );
+}
+
+#[test]
+fn link_fields_keep_their_inner_tokens_and_closing_markers() {
+    let source = "[**x**](<u\\*> \"t &amp; z\")";
+    let document =
+        tokenize_with_syntax(&mut Markdown, source, Mode::SyntaxOnly, SyntaxMode::Vscode).unwrap();
+    let escape = scopes_at(&document, "\\*");
+    assert!(escape.contains("markup.underline.link.markdown"));
+    assert_eq!(escape.leaf(), Some("constant.character.escape.markdown"));
+    let title = "string.other.link.description.title.markdown";
+    let entity = scopes_at(&document, "&");
+    assert!(entity.contains(title));
+    assert!(entity.contains("constant.character.entity.named.amp.html"));
+    assert_eq!(entity.leaf(), Some("punctuation.definition.entity.html"));
+    assert_eq!(scopes_at(&document, " z").leaf(), Some(title));
+    assert_eq!(
+        scopes_at(&document, "\")").leaf(),
+        Some("punctuation.definition.string.end.markdown")
+    );
+    assert_eq!(
+        scopes_at(&document, ")").leaf(),
+        Some("punctuation.definition.metadata.markdown")
+    );
+}
