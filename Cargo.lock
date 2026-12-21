@@ -1339,9 +1339,9 @@ dependencies = [
 name = "lumink-language-lua"
 version = "0.1.0"
 dependencies = [
- "emmylua_parser",
  "insta",
  "lumink-core",
+ "lumink-parser-lua",
  "lumink-scope-macros",
  "lumink-test-support",
  "lumink-theme-compiler",

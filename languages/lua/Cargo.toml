@@ -11,8 +11,8 @@ include = ["src/**", "LICENSE-MIT", "LICENSE-APACHE"]
 
 [dependencies]
 lumink-core.workspace = true
+lumink-parser-lua.workspace = true
 lumink-scope-macros.workspace = true
-emmylua_parser = "=0.29.1"
 
 [dev-dependencies]
 insta.workspace = true

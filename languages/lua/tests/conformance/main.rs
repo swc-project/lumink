@@ -1,4 +1,9 @@
+mod annotations;
+mod fixtures;
+mod lua55;
+mod luajit;
 mod luals_conformance;
+mod recovery;
 mod support;
 mod values;
 mod vscode_render;

@@ -1,47 +1,58 @@
-use emmylua_parser::LuaTokenKind as T;
 use lumink_core::ByteRange;
+use lumink_parser_lua::TokenKind as T;
 
 use super::{Builder, Scopes, scopes};
 
 pub(super) fn classify(kind: T) -> Scopes {
     match kind {
-        T::TkLocal => scopes!("keyword.local.lua"),
-        T::TkGlobal => scopes!("keyword.global.lua"),
-        T::TkBreak
-        | T::TkDo
-        | T::TkElse
-        | T::TkElseIf
-        | T::TkEnd
-        | T::TkFor
-        | T::TkFunction
-        | T::TkGoto
-        | T::TkIf
-        | T::TkIn
-        | T::TkRepeat
-        | T::TkReturn
-        | T::TkThen
-        | T::TkUntil
-        | T::TkWhile => scopes!("keyword.control.lua"),
-        T::TkAnd | T::TkNot | T::TkOr => scopes!("keyword.operator.logical.lua"),
-        T::TkNil | T::TkTrue | T::TkFalse | T::TkDots => scopes!("constant.language.lua"),
-        T::TkPlus
-        | T::TkMinus
-        | T::TkMul
-        | T::TkDiv
-        | T::TkIDiv
-        | T::TkConcat
-        | T::TkAssign
-        | T::TkEq
-        | T::TkGe
-        | T::TkLe
-        | T::TkNe
-        | T::TkShl
-        | T::TkShr
-        | T::TkLt
-        | T::TkGt
-        | T::TkMod
-        | T::TkPow
-        | T::TkLen => scopes!("keyword.operator.lua"),
+        T::Global => scopes!("keyword.global.lua"),
+        T::Local | T::Const => scopes!("keyword.local.lua"),
+        T::Continue
+        | T::Break
+        | T::Do
+        | T::Else
+        | T::ElseIf
+        | T::End
+        | T::For
+        | T::Function
+        | T::Goto
+        | T::If
+        | T::In
+        | T::Repeat
+        | T::Return
+        | T::Then
+        | T::Until
+        | T::While => scopes!("keyword.control.lua"),
+        T::LogicalAnd | T::LogicalOr | T::Bang | T::And | T::Not | T::Or => {
+            scopes!("keyword.operator.logical.lua")
+        }
+        T::Nil | T::True | T::False | T::Dots => scopes!("constant.language.lua"),
+        T::CompoundAssign
+        | T::ArithmeticShr
+        | T::NotEqual
+        | T::Question
+        | T::ConditionalColon
+        | T::Coalesce
+        | T::Safe
+        | T::Arrow
+        | T::Plus
+        | T::Minus
+        | T::Mul
+        | T::Div
+        | T::IDiv
+        | T::Concat
+        | T::Assign
+        | T::Eq
+        | T::Ge
+        | T::Le
+        | T::Ne
+        | T::Shl
+        | T::Shr
+        | T::Lt
+        | T::Gt
+        | T::Mod
+        | T::Pow
+        | T::Len => scopes!("keyword.operator.lua"),
         _ => scopes!(),
     }
 }
@@ -204,38 +215,9 @@ fn escapes(plan: &mut Builder, text: &str, start: u32) {
     }
 }
 
-pub(super) fn builtin(name: &str) -> bool {
-    matches!(
-        name,
-        "assert"
-            | "collectgarbage"
-            | "dofile"
-            | "error"
-            | "getfenv"
-            | "getmetatable"
-            | "ipairs"
-            | "load"
-            | "loadfile"
-            | "loadstring"
-            | "module"
-            | "next"
-            | "pairs"
-            | "pcall"
-            | "print"
-            | "rawequal"
-            | "rawget"
-            | "rawlen"
-            | "rawset"
-            | "require"
-            | "select"
-            | "setfenv"
-            | "setmetatable"
-            | "tonumber"
-            | "tostring"
-            | "type"
-            | "unpack"
-            | "xpcall"
-    )
+pub(super) fn builtin(name: &[u8]) -> bool {
+    // The VS Code list also recognizes rawlen.
+    name == b"rawlen" || crate::syntax::is_builtin(name)
 }
 
 pub(super) fn library(name: &str) -> Option<Scopes> {
