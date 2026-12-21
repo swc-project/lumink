@@ -1335,6 +1335,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "lumink-language-json"
+version = "0.1.0"
+dependencies = [
+ "lumink-core",
+ "lumink-test-support",
+ "swc_next_json_parser",
+]
+
+[[package]]
 name = "lumink-language-lua"
 version = "0.1.0"
 dependencies = [
@@ -3583,6 +3592,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "64d8ffe3a53073a2681a833c81335f9e1ab2fcde4ae99fee22ac9be8cfc7c170"
 dependencies = [
  "memchr",
+]
+
+[[package]]
+name = "swc_next_json_parser"
+version = "0.12.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "253d60228b8cbd2d786644ec02ba89d3f3cf8acaf36d04d52bd6fcf63366a1ad"
+dependencies = [
+ "smallvec",
+ "swc_next_simd 0.12.0",
 ]
 
 [[package]]
