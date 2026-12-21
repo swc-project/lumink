@@ -102,17 +102,50 @@ cargo run -p lumink-benchmarks --example fetch_corpus
 cargo bench -p lumink-benchmarks --features codspeed --bench rust
 ```
 
-The [CodSpeed workflow](../../.github/workflows/codspeed.yml) measures these
-targets on CodSpeed Macro Runners for x86_64 and arm64. GitHub-hosted runners
-fetch the inputs and build the benchmarks, so the Macro Runners only run them.
-A pull request runs the workflow when it has the `Codspeed` label, and measures
-only the targets that the change can affect. See
-[codspeed-changes.mjs](../../.github/scripts/codspeed-changes.mjs) for the
-rules. An hourly scheduled run on `main` refreshes the baseline of both
-architectures when `main` has benchmark-affecting commits since the last
-complete baseline. A manual run measures every target. CodSpeed must be enabled
-for the repository, and the runner group of the organization must allow the
-repository to use Macro Runners.
+The [CodSpeed workflow](../../.github/workflows/codspeed.yml) runs both
+instruments so their results appear in one report. The `profile-perf` job
+estimates CPU cost on a GitHub-hosted x86_64 runner. Walltime measures elapsed
+time on dedicated x86_64 and arm64 Macro Runners. GitHub-hosted runners fetch
+the inputs and compile the binaries for both instruments.
+
+| Trigger | CPU simulation | Walltime |
+| --- | --- | --- |
+| Pull request | Affected targets | Affected targets with the `Codspeed` label |
+| Push to `main` | All targets | — |
+| Hourly on `main` | — | All targets if the baseline is missing or affected by changes |
+| Manual CodSpeed run | All targets | All targets |
+
+For a pull request, the [target selector](../../.github/scripts/codspeed-changes.mjs)
+compares GitHub's test merge commit with its first parent and follows workspace
+dependencies. [CodSpeed](https://codspeed.io/docs/features/understanding-the-metrics#baseline-report-selection)
+compares the test merge against the latest report on the target branch. That
+report can predate the first parent. The [hourly check](../../.github/scripts/codspeed-baseline.mjs)
+requires a complete walltime baseline on both architectures. CodSpeed must be
+enabled for the repository, and the organization must allow access to the
+Macro Runners.
+
+## Paired wall time
+
+To verify a change on the same machine, manually run
+[Paired Wall Time](../../.github/workflows/paired-walltime.yml) with a `base`
+and a `head` branch, tag or full commit SHA. The workflow compares exactly
+those two revisions. Both builds use the head revision's Rust toolchain and
+embed their own verified samples. Each architecture runs both versions in one
+job. Only cases present in both builds with matching input hashes are compared.
+
+The default `targets` value of `affected` uses the CodSpeed selector. Use
+`all` or a comma-separated target list to override it. For example, set
+`targets` to `typescript` and `filter` to `json/large/compose` for one case.
+Use an explicit target for an identical-revision check. Six rounds of all
+294 cases require about three hours per architecture just for warm-up and
+sampling.
+
+Each pair runs back to back, alternating which revision goes first over an
+even number of rounds (default 6). The job summary reports a change when all
+rounds agree on direction and the median head/base ratio of Criterion median
+times differs from 1 by at least 2%. The `paired-walltime-<arch>` artifact
+contains all measurements in `results.json` and the summary in `summary.md`.
+Performance changes alone do not fail the job.
 
 ## CPU instructions and allocations
 
