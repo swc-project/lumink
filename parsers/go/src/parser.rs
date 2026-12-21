@@ -32,8 +32,7 @@ pub(crate) fn run<const REDUCTIONS: bool, S: Sink + ?Sized>(
         tokens,
         ..Output::default()
     };
-    let mut parser = Parser::<REDUCTIONS, _> {
-        sink,
+    let mut parser = Parser::<REDUCTIONS> {
         delivered: 0,
         errors: Vec::new(),
         candidates: Vec::new(),
@@ -43,13 +42,12 @@ pub(crate) fn run<const REDUCTIONS: bool, S: Sink + ?Sized>(
         cursor: 0,
         depth: 0,
     };
-    parser.file();
-    parser.flush();
+    parser.file(sink);
+    parser.flush(sink);
     Ok(output)
 }
 
-struct Parser<'a, const REDUCTIONS: bool, S: ?Sized> {
-    sink: &'a mut S,
+struct Parser<'a, const REDUCTIONS: bool> {
     delivered: usize,
     // Physical token indices. Only the current declaration can roll back.
     errors: Vec<usize>,
@@ -64,7 +62,7 @@ struct Parser<'a, const REDUCTIONS: bool, S: ?Sized> {
 
 type Parsed<T = ()> = Result<T, ()>;
 
-impl<const REDUCTIONS: bool, S: Sink + ?Sized> Parser<'_, REDUCTIONS, S> {
+impl<const REDUCTIONS: bool> Parser<'_, REDUCTIONS> {
     fn emit(&mut self, event: Reduction) {
         if REDUCTIONS {
             self.output.reductions.push(event);
@@ -183,7 +181,7 @@ impl<const REDUCTIONS: bool, S: Sink + ?Sized> Parser<'_, REDUCTIONS, S> {
 
     // A suffix can change the role of an earlier name. Commit roles only
     // when leaving a declaration, including comments before the next one.
-    fn flush(&mut self) {
+    fn flush(&mut self, sink: &mut (impl Sink + ?Sized)) {
         for i in 0..self.errors.len() {
             let index = self.errors[i];
             let offset = self
@@ -192,20 +190,20 @@ impl<const REDUCTIONS: bool, S: Sink + ?Sized> Parser<'_, REDUCTIONS, S> {
                 .get(index)
                 .map_or(self.source.len() as u32, |token| token.span.start);
             self.output.error.get_or_insert(offset);
-            self.deliver(index);
-            self.sink.event(Event {
+            self.deliver(index, sink);
+            sink.event(Event {
                 kind: EventKind::Error,
                 span: (offset..offset).into(),
             });
         }
         self.errors.clear();
-        self.deliver(self.physical(self.cursor));
+        self.deliver(self.physical(self.cursor), sink);
         self.candidates.clear();
     }
 
-    fn deliver(&mut self, end: usize) {
+    fn deliver(&mut self, end: usize, sink: &mut (impl Sink + ?Sized)) {
         for token in &self.output.tokens[self.delivered..end] {
-            self.sink.event(token.event());
+            sink.event(token.event());
         }
         self.delivered = end;
     }

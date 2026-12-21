@@ -13,7 +13,7 @@ pub(super) struct Checkpoint {
     errors: usize,
 }
 
-impl<const REDUCTIONS: bool, S: Sink + ?Sized> Parser<'_, REDUCTIONS, S> {
+impl<const REDUCTIONS: bool> Parser<'_, REDUCTIONS> {
     pub(super) fn checkpoint(&self) -> Checkpoint {
         Checkpoint {
             cursor: self.cursor,

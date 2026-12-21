@@ -8,7 +8,7 @@ enum Switch {
     Binding,
 }
 
-impl<const REDUCTIONS: bool, S: Sink + ?Sized> Parser<'_, REDUCTIONS, S> {
+impl<const REDUCTIONS: bool> Parser<'_, REDUCTIONS> {
     fn block(&mut self) -> Parsed {
         self.emit(Reduction::Enter);
         self.block_contents()?;

@@ -1,7 +1,7 @@
 use super::*;
 
-impl<const REDUCTIONS: bool, S: Sink + ?Sized> Parser<'_, REDUCTIONS, S> {
-    pub(super) fn file(&mut self) {
+impl<const REDUCTIONS: bool> Parser<'_, REDUCTIONS> {
+    pub(super) fn file(&mut self, sink: &mut (impl Sink + ?Sized)) {
         if self.at(Package) {
             let start = self.checkpoint();
             if self.package().is_err() {
@@ -10,7 +10,7 @@ impl<const REDUCTIONS: bool, S: Sink + ?Sized> Parser<'_, REDUCTIONS, S> {
         } else {
             self.note_error();
         }
-        self.flush();
+        self.flush(sink);
         while !self.at(Comment) {
             if self.eat(Semicolon) {
                 continue;
@@ -24,7 +24,7 @@ impl<const REDUCTIONS: bool, S: Sink + ?Sized> Parser<'_, REDUCTIONS, S> {
             if result.and_then(|()| self.separator()).is_err() {
                 self.recover_declaration(start);
             }
-            self.flush();
+            self.flush(sink);
         }
     }
 

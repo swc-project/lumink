@@ -41,7 +41,7 @@ impl Operand {
     }
 }
 
-impl<const REDUCTIONS: bool, S: Sink + ?Sized> Parser<'_, REDUCTIONS, S> {
+impl<const REDUCTIONS: bool> Parser<'_, REDUCTIONS> {
     pub(super) fn expression_list(&mut self, header: bool) -> Parsed<(u32, Form)> {
         let first = self.expression(header, 1)?;
         let mut count = 1;
