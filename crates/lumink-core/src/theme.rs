@@ -2,7 +2,7 @@
 
 use crate::{
     LanguageMetadata, Legend, SemanticToken, Style, StylePatch, SyntaxMode, TokenTypeId,
-    VscodeSelector,
+    VscodeSelector, compose::CaptureStyles,
 };
 
 mod semantic_fallbacks;
@@ -13,7 +13,7 @@ mod vscode_fallbacks;
 pub struct PreparedTheme<'a> {
     metadata: &'a LanguageMetadata,
     pub(crate) base_style: Style,
-    pub(crate) captures: Vec<Option<StylePatch>>,
+    pub(crate) captures: CaptureStyles,
     vscode: Option<vscode::ScopeTheme>,
     fallbacks: Vec<Vec<BoundFallback>>,
     language_fallbacks: Vec<BoundRule>,
@@ -147,7 +147,7 @@ impl<'a> PreparedTheme<'a> {
         Self {
             metadata,
             base_style,
-            captures,
+            captures: CaptureStyles::new(base_style, captures),
             vscode: None,
             fallbacks,
             language_fallbacks,
@@ -165,7 +165,7 @@ impl<'a> PreparedTheme<'a> {
         Self {
             metadata,
             base_style,
-            captures: Vec::new(),
+            captures: CaptureStyles::new(base_style, Vec::new()),
             vscode: Some(scopes),
             fallbacks,
             language_fallbacks: Vec::new(),

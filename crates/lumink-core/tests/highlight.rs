@@ -309,6 +309,79 @@ fn cached_html_tags_preserve_text_on_both_sides_of_an_escape() {
 }
 
 #[test]
+fn semantic_overlays_keep_distinct_syntax_colors_across_documents() {
+    struct ManyColors;
+
+    impl Language for ManyColors {
+        type Error = Infallible;
+
+        fn metadata(&self) -> &'static LanguageMetadata {
+            &LanguageMetadata {
+                language: "colors",
+                capture_names: &[
+                    "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p",
+                    "q", "r",
+                ],
+                legend: lumink_core::Legend {
+                    token_types: &["class"],
+                    token_modifiers: &[],
+                },
+                modes: &[Mode::Combined],
+                semantic_fallbacks: &[],
+            }
+        }
+
+        fn collect_tokens(&mut self, source: &str, _: Mode) -> Result<TokenStreams, Self::Error> {
+            let captures = source
+                .bytes()
+                .enumerate()
+                .map(|(index, byte)| {
+                    let start = index as u32;
+                    capture(start, start + 1, u32::from(byte - b'a'))
+                })
+                .collect();
+            Ok(TokenStreams::Zed {
+                captures,
+                semantic: vec![token(0, source.len() as u32, 0, 0)],
+            })
+        }
+    }
+
+    // One semantic token crosses enough syntax styles to exercise both
+    // palette growth and replacement in the semantic style cache.
+    let mut theme = Theme::default();
+    for &name in ManyColors.metadata().capture_names {
+        theme.styles.insert(
+            name,
+            StylePatch {
+                foreground: ColorPatch::Set([name.as_bytes()[0], 0, 0, 255]),
+                ..StylePatch::default()
+            },
+        );
+    }
+    theme.semantic_rules.push((
+        Selector::parse("class").unwrap(),
+        StylePatch {
+            bold: Some(true),
+            ..StylePatch::default()
+        },
+    ));
+    let mut highlighter = Highlighter::with_mode(ManyColors, &theme, Mode::Combined).unwrap();
+    for source in ["abcdefghijklmnopqra", "rqaia"] {
+        let doc = highlighter.highlight_document(source).unwrap();
+        assert_eq!(doc.styled().spans().len(), source.len());
+        for (span, byte) in doc.styled().spans().iter().zip(source.bytes()) {
+            assert_eq!(span.style.foreground, Some([byte, 0, 0, 255]));
+            assert_eq!(span.style.bold, Some(true));
+        }
+        assert_eq!(
+            highlighter.highlight_html(source).unwrap(),
+            render_html(doc.styled())
+        );
+    }
+}
+
+#[test]
 fn direct_renderers_respect_the_bound_vocabulary_and_mode_on_reuse() {
     let mut theme = Theme::default();
     let accent = StylePatch {
