@@ -1,0 +1,20 @@
+[package]
+name = "lumink-parser-go"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = ["crates-io"]
+license.workspace = true
+repository.workspace = true
+description = "Event-based Go parser with UTF-8 source spans and optional grammar reductions"
+include = ["src/**", "tests/inputs/*.go", "LICENSE-MIT", "LICENSE-APACHE"]
+
+[dependencies]
+swc_next_simd.workspace = true
+unic-ucd-category = "0.9"
+
+[dev-dependencies]
+sha2.workspace = true
+
+[lints]
+workspace = true
