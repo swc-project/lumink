@@ -3,7 +3,8 @@
 mod support;
 
 use criterion::{Criterion, criterion_group, criterion_main};
-use lumink_language_typescript::{JavaScript, Json, Jsonc, Jsx, Tsx, TypeScript};
+use lumink_language_json::{Json, Jsonc};
+use lumink_language_typescript::{JavaScript, Jsx, Tsx, TypeScript};
 
 fn benches(c: &mut Criterion) {
     support::bench::<TypeScript>(c, "typescript");

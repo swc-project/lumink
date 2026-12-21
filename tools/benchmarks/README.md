@@ -58,7 +58,7 @@ the first call. Each measurement runs independently.
 
 ## Wall time
 
-The default features cover Markdown and the six TypeScript-family variants.
+The default features cover Markdown, JSON, JSONC and the four TypeScript-family variants.
 Enable one or more additional language features or `all-languages`. Use a
 substring filter to select cases. `--list` also works before fetching inputs.
 
