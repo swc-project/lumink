@@ -1,5 +1,5 @@
-use gosyn::token::{Keyword, Operator};
 use lumink_core::ByteRange;
+use lumink_parser_go::token::{Keyword, Operator};
 
 use super::{Builder, LinePrefix, Scopes, scopes};
 
@@ -89,13 +89,13 @@ pub(super) fn operator(operator: Operator, source: &str, start: usize, end: usiz
         O::ParenRight => scopes!("punctuation.definition.end.bracket.round.go"),
         O::BraceLeft => scopes!("punctuation.definition.begin.bracket.curly.go"),
         O::BraceRight => scopes!("punctuation.definition.end.bracket.curly.go"),
-        O::BarackLeft => scopes!("punctuation.definition.begin.bracket.square.go"),
-        O::BarackRight => scopes!("punctuation.definition.end.bracket.square.go"),
+        O::BracketLeft => scopes!("punctuation.definition.begin.bracket.square.go"),
+        O::BracketRight => scopes!("punctuation.definition.end.bracket.square.go"),
         O::Comma => scopes!("punctuation.other.comma.go"),
         O::Colon => scopes!("punctuation.other.colon.go"),
         O::Dot => scopes!("punctuation.other.period.go"),
-        O::SemiColon => scopes!("punctuation.terminator.go"),
-        O::DotDotDot => scopes!("keyword.operator.ellipsis.go"),
+        O::Semicolon => scopes!("punctuation.terminator.go"),
+        O::Ellipsis => scopes!("keyword.operator.ellipsis.go"),
         O::Arrow => scopes!("keyword.operator.channel.go"),
         O::Inc => scopes!("keyword.operator.increment.go"),
         O::Dec => scopes!("keyword.operator.decrement.go"),
@@ -152,7 +152,7 @@ pub(super) fn comment(builder: &mut Builder, start: u32, text: &str) {
         },
         scopes!("punctuation.definition.comment.go"),
     );
-    if block {
+    if block && text.len() >= 4 && text.ends_with("*/") {
         builder.push_layer(
             ByteRange {
                 start: end - 2,
@@ -163,7 +163,7 @@ pub(super) fn comment(builder: &mut Builder, start: u32, text: &str) {
     }
 }
 
-pub(super) fn string(builder: &mut Builder, start: u32, text: &str, import: bool) {
+pub(super) fn string(builder: &mut Builder, start: u32, text: &str, import: bool, recovered: bool) {
     let end = start + text.len() as u32;
     let quote = text.as_bytes()[0];
     builder.push_layer(
@@ -181,6 +181,10 @@ pub(super) fn string(builder: &mut Builder, start: u32, text: &str, import: bool
         },
         scopes!("punctuation.definition.string.begin.go"),
     );
+    if recovered {
+        // The closing quote or escape may be incomplete.
+        return;
+    }
     if import && quote == b'"' {
         builder.push_layer(
             (start + 1..end - 1).into(),

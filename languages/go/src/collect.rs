@@ -1,20 +1,16 @@
 //! Project each source token into the selected streams using shared declaration facts.
 
-use std::borrow::Borrow;
-
-use gosyn::ast::File;
-use gosyn::{LexicalToken, TokenSpan};
 use lumink_core::{Mode, SemanticToken, SyntaxMode, TokenStreams};
+use lumink_parser_go::{self as parser, ParseOptions, Token};
 
-use crate::semantic::{self, TokenFacts};
-use crate::{GoError, context::TypeContext, syntax, vscode};
+use crate::semantic::{self, Kind};
+use crate::{GoError, syntax, vscode};
 
 pub(super) fn collect(
     source: &str,
     mode: Mode,
     syntax: SyntaxMode,
 ) -> Result<TokenStreams, GoError> {
-    u32::try_from(source.len()).map_err(|_| GoError::SourceTooLarge)?;
     match (mode, syntax) {
         (Mode::SemanticOnly, _) => collect_selected::<(), true>(source),
         (Mode::SyntaxOnly, SyntaxMode::Zed) => {
@@ -33,91 +29,48 @@ pub(super) fn collect(
 fn collect_selected<S: SyntaxProjection, const SEMANTIC: bool>(
     source: &str,
 ) -> Result<TokenStreams, GoError> {
-    let (syntax, semantic) = match gosyn::parse_source_with_tokens(source) {
-        Ok((file, tokens)) => {
-            // Syntax can use structural roles without resolving declarations.
-            let (facts, context) = if SEMANTIC {
-                semantic::analyze(&file, source, &tokens)
-            } else {
-                Default::default()
-            };
-            let syntax = S::collect(&file, &facts, context);
-            drop(file);
-            project::<S, SEMANTIC>(source, tokens.iter(), Some(&facts), syntax)
-        }
-        Err(_) => {
-            // A failed parse returns no spans. Scan the whole file so tokens after
-            // the syntax error are included and later lexical errors still surface.
-            let tokens = gosyn::tokenize_source(source)
-                .map_err(|error| GoError::Lexical(error.to_string()))?;
-            project::<S, SEMANTIC>(source, lexical_spans(source, tokens), None, S::default())
-        }
+    let parsed = parser::collect(
+        source,
+        ParseOptions {
+            reductions: SEMANTIC,
+        },
+    )
+    .map_err(|parser::ParseError::SourceTooLarge| GoError::SourceTooLarge)?;
+    let (tokens, facts) = if SEMANTIC {
+        let (tokens, facts) = semantic::resolve(source, parsed);
+        (tokens, Some(facts))
+    } else {
+        (parsed.tokens, None)
     };
-    // Release the tokens and binding tables before normalizing TextMate scopes.
+    let mut syntax = S::default();
+    syntax.begin_tokens(source, tokens.len());
+    let semantic = if let Some(facts) = facts {
+        let mut semantic = semantic::Projection::new(source, &facts);
+        for (id, token) in tokens.iter().enumerate() {
+            let info = facts.for_token(id, token.kind);
+            semantic.token(token, info);
+            syntax.token(source, token, info.builtin());
+        }
+        semantic.finish()
+    } else {
+        for token in &tokens {
+            syntax.token(source, token, None);
+        }
+        Vec::new()
+    };
+    drop(tokens);
     syntax.finish(source, semantic)
 }
 
-// The standalone lexer only reports scalar positions. Its non-overlapping
-// tokens let us advance one UTF-8 cursor without building an offset table.
-fn lexical_spans(
-    source: &str,
-    tokens: Vec<LexicalToken>,
-) -> impl ExactSizeIterator<Item = TokenSpan> + '_ {
-    let mut chars = source.char_indices();
-    let mut scalar = 0;
-    let mut byte_offset = move |position| {
-        if position > scalar {
-            chars.nth(position - scalar - 1);
-            scalar = position;
-        }
-        chars.offset()
-    };
-    tokens.into_iter().map(move |token| TokenSpan {
-        start: token.start,
-        end: token.end,
-        byte_start: byte_offset(token.start),
-        byte_end: byte_offset(token.end),
-        kind: token.token.kind(),
-    })
-}
-
-fn project<S: SyntaxProjection, const SEMANTIC: bool>(
-    source: &str,
-    tokens: impl ExactSizeIterator<Item = impl Borrow<TokenSpan>>,
-    facts: Option<&semantic::Facts>,
-    mut syntax: S,
-) -> (S, Vec<SemanticToken>) {
-    syntax.begin_tokens(source, tokens.len());
-    if !SEMANTIC {
-        for token in tokens {
-            syntax.token(source, token.borrow(), TokenFacts::default());
-        }
-        return (syntax, Vec::new());
-    }
-    let mut semantic = semantic::Projection::new(source, facts);
-    for token in tokens {
-        let token = token.borrow();
-        let token_facts = facts
-            .map(|facts| facts.for_token(token))
-            .unwrap_or_default();
-        semantic.token(token, token_facts);
-        syntax.token(source, token, token_facts);
-    }
-    (syntax, semantic.finish())
-}
-
-/// Only the chosen syntax vocabulary builds roles or materializes output.
+/// Only the selected vocabulary allocates syntax output.
 trait SyntaxProjection: Default {
-    fn collect(file: &File, facts: &semantic::Facts, context: TypeContext) -> Self;
     fn begin_tokens(&mut self, _source: &str, _token_count: usize) {}
-    fn token(&mut self, source: &str, token: &TokenSpan, facts: TokenFacts<'_>);
+    fn token(&mut self, source: &str, token: &Token, builtin: Option<Kind>);
     fn finish(self, source: &str, semantic: Vec<SemanticToken>) -> Result<TokenStreams, GoError>;
 }
 
 impl SyntaxProjection for () {
-    fn collect(_: &File, _: &semantic::Facts, _: TypeContext) {}
-
-    fn token(&mut self, _: &str, _: &TokenSpan, _: TokenFacts<'_>) {}
+    fn token(&mut self, _: &str, _: &Token, _: Option<Kind>) {}
 
     fn finish(self, _: &str, semantic: Vec<SemanticToken>) -> Result<TokenStreams, GoError> {
         Ok(TokenStreams::SemanticOnly { semantic })
@@ -125,16 +78,13 @@ impl SyntaxProjection for () {
 }
 
 impl SyntaxProjection for syntax::Projection {
-    fn collect(file: &File, facts: &semantic::Facts, context: TypeContext) -> Self {
-        Self::collect(file, facts, context)
-    }
-
     fn begin_tokens(&mut self, _: &str, token_count: usize) {
         self.begin_tokens(token_count);
     }
 
-    fn token(&mut self, source: &str, token: &TokenSpan, facts: TokenFacts<'_>) {
-        self.token(source, token, facts.builtin());
+    #[inline(always)]
+    fn token(&mut self, source: &str, token: &Token, builtin: Option<Kind>) {
+        self.token(source, token, builtin);
     }
 
     fn finish(self, _: &str, semantic: Vec<SemanticToken>) -> Result<TokenStreams, GoError> {
@@ -146,16 +96,11 @@ impl SyntaxProjection for syntax::Projection {
 }
 
 impl SyntaxProjection for vscode::Projection {
-    fn collect(file: &File, _: &semantic::Facts, context: TypeContext) -> Self {
-        drop(context);
-        Self::collect(file)
-    }
-
     fn begin_tokens(&mut self, source: &str, _: usize) {
         self.begin_tokens(source);
     }
 
-    fn token(&mut self, source: &str, token: &TokenSpan, _: TokenFacts<'_>) {
+    fn token(&mut self, source: &str, token: &Token, _: Option<Kind>) {
         self.token(source, token);
     }
 
@@ -202,16 +147,16 @@ import _ "fmt"
 func size(s string) int { return len(s) }
 func shadow(len func(string) int) int { return len("fmt") }
 "#;
-        let (file, tokens) = gosyn::parse_source_with_tokens(source).unwrap();
-        let (facts, context) = semantic::analyze(&file, source, &tokens);
-        let mut zed = syntax::Projection::collect(&file, &facts, context);
-        let mut textmate = vscode::Projection::collect(&file);
+        let parsed = parser::collect(source, ParseOptions { reductions: true }).unwrap();
+        let (tokens, facts) = semantic::resolve(source, parsed);
+        let mut zed = syntax::Projection::default();
+        let mut textmate = vscode::Projection::default();
         zed.begin_tokens(tokens.len());
         textmate.begin_tokens(source);
-        for token in &tokens {
-            let token_facts = facts.for_token(token);
-            SyntaxProjection::token(&mut zed, source, token, token_facts);
-            SyntaxProjection::token(&mut textmate, source, token, token_facts);
+        for (id, token) in tokens.iter().enumerate() {
+            let info = facts.for_token(id, token.kind);
+            zed.token(source, token, info.builtin());
+            textmate.token(source, token);
         }
 
         let first_range = |name: &str| {

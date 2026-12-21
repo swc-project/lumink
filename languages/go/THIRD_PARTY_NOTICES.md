@@ -1,9 +1,5 @@
 # Third-party notices
 
-The runtime depends on unmodified [gosyn](https://crates.io/crates/gosyn)
-by Kevin Chen, under its MIT license. The parser is a registry dependency;
-no copy or patch is bundled in this package.
-
 The test-only collector obtains Zed's query and its MIT-licensed Go grammar at the [recorded revisions](../../tests/reference/pins/zed.json). The [licenses](licenses) preserve the third-party notices. The Tree-sitter runtime is linked only by the reference tool.
 
 The gopls semantic and format comparisons use the verified Go module and toolchain documented in the [Go collector](../../tests/reference/capture-go.cjs).

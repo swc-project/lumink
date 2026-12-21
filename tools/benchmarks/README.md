@@ -14,8 +14,16 @@ cargo bench -p lumink-benchmarks --features all-languages --bench wall_time
 
 [The manifest](corpus.tsv) pins one complete UTF-8 file per language and size
 to its original repository, commit, path, byte length and SHA-256. Each phase
-reads the same bytes, including line endings. Only the Kubernetes manifest
-already in the repository is read directly from `fixtures/yaml`.
+reads the same bytes, including line endings. The three Go samples come from the
+[parser fixtures](../../parsers/go/tests/fixtures/go/src/strings/). The
+Kubernetes manifest comes from `fixtures/yaml`. Both are checked in.
+
+For Go alone, skip the download and run these commands directly.
+
+```sh
+cargo test -p lumink-benchmarks --features go --test pipeline -- --exact go
+cargo bench -p lumink-benchmarks --features go --bench wall_time -- go/
+```
 
 | Size | Input bytes in KiB | Purpose |
 | --- | --- | --- |

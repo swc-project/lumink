@@ -1,7 +1,7 @@
 //! Resolve only the names written in Go documentation links.
 
-use gosyn::TokenSpan;
-use gosyn::token::TokenKind;
+use lumink_parser_go::Token;
+use lumink_parser_go::token::TokenKind;
 
 use super::{Analysis, Classification, Kind, SymbolId, Type, TypeId};
 
@@ -19,7 +19,7 @@ impl Analysis<'_> {
     pub(super) fn doc_links(
         &self,
         source: &str,
-        tokens: &[TokenSpan],
+        tokens: &[Token],
         underlying: &[TypeId],
         classifications: &[Classification],
     ) -> Vec<Mark> {
@@ -31,18 +31,17 @@ impl Analysis<'_> {
                 classification: classifications[symbol],
             });
         };
-        // File.comments can omit trailing field comments. Token spans include
-        // these and keep the resolved segments in projection order.
+        // Walk all comments, including trailing field comments, in source order.
         for token in tokens {
             if token.kind != TokenKind::Comment {
                 continue;
             }
-            let text = &source[token.byte_start..token.byte_end];
+            let text = lumink_parser_go::span_text(source, token.span);
             if directive(text).is_some() {
                 continue;
             }
             for (offset, name) in links(text) {
-                let start = token.byte_start + offset;
+                let start = token.span.start as usize + offset;
                 if let Some((owner, member)) = name.split_once('.') {
                     let Some((parent, child)) = self.doc_member(owner, member, underlying) else {
                         continue;
@@ -50,7 +49,7 @@ impl Analysis<'_> {
                     mark(start, owner, parent);
                     mark(start + owner.len() + 1, member, child);
                 } else if name.chars().next().is_some_and(char::is_uppercase)
-                    && let Some(&symbol) = self.scopes[PACKAGE_SCOPE].names.get(name)
+                    && let Some(symbol) = self.bindings.in_scope(name, PACKAGE_SCOPE)
                 {
                     mark(start, name, symbol);
                 }
@@ -65,13 +64,13 @@ impl Analysis<'_> {
         member: &str,
         underlying: &[TypeId],
     ) -> Option<(SymbolId, SymbolId)> {
-        if let Some(&id) = self.scopes[FILE_SCOPE].names.get(owner)
+        if let Some(id) = self.bindings.in_scope(owner, FILE_SCOPE)
             && let Type::Namespace(members) = &self.types[self.symbols[id].typ]
             && let Some(&item) = members.get(member)
         {
             return Some((id, item));
         }
-        let &id = self.scopes[PACKAGE_SCOPE].names.get(owner)?;
+        let id = self.bindings.in_scope(owner, PACKAGE_SCOPE)?;
         let symbol = &self.symbols[id];
         if symbol.kind != Kind::Type {
             return None;

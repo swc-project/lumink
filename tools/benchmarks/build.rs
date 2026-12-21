@@ -4,17 +4,19 @@
 //! cannot read the input cache at run time. Other targets read the cache and
 //! build without it.
 
+mod input_path;
+
 use std::{env, fmt::Write, fs, path::PathBuf};
 
 fn main() {
     println!("cargo::rerun-if-changed=build.rs");
+    println!("cargo::rerun-if-changed=input_path.rs");
     println!("cargo::rerun-if-changed=corpus.tsv");
     let out = PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("inputs.rs");
     if env::var_os("CARGO_FEATURE_CODSPEED").is_none() {
         return;
     }
 
-    // Keep the lookup in sync with `Sample::cache_path` in corpus.rs.
     let root = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap());
     let manifest = fs::read_to_string(root.join("corpus.tsv")).unwrap();
     let mut code = String::from("pub static INPUTS: &[(&str, &str, &str)] = &[\n");
@@ -23,15 +25,7 @@ fn main() {
         let [language, size, _, sha256, _, _, path] = fields[..] else {
             panic!("unexpected corpus line {line}");
         };
-        let fixture = root
-            .join("fixtures")
-            .join(language)
-            .join(path.rsplit('/').next().unwrap());
-        let input = if fixture.is_file() {
-            fixture
-        } else {
-            root.join("../../target/benchmark-inputs").join(sha256)
-        };
+        let input = input_path::resolve(language, path, sha256);
         assert!(
             input.is_file(),
             "missing {language} {size} input at {}. Run cargo run -p lumink-benchmarks --example fetch_corpus first",

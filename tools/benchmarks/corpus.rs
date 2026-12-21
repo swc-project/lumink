@@ -1,5 +1,8 @@
 //! Shared by the explicit downloader, benchmarks and corpus checks.
 
+#[path = "input_path.rs"]
+mod input_path;
+
 use lumink_test_support::fixtures::sha256;
 use std::{fs, path::PathBuf};
 
@@ -34,18 +37,7 @@ pub fn samples() -> impl Iterator<Item = Sample> {
 
 impl Sample {
     pub fn cache_path(self) -> PathBuf {
-        assert!(
-            self.sha256.len() == 64 && self.sha256.bytes().all(|byte| byte.is_ascii_hexdigit())
-        );
-        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-        let fixture = root
-            .join("fixtures")
-            .join(self.language)
-            .join(self.path.rsplit('/').next().unwrap());
-        if fixture.is_file() {
-            return fixture;
-        }
-        root.join("../../target/benchmark-inputs").join(self.sha256)
+        input_path::resolve(self.language, self.path, self.sha256)
     }
 
     pub fn verify(self, source: &str) {

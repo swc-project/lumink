@@ -1,4 +1,4 @@
-//! Check benchmark coverage without I/O, then exercise cached inputs on request.
+//! Exercise checked-in benchmark sets by default and downloaded sets on request.
 
 #[path = "../benches/support/mod.rs"]
 mod support;
@@ -112,16 +112,29 @@ where
     }
 }
 
+// Go has all three inputs in the repository. Other languages require the cache.
+macro_rules! corpus_test {
+    (go, $test:item) => {
+        $test
+    };
+    ($id:ident, $test:item) => {
+        #[ignore = "run the fetch_corpus example first"]
+        $test
+    };
+}
+
 macro_rules! register {
     ($($(#[$attr:meta])* $id:ident: $adapter:ty, $profile:ident;)*) => {
         $(
             $(#[$attr])*
-            #[test]
-            #[ignore = "run the fetch_corpus example first"]
-            fn $id() {
-                for sample in samples().filter(|s| s.language == stringify!($id)) {
-                    eprintln!("checking {} {}", sample.language, sample.size);
-                    check::<$adapter>(&sample.read(), stringify!($profile) == "semantic");
+            corpus_test! {
+                $id,
+                #[test]
+                fn $id() {
+                    for sample in samples().filter(|s| s.language == stringify!($id)) {
+                        eprintln!("checking {} {}", sample.language, sample.size);
+                        check::<$adapter>(&sample.read(), stringify!($profile) == "semantic");
+                    }
                 }
             }
         )*
