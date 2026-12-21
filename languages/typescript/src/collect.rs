@@ -6,7 +6,7 @@ use swc_next_ecma_ast::AstCtx;
 use swc_next_ecma_parser::{Parser, Token, TokenParserConfig};
 use swc_next_ecma_semantic::AnalyzeOptions;
 
-use crate::input::{Input, Profile};
+use crate::input::Profile;
 use crate::{TypeScriptError, semantic, syntax, vscode, walk};
 
 pub(super) fn collect_token_streams(
@@ -16,44 +16,31 @@ pub(super) fn collect_token_streams(
     mode: Mode,
     syntax: SyntaxMode,
 ) -> Result<TokenStreams, TypeScriptError> {
-    let input = Input::new(source, profile)?;
+    u32::try_from(source.len()).map_err(|_| TypeScriptError::SourceTooLarge)?;
     let allocator = Allocator::default();
-    let parsed = Parser::init(
-        &allocator,
-        &input.text,
-        profile.options(),
-        TokenParserConfig,
-    )
-    .parse();
+    let parsed = Parser::init(&allocator, source, profile.options(), TokenParserConfig).parse();
     let context = &parsed.ast;
     let ast = crate::ast::read(context);
     let tokens = &parsed.tokens;
-    let mut streams = match (mode, syntax) {
+    Ok(match (mode, syntax) {
         (Mode::SemanticOnly, _) => {
             let (semantic, ()) = collect(context, tokens, mode, builtins, ());
             TokenStreams::SemanticOnly { semantic }
         }
         (_, SyntaxMode::Zed) => {
-            let collector = syntax::Collector::new(ast, tokens, profile);
+            let collector = syntax::Collector::new(ast, tokens);
             let (semantic, captures) = collect(context, tokens, mode, builtins, collector);
             TokenStreams::Zed { captures, semantic }
         }
         (_, SyntaxMode::Vscode) => {
-            let (semantic, syntax) = if profile.is_json() {
-                let collector = vscode::json::Collector::new(ast, tokens, profile, input.map);
-                collect(context, tokens, mode, builtins, collector)
-            } else {
-                let collector = vscode::Collector::new(ast, tokens, profile, input.map);
-                collect(context, tokens, mode, builtins, collector)
-            };
+            let collector = vscode::Collector::new(ast, tokens, profile);
+            let (semantic, syntax) = collect(context, tokens, mode, builtins, collector);
             TokenStreams::Vscode {
                 syntax: syntax.map_err(TypeScriptError::Syntax)?,
                 semantic,
             }
         }
-    };
-    input.map.rebase(&mut streams);
-    Ok(streams)
+    })
 }
 
 fn collect<P: TokenProjection>(

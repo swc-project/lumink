@@ -1,7 +1,6 @@
 use std::{cmp::Reverse, collections::HashMap};
 
 use crate::collect::{SyntaxCollector, TokenProjection};
-use crate::input::Profile;
 use crate::token_index::{TokenFacts, TokenIndex};
 use crate::walk::Pass;
 
@@ -48,11 +47,10 @@ vocabulary!(CaptureKind, pub(super) CAPTURE_NAMES, {
     JsxBracket => "punctuation.bracket.jsx",
     JsxDelimiter => "punctuation.delimiter.jsx",
     StringSpecial => "string.special",
-    JsonKey => "property.json_key",
 });
 
 impl<'a, 'ast> Collector<'a, 'ast> {
-    pub(super) fn new(ast: &'a Ast<'ast>, tokens: &'a [Token], profile: Profile) -> Self {
+    pub(super) fn new(ast: &'a Ast<'ast>, tokens: &'a [Token]) -> Self {
         use TokenTag as T;
 
         let punctuation = TokenIndex::with_recovery_filter(
@@ -71,7 +69,6 @@ impl<'a, 'ast> Collector<'a, 'ast> {
             punctuation,
             regex_flags: HashMap::new(),
             contextual: Vec::new(),
-            profile,
         }
     }
 
@@ -367,7 +364,6 @@ pub(super) struct Collector<'a, 'ast> {
     ast: &'a Ast<'ast>,
     overrides: TokenFacts<'a, Option<CaptureKind>>,
     contextual: Vec<Capture>,
-    profile: Profile,
     punctuation: TokenIndex<'a>,
     regex_flags: HashMap<Span, u32>,
 }
@@ -548,14 +544,6 @@ impl Pass for Collector<'_, '_> {
 
         let ast = self.ast;
         let (identifier, default) = match node {
-            N::ObjectProperty(node) if self.profile.is_json() => {
-                push(
-                    &mut self.contextual,
-                    node.key(ast).span(ast),
-                    CaptureKind::JsonKey,
-                );
-                return;
-            }
             N::JsxOpeningElement(node) => {
                 self.jsx_tag(node.span(ast), node.name(ast).span(ast), false);
                 return;

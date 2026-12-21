@@ -3,7 +3,6 @@
 //! AST nodes supply structural parent scopes; original parser tokens supply
 //! lexical leaves. This module does not interpret or execute a TextMate grammar.
 
-pub(crate) mod json;
 mod jsx;
 mod lexical;
 mod plan;
@@ -20,7 +19,7 @@ use swc_next_ecma_ast::{
 use swc_next_ecma_parser::{Token, TokenTag};
 
 use crate::collect::{SyntaxCollector, TokenProjection};
-use crate::input::{Profile, SourceMap};
+use crate::input::Profile;
 use crate::token_index::{TokenFacts, TokenIndex};
 use crate::walk::Pass;
 use plan::{Plan, Scopes};
@@ -33,19 +32,13 @@ lumink_scope_macros::scope_catalog! {
         tsx: ".ts" => ".tsx",
         javascript: ".ts" => ".js",
         jsx: ".ts" => ".js.jsx",
-        jsonc: ".json" => ".json.comments",
     }
 }
 
 impl<'a, 'ast> Collector<'a, 'ast> {
-    pub(super) fn new(
-        ast: &'a Ast<'ast>,
-        tokens: &'a [Token],
-        profile: Profile,
-        map: SourceMap,
-    ) -> Self {
+    pub(super) fn new(ast: &'a Ast<'ast>, tokens: &'a [Token], profile: Profile) -> Self {
         let index = TokenIndex::new(tokens);
-        let mut plan = Plan::new(profile, map);
+        let mut plan = Plan::new(profile);
         plan.add(
             Span::new(0, ast.source().len() as u32),
             scopes!("source.ts"),
