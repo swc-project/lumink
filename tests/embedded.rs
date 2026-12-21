@@ -2,9 +2,10 @@ use lumink_core::{
     ColorPatch, EmbeddedHighlighter, Highlighter, Language, Mode, Selector, StylePatch,
     StyledDocument, StyledSpan, SyntaxMode, Theme, VscodeSelector, render_ansi, render_html,
 };
+use lumink_language_json::{Json, Jsonc};
 use lumink_language_markdown::Markdown;
 use lumink_language_rust::{Rust, RustSession};
-use lumink_language_typescript::{JavaScript, Json, Jsonc, Jsx, Tsx, TypeScript};
+use lumink_language_typescript::{JavaScript, Jsx, Tsx, TypeScript};
 
 fn theme(syntax: SyntaxMode) -> Theme<'static> {
     let mut theme = Theme {
@@ -391,7 +392,11 @@ where
     highlighter
         .register(Highlighter::with_mode(language, &theme, Mode::Combined).unwrap())
         .unwrap();
-    let body = "(function work() { return '😀'; })\r\n";
+    let body = match id {
+        "json" => "{\"key\": \"😀\"}\r\n",
+        "jsonc" => "// key\r\n{\"key\": \"😀\",}\r\n",
+        _ => "(function work() { return '😀'; })\r\n",
+    };
     let source = format!("# Host\r\n\r\n```{id}\r\n{body}```\r\n");
     let document = highlighter.highlight_document(&source).unwrap();
     assert_eq!(document.layers().len(), 2, "{id}");
@@ -408,8 +413,8 @@ fn every_entry_registers_individually_for_its_markdown_fence_id() {
     embedded(Tsx::default(), "typescriptreact");
     embedded(JavaScript::default(), "javascript");
     embedded(Jsx::default(), "javascriptreact");
-    embedded(Json::default(), "json");
-    embedded(Jsonc::default(), "jsonc");
+    embedded(Json, "json");
+    embedded(Jsonc, "jsonc");
 }
 
 #[test]

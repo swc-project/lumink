@@ -144,8 +144,9 @@ fn php_semantic_export_remains_empty_in_both_syntax_modes() {
 }
 
 #[test]
-fn syntax_only_covers_graphql_and_all_script_variants() {
-    use lumink_language_typescript::{JavaScript, Json, Jsonc, Jsx, Tsx};
+fn syntax_only_covers_graphql_json_and_script_variants() {
+    use lumink_language_json::{Json, Jsonc};
+    use lumink_language_typescript::{JavaScript, Jsx, Tsx};
 
     assert_syntax_only(
         &mut lumink_language_graphql::Graphql,
@@ -154,8 +155,8 @@ fn syntax_only_covers_graphql_and_all_script_variants() {
     assert_syntax_only(&mut JavaScript::default(), "const name = undefined;");
     assert_syntax_only(&mut Tsx::default(), "const el = <Box>{name}</Box>;");
     assert_syntax_only(&mut Jsx::default(), "const el = <Box>{name}</Box>;");
-    assert_syntax_only(&mut Json::default(), r#"{"name":"示例"}"#);
-    assert_syntax_only(&mut Jsonc::default(), "// 😀\r\n{\"name\":true,}");
+    assert_syntax_only(&mut Json, r#"{"name":"示例"}"#);
+    assert_syntax_only(&mut Jsonc, "// 😀\r\n{\"name\":true,}");
 }
 
 #[test]
@@ -227,7 +228,13 @@ fn zed_collectors_interleave_enclosing_and_lexical_captures_in_source_order() {
         &["property", "attribute.jsx"],
     );
     check(
-        lumink_language_typescript::Jsonc::default(),
+        lumink_language_json::Json,
+        r#"{"a\"b":1}"#,
+        r#""a\"b""#,
+        &["property.json_key"],
+    );
+    check(
+        lumink_language_json::Jsonc,
         r#"{"a":/*x*/"\n"}"#,
         r#""a""#,
         &["string", "property.json_key"],

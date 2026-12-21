@@ -6,7 +6,7 @@ rust-version.workspace = true
 publish = ["crates-io"]
 license.workspace = true
 repository.workspace = true
-description = "JavaScript, TypeScript, JSX, TSX, JSON, and JSONC highlighting for Lumink"
+description = "JavaScript, TypeScript, JSX, and TSX highlighting for Lumink"
 include = ["src/**", "licenses/**", "LICENSE-MIT", "LICENSE-APACHE"]
 
 [dependencies]

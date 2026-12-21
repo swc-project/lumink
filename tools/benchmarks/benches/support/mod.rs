@@ -33,8 +33,8 @@ macro_rules! languages {
             tsx: lumink_language_typescript::Tsx, syntax;
             javascript: lumink_language_typescript::JavaScript, syntax;
             jsx: lumink_language_typescript::Jsx, syntax;
-            json: lumink_language_typescript::Json, syntax;
-            jsonc: lumink_language_typescript::Jsonc, syntax;
+            json: lumink_language_json::Json, syntax;
+            jsonc: lumink_language_json::Jsonc, syntax;
         }
     };
 }

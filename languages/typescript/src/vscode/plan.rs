@@ -6,7 +6,7 @@ use super::{
     scope_ids::{Builder, Scopes as Sequence},
     scopes,
 };
-use crate::input::{Profile, SourceMap};
+use crate::input::Profile;
 use lumink_core::{ByteRange, InvalidOutput, VscodeSyntax};
 use swc_next_ecma_ast::{Ast, Span};
 
@@ -17,17 +17,15 @@ pub(super) struct ScopeSet {
     pub(super) tsx: Sequence,
     pub(super) javascript: Sequence,
     pub(super) jsx: Sequence,
-    pub(super) jsonc: Sequence,
 }
 
 impl ScopeSet {
     fn select(&self, profile: Profile) -> Sequence {
         match profile {
-            Profile::TypeScript | Profile::Json => self.typescript,
+            Profile::TypeScript => self.typescript,
             Profile::JavaScript => self.javascript,
             Profile::Tsx => self.tsx,
             Profile::Jsx => self.jsx,
-            Profile::Jsonc => self.jsonc,
         }
     }
 }
@@ -41,11 +39,10 @@ pub(super) struct Plan {
     next: usize,
     builder: Builder,
     profile: Profile,
-    map: SourceMap,
 }
 
 impl Plan {
-    pub(super) fn new(profile: Profile, map: SourceMap) -> Self {
+    pub(super) fn new(profile: Profile) -> Self {
         Self {
             contexts: Vec::new(),
             suffixes: Vec::new(),
@@ -53,14 +50,12 @@ impl Plan {
             next: 0,
             builder: Builder::new(),
             profile,
-            map,
         }
     }
 
     pub(super) fn add(&mut self, span: Span, scopes: Scopes) {
-        if let Some(range) = self.map.range(span)
-            && !range.is_empty()
-        {
+        if span.start < span.end {
+            let range = (span.start..span.end).into();
             self.advance(range);
             self.contexts.push((range, scopes.select(self.profile)));
         }
@@ -115,8 +110,7 @@ impl Plan {
         let text = &source[span.start as usize..span.end as usize];
         let block = text.starts_with("/*");
         let doc = text.starts_with("/**") && !text.starts_with("/**/");
-        let json = self.profile.is_json();
-        if !json && !block {
+        if !block {
             let start = source[..span.start as usize]
                 .rfind(['\n', '\r'])
                 .map_or(0, |index| index + 1);
@@ -130,19 +124,14 @@ impl Plan {
                 );
             }
         }
-        let scope = match (json, doc, block) {
-            (true, true, _) => scopes!("comment.block.documentation.json"),
-            (true, _, true) => scopes!("comment.block.json"),
-            (true, _, _) => scopes!("comment.line.double-slash.js"),
-            (false, true, _) => scopes!("comment.block.documentation.ts"),
-            (false, _, true) => scopes!("comment.block.ts"),
-            (false, _, _) => scopes!("comment.line.double-slash.ts"),
-        };
-        let marker = if json {
-            scopes!("punctuation.definition.comment.json")
+        let scope = if doc {
+            scopes!("comment.block.documentation.ts")
+        } else if block {
+            scopes!("comment.block.ts")
         } else {
-            scopes!("punctuation.definition.comment.ts")
+            scopes!("comment.line.double-slash.ts")
         };
+        let marker = scopes!("punctuation.definition.comment.ts");
         self.token(span, scope);
         self.token(
             Span::new(
@@ -161,9 +150,7 @@ impl Plan {
         if scopes.is_empty() {
             return;
         }
-        let Some(range) = self.map.range(span) else {
-            return;
-        };
+        let range: ByteRange = (span.start..span.end).into();
         while let Some(&(context, names)) = self.contexts.get(self.next)
             && (context.start, Reverse(context.end)) <= (range.start, Reverse(range.end))
         {
@@ -178,6 +165,6 @@ impl Plan {
         for &(range, scopes) in &self.contexts[self.next..] {
             self.builder.push_layer(range, scopes);
         }
-        self.builder.finish(self.map.source(ast.source()))
+        self.builder.finish(ast.source())
     }
 }

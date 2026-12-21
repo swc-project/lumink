@@ -1,4 +1,4 @@
-//! JavaScript, JSX, TypeScript, TSX, JSON and JSONC from one shared frontend.
+//! JavaScript, JSX, TypeScript and TSX highlighting.
 
 use lumink_core::{Language, LanguageMetadata, Mode, SemanticToken, SyntaxMode, TokenStreams};
 
@@ -114,16 +114,6 @@ language!(
     Jsx,
     Jsx,
     "JavaScript with JSX; canonical language ID: javascriptreact."
-);
-language!(
-    Json,
-    Json,
-    "Recovering JSON highlighting through the JavaScript expression frontend."
-);
-language!(
-    Jsonc,
-    Jsonc,
-    "Recovering JSON with comments through the JavaScript expression frontend."
 );
 
 #[derive(Debug)]

@@ -6,7 +6,7 @@ use lumink_core::{
     Highlighter, Language, Mode, PositionEncoding, SyntaxMode, Theme, encode_semantic_tokens,
     tokenize_semantic, tokenize_with_syntax,
 };
-use lumink_language_typescript::{JavaScript, Json, Jsonc, Jsx, Tsx, TypeScript};
+use lumink_language_typescript::{JavaScript, Jsx, Tsx, TypeScript};
 use lumink_theme_compiler::ThemeSource;
 
 fn contract<L: Language>(mut language: L, id: &str, source: &str)
@@ -60,7 +60,7 @@ fn every_variant_checks_its_public_entry_point_and_both_references() {
     for input in fixtures::inputs(
         env!("CARGO_MANIFEST_DIR"),
         "variants",
-        &["js", "jsx", "ts", "tsx", "json", "jsonc"],
+        &["js", "jsx", "ts", "tsx"],
     ) {
         macro_rules! entry {
             ($adapter:ty, $id:literal) => {{
@@ -83,8 +83,6 @@ fn every_variant_checks_its_public_entry_point_and_both_references() {
             "jsx" => entry!(Jsx, "javascriptreact"),
             "ts" => entry!(TypeScript, "typescript"),
             "tsx" => entry!(Tsx, "typescriptreact"),
-            "json" => entry!(Json, "json"),
-            "jsonc" => entry!(Jsonc, "jsonc"),
             _ => unreachable!(),
         }
     }
@@ -120,9 +118,7 @@ where
             "function.declaration:typescript":"#110000",
             "function.declaration:typescriptreact":"#220000",
             "function.declaration:javascript":"#330000",
-            "function.declaration:javascriptreact":"#440000",
-            "function.declaration:json":"#550000",
-            "function.declaration:jsonc":"#660000"
+            "function.declaration:javascriptreact":"#440000"
         }
     }"##;
     let bytes = ThemeSource::from_json(definition.as_bytes())
@@ -149,17 +145,10 @@ fn every_entry_binds_its_own_language_qualified_semantic_styles() {
     theme_identity(Tsx::default(), "typescriptreact", [0x22, 0, 0, 255]);
     theme_identity(JavaScript::default(), "javascript", [0x33, 0, 0, 255]);
     theme_identity(Jsx::default(), "javascriptreact", [0x44, 0, 0, 255]);
-    theme_identity(Json::default(), "json", [0x55, 0, 0, 255]);
-    theme_identity(Jsonc::default(), "jsonc", [0x66, 0, 0, 255]);
 }
 
 #[test]
-fn json_and_jsx_prefix_recovery_preserve_original_utf8_and_crlf_coordinates() {
-    let json = include_str!("../inputs/variants/sample.jsonc").replace('\n', "\r\n");
-    for end in json.char_indices().map(|(n, _)| n).chain([json.len()]) {
-        contract(Json::default(), "json", &json[..end]);
-        contract(Jsonc::default(), "jsonc", &json[..end]);
-    }
+fn jsx_prefix_recovery_preserves_original_utf8_and_crlf_coordinates() {
     let jsx = include_str!("../inputs/variants/sample.jsx").replace('\n', "\r\n");
     for end in jsx.char_indices().map(|(n, _)| n).chain([jsx.len()]) {
         contract(Jsx::default(), "javascriptreact", &jsx[..end]);
@@ -177,34 +166,6 @@ fn complete_semantic_streams_match_the_actual_native_typescript_go_lsp() {
     let nested = include_str!("../inputs/variants/jsx-semantic.jsx");
     let reference = include_str!("../snapshots/tsgo/variants/jsx-semantic.jsx.json");
     lsp(Jsx::without_builtins(), nested, reference);
-}
-
-#[test]
-fn json_key_capture_is_needed_when_the_actual_semantic_stream_is_empty() {
-    let source = "{\"key\":\"value\"}";
-    let bytes = ThemeSource::from_json(
-        br##"{
-        "name":"distinct JSON roles",
-        "document":{},
-        "syntax":{"string":"#001100","property":"#110000","property.json_key":"#220000"}
-    }"##,
-    )
-    .unwrap()
-    .compile()
-    .unwrap();
-    let theme = Theme::from_bytes(&bytes).unwrap();
-    let mut highlighter = Highlighter::with_mode(Json::default(), &theme, Mode::Combined).unwrap();
-    let document = highlighter.highlight_document(source).unwrap();
-    assert!(document.tokens().semantic_tokens().is_empty());
-    for (position, color) in [(2, [0x22, 0, 0, 255]), (8, [0, 0x11, 0, 255])] {
-        let span = document
-            .styled()
-            .spans()
-            .iter()
-            .find(|span| span.range.contains(&position))
-            .unwrap();
-        assert_eq!(span.style.foreground, Some(color));
-    }
 }
 
 #[test]
