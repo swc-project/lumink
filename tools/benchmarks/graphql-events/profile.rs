@@ -16,10 +16,8 @@ use lumink_core::{
     HighlightedDocument, Highlighter, Language, Mode, PreparedTheme, Style, StyledDocument,
     SyntaxMode, Theme, TokenizedDocument, VscodeSelector, tokenize_with_syntax,
 };
-use lumink_language_graphql::{
-    Graphql, GraphqlError,
-    parser::{self, Event, EventKind, Sink},
-};
+use lumink_language_graphql::{Graphql, GraphqlError};
+use swc_next_graphql_parser::{self as parser, Event, EventKind, Sink};
 
 // Only the projection control needs a recording. The full pipeline uses
 // Graphql directly and never reads this buffer.

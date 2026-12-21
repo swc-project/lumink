@@ -12,7 +12,7 @@ include = ["src/**", "licenses/**", "LICENSE-MIT", "LICENSE-APACHE"]
 [dependencies]
 lumink-core.workspace = true
 lumink-scope-macros.workspace = true
-lumink-graphql-parser.workspace = true
+swc_next_graphql_parser.workspace = true
 
 [dev-dependencies]
 apollo-parser = "=0.8.8"

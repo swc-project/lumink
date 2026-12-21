@@ -24,6 +24,7 @@ for dir in "$deps"/*/*/out "$cached"/*/*/out; do
 done
 apollo=("$deps"/apollo-parser/*/out/libapollo_parser-*.rlib)
 rowan=("$deps"/rowan/*/out/librowan-*.rlib)
+graphql=("$deps"/swc_next_graphql_parser/*/out/libswc_next_graphql_parser-*.rlib)
 reference=("$cached"/*-graphql-parser/*/out/lib*_graphql_parser-*.rlib)
 if [[ ${#reference[@]} != 1 || ! -f "${reference[0]}" ]] ||
     ! grep -qF 'graphql-parser-0.0.10/src/lib.rs' "$cached"/*-graphql-parser/*/out/*.d; then
@@ -40,5 +41,6 @@ rustc --edition 2024 -C opt-level=3 -C strip=symbols \
     --extern lumink_language_graphql="$release/liblumink_language_graphql.rlib" \
     --extern apollo_parser="${apollo[0]}" \
     --extern rowan="${rowan[0]}" \
+    --extern swc_next_graphql_parser="${graphql[0]}" \
     --extern reference="${reference[0]}" "${paths[@]}" -o "$out/graphql-compare"
 "$out/graphql-compare" "$bench/fixtures" "$@"
