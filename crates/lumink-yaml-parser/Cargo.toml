@@ -11,7 +11,7 @@ include = ["src/**", "LICENSE-MIT", "LICENSE-APACHE"]
 
 [dependencies]
 memchr = "2"
-swc_next_simd = { version = "=0.10.0", features = ["memchr"] }
+swc_next_simd = { workspace = true, features = ["memchr"] }
 
 [lints]
 workspace = true

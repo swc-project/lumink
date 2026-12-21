@@ -2,7 +2,7 @@
 name = "lumink-language-python"
 version.workspace = true
 edition.workspace = true
-rust-version = "1.98"
+rust-version.workspace = true
 publish = ["crates-io"]
 license.workspace = true
 repository.workspace = true
@@ -12,9 +12,9 @@ include = ["src/**", "DEPENDENCY_NOTICES.md", "*-LICENSE.txt", "LICENSE-MIT", "L
 [dependencies]
 lumink-core.workspace = true
 lumink-scope-macros.workspace = true
-ruff_python_ast = "=0.0.23"
-ruff_python_parser = "=0.0.23"
-ruff_text_size = "=0.0.23"
+ruff_python_ast = "=0.0.25"
+ruff_python_parser = "=0.0.25"
+ruff_text_size = "=0.0.25"
 
 [dev-dependencies]
 insta.workspace = true

@@ -21,6 +21,22 @@ fn collection_is_reusable_and_source_local() {
 }
 
 #[test]
+fn nested_match_captures_bind_before_the_guard_and_body() {
+    let source = r#"match value:
+    case Point(x, data={"key": y, **rest}) if x:
+        result = y, rest
+"#;
+    let document = tokenize(&mut Python, source, Mode::Combined).unwrap();
+    let variables = document
+        .semantic_tokens()
+        .iter()
+        .filter(|token| document.metadata().legend.token_types[token.kind.0 as usize] == "variable")
+        .map(|token| &source[token.range.start as usize..token.range.end as usize])
+        .collect::<Vec<_>>();
+    assert_eq!(variables, ["x", "y", "rest", "x", "result", "y", "rest"]);
+}
+
+#[test]
 fn empty_modules_and_unsupported_modes_obey_metadata() {
     let document = tokenize(&mut Python, "", Mode::Combined).unwrap();
     assert!(document.semantic_tokens().is_empty());

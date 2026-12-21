@@ -122,23 +122,8 @@ impl<'ast> Visitor<'ast> for Disabled<'ast, '_> {
     }
 
     fn visit_pattern(&mut self, pattern: &'ast Pattern) {
-        match pattern {
-            Pattern::MatchAs(pattern) => {
-                if let Some(name) = &pattern.name {
-                    self.name(name, Kind::Variable);
-                }
-            }
-            Pattern::MatchStar(pattern) => {
-                if let Some(name) = &pattern.name {
-                    self.name(name, Kind::Variable);
-                }
-            }
-            Pattern::MatchMapping(pattern) => {
-                if let Some(name) = &pattern.rest {
-                    self.name(name, Kind::Variable);
-                }
-            }
-            _ => {}
+        if let Some(name) = pattern.capture_name() {
+            self.name(name, Kind::Variable);
         }
         visitor::walk_pattern(self, pattern);
     }

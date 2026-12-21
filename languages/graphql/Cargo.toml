@@ -15,7 +15,7 @@ lumink-scope-macros.workspace = true
 lumink-graphql-parser.workspace = true
 
 [dev-dependencies]
-apollo-parser = "=0.8.7"
+apollo-parser = "=0.8.8"
 insta.workspace = true
 lumink-test-support.workspace = true
 rowan = "0.16"

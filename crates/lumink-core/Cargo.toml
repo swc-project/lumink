@@ -11,7 +11,7 @@ include = ["src/**", "tests/**", "LICENSE-MIT", "LICENSE-APACHE"]
 
 [dependencies]
 memchr = "2"
-swc_next_simd = "=0.10.0"
+swc_next_simd.workspace = true
 serde = { version = "1", features = ["derive"], optional = true }
 
 [lints]

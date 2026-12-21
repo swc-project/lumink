@@ -2,7 +2,7 @@
 name = "lumink-language-php"
 version.workspace = true
 edition.workspace = true
-rust-version = "1.100"
+rust-version.workspace = true
 publish = ["crates-io"]
 license.workspace = true
 repository.workspace = true
@@ -12,11 +12,11 @@ include = ["src/**", "LICENSE-MIT", "LICENSE-APACHE"]
 [dependencies]
 lumink-core.workspace = true
 lumink-scope-macros.workspace = true
-mago-allocator = "=1.65.1"
-mago-database = "=1.65.1"
-mago-span = "=1.65.1"
-mago-syntax = "=1.65.1"
-mago-syntax-core = "=1.65.1"
+mago-allocator = "=1.68.0"
+mago-database = "=1.68.0"
+mago-span = "=1.68.0"
+mago-syntax = "=1.68.0"
+mago-syntax-core = "=1.68.0"
 
 [dev-dependencies]
 insta.workspace = true

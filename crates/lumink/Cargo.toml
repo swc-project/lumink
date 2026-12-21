@@ -2,7 +2,7 @@
 name = "lumink"
 version.workspace = true
 edition.workspace = true
-rust-version = "1.100"
+rust-version.workspace = true
 publish = ["crates-io"]
 license.workspace = true
 repository.workspace = true

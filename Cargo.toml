@@ -8,16 +8,17 @@ exclude = ["tests/reference"]
 license = "MIT OR Apache-2.0"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.96"
+rust-version = "1.100"
 publish = false
 repository = "https://github.com/magic-akari/lumink"
 
 [workspace.dependencies]
 lumink = { path = "crates/lumink", version = "0.1.0" }
-criterion = { package = "codspeed-criterion-compat", version = "6.1.0" }
+criterion = { package = "codspeed-criterion-compat", version = "6.2.0" }
 insta = { version = "1", default-features = false }
 serde_json = "1"
 sha2 = "0.11.3"
+swc_next_simd = "=0.10.1"
 lumink-core = { path = "crates/lumink-core", version = "0.1.0" }
 lumink-scope-macros = { path = "crates/lumink-scope-macros", version = "0.1.0" }
 lumink-graphql-parser = { path = "crates/lumink-graphql-parser", version = "0.1.0" }

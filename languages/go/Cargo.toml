@@ -10,7 +10,7 @@ description = "Go highlighting for Lumink"
 include = ["src/**", "THIRD_PARTY_NOTICES.md", "licenses/**", "LICENSE-MIT", "LICENSE-APACHE"]
 
 [dependencies]
-gosyn = "=0.2.17"
+gosyn = "=0.3.0"
 lumink-core.workspace = true
 lumink-scope-macros.workspace = true
 

@@ -17,8 +17,9 @@ INSTA_UPDATE=no cargo test --frozen -p lumink-language-graphql
 
 The [comparison script](run.sh) also needs a local directory containing
 `fixtures/*.graphql` and the arena parser’s release build in `target/release`.
-Pass that directory as `bench`. The script links the cached parser and the
-workspace libraries into one executable with Rust 1.100.0.
+Pass that directory as `bench`. The cached parser and workspace libraries must
+use the same compiler. The script follows the workspace toolchain by default.
+Set `RUSTUP_TOOLCHAIN=1.100.0` for a parser built with Rust 1.100.0.
 
 ```sh
 bench=/tmp/graphql-parser-bench.CQWSng
@@ -26,7 +27,7 @@ runner=tools/benchmarks/graphql-events/run.sh
 bash "$runner" "$bench" --check
 bash "$runner" "$bench" > target/compare/measurements.tsv
 bash "$runner" "$bench" --audit languages/graphql/tests/inputs
-bash "$runner" "$bench" --audit ~/.cargo/registry/src/*/apollo-parser-0.8.7/test_data/parser/err
+bash "$runner" "$bench" --audit ~/.cargo/registry/src/*/apollo-parser-0.8.8/test_data/parser/err
 ```
 
 ## Measurement boundaries
@@ -49,7 +50,7 @@ Parse-only results differ in structure, lifetime and diagnostic work.
   The first drops the arena after each document. The second resets and reuses
   it. The [AST adapter](ast.rs) reads punctuation, keywords and comments
   omitted from the tree directly from the source.
-- **Apollo** uses parser 0.8.7. The [test adapter](../../../languages/graphql/tests/events/apollo.rs)
+- **Apollo** uses parser 0.8.8. The [test adapter](../../../languages/graphql/tests/events/apollo.rs)
   walks the green tree for both highlighting modes. Apollo and Rowan are
   development dependencies.
 

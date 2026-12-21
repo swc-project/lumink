@@ -374,63 +374,20 @@ impl<'ast, S: Pass> Binder<'ast, '_, S> {
             visit(this);
         });
     }
-
-    fn pattern(&mut self, pattern: &'ast Pattern) {
-        self.syntax.pattern(pattern);
-        match pattern {
-            Pattern::MatchValue(pattern) => self.visit_expr(&pattern.value),
-            Pattern::MatchSingleton(_) => {}
-            Pattern::MatchSequence(pattern) => {
-                for pattern in &pattern.patterns {
-                    self.pattern(pattern);
-                }
-            }
-            Pattern::MatchMapping(pattern) => {
-                for key in &pattern.keys {
-                    self.visit_expr(key);
-                }
-                for pattern in &pattern.patterns {
-                    self.pattern(pattern);
-                }
-                if let Some(name) = &pattern.rest {
-                    self.define(name, Value::Fixed(Fact::new(Kind::Variable)), true);
-                }
-            }
-            Pattern::MatchClass(pattern) => {
-                self.visit_expr(&pattern.cls);
-                for pattern in &pattern.arguments.patterns {
-                    self.pattern(pattern);
-                }
-                for keyword in &pattern.arguments.keywords {
-                    self.pattern(&keyword.pattern);
-                }
-            }
-            Pattern::MatchStar(pattern) => {
-                if let Some(name) = &pattern.name {
-                    self.define(name, Value::Fixed(Fact::new(Kind::Variable)), true);
-                }
-            }
-            Pattern::MatchAs(pattern) => {
-                if let Some(inner) = &pattern.pattern {
-                    self.pattern(inner);
-                }
-                if let Some(name) = &pattern.name {
-                    self.define(name, Value::Fixed(Fact::new(Kind::Variable)), true);
-                }
-            }
-            Pattern::MatchOr(pattern) => {
-                for pattern in &pattern.patterns {
-                    self.pattern(pattern);
-                }
-            }
-        }
-    }
 }
 
 impl<'ast, S: Pass> Visitor<'ast> for Binder<'ast, '_, S> {
     fn visit_body(&mut self, body: &'ast [Stmt]) {
         self.syntax.body(body);
         visitor::walk_body(self, body);
+    }
+
+    fn visit_pattern(&mut self, pattern: &'ast Pattern) {
+        self.syntax.pattern(pattern);
+        visitor::walk_pattern(self, pattern);
+        if let Some(name) = pattern.capture_name() {
+            self.define(name, Value::Fixed(Fact::new(Kind::Variable)), true);
+        }
     }
 
     fn visit_stmt(&mut self, stmt: &'ast Stmt) {
@@ -584,16 +541,6 @@ impl<'ast, S: Pass> Visitor<'ast> for Binder<'ast, '_, S> {
                 self.visit_body(&stmt.body);
             }
             Stmt::Global(_) | Stmt::Nonlocal(_) => {}
-            Stmt::Match(stmt) => {
-                self.visit_expr(&stmt.subject);
-                for case in &stmt.cases {
-                    self.pattern(&case.pattern);
-                    if let Some(guard) = &case.guard {
-                        self.visit_expr(guard);
-                    }
-                    self.visit_body(&case.body);
-                }
-            }
             _ => visitor::walk_stmt(self, stmt),
         }
     }
