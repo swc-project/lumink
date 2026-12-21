@@ -41,7 +41,7 @@ pub(super) fn project(input: Input<'_, '_>) -> Vec<Capture> {
         ..Projection::default()
     };
     let mut fields = Vec::new();
-    input.parse(|event| projection.event(event, &mut fields));
+    input.zed(|event| projection.event(event, &mut fields));
     projection.finish()
 }
 

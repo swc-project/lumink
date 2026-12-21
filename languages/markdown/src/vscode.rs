@@ -89,11 +89,9 @@ pub(super) fn project(input: Input<'_, '_>) -> Result<VscodeSyntax, InvalidOutpu
     let mut stack = Vec::<Frame>::new();
     let mut containers = Containers::default();
     let mut fields = Vec::new();
-    input.parse(|event| {
+    input.vscode(|event| {
         let kind = match event.kind {
-            // Plain text and breaks cannot affect the surrounding block state.
             EventKind::Token(SyntaxKind::Text) => return projection.literal_punctuation(&event),
-            EventKind::Token(SyntaxKind::SoftBreak | SyntaxKind::HardBreak) => return,
             EventKind::End(kind) => {
                 let frame = stack.pop().unwrap();
                 debug_assert_eq!(frame.kind, kind);
