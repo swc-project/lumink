@@ -1,12 +1,14 @@
 //! Overlay base, capture, and semantic styles into source-ordered spans.
 
-use std::{
-    cmp::Reverse,
-    collections::{BinaryHeap, HashMap},
-    ops::Range,
-};
+use std::{collections::HashMap, ops::Range};
 
-use crate::{Capture, MetadataMismatch, PreparedTheme, Style, Theme, TokenizedDocument};
+mod semantic;
+use semantic::{Overlay, SemanticStyles};
+
+use crate::{
+    ByteRange, Capture, MetadataMismatch, PreparedTheme, Style, StylePatch, Theme,
+    TokenizedDocument,
+};
 
 #[derive(Debug, Eq, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
@@ -36,7 +38,10 @@ pub(crate) fn compose_prepared_over(
     theme: &PreparedTheme<'_>,
     base_style: Style,
 ) -> Vec<StyledSpan> {
-    let mut spans = Vec::new();
+    // Overlaps and equal styles can collapse many tokens to a single span.
+    // Limit the initial reservation to 1 MiB even for huge input streams.
+    let capacity = span_count_hint(document).min((1 << 20) / size_of::<StyledSpan>());
+    let mut spans = Vec::with_capacity(capacity);
     visit_styles(document, theme, base_style, |range, style| {
         spans.push(StyledSpan { range, style });
     });
@@ -48,160 +53,237 @@ pub(crate) fn visit_styles(
     document: &TokenizedDocument<'_>,
     theme: &PreparedTheme<'_>,
     base: Style,
-    emit: impl FnMut(Range<usize>, Style),
+    mut emit: impl FnMut(Range<usize>, Style),
 ) {
-    let scopes;
-    let rules = if let Some(syntax) = document.vscode_syntax() {
-        scopes = syntax.styles(theme);
-        &scopes
+    let captures = &theme.captures;
+    // The common syntax-only path needs no per-document palette.
+    if base == theme.base_style
+        && document.vscode_syntax().is_none()
+        && document.semantic_tokens().is_empty()
+    {
+        return visit_syntax(document, &captures.ids, |range, id| {
+            emit(range, captures.palette.styles[id])
+        });
+    }
+    let mut palette = if base == theme.base_style {
+        captures.palette.clone()
     } else {
-        &theme.captures
+        Palette::new(base)
     };
-    let resolve = |id: usize| rules[id].map(|patch| patch.apply(base, base));
-    let tokens = document.semantic_tokens();
-    if tokens.is_empty() {
-        return visit_syntax(document, base, resolve, emit);
-    }
-
-    // Semantic tokens retain LSP emission order at equal starts. The heap
-    // breaks ties by shorter range and then later emission.
-    let mut pending = tokens.iter().enumerate().peekable();
-    let mut active = BinaryHeap::new();
-    let mut cache = HashMap::new();
-    let mut spans = Spans::new(base, emit);
-    visit_syntax(document, base, resolve, |range, syntax| {
-        let mut start = range.start;
-        while start < range.end {
-            while let Some((id, token)) = pending.next_if(|(_, t)| t.range.start as usize <= start)
-            {
-                active.push((token.range.start, Reverse(token.range.end as usize), id));
-            }
-            while active.peek().is_some_and(|(_, end, _)| end.0 <= start) {
-                active.pop();
-            }
-            let mut end = range.end;
-            if let Some((_, next)) = pending.peek() {
-                end = end.min(next.range.start as usize);
-            }
-            let style = if let Some(&(_, Reverse(limit), id)) = active.peek() {
-                end = end.min(limit);
-                let token = &tokens[id];
-                let patch = cache
-                    .entry((token.kind, token.modifiers))
-                    .or_insert_with(|| theme.semantic_style(token));
-                patch.apply(syntax, base)
-            } else {
-                syntax
-            };
-            spans.change(start, style);
-            start = end;
-        }
-    });
-    spans.finish(document.source().len());
+    palette.visit(document, theme, |range, id, colors| emit(range, colors[id]));
 }
 
-/// Hold just the start and style of the unfinished span. This works for
-/// both full styles and tag IDs and merges across overlay boundaries.
-struct Spans<T, F> {
-    start: usize,
-    style: T,
-    emit: F,
+pub(crate) fn span_count_hint(document: &TokenizedDocument<'_>) -> usize {
+    let count = match document.vscode_syntax() {
+        Some(syntax) => syntax.indexed_runs().len(),
+        None => document.captures().map_or(0, <[Capture]>::len),
+    };
+    count
+        .max(document.semantic_tokens().len())
+        .min(document.source().len())
 }
 
-impl<T: Copy + Eq, F: FnMut(Range<usize>, T)> Spans<T, F> {
-    fn new(style: T, emit: F) -> Self {
+/// Resolve each capture once per theme binding. Keep the rules for overlays,
+/// where an explicit background reset has a different meaning.
+pub(crate) struct CaptureStyles {
+    pub(crate) palette: Palette,
+    ids: Vec<Option<usize>>,
+    rules: Vec<Option<StylePatch>>,
+}
+
+impl CaptureStyles {
+    pub(crate) fn new(base: Style, rules: Vec<Option<StylePatch>>) -> Self {
+        let mut palette = Palette::new(base);
+        let ids = palette.bind(&rules);
         Self {
-            start: 0,
-            style,
-            emit,
+            palette,
+            ids,
+            rules,
+        }
+    }
+}
+
+pub(crate) const COMMON_STYLES: usize = 16;
+
+/// Use the same IDs for equal styles even when their syntax and semantic
+/// origins differ. Index zero is the default style, including unstyled gaps.
+#[derive(Clone)]
+pub(crate) struct Palette {
+    pub(crate) styles: Vec<Style>,
+    extra: HashMap<Style, usize>,
+}
+
+impl Palette {
+    fn new(base: Style) -> Self {
+        Self {
+            styles: vec![base],
+            extra: HashMap::new(),
         }
     }
 
-    #[inline]
-    fn change(&mut self, at: usize, next: T) {
+    fn bind(&mut self, rules: &[Option<StylePatch>]) -> Vec<Option<usize>> {
+        let base = self.styles[0];
+        rules
+            .iter()
+            .map(|rule| Some(self.intern(rule.as_ref()?.apply(base, base))))
+            .collect()
+    }
+
+    fn intern(&mut self, style: Style) -> usize {
+        if let Some(id) = self
+            .styles
+            .iter()
+            .take(COMMON_STYLES)
+            .position(|s| *s == style)
+        {
+            return id;
+        }
+        let id = self.styles.len();
+        if id < COMMON_STYLES {
+            self.styles.push(style);
+            return id;
+        }
+        *self.extra.entry(style).or_insert_with(|| {
+            self.styles.push(style);
+            id
+        })
+    }
+
+    pub(crate) fn visit(
+        &mut self,
+        document: &TokenizedDocument<'_>,
+        theme: &PreparedTheme<'_>,
+        mut emit: impl FnMut(Range<usize>, usize, &[Style]),
+    ) {
+        let local;
+        let ids = if let Some(syntax) = document.vscode_syntax() {
+            // Prefix IDs are local to the document.
+            local = self.bind(&syntax.styles(theme));
+            &local
+        } else if self.styles[0] != theme.base_style {
+            local = self.bind(&theme.captures.rules);
+            &local
+        } else {
+            &theme.captures.ids
+        };
+        let tokens = document.semantic_tokens();
+        if tokens.is_empty() {
+            return visit_syntax(document, ids, |range, id| emit(range, id, &self.styles));
+        }
+        let mut semantic = Overlay::new(tokens);
+        let mut output = Spans::default();
+        let mut cache = SemanticStyles::default();
+        visit_syntax(document, ids, |range, syntax| {
+            let mut start = range.start;
+            while start < range.end {
+                let (end, token) = semantic.next(start, range.end);
+                let id = match token {
+                    Some(token) => cache.lookup(self, theme, syntax, token),
+                    None => syntax,
+                };
+                output.change(start, id, &mut |range, id| emit(range, id, &self.styles));
+                start = end;
+            }
+        });
+        output.finish(document.source().len(), &mut |range, id| {
+            emit(range, id, &self.styles)
+        });
+    }
+}
+
+/// Starting offset and palette index of the unfinished span.
+#[derive(Default)]
+struct Spans {
+    start: usize,
+    style: usize,
+}
+
+impl Spans {
+    #[inline(always)]
+    fn change(&mut self, at: usize, next: usize, emit: &mut impl FnMut(Range<usize>, usize)) {
         if self.style != next {
-            self.finish(at);
+            self.finish(at, emit);
             self.start = at;
             self.style = next;
         }
     }
 
-    #[inline]
-    fn finish(&mut self, end: usize) {
+    #[inline(always)]
+    fn finish(&self, end: usize, emit: &mut impl FnMut(Range<usize>, usize)) {
         if self.start < end {
-            (self.emit)(self.start..end, self.style);
+            emit(self.start..end, self.style);
         }
     }
 }
 
-/// Visit maximal equal-style spans for one syntax stream.
-/// Resolve each capture kind or scope prefix to a style or its HTML tag ID.
-/// An absent rule lets an enclosing capture show through. An explicit reset
-/// to the base style still participates in precedence.
-pub(crate) fn visit_syntax<T: Copy + Eq>(
+/// An unmatched rule lets an enclosing capture show through. An explicit
+/// reset to the base style still participates in precedence.
+fn visit_syntax(
     document: &TokenizedDocument<'_>,
-    base: T,
-    resolve: impl Fn(usize) -> Option<T>,
-    emit: impl FnMut(Range<usize>, T),
+    ids: &[Option<usize>],
+    mut emit: impl FnMut(Range<usize>, usize),
 ) {
-    let mut spans = Spans::new(base, emit);
+    let mut spans = Spans::default();
     let mut end = 0;
-    let mut push = |range: Range<usize>, style| {
-        if end < range.start {
-            spans.change(end, base);
+    let mut push = |range: ByteRange, id| {
+        let start = range.start as usize;
+        debug_assert!(start >= end);
+        if end < start {
+            spans.change(end, 0, &mut emit);
         }
-        spans.change(range.start, style);
-        end = range.end;
+        spans.change(start, id, &mut emit);
+        end = range.end as usize;
     };
     if let Some(syntax) = document.vscode_syntax() {
-        // Runs are disjoint. Line endings and unstyled runs leave gaps.
         for &(range, id) in syntax.indexed_runs() {
-            if let Some(style) = resolve(id) {
-                push(range.start as usize..range.end as usize, style);
+            if let Some(style) = ids[id] {
+                push(range, style);
             }
         }
     } else if let Some(captures) = document.captures() {
-        visit_captures(captures, resolve, push);
+        visit_captures(captures, ids, push);
     }
     let len = document.source().len();
     if end < len {
-        spans.change(end, base);
+        spans.change(end, 0, &mut emit);
     }
-    spans.finish(len);
+    spans.finish(len, &mut emit);
 }
 
-fn visit_captures<T: Copy>(
+fn visit_captures(
     captures: &[Capture],
-    resolve: impl Fn(usize) -> Option<T>,
-    mut push: impl FnMut(Range<usize>, T),
+    ids: &[Option<usize>],
+    mut push: impl FnMut(ByteRange, usize),
 ) {
-    // Collection orders equal starts longest first, retaining emission order
-    // for ties. Each new styled capture therefore wins at its start.
-    let mut active = Vec::<(usize, T)>::new();
+    // A disjoint capture needs no stack. Save only an enclosing style
+    // that can become visible again after a shorter capture ends.
+    let mut outer = Vec::new();
+    let mut current = None;
     let mut cursor = 0;
     for capture in captures {
-        let Some(style) = resolve(capture.kind.0 as usize) else {
+        let Some(style) = ids[capture.kind.0 as usize] else {
             continue;
         };
-        let start = capture.range.start as usize;
-        let end = capture.range.end as usize;
-        while let Some(&(limit, outer)) = active.last() {
+        let start = capture.range.start;
+        let end = capture.range.end;
+        while let Some((limit, previous)) = current {
             if cursor < start {
-                let to = limit.min(start);
-                push(cursor..to, outer);
+                let to = start.min(limit);
+                push((cursor..to).into(), previous);
                 cursor = to;
             }
-            // Only a capture extending beyond the new winner can resume.
             if limit > end {
+                outer.push((limit, previous));
                 break;
             }
-            active.pop();
+            current = outer.pop();
         }
-        active.push((end, style));
+        current = Some((end, style));
         cursor = start;
     }
-    for (end, style) in active.into_iter().rev() {
-        push(cursor..end, style);
+    while let Some((end, style)) = current {
+        push((cursor..end).into(), style);
         cursor = end;
+        current = outer.pop();
     }
 }

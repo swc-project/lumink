@@ -1,11 +1,11 @@
-use std::{collections::HashMap, ops::Range};
+use std::ops::Range;
 
 use swc_next_simd::prelude::{SimdPartialEq, mask8x16, u8x16};
 
 use super::{ColorCache, StyledDocument, text::EscapedText};
 use crate::{
-    PreparedTheme, Style, StylePatch, TokenizedDocument,
-    compose::{visit_styles, visit_syntax},
+    PreparedTheme, Style, TokenizedDocument,
+    compose::{COMMON_STYLES, Palette, span_count_hint},
 };
 
 /// Render an embeddable HTML fragment. The document background covers the
@@ -13,7 +13,7 @@ use crate::{
 #[must_use]
 pub fn render_html(document: &StyledDocument<'_>) -> String {
     let base = inherited_style(document.base);
-    let mut html = Html::new(document.source, base, document.spans.len());
+    let mut html = Html::new(document.source, base, document.spans.len(), escapes);
     let mut tags = ColorCache::default();
     for span in &document.spans {
         html.styled(&span.range, span.style, base, &mut tags);
@@ -33,108 +33,51 @@ impl HtmlRenderer {
         document: &TokenizedDocument<'_>,
         theme: &PreparedTheme<'_>,
     ) -> String {
-        if !document.semantic_tokens().is_empty() {
-            return render_with_semantics(document, theme);
-        }
         let tags = self.tags.get_or_insert_with(|| Box::new(Tags::new(theme)));
-        if let Some(syntax) = document.vscode_syntax() {
-            // Prefix IDs are local to the document. Only reuse their CSS.
-            let ids = tags.bind(&syntax.styles(theme));
-            let html = tags.render(document, &ids, syntax.indexed_runs().len());
-            // Keep the cache bounded across documents with different scopes.
-            if tags.palette.len() > COMMON_STYLES {
-                self.tags = None;
+        let count = span_count_hint(document);
+        let mut html = Html::new(document.source(), tags.inherited, count, escapes);
+        tags.palette.visit(document, theme, |range, id, styles| {
+            if id >= tags.open.len() {
+                append_tags(&mut tags.open, styles, tags.inherited);
             }
-            html
-        } else {
-            let count = document.captures().unwrap_or_default().len();
-            tags.render(document, &tags.captures, count)
+            html.tagged(&range, &tags.open[id]);
+        });
+        // Scope prefixes and semantic overlays can introduce new styles
+        // between calls. Bound how many of their tags remain resident.
+        if tags.palette.styles.len() > COMMON_STYLES.max(theme.captures.palette.styles.len()) {
+            self.tags = None;
         }
+        html.finish()
     }
 }
 
-// A semantic patch depends on the syntax below it. Cache the final tags in
-// the output as we do for already composed documents.
-fn render_with_semantics(document: &TokenizedDocument<'_>, theme: &PreparedTheme<'_>) -> String {
-    let base = inherited_style(theme.base_style);
-    let mut html = Html::new(document.source(), base, document.semantic_tokens().len());
-    let mut tags = ColorCache::default();
-    visit_styles(document, theme, theme.base_style, |range, style| {
-        html.styled(&range, style, base, &mut tags);
-    });
-    html.finish()
+fn append_tags(open: &mut Vec<String>, styles: &[Style], inherited: Style) {
+    for &style in &styles[open.len()..] {
+        let mut tag = String::new();
+        if style != inherited {
+            open_span(&mut tag, style, inherited);
+        }
+        open.push(tag);
+    }
 }
-
-const COMMON_STYLES: usize = 16;
 
 struct Tags {
     inherited: Style,
-    palette: Vec<(Style, String)>,
-    captures: Vec<Option<usize>>,
+    palette: Palette,
+    open: Vec<String>,
 }
 
 impl Tags {
     fn new(theme: &PreparedTheme<'_>) -> Self {
-        let mut tags = Self {
-            inherited: inherited_style(theme.base_style),
-            palette: Vec::new(),
-            captures: Vec::new(),
-        };
-        // ID zero represents gaps, including document-level decorations.
-        tags.add(theme.base_style);
-        tags.captures = tags.bind(&theme.captures);
-        tags
-    }
-
-    fn render(
-        &self,
-        document: &TokenizedDocument<'_>,
-        ids: &[Option<usize>],
-        count: usize,
-    ) -> String {
-        let mut html = Html::new(document.source(), self.inherited, count);
-        visit_syntax(
-            document,
-            0,
-            |id| ids[id],
-            |range, id| html.tagged(&range, &self.palette[id].1),
-        );
-        html.finish()
-    }
-
-    fn add(&mut self, style: Style) -> usize {
-        let mut tag = String::new();
-        if style != self.inherited {
-            open_span(&mut tag, style, self.inherited);
+        let inherited = inherited_style(theme.base_style);
+        let palette = theme.captures.palette.clone();
+        let mut open = vec![];
+        append_tags(&mut open, &palette.styles, inherited);
+        Self {
+            inherited,
+            palette,
+            open,
         }
-        let id = self.palette.len();
-        self.palette.push((style, tag));
-        id
-    }
-
-    fn bind(&mut self, rules: &[Option<StylePatch>]) -> Vec<Option<usize>> {
-        let base = self.palette[0].0;
-        let mut other = HashMap::new();
-        rules
-            .iter()
-            .map(|rule| {
-                // Intern by resolved style so adjacent equivalent rules coalesce.
-                // Bound the linear search for themes with many distinct styles.
-                let style = rule.as_ref()?.apply(base, base);
-                if let Some(id) = self
-                    .palette
-                    .iter()
-                    .take(COMMON_STYLES)
-                    .position(|&(s, _)| s == style)
-                {
-                    return Some(id);
-                }
-                if self.palette.len() < COMMON_STYLES {
-                    return Some(self.add(style));
-                }
-                Some(*other.entry(style).or_insert_with(|| self.add(style)))
-            })
-            .collect()
     }
 }
 
@@ -148,52 +91,63 @@ fn inherited_style(base: Style) -> Style {
     }
 }
 
-struct Html<'a> {
+struct Html<'a, F> {
     output: String,
-    text: EscapedText<'a, fn(u8x16) -> mask8x16>,
+    text: EscapedText<'a, F>,
 }
 
-impl<'a> Html<'a> {
-    fn new(source: &'a str, base: Style, runs: usize) -> Self {
+impl<'a, F: Fn(u8x16) -> mask8x16> Html<'a, F> {
+    fn new(source: &'a str, base: Style, runs: usize, mask: F) -> Self {
         // Budget for the wrapper and short color tags. Bound the extra
         // allocation for heavily overlapping or mostly unstyled input.
-        let extra = runs.saturating_mul(32).min(2 * source.len()).min(1 << 20);
+        let extra = runs
+            .saturating_mul(32)
+            .min(source.len().saturating_mul(5))
+            .min(1 << 20);
         let mut output = String::with_capacity(source.len() + extra + 128);
         output.push_str("<pre");
         write_style(&mut output, base, Style::default());
         output.push_str("><code>");
         Self {
             output,
-            text: EscapedText::new(source, escapes),
+            text: EscapedText::new(source, mask),
         }
     }
 
-    #[inline]
+    #[inline(always)]
     fn tagged(&mut self, range: &Range<usize>, tag: &str) {
         let wrapped = !tag.is_empty();
         // Keep the common case independent of the escape loop.
         if let Some(text) = self.text.unescaped(range) {
             if wrapped {
-                self.open(tag, text.len());
+                self.open(tag);
             }
-            self.output.push_str(text);
+            // Short punctuation and names dominate. A fixed-size copy avoids
+            // a separate variable-length memory operation for each such run.
+            match text.len() {
+                1 => self.output.push_str(&text[..1]),
+                2 => self.output.push_str(&text[..2]),
+                3 => self.output.push_str(&text[..3]),
+                4 => self.output.push_str(&text[..4]),
+                _ => self.output.push_str(text),
+            }
             if wrapped {
                 self.output.push_str("</span>");
             }
             return;
         }
         if wrapped {
-            self.open(tag, range.len());
+            self.open(tag);
         }
         self.write(range, wrapped);
     }
 
     #[inline]
-    fn open(&mut self, tag: &str, text_len: usize) {
+    fn open(&mut self, tag: &str) {
         // A fixed-size copy lets the compiler inline the most common
         // opening tag. Always copy the actual bytes from the palette.
         const RGB_TAG_LEN: usize = r#"<span style="color:#ffffff;">"#.len();
-        self.output.reserve(tag.len() + text_len + "</span>".len());
+
         if tag.len() == RGB_TAG_LEN {
             self.output.push_str(&tag[..RGB_TAG_LEN]);
         } else {
