@@ -9,13 +9,14 @@ const manifests = path.join(reference, 'Cargo.toml');
 const suffixes = {
   go: ['go'],
   graphql: ['graphql'],
+  json: ['json', 'jsonc'],
   lua: ['lua'],
   markdown: ['md'],
   php: ['php'],
   python: ['py', 'pyi'],
   rust: ['rs'],
   toml: ['toml'],
-  typescript: ['js', 'jsx', 'ts', 'tsx', 'json', 'jsonc'],
+  typescript: ['js', 'jsx', 'ts', 'tsx'],
   yaml: ['yaml', 'yml'],
 };
 
@@ -93,7 +94,7 @@ async function main([language, producer, ...args]) {
   fs.mkdirSync(stage);
   try {
     if (producer === 'textmate') {
-      const groups = language === 'typescript' ? ['variants', 'syntax', 'modern'] : language === 'markdown' ? ['syntax'] : ['graphql', 'yaml'].includes(language) ? [''] : ['', 'syntax'];
+      const groups = language === 'typescript' ? ['variants', 'syntax', 'modern'] : language === 'markdown' ? ['syntax'] : ['graphql', 'json', 'yaml'].includes(language) ? [''] : ['', 'syntax'];
       await require('./textmate.cjs').textmate(language, inputs, names(inputs, groups, language), stage);
     } else if (producer === 'textmate-colors' && language === 'typescript') {
       require('./typescript-colors.cjs')(tests, names(inputs, ['modern'], language), stage);
@@ -107,16 +108,19 @@ async function main([language, producer, ...args]) {
       cargo('capture-rust', null, '--server', need('server'), '--output', stage);
     } else if (producer === 'graphql-js' && language === 'graphql') {
       script('capture-graphql-validation.cjs', need('package'), inputs, stage);
-    } else if (producer === 'tsgo' && language === 'typescript') {
+    } else if (producer === 'tsgo' && ['typescript', 'json'].includes(language)) {
       const { capture } = require('./capture-typescript.cjs');
-      const current = path.resolve(need('server'));
+      const current = language === 'typescript' && path.resolve(need('server'));
       const published = path.resolve(need('published-server'));
-      for (const [binary, version] of [[current, tsgo.current.version], [published, tsgo.published.version]]) {
+      const builds = [[published, tsgo.published.version]];
+      if (current) builds.push([current, tsgo.current.version]);
+      for (const [binary, version] of builds) {
         const actual = execFileSync(binary, ['--version'], { encoding: 'utf8' }).trim();
         if (actual !== 'Version ' + version) throw new Error('unexpected TypeScript build: ' + actual);
       }
-      for (const name of names(inputs, ['variants', 'modern', 'semantic', 'roles'], language)) {
-        const binary = name.startsWith('variants' + path.sep) ? published : current;
+      const groups = language === 'json' ? [''] : ['variants', 'modern', 'semantic', 'roles'];
+      for (const name of names(inputs, groups, language)) {
+        const binary = language === 'json' || name.startsWith('variants' + path.sep) ? published : current;
         await capture(binary, path.join(inputs, name), path.join(stage, name + '.json'));
       }
     } else if (producer === 'zed' && language === 'php') {

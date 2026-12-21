@@ -1340,6 +1340,8 @@ version = "0.1.0"
 dependencies = [
  "lumink-core",
  "lumink-test-support",
+ "lumink-theme-compiler",
+ "serde_json",
  "swc_next_json_parser",
 ]
 
