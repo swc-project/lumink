@@ -1,7 +1,16 @@
 [workspace]
 resolver = "3"
-members = ["crates/*", "languages/*", "examples", "tests", "tests/support", "tools/theme-cli", "tools/benchmarks"]
-default-members = ["crates/*", "languages/*"]
+members = [
+  "crates/*",
+  "languages/*",
+  "parsers/*",
+  "examples",
+  "tests",
+  "tests/support",
+  "tools/theme-cli",
+  "tools/benchmarks",
+]
+default-members = ["crates/*", "languages/*", "parsers/*"]
 exclude = ["tests/reference"]
 
 [workspace.package]

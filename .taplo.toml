@@ -4,6 +4,7 @@ include = [
   "rust-toolchain.toml",
   "crates/*/Cargo.toml",
   "languages/*/Cargo.toml",
+  "parsers/*/Cargo.toml",
   "examples/Cargo.toml",
   "tests/Cargo.toml",
   "tests/reference/Cargo.toml",
