@@ -1,9 +1,9 @@
 name: CodSpeed Benchmarks
 
-# Keep both instruments in one workflow so CodSpeed aggregates their reports.
+# CodSpeed groups measurements by workflow run, even for the same commit.
 # Pull requests simulate affected targets and also measure wall time if labeled
 # Codspeed. Pushes to main refresh the full simulation baseline. The hourly
-# schedule refreshes both walltime baselines only after relevant changes.
+# schedule refreshes both instruments when the baseline is missing or stale.
 # Manual runs measure all targets with both instruments.
 #
 # Free GitHub-hosted runners build the benchmarks. The CodSpeed Macro Runners,
@@ -15,8 +15,6 @@ on:
   pull_request:
     types: [opened, reopened, synchronize, labeled]
   schedule:
-    # Refresh the x86_64 and arm64 baselines at most once per hour when main
-    # has benchmark-affecting commits since the last complete baseline.
     - cron: '0 * * * *'
   workflow_dispatch:
 
@@ -24,7 +22,7 @@ permissions:
   contents: read
 
 # Unrelated labels must not cancel a measurement. Keep pushes independent of
-# the scheduled and manual walltime runs on main.
+# the scheduled and manual baseline runs on main.
 concurrency:
   group: >-
     ${{
@@ -70,10 +68,11 @@ jobs:
             node .github/scripts/codspeed-changes.mjs --all
           fi
 
+  # codspeed-baseline.mjs checks the simulation and walltime jobs by name.
   profile-perf:
     name: Profile performance (CPU simulation)
     needs: changes
-    if: github.event_name != 'schedule' && needs.changes.outputs.bench-args != ''
+    if: needs.changes.outputs.bench-args != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -148,10 +147,11 @@ jobs:
           retention-days: 1
           overwrite: true
 
-  # codspeed-baseline.mjs finds complete baselines by the names of these jobs.
+  # Build in parallel with simulation, but avoid billing Macro Runners if
+  # simulation fails and the next schedule has to retry the full baseline.
   benchmarks:
     name: Measure walltime (${{ matrix.arch }})
-    needs: [changes, build]
+    needs: [changes, profile-perf, build]
     if: needs.changes.outputs.bench-args != ''
     runs-on: ${{ matrix.arch == 'x86_64' && 'codspeed-macro-x64-ryzen-9950x-ubuntu-24-04' || 'codspeed-macro-arm64-graviton-ubuntu-22-04' }}
     timeout-minutes: 45

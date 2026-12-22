@@ -3,13 +3,9 @@
 // Usage:
 //   node .github/scripts/codspeed-baseline.mjs
 //
-// Scheduled runs refresh both the x86_64 and arm64 baselines at most once per
-// hour, and skip when the branch has no benchmark-affecting commits since the
-// latest complete baseline run (one where both x86_64 and arm64 succeeded).
-//
-// The script writes `bench-args` to `$GITHUB_OUTPUT`, or prints it when the
-// variable is not set: an empty string skips both runners, and all targets in
-// `TARGETS` refresh the full baseline on both architectures.
+// A complete baseline has CPU simulation and both walltime measurements in
+// the same run. Write an empty `bench-args` to `$GITHUB_OUTPUT` when no changes
+// since that run affect benchmarks. Otherwise select every target.
 
 import { execFileSync, spawnSync } from 'node:child_process'
 import { appendFileSync, readFileSync } from 'node:fs'
@@ -19,14 +15,17 @@ import { ROOT, readChanges, workspacePackages } from './cargo-changes.mjs'
 import { TARGETS, benchmarkTargets, selectBenchmarks } from './codspeed-changes.mjs'
 
 export const WORKFLOW_FILE = 'codspeed.yml'
-export const REQUIRED_JOBS = ['Measure walltime (x86_64)', 'Measure walltime (arm64)']
+export const REQUIRED_JOBS = [
+  'Profile performance (CPU simulation)',
+  'Measure walltime (x86_64)',
+  'Measure walltime (arm64)',
+]
 const MAX_PAGES = 5
 const PER_PAGE = 100
 const MAX_JOB_LOOKUPS = 30
 
 /**
- * Checks whether a workflow run's jobs include successful completions for every
- * required architecture baseline job.
+ * Checks whether all required measurements succeeded in one workflow run.
  *
  * @param {object[]} jobs Job objects from GitHub Actions REST API.
  * @returns {boolean}
@@ -43,8 +42,7 @@ function runDurationMs(run) {
 }
 
 /**
- * Finds the latest commit SHA on the branch that has a complete baseline run
- * (both x86_64 and arm64 jobs succeeded).
+ * Finds the latest commit SHA on the branch that has a complete baseline run.
  *
  * @param {object} input
  * @param {object[]} input.runs Completed `schedule` and `workflow_dispatch` runs on the branch.
@@ -119,7 +117,7 @@ export async function findLatestCompleteBaseline({
  */
 export function decideBaselineTargets({ headSha, baseline, isAncestor, selectAffected, log = () => {} }) {
   if (!baseline) {
-    log('No previous complete x86_64 + arm64 baseline found; selecting every benchmark')
+    log('No complete simulation and walltime baseline found. Selecting every benchmark.')
     return TARGETS
   }
   if (baseline.sha === headSha) {
