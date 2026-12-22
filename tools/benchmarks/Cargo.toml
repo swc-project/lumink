@@ -7,10 +7,13 @@ publish = false
 
 [features]
 # Keep the wall clock runner usable without the profiler or Rust analysis.
-all-languages = ["go", "graphql", "lua", "php", "python", "rust", "toml", "yaml"]
+default = ["typescript"]
+all-languages = ["dart", "go", "graphql", "lua", "php", "python", "rust", "toml", "typescript", "yaml"]
 # Build the CodSpeed targets with the corpus embedded. See build.rs.
 codspeed = ["all-languages"]
 profile = ["dep:gungraun", "all-languages"]
+dart = ["dep:lumink-language-dart"]
+typescript = ["dep:lumink-language-typescript"]
 python = ["dep:lumink-language-python"]
 lua = ["dep:lumink-language-lua"]
 go = ["dep:lumink-language-go"]
@@ -24,6 +27,7 @@ yaml = ["dep:lumink-language-yaml"]
 [package.metadata.cargo-shear]
 # Dev-dependencies cannot be optional; keep unselected language adapters out of the build.
 ignored = [
+  "lumink-language-dart",
   "lumink-language-go",
   "lumink-language-graphql",
   "lumink-language-lua",
@@ -31,11 +35,14 @@ ignored = [
   "lumink-language-python",
   "lumink-language-rust",
   "lumink-language-toml",
+  "lumink-language-typescript",
   "lumink-language-yaml",
 ]
 
 [dependencies]
 gungraun = { version = "=0.20.1", optional = true }
+lumink-language-dart = { workspace = true, optional = true }
+lumink-language-typescript = { workspace = true, optional = true }
 lumink-language-python = { workspace = true, optional = true }
 lumink-language-lua = { workspace = true, optional = true }
 lumink-language-go = { workspace = true, optional = true }
@@ -52,7 +59,6 @@ lumink-test-support.workspace = true
 lumink-core.workspace = true
 lumink-themes.workspace = true
 lumink-language-json.workspace = true
-lumink-language-typescript.workspace = true
 lumink-language-markdown.workspace = true
 
 [[bench]]
@@ -76,6 +82,12 @@ harness = false
 required-features = ["graphql-events-profile"]
 
 # The CodSpeed targets. .github/scripts/codspeed-changes.mjs lists them.
+[[bench]]
+name = "dart"
+path = "benches/codspeed/dart.rs"
+harness = false
+required-features = ["codspeed"]
+
 [[bench]]
 name = "go"
 path = "benches/codspeed/go.rs"

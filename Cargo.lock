@@ -1252,6 +1252,7 @@ name = "lumink"
 version = "0.1.0"
 dependencies = [
  "lumink-core",
+ "lumink-language-dart",
  "lumink-language-go",
  "lumink-language-graphql",
  "lumink-language-json",
@@ -1273,6 +1274,7 @@ dependencies = [
  "codspeed-criterion-compat",
  "gungraun",
  "lumink-core",
+ "lumink-language-dart",
  "lumink-language-go",
  "lumink-language-graphql",
  "lumink-language-json",
@@ -1296,6 +1298,15 @@ dependencies = [
  "memchr",
  "serde",
  "swc_next_simd 0.10.1",
+]
+
+[[package]]
+name = "lumink-language-dart"
+version = "0.1.0"
+dependencies = [
+ "lumink-core",
+ "lumink-parser-dart",
+ "lumink-scope-macros",
 ]
 
 [[package]]

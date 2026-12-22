@@ -14,15 +14,19 @@ cargo bench -p lumink-benchmarks --features all-languages --bench wall_time
 
 [The manifest](corpus.tsv) pins one complete UTF-8 file per language and size
 to its original repository, commit, path, byte length and SHA-256. Each phase
-reads the same bytes, including line endings. The three Go samples come from the
-[parser fixtures](../../parsers/go/tests/fixtures/go/src/strings/). The
-Kubernetes manifest comes from `fixtures/yaml`. Both are checked in.
+reads the same bytes, including line endings. The [input resolver](input_path.rs)
+uses checked-in fixtures when available.
 
-For Go alone, skip the download and run these commands directly.
+The [Dart](../../parsers/dart/tests/fixtures/dart/) and
+[Go](../../parsers/go/tests/fixtures/go/) benchmarks use parser fixtures.
+Set `language` to `dart` or `go` to run either without downloading inputs.
 
 ```sh
-cargo test -p lumink-benchmarks --features go --test pipeline -- --exact go
-cargo bench -p lumink-benchmarks --features go --bench wall_time -- go/
+language=dart
+cargo test -p lumink-benchmarks --no-default-features --features "$language" \
+  --test pipeline -- --exact "$language"
+cargo bench -p lumink-benchmarks --no-default-features --features "$language" \
+  --bench wall_time -- "$language/"
 ```
 
 | Size | Input bytes in KiB | Purpose |
@@ -34,10 +38,10 @@ cargo bench -p lumink-benchmarks --features go --bench wall_time -- go/
 Each file is a different workload. Compare revisions on the same file. A
 single file in each band gives limited evidence about scaling.
 
-The 45 files cover 15 languages and variants. The manifest and language
-profiles are checked without downloading data. The opt-in corpus tests
-exercise the adapter contracts with debug assertions, compare raw and ordered
-tokens, and check staged composition against the public API and HTML.
+The [pipeline tests](tests/pipeline.rs) check the manifest and language
+profiles without downloading data. With the corpus available, they also
+compare raw and ordered tokens and check staged composition against the
+public API and HTML.
 
 ## Measurement boundaries
 
@@ -52,10 +56,8 @@ tokens, and check staged composition against the public API and HTML.
 | `e2e/syntax_only/zed` | Source through `highlight_document` and `render_html` to a complete HTML string |
 | `highlight_html/syntax_only/zed` | Source to the same HTML via `Highlighter::highlight_html`, without storing styled spans |
 
-The two semantic collection cases require a semantic-only coloring mode and
-a nonempty semantic legend. Go, Lua, Rust and TOML qualify. Markdown and YAML
-advertise the mode with an empty legend. The other adapters do not advertise
-it. This gives 45 × 6 + 12 × 2 = 294 cases.
+The `combined` and `semantic_only` cases require an adapter that supports
+`SemanticOnly` and has a nonempty semantic legend.
 
 Collection excludes core ordering, theme preparation and rendering. The VS
 Code case needs no theme. All styled output uses the built-in Zed GitHub Dark
@@ -66,9 +68,9 @@ the first call. Each measurement runs independently.
 
 ## Wall time
 
-The default features cover Markdown, JSON, JSONC and the four TypeScript-family variants.
-Enable one or more additional language features or `all-languages`. Use a
-substring filter to select cases. `--list` also works before fetching inputs.
+Enable [language features](Cargo.toml) individually or use `all-languages`.
+Use `--list` to see the enabled cases before fetching inputs and a substring
+filter to select cases.
 
 ```sh
 cargo bench -p lumink-benchmarks --features all-languages --bench wall_time -- --list
@@ -83,9 +85,8 @@ Each iteration drops its output inside the loop to bound memory use.
 
 ## CodSpeed
 
-The `codspeed` feature builds one Criterion target for each language crate:
-`go`, `graphql`, `lua`, `markdown`, `php`, `python`, `rust`, `toml`, `typescript`
-and `yaml`. The `typescript` target measures the six TypeScript-family variants.
+The `codspeed` feature enables the [Criterion targets](benches/codspeed/).
+The `typescript` target also measures JSON and JSONC.
 Each target times the same operations on the same samples as the wall time
 runner. Criterion uses the architecture as a parameter, so the CodSpeed report
 on GitHub shows the full case name, for example
@@ -143,9 +144,7 @@ job. Only cases present in both builds with matching input hashes are compared.
 The default `targets` value of `affected` uses the CodSpeed selector. Use
 `all` or a comma-separated target list to override it. For example, set
 `targets` to `typescript` and `filter` to `json/large/compose` for one case.
-Use an explicit target for an identical-revision check. Six rounds of all
-294 cases require about three hours per architecture just for warm-up and
-sampling.
+Use an explicit target for an identical-revision check.
 
 Each pair runs back to back, alternating which revision goes first over an
 even number of rounds (default 6). The job summary reports a change when all

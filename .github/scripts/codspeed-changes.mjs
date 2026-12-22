@@ -42,7 +42,7 @@ import { pathToFileURL } from 'node:url'
 import { ROOT, changedPackages, readChanges, workspacePackages } from './cargo-changes.mjs'
 
 const PACKAGE = 'lumink-benchmarks'
-export const TARGETS = ['go', 'graphql', 'lua', 'markdown', 'php', 'python', 'rust', 'toml', 'typescript', 'yaml']
+export const TARGETS = ['dart', 'go', 'graphql', 'lua', 'markdown', 'php', 'python', 'rust', 'toml', 'typescript', 'yaml']
 
 // Changes to these files can change the result of every benchmark.
 const ALL_FILES = [
