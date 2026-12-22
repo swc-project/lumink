@@ -1,13 +1,16 @@
-//! Lua syntax and semantic highlighting from a native, recovering parser.
+//! Single-file Lua highlighting.
+//!
+//! [Lua] projects syntax into the selected editor vocabulary and resolves
+//! names only when requested. Annotations are enabled by default.
+//! Use [lumink_parser_lua] directly for Lua and LuaJIT syntax events, and
+//! [lumink_parser_lua::doc] for annotation syntax.
 
-use emmylua_parser::{LuaLanguageLevel, LuaParser, LuaSyntaxTree, ParserConfig};
 use lumink_core::{Language, LanguageMetadata, Mode, SyntaxMode, TokenStreams};
 
 mod collect;
 mod semantic;
 mod syntax;
 mod vscode;
-mod walk;
 
 static METADATA: LanguageMetadata = LanguageMetadata {
     language: "lua",
@@ -17,61 +20,50 @@ static METADATA: LanguageMetadata = LanguageMetadata {
     modes: &[Mode::SyntaxOnly, Mode::Combined, Mode::SemanticOnly],
 };
 
-/// The standard Lua runtime whose syntax and builtin declarations are available.
-#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
-pub enum LuaVersion {
-    Lua51,
-    Lua52,
-    Lua53,
-    #[default]
-    Lua54,
-    LuaJit,
-}
-
-impl LuaVersion {
-    fn level(self) -> LuaLanguageLevel {
-        match self {
-            Self::Lua51 => LuaLanguageLevel::Lua51,
-            Self::Lua52 => LuaLanguageLevel::Lua52,
-            Self::Lua53 => LuaLanguageLevel::Lua53,
-            Self::Lua54 => LuaLanguageLevel::Lua54,
-            Self::LuaJit => LuaLanguageLevel::LuaJIT,
-        }
-    }
-}
+pub use lumink_parser_lua::LuaVersion;
 
 /// Single-file Lua highlighting with selected standard-library declaration facts.
 ///
-/// Semantic tokens follow LuaLS's default settings: variables and annotations
-/// are enabled, while lexical keywords and literals remain syntax captures.
-#[derive(Clone, Copy, Debug, Default)]
+/// Defaults to Lua 5.5. Use [Lua::new] to select a different [LuaVersion].
+/// LuaCATS and EmmyLua annotations are enabled by default. Syntax uses only
+/// the written roles. Semantic modes also follow local bindings, explicit
+/// parameter and result types, and callable members within this file.
+/// Generic instantiation and overload selection are outside this analysis.
+#[derive(Clone, Copy, Debug)]
 pub struct Lua {
     version: LuaVersion,
+    annotations: bool,
+}
+
+impl Default for Lua {
+    fn default() -> Self {
+        Self::new(LuaVersion::default())
+    }
 }
 
 impl Lua {
     #[must_use]
     pub const fn new(version: LuaVersion) -> Self {
-        Self { version }
+        Self {
+            version,
+            annotations: true,
+        }
     }
 
-    fn parse(&self, source: &str) -> Result<LuaSyntaxTree, LuaError> {
-        u32::try_from(source.len()).map_err(|_| LuaError::SourceTooLarge)?;
-        Ok(LuaParser::parse(
-            source,
-            ParserConfig::with_level(self.version.level()),
-        ))
-    }
-
-    fn collect(
-        &self,
-        source: &str,
-        mode: Mode,
-        syntax: SyntaxMode,
-    ) -> Result<TokenStreams, LuaError> {
-        let tree = self.parse(source)?;
-        let root = tree.get_red_root();
-        collect::collect(&root, source, self.version, mode, syntax)
+    /// Enable or disable parsing of LuaCATS and EmmyLua annotations in all modes.
+    ///
+    /// With annotations disabled, short and long comments keep ordinary Lua
+    /// comment scopes. Tags and types produce no extra syntax or semantic
+    /// tokens and cannot influence the types of Lua bindings.
+    ///
+    /// ```
+    /// use lumink_language_lua::{Lua, LuaVersion};
+    /// let lua = Lua::new(LuaVersion::LuaJit).with_annotations(false);
+    /// ```
+    #[must_use]
+    pub const fn with_annotations(mut self, enabled: bool) -> Self {
+        self.annotations = enabled;
+        self
     }
 }
 
@@ -107,7 +99,7 @@ impl Language for Lua {
     }
 
     fn collect_tokens(&mut self, source: &str, mode: Mode) -> Result<TokenStreams, Self::Error> {
-        self.collect(source, mode, SyntaxMode::Zed)
+        collect::collect(source, *self, mode, SyntaxMode::Zed)
     }
 
     fn collect_vscode_tokens(
@@ -115,6 +107,6 @@ impl Language for Lua {
         source: &str,
         mode: Mode,
     ) -> Option<Result<TokenStreams, Self::Error>> {
-        Some(self.collect(source, mode, SyntaxMode::Vscode))
+        Some(collect::collect(source, *self, mode, SyntaxMode::Vscode))
     }
 }

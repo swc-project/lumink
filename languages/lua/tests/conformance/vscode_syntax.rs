@@ -1,9 +1,11 @@
 use std::{fs, path::Path};
 
 use lumink_core::{
-    Mode, PositionEncoding, SyntaxMode, encode_semantic_tokens, tokenize_with_syntax,
+    Language, Mode, PositionEncoding, SyntaxMode, TokenStreams, encode_semantic_tokens,
+    tokenize_with_syntax,
 };
 use lumink_language_lua::{Lua, LuaVersion};
+use lumink_parser_lua::span_text;
 
 #[test]
 fn complete_textmate_stacks_for_each_input() {
@@ -30,19 +32,9 @@ fn parity(path: &Path) {
         return;
     }
     let source = fs::read_to_string(path).unwrap();
-    for version in [
-        LuaVersion::Lua51,
-        LuaVersion::Lua52,
-        LuaVersion::Lua53,
-        LuaVersion::Lua54,
-        LuaVersion::LuaJit,
-    ] {
+    for version in LuaVersion::ALL {
         let mut language = Lua::new(version);
-        let zed =
-            tokenize_with_syntax(&mut language, &source, Mode::Combined, SyntaxMode::Zed).unwrap();
-        let vscode =
-            tokenize_with_syntax(&mut language, &source, Mode::Combined, SyntaxMode::Vscode)
-                .unwrap();
+        let [zed, vscode] = super::support::check_modes(&path.to_string_lossy(), &source, version);
         let semantic_only = tokenize_with_syntax(
             &mut language,
             &source,
@@ -50,12 +42,6 @@ fn parity(path: &Path) {
             SyntaxMode::Vscode,
         )
         .unwrap();
-        assert_eq!(
-            zed.semantic_tokens(),
-            vscode.semantic_tokens(),
-            "{} {version:?}",
-            path.display()
-        );
         assert_eq!(
             semantic_only.semantic_tokens(),
             vscode.semantic_tokens(),
@@ -77,4 +63,33 @@ fn parity(path: &Path) {
 #[test]
 fn syntax_selection_preserves_raw_and_lsp_semantics_for_every_fixture_and_version() {
     parity(&Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/inputs"));
+}
+
+#[test]
+fn vscode_uses_the_first_separator_when_resolving_a_name() {
+    let source = "print = function() end; rawlen(t); math.abs(x); obj : method [[ok]]";
+    for mode in [Mode::SyntaxOnly, Mode::Combined] {
+        let TokenStreams::Vscode { syntax, .. } = Lua::default()
+            .collect_vscode_tokens(source, mode)
+            .unwrap()
+            .unwrap()
+        else {
+            unreachable!()
+        };
+        for (text, scope) in [
+            ("print", "entity.name.function.lua"),
+            ("=", "keyword.operator.lua"),
+            ("rawlen", "support.function.lua"),
+            ("math.abs", "support.function.library.lua"),
+            ("obj", "entity.name.class.lua"),
+            ("method", "support.function.any-method.lua"),
+        ] {
+            assert!(
+                syntax
+                    .runs()
+                    .any(|(span, stack)| span_text(source, span) == text && stack.contains(scope)),
+                "{mode:?} {text} {scope}"
+            );
+        }
+    }
 }

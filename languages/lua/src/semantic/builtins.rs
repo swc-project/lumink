@@ -1,14 +1,12 @@
 //! Standard-library declaration identities from LuaLS 3.19.2's `meta/template`.
 //! A spelling is consulted only after lexical binding has failed.
 
-use std::collections::BTreeMap;
-
 use crate::LuaVersion;
 
 use super::values::{ValueId, Values};
 
-pub(super) fn collect(values: &mut Values, version: LuaVersion) -> BTreeMap<String, ValueId> {
-    let mut globals = BTreeMap::new();
+pub(super) fn collect(values: &mut Values, version: LuaVersion) -> Vec<(&'static str, ValueId)> {
+    let mut globals = Vec::with_capacity(48);
     let unknown = values.unknown();
     let function = values.function(unknown);
     for name in [
@@ -18,8 +16,6 @@ pub(super) fn collect(values: &mut Values, version: LuaVersion) -> BTreeMap<Stri
         "error",
         "getmetatable",
         "ipairs",
-        "load",
-        "loadfile",
         "next",
         "pairs",
         "pcall",
@@ -35,26 +31,25 @@ pub(super) fn collect(values: &mut Values, version: LuaVersion) -> BTreeMap<Stri
         "type",
         "xpcall",
     ] {
-        globals.insert(name.to_owned(), function);
+        globals.push((name, function));
     }
     // The loader declarations return an optional callable chunk.
     let loader = values.function(function);
-    for name in ["load", "loadfile"] {
-        globals.insert(name.to_owned(), loader);
+    for name in ["load", "loadfile", "loadstring"] {
+        globals.push((name, loader));
     }
     // LuaLS retains version-marked basic declarations as deprecated meta
     // definitions. They still classify as library functions in newer runtimes.
     for name in [
         "getfenv", "setfenv", "unpack", "newproxy", "module", "rawlen", "warn",
     ] {
-        globals.insert(name.to_owned(), function);
+        globals.push((name, function));
     }
-    globals.insert("loadstring".to_owned(), loader);
     let arguments = values.table();
-    globals.insert("arg".to_owned(), arguments);
-    globals.insert("_VERSION".to_owned(), unknown);
+    globals.push(("arg", arguments));
+    globals.push(("_VERSION", unknown));
     let global_table = values.table();
-    globals.insert("_G".to_owned(), global_table);
+    globals.push(("_G", global_table));
     for (name, members) in [
         (
             "coroutine",
@@ -83,24 +78,23 @@ pub(super) fn collect(values: &mut Values, version: LuaVersion) -> BTreeMap<Stri
         ),
         (
             "table",
-            "concat foreach foreachi getn insert maxn move pack remove sort unpack",
+            if version == LuaVersion::Lua55 {
+                "concat create foreach foreachi getn insert maxn move pack remove sort unpack"
+            } else {
+                "concat foreach foreachi getn insert maxn move pack remove sort unpack"
+            },
         ),
     ] {
-        let table = values.table();
-        for member in members.split_whitespace() {
-            values.write(table, member.to_owned().into(), function);
-        }
-        globals.insert(name.to_owned(), table);
+        globals.push((name, values.library(members, function)));
     }
     if !matches!(
         version,
         LuaVersion::Lua51 | LuaVersion::Lua52 | LuaVersion::LuaJit
     ) {
-        let utf8 = values.table();
-        for member in ["char", "codepoint", "codes", "len", "offset"] {
-            values.write(utf8, member.to_owned().into(), function);
-        }
-        globals.insert("utf8".to_owned(), utf8);
+        globals.push((
+            "utf8",
+            values.library("char codepoint codes len offset", function),
+        ));
     }
     let bit_members = match version {
         LuaVersion::Lua52 => Some((
@@ -114,20 +108,13 @@ pub(super) fn collect(values: &mut Values, version: LuaVersion) -> BTreeMap<Stri
         _ => None,
     };
     if let Some((name, members)) = bit_members {
-        let bit = values.table();
-        for member in members.split_whitespace() {
-            values.write(bit, member.to_owned().into(), function);
-        }
-        globals.insert(name.to_owned(), bit);
+        globals.push((name, values.library(members, function)));
     }
     if version == LuaVersion::LuaJit {
         for name in ["jit", "ffi"] {
             let table = values.table();
-            globals.insert(name.to_owned(), table);
+            globals.push((name, table));
         }
-    }
-    for (name, value) in &globals {
-        values.write(global_table, name.clone().into(), *value);
     }
     globals
 }

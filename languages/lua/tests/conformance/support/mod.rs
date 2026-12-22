@@ -1,9 +1,11 @@
 use std::{collections::BTreeMap, convert::Infallible, fs, path::Path};
 
 use lumink_core::{
-    Capture, CaptureId, Language, LanguageMetadata, Mode, SemanticToken, Style, Theme, TokenStreams,
+    ByteRange, Capture, CaptureId, Language, LanguageMetadata, Mode, SemanticToken, Style,
+    SyntaxMode, Theme, TokenStreams, TokenizedDocument, tokenize_with_syntax,
 };
 use lumink_language_lua::{Lua, LuaVersion};
+use lumink_parser_lua::span_text;
 
 pub use lumink_test_support::palette;
 
@@ -144,4 +146,56 @@ impl Language for Reference {
             },
         })
     }
+}
+
+pub(super) fn disjoint(source: &str, ranges: impl Iterator<Item = ByteRange>) {
+    let mut end = 0;
+    for range in ranges {
+        assert!(
+            end <= range.start && !span_text(source, range).is_empty(),
+            "{end} then {range:?}"
+        );
+        end = range.end;
+    }
+}
+
+/// Check both modes and return the combined Zed and VS Code documents.
+pub(super) fn check_modes<'s>(
+    file: &str,
+    source: &'s str,
+    version: LuaVersion,
+) -> [TokenizedDocument<'s>; 2] {
+    let mut lua = Lua::new(version);
+    let raw = lua.collect_semantic_tokens(source).unwrap();
+    disjoint(source, raw.iter().map(|token| token.range));
+    [SyntaxMode::Zed, SyntaxMode::Vscode].map(|syntax| {
+        let mut project = |mode| {
+            tokenize_with_syntax(&mut lua, source, mode, syntax)
+                .unwrap_or_else(|err| panic!("{file} {version:?} {syntax:?} {mode:?} {err}"))
+        };
+        let bare = project(Mode::SyntaxOnly);
+        let combined = project(Mode::Combined);
+        assert!(bare.semantic_tokens().is_empty(), "{file} {syntax:?}");
+        assert_eq!(
+            combined.semantic_tokens(),
+            raw,
+            "{file} {version:?} {syntax:?}"
+        );
+        match syntax {
+            SyntaxMode::Zed => assert_eq!(
+                bare.captures().unwrap(),
+                combined.captures().unwrap(),
+                "{file} {version:?}"
+            ),
+            SyntaxMode::Vscode => {
+                let runs = combined.vscode_syntax().unwrap();
+                assert!(
+                    runs.runs().eq(bare.vscode_syntax().unwrap().runs()),
+                    "{file} {version:?}"
+                );
+                disjoint(source, runs.runs().map(|(range, _)| range));
+            }
+        }
+        combined
+    })
 }

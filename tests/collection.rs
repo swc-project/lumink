@@ -73,13 +73,7 @@ fn python_semantic_export_is_independent_of_coloring() {
 #[test]
 fn lua_semantic_export_is_independent_of_coloring_for_each_dialect() {
     use lumink_language_lua::{Lua, LuaVersion};
-    for version in [
-        LuaVersion::Lua51,
-        LuaVersion::Lua52,
-        LuaVersion::Lua53,
-        LuaVersion::Lua54,
-        LuaVersion::LuaJit,
-    ] {
+    for version in LuaVersion::ALL {
         assert_semantic_export(
             Lua::new(version),
             "local function greet(value) return value end\r\nlocal output = greet(\"😀\")\r\n",

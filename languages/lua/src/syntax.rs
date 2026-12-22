@@ -1,10 +1,14 @@
 //! Lua syntax captures corresponding to the Zed Lua extension's query.
 
-use emmylua_parser::{LuaSyntaxKind as N, LuaSyntaxNode, LuaSyntaxToken, LuaTokenKind as T};
 use lumink_core::{ByteRange, Capture, CaptureId};
+use lumink_parser_lua::{
+    Role, TokenKind as T,
+    doc::{self, EventKind as D, Name as Word},
+    span_text,
+};
 
 #[derive(Clone, Copy)]
-#[repr(u32)]
+#[repr(u8)]
 enum Kind {
     Comment,
     Preproc,
@@ -41,8 +45,9 @@ enum Kind {
     KeywordFunction,
     KeywordDirective,
     Module,
-    Macro,
-    Namespace,
+    // Capture 35 is reserved for function.macro in the Zed vocabulary.
+    Namespace = 36,
+    Documentation,
 }
 
 pub(super) const CAPTURE_NAMES: &[&str] = &[
@@ -83,425 +88,317 @@ pub(super) const CAPTURE_NAMES: &[&str] = &[
     "module",
     "function.macro",
     "namespace",
+    "string.documentation",
 ];
 
 pub(super) struct Collector<'source> {
     source: &'source str,
     captures: Vec<Capture>,
     comment_end: u32,
-    lines: Vec<ByteRange>,
-    next_line: usize,
-    doc_end: u32,
+    prose: bool,
 }
 
 impl<'source> Collector<'source> {
     pub fn new(source: &'source str) -> Self {
-        #[cfg(test)]
-        crate::collect::record_syntax_collection();
         Self {
             source,
-            captures: Vec::new(),
+            captures: Vec::with_capacity((source.len() / 3 + 64).min(16_384)),
             comment_end: 0,
-            lines: Vec::new(),
-            next_line: 0,
-            doc_end: 0,
+            prose: false,
         }
     }
 
-    // One CST comment can span multiple documentation lines. Emit each
-    // outer range just before the first token belonging to that line.
-    fn lines_through(&mut self, offset: u32) {
-        while let Some(&line) = self.lines.get(self.next_line)
-            && line.start <= offset
-        {
-            push(&mut self.captures, line.start, line.end, Kind::Comment);
-            self.next_line += 1;
-            if self.source.as_bytes()[line.start as usize..line.end as usize].starts_with(b"---") {
-                self.doc_end = line.end;
-            }
-        }
-    }
-
-    pub fn finish(mut self) -> Vec<Capture> {
-        self.lines_through(u32::MAX);
+    pub fn finish(self) -> Vec<Capture> {
         self.captures
     }
-}
 
-impl crate::walk::Pass for Collector<'_> {
-    fn node(&mut self, node: &LuaSyntaxNode) {
-        if node.kind().to_syntax() != N::Comment {
+    fn name(&mut self, role: Role, range: ByteRange) {
+        let text = &self.source.as_bytes()[range.start as usize..range.end as usize];
+        let captures = &mut self.captures;
+        name_base(captures, range.start, range.end, text);
+        let mut add = |kind| push(captures, range.start, range.end, kind);
+        match role {
+            Role::Attribute => add(Kind::Attribute),
+            Role::Parameter => add(Kind::Parameter),
+            Role::TableKey | Role::Field => add(Kind::Property),
+            Role::Function | Role::LocalFunction | Role::GlobalFunction => {
+                add(Kind::FunctionDefinition)
+            }
+            Role::Callee => {
+                add(Kind::Function);
+                if is_builtin(text) {
+                    add(Kind::BuiltinFunction);
+                }
+            }
+            Role::FieldFunction | Role::FieldCallee => {
+                add(Kind::Property);
+                add(if role == Role::FieldFunction {
+                    Kind::FunctionDefinition
+                } else {
+                    Kind::Function
+                });
+            }
+            Role::Method | Role::MethodFunction => add(Kind::Method),
+            _ => {}
+        }
+    }
+
+    pub fn comment(&mut self, range: ByteRange) {
+        push(&mut self.captures, range.start, range.end, Kind::Comment);
+    }
+
+    pub fn annotation(&mut self, event: doc::Event) {
+        let span = event.span;
+        if matches!(event.kind, D::Comment { .. } | D::LongComment { .. }) {
+            self.comment_end = span.end;
+            self.prose = false;
+        } else if self.prose && event.kind != D::TrailingSpace {
             return;
         }
-        self.lines_through(u32::MAX);
-        self.lines.clear();
-        self.next_line = 0;
-        let range = node.text_range();
-        let start = u32::from(range.start());
-        self.comment_end = u32::from(range.end());
-        comment_lines(&mut self.lines, self.source, start, self.comment_end);
-    }
-
-    fn prepare_token(&mut self, token: &LuaSyntaxToken) -> bool {
-        if matches!(token.kind().to_token(), T::TkWhitespace | T::TkEndOfLine) {
-            return false;
-        }
-        let range = token.text_range();
-        let start = u32::from(range.start());
-        self.lines_through(start);
-        if start < self.comment_end {
-            if u32::from(range.end()) <= self.doc_end {
-                doc_token(&mut self.captures, token, self.source, self.doc_end);
-            }
-        } else {
-            self.token(token);
-        }
-        // Zed needs no second pass over the leaves.
-        false
-    }
-}
-
-impl Collector<'_> {
-    fn token(&mut self, token: &LuaSyntaxToken) {
-        let range = token.text_range();
-        let start = u32::from(range.start());
-        let end = u32::from(range.end());
-        let kind = token.kind().to_token();
-        match kind {
-            T::TkName => name(&mut self.captures, token),
-            T::TkShortComment | T::TkLongComment => {
-                push(&mut self.captures, start, end, Kind::Comment)
-            }
-            T::TkShebang => push(&mut self.captures, start, end, Kind::Preproc),
-            T::TkString | T::TkLongString => {
-                push(&mut self.captures, start, end, Kind::String);
-                if kind == T::TkString {
-                    escapes(&mut self.captures, token.text(), start);
-                }
-            }
-            T::TkInt | T::TkFloat | T::TkComplex => {
-                push(&mut self.captures, start, end, Kind::Number)
-            }
-            T::TkTrue | T::TkFalse => push(&mut self.captures, start, end, Kind::Boolean),
-            T::TkNil => push(&mut self.captures, start, end, Kind::BuiltinConstant),
-            T::TkDots => push(&mut self.captures, start, end, Kind::Constant),
-            T::TkLocal | T::TkGlobal => push(&mut self.captures, start, end, Kind::Keyword),
-            T::TkBreak
-            | T::TkDo
-            | T::TkElse
-            | T::TkElseIf
-            | T::TkEnd
-            | T::TkFor
-            | T::TkFunction
-            | T::TkGoto
-            | T::TkIf
-            | T::TkIn
-            | T::TkRepeat
-            | T::TkReturn
-            | T::TkThen
-            | T::TkUntil
-            | T::TkWhile => {
-                push(&mut self.captures, start, end, Kind::Control);
-            }
-            T::TkAnd | T::TkNot | T::TkOr => {
-                push(&mut self.captures, start, end, Kind::KeywordOperator);
-            }
-            T::TkPlus
-            | T::TkMinus
-            | T::TkMul
-            | T::TkDiv
-            | T::TkIDiv
-            | T::TkConcat
-            | T::TkAssign
-            | T::TkEq
-            | T::TkGe
-            | T::TkLe
-            | T::TkNe
-            | T::TkShl
-            | T::TkShr
-            | T::TkLt
-            | T::TkGt
-            | T::TkMod
-            | T::TkPow
-            | T::TkLen
-            | T::TkBitAnd
-            | T::TkBitOr
-            | T::TkBitXor => {
-                push(&mut self.captures, start, end, Kind::Operator);
-                if matches!(kind, T::TkLt | T::TkGt)
-                    && token
-                        .parent()
-                        .is_some_and(|node| node.kind().to_syntax() == N::Attribute)
+        let text = || span_text(self.source, span);
+        let mut add = |kind| push(&mut self.captures, span.start, span.end, kind);
+        match event.kind {
+            D::Comment { .. } | D::LongComment { .. } => add(Kind::Comment),
+            D::TrailingSpace => {
+                if let Some(comment) = self
+                    .captures
+                    .iter_mut()
+                    .rev()
+                    .find(|c| c.kind.0 == Kind::Comment as u32)
                 {
-                    push(&mut self.captures, start, end, Kind::Bracket);
+                    comment.range.end = span.start;
                 }
             }
-            T::TkLeftBracket
-            | T::TkRightBracket
-            | T::TkLeftParen
-            | T::TkRightParen
-            | T::TkLeftBrace
-            | T::TkRightBrace => {
-                push(&mut self.captures, start, end, Kind::Bracket);
-                if matches!(kind, T::TkLeftBrace | T::TkRightBrace)
-                    && token.parent().is_some_and(|node| {
-                        matches!(
-                            node.kind().to_syntax(),
-                            N::TableArrayExpr | N::TableObjectExpr | N::TableEmptyExpr
-                        )
-                    })
+            D::Tag => {
+                add(Kind::Keyword);
+                // Zed treats the legacy vararg payload as documentation.
+                if text() == "@vararg" {
+                    self.prose = true;
+                    push(
+                        &mut self.captures,
+                        span.end,
+                        self.comment_end,
+                        Kind::Documentation,
+                    );
+                }
+            }
+            D::Continuation => {
+                if self.source[..span.start as usize].ends_with("---") {
+                    push(
+                        &mut self.captures,
+                        span.start,
+                        span.start + 1,
+                        Kind::Delimiter,
+                    );
+                }
+            }
+            D::Name(Word::Return) => {}
+            D::Name(Word::Type) if text() == "nil" => add(Kind::BuiltinConstant),
+            D::Name(role) => doc_name(&mut self.captures, span, text(), role),
+            D::Optional(role) => {
+                let kind = if role == Word::Field {
+                    Kind::DocMember
+                } else {
+                    Kind::DocParameter
+                };
+                if let Some(name) = self.captures.last()
+                    && name.range.end == span.start
+                    && name.kind.0 == kind as u32
                 {
-                    push(&mut self.captures, start, end, Kind::Constructor);
+                    // Extend the fallback captures along with the most
+                    // specific role so all layers retain the same boundary.
+                    let range = name.range;
+                    for c in self
+                        .captures
+                        .iter_mut()
+                        .rev()
+                        .take_while(|c| c.range == range)
+                    {
+                        c.range.end = span.end;
+                    }
+                } else {
+                    push(&mut self.captures, span.start, span.end, Kind::Delimiter);
                 }
             }
-            T::TkSemicolon | T::TkColon | T::TkComma | T::TkDot => {
-                push(&mut self.captures, start, end, Kind::Delimiter);
+            D::Version if text().starts_with(['>', '<']) => add(Kind::Constant),
+            D::Modifier => add(Kind::KeywordModifier),
+            D::TypeKeyword | D::Async => add(Kind::KeywordType),
+            D::Function => {
+                add(Kind::KeywordType);
+                add(Kind::KeywordFunction);
+            }
+            D::Bracket => add(Kind::Bracket),
+            D::Delimiter => add(Kind::Delimiter),
+            D::Nil => add(Kind::BuiltinConstant),
+            D::String | D::LiteralString => add(Kind::String),
+            D::Module => {
+                add(Kind::String);
+                add(Kind::Module);
+            }
+            D::Number => add(Kind::Number),
+            D::Boolean => add(Kind::Boolean),
+            D::Template(literal)
+                if literal.end > literal.start + 1
+                    && span_text(self.source, literal).ends_with('`') =>
+            {
+                push(
+                    &mut self.captures,
+                    literal.start + 1,
+                    literal.end - 1,
+                    Kind::String,
+                );
             }
             _ => {}
         }
     }
+
+    #[inline(always)]
+    pub fn token(&mut self, kind: T, role: Role, range: ByteRange) {
+        let ByteRange { start, end } = range;
+        let Some(mut capture) = TOKEN_CAPTURES[kind as usize] else {
+            return;
+        };
+        if role == Role::ParameterDelimiter {
+            capture = Kind::Bracket;
+        }
+        debug_assert!(start < end);
+        self.captures.push(Capture {
+            range,
+            kind: CaptureId(capture as u32),
+        });
+        if kind == T::Name {
+            self.name(role, range);
+        } else if kind == T::String {
+            escapes(
+                &mut self.captures,
+                &self.source[start as usize..end as usize],
+                start,
+            );
+        } else if role == Role::Attribute {
+            push(&mut self.captures, start, end, Kind::Bracket);
+        } else if role == Role::Constructor {
+            push(&mut self.captures, start, end, Kind::Constructor);
+        }
+    }
 }
 
-fn name(captures: &mut Vec<Capture>, token: &LuaSyntaxToken) {
-    let range = token.text_range();
-    let start = u32::from(range.start());
-    let end = u32::from(range.end());
-    let text = token.text();
-    push(captures, start, end, Kind::Variable);
-    if text == "self" {
+// The parser supplies the contextual role separately from the token's
+// base capture. Labels use their own region, so :: has no base capture.
+const TOKEN_CAPTURES: [Option<Kind>; T::Eof as usize + 1] = {
+    let mut table = [None; T::Eof as usize + 1];
+    macro_rules! capture {
+        ($kind:ident, $($token:ident),+ $(,)?) => {
+            $(table[T::$token as usize] = Some(Kind::$kind);)+
+        };
+    }
+    capture!(Comment, Comment, LongComment);
+    capture!(Preproc, Shebang);
+    capture!(String, String, LongString);
+    capture!(Number, Number);
+    capture!(Boolean, True, False);
+    capture!(BuiltinConstant, Nil);
+    capture!(Constant, Dots);
+    capture!(Keyword, Local, Const, Global);
+    capture!(
+        Control, Continue, Break, Do, Else, ElseIf, End, For, Function, Goto, If, In, Repeat,
+        Return, Then, Until, While
+    );
+    capture!(KeywordOperator, And, Not, Or);
+    capture!(
+        Operator, Plus, Minus, Mul, Div, IDiv, Concat, Assign, Mod, Pow, Len
+    );
+    capture!(
+        Operator, Eq, Ge, Le, Ne, Lt, Gt, Shl, Shr, BitAnd, BitOr, BitXor
+    );
+    capture!(
+        Operator,
+        CompoundAssign,
+        ArithmeticShr,
+        LogicalAnd,
+        LogicalOr,
+        Bang,
+        NotEqual
+    );
+    capture!(Operator, Question, ConditionalColon, Coalesce, Safe, Arrow);
+    capture!(
+        Bracket,
+        LeftBracket,
+        RightBracket,
+        LeftParen,
+        RightParen,
+        LeftBrace,
+        RightBrace
+    );
+    capture!(Delimiter, Semicolon, Colon, Comma, Dot);
+    capture!(Variable, Name);
+    // Require a deliberate decision for each new token in the grammar.
+    let mut i = 0;
+    while i < table.len() {
+        assert!(
+            table[i].is_some()
+                || i == T::DbColon as usize
+                || i == T::Invalid as usize
+                || i == T::Eof as usize
+        );
+        i += 1;
+    }
+    table
+};
+
+fn name_base(captures: &mut Vec<Capture>, start: u32, end: u32, text: &[u8]) {
+    if !matches!(text.first(), Some(b'A'..=b'Z' | b's')) {
+        return;
+    }
+    if text == b"self" {
         push(captures, start, end, Kind::SpecialVariable);
     }
-    if text.as_bytes().first().is_some_and(u8::is_ascii_uppercase)
+    if text.first().is_some_and(u8::is_ascii_uppercase)
         && text
-            .bytes()
+            .iter()
+            .copied()
             .all(|byte| byte.is_ascii_uppercase() || byte.is_ascii_digit() || byte == b'_')
     {
         push(captures, start, end, Kind::Constant);
     }
-
-    let Some(parent) = token.parent() else {
-        return;
-    };
-    let parent_kind = parent.kind().to_syntax();
-    let grandparent = parent.parent().map(|node| node.kind().to_syntax());
-    match parent_kind {
-        N::Attribute => push(captures, start, end, Kind::Attribute),
-        N::ParamName => push(captures, start, end, Kind::Parameter),
-        N::TableFieldAssign => push(captures, start, end, Kind::Property),
-        N::LocalName if grandparent == Some(N::LocalFuncStat) => {
-            push(captures, start, end, Kind::FunctionDefinition);
-        }
-        N::NameExpr if grandparent == Some(N::FuncStat) => {
-            push(captures, start, end, Kind::FunctionDefinition);
-        }
-        N::NameExpr if grandparent.is_some_and(is_call) => {
-            push(captures, start, end, Kind::Function);
-            if is_builtin(text) {
-                push(captures, start, end, Kind::BuiltinFunction);
-            }
-        }
-        N::IndexExpr | N::SafeIndexExpr => {
-            let index = parent
-                .children_with_tokens()
-                .filter_map(|child| child.into_token())
-                .find_map(|token| match token.kind().to_token() {
-                    T::TkDot => Some(T::TkDot),
-                    T::TkColon => Some(T::TkColon),
-                    T::TkLeftBracket => Some(T::TkLeftBracket),
-                    _ => None,
-                });
-            match index {
-                Some(T::TkDot) => {
-                    push(captures, start, end, Kind::Property);
-                    if grandparent.is_some_and(is_call) {
-                        push(captures, start, end, Kind::Function);
-                    } else if grandparent == Some(N::FuncStat) {
-                        push(captures, start, end, Kind::FunctionDefinition);
-                    }
-                }
-                Some(T::TkColon) => push(captures, start, end, Kind::Method),
-                _ => {}
-            }
-        }
-        _ => {}
-    }
 }
 
-fn is_call(kind: N) -> bool {
-    matches!(
-        kind,
-        N::CallExpr
-            | N::RequireCallExpr
-            | N::ErrorCallExpr
-            | N::AssertCallExpr
-            | N::TypeCallExpr
-            | N::SetmetatableCallExpr
-    )
-}
-
-fn is_builtin(name: &str) -> bool {
+pub(super) fn is_builtin(name: &[u8]) -> bool {
     matches!(
         name,
-        "assert"
-            | "collectgarbage"
-            | "dofile"
-            | "error"
-            | "getfenv"
-            | "getmetatable"
-            | "ipairs"
-            | "load"
-            | "loadfile"
-            | "loadstring"
-            | "module"
-            | "next"
-            | "pairs"
-            | "pcall"
-            | "print"
-            | "rawequal"
-            | "rawget"
-            | "rawset"
-            | "require"
-            | "select"
-            | "setfenv"
-            | "setmetatable"
-            | "tonumber"
-            | "tostring"
-            | "type"
-            | "unpack"
-            | "xpcall"
+        b"assert"
+            | b"collectgarbage"
+            | b"dofile"
+            | b"error"
+            | b"getfenv"
+            | b"getmetatable"
+            | b"ipairs"
+            | b"load"
+            | b"loadfile"
+            | b"loadstring"
+            | b"module"
+            | b"next"
+            | b"pairs"
+            | b"pcall"
+            | b"print"
+            | b"rawequal"
+            | b"rawget"
+            | b"rawset"
+            | b"require"
+            | b"select"
+            | b"setfenv"
+            | b"setmetatable"
+            | b"tonumber"
+            | b"tostring"
+            | b"type"
+            | b"unpack"
+            | b"xpcall"
     )
 }
 
-fn comment_lines(lines: &mut Vec<ByteRange>, source: &str, start: u32, end: u32) {
-    let text = &source[start as usize..end as usize];
-    let bytes = text.as_bytes();
-    let mut cursor = 0;
-    while cursor < bytes.len() {
-        if bytes[cursor].is_ascii_whitespace() {
-            cursor += 1;
-            continue;
-        }
-        if !bytes[cursor..].starts_with(b"--") {
-            break;
-        }
-        let begin = cursor;
-        cursor += 2;
-        if bytes.get(cursor) == Some(&b'[') {
-            let mut delimiter_end = cursor + 1;
-            while bytes.get(delimiter_end) == Some(&b'=') {
-                delimiter_end += 1;
-            }
-            if bytes.get(delimiter_end) == Some(&b'[') {
-                let closing = format!("]{}]", "=".repeat(delimiter_end - cursor - 1));
-                cursor = delimiter_end + 1;
-                cursor = text[cursor..]
-                    .find(&closing)
-                    .map_or(bytes.len(), |offset| cursor + offset + closing.len());
-                lines.push((start + begin as u32..start + cursor as u32).into());
-                continue;
-            }
-        }
-        while cursor < bytes.len() && !matches!(bytes[cursor], b'\r' | b'\n') {
-            cursor += 1;
-        }
-        lines.push((start + begin as u32..start + cursor as u32).into());
-    }
-}
-
-fn doc_token(captures: &mut Vec<Capture>, token: &LuaSyntaxToken, source: &str, limit: u32) {
-    let token_range = token.text_range();
-    let start = u32::from(token_range.start());
-    let end = u32::from(token_range.end());
-    let kind = token.kind().to_token();
-    let parent = token.parent().map(|parent| parent.kind().to_syntax());
-    match kind {
-        T::TkDocStart => {
-            if let Some(next) = token.next_token() {
-                let next_range = next.text_range();
-                if u32::from(next_range.start()) == end && u32::from(next_range.end()) <= limit {
-                    push(
-                        captures,
-                        end - 1,
-                        u32::from(next_range.end()),
-                        Kind::Keyword,
-                    );
-                }
-            }
-        }
-        T::TkName => {
-            if parent != Some(N::TypeName) || !doc_template(captures, token, source, limit) {
-                doc_name(captures, token, parent);
-            }
-        }
-        T::TkDocVisibility => push(captures, start, end, Kind::KeywordModifier),
-        T::TkDocKeyOf | T::TkDocExtends | T::TkIn | T::TkAnd | T::TkOr => {
-            push(captures, start, end, Kind::KeywordType);
-        }
-        T::TkLeftParen
-        | T::TkRightParen
-        | T::TkLeftBracket
-        | T::TkRightBracket
-        | T::TkLeftBrace
-        | T::TkRightBrace => push(captures, start, end, Kind::Bracket),
-        T::TkLt | T::TkGt if parent != Some(N::DocVersion) => {
-            push(captures, start, end, Kind::Bracket);
-        }
-        T::TkColon | T::TkComma | T::TkDocQuestion | T::TkDocOr => {
-            push(captures, start, end, Kind::Delimiter);
-        }
-        T::TkDocContinueOr if token.text().starts_with("---|") => {
-            push(captures, start + 3, start + 4, Kind::Delimiter);
-        }
-        T::TkString => {
-            push(captures, start, end, Kind::String);
-            if parent == Some(N::DocTagModule) {
-                push(captures, start, end, Kind::Module);
-            }
-        }
-        T::TkInt | T::TkFloat => push(captures, start, end, Kind::Number),
-        T::TkTrue | T::TkFalse => push(captures, start, end, Kind::Boolean),
-        T::TkNil => push(captures, start, end, Kind::BuiltinConstant),
-        T::TkStringTemplateType => {
-            doc_template(captures, token, source, limit);
-        }
-        _ => {}
-    }
-}
-
-fn doc_template(
-    captures: &mut Vec<Capture>,
-    token: &LuaSyntaxToken,
-    source: &str,
-    limit: u32,
-) -> bool {
-    let Some(open) = token.text().find('`') else {
-        return false;
-    };
-    let start = u32::from(token.text_range().start()) + open as u32 + 1;
-    let Some(rest) = source.get(start as usize..limit as usize) else {
-        return false;
-    };
-    let Some(close) = rest.find('`') else {
-        return false;
-    };
-    push(captures, start, start + close as u32, Kind::String);
-    true
-}
-
-fn doc_name(captures: &mut Vec<Capture>, token: &LuaSyntaxToken, parent: Option<N>) {
-    let range = token.text_range();
-    let start = u32::from(range.start());
-    let end = u32::from(range.end());
-    let text = token.text();
-    if parent == Some(N::TypeFun) && matches!(text, "fun" | "async") {
-        push(captures, start, end, Kind::KeywordType);
-        if text == "fun" {
-            push(captures, start, end, Kind::KeywordFunction);
-        }
-        return;
-    }
+fn doc_name(captures: &mut Vec<Capture>, span: ByteRange, text: &str, word: Word) {
+    let ByteRange { start, end } = span;
     push(captures, start, end, Kind::Variable);
-    if parent == Some(N::TypeName) {
+    if matches!(word, Word::Type | Word::Base) {
         push(captures, start, end, Kind::Type);
     }
     if matches!(
@@ -521,16 +418,16 @@ fn doc_name(captures: &mut Vec<Capture>, token: &LuaSyntaxToken, parent: Option<
     ) {
         push(captures, start, end, Kind::BuiltinType);
     }
-    let role = match parent {
-        Some(N::DocTagClass | N::DocTagAlias | N::DocTagEnum) => Some(Kind::TypeDefinition),
-        Some(N::DocGenericParameter) => Some(Kind::TypeParameter),
-        Some(N::DocTagParam | N::DocTypedParameter) => Some(Kind::DocParameter),
-        Some(N::DocTagField) => Some(Kind::DocMember),
-        Some(N::DocObjectField) => Some(Kind::Property),
-        Some(N::DocTypeFlag) if matches!(text, "exact" | "partial" | "constructor") => {
+    let role = match word {
+        Word::Class | Word::Alias | Word::Enum => Some(Kind::TypeDefinition),
+        Word::Generic => Some(Kind::TypeParameter),
+        Word::Parameter | Word::FunctionParameter => Some(Kind::DocParameter),
+        Word::Field => Some(Kind::DocMember),
+        Word::ObjectField => Some(Kind::Property),
+        Word::Flag if matches!(text, "exact" | "partial" | "constructor" | "key") => {
             Some(Kind::KeywordModifier)
         }
-        Some(N::DocTagDiagnostic)
+        Word::Diagnostic
             if matches!(
                 text,
                 "disable" | "enable" | "disable-next-line" | "disable-line"
@@ -538,9 +435,8 @@ fn doc_name(captures: &mut Vec<Capture>, token: &LuaSyntaxToken, parent: Option<
         {
             Some(Kind::KeywordDirective)
         }
-        Some(N::DocDiagnosticCodeList) => Some(Kind::Constant),
-        Some(N::DocAttributeUse | N::DocTagAttributeUse) => Some(Kind::Macro),
-        Some(N::DocTagNamespace | N::DocTagUsing) => Some(Kind::Namespace),
+        Word::DiagnosticCode => Some(Kind::Constant),
+        Word::Namespace => Some(Kind::Namespace),
         _ => None,
     };
     if let Some(role) = role {

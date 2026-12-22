@@ -1,129 +1,100 @@
-use emmylua_parser::LuaSyntaxKind as N;
 use lumink_core::ByteRange;
 
 use super::{Builder, Scopes, scopes};
 
-pub(super) fn collect(plan: &mut Builder, range: ByteRange, tags: &[(ByteRange, N)], source: &str) {
-    let bytes = source.as_bytes();
-    let mut cursor = range.start as usize;
+/// Each event already supplies a complete short or long comment. Check the
+/// closing delimiter at the end instead of scanning the content again.
+pub(super) fn single(plan: &mut Builder, range: ByteRange, source: &str, annotations: bool) {
+    let text = &source[range.start as usize..range.end as usize];
+    let start = range.start as usize;
     let limit = range.end as usize;
-    let mut tag_index = 0;
-    while cursor < limit {
-        if bytes[cursor].is_ascii_whitespace() {
-            cursor += 1;
-            continue;
-        }
-        if !bytes[cursor..].starts_with(b"--") {
-            break;
-        }
-        let start = cursor;
-        let leading = source[..start].trim_end_matches([' ', '\t']).len();
-        if leading == 0 || matches!(bytes.get(leading - 1), Some(b'\r' | b'\n')) {
-            plan.push_layer(
-                (leading as u32..start as u32).into(),
-                scopes!("punctuation.whitespace.comment.leading.lua"),
-            );
-        }
-        cursor += 2;
-        let mut opening = cursor;
-        if bytes.get(opening) == Some(&b'[') {
-            opening += 1;
-            while bytes.get(opening) == Some(&b'=') {
-                opening += 1;
-            }
-        }
-        if opening > cursor && bytes.get(opening) == Some(&b'[') {
-            let delimiter = &source[cursor..=opening];
-            let closing = delimiter.replace('[', "]");
-            let content = opening + 1;
-            let close = source[content..limit]
-                .find(&closing)
-                .map(|offset| content + offset);
-            cursor = close.map_or(limit, |close| close + closing.len());
-            plan.push_layer(
-                (start as u32..cursor as u32).into(),
-                scopes!("comment.block.lua"),
-            );
-            plan.push_layer(
-                (start as u32..content as u32).into(),
-                scopes!("punctuation.definition.comment.begin.lua"),
-            );
-            if let Some(close) = close {
-                let close = if close >= content + 2 && bytes[close - 2..close] == *b"--" {
-                    close - 2
-                } else {
-                    close
-                };
-                plan.push_layer(
-                    (close as u32..cursor as u32).into(),
-                    scopes!("punctuation.definition.comment.end.lua"),
-                );
-            }
-            continue;
-        }
-        while cursor < limit && !matches!(bytes[cursor], b'\r' | b'\n') {
-            cursor += 1;
-        }
-        let text = &source[start..cursor];
-        let (opening, scopes): (usize, Scopes) = if text.starts_with("----") {
-            (4, scopes!("comment.line.double-dash.lua"))
-        } else if text.starts_with("---") {
-            (3, scopes!("comment.line.double-dash.documentation.lua"))
-        } else {
-            (2, scopes!("comment.line.double-dash.lua"))
-        };
-        plan.push_layer((start as u32..cursor as u32).into(), scopes);
+    let bytes = &source.as_bytes()[..limit];
+    let leading = source[..start].trim_end_matches([' ', '\t']).len();
+    if leading == 0 || matches!(bytes.get(leading - 1), Some(b'\r' | b'\n')) {
         plan.push_layer(
-            (start as u32..(start + opening) as u32).into(),
-            scopes!("punctuation.definition.comment.lua"),
+            (leading as u32..start as u32).into(),
+            scopes!("punctuation.whitespace.comment.leading.lua"),
         );
-        if opening == 3 {
-            while tags
-                .get(tag_index)
-                .is_some_and(|(range, _)| range.end <= (start + 3) as u32)
-            {
-                tag_index += 1;
-            }
-            if let Some((_, kind)) = tags
-                .get(tag_index)
-                .filter(|(range, _)| range.start < cursor as u32)
-            {
-                documentation(plan, *kind, source, start + 3, cursor);
-            }
+    }
+    let cursor = start + 2;
+    let mut opening = cursor;
+    if bytes.get(opening) == Some(&b'[') {
+        opening += 1;
+        while bytes.get(opening) == Some(&b'=') {
+            opening += 1;
         }
+    }
+    if opening > cursor && bytes.get(opening) == Some(&b'[') {
+        let content = opening + 1;
+        let close = limit.checked_sub(content - cursor).filter(|&at| {
+            at >= content
+                && bytes[at] == b']'
+                && bytes[limit - 1] == b']'
+                && bytes[at + 1..limit - 1] == bytes[cursor + 1..opening]
+        });
+        plan.push_layer(range, scopes!("comment.block.lua"));
+        plan.push_layer(
+            (start as u32..content as u32).into(),
+            scopes!("punctuation.definition.comment.begin.lua"),
+        );
+        if let Some(close) = close {
+            let close = if close >= content + 2 && bytes[close - 2..close] == *b"--" {
+                close - 2
+            } else {
+                close
+            };
+            plan.push_layer(
+                (close as u32..limit as u32).into(),
+                scopes!("punctuation.definition.comment.end.lua"),
+            );
+        }
+        return;
+    }
+    let (opening, scopes): (usize, Scopes) = if text.starts_with("----") {
+        (4, scopes!("comment.line.double-dash.lua"))
+    } else if annotations && text.starts_with("---") {
+        (3, scopes!("comment.line.double-dash.documentation.lua"))
+    } else {
+        (2, scopes!("comment.line.double-dash.lua"))
+    };
+    plan.push_layer(range, scopes);
+    plan.push_layer(
+        (start as u32..(start + opening) as u32).into(),
+        scopes!("punctuation.definition.comment.lua"),
+    );
+    if opening == 3 {
+        documentation(plan, source, start + 3, limit);
     }
 }
 
-pub(super) fn annotation(kind: N) -> bool {
-    matches!(
-        kind,
-        N::DocTagClass
-            | N::DocTagField
-            | N::DocTagParam
-            | N::DocTagReturn
-            | N::DocTagType
-            | N::DocTagGeneric
-            | N::DocTagAlias
-            | N::DocTagEnum
-            | N::DocTagSee
-            | N::DocTagDeprecated
-            | N::DocTagNodiscard
-            | N::DocTagAsync
-            | N::DocTagOverload
-            | N::DocTagCast
-            | N::DocTagModule
-            | N::DocTagOperator
-            | N::DocTagDiagnostic
-            | N::DocTagVersion
-            | N::DocTagMeta
-    )
+// Tags with identical TextMate payload rules share a scanner state.
+#[derive(Clone, Copy, Eq, PartialEq)]
+enum Tag {
+    Marker,
+    Class,
+    Type,
+    Param,
+    Field,
+    Return,
+    Generic,
+    Alias,
+    Enum,
+    Cast,
+    Diagnostic,
+    Operator,
+    Version,
 }
 
-fn documentation(plan: &mut Builder, kind: N, source: &str, start: usize, end: usize) {
-    // The recovering documentation CST identifies supported annotation kinds.
+fn documentation(plan: &mut Builder, source: &str, start: usize, end: usize) {
     // A line's remaining words are projected within that known tag, including
     // descriptive names which the editor grammar intentionally treats as types.
+    // Quoted Lua tokens may absorb trailing horizontal whitespace. Keep
+    // that scan inside the parent comment, which can end before the spaces.
+    let source = &source[..end];
     let bytes = source.as_bytes();
+    if bytes.get(start) == Some(&b'|') {
+        return alternative(plan, source, start);
+    }
     let mut cursor = start;
     while cursor < end && matches!(bytes[cursor], b' ' | b'\t') {
         cursor += 1;
@@ -132,17 +103,33 @@ fn documentation(plan: &mut Builder, kind: N, source: &str, start: usize, end: u
         return;
     }
     cursor += 1;
-    while cursor < end && (bytes[cursor].is_ascii_alphabetic() || bytes[cursor] == b'-') {
+    let tag = cursor;
+    while cursor < end && (bytes[cursor].is_ascii_alphanumeric() || bytes[cursor] == b'_') {
         cursor += 1;
     }
+    let kind = match &source[tag..cursor] {
+        "interface" | "class" | "see" => Tag::Class,
+        "type" | "overload" | "module" | "vararg" => Tag::Type,
+        "param" => Tag::Param,
+        "field" => Tag::Field,
+        "return" => Tag::Return,
+        "generic" => Tag::Generic,
+        "alias" => Tag::Alias,
+        "enum" => Tag::Enum,
+        "cast" => Tag::Cast,
+        "diagnostic" => Tag::Diagnostic,
+        "operator" => Tag::Operator,
+        "version" => Tag::Version,
+        "deprecated" | "nodiscard" | "async" | "meta" | "private" | "protected" | "package" => {
+            Tag::Marker
+        }
+        _ => return,
+    };
     plan.push_layer(
         (start as u32..cursor as u32).into(),
         scopes!("storage.type.annotation.lua"),
     );
-    if matches!(
-        kind,
-        N::DocTagDeprecated | N::DocTagNodiscard | N::DocTagAsync | N::DocTagMeta
-    ) {
+    if kind == Tag::Marker {
         return;
     }
     let mut first = true;
@@ -152,15 +139,46 @@ fn documentation(plan: &mut Builder, kind: N, source: &str, start: usize, end: u
         let begin = cursor;
         match bytes[cursor] {
             b'#' | b'@' => break,
-            b'a'..=b'z' | b'A'..=b'Z' | b'_' | b'*' | b'0'..=b'9' | b'.' => {
+            b'+' | b'-' if kind == Tag::Cast => {
+                cursor += 1;
+                plan.push_layer(
+                    (begin as u32..cursor as u32).into(),
+                    scopes!("keyword.operator.lua"),
+                );
+            }
+            b'0'..=b'9' if kind != Tag::Version => cursor += 1,
+            b'[' if kind == Tag::Field && first => {
+                cursor += 1;
+                plan.push_layer(
+                    (begin as u32..cursor as u32).into(),
+                    scopes!("keyword.operator.lua"),
+                );
+                first = false;
+            }
+            b'a'..=b'z' | b'A'..=b'Z' | b'_' | b'*' | b'0'..=b'9' | b'.' | b'[' => {
+                // The grammar has distinct name and type rules. Only the
+                // latter includes array brackets and generic arguments.
+                let typed = !matches!(kind, Tag::Class | Tag::Diagnostic | Tag::Version)
+                    && !(first
+                        && matches!(
+                            kind,
+                            Tag::Field
+                                | Tag::Param
+                                | Tag::Generic
+                                | Tag::Alias
+                                | Tag::Enum
+                                | Tag::Operator
+                                | Tag::Cast
+                        ));
                 cursor += 1;
                 while cursor < end
                     && (bytes[cursor].is_ascii_alphanumeric()
-                        || matches!(
-                            bytes[cursor],
-                            b'_' | b'.' | b'*' | b'-' | b'[' | b']' | b'<' | b'>'
-                        ))
+                        || matches!(bytes[cursor], b'_' | b'.' | b'*' | b'-')
+                        || typed && matches!(bytes[cursor], b'[' | b']' | b'<' | b'>'))
                 {
+                    if bytes[cursor] == b'<' && &bytes[begin..cursor] == b"fun" {
+                        break;
+                    }
                     cursor += 1;
                 }
                 let word = &source[begin..cursor];
@@ -175,18 +193,18 @@ fn documentation(plan: &mut Builder, kind: N, source: &str, start: usize, end: u
                         .trim_start_matches('?')
                         .starts_with(':');
                 let scopes: Scopes = match kind {
-                    N::DocTagClass | N::DocTagSee | N::DocTagVersion => {
+                    Tag::Class | Tag::Version => {
                         scopes!("support.class.lua")
                     }
-                    N::DocTagGeneric if first => scopes!("storage.type.generic.lua"),
-                    N::DocTagAlias | N::DocTagEnum if first => scopes!("variable.lua"),
-                    N::DocTagParam | N::DocTagField if first => {
+                    Tag::Generic if first => scopes!("storage.type.generic.lua"),
+                    Tag::Alias | Tag::Enum if first => scopes!("variable.lua"),
+                    Tag::Param | Tag::Field if first => {
                         scopes!("entity.name.variable.lua")
                     }
-                    N::DocTagCast if first => scopes!("variable.other.lua"),
-                    N::DocTagDiagnostic if first => scopes!("keyword.other.unit"),
-                    N::DocTagDiagnostic => scopes!("support.class.lua"),
-                    N::DocTagOperator if first => scopes!("support.function.library.lua"),
+                    Tag::Cast if first => scopes!("variable.other.lua"),
+                    Tag::Diagnostic if first => scopes!("keyword.other.unit"),
+                    Tag::Diagnostic => scopes!("support.class.lua"),
+                    Tag::Operator if first => scopes!("support.function.library.lua"),
                     _ if is_function => scopes!("keyword.control.lua"),
                     _ if parameter => scopes!("entity.name.variable.lua"),
                     _ if word == "async" => scopes!("entity.name.tag.lua"),
@@ -198,56 +216,50 @@ fn documentation(plan: &mut Builder, kind: N, source: &str, start: usize, end: u
                     }
                 }
                 plan.push_layer((begin as u32..cursor as u32).into(), scopes);
+                if kind == Tag::Enum {
+                    break;
+                }
+                if first
+                    && matches!(kind, Tag::Field | Tag::Param)
+                    && bytes.get(cursor) == Some(&b'?')
+                {
+                    if kind == Tag::Param {
+                        plan.push_layer(
+                            (cursor as u32..cursor as u32 + 1).into(),
+                            scopes!("keyword.operator.lua"),
+                        );
+                    }
+                    cursor += 1;
+                }
                 type_word = scopes == scopes!("support.type.lua");
                 function_type |= scopes == scopes!("keyword.control.lua");
                 first = false;
             }
-            b'\'' | b'"' => {
-                let quote = bytes[cursor];
-                cursor += 1;
-                while cursor < end && bytes[cursor] != quote {
-                    cursor += 1 + usize::from(bytes[cursor] == b'\\' && cursor + 1 < end);
-                }
-                cursor += usize::from(cursor < end);
-                super::lexical::string(plan, source, (begin as u32..cursor as u32).into(), false);
+            b'\'' | b'"' | b'`' if bytes[cursor] != b'`' || type_word => {
+                cursor = string(plan, source, begin);
+                type_word = false;
                 first = false;
             }
-            b'`' if type_word => {
-                super::lexical::string(plan, source, (begin as u32..end as u32).into(), false);
-                break;
-            }
-            b'[' if kind == N::DocTagField && first => {
-                cursor += 1;
-                plan.push_layer(
-                    (begin as u32..cursor as u32).into(),
-                    scopes!("keyword.operator.lua"),
-                );
-                first = false;
-            }
+            b'<' | b'>' if !function_type && kind != Tag::Version => cursor += 1,
             b'(' | b')' if !function_type => {
                 cursor += 1;
                 if bytes[begin] == b')' {
                     type_word = false;
                 }
             }
-            b':' | b',' | b'?' | b'|' | b'{' | b'}' | b'`' | b'(' | b')' | b'<' | b'>' | b'['
-            | b']' => {
+            b':' | b',' | b'?' | b'|' | b'{' | b'}' | b'`' | b'(' | b')' | b'<' | b'>' | b']' => {
                 cursor += 1;
-                let scopes: Scopes = if kind == N::DocTagDiagnostic && bytes[begin] == b':' {
+                let scopes: Scopes = if kind == Tag::Diagnostic && bytes[begin] == b':' {
                     scopes!("keyword.operator.unit")
                 } else {
                     scopes!("keyword.operator.lua")
                 };
-                let optional_return =
-                    kind == N::DocTagReturn && !function_type && bytes[begin] == b'?';
+                let optional_return = kind == Tag::Return && !function_type && bytes[begin] == b'?';
                 if !optional_return
+                    && !(kind == Tag::Field && bytes[begin] == b']')
                     && !matches!(
                         kind,
-                        N::DocTagClass
-                            | N::DocTagSee
-                            | N::DocTagGeneric
-                            | N::DocTagDiagnostic
-                            | N::DocTagVersion
+                        Tag::Class | Tag::Generic | Tag::Diagnostic | Tag::Version
                     )
                 {
                     while cursor < end && matches!(bytes[cursor], b' ' | b'\t') {
@@ -257,6 +269,37 @@ fn documentation(plan: &mut Builder, kind: N, source: &str, start: usize, end: u
                 plan.push_layer((begin as u32..cursor as u32).into(), scopes);
                 type_word = false;
             }
+            _ => cursor += 1,
+        }
+    }
+}
+
+fn string(plan: &mut Builder, source: &str, start: usize) -> usize {
+    let bytes = source.as_bytes();
+    let mut cursor = start + 1;
+    while cursor < bytes.len() && bytes[cursor] != bytes[start] {
+        cursor += 1 + usize::from(bytes[cursor] == b'\\' && cursor + 1 < bytes.len());
+    }
+    cursor += usize::from(cursor < bytes.len());
+    super::lexical::string(plan, source, (start as u32..cursor as u32).into(), false);
+    cursor
+}
+
+fn alternative(plan: &mut Builder, source: &str, start: usize) {
+    let bytes = source.as_bytes();
+    let mut cursor = start + 1;
+    while matches!(bytes.get(cursor), Some(b' ' | b'\t')) {
+        cursor += 1;
+    }
+    cursor += usize::from(matches!(bytes.get(cursor), Some(b'>' | b'+')));
+    plan.push_layer(
+        (start as u32..cursor as u32).into(),
+        scopes!("storage.type.annotation.lua"),
+    );
+    while cursor < bytes.len() {
+        match bytes[cursor] {
+            b'#' | b'@' => break,
+            b'\'' | b'"' | b'`' => cursor = string(plan, source, cursor),
             _ => cursor += 1,
         }
     }
