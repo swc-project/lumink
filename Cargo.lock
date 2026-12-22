@@ -1462,6 +1462,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "lumink-parser-lua"
+version = "0.1.0"
+dependencies = [
+ "emmylua_parser",
+ "memchr",
+ "sha2",
+]
+
+[[package]]
 name = "lumink-preview"
 version = "0.1.0"
 dependencies = [
