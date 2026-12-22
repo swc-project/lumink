@@ -28,8 +28,7 @@
 // language adapters. A file of a target is an exception: its change always
 // affects the target, also when it is in a `tests` directory.
 //
-// `--all` selects every target. The CodSpeed workflow uses it for a manual
-// run, so that CodSpeed has a full baseline for the commit.
+// `--all` selects every target for pushes to main and manual runs.
 //
 // The script writes this output to `$GITHUB_OUTPUT`, or prints it when the
 // variable is not set:

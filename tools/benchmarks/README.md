@@ -112,17 +112,24 @@ the inputs and compile the binaries for both instruments.
 | --- | --- | --- |
 | Pull request | Affected targets | Affected targets with the `Codspeed` label |
 | Push to `main` | All targets | — |
-| Hourly on `main` | — | All targets if the baseline is missing or affected by changes |
+| Hourly on `main` when a refresh is needed | All targets | All targets |
 | Manual CodSpeed run | All targets | All targets |
 
 For a pull request, the [target selector](../../.github/scripts/codspeed-changes.mjs)
 compares GitHub's test merge commit with its first parent and follows workspace
 dependencies. [CodSpeed](https://codspeed.io/docs/features/understanding-the-metrics#baseline-report-selection)
 compares the test merge against the latest report on the target branch. That
-report can predate the first parent. The [hourly check](../../.github/scripts/codspeed-baseline.mjs)
-requires a complete walltime baseline on both architectures. CodSpeed must be
-enabled for the repository, and the organization must allow access to the
-Macro Runners.
+report can predate the first parent.
+
+CodSpeed keeps separate reports for different workflow runs on the same
+commit. A complete baseline requires a single run with successful CPU simulation,
+x86_64 walltime and arm64 walltime. The [hourly check](../../.github/scripts/codspeed-baseline.mjs)
+skips all measurements if no changes since the last complete scheduled or manual
+run affect benchmarks. Walltime builds run alongside simulation. The paid Macro
+Runners start only after both builds and simulation succeed.
+
+CodSpeed must be enabled for the repository, and the organization must allow
+access to the Macro Runners.
 
 ## Paired wall time
 
