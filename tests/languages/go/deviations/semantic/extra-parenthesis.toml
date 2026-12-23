@@ -1,9 +1,0 @@
-kind = "pending"
-reason = "Check whether a call with an unmatched closing parenthesis still gives the unresolved callee a function role."
-
-[[cases]]
-input = "upstream/src/go/parser/testdata/issue11377.src.go"
-changes = [
-  "+10 295..296 variable",
-  "-10 295..296 function",
-]

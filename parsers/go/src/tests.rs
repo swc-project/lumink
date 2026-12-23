@@ -213,6 +213,33 @@ fn callback_and_buffer_agree_on_physical_tokens_across_declarations() {
 }
 
 #[test]
+fn stray_closers_before_a_block_preserve_the_header_and_body() {
+    for keyword in ["if", "for", "switch"] {
+        let body = if keyword == "switch" {
+            "case true: run()"
+        } else {
+            "run()"
+        };
+        let source = format!("package p\nfunc f() {{ {keyword} ready())] {{ {body} }} }}");
+        let output = collect(&source, ParseOptions { reductions: true }).unwrap();
+        assert_eq!(output.error, Some(source.find(")]").unwrap() as u32));
+        let mut skipped = Vec::new();
+        let mut calls = Vec::new();
+        for token in output.tokens {
+            let text = span_text(&source, token.span);
+            if token.recovered {
+                skipped.push(text);
+            }
+            if token.role == Some(NameRole::Call) {
+                calls.push(text);
+            }
+        }
+        assert_eq!(skipped, [")", "]"]);
+        assert_eq!(calls, ["ready", "run"]);
+    }
+}
+
+#[test]
 fn invalid_syntax_discards_incomplete_reductions_but_preserves_tokens() {
     let source = "package 名\nvar p = new(T)\nfunc f( {\nvar y = 0x1.fp+2i";
     let output = collect(source, ParseOptions { reductions: true }).unwrap();

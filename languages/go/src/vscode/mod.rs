@@ -25,6 +25,7 @@ enum LinePrefix {
 pub(super) struct Projection {
     builder: Builder,
     import_group: bool,
+    paren_depth: usize,
     after_import: bool,
     line_prefix: LinePrefix,
     line_cursor: usize,
@@ -111,7 +112,13 @@ impl Projection {
                 self.after_import = keyword == Keyword::Import;
                 return;
             }
+            TokenGroup::Operator(Operator::ParenRight) if self.paren_depth == 0 => {}
             TokenGroup::Operator(operator) => {
+                match operator {
+                    Operator::ParenLeft => self.paren_depth += 1,
+                    Operator::ParenRight => self.paren_depth -= 1,
+                    _ => {}
+                }
                 let scopes = if self.after_import && operator == Operator::ParenLeft {
                     self.import_group = true;
                     scopes!("punctuation.definition.imports.begin.bracket.round.go")

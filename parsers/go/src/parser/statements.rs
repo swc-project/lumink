@@ -88,6 +88,14 @@ impl<const REDUCTIONS: bool> Parser<'_, REDUCTIONS> {
                         }
                     }
                 }
+                // Preserve the completed header when stray delimiters precede the block.
+                if matches!(self.kind(0), ParenRight | BracketRight) {
+                    self.note_error();
+                    while matches!(self.kind(0), ParenRight | BracketRight) {
+                        let id = self.bump()?;
+                        self.output.tokens[id as usize].recovered = true;
+                    }
+                }
                 if keyword == Switch {
                     self.clauses(false, tag)?;
                 } else {
