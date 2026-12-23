@@ -13,3 +13,17 @@ Keep it brief.
   numbers, external references, or commit hashes.
 - Prefer runnable doctests for API examples.
 - Do not edit the root `README.md` unless the user explicitly asks you to.
+
+## Language test inputs
+
+Use as few files as practical to cover the language's highlighting behavior.
+Limit `tests/languages/<language>/inputs/` to 100 files across all variants.
+
+- Prefer official upstream tests and real-world code from different packages.
+  Prioritize token kinds, AST node kinds, and parent-child pairs missing
+  from the corpus. For equal coverage, choose shorter files.
+- Keep each upstream test case in its own file whenever practical.
+- Cover syntax, contextual ambiguities, Unicode, CRLF, and error recovery.
+  Test dialects, name binding, type inference, and depth limits where applicable.
+- Fill gaps with focused examples. Isolate cases that could mask others.
+  Use the smallest example that reliably reproduces each regression.
