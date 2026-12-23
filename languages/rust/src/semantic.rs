@@ -15,7 +15,7 @@ pub(super) const LEGEND: Legend = Legend {
 
 vocabulary!(
     #[expect(dead_code, reason = "The upstream legend reserves types its highlighter does not emit.")]
-    TokenKind, TOKEN_TYPES, {
+    pub(super) TokenKind, TOKEN_TYPES, {
     Comment => "comment",
     Decorator => "decorator",
     EnumMember => "enumMember",
@@ -75,6 +75,12 @@ vocabulary!(
     Union => "union",
     UnresolvedReference => "unresolvedReference",
 });
+
+impl TokenKind {
+    pub(super) const fn name(self) -> &'static str {
+        TOKEN_TYPES[self as usize]
+    }
+}
 
 vocabulary!(Modifier, TOKEN_MODIFIERS, {
     Async => "async",

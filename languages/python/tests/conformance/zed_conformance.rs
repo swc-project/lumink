@@ -103,10 +103,8 @@ fn role(style: Style) -> &'static str {
 
 fn differences(source: &str, reference_tsv: &str) -> (String, usize) {
     let document = tokenize(&mut Python, source, Mode::Combined).unwrap();
-    let semantic = document.semantic_tokens().to_vec();
-    let mut reference = reference(reference_tsv, semantic.clone());
+    let mut reference = reference(reference_tsv, document.semantic_tokens().to_vec());
     let zed = tokenize(&mut reference, source, Mode::Combined).unwrap();
-    assert_eq!(zed.semantic_tokens(), semantic);
     let theme = theme();
     let mut expected = vec![theme.base_style(); source.len()];
     let mut actual = expected.clone();

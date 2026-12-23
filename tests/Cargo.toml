@@ -19,7 +19,6 @@ lumink-language-toml.workspace = true
 lumink-language-json.workspace = true
 lumink-language-typescript.workspace = true
 lumink-language-yaml.workspace = true
-lumink-test-support.workspace = true
 
 [dev-dependencies]
 lumink-theme-compiler = { workspace = true, features = ["source"] }

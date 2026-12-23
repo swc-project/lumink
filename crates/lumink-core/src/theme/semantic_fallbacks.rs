@@ -1,144 +1,70 @@
-pub(super) struct FallbackRule {
-    pub modifiers: &'static [&'static str],
-    pub styles: &'static [&'static str],
-}
+//! Resolve shared semantic roles once per legend, before applying language defaults.
 
-/// Witnessed Zed defaults, ordered from general to modifier-specific rules.
-/// Each rule uses the first exact style key available in the theme.
-pub(super) fn rules(kind: &str) -> &'static [FallbackRule] {
-    match kind {
-        "namespace" => &[FallbackRule {
-            modifiers: &[],
-            styles: &["namespace", "module", "type"],
-        }],
-        "class" => &[
-            FallbackRule {
-                modifiers: &[],
-                styles: &["type.class", "class", "type"],
-            },
-            FallbackRule {
-                modifiers: &["declaration"],
-                styles: &["type.class.definition", "type.definition"],
-            },
-        ],
-        "enum" => &[
-            FallbackRule {
-                modifiers: &[],
-                styles: &["type.enum", "enum", "type"],
-            },
-            FallbackRule {
-                modifiers: &["declaration"],
-                styles: &["type.enum.definition", "type.definition"],
-            },
-        ],
-        "interface" => &[
-            FallbackRule {
-                modifiers: &[],
-                styles: &["type.interface", "interface", "type"],
-            },
-            FallbackRule {
-                modifiers: &["declaration"],
-                styles: &["type.interface.definition", "type.definition"],
-            },
-        ],
-        "struct" => &[
-            FallbackRule {
-                modifiers: &[],
-                styles: &["type.struct", "struct", "type"],
-            },
-            FallbackRule {
-                modifiers: &["declaration"],
-                styles: &["type.struct.definition", "type.definition"],
-            },
-        ],
-        "typeParameter" => &[
-            FallbackRule {
-                modifiers: &[],
-                styles: &["type.parameter", "type"],
-            },
-            FallbackRule {
-                modifiers: &["declaration"],
-                styles: &["type.parameter.definition", "type.definition"],
-            },
-        ],
-        "type" => &[FallbackRule {
-            modifiers: &[],
-            styles: &["type"],
-        }],
-        "parameter" => &[FallbackRule {
-            modifiers: &[],
-            styles: &["variable.parameter"],
-        }],
-        "variable" => &[FallbackRule {
-            modifiers: &[],
-            styles: &["variable"],
-        }],
-        "property" => &[FallbackRule {
-            modifiers: &[],
-            styles: &["property"],
-        }],
-        "enumMember" => &[FallbackRule {
-            modifiers: &[],
-            styles: &["type.enum.member", "type.enum", "variant"],
-        }],
-        "function" => &[
-            FallbackRule {
-                modifiers: &[],
-                styles: &["function"],
-            },
-            FallbackRule {
-                modifiers: &["defaultLibrary"],
-                styles: &["function.builtin"],
-            },
-        ],
-        "method" => &[
-            FallbackRule {
-                modifiers: &[],
-                styles: &["function.method", "function"],
-            },
-            FallbackRule {
-                modifiers: &["defaultLibrary"],
-                styles: &["function.builtin"],
-            },
-        ],
-        "label" => &[FallbackRule {
-            modifiers: &[],
-            styles: &["label"],
-        }],
-        "macro" => &[FallbackRule {
-            modifiers: &[],
-            styles: &["function.macro", "function"],
-        }],
-        "decorator" => &[FallbackRule {
-            modifiers: &[],
-            styles: &["function.decorator", "function.annotation", "attribute"],
-        }],
-        "comment" => &[
-            FallbackRule {
-                modifiers: &[],
-                styles: &["comment"],
-            },
-            FallbackRule {
-                modifiers: &["documentation"],
-                styles: &["comment.documentation", "comment.doc"],
-            },
-        ],
-        "string" => &[FallbackRule {
-            modifiers: &[],
-            styles: &["string"],
-        }],
-        "keyword" => &[FallbackRule {
-            modifiers: &[],
-            styles: &["keyword"],
-        }],
-        "number" => &[FallbackRule {
-            modifiers: &[],
-            styles: &["number"],
-        }],
-        "operator" => &[FallbackRule {
-            modifiers: &[],
-            styles: &["operator"],
-        }],
-        _ => &[],
-    }
+use crate::{Legend, StylePatch};
+
+use super::{BoundFallback, modifier_bits};
+
+pub(super) fn bind(
+    legend: &Legend,
+    mut exact: impl FnMut(&str) -> Option<StylePatch>,
+) -> Vec<Vec<BoundFallback>> {
+    let mut type_key = String::new();
+    let bind_kind = |kind: &str| {
+        let mut layers = Vec::new();
+        let mut add = |modifier: Option<&str>, keys: &[&str]| {
+            let Some(modifiers) = modifier_bits(legend, modifier.into_iter()) else {
+                return;
+            };
+            if let Some(style) = keys.iter().copied().find_map(&mut exact) {
+                layers.push(BoundFallback { modifiers, style });
+            }
+        };
+
+        // A modifier only replaces the fields it supplies. Bind the base first.
+        match kind {
+            "keyword" | "number" | "operator" | "string" | "label" | "property" | "variable"
+            | "type" => add(None, &[kind]),
+            "class" | "enum" | "interface" | "struct" => {
+                type_key.clear();
+                type_key.push_str("type.");
+                type_key.push_str(kind);
+                add(None, &[&type_key, kind, "type"]);
+                type_key.push_str(".definition");
+                add(Some("declaration"), &[&type_key, "type.definition"]);
+            }
+            "typeParameter" => {
+                add(None, &["type.parameter", "type"]);
+                add(
+                    Some("declaration"),
+                    &["type.parameter.definition", "type.definition"],
+                );
+            }
+            "parameter" => add(None, &["variable.parameter"]),
+            "enumMember" => add(None, &["type.enum.member", "type.enum", "variant"]),
+            "namespace" => add(None, &[kind, "module", "type"]),
+            "function" | "method" => {
+                if kind == "method" {
+                    add(None, &["function.method", "function"]);
+                } else {
+                    add(None, &[kind]);
+                }
+                add(Some("defaultLibrary"), &["function.builtin"]);
+            }
+            "macro" => add(None, &["function.macro", "function"]),
+            "decorator" => add(
+                None,
+                &["function.decorator", "function.annotation", "attribute"],
+            ),
+            "comment" => {
+                add(None, &[kind]);
+                add(
+                    Some("documentation"),
+                    &["comment.documentation", "comment.doc"],
+                );
+            }
+            _ => {}
+        }
+        layers
+    };
+    legend.token_types.iter().copied().map(bind_kind).collect()
 }

@@ -2,8 +2,8 @@ use std::convert::Infallible;
 use std::sync::OnceLock;
 
 use lumink_core::{
-    Capture, CaptureId, Language, LanguageMetadata, Legend, Mode, Selector, SemanticToken, Style,
-    Theme, TokenStreams, compose, tokenize,
+    Capture, CaptureId, Language, LanguageMetadata, Legend, Mode, SemanticToken, Style, Theme,
+    TokenStreams, compose, tokenize,
 };
 use lumink_language_rust::Rust;
 use serde_json::Value;
@@ -21,6 +21,7 @@ pub const EXTRA_KEYS: &[&str] = &[
     "punctuation",
     "string.special",
     "text.literal",
+    "decorator",
 ];
 
 pub fn style(role: &str) -> Style {
@@ -98,14 +99,13 @@ fn zed_metadata() -> &'static LanguageMetadata {
     METADATA.get_or_init(|| {
         let native = Rust.metadata();
         LanguageMetadata {
-            language: "rust",
             capture_names: ZED_CAPTURES,
             legend: Legend {
                 token_types: native.legend.token_types,
                 token_modifiers: native.legend.token_modifiers,
             },
-            modes: &[Mode::Combined],
-            semantic_fallbacks: &[],
+            // Isolate syntax differences. The semantic output has its own snapshots.
+            ..*native
         }
     })
 }
@@ -118,11 +118,17 @@ pub struct RecordedLanguage {
 
 impl Language for RecordedLanguage {
     type Error = Infallible;
+
     fn metadata(&self) -> &'static LanguageMetadata {
         self.metadata
     }
+
     fn collect_tokens(&mut self, _: &str, mode: Mode) -> Result<TokenStreams, Self::Error> {
-        let semantic = std::mem::take(&mut self.semantic);
+        let semantic = if mode == Mode::SyntaxOnly {
+            Vec::new()
+        } else {
+            std::mem::take(&mut self.semantic)
+        };
         Ok(match mode {
             Mode::SyntaxOnly | Mode::Combined => TokenStreams::Zed {
                 captures: std::mem::take(&mut self.captures),
@@ -133,7 +139,7 @@ impl Language for RecordedLanguage {
     }
 }
 
-pub fn zed_language(reference: &str, semantic: Vec<SemanticToken>) -> RecordedLanguage {
+fn zed_language(reference: &str, semantic: Vec<SemanticToken>) -> RecordedLanguage {
     let reference: Value = serde_json::from_str(reference).unwrap();
     assert_eq!(
         reference["capture_names"]
@@ -199,49 +205,6 @@ pub fn difference_report(source: &str, native: &[Style], zed: &[Style]) -> Strin
     report
 }
 
-pub fn with_reference_theme<R>(base: Theme<'static>, callback: impl FnOnce(&Theme<'_>) -> R) -> R {
-    let mut reference_rules: Vec<Value> = serde_json::from_str(include_str!(
-        "../../inputs/themes/default_semantic_token_rules.json"
-    ))
-    .unwrap();
-    let extension: Vec<Value> = serde_json::from_str(include_str!(
-        "../../inputs/themes/rust_semantic_token_rules.json"
-    ))
-    .unwrap();
-    reference_rules.extend(extension);
-    let selectors: Vec<String> = reference_rules
-        .iter()
-        .map(|rule| {
-            let mut selector = String::from(rule["token_type"].as_str().unwrap_or("*"));
-            for modifier in rule
-                .get("token_modifiers")
-                .and_then(Value::as_array)
-                .into_iter()
-                .flatten()
-            {
-                selector.push('.');
-                selector.push_str(modifier.as_str().unwrap());
-            }
-            selector.push_str(":rust");
-            selector
-        })
-        .collect();
-    let mut reference_theme = base;
-    for (rule, selector) in reference_rules.iter().zip(&selectors) {
-        let style = rule["style"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .find_map(|name| reference_theme.styles.get(name.as_str().unwrap()).copied());
-        if let Some(style) = style {
-            reference_theme
-                .semantic_rules
-                .push((Selector::parse(selector).unwrap(), style));
-        }
-    }
-    callback(&reference_theme)
-}
-
 pub fn compare(source: &str, zed_reference: &str) -> (String, String) {
     let theme = theme();
     let native = tokenize(&mut Rust, source, Mode::Combined).unwrap();
@@ -251,14 +214,11 @@ pub fn compare(source: &str, zed_reference: &str) -> (String, String) {
         Mode::Combined,
     )
     .unwrap();
-    assert_eq!(native.semantic_tokens(), zed.semantic_tokens());
-    let combined = with_reference_theme(self::theme(), |reference_theme| {
-        difference_report(
-            source,
-            &byte_styles(&native, &theme),
-            &byte_styles(&zed, reference_theme),
-        )
-    });
+    let combined = difference_report(
+        source,
+        &byte_styles(&native, &theme),
+        &byte_styles(&zed, &theme),
+    );
     let syntax = tokenize(
         &mut RecordedLanguage {
             metadata: native.metadata(),

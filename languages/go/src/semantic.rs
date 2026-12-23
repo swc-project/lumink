@@ -8,7 +8,7 @@ use std::collections::{HashMap, HashSet};
 use std::num::NonZeroU32;
 use std::ops::Range;
 
-use lumink_core::Legend;
+use lumink_core::{Legend, SemanticFallback};
 use lumink_parser_go::token::{Operator, TokenKind};
 use lumink_parser_go::{Output, Token, TokenId};
 
@@ -68,6 +68,7 @@ const STATIC: u32 = 1 << 3;
 const ARRAY: u32 = 1 << 4;
 const BOOL: u32 = 1 << 5;
 const CHAN: u32 = 1 << 6;
+const FORMAT: u32 = 1 << 7;
 const INTERFACE: u32 = 1 << 8;
 const MAP: u32 = 1 << 9;
 const NUMBER: u32 = 1 << 10;
@@ -92,8 +93,34 @@ pub(super) enum Kind {
     Variable = 5,
     Function = 6,
     Method = 7,
+    String = 11,
     Label = 14,
 }
+
+impl Kind {
+    const fn name(self) -> &'static str {
+        LEGEND.token_types[self as usize]
+    }
+}
+
+const fn modifier_name(bit: u32) -> &'static str {
+    assert!(bit.is_power_of_two());
+    LEGEND.token_modifiers[bit.trailing_zeros() as usize]
+}
+
+// Use the same token IDs and modifier bits as the Go projection.
+pub(super) const FALLBACKS: &[SemanticFallback] = &[
+    SemanticFallback::new(
+        Some(Kind::Variable.name()),
+        &[modifier_name(READONLY)],
+        &["constant"],
+    ),
+    SemanticFallback::new(
+        Some(Kind::String.name()),
+        &[modifier_name(FORMAT)],
+        &["string.special"],
+    ),
+];
 
 enum Type<'a> {
     Unknown,

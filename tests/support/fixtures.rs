@@ -2,6 +2,7 @@
 use std::{
     fmt::Write,
     fs,
+    ops::Range,
     path::{Path, PathBuf},
 };
 
@@ -75,6 +76,19 @@ pub fn sha256(source: &str) -> String {
         write!(text, "{byte:02x}").unwrap();
     }
     text
+}
+
+/// Record each highlight's UTF-8 byte range, diagnostic role and escaped source text.
+pub fn highlight_snapshot<'a>(
+    source: &str,
+    highlights: impl IntoIterator<Item = (Range<usize>, &'a str)>,
+) -> String {
+    let mut output = String::new();
+    for (range, role) in highlights {
+        let (start, end) = (range.start, range.end);
+        writeln!(output, "{start}..{end} {role} {:?}", &source[range]).unwrap();
+    }
+    output
 }
 
 pub fn snapshot_settings(manifest: &str) -> insta::Settings {

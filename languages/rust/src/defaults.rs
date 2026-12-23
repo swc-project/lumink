@@ -1,75 +1,68 @@
-//! Editor-owned Rust semantic defaults.
-//!
-//! Zed rules are pinned to e231594b6b8818ea8d668ee2eb73e1fb09300654,
-//! crates/grammars/src/rust/semantic_token_rules.json. VS Code rules retain
-//! rust-lang.rust-analyzer 0.3.2971's contributes.semanticTokenScopes.
-//! Named styles remain controlled by the supplied theme.
+//! Map Rust-specific semantic kinds to theme roles. Standard LSP kinds
+//! inherit the shared defaults unless Rust gives them a more specific role.
 
+use crate::semantic::TokenKind;
 use lumink_core::{SemanticFallback, SyntaxMode};
 
-pub(super) const FALLBACKS: &[SemanticFallback] = &[
-    SemanticFallback::new(Some("angle"), &[], &["punctuation.bracket"]),
-    SemanticFallback::new(Some("arithmetic"), &[], &["punctuation"]),
-    SemanticFallback::new(Some("attribute"), &[], &["attribute", "decorator"]),
-    SemanticFallback::new(Some("attributeBracket"), &[], &["punctuation.bracket"]),
-    SemanticFallback::new(Some("bitwise"), &[], &["operator"]),
-    SemanticFallback::new(Some("boolean"), &[], &["boolean"]),
-    SemanticFallback::new(Some("brace"), &[], &["punctuation.bracket"]),
-    SemanticFallback::new(Some("bracket"), &[], &["punctuation.bracket"]),
-    SemanticFallback::new(Some("builtinAttribute"), &[], &["attribute", "decorator"]),
-    SemanticFallback::new(Some("builtinType"), &[], &["type"]),
-    SemanticFallback::new(Some("character"), &[], &["text.literal"]),
-    SemanticFallback::new(Some("colon"), &[], &["punctuation"]),
-    SemanticFallback::new(Some("comma"), &[], &["punctuation"]),
-    SemanticFallback::new(Some("comparison"), &[], &["operator"]),
-    SemanticFallback::new(Some("constParameter"), &[], &["constant"]),
-    SemanticFallback::new(Some("const"), &[], &["constant"]),
-    SemanticFallback::new(Some("derive"), &[], &["attribute", "decorator"]),
-    SemanticFallback::new(Some("deriveHelper"), &[], &["attribute", "decorator"]),
-    SemanticFallback::new(Some("dot"), &[], &["punctuation"]),
-    SemanticFallback::new(Some("escapeSequence"), &[], &["string.escape"]),
-    SemanticFallback::new(Some("formatSpecifier"), &[], &["string.special"]),
-    SemanticFallback::new(Some("invalidEscapeSequence"), &[], &["string.escape"]),
-    SemanticFallback::new(Some("label"), &[], &["lifetime"]),
-    SemanticFallback::new(Some("lifetime"), &[], &["lifetime"]),
-    SemanticFallback::new(Some("logical"), &[], &["operator"]),
-    SemanticFallback::new(Some("macroBang"), &[], &["punctuation"]),
-    SemanticFallback::new(Some("parenthesis"), &[], &["punctuation.bracket"]),
-    SemanticFallback::new(Some("procMacro"), &[], &["function"]),
-    SemanticFallback::new(Some("punctuation"), &[], &["punctuation"]),
-    SemanticFallback::new(Some("operator"), &[], &["operator"]),
-    SemanticFallback::new(Some("selfKeyword"), &[], &["variable.special"]),
-    SemanticFallback::new(Some("selfTypeKeyword"), &[], &["type"]),
-    SemanticFallback::new(Some("semicolon"), &[], &["punctuation"]),
-    SemanticFallback::new(Some("static"), &[], &["constant"]),
-    SemanticFallback::new(Some("toolModule"), &[], &["attribute", "decorator"]),
-    SemanticFallback::new(Some("typeAlias"), &[], &["type"]),
-    SemanticFallback::new(Some("union"), &[], &["type"]),
-    // rust-lang.rust-analyzer 0.3.2971: contributes.semanticTokenScopes.
-    SemanticFallback::vscode("attribute", &[], &["meta.attribute.rust"]),
-    SemanticFallback::vscode("boolean", &[], &["constant.language.boolean.rust"]),
-    SemanticFallback::vscode("builtinType", &[], &["support.type.primitive.rust"]),
-    SemanticFallback::vscode("constParameter", &[], &["constant.other.caps.rust"]),
-    SemanticFallback::vscode("enum", &[], &["entity.name.type.enum.rust"]),
-    SemanticFallback::vscode(
-        "formatSpecifier",
-        &[],
-        &["punctuation.section.embedded.rust"],
-    ),
-    SemanticFallback::vscode("function", &[], &["entity.name.function.rust"]),
-    SemanticFallback::vscode("interface", &[], &["entity.name.type.trait.rust"]),
-    SemanticFallback::vscode("keyword", &[], &["keyword.other.rust"]),
-    SemanticFallback::vscode("keyword", &["controlFlow"], &["keyword.control.rust"]),
-    SemanticFallback::vscode("lifetime", &[], &["storage.modifier.lifetime.rust"]),
-    SemanticFallback::vscode("macroBang", &[], &["entity.name.function.macro.rust"]),
-    SemanticFallback::vscode("method", &[], &["entity.name.function.rust"]),
-    SemanticFallback::vscode("struct", &[], &["entity.name.type.struct.rust"]),
-    SemanticFallback::vscode("typeAlias", &[], &["entity.name.type.declaration.rust"]),
-    SemanticFallback::vscode("union", &[], &["entity.name.type.union.rust"]),
-    SemanticFallback::vscode("variable", &[], &["variable.other.rust"]),
-    SemanticFallback::vscode("variable", &["constant"], &["variable.other.constant.rust"]),
-    SemanticFallback {
-        syntax: SyntaxMode::Vscode,
-        ..SemanticFallback::new(None, &["mutable"], &["markup.underline"])
-    },
-];
+// Expand each role into the name-based metadata used by the theme binder.
+// Referencing the legend variants keeps the names in sync with token emission.
+macro_rules! defaults {
+    (
+        zed { $($($kind:ident)|+ => $styles:expr,)+ }
+        vscode { $($scope:expr,)+ }
+    ) => {
+        &[
+            $($(SemanticFallback::new(Some(TokenKind::$kind.name()), &[], $styles),)+)+
+            $($scope,)+
+        ]
+    };
+}
+
+pub(super) const FALLBACKS: &[SemanticFallback] = defaults! {
+    zed {
+        BuiltinType | SelfTypeKeyword | TypeAlias | Union => &["type"],
+        SelfKeyword => &["variable.special"],
+        Const | ConstParameter | Static => &["constant"],
+        Lifetime | Label => &["lifetime"],
+        ProcMacro => &["function"],
+        Attribute | BuiltinAttribute | Derive | DeriveHelper | ToolModule => &["attribute", "decorator"],
+
+        Boolean => &["boolean"],
+        Character => &["text.literal"],
+        EscapeSequence | InvalidEscapeSequence => &["string.escape"],
+        FormatSpecifier => &["string.special"],
+
+        Angle | AttributeBracket | Brace | Bracket | Parenthesis => &["punctuation.bracket"],
+        Arithmetic | Colon | Comma | Dot | MacroBang | Punctuation | Semicolon => &["punctuation"],
+        Bitwise | Comparison | Logical => &["operator"],
+    }
+    vscode {
+        // rust-lang.rust-analyzer 0.3.2971: contributes.semanticTokenScopes.
+        SemanticFallback::vscode("attribute", &[], &["meta.attribute.rust"]),
+        SemanticFallback::vscode("boolean", &[], &["constant.language.boolean.rust"]),
+        SemanticFallback::vscode("builtinType", &[], &["support.type.primitive.rust"]),
+        SemanticFallback::vscode("constParameter", &[], &["constant.other.caps.rust"]),
+        SemanticFallback::vscode("enum", &[], &["entity.name.type.enum.rust"]),
+        SemanticFallback::vscode(
+            "formatSpecifier",
+            &[],
+            &["punctuation.section.embedded.rust"],
+        ),
+        SemanticFallback::vscode("function", &[], &["entity.name.function.rust"]),
+        SemanticFallback::vscode("interface", &[], &["entity.name.type.trait.rust"]),
+        SemanticFallback::vscode("keyword", &[], &["keyword.other.rust"]),
+        SemanticFallback::vscode("keyword", &["controlFlow"], &["keyword.control.rust"]),
+        SemanticFallback::vscode("lifetime", &[], &["storage.modifier.lifetime.rust"]),
+        SemanticFallback::vscode("macroBang", &[], &["entity.name.function.macro.rust"]),
+        SemanticFallback::vscode("method", &[], &["entity.name.function.rust"]),
+        SemanticFallback::vscode("struct", &[], &["entity.name.type.struct.rust"]),
+        SemanticFallback::vscode("typeAlias", &[], &["entity.name.type.declaration.rust"]),
+        SemanticFallback::vscode("union", &[], &["entity.name.type.union.rust"]),
+        SemanticFallback::vscode("variable", &[], &["variable.other.rust"]),
+        SemanticFallback::vscode("variable", &["constant"], &["variable.other.constant.rust"]),
+        SemanticFallback {
+            syntax: SyntaxMode::Vscode,
+            ..SemanticFallback::new(None, &["mutable"], &["markup.underline"])
+        },
+    }
+};

@@ -103,22 +103,8 @@ impl<'a> PreparedTheme<'a> {
                 }
             })
             .collect();
-        let legend = &metadata.legend;
         let mut exact = |name: &str| syntax(name).filter(|style| *style != StylePatch::default());
-        let fallbacks = legend
-            .token_types
-            .iter()
-            .map(|name| {
-                semantic_fallbacks::rules(name)
-                    .iter()
-                    .filter_map(|rule| {
-                        let modifiers = modifier_bits(legend, rule.modifiers.iter().copied())?;
-                        let style = rule.styles.iter().copied().find_map(&mut exact)?;
-                        Some(BoundFallback { modifiers, style })
-                    })
-                    .collect()
-            })
-            .collect();
+        let fallbacks = semantic_fallbacks::bind(&metadata.legend, &mut exact);
         let mut language_fallbacks: Vec<_> = metadata
             .semantic_fallbacks
             .iter()

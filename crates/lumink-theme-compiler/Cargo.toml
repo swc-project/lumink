@@ -7,7 +7,7 @@ publish = ["crates-io"]
 license.workspace = true
 repository.workspace = true
 description = "Theme compiler for Lumink"
-include = ["src/**", "tests/**", "examples/**", "LICENSE-MIT", "LICENSE-APACHE"]
+include = ["src/**", "tests/**", "LICENSE-MIT", "LICENSE-APACHE"]
 
 [features]
 default = ["source"]

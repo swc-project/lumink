@@ -1,9 +1,7 @@
 use crate::support;
 
-use std::fmt::Write;
-
 use insta::assert_snapshot;
-use lumink_test_support::palette;
+use lumink_test_support::{fixtures::highlight_snapshot, palette};
 use support::highlight_roles;
 
 #[test]
@@ -192,12 +190,7 @@ fn distinguishes_tuple_labels_and_mapped_type_markers() {
 }
 
 fn snapshot(source: &str) -> String {
-    let mut actual = String::new();
-    for (range, role) in highlight_roles(source, palette::SYNTAX_KEYS) {
-        let (start, end) = (range.start, range.end);
-        writeln!(actual, "{start}..{end} {role} {:?}", &source[range]).unwrap();
-    }
-    actual
+    highlight_snapshot(source, highlight_roles(source, palette::SYNTAX_KEYS))
 }
 
 #[test]

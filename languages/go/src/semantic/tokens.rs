@@ -4,7 +4,7 @@ use lumink_core::{SemanticToken, TokenTypeId};
 use lumink_parser_go::Token;
 use lumink_parser_go::token::{LitKind, Operator, TokenGroup};
 
-use super::{Classification, Facts, Kind, StringRole, TokenFacts, docs};
+use super::{Classification, FORMAT, Facts, Kind, StringRole, TokenFacts, docs};
 
 const DEFAULT_LIBRARY: u32 = 1 << 2;
 
@@ -60,6 +60,7 @@ impl<'a> Projection<'a> {
     }
 
     fn string(&mut self, start: usize, end: usize, role: Option<&StringRole>) {
+        let kind = Kind::String as u32;
         match role {
             Some(StringRole::Import(Some(name))) => {
                 push(&mut self.output, start + name.start, start + name.end, 0, 0);
@@ -68,19 +69,19 @@ impl<'a> Projection<'a> {
             Some(StringRole::Format(ranges)) => {
                 let mut cursor = start;
                 for range in ranges {
-                    push(&mut self.output, cursor, start + range.start, 11, 0);
+                    push(&mut self.output, cursor, start + range.start, kind, 0);
                     push(
                         &mut self.output,
                         start + range.start,
                         start + range.end,
-                        11,
-                        1 << 7,
+                        kind,
+                        FORMAT,
                     );
                     cursor = start + range.end;
                 }
-                push(&mut self.output, cursor, end, 11, 0);
+                push(&mut self.output, cursor, end, kind, 0);
             }
-            None => split_lines(&mut self.output, self.source, start, end, 11),
+            None => split_lines(&mut self.output, self.source, start, end, kind),
         }
     }
 

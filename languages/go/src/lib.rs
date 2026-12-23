@@ -3,7 +3,7 @@
 //! [`Go`] resolves declarations and projects syntax into the selected editor
 //! vocabulary. Use [`lumink_parser_go`] directly for source spans and syntax events.
 
-use lumink_core::{Language, LanguageMetadata, Mode, SemanticFallback, SyntaxMode, TokenStreams};
+use lumink_core::{Language, LanguageMetadata, Mode, SyntaxMode, TokenStreams};
 
 mod collect;
 mod format;
@@ -16,10 +16,7 @@ static METADATA: LanguageMetadata = LanguageMetadata {
     capture_names: syntax::CAPTURE_NAMES,
     legend: semantic::LEGEND,
     modes: &[Mode::SyntaxOnly, Mode::Combined, Mode::SemanticOnly],
-    semantic_fallbacks: &[
-        SemanticFallback::new(Some("variable"), &["readonly"], &["constant"]),
-        SemanticFallback::new(Some("string"), &["format"], &["string.special"]),
-    ],
+    semantic_fallbacks: semantic::FALLBACKS,
 };
 
 /// A Go source highlighter. Each request owns its parser and scope tables.

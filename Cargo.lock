@@ -1288,7 +1288,6 @@ dependencies = [
  "lumink-language-yaml",
  "lumink-test-support",
  "lumink-themes",
- "swc_next_graphql_parser",
 ]
 
 [[package]]
@@ -1535,7 +1534,6 @@ dependencies = [
  "lumink-language-toml",
  "lumink-language-typescript",
  "lumink-language-yaml",
- "lumink-test-support",
  "lumink-theme-compiler",
  "serde_json",
 ]

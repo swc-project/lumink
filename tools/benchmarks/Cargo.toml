@@ -21,7 +21,6 @@ toml = ["dep:lumink-language-toml"]
 rust = ["dep:lumink-language-rust"]
 php = ["dep:lumink-language-php"]
 graphql = ["dep:lumink-language-graphql"]
-graphql-events-profile = ["dep:gungraun", "dep:swc_next_graphql_parser", "graphql"]
 yaml = ["dep:lumink-language-yaml"]
 
 [package.metadata.cargo-shear]
@@ -51,7 +50,6 @@ lumink-language-rust = { workspace = true, optional = true }
 lumink-language-php = { workspace = true, optional = true }
 lumink-language-graphql = { workspace = true, optional = true }
 lumink-language-yaml = { workspace = true, optional = true }
-swc_next_graphql_parser = { workspace = true, optional = true }
 
 [dev-dependencies]
 criterion.workspace = true
@@ -74,12 +72,6 @@ required-features = ["profile"]
 name = "embedded"
 harness = false
 required-features = ["profile"]
-
-[[bench]]
-name = "graphql_events"
-path = "graphql-events/profile.rs"
-harness = false
-required-features = ["graphql-events-profile"]
 
 # The CodSpeed targets. .github/scripts/codspeed-changes.mjs lists them.
 [[bench]]
