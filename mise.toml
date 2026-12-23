@@ -43,6 +43,12 @@ run = "node tests/reference/snapshots.cjs"
 hide = true
 extends = "grammar"
 
+[tasks.coverage]
+description = "Measure syntax and highlight coverage in the shared inputs"
+raw_args = true
+extends = "grammar"
+run = "node tests/reference/coverage.cjs"
+
 [tasks."ref:textmate"]
 hide = true
 extends = "grammar"

@@ -121,4 +121,4 @@ async function capture(server, sourcePath, destination) {
   }
 }
 
-module.exports = { capture, verifyServer };
+module.exports = { capture, runtime, verifyServer };

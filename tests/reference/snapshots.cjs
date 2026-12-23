@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { argumentsFor, single, toolVersion, write } = require('./lib/files.cjs');
+const { argumentsFor, files, grammarFor, hasSemanticReference, single, toolVersion, write } = require('./lib/files.cjs');
 const profiles = require('../languages.json');
 
 const help = [
@@ -21,11 +21,6 @@ function script(file, ...args) { run(process.execPath, path.join(__dirname, file
 function cargo(bin, ...args) {
   run('cargo', 'run', '--quiet', '--locked', '--manifest-path', path.join(__dirname, 'Cargo.toml'),
     ...(bin === 'capture-zed' ? ['--features', 'zed'] : []), '--bin', bin, '--', ...args);
-}
-
-function files(directory) {
-  return fs.readdirSync(directory, { recursive: true, withFileTypes: true }).filter(entry => entry.isFile())
-    .map(entry => path.relative(directory, path.join(entry.parentPath, entry.name))).sort();
 }
 
 function semanticCapture(producer, server, need) {
@@ -93,8 +88,7 @@ async function main([language, channel, ...args], mode) {
   const stage = path.join(scratch, channel);
   try {
     const inputs = path.join(tests, 'inputs');
-    const names = files(inputs).filter(file =>
-      channel !== 'semantic' || !Object.hasOwn(profile.semanticUnavailable ?? {}, file.split(path.sep).join('/')));
+    const names = files(inputs).filter(file => channel !== 'semantic' || hasSemanticReference(profile, file));
     if (!names.length || names.some(file => !profile.extensions.includes(path.extname(file).slice(1)))) {
       throw new Error('empty or unrecognized input in ' + inputs);
     }
@@ -104,13 +98,7 @@ async function main([language, channel, ...args], mode) {
       await require('./textmate.cjs').textmate(language, inputs, names, stage);
     } else if (channel === 'zed') {
       const grammars = option('grammars') ?? path.join(scratch, 'grammars');
-      const grammar = file => {
-        const ext = path.extname(file);
-        if (language === 'json') return ext.slice(1);
-        if (language !== 'typescript' || ext === '.ts') return language;
-        return ext === '.tsx' ? 'tsx' : 'javascript';
-      };
-      const byGrammar = Map.groupBy(names, grammar);
+      const byGrammar = Map.groupBy(names, file => grammarFor(language, file));
       for (const [name, batch] of byGrammar) {
         if (name !== 'php') {
           script('prepare-zed.cjs', '--language', name, '--output', grammars);

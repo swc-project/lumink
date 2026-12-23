@@ -3,6 +3,11 @@
 `cargo test` reads checked-in references. Use mise to regenerate them.
 Run `mise run reference --help` for channel-specific requirements.
 
+Run `mise run coverage [language]` to count Tree-sitter leaf kinds, named
+nodes, direct parent-child pairs and offline highlight labels. Use `--json`
+for file counts per feature, missing named kinds and each file's unique
+contributions. These counts cannot identify every semantic regression.
+
 Preview changes before replacing a channel. Omit `--output` to write to the
 repository. Review deviations separately.
 

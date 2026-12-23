@@ -33,6 +33,22 @@ function json(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
 
+function files(directory) {
+  return fs.readdirSync(directory, { recursive: true, withFileTypes: true }).filter(entry => entry.isFile())
+    .map(entry => path.relative(directory, path.join(entry.parentPath, entry.name))).sort();
+}
+
+function grammarFor(language, file) {
+  const ext = path.extname(file);
+  if (language === 'json') return ext.slice(1);
+  if (language !== 'typescript' || ext === '.ts') return language;
+  return ext === '.tsx' ? 'tsx' : 'javascript';
+}
+
+function hasSemanticReference(profile, file) {
+  return Boolean(profile.semantic) && !Object.hasOwn(profile.semanticUnavailable ?? {}, file.split(path.sep).join('/'));
+}
+
 function argumentsFor(args, { values = [], flags = [] } = {}) {
   const options = { sources: [] };
   for (let index = 0; index < args.length; index++) {
@@ -53,4 +69,4 @@ function single(options, key, fallback) {
   return values?.[0] ?? fallback;
 }
 
-module.exports = { sha256, toolVersion, write, writeJson, json, argumentsFor, single };
+module.exports = { sha256, toolVersion, write, writeJson, json, files, grammarFor, hasSemanticReference, argumentsFor, single };

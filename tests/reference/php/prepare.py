@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 # Re-fetch only the pinned reference source files, checking bytes before writes.
 import io
+import json
 import os
 from pathlib import Path
 import subprocess
 import tarfile
 
 ROOT = Path(os.environ["PHP_ZED_CACHE"]).resolve()
+PHP = json.loads((Path(__file__).parents[1] / "pins/zed.json").read_text())["php"]
 
 def fetch(url):
     return subprocess.check_output(['curl', '--retry', '2', '--retry-all-errors', '--max-time', '20', '-fsSL', url])
@@ -19,7 +21,7 @@ def save(path, data):
 
 items = [
     ('runtime', 'tree-sitter/tree-sitter', '803c6ebaac27d69e1808b45058482e868d073ceb'),
-    ('grammar/php', 'tree-sitter/tree-sitter-php', '5b5627faaa290d89eb3d01b9bf47c3bb9e797dea'),
+    ('grammar/php', PHP["repo"], PHP["revision"]),
     ('grammar/html', 'tree-sitter/tree-sitter-html', 'bfa075d83c6b97cd48440b3829ab8d24a2319809'),
     ('grammar/phpdoc', 'claytonrcarter/tree-sitter-phpdoc', '488198e61f49fc74ee54069a4126b556665a57cc'),
 ]
@@ -33,8 +35,8 @@ for folder, repo, revision in items:
             if member.isfile() and selected:
                 save(ROOT / folder / path, archive.extractfile(member).read())
 queries = [
-    ('', 'zed-extensions/php', '6768398bea34ea3b2ad590ac8081eb6c1ce6bf29',
-     ['languages/php/highlights.scm', 'languages/php/injections.scm', 'languages/phpdoc/highlights.scm']),
+    ('', PHP["queryRepo"], PHP["queryRevision"],
+     [*PHP["queries"].values(), 'languages/phpdoc/highlights.scm']),
     ('html', 'zed-industries/zed', 'e231594b6b8818ea8d668ee2eb73e1fb09300654',
      ['extensions/html/languages/html/highlights.scm', 'extensions/html/languages/html/injections.scm']),
 ]

@@ -12,6 +12,8 @@ use streaming_iterator::StreamingIterator;
 use tree_sitter::{Language, Parser, Query, QueryCursor};
 use tree_sitter_loader::Loader;
 
+mod coverage;
+
 struct Grammar {
     language: Language,
     query: Query,
@@ -131,15 +133,20 @@ fn captures(
     Ok(output)
 }
 
-fn collect(grammar: &Grammar, child: Option<(&str, &Grammar)>, source: &str) -> Result<Vec<Value>> {
+fn visit_trees(
+    grammar: &Grammar,
+    child: Option<(&str, &Grammar)>,
+    source: &str,
+    mut visit: impl FnMut(&str, &Query, &tree_sitter::Tree, &str, usize) -> Result<()>,
+) -> Result<()> {
     let mut parser = Parser::new();
     parser.set_language(&grammar.language)?;
     let tree = parser
         .parse(source, None)
         .ok_or("reference parser returned no tree")?;
-    let mut rows = captures(&grammar.query, &tree, source, 0)?;
+    visit("", &grammar.query, &tree, source, 0)?;
     let Some((name, child)) = child else {
-        return Ok(rows);
+        return Ok(());
     };
     let query = grammar
         .injections
@@ -189,14 +196,25 @@ fn collect(grammar: &Grammar, child: Option<(&str, &Grammar)>, source: &str) -> 
             let tree = parser
                 .parse(input, None)
                 .ok_or("injected parser returned no tree")?;
-            rows.extend(captures(&child.query, &tree, input, range.start)?);
+            visit(name, &child.query, &tree, input, range.start)?;
         }
     }
     if cursor.did_exceed_match_limit() {
         return Err("injection query match limit exceeded".into());
     }
-    // Merge the two layers in source order, keeping query order for equal ranges.
-    rows.sort_by_key(|r| (r["start"].as_u64(), std::cmp::Reverse(r["end"].as_u64())));
+    Ok(())
+}
+
+fn collect(grammar: &Grammar, child: Option<(&str, &Grammar)>, source: &str) -> Result<Vec<Value>> {
+    let mut rows = Vec::new();
+    visit_trees(grammar, child, source, |_, query, tree, input, offset| {
+        rows.extend(captures(query, tree, input, offset)?);
+        Ok(())
+    })?;
+    if child.is_some() {
+        // Merge the layers in source order, keeping query order for equal ranges.
+        rows.sort_by_key(|r| (r["start"].as_u64(), std::cmp::Reverse(r["end"].as_u64())));
+    }
     Ok(rows)
 }
 
@@ -227,11 +245,13 @@ fn main() -> Result<()> {
     let mut grammars = None;
     let mut inputs = None;
     let mut output = None;
+    let mut coverage = false;
     let mut sources = Vec::new();
     let mut args = env::args().skip(1);
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "--language" => name = Some(args.next().ok_or("missing language")?),
+            "--coverage" => coverage = true,
             "--inputs" => {
                 inputs = Some(PathBuf::from(
                     args.next().ok_or("missing inputs directory")?,
@@ -253,7 +273,7 @@ fn main() -> Result<()> {
     }
     let name =
         name.ok_or("usage: capture-zed --language NAME --grammars DIR --output DIR SOURCE ...")?;
-    if ![
+    let supported = [
         "dart",
         "go",
         "graphql",
@@ -270,11 +290,11 @@ fn main() -> Result<()> {
         "yaml",
     ]
     .contains(&name.as_str())
-    {
+        || (coverage && name == "php");
+    if !supported {
         return Err("unsupported reference language".into());
     }
     let root = grammars.ok_or("--grammars is required; run prepare-zed.cjs first")?;
-    let output = output.ok_or("--output is required")?;
     if sources.is_empty() {
         return Err("at least one source is required".into());
     }
@@ -300,6 +320,14 @@ fn main() -> Result<()> {
         "lua" => Some(("emmyluadoc", load(&root, "emmyluadoc", &manifest)?)),
         _ => None,
     };
+    if coverage {
+        return coverage::report(
+            &grammar,
+            child.as_ref().map(|(name, g)| (*name, g)),
+            &sources,
+        );
+    }
+    let output = output.ok_or("--output is required")?;
     for path in sources {
         let source = fs::read_to_string(&path)?;
         let filename = path
