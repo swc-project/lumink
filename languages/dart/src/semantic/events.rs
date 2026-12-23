@@ -1,6 +1,8 @@
 //! Capture declarations and explicit receivers while the parser's context is available.
 
-use crate::parser::{Binding, Event, EventKind, Group, Role, Sink, Span, TokenKind, span_text};
+use crate::parser::{
+    Binding, Comment, Event, EventKind, Group, Role, Sink, Span, TokenKind, span_text,
+};
 
 use super::{Bindings, NO_NAME, Name, Origin, Scope, core};
 
@@ -105,6 +107,8 @@ impl Sink for Bindings<'_> {
         self.scopes.push(Scope::new(0, None));
     }
 
+    fn comment(&mut self, _: Comment) {}
+
     #[inline]
     fn token(&mut self, kind: TokenKind, span: Span, assigned: Option<EventKind>) {
         if self.directive.is_some() {
@@ -140,7 +144,6 @@ impl Bindings<'_> {
     fn synthetic(&mut self, event: Event) {
         let previous = std::mem::replace(&mut self.tail, Tail::Other);
         match event.kind {
-            EventKind::Comment { .. } => self.tail = previous,
             // The parser splits ?. into two tokens in collection shorthand
             // and joins adjacent symbols in operator names.
             EventKind::Operator
