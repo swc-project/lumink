@@ -22,7 +22,7 @@ fn input(size: &str) -> &'static mut Input {
     let sample = corpus::samples()
         .find(|s| s.language == "markdown" && s.size == size)
         .unwrap();
-    let source = sample.read().leak();
+    let source = sample.source;
     let mut embedded = fences::markdown();
     assert!(embedded.highlight_document(source).unwrap().layers().len() > 1);
     Box::leak(Box::new(Input { source, embedded }))

@@ -57,7 +57,7 @@ macro_rules! register {
                             .find(|s| s.language == stringify!($id) && s.size == size)
                             .unwrap();
                         // A case runs in its own process. Setup and drop stay outside the profile.
-                        Box::leak(Box::new(Pipeline::new(sample.read().leak())))
+                        Box::leak(Box::new(Pipeline::new(sample.source)))
                     }
                     profile!($id, $profile);
                 }

@@ -1,8 +1,17 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { TARGETS } from './codspeed-changes.mjs'
+import { TARGETS, benchmarkInputs } from './codspeed-changes.mjs'
 import { compare, measurePairs, parseRounds, parseTargets, planCases, render } from './paired-walltime.mjs'
+
+test('script and data variants share a target but keep distinct input identities', () => {
+  const languages = ['typescript', 'tsx', 'javascript', 'jsx', 'json', 'jsonc', 'markdown']
+  const rows = languages.map((language) => `${language}\tlarge\tinputs/example.${language}`)
+  const inputs = benchmarkInputs(['language\tsize\tpath', ...rows].join('\r\n'))
+  assert.deepEqual(inputs.map((input) => input.language), languages)
+  assert.deepEqual(inputs.map((input) => input.target), [...Array(6).fill('typescript'), 'markdown'])
+  assert.equal(inputs[5].path, 'inputs/example.jsonc')
+})
 
 test('selection keeps an empty diff distinct from an explicit all-target run', () => {
   assert.deepEqual(parseTargets(''), [])

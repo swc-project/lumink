@@ -1,12 +1,9 @@
 //! Run the same highlighting operations under Criterion and CodSpeed.
 
-#[allow(dead_code)]
 #[path = "../../corpus.rs"]
 mod corpus;
 #[path = "../support/pipeline.rs"]
 mod pipeline;
-
-include!(concat!(env!("OUT_DIR"), "/inputs.rs"));
 
 use criterion::{BenchmarkId, Criterion, Throughput};
 use lumink_core::{Language, Mode};
@@ -30,21 +27,15 @@ where
         metadata.modes.contains(&Mode::SemanticOnly) && !metadata.legend.token_types.is_empty();
     let mut matched = 0;
     for sample in corpus::samples().filter(|s| s.language == language) {
-        let source = INPUTS
-            .iter()
-            .find(|&&(l, s, _)| l == sample.language && s == sample.size)
-            .map(|&(_, _, source)| source)
-            .unwrap();
-        sample.verify(source);
         matched += 1;
 
-        let mut pipeline = Pipeline::<L>::new(source);
+        let mut pipeline = Pipeline::<L>::new(sample.source);
         // Criterion drops each result inside the timed loop, like wall_time.
         macro_rules! measure {
             ($operation:literal, $p:ident => $run:expr) => {
                 let mut group =
                     c.benchmark_group(format!("{language}/{}/{}", sample.size, $operation));
-                group.throughput(Throughput::Bytes(sample.bytes as u64));
+                group.throughput(Throughput::Bytes(sample.source.len() as u64));
                 group.bench_function(BenchmarkId::from_parameter(ARCH), |b| {
                     b.iter(|| {
                         let $p = &mut pipeline;

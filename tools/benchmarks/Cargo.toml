@@ -9,7 +9,7 @@ publish = false
 # Run every pipeline test with `cargo test`.
 default = ["all-languages"]
 all-languages = ["dart", "go", "graphql", "lua", "php", "python", "rust", "toml", "typescript", "yaml"]
-# Build the CodSpeed targets with the corpus embedded. See build.rs.
+# Build all CodSpeed targets.
 codspeed = ["all-languages"]
 profile = ["dep:gungraun", "all-languages"]
 dart = ["dep:lumink-language-dart"]
@@ -53,7 +53,6 @@ lumink-language-yaml = { workspace = true, optional = true }
 
 [dev-dependencies]
 criterion.workspace = true
-sha2.workspace = true
 lumink-core.workspace = true
 lumink-themes.workspace = true
 lumink-language-json.workspace = true

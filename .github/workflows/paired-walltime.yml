@@ -90,16 +90,14 @@ jobs:
           echo "targets=$targets" >> "$GITHUB_OUTPUT"
           echo "Selected targets ${targets:-none}"
 
-      # Reuse dependency builds. Each revision verifies and embeds its own
+      # Reuse dependency builds. Each revision embeds its own
       # samples before its executables are copied out of Cargo's target tree.
       - name: Build base and head benchmarks
         if: steps.select.outputs.targets != ''
         run: |
           git checkout --detach "$BASE_SHA"
-          cargo run --locked -p lumink-benchmarks --example fetch_corpus
           node "$DRIVER" build "$BIN_DIR/base"
           git checkout --detach "$HEAD_SHA"
-          cargo run --locked -p lumink-benchmarks --example fetch_corpus
           node "$DRIVER" build "$BIN_DIR/head"
 
       - name: Run alternating rounds and summarize the pairs

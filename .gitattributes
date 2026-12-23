@@ -9,6 +9,5 @@ parsers/go/tests/fixtures/go/manifest.tsv text eol=lf linguist-generated=true
 parsers/lua/tests/fixtures/lua/**/*.lua -text -whitespace linguist-vendored=true
 parsers/lua/tests/fixtures/lua/manifest.tsv text eol=lf linguist-generated=true
 tests/languages/*/references/** text eol=lf linguist-generated=true
-tools/benchmarks/fixtures/yaml/** -text
 # This Setext heading uses seven equals signs for its underline.
 tests/languages/markdown/inputs/blocks/setext-heading.md conflict-marker-size=32

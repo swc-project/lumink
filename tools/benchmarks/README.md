@@ -1,19 +1,12 @@
 # Highlighting benchmarks
 
-Run the commands from the workspace root. List the available cases before
-downloading inputs. Use a substring of a case name to narrow a run.
+The runners embed the correctness inputs selected in `corpus.tsv` and enable
+all languages by default. From the workspace root, list cases or filter by a
+substring of the case name.
 
 ```sh
 cargo bench -p lumink-benchmarks --bench wall_time -- --list
-cargo run -p lumink-benchmarks --example fetch_corpus
 cargo bench -p lumink-benchmarks --bench wall_time -- rust/large/
-```
-
-Only `fetch_corpus` downloads missing inputs. The runners verify the source
-bytes, including line endings, against `corpus.tsv`. To work offline with
-a checked-in parser fixture, select the language directly.
-
-```sh
 cargo bench -p lumink-benchmarks --no-default-features --features go --bench wall_time -- go/
 ```
 
@@ -34,8 +27,7 @@ Use the same inputs, architecture, toolchain, and profiler settings for
 both revisions. The paired wall time workflow alternates the run order on
 one machine and compares only cases with identical input bytes.
 
-CodSpeed embeds the corpus at build time. Fetch the full corpus before
-building any target with the `codspeed` feature.
+Run a CodSpeed target locally with Criterion.
 
 ```sh
 cargo bench -p lumink-benchmarks --features codspeed --bench rust

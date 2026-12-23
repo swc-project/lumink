@@ -3,13 +3,14 @@
 
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { cpus, machine, release, tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 import { readChanges, workspacePackages } from './cargo-changes.mjs'
-import { TARGETS, benchmarkTargets, selectBenchmarks } from './codspeed-changes.mjs'
+import { TARGETS, benchmarkInputs, benchmarkTargets, selectBenchmarks } from './codspeed-changes.mjs'
 
 const PACKAGE = 'lumink-benchmarks'
 const THRESHOLD = 0.02
@@ -49,7 +50,12 @@ function build(binDir, targets) {
   const available = new Set(pkg.targets.filter((t) => t.kind.includes('bench')).map((t) => t.name))
   const names = targets.filter((name) => available.has(name))
   mkdirSync(binDir, { recursive: true })
-  copyFileSync(join(pkg.dir, 'corpus.tsv'), join(binDir, 'corpus.tsv'))
+  // Compare the actual bytes even when a sample moved between revisions.
+  const inputs = benchmarkInputs(readFileSync(join(pkg.dir, 'corpus.tsv'), 'utf8'))
+  const hashes = inputs.map(({ language, size, path }) => [
+    `${language}/${size}`, createHash('sha256').update(readFileSync(path)).digest('hex'),
+  ])
+  writeFileSync(join(binDir, 'inputs.json'), JSON.stringify(hashes))
   if (!names.length) return
 
   // Plain cargo bench runs the embedded cases with ordinary Criterion.
@@ -65,14 +71,6 @@ function build(binDir, targets) {
   }
 }
 
-function corpus(dir) {
-  const rows = readFileSync(join(dir, 'corpus.tsv'), 'utf8').trimEnd().split('\n').slice(1)
-  return new Map(rows.map((row) => {
-    const [language, size, , hash] = row.split('\t')
-    return [`${language}/${size}`, hash]
-  }))
-}
-
 function listCases(binary, filter) {
   if (!existsSync(binary)) return []
   const ids = read(binary, ['--bench', '--list']).split('\n')
@@ -84,7 +82,7 @@ function listCases(binary, filter) {
 function inventory(dir, targets, filter) {
   const cases = new Map()
   if (!targets.length) return cases
-  const hashes = corpus(dir)
+  const hashes = new Map(readJson(join(dir, 'inputs.json')))
   for (const target of targets) {
     for (const id of listCases(join(dir, target), filter)) {
       const sample = id.split('/').slice(0, 2).join('/')

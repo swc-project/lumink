@@ -4,7 +4,6 @@ mod support;
 
 use lumink_core::{Language, Mode};
 use std::{
-    cell::OnceCell,
     fmt::Debug,
     hint::black_box,
     time::{Duration, Instant},
@@ -45,7 +44,6 @@ impl Report<'_> {
     where
         L::Error: Debug,
     {
-        let source = OnceCell::new();
         let mut input = None;
         let mut measure = |operation: &str, time: fn(&mut Pipeline<L>) -> f64| {
             let name = format!("{}/{}/{operation}", sample.language, sample.size);
@@ -57,14 +55,13 @@ impl Report<'_> {
                 println!("{name}");
                 return;
             }
-            let text = source.get_or_init(|| sample.read());
-            let pipeline = input.get_or_insert_with(|| Pipeline::new(text));
+            let pipeline = input.get_or_insert_with(|| Pipeline::new(sample.source));
             let seconds = time(pipeline);
             println!(
                 "{name}\t{}\t{:.6}\t{:.3}",
-                sample.bytes,
+                sample.source.len(),
                 seconds * 1000.,
-                sample.bytes as f64 / seconds / 1e6
+                sample.source.len() as f64 / seconds / 1e6
             );
         };
         measure("collect/syntax_only/zed", |p| {

@@ -11,6 +11,16 @@ import { ROOT, changedPackages, readChanges, workspacePackages } from './cargo-c
 const PACKAGE = 'lumink-benchmarks'
 export const TARGETS = ['dart', 'go', 'graphql', 'lua', 'markdown', 'php', 'python', 'rust', 'toml', 'typescript', 'yaml']
 
+export function benchmarkInputs(manifest) {
+  const [header, ...rows] = manifest.trimEnd().split(/\r?\n/)
+  if (header !== 'language\tsize\tpath') throw new Error('Expected a revision with a checked-in benchmark corpus')
+  return rows.map((row) => {
+    const [language, size, path] = row.split('\t')
+    const target = ['javascript', 'jsx', 'tsx', 'json', 'jsonc'].includes(language) ? 'typescript' : language
+    return { language, size, path, target }
+  })
+}
+
 // Changes to these files can change the result of every benchmark.
 const ALL_FILES = [
   '.github/workflows/codspeed.yml',
@@ -131,6 +141,10 @@ export function benchmarkTargets(packages, readFile, root = ROOT, exists = exist
     const text = [...files.values()].join('\n')
     const direct = workspaceDeps.filter((dep) => new RegExp(`\\b${ident(dep)}\\b`).test(text)).map((dep) => dep.name)
     targets.set(target.name, { files: new Set([...files.keys()].map(rel)), deps: closure(direct) })
+  }
+  // build.rs embeds these sources, including Markdown files normally ignored by CI.
+  for (const { target, path } of benchmarkInputs(readFile(resolve(root, pkg.dir, 'corpus.tsv')))) {
+    targets.get(target).files.add(path)
   }
   return targets
 }

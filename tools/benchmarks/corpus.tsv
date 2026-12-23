@@ -1,49 +1,49 @@
-language	size	bytes	sha256	upstream	revision	path
-dart	small	2072	d00c7295dc1bf2bb8fc87d4358bc049ea76473e59e814516196083c5690f7409	dart-lang/sdk	24d809390211d757498624e6af8db7d356dc5f2b	tests/language/implicit_creation/implicit_new_prefix_constructor_generic_named_test.dart
-dart	medium	11498	f32c2c56b5080b1bd426cc567444def596dc69643494c233c2cd6c7693edb84a	dart-lang/sdk	24d809390211d757498624e6af8db7d356dc5f2b	tests/language/enum/enhanced_enums_basic_test.dart
-dart	large	76507	0df900479a720462a6d5c75c16ed43a822da240202c19fc1637a1246c14cb981	dart-lang/sdk	24d809390211d757498624e6af8db7d356dc5f2b	pkg/analyzer/lib/src/dart/analysis/file_state.dart
-go	small	3589	ffe3e09dbe0d4ce455964566a825dcd0a99fa7a2488f04c9dc22aefb0ee37735	golang/go	0066243b4935ff7770fb5f9d519495a2cebe15ef	src/strings/builder.go
-go	medium	14875	fbe8467c532ea7e5cdb848577423c4f218cbe2776907fb5c8c091006c786cdba	golang/go	0066243b4935ff7770fb5f9d519495a2cebe15ef	src/strings/replace.go
-go	large	34480	16fa8e209f272e759400495e2ea1ba30833eb47c09c2bb2e48f9dba3eea080f5	golang/go	0066243b4935ff7770fb5f9d519495a2cebe15ef	src/strings/strings.go
-graphql	small	2691	a251feb1e39c88894abbc7feb3532b6acb93e5607713bb2ab3654f1c66e90a92	apollographql/apollo-kotlin	ce7030fd385fda06d9f74d9f914ffbc728d89668	libraries/apollo-tooling/src/main/resources/base-introspection.graphql
-graphql	medium	7494	a32e6304769f874fdc6bb7c5f79146497936e2573d2135f4ea40d15c5a60c47a	apollographql/apollo-rs	c87a6fa2a99aa993b288a3366742d9523f47a209	crates/apollo-parser/test_data/parser/ok/0032_supergraph.graphql
-graphql	large	30028	254e37bbc8e96a611e11777ae1dab48131b840fe16804b5b69b50c83269d6008	microsoft/vscode-pull-request-github	38c0085fb59e2fb3d4d7aa3c7bf150043853a239	src/github/queriesShared.gql
-lua	small	3336	3e17e91bd3026043e86c165be51f034772f48db446cec36d400cefb32d85afb9	neovim/neovim	f6ee388daee1c62c023de6107b1886764b5942e4	runtime/lua/nvim/tutor.lua
-lua	medium	14715	b63335ff980dd318f1cc4aa81bbd54952afc7ac3688c7d9042ea4c45e9993663	lua/lua	7579fc9d7ed90240487251dfb69168f8e64e9294	testes/code.lua
-lua	large	45530	a10f5f3c9d10547a1ff7bf3a8a7b30dd28718b9d8c4536c70ab37da9473c3a2b	neovim/neovim	f6ee388daee1c62c023de6107b1886764b5942e4	runtime/lua/vim/treesitter/languagetree.lua
-markdown	small	1922	639d3997a4ccae98060e3e894cd8ab464c9dbf2b2439ed31ff4f27b457c05ad7	rust-lang/cargo	494d68c2abee814fde2b6de82f633ab99855653a	doc/book/src/getting-started/first-steps.md
-markdown	medium	10976	f0fb5c40e9b64f04100a28c46412a90ba871ba662bc613692351a866c9632b3c	rust-lang/cargo	494d68c2abee814fde2b6de82f633ab99855653a	doc/book/src/reference/workspaces.md
-markdown	large	61120	9a613feaa98f8bc4a994778902f746daee57b23f59da99a40c7af85067a1b700	rust-lang/cargo	494d68c2abee814fde2b6de82f633ab99855653a	doc/book/src/reference/config.md
-php	small	2680	419369a3a4d95aa38661dcf54e89fe249879cf39c1dae271428d8f8f210ca204	laravel/framework	f2412f31e774184531cdc434bda6abff2167d3ef	src/Illuminate/Support/Optional.php
-php	medium	12928	3c9e3795e19787c0a34f510dafda2051e569fea6403fd877e0b83503e40eb630	laravel/framework	f2412f31e774184531cdc434bda6abff2167d3ef	src/Illuminate/Support/Number.php
-php	large	65480	4c9bd077de3fa26d279cdfb71878d9b1a21fed2676c584be4018033f95d4364a	laravel/framework	f2412f31e774184531cdc434bda6abff2167d3ef	src/Illuminate/Support/Str.php
-python	small	3423	f1cf7b85fc36b5da249813fc5ab97d9464f8cc1bc817f7146206fa2713e35999	python/cpython	ce7576dd2e92016a16a4b3dd7be06b6131a67524	Lib/bisect.py
-python	medium	13506	5a368568f849096d4b619503389e3832a1a0b9a8c053f87e29da7f47db753a23	python/cpython	ce7576dd2e92016a16a4b3dd7be06b6131a67524	Lib/queue.py
-python	large	66476	71aef7961f18bacf223566a83730def028c7fd3d6854b2d27ee23732f3d10f83	python/cpython	ce7576dd2e92016a16a4b3dd7be06b6131a67524	Lib/dataclasses.py
-rust	small	3197	a17e32b0d997649c4c986d1c9eef24be5331cd9ab478604932297b55f785487a	dtolnay/syn	e5a358030b0a125d0e9a60daf305a596ee37eeb5	src/ident.rs
-rust	medium	16945	ddb6d50a9e79dc1db86d819d41dbf532e172997c8e0101d73c95052835756c50	dtolnay/syn	e5a358030b0a125d0e9a60daf305a596ee37eeb5	src/buffer.rs
-rust	large	47710	e692d6e895ac79a14680b89a7c29611995126953238176bdb50d2a3c2fb2d9e3	dtolnay/syn	e5a358030b0a125d0e9a60daf305a596ee37eeb5	src/parse.rs
-toml	small	1587	efda9a6f2f87c7d2163a68a189e47fd72c97e06c1ed63ff4bd5daeb3fe1a6844	zed-industries/zed	c83be5b12dd520ce67c7ce22b5e53ebb2ee7ab0b	crates/fs/Cargo.toml
-toml	medium	9930	fb67407c8553b313079909f4c95450698b10f20e1aa00f184980ea5952105fc9	zed-industries/zed	c83be5b12dd520ce67c7ce22b5e53ebb2ee7ab0b	crates/zed/Cargo.toml
-toml	large	39579	0b5efea0b253d2384c1a36de7336c633c923703f5150183ebb4c0c9c6bc5f50a	zed-industries/zed	c83be5b12dd520ce67c7ce22b5e53ebb2ee7ab0b	Cargo.toml
-yaml	small	1364	12cfea8e6d73ceda3cf0ffde88ab85f59aa4b4cc8dd43e50dac548be79fccd05	biomejs/biome	522d2c6b2754ca231033724e250a231de2c1bd87	.github/workflows/pull_request_js.yml
-yaml	medium	14526	c04e3c63bb1b54c592a484ab5e4d9ab02980264534e9d6dc6fd17af71c5060d3	kubernetes/kubernetes	f1f5c455cad34a306c94bf844cc68f5feb1ee861	test/e2e/testing-manifests/storage-csi/hostpath/hostpath/csi-hostpath-plugin.yaml
-yaml	large	60984	fc57b9da84e1eee0b22a801cd109c4b142b0f55278dcecf85bb8240abefe0e2a	microsoft/vscode	21c0903dad8b20a8617300fe95acf7177f085658	.github/workflows/pr.yml
-typescript	small	3365	328b19f78f83ab2879a5b0cc8edde7e883ce9a90fc78cee82cdeb326077ff6b8	oven-sh/bun	3786cb60a5d852aeaab9a585b4bad21ed06f7352	src/js/node/dns.promises.ts
-typescript	medium	12021	1dd10190f02729fc74566c3328a01d6738fd628dae45459823472c568f445add	oven-sh/bun	3786cb60a5d852aeaab9a585b4bad21ed06f7352	src/js/node/_http_common.ts
-typescript	large	47104	391a2c740c17c25977978983b86383138f13e17050b6604e60e5d49a7aad8ea1	oven-sh/bun	3786cb60a5d852aeaab9a585b4bad21ed06f7352	src/js/node/fs.ts
-tsx	small	1081	598916339bd96867c3542b5148b6cc8bb6244f70de06022b3a557d15ab4c206e	oven-sh/bun	3786cb60a5d852aeaab9a585b4bad21ed06f7352	src/runtime/bake/bun-bake-react/client.tsx
-tsx	medium	15232	d86cc579d6003532794ff6f6c5c74d803fe7ca3177838cd218b81e20271820b2	oven-sh/bun	3786cb60a5d852aeaab9a585b4bad21ed06f7352	src/runtime/bake/bun-framework-react/client.tsx
-tsx	large	32158	1e04e1bf6877c54f11005b522812ea79bfe87c6183ab0384c07601b4414ba7be	oven-sh/bun	3786cb60a5d852aeaab9a585b4bad21ed06f7352	packages/bun-error/index.tsx
-javascript	small	2071	68054f7ab7bc8b85a43cbc5d84c8066dd906de0c7976b454fbc25b2b7326e76f	prettier/prettier	a764172ab76881a10fbff5886baf80b7aa7821b7	src/common/get-file-info.js
-javascript	medium	6813	60873ac2908b8bdb0f6b693e311f52395bb6871fbb51bd071d4633226d00991e	prettier/prettier	a764172ab76881a10fbff5886baf80b7aa7821b7	src/common/ast-path.js
-javascript	large	35496	972340ebd519680b6fb044f1424e15e76fdfe989fcbbf494208f9239c3840fe8	prettier/prettier	a764172ab76881a10fbff5886baf80b7aa7821b7	src/language-js/comments/handle-comments.js
-jsx	small	3344	b87eae1c568ae22c6b611dbd489afd979b841ee5ef70ad5dc64fc6c586676c1d	Automattic/wp-calypso	33f1e2450799b75132dea08c9b5bd963f226790f	client/blocks/login/continue-as-user.jsx
-jsx	medium	7991	967add8c217db6783767b59827074955638af1c480242f10254ff9abbc88c727	Automattic/wp-calypso	33f1e2450799b75132dea08c9b5bd963f226790f	client/blocks/login/social.jsx
-jsx	large	35599	1ccb3e5d1c07fe243eec06c38c7ad61fd3b66c3e6a9315e91c333444b69aad35	Automattic/wp-calypso	33f1e2450799b75132dea08c9b5bd963f226790f	client/blocks/login/login-form.jsx
-json	small	1432	e720d3075927147800133f510fb665e64ce6e005ce48bb01767fa4bcd0faacf3	microsoft/vscode	21c0903dad8b20a8617300fe95acf7177f085658	extensions/coffeescript/package.json
-json	medium	16316	c42e00f4c28c6a5774d1d5cfa1a083449a61f5990a23e21d18f1133833231dde	microsoft/vscode	21c0903dad8b20a8617300fe95acf7177f085658	extensions/emmet/package.json
-json	large	83838	2b024e00e96b119064a9bbecb4702e1d43122a1b408cf6e1349645533f77ffda	microsoft/vscode	21c0903dad8b20a8617300fe95acf7177f085658	extensions/markdown-language-features/package.json
-jsonc	small	2498	5a74970ff05fee7960aee0029f4cd6d968c923523b49aca6412048d56d987e73	zed-industries/zed	c83be5b12dd520ce67c7ce22b5e53ebb2ee7ab0b	assets/keymaps/linux/vscode.json
-jsonc	medium	10169	38c9e288a303d33d83bc7ac43d9b39359947e0da1d3eb3ec36cb7638cb9855b0	zed-industries/zed	c83be5b12dd520ce67c7ce22b5e53ebb2ee7ab0b	assets/keymaps/linux/emacs.json
-jsonc	large	63008	2a7026ea2aaddbaf871112c01299067762b89891cfb696fe081b9ba48064580b	zed-industries/zed	c83be5b12dd520ce67c7ce22b5e53ebb2ee7ab0b	assets/keymaps/default-linux.json
+language	size	path
+dart	small	parsers/dart/tests/fixtures/dart/tests/language/implicit_creation/implicit_new_prefix_constructor_generic_named_test.dart
+dart	medium	parsers/dart/tests/fixtures/dart/sdk/lib/async/broadcast_stream_controller.dart
+dart	large	parsers/dart/tests/fixtures/dart/pkg/analyzer/lib/src/dart/analysis/file_state.dart
+go	small	tests/languages/go/inputs/expressions/heap.go
+go	medium	tests/languages/go/inputs/expressions/slices.go
+go	large	parsers/go/tests/fixtures/go/src/strings/strings.go
+graphql	small	tests/languages/graphql/inputs/examples/catalog.graphql
+graphql	medium	tests/languages/graphql/inputs/upstream/apollo-rs/0032_supergraph.graphql
+graphql	large	tests/languages/graphql/inputs/upstream/vscode-pull-request-github/queriesShared.graphql
+lua	small	tests/languages/lua/inputs/upstream/lua55/neovim/tutor.lua
+lua	medium	tests/languages/lua/inputs/upstream/lua55/lua/code.lua
+lua	large	tests/languages/lua/inputs/upstream/lua55/neovim/languagetree.lua
+markdown	small	tests/languages/markdown/inputs/upstream/cargo/first-steps.md
+markdown	medium	tests/languages/markdown/inputs/upstream/cargo/workspaces.md
+markdown	large	tests/languages/markdown/inputs/upstream/cargo/config.md
+php	small	tests/languages/php/inputs/examples/realistic.php
+php	medium	tests/languages/php/inputs/upstream/laravel/Number.php
+php	large	tests/languages/php/inputs/upstream/laravel/Str.php
+python	small	tests/languages/python/inputs/upstream/signal.py
+python	medium	tests/languages/python/inputs/bindings/queue.py
+python	large	tests/languages/python/inputs/upstream/dataclasses.py
+rust	small	tests/languages/rust/inputs/upstream/map_while.rs
+rust	medium	tests/languages/rust/inputs/upstream/syn/buffer.rs
+rust	large	tests/languages/rust/inputs/upstream/syn/ty.rs
+toml	small	tests/languages/toml/inputs/projects/python-project.toml
+toml	medium	tests/languages/toml/inputs/upstream/rust-analyzer.toml
+toml	large	tests/languages/toml/inputs/upstream/deno.toml
+yaml	small	tests/languages/yaml/inputs/upstream/biome/pull_request_js.yml
+yaml	medium	tests/languages/yaml/inputs/upstream/kubernetes/csi-hostpath-plugin.yaml
+yaml	large	tests/languages/yaml/inputs/upstream/vscode/pr.yml
+typescript	small	tests/languages/typescript/inputs/upstream/bun/dns.promises.ts
+typescript	medium	tests/languages/typescript/inputs/upstream/bun/_http_common.ts
+typescript	large	tests/languages/typescript/inputs/upstream/bun/fs.ts
+tsx	small	tests/languages/typescript/inputs/upstream/bun/bun-bake-react/client.tsx
+tsx	medium	tests/languages/typescript/inputs/upstream/bun/bun-framework-react/client.tsx
+tsx	large	tests/languages/typescript/inputs/upstream/bun/bun-error/index.tsx
+javascript	small	tests/languages/typescript/inputs/upstream/prettier/get-file-info.js
+javascript	medium	tests/languages/typescript/inputs/upstream/prettier/ast-path.js
+javascript	large	tests/languages/typescript/inputs/upstream/prettier/handle-comments.js
+jsx	small	tests/languages/typescript/inputs/upstream/material-ui/DialogTitle.jsx
+jsx	medium	tests/languages/typescript/inputs/upstream/material-ui/Modal.jsx
+jsx	large	tests/languages/typescript/inputs/upstream/material-ui/Autocomplete.jsx
+json	small	tests/languages/json/inputs/upstream/vscode/coffeescript/package.json
+json	medium	tests/languages/json/inputs/upstream/vscode/tasks.json
+json	large	tests/languages/json/inputs/upstream/vscode/markdown-language-features/package.json
+jsonc	small	tests/languages/json/inputs/upstream/typescript/dprint.jsonc
+jsonc	medium	tests/languages/json/inputs/upstream/bun/launch.jsonc
+jsonc	large	tests/languages/json/inputs/upstream/vscode/launch.jsonc

@@ -1,40 +1,26 @@
-//! Embed CodSpeed inputs so the runner can execute the binaries on a
-//! different machine without the build machine's corpus cache.
-
-mod input_path;
+//! Embed the same checked-in inputs in every runner, including remote profilers.
 
 use std::{env, fmt::Write, fs, path::PathBuf};
 
 fn main() {
     println!("cargo::rerun-if-changed=build.rs");
-    println!("cargo::rerun-if-changed=input_path.rs");
     println!("cargo::rerun-if-changed=corpus.tsv");
-    let out = PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("inputs.rs");
-    if env::var_os("CARGO_FEATURE_CODSPEED").is_none() {
-        return;
-    }
-
-    let root = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap());
-    let manifest = fs::read_to_string(root.join("corpus.tsv")).unwrap();
-    let mut code = String::from("pub static INPUTS: &[(&str, &str, &str)] = &[\n");
-    for line in manifest.lines().skip(1) {
-        let fields: Vec<_> = line.split('\t').collect();
-        let [language, size, _, sha256, _, _, path] = fields[..] else {
-            panic!("unexpected corpus line {line}");
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let mut code = String::from("[\n");
+    for row in include_str!("corpus.tsv").lines().skip(1) {
+        let fields = row.split('\t').collect::<Vec<_>>();
+        let [language, size, path] = fields[..] else {
+            panic!("invalid benchmark input {row}");
         };
-        let input = input_path::resolve(language, path, sha256);
-        assert!(
-            input.is_file(),
-            "missing {language} {size} input at {}. Run cargo run -p lumink-benchmarks --example fetch_corpus first",
-            input.display()
-        );
+        let input = root.join(path);
         println!("cargo::rerun-if-changed={}", input.display());
         writeln!(
             code,
-            "    ({language:?}, {size:?}, include_str!({input:?})),"
+            "Sample {{ language: {language:?}, size: {size:?}, source: include_str!({input:?}) }},"
         )
         .unwrap();
     }
-    code.push_str("];\n");
-    fs::write(out, code).unwrap();
+    code.push_str("]\n");
+    let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
+    fs::write(out.join("inputs.rs"), code).unwrap();
 }
