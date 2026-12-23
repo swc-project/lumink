@@ -79,7 +79,7 @@ impl<'a, S: Sink + ?Sized> Parser<'a, '_, S> {
             Kind::Catch => self.nested(Group::Condition, |p| {
                 p.bump();
                 if p.current() == Kind::LParen {
-                    p.parameters(super::declarations::Parameters::Ordinary);
+                    p.parameters(super::declarations::Parameters::Catch);
                 }
                 if p.current() == Kind::LBrace {
                     p.block();

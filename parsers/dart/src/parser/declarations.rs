@@ -7,6 +7,7 @@ use super::{Binding, Context, E, Group, Kind, Parser, Role, Sink};
 #[derive(Clone, Copy, PartialEq)]
 pub(super) enum Parameters {
     Ordinary,
+    Catch,
     Primary,
     Representation,
 }
@@ -621,10 +622,10 @@ impl<'a, S: Sink + ?Sized> Parser<'a, '_, S> {
                 }
                 let start = p.pos;
                 p.annotations();
-                let mut binding = if kind == Parameters::Representation {
-                    Binding::Field { readonly: true }
-                } else {
-                    Binding::Parameter
+                let mut binding = match kind {
+                    Parameters::Catch => Binding::Variable { readonly: false },
+                    Parameters::Representation => Binding::Field { readonly: true },
+                    Parameters::Ordinary | Parameters::Primary => Binding::Parameter,
                 };
                 while matches!(
                     p.current(),
