@@ -1453,6 +1453,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "lumink-parser-dart"
+version = "0.1.0"
+dependencies = [
+ "memchr",
+ "sha2",
+ "swc_next_simd 0.10.1",
+]
+
+[[package]]
 name = "lumink-parser-go"
 version = "0.1.0"
 dependencies = [
