@@ -225,12 +225,18 @@ fn capture_tsv(rows: &[Value], source: &str) -> Result<String> {
 fn main() -> Result<()> {
     let mut name = None;
     let mut grammars = None;
+    let mut inputs = None;
     let mut output = None;
     let mut sources = Vec::new();
     let mut args = env::args().skip(1);
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "--language" => name = Some(args.next().ok_or("missing language")?),
+            "--inputs" => {
+                inputs = Some(PathBuf::from(
+                    args.next().ok_or("missing inputs directory")?,
+                ))
+            }
             "--grammars" => {
                 grammars = Some(PathBuf::from(
                     args.next().ok_or("missing grammars directory")?,
@@ -300,13 +306,24 @@ fn main() -> Result<()> {
             .file_name()
             .and_then(|s| s.to_str())
             .ok_or("invalid filename")?;
+        let mut destination = output.clone();
+        if let Some(inputs) = &inputs {
+            let relative = path.strip_prefix(inputs)?;
+            if !relative
+                .components()
+                .all(|c| matches!(c, std::path::Component::Normal(_)))
+            {
+                return Err("invalid relative source path".into());
+            }
+            destination.push(relative.parent().ok_or("missing source directory")?);
+        }
         let rows = collect(
             &grammar,
             child.as_ref().map(|(name, g)| (*name, g)),
             &source,
         )?;
         files::write(
-            &output.join(format!("{filename}.tsv")),
+            &destination.join(format!("{filename}.tsv")),
             capture_tsv(&rows, &source)?,
         )?;
     }

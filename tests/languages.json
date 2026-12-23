@@ -1,9 +1,19 @@
 {
-  "dart":       { "extensions": ["dart"], "semantic": "dart", "semanticOnly": true },
+  "dart": {
+    "extensions": ["dart"], "semantic": "dart", "semanticOnly": true,
+    "semanticUnavailable": {
+      "upstream/pkg/front_end/parser_testcases/error_recovery/metadata_type_arguments_shared_closer.dart": "The Dart analysis server exits while parsing shared closing brackets in malformed metadata."
+    }
+  },
   "go":         { "extensions": ["go"], "semantic": "gopls", "semanticOnly": true },
   "graphql":    { "extensions": ["graphql"], "semantic": null, "semanticOnly": false },
   "json":       { "extensions": ["json", "jsonc"], "semantic": "tsgo", "semanticOnly": false },
-  "lua":        { "extensions": ["lua"], "semantic": "luals", "semanticOnly": true },
+  "lua": {
+    "extensions": ["lua"], "semantic": "luals", "semanticOnly": true,
+    "semanticUnavailable": {
+      "upstream/lua54/src/closure.lua": "LuaLS reports an internal error while indexing global names, making the returned tokens unreliable."
+    }
+  },
   "markdown":   { "extensions": ["md"], "semantic": null, "semanticOnly": true },
   "php":        { "extensions": ["php"], "semantic": null, "semanticOnly": false },
   "python":     { "extensions": ["py", "pyi"], "semantic": "pyrefly", "semanticOnly": false },

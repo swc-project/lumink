@@ -41,4 +41,5 @@ $label \u{1F600}""";
   List<int>? values = copy['a'];
   values?..add(a)..add(b);
   print(values?.first);
+  Function.apply(Point<int>.new, [a], {#y: b});
 }

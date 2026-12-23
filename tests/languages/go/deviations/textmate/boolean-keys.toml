@@ -1,0 +1,11 @@
+kind = "pending"
+reason = "Check why boolean map keys receive property scopes even when the names refer to predeclared constants."
+
+[[cases]]
+input = "upstream/src/internal/fmtsort/sort_test.go"
+changes = [
+  "3098..3102 source.go constant.language.boolean.go -> source.go variable.other.property.go",
+  "3112..3117 source.go constant.language.boolean.go -> source.go variable.other.property.go",
+  "6210..6214 source.go constant.language.boolean.go -> source.go variable.other.property.go",
+  "6242..6247 source.go constant.language.boolean.go -> source.go variable.other.property.go",
+]

@@ -1,0 +1,50 @@
+{
+  "sourceHash": "e2e4bdd90d1b4d35d66e862697df149712d1150ea7a9d34e5711bcba4c940dcc",
+  "positionEncoding": "utf-16",
+  "runtime": "Lua 5.4",
+  "legend": {
+    "tokenModifiers": [
+      "declaration",
+      "definition",
+      "readonly",
+      "static",
+      "deprecated",
+      "abstract",
+      "async",
+      "modification",
+      "documentation",
+      "defaultLibrary",
+      "global"
+    ],
+    "tokenTypes": [
+      "namespace",
+      "type",
+      "class",
+      "enum",
+      "interface",
+      "struct",
+      "typeParameter",
+      "parameter",
+      "variable",
+      "property",
+      "enumMember",
+      "event",
+      "function",
+      "method",
+      "macro",
+      "keyword",
+      "modifier",
+      "comment",
+      "string",
+      "number",
+      "regexp",
+      "operator",
+      "decorator"
+    ]
+  },
+  "result": {
+    "data": [
+      0, 9, 1, 12, 1024
+    ]
+  }
+}

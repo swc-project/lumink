@@ -16,3 +16,18 @@ changes = [
   "-9 196..219 comment utf16-length=9999",
   "+9 196..219 comment",
 ]
+
+[[cases]]
+input = "upstream/lua54/src/literals.lua"
+changes = [
+  "+274 9855..9860 comment",
+  "-274 9855..9860 comment utf16-length=9997",
+  "+275 9861..9879 comment",
+  "-275 9861..9879 comment utf16-length=9999",
+  "+276 9880..9883 comment",
+  "-276 9880..9883 comment utf16-length=9999",
+  "+277 9884..9885 comment",
+  "-277 9884..9885 comment utf16-length=9999",
+  "+278 9886..9892 comment",
+  "-278 9886..9892 comment utf16-length=9999",
+]

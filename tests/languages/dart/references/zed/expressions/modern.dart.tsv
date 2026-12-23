@@ -1,4 +1,4 @@
-# {"source":{"sha256":"d3d0b72df2fae08f6b24ca199a86ef08f2a07215896a541766ad4d04321ad363","byteLength":1198}}
+# {"source":{"sha256":"1b273df0de9496791eb31ef60c3273378b2ad817e69f78e83b2a68b83a2c5452","byteLength":1246}}
 0	6	keyword.import
 7	19	string
 20	22	keyword.import
@@ -401,4 +401,32 @@
 1188	1193	property
 1193	1194	punctuation.bracket
 1194	1195	punctuation.delimiter
-1196	1197	punctuation.bracket
+1198	1206	variable
+1198	1206	type
+1198	1206	keyword.definition
+1198	1206	variable.builtin
+1206	1207	punctuation.delimiter
+1207	1212	variable
+1207	1212	property
+1207	1212	function.method
+1212	1213	punctuation.bracket
+1213	1218	type
+1218	1219	operator
+1219	1222	type
+1222	1223	operator
+1223	1224	punctuation.delimiter
+1224	1227	keyword.definition
+1227	1228	punctuation.delimiter
+1229	1230	punctuation.bracket
+1230	1231	variable
+1231	1232	punctuation.bracket
+1232	1233	punctuation.delimiter
+1234	1235	punctuation.bracket
+1235	1237	string.special.symbol
+1236	1237	variable
+1237	1238	operator
+1239	1240	variable
+1240	1241	punctuation.bracket
+1241	1242	punctuation.bracket
+1242	1243	punctuation.delimiter
+1244	1245	punctuation.bracket

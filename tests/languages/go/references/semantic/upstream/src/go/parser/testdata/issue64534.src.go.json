@@ -1,0 +1,58 @@
+{
+  "sourceHash": "00845f9fbac5657834f5c8782539bc1ee89a5ac439941733eca9533230230d49",
+  "positionEncoding": "utf-16",
+  "legend": {
+    "tokenTypes": [
+      "namespace",
+      "type",
+      "typeParameter",
+      "parameter",
+      "property",
+      "variable",
+      "function",
+      "method",
+      "macro",
+      "keyword",
+      "comment",
+      "string",
+      "number",
+      "operator",
+      "label"
+    ],
+    "tokenModifiers": [
+      "definition",
+      "readonly",
+      "defaultLibrary",
+      "static",
+      "array",
+      "bool",
+      "chan",
+      "format",
+      "interface",
+      "map",
+      "number",
+      "pointer",
+      "signature",
+      "slice",
+      "string",
+      "struct",
+      "shadowing"
+    ]
+  },
+  "result": {
+    "data": [
+      0, 0, 54, 10, 0,
+      1, 0, 53, 10, 0,
+      1, 0, 49, 10, 0,
+      2, 0, 36, 10, 0,
+      1, 0, 52, 10, 0,
+      2, 0, 7, 9, 0,
+      0, 8, 4, 0, 0,
+      2, 0, 4, 9, 0,
+      0, 5, 1, 6, 4097,
+      0, 2, 1, 1, 0,
+      0, 2, 41, 10, 0,
+      0, 44, 1, 5, 0
+    ]
+  }
+}

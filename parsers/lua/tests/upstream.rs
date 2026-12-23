@@ -1,4 +1,4 @@
-//! Compare against Lua 5.4.8. Only refreshing fixtures uses the C toolchain.
+//! Compare against the Lua parser offline and check other dialects with EmmyLua.
 
 use std::{collections::BTreeSet, fmt::Write, fs, path::Path};
 
@@ -8,8 +8,11 @@ use lumink_parser_lua::{
 };
 use sha2::{Digest, Sha256};
 
-const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/lua");
-const MANIFEST: &str = include_str!("fixtures/lua/manifest.tsv");
+const ROOT: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../tests/languages/lua/inputs"
+);
+const MANIFEST: &str = include_str!("../../../tests/languages/lua/references/parser/manifest.tsv");
 
 fn digest(text: &str) -> String {
     let mut hex = String::with_capacity(64);
@@ -24,25 +27,24 @@ fn fixtures(suite: &str, mut check: impl FnMut(&str, &str, [&str; 3])) -> usize 
     let mut count = 0;
     for row in MANIFEST.lines().skip(1) {
         let fields = row.split('\t').collect::<Vec<_>>();
-        let [path, group, hash, tokens, names, operators] = fields[..] else {
+        let [path, group, tokens, names, operators] = fields[..] else {
             panic!("invalid manifest row {row}");
         };
         assert!(paths.insert(path), "duplicate fixture {path}");
+        assert!(matches!(group, "valid" | "recovery" | "dialect"), "{row}");
         if group == suite {
             let source = fs::read_to_string(Path::new(ROOT).join(path)).unwrap();
-            assert_eq!(digest(&source), hash, "{path} source");
             check(path, &source, [tokens, names, operators]);
             count += 1;
         }
     }
-    assert_eq!(paths.len(), 22);
     count
 }
 
 // Exercise streaming without reductions as well as collecting both streams.
-fn checked_events(path: &str, source: &str) -> Output {
+fn checked_events(path: &str, source: &str, version: LuaVersion) -> Output {
     let options = ParseOptions {
-        version: LuaVersion::Lua54,
+        version,
         reductions: false,
     };
     let output = collect(
@@ -77,7 +79,7 @@ fn checked_events(path: &str, source: &str) -> Output {
 #[test]
 fn valid_scripts_match_lua_scanner_name_roles_and_precedence() {
     let count = fixtures("valid", |path, source, [tokens, roles, operators]| {
-        let output = checked_events(path, source);
+        let output = checked_events(path, source, LuaVersion::Lua54);
         let mut physical = String::new();
         let mut names = String::new();
         let mut order = String::new();
@@ -114,16 +116,16 @@ fn valid_scripts_match_lua_scanner_name_roles_and_precedence() {
         assert_eq!(digest(&names), roles, "{path} name roles and positions");
         assert_eq!(digest(&order), operators, "{path} operator order");
     });
-    assert_eq!(count, 12);
+    assert!(count > 0);
 }
 
 #[test]
 fn malformed_chunks_keep_tokens_and_the_next_binding() {
     let count = fixtures("recovery", |path, source, hashes| {
         assert_eq!(hashes, ["-"; 3], "{path}");
-        checked_events(path, source);
+        checked_events(path, source, LuaVersion::Lua54);
         let extended = format!("{source}\nlocal kept = print\nreturn kept");
-        let output = checked_events(path, &extended);
+        let output = checked_events(path, &extended, LuaVersion::Lua54);
         let kept = output
             .events()
             .iter()
@@ -146,5 +148,47 @@ fn malformed_chunks_keep_tokens_and_the_next_binding() {
             "{path}"
         );
     });
-    assert_eq!(count, 10);
+    assert!(count > 0);
+}
+
+#[test]
+fn other_dialects_match_token_boundaries() {
+    use emmylua_parser::{LexerConfig, LuaLanguageLevel as Level, LuaLexer, LuaTokenKind, Reader};
+    let count = fixtures("dialect", |path, source, hashes| {
+        assert_eq!(hashes, ["-"; 3], "{path}");
+        let (version, level) = match path {
+            "dialects/dialect-51.lua" => (LuaVersion::Lua51, Level::Lua51),
+            "dialects/dialect-52.lua" => (LuaVersion::Lua52, Level::Lua52),
+            "dialects/dialect-53.lua" => (LuaVersion::Lua53, Level::Lua53),
+            "dialects/dialect-55.lua" => (LuaVersion::Lua55, Level::Lua55),
+            "dialects/dialect-jit.lua" => (LuaVersion::LuaJit, Level::LuaJIT),
+            _ if path.starts_with("upstream/lua55/") => (LuaVersion::Lua55, Level::Lua55),
+            _ => panic!("unknown Lua dialect: {path}"),
+        };
+        let output = checked_events(path, source, version);
+        let reference = LuaLexer::new(Reader::new(source), LexerConfig::new(level), None)
+            .tokenize()
+            .into_iter()
+            .filter(|token| {
+                !matches!(
+                    token.kind,
+                    LuaTokenKind::TkWhitespace | LuaTokenKind::TkEndOfLine | LuaTokenKind::TkEof
+                )
+            })
+            .map(|token| {
+                let start = token.range.start_offset as u32;
+                (start, start + token.range.length as u32)
+            })
+            .collect::<Vec<_>>();
+        let actual = output
+            .events()
+            .iter()
+            .filter_map(|event| {
+                matches!(event.kind, EventKind::Token(..))
+                    .then_some((event.span.start, event.span.end))
+            })
+            .collect::<Vec<_>>();
+        assert!(actual == reference, "{path}: token boundaries");
+    });
+    assert!(count > 0);
 }

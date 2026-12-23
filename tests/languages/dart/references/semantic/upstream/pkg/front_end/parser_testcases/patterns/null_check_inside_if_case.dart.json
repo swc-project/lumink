@@ -1,0 +1,55 @@
+{
+  "sourceHash": "88d881591e2b51a3c4d4244bba81be6f49a24ecc7889911ef6bf2bed4949f7c1",
+  "positionEncoding": "utf-16",
+  "legend": {
+    "tokenModifiers": [
+      "documentation",
+      "constructor",
+      "declaration",
+      "importPrefix",
+      "instance",
+      "static",
+      "escape",
+      "annotation",
+      "control",
+      "label",
+      "interpolation",
+      "source",
+      "void",
+      "wildcard"
+    ],
+    "tokenTypes": [
+      "annotation",
+      "class",
+      "comment",
+      "method",
+      "variable",
+      "parameter",
+      "enum",
+      "enumMember",
+      "type",
+      "source",
+      "property",
+      "keyword",
+      "label",
+      "namespace",
+      "boolean",
+      "number",
+      "string",
+      "function",
+      "typeParameter"
+    ]
+  },
+  "result": {
+    "data": [
+      0, 0, 4, 17, 36,
+      0, 5, 7, 8, 0,
+      0, 8, 1, 5, 4,
+      1, 2, 2, 11, 256,
+      0, 4, 1, 5, 0,
+      0, 2, 4, 11, 256,
+      0, 5, 3, 11, 0,
+      0, 4, 1, 4, 4
+    ]
+  }
+}

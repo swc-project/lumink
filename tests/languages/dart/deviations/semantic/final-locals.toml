@@ -82,3 +82,23 @@ changes = [
   "-8 44..46 variable.declaration",
   "-11 61..63 variable",
 ]
+
+[[cases]]
+input = "coordinates/unicode-crlf.dart"
+changes = [
+  "+4 40..44 variable.declaration.readonly",
+  "-5 40..44 variable.declaration",
+  "+5 67..71 variable.readonly",
+  "-10 67..71 variable",
+]
+
+[[cases]]
+input = "upstream/tests/language/implicit_creation/implicit_new_prefix_constructor_generic_named_test.dart"
+changes = [
+  "+30 695..697 variable.declaration.readonly",
+  "-54 695..697 variable.declaration",
+  "+146 1532..1534 variable.readonly",
+  "-205 1532..1534 variable",
+  "+167 1759..1761 variable.readonly",
+  "-234 1759..1761 variable",
+]

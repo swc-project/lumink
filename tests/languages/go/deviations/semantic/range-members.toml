@@ -1,0 +1,11 @@
+kind = "pending"
+reason = "Check whether selectors on the elements of a sorted map can retain their property role without resolving the imported result type."
+
+[[cases]]
+input = "upstream/src/internal/fmtsort/sort_test.go"
+changes = [
+  "+598 3759..3762 variable",
+  "-616 3759..3762 property.struct",
+  "+606 3802..3807 variable",
+  "-624 3802..3807 property.struct",
+]

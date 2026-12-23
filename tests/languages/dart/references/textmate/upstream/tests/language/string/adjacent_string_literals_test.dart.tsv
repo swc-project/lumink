@@ -1,0 +1,891 @@
+# {"rootScope":"source.dart","source":{"sha256":"fa9651f5d96ce1fb93a0f507f4c75cfa6735ebe945f86f846a122e04c5908ee7","byteLength":2648}}
+0	77	source.dart	comment.line.double-slash.dart
+78	155	source.dart	comment.line.double-slash.dart
+156	215	source.dart	comment.line.double-slash.dart
+217	223	source.dart	meta.declaration.dart	keyword.other.import.dart
+223	224	source.dart	meta.declaration.dart
+224	225	source.dart	meta.declaration.dart	string.interpolated.double.dart
+225	251	source.dart	meta.declaration.dart	string.interpolated.double.dart
+251	252	source.dart	meta.declaration.dart	string.interpolated.double.dart
+252	253	source.dart	meta.declaration.dart	punctuation.terminator.dart
+255	259	source.dart	entity.name.function.dart
+259	260	source.dart
+260	263	source.dart
+264	266	source.dart
+266	275	source.dart	entity.name.function.dart
+275	276	source.dart
+276	277	source.dart
+277	278	source.dart	punctuation.terminator.dart
+279	281	source.dart
+281	298	source.dart	entity.name.function.dart
+298	299	source.dart
+299	300	source.dart
+300	301	source.dart	punctuation.terminator.dart
+302	304	source.dart
+304	317	source.dart	entity.name.function.dart
+317	318	source.dart
+318	319	source.dart
+319	320	source.dart	punctuation.terminator.dart
+321	322	source.dart
+324	333	source.dart	entity.name.function.dart
+333	334	source.dart
+334	337	source.dart
+338	340	source.dart
+340	346	source.dart	support.class.dart
+346	347	source.dart	punctuation.dot.dart
+347	353	source.dart	entity.name.function.dart
+353	354	source.dart
+355	359	source.dart
+359	360	source.dart	string.interpolated.double.dart
+360	361	source.dart	string.interpolated.double.dart
+361	362	source.dart	punctuation.comma.dart
+363	367	source.dart
+367	368	source.dart	string.interpolated.double.dart
+368	369	source.dart	string.interpolated.double.dart
+370	378	source.dart
+378	379	source.dart	string.interpolated.double.dart
+379	380	source.dart	string.interpolated.double.dart
+381	389	source.dart
+389	390	source.dart	string.interpolated.double.dart
+390	391	source.dart	string.interpolated.double.dart
+391	392	source.dart	punctuation.comma.dart
+393	396	source.dart
+396	397	source.dart	punctuation.terminator.dart
+398	400	source.dart
+400	406	source.dart	support.class.dart
+406	407	source.dart	punctuation.dot.dart
+407	413	source.dart	entity.name.function.dart
+413	414	source.dart
+415	419	source.dart
+419	420	source.dart	string.interpolated.double.dart
+420	421	source.dart	string.interpolated.double.dart
+421	422	source.dart	punctuation.comma.dart
+423	427	source.dart
+427	428	source.dart	string.interpolated.double.dart
+428	429	source.dart	string.interpolated.double.dart
+430	438	source.dart
+438	439	source.dart	string.interpolated.single.dart
+439	440	source.dart	string.interpolated.single.dart
+441	449	source.dart
+449	450	source.dart	string.interpolated.double.dart
+450	451	source.dart	string.interpolated.double.dart
+451	452	source.dart	punctuation.comma.dart
+453	456	source.dart
+456	457	source.dart	punctuation.terminator.dart
+458	460	source.dart
+460	466	source.dart	support.class.dart
+466	467	source.dart	punctuation.dot.dart
+467	473	source.dart	entity.name.function.dart
+473	474	source.dart
+475	479	source.dart
+479	480	source.dart	string.interpolated.double.dart
+480	481	source.dart	string.interpolated.double.dart
+481	482	source.dart	punctuation.comma.dart
+483	487	source.dart
+487	488	source.dart	string.interpolated.double.dart
+488	489	source.dart	string.interpolated.double.dart
+490	498	source.dart
+498	499	source.dart	string.interpolated.double.dart
+499	500	source.dart	string.interpolated.double.dart
+501	509	source.dart
+509	511	source.dart	string.quoted.double.dart
+511	512	source.dart	string.quoted.double.dart
+512	513	source.dart	punctuation.comma.dart
+514	517	source.dart
+517	518	source.dart	punctuation.terminator.dart
+520	522	source.dart
+522	528	source.dart	support.class.dart
+528	529	source.dart	punctuation.dot.dart
+529	535	source.dart	entity.name.function.dart
+535	536	source.dart
+537	541	source.dart
+541	542	source.dart	string.interpolated.double.dart
+542	543	source.dart	string.interpolated.double.dart
+543	544	source.dart	string.interpolated.double.dart
+544	545	source.dart	punctuation.comma.dart
+546	550	source.dart
+550	551	source.dart	string.interpolated.double.dart
+551	552	source.dart	string.interpolated.double.dart
+552	553	source.dart	string.interpolated.double.dart
+554	562	source.dart
+562	563	source.dart	string.interpolated.double.dart
+563	564	source.dart	string.interpolated.double.dart
+564	565	source.dart	punctuation.comma.dart
+566	569	source.dart
+569	570	source.dart	punctuation.terminator.dart
+571	573	source.dart
+573	579	source.dart	support.class.dart
+579	580	source.dart	punctuation.dot.dart
+580	586	source.dart	entity.name.function.dart
+586	587	source.dart
+588	592	source.dart
+592	593	source.dart	string.interpolated.double.dart
+593	594	source.dart	string.interpolated.double.dart
+594	595	source.dart	string.interpolated.double.dart
+595	596	source.dart	punctuation.comma.dart
+597	601	source.dart
+601	602	source.dart	string.interpolated.double.dart
+602	603	source.dart	string.interpolated.double.dart
+603	604	source.dart	string.interpolated.double.dart
+605	613	source.dart
+613	614	source.dart	string.interpolated.single.dart
+614	615	source.dart	string.interpolated.single.dart
+615	616	source.dart	punctuation.comma.dart
+617	620	source.dart
+620	621	source.dart	punctuation.terminator.dart
+622	624	source.dart
+624	630	source.dart	support.class.dart
+630	631	source.dart	punctuation.dot.dart
+631	637	source.dart	entity.name.function.dart
+637	638	source.dart
+639	643	source.dart
+643	644	source.dart	string.interpolated.double.dart
+644	645	source.dart	string.interpolated.double.dart
+645	646	source.dart	string.interpolated.double.dart
+646	647	source.dart	punctuation.comma.dart
+648	652	source.dart
+652	653	source.dart	string.interpolated.double.dart
+653	654	source.dart	string.interpolated.double.dart
+654	655	source.dart	string.interpolated.double.dart
+656	664	source.dart
+664	666	source.dart	string.quoted.single.dart
+666	667	source.dart	string.quoted.single.dart
+667	668	source.dart	punctuation.comma.dart
+669	672	source.dart
+672	673	source.dart	punctuation.terminator.dart
+675	677	source.dart
+677	683	source.dart	support.class.dart
+683	684	source.dart	punctuation.dot.dart
+684	690	source.dart	entity.name.function.dart
+690	691	source.dart
+692	696	source.dart
+696	697	source.dart	string.interpolated.double.dart
+697	698	source.dart	string.interpolated.double.dart
+698	699	source.dart	string.interpolated.double.dart
+699	700	source.dart	punctuation.comma.dart
+701	705	source.dart
+705	706	source.dart	string.interpolated.single.dart
+706	707	source.dart	string.interpolated.single.dart
+707	708	source.dart	string.interpolated.single.dart
+709	717	source.dart
+717	718	source.dart	string.interpolated.double.dart
+718	719	source.dart	string.interpolated.double.dart
+719	720	source.dart	punctuation.comma.dart
+721	724	source.dart
+724	725	source.dart	punctuation.terminator.dart
+726	728	source.dart
+728	734	source.dart	support.class.dart
+734	735	source.dart	punctuation.dot.dart
+735	741	source.dart	entity.name.function.dart
+741	742	source.dart
+743	747	source.dart
+747	748	source.dart	string.interpolated.double.dart
+748	749	source.dart	string.interpolated.double.dart
+749	750	source.dart	string.interpolated.double.dart
+750	751	source.dart	punctuation.comma.dart
+752	756	source.dart
+756	757	source.dart	string.interpolated.single.dart
+757	758	source.dart	string.interpolated.single.dart
+758	759	source.dart	string.interpolated.single.dart
+760	768	source.dart
+768	769	source.dart	string.interpolated.single.dart
+769	770	source.dart	string.interpolated.single.dart
+770	771	source.dart	punctuation.comma.dart
+772	775	source.dart
+775	776	source.dart	punctuation.terminator.dart
+777	779	source.dart
+779	785	source.dart	support.class.dart
+785	786	source.dart	punctuation.dot.dart
+786	792	source.dart	entity.name.function.dart
+792	793	source.dart
+794	798	source.dart
+798	799	source.dart	string.interpolated.double.dart
+799	800	source.dart	string.interpolated.double.dart
+800	801	source.dart	string.interpolated.double.dart
+801	802	source.dart	punctuation.comma.dart
+803	807	source.dart
+807	808	source.dart	string.interpolated.single.dart
+808	809	source.dart	string.interpolated.single.dart
+809	810	source.dart	string.interpolated.single.dart
+811	819	source.dart
+819	821	source.dart	string.quoted.single.dart
+821	822	source.dart	string.quoted.single.dart
+822	823	source.dart	punctuation.comma.dart
+824	827	source.dart
+827	828	source.dart	punctuation.terminator.dart
+830	832	source.dart
+832	838	source.dart	support.class.dart
+838	839	source.dart	punctuation.dot.dart
+839	845	source.dart	entity.name.function.dart
+845	846	source.dart
+847	851	source.dart
+851	852	source.dart	string.interpolated.double.dart
+852	853	source.dart	string.interpolated.double.dart
+853	854	source.dart	string.interpolated.double.dart
+854	855	source.dart	punctuation.comma.dart
+856	860	source.dart
+860	862	source.dart	string.quoted.single.dart
+862	863	source.dart	string.quoted.single.dart
+863	864	source.dart	string.quoted.single.dart
+865	873	source.dart
+873	874	source.dart	string.interpolated.double.dart
+874	875	source.dart	string.interpolated.double.dart
+875	876	source.dart	punctuation.comma.dart
+877	880	source.dart
+880	881	source.dart	punctuation.terminator.dart
+882	884	source.dart
+884	890	source.dart	support.class.dart
+890	891	source.dart	punctuation.dot.dart
+891	897	source.dart	entity.name.function.dart
+897	898	source.dart
+899	903	source.dart
+903	904	source.dart	string.interpolated.double.dart
+904	905	source.dart	string.interpolated.double.dart
+905	906	source.dart	string.interpolated.double.dart
+906	907	source.dart	punctuation.comma.dart
+908	912	source.dart
+912	914	source.dart	string.quoted.single.dart
+914	915	source.dart	string.quoted.single.dart
+915	916	source.dart	string.quoted.single.dart
+917	925	source.dart
+925	926	source.dart	string.interpolated.single.dart
+926	927	source.dart	string.interpolated.single.dart
+927	928	source.dart	punctuation.comma.dart
+929	932	source.dart
+932	933	source.dart	punctuation.terminator.dart
+934	936	source.dart
+936	942	source.dart	support.class.dart
+942	943	source.dart	punctuation.dot.dart
+943	949	source.dart	entity.name.function.dart
+949	950	source.dart
+951	955	source.dart
+955	956	source.dart	string.interpolated.double.dart
+956	957	source.dart	string.interpolated.double.dart
+957	958	source.dart	string.interpolated.double.dart
+958	959	source.dart	punctuation.comma.dart
+960	964	source.dart
+964	966	source.dart	string.quoted.single.dart
+966	967	source.dart	string.quoted.single.dart
+967	968	source.dart	string.quoted.single.dart
+969	977	source.dart
+977	979	source.dart	string.quoted.single.dart
+979	980	source.dart	string.quoted.single.dart
+980	981	source.dart	punctuation.comma.dart
+982	985	source.dart
+985	986	source.dart	punctuation.terminator.dart
+988	990	source.dart
+990	996	source.dart	support.class.dart
+996	997	source.dart	punctuation.dot.dart
+997	1003	source.dart	entity.name.function.dart
+1003	1004	source.dart
+1005	1009	source.dart
+1009	1010	source.dart	string.interpolated.double.dart
+1010	1011	source.dart	string.interpolated.double.dart
+1011	1012	source.dart	string.interpolated.double.dart
+1012	1013	source.dart	punctuation.comma.dart
+1014	1018	source.dart
+1018	1019	source.dart	string.interpolated.double.dart
+1019	1020	source.dart	string.interpolated.double.dart
+1021	1029	source.dart
+1029	1030	source.dart	string.interpolated.double.dart
+1030	1031	source.dart	string.interpolated.double.dart
+1031	1032	source.dart	string.interpolated.double.dart
+1032	1033	source.dart	punctuation.comma.dart
+1034	1037	source.dart
+1037	1038	source.dart	punctuation.terminator.dart
+1039	1041	source.dart
+1041	1047	source.dart	support.class.dart
+1047	1048	source.dart	punctuation.dot.dart
+1048	1054	source.dart	entity.name.function.dart
+1054	1055	source.dart
+1056	1060	source.dart
+1060	1061	source.dart	string.interpolated.double.dart
+1061	1062	source.dart	string.interpolated.double.dart
+1062	1063	source.dart	string.interpolated.double.dart
+1063	1064	source.dart	punctuation.comma.dart
+1065	1069	source.dart
+1069	1070	source.dart	string.interpolated.double.dart
+1070	1071	source.dart	string.interpolated.double.dart
+1072	1080	source.dart
+1080	1081	source.dart	string.interpolated.single.dart
+1081	1082	source.dart	string.interpolated.single.dart
+1082	1083	source.dart	string.interpolated.single.dart
+1083	1084	source.dart	punctuation.comma.dart
+1085	1088	source.dart
+1088	1089	source.dart	punctuation.terminator.dart
+1090	1092	source.dart
+1092	1098	source.dart	support.class.dart
+1098	1099	source.dart	punctuation.dot.dart
+1099	1105	source.dart	entity.name.function.dart
+1105	1106	source.dart
+1107	1111	source.dart
+1111	1112	source.dart	string.interpolated.double.dart
+1112	1113	source.dart	string.interpolated.double.dart
+1113	1114	source.dart	string.interpolated.double.dart
+1114	1115	source.dart	punctuation.comma.dart
+1116	1120	source.dart
+1120	1121	source.dart	string.interpolated.double.dart
+1121	1122	source.dart	string.interpolated.double.dart
+1123	1131	source.dart
+1131	1133	source.dart	string.quoted.single.dart
+1133	1134	source.dart	string.quoted.single.dart
+1134	1135	source.dart	string.quoted.single.dart
+1135	1136	source.dart	punctuation.comma.dart
+1137	1140	source.dart
+1140	1141	source.dart	punctuation.terminator.dart
+1143	1145	source.dart
+1145	1151	source.dart	support.class.dart
+1151	1152	source.dart	punctuation.dot.dart
+1152	1158	source.dart	entity.name.function.dart
+1158	1159	source.dart
+1160	1164	source.dart
+1164	1165	source.dart	string.interpolated.double.dart
+1165	1166	source.dart	string.interpolated.double.dart
+1166	1167	source.dart	string.interpolated.double.dart
+1167	1168	source.dart	punctuation.comma.dart
+1169	1173	source.dart
+1173	1174	source.dart	string.interpolated.single.dart
+1174	1175	source.dart	string.interpolated.single.dart
+1176	1184	source.dart
+1184	1185	source.dart	string.interpolated.double.dart
+1185	1186	source.dart	string.interpolated.double.dart
+1186	1187	source.dart	string.interpolated.double.dart
+1187	1188	source.dart	punctuation.comma.dart
+1189	1192	source.dart
+1192	1193	source.dart	punctuation.terminator.dart
+1194	1196	source.dart
+1196	1202	source.dart	support.class.dart
+1202	1203	source.dart	punctuation.dot.dart
+1203	1209	source.dart	entity.name.function.dart
+1209	1210	source.dart
+1211	1215	source.dart
+1215	1216	source.dart	string.interpolated.double.dart
+1216	1217	source.dart	string.interpolated.double.dart
+1217	1218	source.dart	string.interpolated.double.dart
+1218	1219	source.dart	punctuation.comma.dart
+1220	1224	source.dart
+1224	1225	source.dart	string.interpolated.single.dart
+1225	1226	source.dart	string.interpolated.single.dart
+1227	1235	source.dart
+1235	1236	source.dart	string.interpolated.single.dart
+1236	1237	source.dart	string.interpolated.single.dart
+1237	1238	source.dart	string.interpolated.single.dart
+1238	1239	source.dart	punctuation.comma.dart
+1240	1243	source.dart
+1243	1244	source.dart	punctuation.terminator.dart
+1245	1247	source.dart
+1247	1253	source.dart	support.class.dart
+1253	1254	source.dart	punctuation.dot.dart
+1254	1260	source.dart	entity.name.function.dart
+1260	1261	source.dart
+1262	1266	source.dart
+1266	1267	source.dart	string.interpolated.double.dart
+1267	1268	source.dart	string.interpolated.double.dart
+1268	1269	source.dart	string.interpolated.double.dart
+1269	1270	source.dart	punctuation.comma.dart
+1271	1275	source.dart
+1275	1276	source.dart	string.interpolated.single.dart
+1276	1277	source.dart	string.interpolated.single.dart
+1278	1286	source.dart
+1286	1288	source.dart	string.quoted.single.dart
+1288	1289	source.dart	string.quoted.single.dart
+1289	1290	source.dart	string.quoted.single.dart
+1290	1291	source.dart	punctuation.comma.dart
+1292	1295	source.dart
+1295	1296	source.dart	punctuation.terminator.dart
+1298	1300	source.dart
+1300	1306	source.dart	support.class.dart
+1306	1307	source.dart	punctuation.dot.dart
+1307	1313	source.dart	entity.name.function.dart
+1313	1314	source.dart
+1315	1319	source.dart
+1319	1320	source.dart	string.interpolated.double.dart
+1320	1321	source.dart	string.interpolated.double.dart
+1321	1322	source.dart	string.interpolated.double.dart
+1322	1323	source.dart	punctuation.comma.dart
+1324	1328	source.dart
+1328	1330	source.dart	string.quoted.single.dart
+1330	1331	source.dart	string.quoted.single.dart
+1332	1340	source.dart
+1340	1341	source.dart	string.interpolated.double.dart
+1341	1342	source.dart	string.interpolated.double.dart
+1342	1343	source.dart	string.interpolated.double.dart
+1343	1344	source.dart	punctuation.comma.dart
+1345	1348	source.dart
+1348	1349	source.dart	punctuation.terminator.dart
+1350	1352	source.dart
+1352	1358	source.dart	support.class.dart
+1358	1359	source.dart	punctuation.dot.dart
+1359	1365	source.dart	entity.name.function.dart
+1365	1366	source.dart
+1367	1371	source.dart
+1371	1372	source.dart	string.interpolated.double.dart
+1372	1373	source.dart	string.interpolated.double.dart
+1373	1374	source.dart	string.interpolated.double.dart
+1374	1375	source.dart	punctuation.comma.dart
+1376	1380	source.dart
+1380	1382	source.dart	string.quoted.single.dart
+1382	1383	source.dart	string.quoted.single.dart
+1384	1392	source.dart
+1392	1393	source.dart	string.interpolated.single.dart
+1393	1394	source.dart	string.interpolated.single.dart
+1394	1395	source.dart	string.interpolated.single.dart
+1395	1396	source.dart	punctuation.comma.dart
+1397	1400	source.dart
+1400	1401	source.dart	punctuation.terminator.dart
+1402	1404	source.dart
+1404	1410	source.dart	support.class.dart
+1410	1411	source.dart	punctuation.dot.dart
+1411	1417	source.dart	entity.name.function.dart
+1417	1418	source.dart
+1419	1423	source.dart
+1423	1424	source.dart	string.interpolated.double.dart
+1424	1425	source.dart	string.interpolated.double.dart
+1425	1426	source.dart	string.interpolated.double.dart
+1426	1427	source.dart	punctuation.comma.dart
+1428	1432	source.dart
+1432	1434	source.dart	string.quoted.single.dart
+1434	1435	source.dart	string.quoted.single.dart
+1436	1444	source.dart
+1444	1446	source.dart	string.quoted.single.dart
+1446	1447	source.dart	string.quoted.single.dart
+1447	1448	source.dart	string.quoted.single.dart
+1448	1449	source.dart	punctuation.comma.dart
+1450	1453	source.dart
+1453	1454	source.dart	punctuation.terminator.dart
+1455	1456	source.dart
+1458	1475	source.dart	entity.name.function.dart
+1475	1476	source.dart
+1476	1479	source.dart
+1480	1482	source.dart
+1482	1485	source.dart	storage.type.primitive.dart
+1485	1488	source.dart
+1488	1489	source.dart	keyword.operator.assignment.dart
+1489	1490	source.dart
+1490	1491	source.dart	string.interpolated.double.dart
+1491	1492	source.dart	string.interpolated.double.dart
+1492	1493	source.dart	string.interpolated.double.dart
+1493	1494	source.dart	punctuation.terminator.dart
+1495	1497	source.dart
+1497	1503	source.dart	support.class.dart
+1503	1504	source.dart	punctuation.dot.dart
+1504	1510	source.dart	entity.name.function.dart
+1510	1511	source.dart
+1512	1516	source.dart
+1516	1518	source.dart	string.quoted.double.dart
+1518	1520	source.dart	string.quoted.double.dart
+1520	1521	source.dart	string.quoted.double.dart
+1521	1522	source.dart	punctuation.comma.dart
+1523	1527	source.dart
+1527	1528	source.dart	string.interpolated.double.dart
+1528	1529	source.dart	string.interpolated.double.dart	meta.embedded.expression.dart
+1529	1530	source.dart	string.interpolated.double.dart	meta.embedded.expression.dart	variable.parameter.dart
+1530	1531	source.dart	string.interpolated.double.dart
+1532	1540	source.dart
+1540	1541	source.dart	string.interpolated.double.dart
+1541	1542	source.dart	string.interpolated.double.dart
+1542	1543	source.dart	string.interpolated.double.dart
+1543	1544	source.dart	punctuation.comma.dart
+1545	1548	source.dart
+1548	1549	source.dart	punctuation.terminator.dart
+1550	1552	source.dart
+1552	1558	source.dart	support.class.dart
+1558	1559	source.dart	punctuation.dot.dart
+1559	1565	source.dart	entity.name.function.dart
+1565	1566	source.dart
+1567	1571	source.dart
+1571	1573	source.dart	string.quoted.double.dart
+1573	1575	source.dart	string.quoted.double.dart
+1575	1576	source.dart	string.quoted.double.dart
+1576	1577	source.dart	punctuation.comma.dart
+1578	1582	source.dart
+1582	1583	source.dart	string.interpolated.single.dart
+1583	1584	source.dart	string.interpolated.single.dart	meta.embedded.expression.dart
+1584	1585	source.dart	string.interpolated.single.dart	meta.embedded.expression.dart	variable.parameter.dart
+1585	1586	source.dart	string.interpolated.single.dart
+1587	1595	source.dart
+1595	1596	source.dart	string.interpolated.double.dart
+1596	1597	source.dart	string.interpolated.double.dart
+1597	1598	source.dart	string.interpolated.double.dart
+1598	1599	source.dart	punctuation.comma.dart
+1600	1603	source.dart
+1603	1604	source.dart	punctuation.terminator.dart
+1605	1607	source.dart
+1607	1613	source.dart	support.class.dart
+1613	1614	source.dart	punctuation.dot.dart
+1614	1620	source.dart	entity.name.function.dart
+1620	1621	source.dart
+1622	1626	source.dart
+1626	1628	source.dart	string.quoted.double.dart
+1628	1631	source.dart	string.quoted.double.dart
+1631	1632	source.dart	string.quoted.double.dart
+1632	1633	source.dart	punctuation.comma.dart
+1634	1638	source.dart
+1638	1640	source.dart	string.quoted.single.dart
+1640	1642	source.dart	string.quoted.single.dart
+1642	1643	source.dart	string.quoted.single.dart
+1644	1652	source.dart
+1652	1653	source.dart	string.interpolated.double.dart
+1653	1654	source.dart	string.interpolated.double.dart
+1654	1655	source.dart	string.interpolated.double.dart
+1655	1656	source.dart	punctuation.comma.dart
+1657	1660	source.dart
+1660	1661	source.dart	punctuation.terminator.dart
+1663	1665	source.dart
+1665	1671	source.dart	support.class.dart
+1671	1672	source.dart	punctuation.dot.dart
+1672	1678	source.dart	entity.name.function.dart
+1678	1679	source.dart
+1680	1684	source.dart
+1684	1686	source.dart	string.quoted.double.dart
+1686	1690	source.dart	string.quoted.double.dart
+1690	1691	source.dart	string.quoted.double.dart
+1691	1692	source.dart	punctuation.comma.dart
+1693	1697	source.dart
+1697	1698	source.dart	string.interpolated.double.dart
+1698	1699	source.dart	string.interpolated.double.dart
+1699	1700	source.dart	string.interpolated.double.dart	meta.embedded.expression.dart
+1700	1701	source.dart	string.interpolated.double.dart	meta.embedded.expression.dart	variable.parameter.dart
+1701	1702	source.dart	string.interpolated.double.dart
+1702	1703	source.dart	string.interpolated.double.dart
+1704	1712	source.dart
+1712	1713	source.dart	string.interpolated.double.dart
+1713	1714	source.dart	string.interpolated.double.dart
+1714	1715	source.dart	string.interpolated.double.dart
+1715	1716	source.dart	punctuation.comma.dart
+1717	1720	source.dart
+1720	1721	source.dart	punctuation.terminator.dart
+1722	1724	source.dart
+1724	1730	source.dart	support.class.dart
+1730	1731	source.dart	punctuation.dot.dart
+1731	1737	source.dart	entity.name.function.dart
+1737	1738	source.dart
+1739	1743	source.dart
+1743	1745	source.dart	string.quoted.double.dart
+1745	1749	source.dart	string.quoted.double.dart
+1749	1750	source.dart	string.quoted.double.dart
+1750	1751	source.dart	punctuation.comma.dart
+1752	1756	source.dart
+1756	1757	source.dart	string.interpolated.single.dart
+1757	1758	source.dart	string.interpolated.single.dart
+1758	1759	source.dart	string.interpolated.single.dart	meta.embedded.expression.dart
+1759	1760	source.dart	string.interpolated.single.dart	meta.embedded.expression.dart	variable.parameter.dart
+1760	1761	source.dart	string.interpolated.single.dart
+1761	1762	source.dart	string.interpolated.single.dart
+1763	1771	source.dart
+1771	1772	source.dart	string.interpolated.double.dart
+1772	1773	source.dart	string.interpolated.double.dart
+1773	1774	source.dart	string.interpolated.double.dart
+1774	1775	source.dart	punctuation.comma.dart
+1776	1779	source.dart
+1779	1780	source.dart	punctuation.terminator.dart
+1781	1783	source.dart
+1783	1789	source.dart	support.class.dart
+1789	1790	source.dart	punctuation.dot.dart
+1790	1796	source.dart	entity.name.function.dart
+1796	1797	source.dart
+1798	1802	source.dart
+1802	1804	source.dart	string.quoted.double.dart
+1804	1809	source.dart	string.quoted.double.dart
+1809	1810	source.dart	string.quoted.double.dart
+1810	1811	source.dart	punctuation.comma.dart
+1812	1816	source.dart
+1816	1818	source.dart	string.quoted.single.dart
+1818	1822	source.dart	string.quoted.single.dart
+1822	1823	source.dart	string.quoted.single.dart
+1824	1832	source.dart
+1832	1833	source.dart	string.interpolated.double.dart
+1833	1834	source.dart	string.interpolated.double.dart
+1834	1835	source.dart	string.interpolated.double.dart
+1835	1836	source.dart	punctuation.comma.dart
+1837	1840	source.dart
+1840	1841	source.dart	punctuation.terminator.dart
+1843	1845	source.dart
+1845	1851	source.dart	support.class.dart
+1851	1852	source.dart	punctuation.dot.dart
+1852	1858	source.dart	entity.name.function.dart
+1858	1859	source.dart
+1860	1864	source.dart
+1864	1866	source.dart	string.quoted.double.dart
+1866	1868	source.dart	string.quoted.double.dart
+1868	1869	source.dart	string.quoted.double.dart
+1869	1870	source.dart	punctuation.comma.dart
+1871	1875	source.dart
+1875	1876	source.dart	string.interpolated.single.dart
+1876	1877	source.dart	string.interpolated.single.dart
+1877	1878	source.dart	string.interpolated.single.dart
+1879	1887	source.dart
+1887	1888	source.dart	string.interpolated.double.dart
+1888	1889	source.dart	string.interpolated.double.dart	meta.embedded.expression.dart
+1889	1890	source.dart	string.interpolated.double.dart	meta.embedded.expression.dart	variable.parameter.dart
+1890	1891	source.dart	string.interpolated.double.dart
+1891	1892	source.dart	punctuation.comma.dart
+1893	1896	source.dart
+1896	1897	source.dart	punctuation.terminator.dart
+1898	1900	source.dart
+1900	1906	source.dart	support.class.dart
+1906	1907	source.dart	punctuation.dot.dart
+1907	1913	source.dart	entity.name.function.dart
+1913	1914	source.dart
+1915	1919	source.dart
+1919	1921	source.dart	string.quoted.double.dart
+1921	1923	source.dart	string.quoted.double.dart
+1923	1924	source.dart	string.quoted.double.dart
+1924	1925	source.dart	punctuation.comma.dart
+1926	1930	source.dart
+1930	1931	source.dart	string.interpolated.single.dart
+1931	1932	source.dart	string.interpolated.single.dart
+1932	1933	source.dart	string.interpolated.single.dart
+1934	1942	source.dart
+1942	1943	source.dart	string.interpolated.single.dart
+1943	1944	source.dart	string.interpolated.single.dart	meta.embedded.expression.dart
+1944	1945	source.dart	string.interpolated.single.dart	meta.embedded.expression.dart	variable.parameter.dart
+1945	1946	source.dart	string.interpolated.single.dart
+1946	1947	source.dart	punctuation.comma.dart
+1948	1951	source.dart
+1951	1952	source.dart	punctuation.terminator.dart
+1953	1955	source.dart
+1955	1961	source.dart	support.class.dart
+1961	1962	source.dart	punctuation.dot.dart
+1962	1968	source.dart	entity.name.function.dart
+1968	1969	source.dart
+1970	1974	source.dart
+1974	1976	source.dart	string.quoted.double.dart
+1976	1979	source.dart	string.quoted.double.dart
+1979	1980	source.dart	string.quoted.double.dart
+1980	1981	source.dart	punctuation.comma.dart
+1982	1986	source.dart
+1986	1987	source.dart	string.interpolated.single.dart
+1987	1988	source.dart	string.interpolated.single.dart
+1988	1989	source.dart	string.interpolated.single.dart
+1990	1998	source.dart
+1998	2000	source.dart	string.quoted.single.dart
+2000	2002	source.dart	string.quoted.single.dart
+2002	2003	source.dart	string.quoted.single.dart
+2003	2004	source.dart	punctuation.comma.dart
+2005	2008	source.dart
+2008	2009	source.dart	punctuation.terminator.dart
+2011	2013	source.dart
+2013	2019	source.dart	support.class.dart
+2019	2020	source.dart	punctuation.dot.dart
+2020	2026	source.dart	entity.name.function.dart
+2026	2027	source.dart
+2028	2032	source.dart
+2032	2034	source.dart	string.quoted.double.dart
+2034	2038	source.dart	string.quoted.double.dart
+2038	2039	source.dart	string.quoted.double.dart
+2039	2040	source.dart	punctuation.comma.dart
+2041	2045	source.dart
+2045	2046	source.dart	string.interpolated.single.dart
+2046	2047	source.dart	string.interpolated.single.dart
+2047	2048	source.dart	string.interpolated.single.dart
+2049	2057	source.dart
+2057	2058	source.dart	string.interpolated.double.dart
+2058	2059	source.dart	string.interpolated.double.dart
+2059	2060	source.dart	string.interpolated.double.dart	meta.embedded.expression.dart
+2060	2061	source.dart	string.interpolated.double.dart	meta.embedded.expression.dart	variable.parameter.dart
+2061	2062	source.dart	string.interpolated.double.dart
+2062	2063	source.dart	string.interpolated.double.dart
+2063	2064	source.dart	punctuation.comma.dart
+2065	2068	source.dart
+2068	2069	source.dart	punctuation.terminator.dart
+2070	2072	source.dart
+2072	2078	source.dart	support.class.dart
+2078	2079	source.dart	punctuation.dot.dart
+2079	2085	source.dart	entity.name.function.dart
+2085	2086	source.dart
+2087	2091	source.dart
+2091	2093	source.dart	string.quoted.double.dart
+2093	2097	source.dart	string.quoted.double.dart
+2097	2098	source.dart	string.quoted.double.dart
+2098	2099	source.dart	punctuation.comma.dart
+2100	2104	source.dart
+2104	2105	source.dart	string.interpolated.single.dart
+2105	2106	source.dart	string.interpolated.single.dart
+2106	2107	source.dart	string.interpolated.single.dart
+2108	2116	source.dart
+2116	2117	source.dart	string.interpolated.single.dart
+2117	2118	source.dart	string.interpolated.single.dart
+2118	2119	source.dart	string.interpolated.single.dart	meta.embedded.expression.dart
+2119	2120	source.dart	string.interpolated.single.dart	meta.embedded.expression.dart	variable.parameter.dart
+2120	2121	source.dart	string.interpolated.single.dart
+2121	2122	source.dart	string.interpolated.single.dart
+2122	2123	source.dart	punctuation.comma.dart
+2124	2127	source.dart
+2127	2128	source.dart	punctuation.terminator.dart
+2129	2131	source.dart
+2131	2137	source.dart	support.class.dart
+2137	2138	source.dart	punctuation.dot.dart
+2138	2144	source.dart	entity.name.function.dart
+2144	2145	source.dart
+2146	2150	source.dart
+2150	2152	source.dart	string.quoted.double.dart
+2152	2157	source.dart	string.quoted.double.dart
+2157	2158	source.dart	string.quoted.double.dart
+2158	2159	source.dart	punctuation.comma.dart
+2160	2164	source.dart
+2164	2165	source.dart	string.interpolated.single.dart
+2165	2166	source.dart	string.interpolated.single.dart
+2166	2167	source.dart	string.interpolated.single.dart
+2168	2176	source.dart
+2176	2178	source.dart	string.quoted.single.dart
+2178	2182	source.dart	string.quoted.single.dart
+2182	2183	source.dart	string.quoted.single.dart
+2183	2184	source.dart	punctuation.comma.dart
+2185	2188	source.dart
+2188	2189	source.dart	punctuation.terminator.dart
+2190	2191	source.dart
+2193	2206	source.dart	entity.name.function.dart
+2206	2207	source.dart
+2207	2210	source.dart
+2211	2213	source.dart
+2213	2219	source.dart	support.class.dart
+2219	2220	source.dart	punctuation.dot.dart
+2220	2226	source.dart	entity.name.function.dart
+2226	2227	source.dart
+2228	2232	source.dart
+2232	2233	source.dart	string.interpolated.double.dart
+2233	2236	source.dart	string.interpolated.double.dart
+2236	2237	source.dart	string.interpolated.double.dart
+2237	2238	source.dart	punctuation.comma.dart
+2239	2243	source.dart
+2243	2244	source.dart	string.interpolated.double.dart
+2244	2245	source.dart	string.interpolated.double.dart
+2245	2246	source.dart	string.interpolated.double.dart
+2247	2255	source.dart
+2255	2256	source.dart	string.interpolated.double.dart
+2256	2257	source.dart	string.interpolated.double.dart
+2257	2258	source.dart	string.interpolated.double.dart
+2259	2267	source.dart
+2267	2268	source.dart	string.interpolated.double.dart
+2268	2269	source.dart	string.interpolated.double.dart
+2269	2270	source.dart	string.interpolated.double.dart
+2270	2271	source.dart	punctuation.comma.dart
+2272	2275	source.dart
+2275	2276	source.dart	punctuation.terminator.dart
+2277	2279	source.dart
+2279	2285	source.dart	support.class.dart
+2285	2286	source.dart	punctuation.dot.dart
+2286	2292	source.dart	entity.name.function.dart
+2292	2293	source.dart
+2294	2298	source.dart
+2298	2299	source.dart	string.interpolated.double.dart
+2299	2304	source.dart	string.interpolated.double.dart
+2304	2305	source.dart	string.interpolated.double.dart
+2305	2306	source.dart	punctuation.comma.dart
+2307	2311	source.dart
+2311	2312	source.dart	string.interpolated.double.dart
+2312	2314	source.dart	string.interpolated.double.dart
+2314	2315	source.dart	string.interpolated.double.dart
+2316	2324	source.dart
+2324	2325	source.dart	string.interpolated.double.dart
+2325	2327	source.dart	string.interpolated.double.dart
+2327	2328	source.dart	string.interpolated.double.dart
+2329	2337	source.dart
+2337	2338	source.dart	string.interpolated.double.dart
+2338	2339	source.dart	string.interpolated.double.dart
+2339	2340	source.dart	string.interpolated.double.dart
+2340	2341	source.dart	punctuation.comma.dart
+2342	2345	source.dart
+2345	2346	source.dart	punctuation.terminator.dart
+2347	2349	source.dart
+2349	2355	source.dart	support.class.dart
+2355	2356	source.dart	punctuation.dot.dart
+2356	2362	source.dart	entity.name.function.dart
+2362	2363	source.dart
+2364	2368	source.dart
+2368	2369	source.dart	string.interpolated.double.dart
+2369	2374	source.dart	string.interpolated.double.dart
+2374	2375	source.dart	string.interpolated.double.dart
+2375	2376	source.dart	punctuation.comma.dart
+2377	2381	source.dart
+2381	2382	source.dart	string.interpolated.double.dart
+2382	2383	source.dart	string.interpolated.double.dart
+2383	2384	source.dart	string.interpolated.double.dart
+2385	2393	source.dart
+2393	2394	source.dart	string.interpolated.double.dart
+2394	2396	source.dart	string.interpolated.double.dart
+2396	2397	source.dart	string.interpolated.double.dart
+2398	2406	source.dart
+2406	2407	source.dart	string.interpolated.double.dart
+2407	2409	source.dart	string.interpolated.double.dart
+2409	2410	source.dart	string.interpolated.double.dart
+2410	2411	source.dart	punctuation.comma.dart
+2412	2415	source.dart
+2415	2416	source.dart	punctuation.terminator.dart
+2418	2420	source.dart
+2420	2426	source.dart	support.class.dart
+2426	2427	source.dart	punctuation.dot.dart
+2427	2433	source.dart	entity.name.function.dart
+2433	2434	source.dart
+2435	2439	source.dart
+2439	2440	source.dart	string.interpolated.double.dart
+2440	2443	source.dart	string.interpolated.double.dart
+2443	2444	source.dart	string.interpolated.double.dart
+2444	2445	source.dart	punctuation.comma.dart
+2446	2450	source.dart
+2450	2453	source.dart	string.interpolated.triple.double.dart
+2454	2455	source.dart	string.interpolated.triple.double.dart
+2455	2458	source.dart	string.interpolated.triple.double.dart
+2459	2467	source.dart
+2467	2468	source.dart	string.interpolated.double.dart
+2468	2469	source.dart	string.interpolated.double.dart
+2469	2470	source.dart	string.interpolated.double.dart
+2471	2479	source.dart
+2479	2480	source.dart	string.interpolated.double.dart
+2480	2481	source.dart	string.interpolated.double.dart
+2481	2482	source.dart	string.interpolated.double.dart
+2482	2483	source.dart	punctuation.comma.dart
+2484	2487	source.dart
+2487	2488	source.dart	punctuation.terminator.dart
+2489	2491	source.dart
+2491	2497	source.dart	support.class.dart
+2497	2498	source.dart	punctuation.dot.dart
+2498	2504	source.dart	entity.name.function.dart
+2504	2505	source.dart
+2506	2510	source.dart
+2510	2511	source.dart	string.interpolated.double.dart
+2511	2516	source.dart	string.interpolated.double.dart
+2516	2517	source.dart	string.interpolated.double.dart
+2517	2518	source.dart	punctuation.comma.dart
+2519	2523	source.dart
+2523	2526	source.dart	string.interpolated.triple.double.dart
+2527	2528	source.dart	string.interpolated.triple.double.dart
+2528	2531	source.dart	string.interpolated.triple.double.dart
+2532	2540	source.dart
+2540	2541	source.dart	string.interpolated.double.dart
+2541	2543	source.dart	string.interpolated.double.dart
+2543	2544	source.dart	string.interpolated.double.dart
+2545	2553	source.dart
+2553	2554	source.dart	string.interpolated.double.dart
+2554	2556	source.dart	string.interpolated.double.dart
+2556	2557	source.dart	string.interpolated.double.dart
+2557	2558	source.dart	punctuation.comma.dart
+2559	2562	source.dart
+2562	2563	source.dart	punctuation.terminator.dart
+2565	2567	source.dart
+2567	2573	source.dart	support.class.dart
+2573	2574	source.dart	punctuation.dot.dart
+2574	2580	source.dart	entity.name.function.dart
+2580	2581	source.dart
+2582	2586	source.dart
+2586	2587	source.dart	string.interpolated.double.dart
+2587	2590	source.dart	string.interpolated.double.dart
+2590	2591	source.dart	string.interpolated.double.dart
+2591	2592	source.dart	punctuation.comma.dart
+2593	2597	source.dart
+2597	2600	source.dart	string.interpolated.triple.double.dart
+2601	2602	source.dart	string.interpolated.triple.double.dart
+2602	2605	source.dart	string.interpolated.triple.double.dart
+2606	2614	source.dart
+2614	2617	source.dart	string.interpolated.triple.double.dart
+2618	2619	source.dart	string.interpolated.triple.double.dart
+2619	2622	source.dart	string.interpolated.triple.double.dart
+2623	2631	source.dart
+2631	2634	source.dart	string.interpolated.triple.double.dart
+2635	2636	source.dart	string.interpolated.triple.double.dart
+2636	2639	source.dart	string.interpolated.triple.double.dart
+2639	2640	source.dart	punctuation.comma.dart
+2641	2644	source.dart
+2644	2645	source.dart	punctuation.terminator.dart
+2646	2647	source.dart

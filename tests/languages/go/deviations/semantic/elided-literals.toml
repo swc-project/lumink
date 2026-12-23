@@ -1,0 +1,60 @@
+kind = "pending"
+reason = "Check how the server recovers at composite literals with omitted types and which following names it resolves."
+
+[[cases]]
+input = "expressions/omitted-literal-types.go"
+changes = [
+  "+17 155..156 variable",
+  "+18 158..159 parameter.struct",
+  "+19 160..161 property.number",
+  "+20 163..164 variable",
+  "+21 166..167 parameter.struct",
+  "+22 168..169 property.number",
+  "+23 171..172 variable",
+  "+24 174..175 parameter.struct",
+  "+25 176..177 property.number",
+  "+26 182..186 keyword",
+  "+27 187..193 function.definition.signature",
+  "+28 196..199 type.struct",
+  "+34 223..224 variable",
+  "+35 226..229 number",
+  "+39 249..250 variable",
+  "+40 252..255 number",
+]
+
+[[cases]]
+input = "upstream/src/go/parser/testdata/complit.src.go"
+changes = [
+  "+37 409..410 number",
+  "+38 412..413 number",
+  "+39 415..416 number",
+  "+40 419..420 variable.definition.static",
+  "+41 421..422 type",
+  "+42 426..427 number",
+  "+43 433..434 number",
+  "+44 441..442 variable.definition.static",
+  "+45 445..446 function",
+  "+46 448..451 string",
+  "+47 453..456 string",
+  "+48 460..461 variable.definition.static",
+  "+49 464..465 function",
+  "+50 466..467 variable",
+  "+51 469..470 variable",
+  "+52 474..478 type.defaultLibrary.number",
+  "+53 479..480 number",
+  "+54 482..483 number",
+  "+55 485..486 number",
+  "+56 490..491 variable.definition.static",
+  "+57 494..495 function",
+  "+58 496..497 variable",
+  "+59 499..500 variable",
+  "+60 503..504 number",
+  "+61 506..507 number",
+  "+62 509..510 number",
+  "+63 514..515 variable.definition.static",
+  "+64 518..519 function",
+  "+65 521..524 variable",
+  "+66 526..527 variable",
+  "+67 529..532 variable",
+  "+68 534..535 variable",
+]

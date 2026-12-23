@@ -18,6 +18,8 @@ struct Profile {
     extensions: Vec<String>,
     semantic: Option<String>,
     semantic_only: bool,
+    #[serde(default)]
+    semantic_unavailable: BTreeMap<String, String>,
 }
 
 fn profiles() -> BTreeMap<String, Profile> {
@@ -75,8 +77,28 @@ pub fn run(language: &str, check: fn(&mut Case<'_>)) {
     let inputs = directory.join("inputs");
     let names = files(&inputs);
     assert!(!names.is_empty(), "no inputs for {language}");
+    for (name, reason) in &profile.semantic_unavailable {
+        assert!(
+            profile.semantic.is_some() && names.contains(name) && !reason.trim().is_empty(),
+            "invalid semantic exception: {name}"
+        );
+    }
     let references = directory.join("references");
     let mut unused = files(&references);
+    if root().join("../parsers").join(language).is_dir() {
+        let manifest = "parser/manifest.tsv";
+        assert!(
+            unused.remove(manifest),
+            "missing {language} parser reference"
+        );
+        let table = fs::read_to_string(references.join(manifest)).unwrap();
+        let registered = table
+            .lines()
+            .skip(1)
+            .map(|row| row.split_once('\t').unwrap().0.to_owned())
+            .collect::<BTreeSet<_>>();
+        assert_eq!(registered, names, "{language} parser inputs");
+    }
     let mut registry = Registry::load(&directory.join("deviations"));
     let mut digests = BTreeMap::new();
     for name in &names {
@@ -189,6 +211,9 @@ impl<'a> Case<'a> {
         let export = tokenize_semantic(&mut language, self.source).unwrap();
         for projection in self.behavior(&mut language, Some(&export)) {
             self.syntax(projection);
+        }
+        if self.profile.semantic_unavailable.contains_key(self.name) {
+            return;
         }
         if let Some(producer) = self.profile.semantic.as_deref() {
             let data = self.read("semantic", "json");

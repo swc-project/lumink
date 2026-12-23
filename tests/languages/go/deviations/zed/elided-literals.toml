@@ -1,0 +1,56 @@
+kind = "pending"
+reason = "Compare field keys and the surrounding declarations when the query grammar recovers at an omitted literal type."
+
+[[cases]]
+input = "expressions/omitted-literal-types.go"
+changes = [
+  "syntax -14 113..117 type.builtin",
+  "syntax +28 155..156 variable",
+  "combined +29 155..156 variable",
+  "syntax +29 155..156 property",
+  "-29 155..156 label",
+  "combined +30 155..156 property",
+  "syntax +36 163..164 property",
+  "combined +37 163..164 property",
+  "syntax +43 171..172 property",
+  "combined +44 171..172 property",
+  "-61 223..224 label",
+  "syntax +63 223..224 variable",
+  "combined +64 223..224 variable",
+  "syntax +64 223..224 property",
+  "combined +65 223..224 property",
+  "syntax +70 239..242 function.call",
+  "combined +71 239..242 function.call",
+  "-71 249..250 label",
+  "syntax +75 249..250 variable",
+  "combined +76 249..250 variable",
+  "syntax +76 249..250 property",
+  "combined +77 249..250 property",
+]
+
+[[cases]]
+input = "upstream/src/go/parser/testdata/complit.src.go"
+changes = [
+  "syntax -14 272..275 type.builtin",
+  "syntax -23 288..291 type.builtin",
+  "syntax -32 303..306 type.builtin",
+  "syntax -40 318..324 type.builtin",
+  "syntax -43 325..328 type.builtin",
+  "syntax -75 374..377 type.builtin",
+  "syntax -91 402..405 type.builtin",
+  "syntax +93 419..420 variable",
+  "combined +100 419..420 variable",
+  "syntax +94 421..422 type",
+  "-100 421..422 variable",
+  "combined +101 421..422 type",
+  "syntax +107 441..442 variable",
+  "combined +114 441..442 variable",
+  "syntax +113 448..451 string",
+  "combined +120 448..451 string",
+  "-118 449..450 variable",
+  "syntax -135 474..478 type.builtin",
+  "syntax +162 521..524 property",
+  "combined +170 521..524 property",
+  "syntax +167 529..532 property",
+  "combined +175 529..532 property",
+]

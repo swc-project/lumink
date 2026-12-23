@@ -1,0 +1,67 @@
+{
+  "sourceHash": "d2b930727e7d04691113ee9fd4d2a809338dd11e33c699ad1f83eec578bfac17",
+  "positionEncoding": "utf-16",
+  "legend": {
+    "tokenTypes": [
+      "namespace",
+      "type",
+      "typeParameter",
+      "parameter",
+      "property",
+      "variable",
+      "function",
+      "method",
+      "macro",
+      "keyword",
+      "comment",
+      "string",
+      "number",
+      "operator",
+      "label"
+    ],
+    "tokenModifiers": [
+      "definition",
+      "readonly",
+      "defaultLibrary",
+      "static",
+      "array",
+      "bool",
+      "chan",
+      "format",
+      "interface",
+      "map",
+      "number",
+      "pointer",
+      "signature",
+      "slice",
+      "string",
+      "struct",
+      "shadowing"
+    ]
+  },
+  "result": {
+    "data": [
+      0, 0, 10, 10, 0,
+      2, 0, 54, 10, 0,
+      1, 0, 53, 10, 0,
+      1, 0, 49, 10, 0,
+      2, 0, 77, 10, 0,
+      1, 0, 38, 10, 0,
+      2, 0, 7, 9, 0,
+      0, 8, 4, 0, 0,
+      2, 0, 4, 9, 0,
+      0, 5, 4, 6, 4097,
+      1, 1, 1, 5, 65,
+      0, 2, 2, 13, 0,
+      0, 3, 4, 6, 4,
+      0, 5, 4, 9, 0,
+      0, 5, 4, 1, 36,
+      0, 6, 1, 12, 0,
+      1, 1, 3, 9, 0,
+      0, 6, 5, 5, 6,
+      0, 7, 1, 5, 64,
+      0, 2, 2, 13, 0,
+      0, 3, 5, 5, 6
+    ]
+  }
+}

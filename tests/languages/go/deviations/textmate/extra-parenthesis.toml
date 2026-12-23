@@ -1,0 +1,9 @@
+kind = "pending"
+reason = "Check which scopes the call and extra closing parenthesis should retain when the condition is incomplete."
+
+[[cases]]
+input = "upstream/src/go/parser/testdata/issue11377.src.go"
+changes = [
+  "295..296 source.go entity.name.function.support.go -> source.go variable.other.go",
+  "298..299 source.go -> source.go punctuation.definition.end.bracket.round.go",
+]

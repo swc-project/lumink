@@ -1,0 +1,15 @@
+kind = "pending"
+reason = "Check why the grammar gives len a generic function scope in switch expressions and case clauses."
+
+[[cases]]
+input = "upstream/src/strings/strings.go"
+changes = [
+  "2310..2313 source.go entity.name.function.support.go -> source.go entity.name.function.support.builtin.go",
+  "2375..2378 source.go entity.name.function.support.go -> source.go entity.name.function.support.builtin.go",
+  "12280..12283 source.go entity.name.function.support.go -> source.go entity.name.function.support.builtin.go",
+  "16304..16307 source.go entity.name.function.support.go -> source.go entity.name.function.support.builtin.go",
+  "16398..16401 source.go entity.name.function.support.go -> source.go entity.name.function.support.builtin.go",
+  "16492..16495 source.go entity.name.function.support.go -> source.go entity.name.function.support.builtin.go",
+  "16586..16589 source.go entity.name.function.support.go -> source.go entity.name.function.support.builtin.go",
+  "16680..16683 source.go entity.name.function.support.go -> source.go entity.name.function.support.builtin.go",
+]

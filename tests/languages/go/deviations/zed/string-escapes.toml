@@ -13,3 +13,81 @@ changes = [
   "syntax +193 699..701 string.escape",
   "combined +211 699..701 string.escape",
 ]
+
+[[cases]]
+input = "upstream/src/strings/strings.go"
+changes = [
+  "combined +1704 8979..8981 string.escape",
+  "syntax +1627 8979..8981 string.escape",
+  "combined +1709 8988..8990 string.escape",
+  "syntax +1632 8988..8990 string.escape",
+  "combined +1714 8997..8999 string.escape",
+  "syntax +1637 8997..8999 string.escape",
+  "combined +1719 9006..9008 string.escape",
+  "syntax +1642 9006..9008 string.escape",
+  "combined +1724 9015..9017 string.escape",
+  "syntax +1647 9015..9017 string.escape",
+  "combined +2894 16276..16278 string.escape",
+  "syntax +2764 16276..16278 string.escape",
+]
+
+[[cases]]
+input = "upstream/src/cmd/compile/internal/noder/noder.go"
+changes = [
+  "syntax +2425 12368..12370 string.escape",
+  "combined +2475 12368..12370 string.escape",
+]
+
+[[cases]]
+input = "upstream/src/go/parser/parser.go"
+changes = [
+  "syntax +797 5770..5772 string.escape",
+  "combined +816 5770..5772 string.escape",
+]
+
+[[cases]]
+input = "upstream/src/runtime/print.go"
+changes = [
+  "syntax +972 5918..5920 string.escape",
+  "combined +1010 5918..5920 string.escape",
+  "syntax +987 5967..5969 string.escape",
+  "combined +1026 5967..5969 string.escape",
+  "syntax +1002 6016..6018 string.escape",
+  "combined +1042 6016..6018 string.escape",
+  "syntax +1021 6076..6078 string.escape",
+  "combined +1063 6076..6078 string.escape",
+  "syntax +1036 6109..6111 string.escape",
+  "combined +1079 6109..6111 string.escape",
+]
+
+[[cases]]
+input = "upstream/src/runtime/traceback_test.go"
+changes = [
+  "syntax +4521 21134..21136 string.escape",
+  "combined +4689 21134..21136 string.escape",
+]
+
+[[cases]]
+input = "upstream/test/typeparam/issue48191.go"
+changes = [
+  "syntax +1221 3576..3580 string.escape",
+  "combined +1332 3576..3580 string.escape",
+  "syntax +1226 3587..3593 string.escape",
+  "combined +1337 3587..3593 string.escape",
+  "syntax +1231 3603..3609 string.escape",
+  "combined +1342 3603..3609 string.escape",
+  "syntax +1368 3924..3930 string.escape",
+  "combined +1485 3924..3930 string.escape",
+  "syntax +2046 5620..5624 string.escape",
+  "combined +2194 5620..5624 string.escape",
+  "syntax +2197 5938..5942 string.escape",
+  "combined +2351 5938..5942 string.escape",
+  "syntax +2200 5945..5949 string.escape",
+  "combined +2354 5945..5949 string.escape",
+  "syntax +2212 5982..5986 string.escape",
+  "combined +2367 5982..5986 string.escape",
+  "syntax +2238 6051..6055 string.escape",
+  "combined +2393 6051..6055 string.escape",
+  "syntax +2241 6058..6064 string.escape",
+  "combined +2396 6058..6064 string.escape",
+]

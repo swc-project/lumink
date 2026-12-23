@@ -1,0 +1,14 @@
+kind = "pending"
+reason = "Check which mixins and named mixin applications should receive a declaration modifier."
+
+[[cases]]
+input = "upstream/tests/language/mixin/accessor_test.dart"
+changes = [
+  "+16 579..585 class.declaration",
+  "-31 579..585 class",
+  "+31 740..746 class.declaration",
+  "-58 740..746 class",
+  "+44 908..913 class.declaration",
+  "+66 1096..1102 class.declaration",
+  "-110 1096..1102 class",
+]

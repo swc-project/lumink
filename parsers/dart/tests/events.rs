@@ -587,7 +587,7 @@ fn invalid_bases_and_representation_fields_retain_their_recovery_roles() {
 #[test]
 fn built_in_identifiers_in_recursive_calls_match_the_declared_methods() {
     let source = include_str!(
-        "fixtures/dart/pkg/front_end/parser_testcases/general/built_in_identifier_class_methods.dart"
+        "../../../tests/languages/dart/inputs/upstream/pkg/front_end/parser_testcases/general/built_in_identifier_class_methods.dart"
     );
     let tokens = events(source);
     let names = |role| {

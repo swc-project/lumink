@@ -11,3 +11,16 @@ changes = [
   "-104 1421..1428 function.signature",
   "-105 1428..1442 comment",
 ]
+
+[[cases]]
+input = "upstream/src/strings/strings.go"
+changes = [
+  "+271 2741..2806 comment",
+  "-276 2741..2753 comment",
+  "-278 2757..2758 comment",
+  "-280 2767..2806 comment",
+  "+1007 9122..9212 comment",
+  "-1016 9122..9152 comment",
+  "-1018 9159..9160 comment",
+  "-1020 9167..9212 comment",
+]

@@ -1,8 +1,62 @@
 kind = "improvement"
-reason = "Skip the zero-width bracket inserted during recovery so each emitted bracket marks source text."
+reason = "Omit empty recovery captures so every marker and name has a nonempty source range."
 
 [[cases]]
 input = "recovery/incomplete.dart"
 changes = [
   "-34 75..75 punctuation.bracket",
+]
+
+[[cases]]
+input = "upstream/pkg/analyzer/lib/src/dart/analysis/file_state.dart"
+changes = [
+  "-11689 76035..76035 variable",
+  "-11691 76035..76035 variable.parameter",
+  "-11711 76220..76220 variable",
+  "-11713 76220..76220 variable.parameter",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/dot_shorthands/no_identifier_recovery.dart"
+changes = [
+  "-24 58..58 variable",
+  "-26 58..58 property",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/error_recovery/bracket_mismatch_06.dart"
+changes = [
+  "-8 17..17 punctuation.bracket",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/error_recovery/metadata_type_arguments_shared_closer.dart"
+changes = [
+  "-144 279..279 punctuation.delimiter",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/error_recovery/period_missing_name.dart"
+changes = [
+  "-39 60..60 keyword.definition",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/error_recovery/with_outline/typing_02.dart"
+changes = [
+  "-54 656..656 punctuation.bracket",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/general/built_in_identifier_class_methods.dart"
+changes = [
+  "-276 752..752 variable",
+  "-440 1183..1183 punctuation.delimiter",
+  "-460 1239..1239 punctuation.delimiter",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/nnbd/late_modifier.dart"
+changes = [
+  "-24 64..64 variable",
 ]

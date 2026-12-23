@@ -1,13 +1,6 @@
 # Test coordinates refer to the exact original source bytes, including line endings.
 tests/languages/*/inputs/** -text -whitespace
 tests/languages/*/inputs/upstream/** linguist-vendored=true
-parsers/dart/tests/fixtures/dart/**/*.dart -text -whitespace linguist-vendored=true
-parsers/dart/tests/fixtures/dart/manifest.tsv text eol=lf linguist-generated=true
-parsers/go/tests/inputs/** -text -whitespace
-parsers/go/tests/fixtures/go/src/** -text -whitespace linguist-vendored=true
-parsers/go/tests/fixtures/go/manifest.tsv text eol=lf linguist-generated=true
-parsers/lua/tests/fixtures/lua/**/*.lua -text -whitespace linguist-vendored=true
-parsers/lua/tests/fixtures/lua/manifest.tsv text eol=lf linguist-generated=true
 tests/languages/*/references/** text eol=lf linguist-generated=true
 # This Setext heading uses seven equals signs for its underline.
 tests/languages/markdown/inputs/blocks/setext-heading.md conflict-marker-size=32

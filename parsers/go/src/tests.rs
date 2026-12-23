@@ -598,20 +598,6 @@ func f() Point { return {X: a.Field[0]} }
 }
 
 #[test]
-fn omitted_literal_types_in_assignments_arguments_and_returns() {
-    let source = include_str!("../tests/inputs/omitted-literal-types.go");
-    let output = collect(source, ParseOptions { reductions: true }).unwrap();
-    assert_eq!(output.error, None);
-    let keys: Vec<_> = output
-        .tokens
-        .iter()
-        .filter(|t| t.role == Some(NameRole::Key))
-        .map(|t| span_text(source, t.span))
-        .collect();
-    assert_eq!(keys, ["R", "G", "B", "R", "G"]);
-}
-
-#[test]
 fn calling_a_literal_returning_an_instance_keeps_the_enclosing_body() {
     let source = r#"package p
 type Box[T any] struct{ V T }

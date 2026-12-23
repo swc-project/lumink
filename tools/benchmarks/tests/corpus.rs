@@ -62,8 +62,7 @@ fn samples_belong_to_their_correctness_suite() {
                 .all(|c| matches!(c, std::path::Component::Normal(_)))
         );
         assert!(
-            path.starts_with(&format!("tests/languages/{suite}/inputs/"))
-                || path.starts_with(&format!("parsers/{suite}/tests/fixtures/{suite}/")),
+            path.starts_with(&format!("tests/languages/{suite}/inputs/")),
             "{path}"
         );
     }

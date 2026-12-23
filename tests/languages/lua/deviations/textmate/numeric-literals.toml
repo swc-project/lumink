@@ -1,0 +1,8 @@
+kind = "pending"
+reason = "Check whether the numeric suffix adjacent to a dot receives its own floating-point literal scope."
+
+[[cases]]
+input = "upstream/lua54/src/events.lua"
+changes = [
+  "10232..10233 source.lua -> source.lua constant.numeric.float.lua",
+]

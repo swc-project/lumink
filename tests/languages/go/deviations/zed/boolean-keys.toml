@@ -1,0 +1,19 @@
+kind = "pending"
+reason = "Check whether syntax highlighting can avoid property captures for predeclared booleans in a map literal."
+
+[[cases]]
+input = "upstream/src/internal/fmtsort/sort_test.go"
+changes = [
+  "syntax +1153 3098..3102 variable",
+  "syntax +1154 3098..3102 property",
+  "syntax -1178 3098..3102 boolean",
+  "syntax +1158 3112..3117 variable",
+  "syntax +1159 3112..3117 property",
+  "syntax -1182 3112..3117 boolean",
+  "syntax +1994 6210..6214 variable",
+  "syntax +1995 6210..6214 property",
+  "syntax -2056 6210..6214 boolean",
+  "syntax +1999 6242..6247 variable",
+  "syntax +2000 6242..6247 property",
+  "syntax -2060 6242..6247 boolean",
+]

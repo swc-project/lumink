@@ -18,3 +18,59 @@ changes = [
   "-86 527..528 typeParameter",
   "-91 560..561 typeParameter",
 ]
+
+[[cases]]
+input = "upstream/tests/language/mixin/accessor_test.dart"
+changes = [
+  "+1 464..465 typeParameter.declaration",
+  "-11 464..465 typeParameter",
+  "+17 586..587 typeParameter.declaration",
+  "-32 586..587 typeParameter",
+  "+27 697..698 typeParameter.declaration",
+  "-51 697..698 typeParameter",
+  "+32 747..748 typeParameter.declaration",
+  "-59 747..748 typeParameter",
+  "+45 914..915 typeParameter.declaration",
+  "-82 914..915 typeParameter",
+  "+51 957..958 typeParameter.declaration",
+  "-90 957..958 typeParameter",
+  "+67 1103..1104 typeParameter.declaration",
+  "-111 1103..1104 typeParameter",
+  "+79 1250..1251 typeParameter.declaration",
+  "-133 1250..1251 typeParameter",
+]
+
+[[cases]]
+input = "upstream/tests/language/implicit_creation/implicit_new_prefix_constructor_generic_named_test.dart"
+changes = [
+  "+2 420..421 typeParameter.declaration",
+  "-12 420..421 typeParameter",
+  "+25 663..664 typeParameter.declaration",
+  "-48 663..664 typeParameter",
+]
+
+[[cases]]
+input = "upstream/sdk/lib/async/broadcast_stream_controller.dart"
+changes = [
+  "+1 263..264 typeParameter.declaration",
+  "+12 448..449 typeParameter.declaration",
+  "+73 2024..2025 typeParameter.declaration",
+  "+442 10988..10989 typeParameter.declaration",
+  "+503 12548..12549 typeParameter.declaration",
+  "+551 14134..14135 typeParameter.declaration",
+]
+
+[[cases]]
+input = "upstream/pkg/analyzer/lib/src/dart/analysis/file_state.dart"
+changes = [
+  "+2196 54112..54113 typeParameter.declaration",
+  "+2433 58258..58259 typeParameter.declaration",
+  "+2511 60540..60541 typeParameter.declaration",
+  "+2520 60838..60839 typeParameter.declaration",
+  "+2666 64901..64902 typeParameter.declaration",
+  "+2752 67297..67298 typeParameter.declaration",
+  "+2761 67595..67596 typeParameter.declaration",
+  "+2777 68104..68105 typeParameter.declaration",
+  "+2822 69255..69256 typeParameter.declaration",
+  "+2831 69547..69548 typeParameter.declaration",
+]

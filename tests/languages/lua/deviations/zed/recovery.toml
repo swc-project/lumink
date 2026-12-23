@@ -1,0 +1,25 @@
+kind = "pending"
+reason = "Check whether the query keeps the keyword, vararg or long-string delimiter when its enclosing construct is incomplete."
+
+[[cases]]
+input = "upstream/lua54/recovery/constructs-403.lua"
+changes = [
+  "+2 6..8 keyword.control",
+  "-2 6..8 variable",
+]
+
+[[cases]]
+input = "upstream/lua54/recovery/errors-61.lua"
+changes = [
+  "-6 18..20 operator",
+  "+6 18..21 constant",
+  "-7 20..21 punctuation.delimiter",
+]
+
+[[cases]]
+input = "upstream/lua54/recovery/literals-332.lua"
+changes = [
+  "-2 4..5 punctuation.bracket",
+  "+2 4..6 string",
+  "-3 5..6 operator",
+]

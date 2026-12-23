@@ -1,0 +1,71 @@
+kind = "pending"
+reason = "Check the closing scopes of nested expressions, type arguments and composite literal bodies."
+
+[[cases]]
+input = "upstream/src/cmd/go/internal/web/http_test.go"
+changes = [
+  "2340..2341 source.go -> source.go punctuation.definition.end.bracket.square.go",
+]
+
+[[cases]]
+input = "upstream/src/go/parser/parser.go"
+changes = [
+  "39376..39377 source.go -> source.go punctuation.definition.end.bracket.square.go",
+]
+
+[[cases]]
+input = "upstream/src/go/types/exportdata/testdata/golden/src/ref/ref.go"
+changes = [
+  "886..887 source.go keyword.operator.arithmetic.go -> source.go keyword.operator.address.go",
+]
+
+[[cases]]
+input = "upstream/src/internal/abi/uncommon_test.go"
+changes = [
+  "3201..3202 source.go -> source.go punctuation.definition.begin.bracket.round.go",
+  "3202..3203 source.go -> source.go punctuation.definition.end.bracket.round.go",
+]
+
+[[cases]]
+input = "upstream/src/internal/reflectlite/all_test.go"
+changes = [
+  "1190..1191 source.go -> source.go punctuation.definition.end.bracket.curly.go",
+  "1230..1231 source.go -> source.go punctuation.definition.end.bracket.curly.go",
+  "1290..1291 source.go -> source.go punctuation.definition.end.bracket.curly.go",
+  "1330..1331 source.go -> source.go punctuation.definition.end.bracket.curly.go",
+  "1377..1378 source.go -> source.go punctuation.definition.end.bracket.curly.go",
+  "1429..1430 source.go -> source.go punctuation.definition.end.bracket.round.go",
+  "1431..1432 source.go -> source.go punctuation.definition.end.bracket.curly.go",
+  "1596..1598 source.go -> source.go punctuation.definition.end.bracket.round.go",
+  "1599..1600 source.go -> source.go punctuation.definition.end.bracket.curly.go",
+  "3938..3939 source.go -> source.go punctuation.definition.end.bracket.round.go",
+  "13764..13765 source.go -> source.go punctuation.definition.end.bracket.curly.go",
+]
+
+[[cases]]
+input = "upstream/src/math/big/floatmarsh.go"
+changes = [
+  "1554..1555 source.go keyword.operator.arithmetic.bitwise.go -> source.go keyword.operator.address.go",
+  "2495..2496 source.go keyword.operator.arithmetic.bitwise.go -> source.go keyword.operator.address.go",
+]
+
+[[cases]]
+input = "upstream/src/os/signal/signal.go"
+changes = [
+  "877..878 source.go -> source.go punctuation.definition.end.bracket.square.go",
+  "965..966 source.go keyword.operator.arithmetic.bitwise.go -> source.go keyword.operator.address.go",
+]
+
+[[cases]]
+input = "upstream/src/sync/pool_test.go"
+changes = [
+  "6788..6789 source.go keyword.operator.arithmetic.go -> source.go keyword.operator.address.go",
+  "7735..7736 source.go keyword.operator.arithmetic.go -> source.go keyword.operator.address.go",
+  "7802..7803 source.go keyword.operator.arithmetic.go -> source.go keyword.operator.address.go",
+]
+
+[[cases]]
+input = "upstream/test/typeparam/issue48191.go"
+changes = [
+  "9915..9916 source.go -> source.go punctuation.definition.end.bracket.curly.go",
+]

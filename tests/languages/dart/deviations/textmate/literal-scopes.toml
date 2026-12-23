@@ -1,0 +1,383 @@
+kind = "pending"
+reason = "Check whether the boolean and null scopes should keep the shared language constant scope used by the Dart grammar."
+
+[[cases]]
+input = "upstream/tests/language/implicit_creation/implicit_new_prefix_constructor_generic_named_test.dart"
+changes = [
+  "1284..1288 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "1339..1343 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "1652..1657 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+]
+
+[[cases]]
+input = "upstream/tests/language/operator/index_test.dart"
+changes = [
+  "574..578 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+]
+
+[[cases]]
+input = "upstream/sdk/lib/async/broadcast_stream_controller.dart"
+changes = [
+  "410..414 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "4253..4258 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "4998..5002 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "5417..5421 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "5480..5484 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "5911..5915 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "6058..6062 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "7151..7155 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "7504..7508 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "8281..8285 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "8746..8751 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "9157..9161 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "10058..10062 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "10896..10900 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "12420..12424 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "12490..12494 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "12857..12861 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "13111..13115 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "13367..13371 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "13530..13534 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "13600..13604 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "14449..14453 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "15179..15183 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "15621..15625 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "15669..15673 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+]
+
+[[cases]]
+input = "upstream/pkg/analyzer/lib/src/dart/analysis/file_state.dart"
+changes = [
+  "3426..3430 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "5972..5976 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "8391..8396 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "8433..8437 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "8461..8465 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "12975..12979 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "13016..13021 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "17046..17051 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "18030..18035 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "19221..19225 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "22797..22801 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "23160..23164 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "24832..24836 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "24975..24979 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "25226..25230 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "26002..26006 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "26023..26027 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "26227..26231 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "26579..26583 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "26918..26922 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "27079..27083 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "28888..28892 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "29205..29209 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "29341..29345 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "29676..29680 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "30129..30133 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "30185..30189 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "31553..31557 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "31908..31912 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "32069..32073 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "32573..32577 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "32936..32940 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "33449..33454 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "33756..33761 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "33872..33876 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "34577..34581 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "36682..36686 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "36708..36712 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "36734..36738 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "36755..36760 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "36813..36818 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "36908..36913 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "36940..36944 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "37274..37278 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "37561..37566 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "38763..38767 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "39865..39872 source.dart -> source.dart constant.other.dart",
+  "39941..39955 source.dart -> source.dart constant.other.dart",
+  "40025..40035 source.dart -> source.dart constant.other.dart",
+  "44849..44853 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "45803..45807 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "45987..45991 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "47589..47593 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "47905..47909 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "47932..47936 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "47996..48000 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "48069..48073 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "48617..48621 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "48657..48661 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "48891..48895 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "49405..49409 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "50559..50563 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "50740..50744 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "50763..50767 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "50991..50995 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "51198..51202 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "51221..51225 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "52723..52727 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "54177..54181 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "54382..54386 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "57373..57377 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "57853..57857 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "58012..58016 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "58639..58643 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "58930..58934 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "59539..59543 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "59698..59702 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "60368..60372 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "63375..63379 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "63962..63966 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "64530..64534 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "64563..64567 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "64730..64734 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "65282..65286 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "65573..65577 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "66296..66300 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "66455..66459 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "67125..67129 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "69072..69076 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "70441..70445 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "72306..72310 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "72466..72470 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "72633..72637 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "72784..72788 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "72815..72819 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "73220..73224 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "73535..73540 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "74933..74937 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "75191..75195 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "75256..75260 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/general/operator_01.dart"
+changes = [
+  "50..54 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "146..150 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/patterns/caseHead_withNewPattern_guarded_insideIfStatement.dart"
+changes = [
+  "39..43 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+]
+
+[[cases]]
+input = "upstream/sdk/lib/async/future_impl.dart"
+changes = [
+  "908..912 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "994..998 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "1007..1011 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "2272..2276 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "2322..2326 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "2566..2570 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "3860..3864 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "4326..4330 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "6247..6251 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "6595..6599 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "6724..6728 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "7691..7695 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "8001..8005 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "14051..14055 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "14508..14512 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "16059..16063 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "16931..16935 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "18679..18683 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "19437..19441 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "19610..19614 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "19739..19743 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "20692..20696 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "20837..20841 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "20907..20911 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "23054..23058 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "23646..23650 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "28665..28669 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "28770..28774 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "29365..29369 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "29406..29410 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "31793..31797 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "32041..32045 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "32849..32854 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "33114..33118 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "33445..33450 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "33719..33723 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "34132..34136 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "35893..35897 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "38109..38113 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "38145..38150 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+]
+
+[[cases]]
+input = "upstream/tests/language/async_star/basic_test.dart"
+changes = [
+  "752..756 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "810..814 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+]
+
+[[cases]]
+input = "upstream/tests/language/control_flow_collections/if_await_test.dart"
+changes = [
+  "552..556 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "773..777 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "861..866 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "968..973 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "1065..1069 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "1164..1168 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "1397..1401 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "1498..1502 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "1597..1602 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "1709..1714 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "1833..1838 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "1949..1954 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "2057..2061 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "2176..2180 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "2284..2288 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "2501..2505 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "2587..2592 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "2692..2697 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "2787..2791 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+]
+
+[[cases]]
+input = "upstream/tests/language/control_flow_collections/syntax_test.dart"
+changes = [
+  "359..363 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "402..406 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "445..449 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "519..523 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "569..573 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "622..626 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "708..713 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "762..767 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "813..818 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "893..897 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "911..916 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "986..990 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "1004..1009 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "1100..1105 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "1119..1124 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "1234..1238 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "1240..1244 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "1311..1315 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "1394..1399 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "1408..1412 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "1475..1480 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "1598..1602 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+]
+
+[[cases]]
+input = "upstream/tests/language/dot_shorthands/constructor/constructor_cascade_test.dart"
+changes = [
+  "1253..1257 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+]
+
+[[cases]]
+input = "upstream/tests/language/dot_shorthands/simple/null_aware_element_test.dart"
+changes = [
+  "7629..7633 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "7976..7980 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "8256..8260 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "8263..8267 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "8332..8336 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "8583..8587 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "8819..8823 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+]
+
+[[cases]]
+input = "upstream/tests/language/enum/enhanced_enums_basic_test.dart"
+changes = [
+  "10749..10753 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+]
+
+[[cases]]
+input = "upstream/tests/language/exception/rethrow_test.dart"
+changes = [
+  "764..768 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "1036..1040 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "1255..1259 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "1413..1417 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+]
+
+[[cases]]
+input = "upstream/tests/language/extension_type/exhaustiveness_test.dart"
+changes = [
+  "962..966 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "991..996 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+]
+
+[[cases]]
+input = "upstream/tests/language/extension_type/extension_type_representation_type_test.dart"
+changes = [
+  "2713..2717 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+]
+
+[[cases]]
+input = "upstream/tests/language/generic_methods/named_parameters_test.dart"
+changes = [
+  "786..790 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+]
+
+[[cases]]
+input = "upstream/tests/language/named_arguments_anywhere/order_side_effects_ok_test.dart"
+changes = [
+  "366..370 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "533..537 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+]
+
+[[cases]]
+input = "upstream/tests/language/null_aware_elements/evaluation_order_test.dart"
+changes = [
+  "857..861 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "906..910 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "1526..1530 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "1579..1583 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "2204..2208 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "2257..2261 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+]
+
+[[cases]]
+input = "upstream/tests/language/patterns/exhaustiveness/record_switch_test.dart"
+changes = [
+  "251..256 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "276..281 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "301..305 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "325..329 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "2021..2025 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "3071..3075 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "3918..3922 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "4261..4265 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "4311..4315 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+]
+
+[[cases]]
+input = "upstream/tests/language/patterns/exhaustiveness/sealed_class_switch_test.dart"
+changes = [
+  "2172..2176 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "2949..2953 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "3526..3530 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "3696..3700 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+  "3748..3752 source.dart constant.language.dart -> source.dart constant.language.null.dart",
+]
+
+[[cases]]
+input = "upstream/tests/language/patterns/guard_scope_test.dart"
+changes = [
+  "1021..1025 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+]
+
+[[cases]]
+input = "upstream/tests/language/patterns/record_type_object_pattern_test.dart"
+changes = [
+  "336..340 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "550..554 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "819..823 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "1053..1057 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+  "1408..1412 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+]
+
+[[cases]]
+input = "upstream/tests/language/string/interpolation_test.dart"
+changes = [
+  "2283..2288 source.dart constant.language.dart -> source.dart constant.language.boolean.dart",
+]

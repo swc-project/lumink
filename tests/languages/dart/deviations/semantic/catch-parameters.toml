@@ -1,0 +1,22 @@
+kind = "pending"
+reason = "Check whether the exception name in a catch clause should be classified as a parameter or a local variable."
+
+[[cases]]
+input = "upstream/tests/language/async/await_catch_regression_test.dart"
+changes = [
+  "+5 402..403 parameter.declaration",
+  "-20 402..403 variable.declaration",
+  "+7 424..425 parameter",
+  "-23 424..425 variable",
+  "+9 458..459 parameter",
+  "-27 458..459 variable",
+]
+
+[[cases]]
+input = "upstream/tests/language/implicit_creation/implicit_new_prefix_constructor_generic_named_test.dart"
+changes = [
+  "+138 1468..1469 parameter.declaration",
+  "-195 1468..1469 variable.declaration",
+  "+140 1483..1484 parameter",
+  "-197 1483..1484 variable",
+]

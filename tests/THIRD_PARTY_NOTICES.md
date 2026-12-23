@@ -1,15 +1,16 @@
 # Language test inputs
 
 Imported test inputs retain their upstream licenses.
-Paths below are relative to the upstream project.
+Paths below are relative to the upstream project unless noted.
 
 | Project | Source | License |
 | --- | --- | --- |
-| Go | `src/container/heap/heap.go` · `src/slices/slices.go` | [BSD-3-Clause](../parsers/go/tests/fixtures/go/LICENSE) |
+| Dart SDK | `pkg/`, `sdk/` and `tests/language/` under `dart/inputs/upstream/` | [BSD-3-Clause](../parsers/dart/licenses/LICENSE-DART-BSD-3-Clause.txt) · [Authors](../parsers/dart/licenses/DART-AUTHORS.txt) · [Analyzer license](licenses/Dart-Analyzer-LICENSE.txt) |
+| Go | `src/` and `test/` under `go/inputs/upstream/` (appended `.go` to `.src` and `.go2`), plus `src/container/heap/heap.go` and `src/slices/slices.go` | [BSD-3-Clause](licenses/Go-LICENSE.txt) · [Patent grant](licenses/Go-PATENTS.txt) |
 | Apollo RS | `crates/apollo-parser/test_data/parser/ok/0032_supergraph.graphql` | [MIT](licenses/Apollo-RS-MIT.txt) |
 | GraphQL.js | Fragment name from `src/language/__tests__/parser-test.ts` and schema extension from `src/utilities/__tests__/extendSchema-test.ts` | [MIT](../languages/graphql/licenses/graphql-js.license) |
 | GitHub Pull Requests for VS Code | `src/github/queriesShared.gql` (renamed to `.graphql`) | [MIT](licenses/VSCode-Pull-Requests-MIT.txt) |
-| Lua test suite | `vararg.lua` | [MIT](../parsers/lua/tests/fixtures/lua/LICENSE) |
+| Lua test suite | Scripts and malformed chunks extracted from `load` calls and test helpers under `lua/inputs/upstream/lua54/`. Recovery filenames identify the script and starting line. | [MIT](licenses/Lua-Tests-LICENSE.txt) |
 | Lua | `testes/code.lua` | [MIT](licenses/Lua-MIT.txt) |
 | tree-sitter-emmyluadoc | Individual inputs from `test/corpus/` under `lua/inputs/upstream/emmyluadoc/`, named after each test | [MIT](licenses/EmmyLuaDoc-MIT.txt) |
 | Neovim | `runtime/lua/nvim/tutor.lua` · `runtime/lua/vim/treesitter/languagetree.lua` | [Neovim license](licenses/Neovim.txt) |

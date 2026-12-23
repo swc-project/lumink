@@ -1,0 +1,19 @@
+kind = "pending"
+reason = "Check where the grammar resumes after invalid varargs or a malformed long-string delimiter."
+
+[[cases]]
+input = "upstream/lua54/recovery/errors-61.lua"
+changes = [
+  "15..16 source.lua meta.function.lua meta.parameter.lua -> source.lua",
+  "16..17 source.lua meta.function.lua meta.parameter.lua punctuation.separator.arguments.lua -> source.lua",
+  "17..18 source.lua meta.function.lua meta.parameter.lua -> source.lua",
+  "18..21 source.lua meta.function.lua meta.parameter.lua -> source.lua constant.language.lua",
+  "21..22 source.lua meta.function.lua meta.parameter.lua punctuation.definition.parameters.finish.lua -> source.lua",
+]
+
+[[cases]]
+input = "upstream/lua54/recovery/literals-332.lua"
+changes = [
+  "4..5 source.lua -> source.lua string.quoted.other.multiline.lua punctuation.definition.string.begin.lua",
+  "5..6 source.lua keyword.operator.lua -> source.lua string.quoted.other.multiline.lua punctuation.definition.string.begin.lua",
+]

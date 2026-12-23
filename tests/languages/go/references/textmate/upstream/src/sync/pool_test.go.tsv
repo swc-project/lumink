@@ -1,0 +1,3000 @@
+# {"rootScope":"source.go","source":{"sha256":"045b6015ab57f782014ecd5688310ab402363864a79b42254a3fcee37e95916b","byteLength":9037}}
+0	2	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+2	54	source.go	comment.line.double-slash.go
+55	57	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+57	108	source.go	comment.line.double-slash.go
+109	111	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+111	158	source.go	comment.line.double-slash.go
+160	162	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+162	229	source.go	comment.line.double-slash.go
+230	232	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+233	235	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+235	249	source.go	comment.line.double-slash.go
+251	258	source.go	keyword.package.go
+258	259	source.go
+259	268	source.go	entity.name.type.package.go
+270	276	source.go	keyword.control.import.go
+276	277	source.go
+277	278	source.go	punctuation.definition.imports.begin.bracket.round.go
+279	280	source.go
+280	281	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+281	288	source.go	string.quoted.double.go	entity.name.import.go
+288	289	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+290	291	source.go
+291	292	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+292	305	source.go	string.quoted.double.go	entity.name.import.go
+305	306	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+307	308	source.go
+308	309	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+309	315	source.go	string.quoted.double.go	entity.name.import.go
+315	316	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+317	318	source.go
+318	319	source.go	punctuation.other.period.go
+319	320	source.go
+320	321	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+321	325	source.go	string.quoted.double.go	entity.name.import.go
+325	326	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+327	328	source.go
+328	329	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+329	340	source.go	string.quoted.double.go	entity.name.import.go
+340	341	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+342	343	source.go
+343	344	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+344	351	source.go	string.quoted.double.go	entity.name.import.go
+351	352	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+353	354	source.go
+354	355	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+355	359	source.go	string.quoted.double.go	entity.name.import.go
+359	360	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+361	362	source.go	punctuation.definition.imports.end.bracket.round.go
+364	368	source.go	keyword.function.go
+368	369	source.go
+369	377	source.go	entity.name.function.go
+377	378	source.go	punctuation.definition.begin.bracket.round.go
+378	379	source.go	variable.parameter.go
+379	380	source.go
+380	381	source.go	keyword.operator.address.go
+381	388	source.go	entity.name.type.go
+388	389	source.go	punctuation.other.period.go
+389	390	source.go	entity.name.type.go
+390	391	source.go	punctuation.definition.end.bracket.round.go
+391	392	source.go
+392	393	source.go	punctuation.definition.begin.bracket.curly.go
+394	395	source.go
+395	397	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+397	443	source.go	comment.line.double-slash.go
+444	445	source.go
+445	450	source.go	keyword.control.go
+450	451	source.go
+451	456	source.go	variable.other.go
+456	457	source.go	punctuation.other.period.go
+457	469	source.go	entity.name.function.support.go
+469	470	source.go	punctuation.definition.begin.bracket.round.go
+470	475	source.go	variable.other.go
+475	476	source.go	punctuation.other.period.go
+476	488	source.go	entity.name.function.support.go
+488	489	source.go	punctuation.definition.begin.bracket.round.go
+489	490	source.go	keyword.operator.arithmetic.go
+490	491	source.go	constant.numeric.decimal.go
+491	492	source.go	punctuation.definition.end.bracket.round.go
+492	493	source.go	punctuation.definition.end.bracket.round.go
+494	495	source.go
+495	498	source.go	keyword.var.go
+498	499	source.go
+499	500	source.go	variable.other.assignment.go
+500	501	source.go
+501	505	source.go	entity.name.type.go
+506	507	source.go
+507	509	source.go	keyword.control.go
+509	510	source.go
+510	511	source.go	variable.other.go
+511	512	source.go	punctuation.other.period.go
+512	515	source.go	entity.name.function.support.go
+515	516	source.go	punctuation.definition.begin.bracket.round.go
+516	517	source.go	punctuation.definition.end.bracket.round.go
+517	518	source.go
+518	520	source.go	keyword.operator.comparison.go
+520	521	source.go
+521	524	source.go	constant.language.null.go
+524	525	source.go
+525	526	source.go	punctuation.definition.begin.bracket.curly.go
+527	529	source.go
+529	530	source.go	variable.other.go
+530	531	source.go	punctuation.other.period.go
+531	536	source.go	entity.name.function.support.go
+536	537	source.go	punctuation.definition.begin.bracket.round.go
+537	538	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+538	552	source.go	string.quoted.double.go
+552	553	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+553	554	source.go	punctuation.definition.end.bracket.round.go
+555	556	source.go
+556	557	source.go	punctuation.definition.end.bracket.curly.go
+559	560	source.go
+560	562	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+562	620	source.go	comment.line.double-slash.go
+621	622	source.go
+622	624	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+624	651	source.go	comment.line.double-slash.go
+652	653	source.go
+653	668	source.go	entity.name.function.support.go
+668	669	source.go	punctuation.definition.begin.bracket.round.go
+669	670	source.go	punctuation.definition.end.bracket.round.go
+671	672	source.go
+672	673	source.go	variable.other.go
+673	674	source.go	punctuation.other.period.go
+674	677	source.go	entity.name.function.support.go
+677	678	source.go	punctuation.definition.begin.bracket.round.go
+678	679	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+679	680	source.go	string.quoted.double.go
+680	681	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+681	682	source.go	punctuation.definition.end.bracket.round.go
+683	684	source.go
+684	685	source.go	variable.other.go
+685	686	source.go	punctuation.other.period.go
+686	689	source.go	entity.name.function.support.go
+689	690	source.go	punctuation.definition.begin.bracket.round.go
+690	691	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+691	692	source.go	string.quoted.double.go
+692	693	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+693	694	source.go	punctuation.definition.end.bracket.round.go
+695	696	source.go
+696	698	source.go	keyword.control.go
+698	699	source.go
+699	700	source.go	variable.other.assignment.go
+700	701	source.go
+701	703	source.go	keyword.operator.assignment.go
+703	704	source.go
+704	705	source.go	variable.other.go
+705	706	source.go	punctuation.other.period.go
+706	709	source.go	entity.name.function.support.go
+709	710	source.go	punctuation.definition.begin.bracket.round.go
+710	711	source.go	punctuation.definition.end.bracket.round.go
+711	712	source.go	punctuation.terminator.go
+712	713	source.go
+713	714	source.go	variable.other.go
+714	715	source.go
+715	717	source.go	keyword.operator.comparison.go
+717	718	source.go
+718	719	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+719	720	source.go	string.quoted.double.go
+720	721	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+721	722	source.go
+722	723	source.go	punctuation.definition.begin.bracket.curly.go
+724	726	source.go
+726	727	source.go	variable.other.go
+727	728	source.go	punctuation.other.period.go
+728	734	source.go	entity.name.function.support.go
+734	735	source.go	punctuation.definition.begin.bracket.round.go
+735	736	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+736	740	source.go	string.quoted.double.go
+740	743	source.go	string.quoted.double.go	constant.other.placeholder.go
+743	751	source.go	string.quoted.double.go
+751	752	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+752	753	source.go	punctuation.other.comma.go
+753	754	source.go
+754	755	source.go	variable.other.go
+755	756	source.go	punctuation.definition.end.bracket.round.go
+757	758	source.go
+758	759	source.go	punctuation.definition.end.bracket.curly.go
+760	761	source.go
+761	763	source.go	keyword.control.go
+763	764	source.go
+764	765	source.go	variable.other.assignment.go
+765	766	source.go
+766	768	source.go	keyword.operator.assignment.go
+768	769	source.go
+769	770	source.go	variable.other.go
+770	771	source.go	punctuation.other.period.go
+771	774	source.go	entity.name.function.support.go
+774	775	source.go	punctuation.definition.begin.bracket.round.go
+775	776	source.go	punctuation.definition.end.bracket.round.go
+776	777	source.go	punctuation.terminator.go
+777	778	source.go
+778	779	source.go	variable.other.go
+779	780	source.go
+780	782	source.go	keyword.operator.comparison.go
+782	783	source.go
+783	784	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+784	785	source.go	string.quoted.double.go
+785	786	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+786	787	source.go
+787	788	source.go	punctuation.definition.begin.bracket.curly.go
+789	791	source.go
+791	792	source.go	variable.other.go
+792	793	source.go	punctuation.other.period.go
+793	799	source.go	entity.name.function.support.go
+799	800	source.go	punctuation.definition.begin.bracket.round.go
+800	801	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+801	805	source.go	string.quoted.double.go
+805	808	source.go	string.quoted.double.go	constant.other.placeholder.go
+808	816	source.go	string.quoted.double.go
+816	817	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+817	818	source.go	punctuation.other.comma.go
+818	819	source.go
+819	820	source.go	variable.other.go
+820	821	source.go	punctuation.definition.end.bracket.round.go
+822	823	source.go
+823	824	source.go	punctuation.definition.end.bracket.curly.go
+825	826	source.go
+826	828	source.go	keyword.control.go
+828	829	source.go
+829	830	source.go	variable.other.assignment.go
+830	831	source.go
+831	833	source.go	keyword.operator.assignment.go
+833	834	source.go
+834	835	source.go	variable.other.go
+835	836	source.go	punctuation.other.period.go
+836	839	source.go	entity.name.function.support.go
+839	840	source.go	punctuation.definition.begin.bracket.round.go
+840	841	source.go	punctuation.definition.end.bracket.round.go
+841	842	source.go	punctuation.terminator.go
+842	843	source.go
+843	844	source.go	variable.other.go
+844	845	source.go
+845	847	source.go	keyword.operator.comparison.go
+847	848	source.go
+848	851	source.go	constant.language.null.go
+851	852	source.go
+852	853	source.go	punctuation.definition.begin.bracket.curly.go
+854	856	source.go
+856	857	source.go	variable.other.go
+857	858	source.go	punctuation.other.period.go
+858	864	source.go	entity.name.function.support.go
+864	865	source.go	punctuation.definition.begin.bracket.round.go
+865	866	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+866	870	source.go	string.quoted.double.go
+870	873	source.go	string.quoted.double.go	constant.other.placeholder.go
+873	883	source.go	string.quoted.double.go
+883	884	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+884	885	source.go	punctuation.other.comma.go
+885	886	source.go
+886	887	source.go	variable.other.go
+887	888	source.go	punctuation.definition.end.bracket.round.go
+889	890	source.go
+890	891	source.go	punctuation.definition.end.bracket.curly.go
+892	893	source.go
+893	910	source.go	entity.name.function.support.go
+910	911	source.go	punctuation.definition.begin.bracket.round.go
+911	912	source.go	punctuation.definition.end.bracket.round.go
+914	915	source.go
+915	917	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+917	969	source.go	comment.line.double-slash.go
+970	971	source.go
+971	973	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+973	990	source.go	comment.line.double-slash.go
+991	992	source.go
+992	995	source.go	keyword.control.go
+995	996	source.go
+996	997	source.go	variable.other.assignment.go
+997	998	source.go
+998	1000	source.go	keyword.operator.assignment.go
+1000	1001	source.go
+1001	1002	source.go	constant.numeric.decimal.go
+1002	1003	source.go	punctuation.terminator.go
+1003	1004	source.go
+1004	1005	source.go	variable.other.go
+1005	1006	source.go
+1006	1007	source.go	keyword.operator.comparison.go
+1007	1008	source.go
+1008	1011	source.go	constant.numeric.decimal.go
+1011	1012	source.go	punctuation.terminator.go
+1012	1013	source.go
+1013	1014	source.go	variable.other.go
+1014	1016	source.go	keyword.operator.increment.go
+1016	1017	source.go
+1017	1018	source.go	punctuation.definition.begin.bracket.curly.go
+1019	1021	source.go
+1021	1022	source.go	variable.other.go
+1022	1023	source.go	punctuation.other.period.go
+1023	1026	source.go	entity.name.function.support.go
+1026	1027	source.go	punctuation.definition.begin.bracket.round.go
+1027	1028	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+1028	1029	source.go	string.quoted.double.go
+1029	1030	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+1030	1031	source.go	punctuation.definition.end.bracket.round.go
+1032	1033	source.go
+1033	1034	source.go	punctuation.definition.end.bracket.curly.go
+1035	1036	source.go
+1036	1038	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+1038	1093	source.go	comment.line.double-slash.go
+1094	1095	source.go
+1095	1102	source.go	variable.other.go
+1102	1103	source.go	punctuation.other.period.go
+1103	1105	source.go	entity.name.function.support.go
+1105	1106	source.go	punctuation.definition.begin.bracket.round.go
+1106	1107	source.go	punctuation.definition.end.bracket.round.go
+1108	1109	source.go
+1109	1111	source.go	keyword.control.go
+1111	1112	source.go
+1112	1113	source.go	variable.other.assignment.go
+1113	1114	source.go
+1114	1116	source.go	keyword.operator.assignment.go
+1116	1117	source.go
+1117	1118	source.go	variable.other.go
+1118	1119	source.go	punctuation.other.period.go
+1119	1122	source.go	entity.name.function.support.go
+1122	1123	source.go	punctuation.definition.begin.bracket.round.go
+1123	1124	source.go	punctuation.definition.end.bracket.round.go
+1124	1125	source.go	punctuation.terminator.go
+1125	1126	source.go
+1126	1127	source.go	variable.other.go
+1127	1128	source.go
+1128	1130	source.go	keyword.operator.comparison.go
+1130	1131	source.go
+1131	1132	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+1132	1133	source.go	string.quoted.double.go
+1133	1134	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+1134	1135	source.go
+1135	1136	source.go	punctuation.definition.begin.bracket.curly.go
+1137	1139	source.go
+1139	1140	source.go	variable.other.go
+1140	1141	source.go	punctuation.other.period.go
+1141	1147	source.go	entity.name.function.support.go
+1147	1148	source.go	punctuation.definition.begin.bracket.round.go
+1148	1149	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+1149	1153	source.go	string.quoted.double.go
+1153	1156	source.go	string.quoted.double.go	constant.other.placeholder.go
+1156	1173	source.go	string.quoted.double.go
+1173	1174	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+1174	1175	source.go	punctuation.other.comma.go
+1175	1176	source.go
+1176	1177	source.go	variable.other.go
+1177	1178	source.go	punctuation.definition.end.bracket.round.go
+1179	1180	source.go
+1180	1181	source.go	punctuation.definition.end.bracket.curly.go
+1182	1183	source.go
+1183	1185	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+1185	1227	source.go	comment.line.double-slash.go
+1228	1229	source.go
+1229	1236	source.go	variable.other.go
+1236	1237	source.go	punctuation.other.period.go
+1237	1239	source.go	entity.name.function.support.go
+1239	1240	source.go	punctuation.definition.begin.bracket.round.go
+1240	1241	source.go	punctuation.definition.end.bracket.round.go
+1242	1243	source.go
+1243	1245	source.go	keyword.control.go
+1245	1246	source.go
+1246	1247	source.go	variable.other.assignment.go
+1247	1248	source.go
+1248	1250	source.go	keyword.operator.assignment.go
+1250	1251	source.go
+1251	1252	source.go	variable.other.go
+1252	1253	source.go	punctuation.other.period.go
+1253	1256	source.go	entity.name.function.support.go
+1256	1257	source.go	punctuation.definition.begin.bracket.round.go
+1257	1258	source.go	punctuation.definition.end.bracket.round.go
+1258	1259	source.go	punctuation.terminator.go
+1259	1260	source.go
+1260	1261	source.go	variable.other.go
+1261	1262	source.go
+1262	1264	source.go	keyword.operator.comparison.go
+1264	1265	source.go
+1265	1268	source.go	constant.language.null.go
+1268	1269	source.go
+1269	1270	source.go	punctuation.definition.begin.bracket.curly.go
+1271	1273	source.go
+1273	1274	source.go	variable.other.go
+1274	1275	source.go	punctuation.other.period.go
+1275	1281	source.go	entity.name.function.support.go
+1281	1282	source.go	punctuation.definition.begin.bracket.round.go
+1282	1283	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+1283	1287	source.go	string.quoted.double.go
+1287	1290	source.go	string.quoted.double.go	constant.other.placeholder.go
+1290	1316	source.go	string.quoted.double.go
+1316	1317	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+1317	1318	source.go	punctuation.other.comma.go
+1318	1319	source.go
+1319	1320	source.go	variable.other.go
+1320	1321	source.go	punctuation.definition.end.bracket.round.go
+1322	1323	source.go
+1323	1324	source.go	punctuation.definition.end.bracket.curly.go
+1325	1326	source.go	punctuation.definition.end.bracket.curly.go
+1328	1332	source.go	keyword.function.go
+1332	1333	source.go
+1333	1344	source.go	entity.name.function.go
+1344	1345	source.go	punctuation.definition.begin.bracket.round.go
+1345	1346	source.go	variable.parameter.go
+1346	1347	source.go
+1347	1348	source.go	keyword.operator.address.go
+1348	1355	source.go	entity.name.type.go
+1355	1356	source.go	punctuation.other.period.go
+1356	1357	source.go	entity.name.type.go
+1357	1358	source.go	punctuation.definition.end.bracket.round.go
+1358	1359	source.go
+1359	1360	source.go	punctuation.definition.begin.bracket.curly.go
+1361	1362	source.go
+1362	1364	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+1364	1410	source.go	comment.line.double-slash.go
+1411	1412	source.go
+1412	1417	source.go	keyword.control.go
+1417	1418	source.go
+1418	1423	source.go	variable.other.go
+1423	1424	source.go	punctuation.other.period.go
+1424	1436	source.go	entity.name.function.support.go
+1436	1437	source.go	punctuation.definition.begin.bracket.round.go
+1437	1442	source.go	variable.other.go
+1442	1443	source.go	punctuation.other.period.go
+1443	1455	source.go	entity.name.function.support.go
+1455	1456	source.go	punctuation.definition.begin.bracket.round.go
+1456	1457	source.go	keyword.operator.arithmetic.go
+1457	1458	source.go	constant.numeric.decimal.go
+1458	1459	source.go	punctuation.definition.end.bracket.round.go
+1459	1460	source.go	punctuation.definition.end.bracket.round.go
+1462	1463	source.go
+1463	1464	source.go	variable.other.assignment.go
+1464	1465	source.go
+1465	1467	source.go	keyword.operator.assignment.go
+1467	1468	source.go
+1468	1469	source.go	constant.numeric.decimal.go
+1470	1471	source.go
+1471	1472	source.go	variable.other.assignment.go
+1472	1473	source.go
+1473	1475	source.go	keyword.operator.assignment.go
+1475	1476	source.go
+1476	1480	source.go	entity.name.type.go
+1480	1481	source.go	punctuation.definition.begin.bracket.curly.go
+1482	1484	source.go
+1484	1487	source.go	variable.other.property.go
+1487	1488	source.go	punctuation.other.colon.go
+1488	1489	source.go
+1489	1493	source.go	keyword.function.go
+1493	1494	source.go	punctuation.definition.begin.bracket.round.go
+1494	1495	source.go	punctuation.definition.end.bracket.round.go
+1495	1496	source.go
+1496	1499	source.go	entity.name.type.any.go
+1499	1500	source.go
+1500	1501	source.go	punctuation.definition.begin.bracket.curly.go
+1502	1505	source.go
+1505	1506	source.go	variable.other.go
+1506	1508	source.go	keyword.operator.increment.go
+1509	1512	source.go
+1512	1518	source.go	keyword.control.go
+1518	1519	source.go
+1519	1520	source.go	variable.other.go
+1521	1523	source.go
+1523	1524	source.go	punctuation.definition.end.bracket.curly.go
+1524	1525	source.go	punctuation.other.comma.go
+1526	1527	source.go
+1527	1528	source.go	punctuation.definition.end.bracket.curly.go
+1529	1530	source.go
+1530	1532	source.go	keyword.control.go
+1532	1533	source.go
+1533	1534	source.go	variable.other.assignment.go
+1534	1535	source.go
+1535	1537	source.go	keyword.operator.assignment.go
+1537	1538	source.go
+1538	1539	source.go	variable.other.go
+1539	1540	source.go	punctuation.other.period.go
+1540	1543	source.go	entity.name.function.support.go
+1543	1544	source.go	punctuation.definition.begin.bracket.round.go
+1544	1545	source.go	punctuation.definition.end.bracket.round.go
+1545	1546	source.go	punctuation.terminator.go
+1546	1547	source.go
+1547	1548	source.go	variable.other.go
+1548	1549	source.go
+1549	1551	source.go	keyword.operator.comparison.go
+1551	1552	source.go
+1552	1553	source.go	constant.numeric.decimal.go
+1553	1554	source.go
+1554	1555	source.go	punctuation.definition.begin.bracket.curly.go
+1556	1558	source.go
+1558	1559	source.go	variable.other.go
+1559	1560	source.go	punctuation.other.period.go
+1560	1566	source.go	entity.name.function.support.go
+1566	1567	source.go	punctuation.definition.begin.bracket.round.go
+1567	1568	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+1568	1572	source.go	string.quoted.double.go
+1572	1574	source.go	string.quoted.double.go	constant.other.placeholder.go
+1574	1582	source.go	string.quoted.double.go
+1582	1583	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+1583	1584	source.go	punctuation.other.comma.go
+1584	1585	source.go
+1585	1586	source.go	variable.other.go
+1586	1587	source.go	punctuation.definition.end.bracket.round.go
+1588	1589	source.go
+1589	1590	source.go	punctuation.definition.end.bracket.curly.go
+1591	1592	source.go
+1592	1594	source.go	keyword.control.go
+1594	1595	source.go
+1595	1596	source.go	variable.other.assignment.go
+1596	1597	source.go
+1597	1599	source.go	keyword.operator.assignment.go
+1599	1600	source.go
+1600	1601	source.go	variable.other.go
+1601	1602	source.go	punctuation.other.period.go
+1602	1605	source.go	entity.name.function.support.go
+1605	1606	source.go	punctuation.definition.begin.bracket.round.go
+1606	1607	source.go	punctuation.definition.end.bracket.round.go
+1607	1608	source.go	punctuation.terminator.go
+1608	1609	source.go
+1609	1610	source.go	variable.other.go
+1610	1611	source.go
+1611	1613	source.go	keyword.operator.comparison.go
+1613	1614	source.go
+1614	1615	source.go	constant.numeric.decimal.go
+1615	1616	source.go
+1616	1617	source.go	punctuation.definition.begin.bracket.curly.go
+1618	1620	source.go
+1620	1621	source.go	variable.other.go
+1621	1622	source.go	punctuation.other.period.go
+1622	1628	source.go	entity.name.function.support.go
+1628	1629	source.go	punctuation.definition.begin.bracket.round.go
+1629	1630	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+1630	1634	source.go	string.quoted.double.go
+1634	1636	source.go	string.quoted.double.go	constant.other.placeholder.go
+1636	1644	source.go	string.quoted.double.go
+1644	1645	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+1645	1646	source.go	punctuation.other.comma.go
+1646	1647	source.go
+1647	1648	source.go	variable.other.go
+1648	1649	source.go	punctuation.definition.end.bracket.round.go
+1650	1651	source.go
+1651	1652	source.go	punctuation.definition.end.bracket.curly.go
+1654	1655	source.go
+1655	1657	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+1657	1715	source.go	comment.line.double-slash.go
+1716	1717	source.go
+1717	1719	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+1719	1746	source.go	comment.line.double-slash.go
+1747	1748	source.go
+1748	1763	source.go	entity.name.function.support.go
+1763	1764	source.go	punctuation.definition.begin.bracket.round.go
+1764	1765	source.go	punctuation.definition.end.bracket.round.go
+1766	1767	source.go
+1767	1768	source.go	variable.other.go
+1768	1769	source.go	punctuation.other.period.go
+1769	1772	source.go	entity.name.function.support.go
+1772	1773	source.go	punctuation.definition.begin.bracket.round.go
+1773	1775	source.go	constant.numeric.decimal.go
+1775	1776	source.go	punctuation.definition.end.bracket.round.go
+1777	1778	source.go
+1778	1780	source.go	keyword.control.go
+1780	1781	source.go
+1781	1782	source.go	variable.other.assignment.go
+1782	1783	source.go
+1783	1785	source.go	keyword.operator.assignment.go
+1785	1786	source.go
+1786	1787	source.go	variable.other.go
+1787	1788	source.go	punctuation.other.period.go
+1788	1791	source.go	entity.name.function.support.go
+1791	1792	source.go	punctuation.definition.begin.bracket.round.go
+1792	1793	source.go	punctuation.definition.end.bracket.round.go
+1793	1794	source.go	punctuation.terminator.go
+1794	1795	source.go
+1795	1796	source.go	variable.other.go
+1796	1797	source.go
+1797	1799	source.go	keyword.operator.comparison.go
+1799	1800	source.go
+1800	1802	source.go	constant.numeric.decimal.go
+1802	1803	source.go
+1803	1804	source.go	punctuation.definition.begin.bracket.curly.go
+1805	1807	source.go
+1807	1808	source.go	variable.other.go
+1808	1809	source.go	punctuation.other.period.go
+1809	1815	source.go	entity.name.function.support.go
+1815	1816	source.go	punctuation.definition.begin.bracket.round.go
+1816	1817	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+1817	1821	source.go	string.quoted.double.go
+1821	1823	source.go	string.quoted.double.go	constant.other.placeholder.go
+1823	1832	source.go	string.quoted.double.go
+1832	1833	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+1833	1834	source.go	punctuation.other.comma.go
+1834	1835	source.go
+1835	1836	source.go	variable.other.go
+1836	1837	source.go	punctuation.definition.end.bracket.round.go
+1838	1839	source.go
+1839	1840	source.go	punctuation.definition.end.bracket.curly.go
+1841	1842	source.go
+1842	1859	source.go	entity.name.function.support.go
+1859	1860	source.go	punctuation.definition.begin.bracket.round.go
+1860	1861	source.go	punctuation.definition.end.bracket.round.go
+1863	1864	source.go
+1864	1866	source.go	keyword.control.go
+1866	1867	source.go
+1867	1868	source.go	variable.other.assignment.go
+1868	1869	source.go
+1869	1871	source.go	keyword.operator.assignment.go
+1871	1872	source.go
+1872	1873	source.go	variable.other.go
+1873	1874	source.go	punctuation.other.period.go
+1874	1877	source.go	entity.name.function.support.go
+1877	1878	source.go	punctuation.definition.begin.bracket.round.go
+1878	1879	source.go	punctuation.definition.end.bracket.round.go
+1879	1880	source.go	punctuation.terminator.go
+1880	1881	source.go
+1881	1882	source.go	variable.other.go
+1882	1883	source.go
+1883	1885	source.go	keyword.operator.comparison.go
+1885	1886	source.go
+1886	1887	source.go	constant.numeric.decimal.go
+1887	1888	source.go
+1888	1889	source.go	punctuation.definition.begin.bracket.curly.go
+1890	1892	source.go
+1892	1893	source.go	variable.other.go
+1893	1894	source.go	punctuation.other.period.go
+1894	1900	source.go	entity.name.function.support.go
+1900	1901	source.go	punctuation.definition.begin.bracket.round.go
+1901	1902	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+1902	1906	source.go	string.quoted.double.go
+1906	1908	source.go	string.quoted.double.go	constant.other.placeholder.go
+1908	1916	source.go	string.quoted.double.go
+1916	1917	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+1917	1918	source.go	punctuation.other.comma.go
+1918	1919	source.go
+1919	1920	source.go	variable.other.go
+1920	1921	source.go	punctuation.definition.end.bracket.round.go
+1922	1923	source.go
+1923	1924	source.go	punctuation.definition.end.bracket.curly.go
+1925	1926	source.go	punctuation.definition.end.bracket.curly.go
+1928	1930	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+1930	2000	source.go	comment.line.double-slash.go
+2001	2005	source.go	keyword.function.go
+2005	2006	source.go
+2006	2016	source.go	entity.name.function.go
+2016	2017	source.go	punctuation.definition.begin.bracket.round.go
+2017	2018	source.go	variable.parameter.go
+2018	2019	source.go
+2019	2020	source.go	keyword.operator.address.go
+2020	2027	source.go	entity.name.type.go
+2027	2028	source.go	punctuation.other.period.go
+2028	2029	source.go	entity.name.type.go
+2029	2030	source.go	punctuation.definition.end.bracket.round.go
+2030	2031	source.go
+2031	2032	source.go	punctuation.definition.begin.bracket.curly.go
+2033	2034	source.go
+2034	2042	source.go	entity.name.function.support.go
+2042	2043	source.go	punctuation.definition.begin.bracket.round.go
+2043	2044	source.go	variable.other.go
+2044	2045	source.go	punctuation.other.comma.go
+2045	2046	source.go
+2046	2050	source.go	constant.language.boolean.go
+2050	2051	source.go	punctuation.definition.end.bracket.round.go
+2052	2053	source.go	punctuation.definition.end.bracket.curly.go
+2055	2057	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+2057	2098	source.go	comment.line.double-slash.go
+2099	2103	source.go	keyword.function.go
+2103	2104	source.go
+2104	2119	source.go	entity.name.function.go
+2119	2120	source.go	punctuation.definition.begin.bracket.round.go
+2120	2121	source.go	variable.parameter.go
+2121	2122	source.go
+2122	2123	source.go	keyword.operator.address.go
+2123	2130	source.go	entity.name.type.go
+2130	2131	source.go	punctuation.other.period.go
+2131	2132	source.go	entity.name.type.go
+2132	2133	source.go	punctuation.definition.end.bracket.round.go
+2133	2134	source.go
+2134	2135	source.go	punctuation.definition.begin.bracket.curly.go
+2136	2137	source.go
+2137	2145	source.go	entity.name.function.support.go
+2145	2146	source.go	punctuation.definition.begin.bracket.round.go
+2146	2147	source.go	variable.other.go
+2147	2148	source.go	punctuation.other.comma.go
+2148	2149	source.go
+2149	2154	source.go	constant.language.boolean.go
+2154	2155	source.go	punctuation.definition.end.bracket.round.go
+2156	2157	source.go	punctuation.definition.end.bracket.curly.go
+2159	2163	source.go	keyword.function.go
+2163	2164	source.go
+2164	2172	source.go	entity.name.function.go
+2172	2173	source.go	punctuation.definition.begin.bracket.round.go
+2173	2174	source.go	variable.parameter.go
+2174	2175	source.go
+2175	2176	source.go	keyword.operator.address.go
+2176	2183	source.go	entity.name.type.go
+2183	2184	source.go	punctuation.other.period.go
+2184	2185	source.go	entity.name.type.go
+2185	2186	source.go	punctuation.other.comma.go
+2186	2187	source.go
+2187	2192	source.go	variable.parameter.go
+2192	2193	source.go
+2193	2197	source.go	storage.type.boolean.go
+2197	2198	source.go	punctuation.definition.end.bracket.round.go
+2198	2199	source.go
+2199	2200	source.go	punctuation.definition.begin.bracket.curly.go
+2201	2202	source.go
+2202	2204	source.go	keyword.control.go
+2204	2205	source.go
+2205	2210	source.go	variable.other.go
+2210	2211	source.go
+2211	2212	source.go	punctuation.definition.begin.bracket.curly.go
+2213	2215	source.go
+2215	2217	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+2217	2282	source.go	comment.line.double-slash.go
+2283	2285	source.go
+2285	2287	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+2287	2350	source.go	comment.line.double-slash.go
+2351	2353	source.go
+2353	2355	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+2355	2419	source.go	comment.line.double-slash.go
+2420	2422	source.go
+2422	2424	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+2424	2487	source.go	comment.line.double-slash.go
+2488	2490	source.go
+2490	2492	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+2492	2559	source.go	comment.line.double-slash.go
+2560	2562	source.go
+2562	2564	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+2564	2630	source.go	comment.line.double-slash.go
+2631	2633	source.go
+2633	2635	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+2635	2704	source.go	comment.line.double-slash.go
+2705	2707	source.go
+2707	2709	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+2709	2725	source.go	comment.line.double-slash.go
+2726	2728	source.go
+2728	2733	source.go	keyword.control.go
+2733	2734	source.go
+2734	2741	source.go	variable.other.go
+2741	2742	source.go	punctuation.other.period.go
+2742	2752	source.go	entity.name.function.support.go
+2752	2753	source.go	punctuation.definition.begin.bracket.round.go
+2753	2760	source.go	variable.other.go
+2760	2761	source.go	punctuation.other.period.go
+2761	2771	source.go	entity.name.function.support.go
+2771	2772	source.go	punctuation.definition.begin.bracket.round.go
+2772	2773	source.go	constant.numeric.decimal.go
+2773	2774	source.go	punctuation.definition.end.bracket.round.go
+2774	2775	source.go	punctuation.definition.end.bracket.round.go
+2776	2777	source.go
+2777	2778	source.go	punctuation.definition.end.bracket.curly.go
+2780	2781	source.go
+2781	2784	source.go	keyword.var.go
+2784	2785	source.go
+2785	2786	source.go	variable.other.assignment.go
+2786	2787	source.go
+2787	2791	source.go	entity.name.type.go
+2792	2793	source.go
+2793	2798	source.go	keyword.const.go
+2798	2799	source.go
+2799	2800	source.go	variable.other.constant.go
+2800	2801	source.go
+2801	2802	source.go	keyword.operator.assignment.go
+2802	2803	source.go
+2803	2806	source.go	constant.numeric.decimal.go
+2807	2808	source.go
+2808	2811	source.go	keyword.control.go
+2811	2812	source.go
+2812	2815	source.go	variable.other.assignment.go
+2815	2816	source.go
+2816	2818	source.go	keyword.operator.assignment.go
+2818	2819	source.go
+2819	2820	source.go	constant.numeric.decimal.go
+2820	2821	source.go	punctuation.terminator.go
+2821	2822	source.go
+2822	2825	source.go	variable.other.go
+2825	2826	source.go
+2826	2827	source.go	keyword.operator.comparison.go
+2827	2828	source.go
+2828	2829	source.go	constant.numeric.decimal.go
+2829	2830	source.go	punctuation.terminator.go
+2830	2831	source.go
+2831	2834	source.go	variable.other.go
+2834	2836	source.go	keyword.operator.increment.go
+2836	2837	source.go
+2837	2838	source.go	punctuation.definition.begin.bracket.curly.go
+2839	2841	source.go
+2841	2843	source.go	keyword.control.go
+2843	2844	source.go
+2844	2847	source.go	variable.other.go
+2847	2848	source.go
+2848	2850	source.go	keyword.operator.comparison.go
+2850	2851	source.go
+2851	2852	source.go	constant.numeric.decimal.go
+2852	2853	source.go
+2853	2855	source.go	keyword.operator.logical.go
+2855	2856	source.go
+2856	2863	source.go	variable.other.go
+2863	2864	source.go	punctuation.other.period.go
+2864	2869	source.go	entity.name.function.support.go
+2869	2870	source.go	punctuation.definition.begin.bracket.round.go
+2870	2871	source.go	punctuation.definition.end.bracket.round.go
+2871	2872	source.go
+2872	2873	source.go	punctuation.definition.begin.bracket.curly.go
+2874	2877	source.go
+2877	2882	source.go	keyword.control.go
+2883	2885	source.go
+2885	2886	source.go	punctuation.definition.end.bracket.curly.go
+2887	2889	source.go
+2889	2892	source.go	keyword.var.go
+2892	2893	source.go
+2893	2896	source.go	variable.other.assignment.go
+2896	2897	source.go	punctuation.other.comma.go
+2897	2898	source.go
+2898	2902	source.go	variable.other.assignment.go
+2902	2903	source.go
+2903	2909	source.go	storage.type.numeric.go
+2910	2912	source.go
+2912	2915	source.go	keyword.control.go
+2915	2916	source.go
+2916	2917	source.go	variable.other.assignment.go
+2917	2918	source.go
+2918	2920	source.go	keyword.operator.assignment.go
+2920	2921	source.go
+2921	2922	source.go	constant.numeric.decimal.go
+2922	2923	source.go	punctuation.terminator.go
+2923	2924	source.go
+2924	2925	source.go	variable.other.go
+2925	2926	source.go
+2926	2927	source.go	keyword.operator.comparison.go
+2927	2928	source.go
+2928	2929	source.go	variable.other.go
+2929	2930	source.go	punctuation.terminator.go
+2930	2931	source.go
+2931	2932	source.go	variable.other.go
+2932	2934	source.go	keyword.operator.increment.go
+2934	2935	source.go
+2935	2936	source.go	punctuation.definition.begin.bracket.curly.go
+2937	2940	source.go
+2940	2941	source.go	variable.other.assignment.go
+2941	2942	source.go
+2942	2944	source.go	keyword.operator.assignment.go
+2944	2945	source.go
+2945	2948	source.go	entity.name.function.support.builtin.go
+2948	2949	source.go	punctuation.definition.begin.bracket.round.go
+2949	2955	source.go	storage.type.string.go
+2955	2956	source.go	punctuation.definition.end.bracket.round.go
+2957	2960	source.go
+2960	2967	source.go	variable.other.go
+2967	2968	source.go	punctuation.other.period.go
+2968	2978	source.go	entity.name.function.support.go
+2978	2979	source.go	punctuation.definition.begin.bracket.round.go
+2979	2980	source.go	variable.other.go
+2980	2981	source.go	punctuation.other.comma.go
+2981	2982	source.go
+2982	2986	source.go	keyword.function.go
+2986	2987	source.go	punctuation.definition.begin.bracket.round.go
+2987	2988	source.go	variable.parameter.go
+2988	2989	source.go
+2989	2990	source.go	keyword.operator.address.go
+2990	2996	source.go	storage.type.numeric.go
+2996	2997	source.go	punctuation.definition.end.bracket.round.go
+2997	2998	source.go
+2998	2999	source.go	punctuation.definition.begin.bracket.curly.go
+2999	3000	source.go
+3000	3006	source.go	variable.other.go
+3006	3007	source.go	punctuation.other.period.go
+3007	3016	source.go	entity.name.function.support.go
+3016	3017	source.go	punctuation.definition.begin.bracket.round.go
+3017	3018	source.go	variable.other.go
+3018	3019	source.go	punctuation.other.comma.go
+3019	3020	source.go
+3020	3021	source.go	constant.numeric.decimal.go
+3021	3022	source.go	punctuation.definition.end.bracket.round.go
+3022	3023	source.go
+3023	3024	source.go	punctuation.definition.end.bracket.curly.go
+3024	3025	source.go	punctuation.other.comma.go
+3025	3026	source.go
+3026	3027	source.go	keyword.operator.address.go
+3027	3030	source.go	variable.other.go
+3030	3031	source.go	punctuation.definition.end.bracket.round.go
+3032	3035	source.go
+3035	3036	source.go	variable.other.go
+3036	3037	source.go	punctuation.other.period.go
+3037	3040	source.go	entity.name.function.support.go
+3040	3041	source.go	punctuation.definition.begin.bracket.round.go
+3041	3042	source.go	variable.other.go
+3042	3043	source.go	punctuation.definition.end.bracket.round.go
+3044	3046	source.go
+3046	3047	source.go	punctuation.definition.end.bracket.curly.go
+3048	3050	source.go
+3050	3052	source.go	keyword.control.go
+3052	3053	source.go
+3053	3058	source.go	variable.other.go
+3058	3059	source.go
+3059	3060	source.go	punctuation.definition.begin.bracket.curly.go
+3061	3064	source.go
+3064	3067	source.go	keyword.control.go
+3067	3068	source.go
+3068	3069	source.go	variable.other.assignment.go
+3069	3070	source.go
+3070	3072	source.go	keyword.operator.assignment.go
+3072	3073	source.go
+3073	3074	source.go	constant.numeric.decimal.go
+3074	3075	source.go	punctuation.terminator.go
+3075	3076	source.go
+3076	3077	source.go	variable.other.go
+3077	3078	source.go
+3078	3079	source.go	keyword.operator.comparison.go
+3079	3080	source.go
+3080	3081	source.go	variable.other.go
+3081	3082	source.go	punctuation.terminator.go
+3082	3083	source.go
+3083	3084	source.go	variable.other.go
+3084	3086	source.go	keyword.operator.increment.go
+3086	3087	source.go
+3087	3088	source.go	punctuation.definition.begin.bracket.curly.go
+3089	3093	source.go
+3093	3094	source.go	variable.other.go
+3094	3095	source.go	punctuation.other.period.go
+3095	3098	source.go	entity.name.function.support.go
+3098	3099	source.go	punctuation.definition.begin.bracket.round.go
+3099	3100	source.go	punctuation.definition.end.bracket.round.go
+3101	3104	source.go
+3104	3105	source.go	punctuation.definition.end.bracket.curly.go
+3106	3108	source.go
+3108	3109	source.go	punctuation.definition.end.bracket.curly.go
+3109	3110	source.go
+3110	3114	source.go	keyword.control.go
+3114	3115	source.go
+3115	3116	source.go	punctuation.definition.begin.bracket.curly.go
+3117	3120	source.go
+3120	3122	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+3122	3174	source.go	comment.line.double-slash.go
+3175	3178	source.go
+3178	3185	source.go	variable.other.go
+3185	3186	source.go	punctuation.other.period.go
+3186	3188	source.go	entity.name.function.support.go
+3188	3189	source.go	punctuation.definition.begin.bracket.round.go
+3189	3190	source.go	punctuation.definition.end.bracket.round.go
+3191	3193	source.go
+3193	3194	source.go	punctuation.definition.end.bracket.curly.go
+3196	3198	source.go
+3198	3200	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+3200	3247	source.go	comment.line.double-slash.go
+3248	3250	source.go
+3250	3257	source.go	variable.other.go
+3257	3258	source.go	punctuation.other.period.go
+3258	3260	source.go	entity.name.function.support.go
+3260	3261	source.go	punctuation.definition.begin.bracket.round.go
+3261	3262	source.go	punctuation.definition.end.bracket.round.go
+3263	3265	source.go
+3265	3300	source.go	entity.name.function.support.go
+3300	3301	source.go	punctuation.definition.begin.bracket.round.go
+3301	3306	source.go	storage.type.numeric.go
+3306	3307	source.go	punctuation.definition.begin.bracket.round.go
+3307	3308	source.go	constant.numeric.decimal.go
+3308	3309	source.go
+3309	3310	source.go	keyword.operator.arithmetic.go
+3310	3311	source.go
+3311	3315	source.go	variable.other.go
+3315	3316	source.go	punctuation.other.period.go
+3316	3322	source.go	variable.other.go
+3322	3323	source.go	punctuation.definition.end.bracket.round.go
+3323	3324	source.go	punctuation.definition.end.bracket.round.go
+3326	3328	source.go
+3328	3330	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+3330	3373	source.go	comment.line.double-slash.go
+3374	3376	source.go
+3376	3378	source.go	keyword.control.go
+3378	3379	source.go
+3379	3383	source.go	variable.other.assignment.go
+3383	3384	source.go
+3384	3385	source.go	keyword.operator.assignment.go
+3385	3386	source.go
+3386	3392	source.go	variable.other.go
+3392	3393	source.go	punctuation.other.period.go
+3393	3403	source.go	entity.name.function.support.go
+3403	3404	source.go	punctuation.definition.begin.bracket.round.go
+3404	3405	source.go	keyword.operator.address.go
+3405	3408	source.go	variable.other.go
+3408	3409	source.go	punctuation.definition.end.bracket.round.go
+3409	3410	source.go	punctuation.terminator.go
+3410	3411	source.go
+3411	3415	source.go	variable.other.go
+3415	3416	source.go
+3416	3417	source.go	keyword.operator.comparison.go
+3417	3418	source.go
+3418	3419	source.go	variable.other.go
+3419	3420	source.go	keyword.operator.arithmetic.go
+3420	3421	source.go	constant.numeric.decimal.go
+3421	3422	source.go
+3422	3423	source.go	punctuation.definition.begin.bracket.curly.go
+3424	3427	source.go
+3427	3428	source.go	variable.other.go
+3428	3429	source.go	punctuation.other.period.go
+3429	3435	source.go	entity.name.function.support.go
+3435	3436	source.go	punctuation.definition.begin.bracket.round.go
+3436	3437	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+3437	3442	source.go	string.quoted.double.go
+3442	3444	source.go	string.quoted.double.go	constant.other.placeholder.go
+3444	3452	source.go	string.quoted.double.go
+3452	3454	source.go	string.quoted.double.go	constant.other.placeholder.go
+3454	3487	source.go	string.quoted.double.go
+3487	3489	source.go	string.quoted.double.go	constant.other.placeholder.go
+3489	3490	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+3490	3491	source.go	punctuation.other.comma.go
+3491	3492	source.go
+3492	3496	source.go	variable.other.go
+3496	3497	source.go	punctuation.other.comma.go
+3497	3498	source.go
+3498	3499	source.go	variable.other.go
+3499	3500	source.go	punctuation.other.comma.go
+3500	3501	source.go
+3501	3504	source.go	variable.other.go
+3504	3505	source.go	punctuation.definition.end.bracket.round.go
+3506	3508	source.go
+3508	3509	source.go	punctuation.definition.end.bracket.curly.go
+3510	3511	source.go
+3511	3512	source.go	punctuation.definition.end.bracket.curly.go
+3513	3514	source.go	punctuation.definition.end.bracket.curly.go
+3516	3520	source.go	keyword.function.go
+3520	3521	source.go
+3521	3535	source.go	entity.name.function.go
+3535	3536	source.go	punctuation.definition.begin.bracket.round.go
+3536	3537	source.go	variable.parameter.go
+3537	3538	source.go
+3538	3539	source.go	keyword.operator.address.go
+3539	3546	source.go	entity.name.type.go
+3546	3547	source.go	punctuation.other.period.go
+3547	3548	source.go	entity.name.type.go
+3548	3549	source.go	punctuation.definition.end.bracket.round.go
+3549	3550	source.go
+3550	3551	source.go	punctuation.definition.begin.bracket.curly.go
+3552	3553	source.go
+3553	3558	source.go	keyword.const.go
+3558	3559	source.go
+3559	3560	source.go	variable.other.constant.go
+3560	3561	source.go
+3561	3562	source.go	keyword.operator.assignment.go
+3562	3563	source.go
+3563	3565	source.go	constant.numeric.decimal.go
+3566	3567	source.go
+3567	3568	source.go	variable.other.assignment.go
+3568	3569	source.go
+3569	3571	source.go	keyword.operator.assignment.go
+3571	3572	source.go
+3572	3575	source.go	storage.type.numeric.go
+3575	3576	source.go	punctuation.definition.begin.bracket.round.go
+3576	3577	source.go	constant.numeric.decimal.go
+3577	3578	source.go	keyword.other.unit.exponent.decimal.go
+3578	3579	source.go	constant.numeric.exponent.decimal.go
+3579	3580	source.go	punctuation.definition.end.bracket.round.go
+3581	3582	source.go
+3582	3584	source.go	keyword.control.go
+3584	3585	source.go
+3585	3592	source.go	variable.other.go
+3592	3593	source.go	punctuation.other.period.go
+3593	3598	source.go	entity.name.function.support.go
+3598	3599	source.go	punctuation.definition.begin.bracket.round.go
+3599	3600	source.go	punctuation.definition.end.bracket.round.go
+3600	3601	source.go
+3601	3602	source.go	punctuation.definition.begin.bracket.curly.go
+3603	3605	source.go
+3605	3606	source.go	variable.other.go
+3606	3607	source.go
+3607	3609	source.go	keyword.operator.assignment.go
+3609	3610	source.go
+3610	3613	source.go	constant.numeric.decimal.go
+3614	3615	source.go
+3615	3616	source.go	punctuation.definition.end.bracket.curly.go
+3617	3618	source.go
+3618	3621	source.go	keyword.var.go
+3621	3622	source.go
+3622	3623	source.go	variable.other.assignment.go
+3623	3624	source.go
+3624	3628	source.go	entity.name.type.go
+3629	3630	source.go
+3630	3634	source.go	variable.other.assignment.go
+3634	3635	source.go
+3635	3637	source.go	keyword.operator.assignment.go
+3637	3638	source.go
+3638	3642	source.go	entity.name.function.support.builtin.go
+3642	3643	source.go	punctuation.definition.begin.bracket.round.go
+3643	3647	source.go	keyword.channel.go
+3647	3648	source.go
+3648	3652	source.go	storage.type.boolean.go
+3652	3653	source.go	punctuation.definition.end.bracket.round.go
+3654	3655	source.go
+3655	3658	source.go	keyword.control.go
+3658	3659	source.go
+3659	3660	source.go	variable.other.assignment.go
+3660	3661	source.go
+3661	3663	source.go	keyword.operator.assignment.go
+3663	3664	source.go
+3664	3665	source.go	constant.numeric.decimal.go
+3665	3666	source.go	punctuation.terminator.go
+3666	3667	source.go
+3667	3668	source.go	variable.other.go
+3668	3669	source.go
+3669	3670	source.go	keyword.operator.comparison.go
+3670	3671	source.go
+3671	3672	source.go	variable.other.go
+3672	3673	source.go	punctuation.terminator.go
+3673	3674	source.go
+3674	3675	source.go	variable.other.go
+3675	3677	source.go	keyword.operator.increment.go
+3677	3678	source.go
+3678	3679	source.go	punctuation.definition.begin.bracket.curly.go
+3680	3682	source.go
+3682	3684	source.go	keyword.control.go
+3684	3685	source.go
+3685	3689	source.go	keyword.function.go
+3689	3690	source.go	punctuation.definition.begin.bracket.round.go
+3690	3691	source.go	punctuation.definition.end.bracket.round.go
+3691	3692	source.go
+3692	3693	source.go	punctuation.definition.begin.bracket.curly.go
+3694	3697	source.go
+3697	3700	source.go	keyword.var.go
+3700	3701	source.go
+3701	3702	source.go	variable.other.assignment.go
+3702	3703	source.go
+3703	3706	source.go	entity.name.type.any.go
+3706	3707	source.go
+3707	3708	source.go	keyword.operator.assignment.go
+3708	3709	source.go
+3709	3710	source.go	constant.numeric.decimal.go
+3711	3714	source.go
+3714	3717	source.go	keyword.control.go
+3717	3718	source.go
+3718	3719	source.go	variable.other.assignment.go
+3719	3720	source.go
+3720	3722	source.go	keyword.operator.assignment.go
+3722	3723	source.go
+3723	3724	source.go	constant.numeric.decimal.go
+3724	3725	source.go	punctuation.terminator.go
+3725	3726	source.go
+3726	3727	source.go	variable.other.go
+3727	3728	source.go
+3728	3729	source.go	keyword.operator.comparison.go
+3729	3730	source.go
+3730	3731	source.go	variable.other.go
+3731	3732	source.go	punctuation.terminator.go
+3732	3733	source.go
+3733	3734	source.go	variable.other.go
+3734	3736	source.go	keyword.operator.increment.go
+3736	3737	source.go
+3737	3738	source.go	punctuation.definition.begin.bracket.curly.go
+3739	3743	source.go
+3743	3745	source.go	keyword.control.go
+3745	3746	source.go
+3746	3747	source.go	variable.other.go
+3747	3748	source.go
+3748	3750	source.go	keyword.operator.comparison.go
+3750	3751	source.go
+3751	3754	source.go	constant.language.null.go
+3754	3755	source.go
+3755	3756	source.go	punctuation.definition.begin.bracket.curly.go
+3757	3762	source.go
+3762	3763	source.go	variable.other.assignment.go
+3763	3764	source.go
+3764	3765	source.go	keyword.operator.assignment.go
+3765	3766	source.go
+3766	3767	source.go	constant.numeric.decimal.go
+3768	3772	source.go
+3772	3773	source.go	punctuation.definition.end.bracket.curly.go
+3774	3778	source.go
+3778	3779	source.go	variable.other.go
+3779	3780	source.go	punctuation.other.period.go
+3780	3783	source.go	entity.name.function.support.go
+3783	3784	source.go	punctuation.definition.begin.bracket.round.go
+3784	3785	source.go	variable.other.go
+3785	3786	source.go	punctuation.definition.end.bracket.round.go
+3787	3791	source.go
+3791	3792	source.go	variable.other.assignment.go
+3792	3793	source.go
+3793	3794	source.go	keyword.operator.assignment.go
+3794	3795	source.go
+3795	3796	source.go	variable.other.go
+3796	3797	source.go	punctuation.other.period.go
+3797	3800	source.go	entity.name.function.support.go
+3800	3801	source.go	punctuation.definition.begin.bracket.round.go
+3801	3802	source.go	punctuation.definition.end.bracket.round.go
+3803	3807	source.go
+3807	3809	source.go	keyword.control.go
+3809	3810	source.go
+3810	3811	source.go	variable.other.go
+3811	3812	source.go
+3812	3814	source.go	keyword.operator.comparison.go
+3814	3815	source.go
+3815	3818	source.go	constant.language.null.go
+3818	3819	source.go
+3819	3821	source.go	keyword.operator.logical.go
+3821	3822	source.go
+3822	3823	source.go	variable.other.go
+3823	3824	source.go	punctuation.other.period.go
+3824	3825	source.go	punctuation.definition.begin.bracket.round.go
+3825	3828	source.go	storage.type.numeric.go
+3828	3829	source.go	punctuation.definition.end.bracket.round.go
+3829	3830	source.go
+3830	3832	source.go	keyword.operator.comparison.go
+3832	3833	source.go
+3833	3834	source.go	constant.numeric.decimal.go
+3834	3835	source.go
+3835	3836	source.go	punctuation.definition.begin.bracket.curly.go
+3837	3842	source.go
+3842	3843	source.go	variable.other.go
+3843	3844	source.go	punctuation.other.period.go
+3844	3850	source.go	entity.name.function.support.go
+3850	3851	source.go	punctuation.definition.begin.bracket.round.go
+3851	3852	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+3852	3866	source.go	string.quoted.double.go
+3866	3868	source.go	string.quoted.double.go	constant.other.placeholder.go
+3868	3869	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+3869	3870	source.go	punctuation.other.comma.go
+3870	3871	source.go
+3871	3872	source.go	variable.other.go
+3872	3873	source.go	punctuation.definition.end.bracket.round.go
+3874	3879	source.go
+3879	3884	source.go	keyword.control.go
+3885	3889	source.go
+3889	3890	source.go	punctuation.definition.end.bracket.curly.go
+3891	3894	source.go
+3894	3895	source.go	punctuation.definition.end.bracket.curly.go
+3896	3899	source.go
+3899	3903	source.go	variable.other.go
+3903	3904	source.go
+3904	3906	source.go	keyword.operator.channel.go
+3906	3907	source.go
+3907	3911	source.go	constant.language.boolean.go
+3912	3914	source.go
+3914	3915	source.go	punctuation.definition.end.bracket.curly.go
+3915	3916	source.go	punctuation.definition.begin.bracket.round.go
+3916	3917	source.go	punctuation.definition.end.bracket.round.go
+3918	3919	source.go
+3919	3920	source.go	punctuation.definition.end.bracket.curly.go
+3921	3922	source.go
+3922	3925	source.go	keyword.control.go
+3925	3926	source.go
+3926	3927	source.go	variable.other.assignment.go
+3927	3928	source.go
+3928	3930	source.go	keyword.operator.assignment.go
+3930	3931	source.go
+3931	3932	source.go	constant.numeric.decimal.go
+3932	3933	source.go	punctuation.terminator.go
+3933	3934	source.go
+3934	3935	source.go	variable.other.go
+3935	3936	source.go
+3936	3937	source.go	keyword.operator.comparison.go
+3937	3938	source.go
+3938	3939	source.go	variable.other.go
+3939	3940	source.go	punctuation.terminator.go
+3940	3941	source.go
+3941	3942	source.go	variable.other.go
+3942	3944	source.go	keyword.operator.increment.go
+3944	3945	source.go
+3945	3946	source.go	punctuation.definition.begin.bracket.curly.go
+3947	3949	source.go
+3949	3951	source.go	keyword.operator.channel.go
+3951	3955	source.go	variable.other.go
+3956	3957	source.go
+3957	3958	source.go	punctuation.definition.end.bracket.curly.go
+3959	3960	source.go	punctuation.definition.end.bracket.curly.go
+3962	3966	source.go	keyword.function.go
+3966	3967	source.go
+3967	3982	source.go	entity.name.function.go
+3982	3983	source.go	punctuation.definition.begin.bracket.round.go
+3983	3984	source.go	variable.parameter.go
+3984	3985	source.go
+3985	3986	source.go	keyword.operator.address.go
+3986	3993	source.go	entity.name.type.go
+3993	3994	source.go	punctuation.other.period.go
+3994	3995	source.go	entity.name.type.go
+3995	3996	source.go	punctuation.definition.end.bracket.round.go
+3996	3997	source.go
+3997	3998	source.go	punctuation.definition.begin.bracket.curly.go
+3999	4000	source.go
+4000	4015	source.go	entity.name.function.support.go
+4015	4016	source.go	punctuation.definition.begin.bracket.round.go
+4016	4017	source.go	variable.other.go
+4017	4018	source.go	punctuation.other.comma.go
+4018	4019	source.go
+4019	4033	source.go	entity.name.function.support.go
+4033	4034	source.go	punctuation.definition.begin.bracket.round.go
+4034	4036	source.go	constant.numeric.decimal.go
+4036	4037	source.go	punctuation.definition.end.bracket.round.go
+4037	4038	source.go	punctuation.definition.end.bracket.round.go
+4039	4040	source.go	punctuation.definition.end.bracket.curly.go
+4042	4046	source.go	keyword.function.go
+4046	4047	source.go
+4047	4060	source.go	entity.name.function.go
+4060	4061	source.go	punctuation.definition.begin.bracket.round.go
+4061	4062	source.go	variable.parameter.go
+4062	4063	source.go
+4063	4064	source.go	keyword.operator.address.go
+4064	4071	source.go	entity.name.type.go
+4071	4072	source.go	punctuation.other.period.go
+4072	4073	source.go	entity.name.type.go
+4073	4074	source.go	punctuation.definition.end.bracket.round.go
+4074	4075	source.go
+4075	4076	source.go	punctuation.definition.begin.bracket.curly.go
+4077	4078	source.go
+4078	4093	source.go	entity.name.function.support.go
+4093	4094	source.go	punctuation.definition.begin.bracket.round.go
+4094	4095	source.go	variable.other.go
+4095	4096	source.go	punctuation.other.comma.go
+4096	4097	source.go
+4097	4109	source.go	entity.name.function.support.go
+4109	4110	source.go	punctuation.definition.begin.bracket.round.go
+4110	4111	source.go	punctuation.definition.end.bracket.round.go
+4111	4112	source.go	punctuation.definition.end.bracket.round.go
+4113	4114	source.go	punctuation.definition.end.bracket.curly.go
+4116	4120	source.go	keyword.function.go
+4120	4121	source.go
+4121	4136	source.go	entity.name.function.go
+4136	4137	source.go	punctuation.definition.begin.bracket.round.go
+4137	4138	source.go	variable.parameter.go
+4138	4139	source.go
+4139	4140	source.go	keyword.operator.address.go
+4140	4147	source.go	entity.name.type.go
+4147	4148	source.go	punctuation.other.period.go
+4148	4149	source.go	entity.name.type.go
+4149	4150	source.go	punctuation.other.comma.go
+4150	4151	source.go
+4151	4152	source.go	variable.parameter.go
+4152	4153	source.go
+4153	4164	source.go	entity.name.type.go
+4164	4165	source.go	punctuation.definition.end.bracket.round.go
+4165	4166	source.go
+4166	4167	source.go	punctuation.definition.begin.bracket.curly.go
+4168	4169	source.go
+4169	4174	source.go	keyword.const.go
+4174	4175	source.go
+4175	4176	source.go	variable.other.constant.go
+4176	4177	source.go
+4177	4178	source.go	keyword.operator.assignment.go
+4178	4179	source.go
+4179	4181	source.go	constant.numeric.decimal.go
+4182	4183	source.go
+4183	4186	source.go	keyword.var.go
+4186	4187	source.go
+4187	4188	source.go	variable.other.assignment.go
+4188	4189	source.go
+4189	4192	source.go	storage.type.numeric.go
+4192	4193	source.go
+4193	4194	source.go	keyword.operator.assignment.go
+4194	4195	source.go
+4195	4196	source.go	constant.numeric.decimal.go
+4196	4197	source.go	keyword.other.unit.exponent.decimal.go
+4197	4198	source.go	constant.numeric.exponent.decimal.go
+4199	4200	source.go
+4200	4202	source.go	keyword.control.go
+4202	4203	source.go
+4203	4210	source.go	variable.other.go
+4210	4211	source.go	punctuation.other.period.go
+4211	4216	source.go	entity.name.function.support.go
+4216	4217	source.go	punctuation.definition.begin.bracket.round.go
+4217	4218	source.go	punctuation.definition.end.bracket.round.go
+4218	4219	source.go
+4219	4220	source.go	punctuation.definition.begin.bracket.curly.go
+4221	4223	source.go
+4223	4224	source.go	variable.other.assignment.go
+4224	4225	source.go
+4225	4226	source.go	keyword.operator.assignment.go
+4226	4227	source.go
+4227	4228	source.go	constant.numeric.decimal.go
+4228	4229	source.go	keyword.other.unit.exponent.decimal.go
+4229	4230	source.go	constant.numeric.exponent.decimal.go
+4231	4232	source.go
+4232	4233	source.go	punctuation.definition.end.bracket.curly.go
+4234	4235	source.go
+4235	4239	source.go	variable.other.assignment.go
+4239	4240	source.go
+4240	4242	source.go	keyword.operator.assignment.go
+4242	4243	source.go
+4243	4247	source.go	entity.name.function.support.builtin.go
+4247	4248	source.go	punctuation.definition.begin.bracket.round.go
+4248	4249	source.go	punctuation.definition.begin.bracket.square.go
+4249	4250	source.go	punctuation.definition.end.bracket.square.go
+4250	4255	source.go	storage.type.numeric.go
+4255	4256	source.go	punctuation.other.comma.go
+4256	4257	source.go
+4257	4258	source.go	variable.other.go
+4258	4259	source.go	punctuation.definition.end.bracket.round.go
+4260	4261	source.go
+4261	4264	source.go	keyword.var.go
+4264	4265	source.go
+4265	4269	source.go	variable.other.assignment.go
+4269	4270	source.go
+4270	4275	source.go	storage.type.numeric.go
+4276	4277	source.go
+4277	4280	source.go	keyword.var.go
+4280	4281	source.go
+4281	4283	source.go	variable.other.assignment.go
+4283	4284	source.go
+4284	4293	source.go	entity.name.type.go
+4294	4295	source.go
+4295	4301	source.go	variable.other.assignment.go
+4301	4302	source.go
+4302	4304	source.go	keyword.operator.assignment.go
+4304	4305	source.go
+4305	4309	source.go	keyword.function.go
+4309	4310	source.go	punctuation.definition.begin.bracket.round.go
+4310	4313	source.go	variable.parameter.go
+4313	4314	source.go
+4314	4317	source.go	storage.type.numeric.go
+4317	4318	source.go	punctuation.definition.end.bracket.round.go
+4318	4319	source.go
+4319	4320	source.go	punctuation.definition.begin.bracket.curly.go
+4321	4323	source.go
+4323	4329	source.go	variable.other.go
+4329	4330	source.go	punctuation.other.period.go
+4330	4338	source.go	entity.name.function.support.go
+4338	4339	source.go	punctuation.definition.begin.bracket.round.go
+4339	4340	source.go	keyword.operator.address.go
+4340	4344	source.go	variable.other.go
+4344	4345	source.go	punctuation.definition.begin.bracket.square.go
+4345	4348	source.go	variable.other.go
+4348	4349	source.go	punctuation.definition.end.bracket.square.go
+4349	4350	source.go	punctuation.other.comma.go
+4350	4351	source.go
+4351	4352	source.go	constant.numeric.decimal.go
+4352	4353	source.go	punctuation.definition.end.bracket.round.go
+4354	4356	source.go
+4356	4358	source.go	keyword.control.go
+4358	4359	source.go
+4359	4362	source.go	variable.other.go
+4362	4363	source.go
+4363	4365	source.go	keyword.operator.comparison.go
+4365	4366	source.go
+4366	4367	source.go	variable.other.go
+4367	4368	source.go	keyword.operator.arithmetic.go
+4368	4369	source.go	constant.numeric.decimal.go
+4369	4370	source.go
+4370	4371	source.go	punctuation.definition.begin.bracket.curly.go
+4372	4375	source.go
+4375	4381	source.go	variable.other.go
+4381	4382	source.go	punctuation.other.period.go
+4382	4392	source.go	entity.name.function.support.go
+4392	4393	source.go	punctuation.definition.begin.bracket.round.go
+4393	4394	source.go	keyword.operator.address.go
+4394	4398	source.go	variable.other.go
+4398	4399	source.go	punctuation.other.comma.go
+4399	4400	source.go
+4400	4401	source.go	constant.numeric.decimal.go
+4401	4402	source.go	punctuation.definition.end.bracket.round.go
+4403	4405	source.go
+4405	4406	source.go	punctuation.definition.end.bracket.curly.go
+4407	4408	source.go
+4408	4409	source.go	punctuation.definition.end.bracket.curly.go
+4411	4412	source.go
+4412	4414	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+4414	4435	source.go	comment.line.double-slash.go
+4436	4437	source.go
+4437	4440	source.go	keyword.control.go
+4440	4441	source.go
+4441	4442	source.go	variable.other.assignment.go
+4442	4443	source.go
+4443	4445	source.go	keyword.operator.assignment.go
+4445	4446	source.go
+4446	4447	source.go	constant.numeric.decimal.go
+4447	4448	source.go	punctuation.terminator.go
+4448	4449	source.go
+4449	4450	source.go	variable.other.go
+4450	4451	source.go
+4451	4452	source.go	keyword.operator.comparison.go
+4452	4453	source.go
+4453	4454	source.go	variable.other.go
+4454	4455	source.go	punctuation.terminator.go
+4455	4456	source.go
+4456	4457	source.go	variable.other.go
+4457	4459	source.go	keyword.operator.increment.go
+4459	4460	source.go
+4460	4461	source.go	punctuation.definition.begin.bracket.curly.go
+4462	4464	source.go
+4464	4466	source.go	variable.other.go
+4466	4467	source.go	punctuation.other.period.go
+4467	4470	source.go	entity.name.function.support.go
+4470	4471	source.go	punctuation.definition.begin.bracket.round.go
+4471	4472	source.go	constant.numeric.decimal.go
+4472	4473	source.go	punctuation.definition.end.bracket.round.go
+4474	4476	source.go
+4476	4478	source.go	keyword.control.go
+4478	4479	source.go
+4479	4483	source.go	keyword.function.go
+4483	4484	source.go	punctuation.definition.begin.bracket.round.go
+4484	4485	source.go	punctuation.definition.end.bracket.round.go
+4485	4486	source.go
+4486	4487	source.go	punctuation.definition.begin.bracket.curly.go
+4488	4491	source.go
+4491	4495	source.go	variable.other.assignment.go
+4495	4496	source.go
+4496	4498	source.go	keyword.operator.assignment.go
+4498	4499	source.go
+4499	4500	source.go	constant.numeric.decimal.go
+4501	4504	source.go
+4504	4507	source.go	keyword.control.go
+4507	4508	source.go
+4508	4514	source.go	variable.other.go
+4514	4515	source.go	punctuation.other.period.go
+4515	4524	source.go	entity.name.function.support.go
+4524	4525	source.go	punctuation.definition.begin.bracket.round.go
+4525	4526	source.go	keyword.operator.address.go
+4526	4530	source.go	variable.other.go
+4530	4531	source.go	punctuation.definition.end.bracket.round.go
+4531	4532	source.go
+4532	4534	source.go	keyword.operator.comparison.go
+4534	4535	source.go
+4535	4536	source.go	constant.numeric.decimal.go
+4536	4537	source.go
+4537	4538	source.go	punctuation.definition.begin.bracket.curly.go
+4539	4543	source.go
+4543	4546	source.go	variable.other.assignment.go
+4546	4547	source.go	punctuation.other.comma.go
+4547	4548	source.go
+4548	4550	source.go	variable.other.assignment.go
+4550	4551	source.go
+4551	4553	source.go	keyword.operator.assignment.go
+4553	4554	source.go
+4554	4555	source.go	variable.other.go
+4555	4556	source.go	punctuation.other.period.go
+4556	4563	source.go	entity.name.function.support.go
+4563	4564	source.go	punctuation.definition.begin.bracket.round.go
+4564	4565	source.go	punctuation.definition.end.bracket.round.go
+4566	4570	source.go
+4570	4572	source.go	keyword.control.go
+4572	4573	source.go
+4573	4575	source.go	variable.other.go
+4575	4576	source.go
+4576	4577	source.go	punctuation.definition.begin.bracket.curly.go
+4578	4583	source.go
+4583	4587	source.go	variable.other.assignment.go
+4587	4588	source.go
+4588	4589	source.go	keyword.operator.assignment.go
+4589	4590	source.go
+4590	4591	source.go	constant.numeric.decimal.go
+4592	4597	source.go
+4597	4603	source.go	entity.name.function.support.go
+4603	4604	source.go	punctuation.definition.begin.bracket.round.go
+4604	4607	source.go	variable.other.go
+4607	4608	source.go	punctuation.other.period.go
+4608	4609	source.go	punctuation.definition.begin.bracket.round.go
+4609	4612	source.go	storage.type.numeric.go
+4612	4613	source.go	punctuation.definition.end.bracket.round.go
+4613	4614	source.go	punctuation.definition.end.bracket.round.go
+4615	4619	source.go
+4619	4620	source.go	punctuation.definition.end.bracket.curly.go
+4620	4621	source.go
+4621	4625	source.go	keyword.control.go
+4625	4626	source.go
+4626	4627	source.go	punctuation.definition.begin.bracket.curly.go
+4628	4633	source.go
+4633	4635	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+4635	4656	source.go	comment.line.double-slash.go
+4657	4662	source.go
+4662	4664	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+4664	4692	source.go	comment.line.double-slash.go
+4693	4698	source.go
+4698	4700	source.go	keyword.control.go
+4700	4701	source.go
+4701	4705	source.go	variable.other.go
+4705	4707	source.go	keyword.operator.increment.go
+4707	4708	source.go	punctuation.terminator.go
+4708	4709	source.go
+4709	4713	source.go	variable.other.go
+4713	4714	source.go	keyword.operator.arithmetic.go
+4714	4717	source.go	constant.numeric.decimal.go
+4717	4718	source.go
+4718	4720	source.go	keyword.operator.comparison.go
+4720	4721	source.go
+4721	4722	source.go	constant.numeric.decimal.go
+4722	4723	source.go
+4723	4724	source.go	punctuation.definition.begin.bracket.curly.go
+4725	4731	source.go
+4731	4738	source.go	variable.other.go
+4738	4739	source.go	punctuation.other.period.go
+4739	4746	source.go	entity.name.function.support.go
+4746	4747	source.go	punctuation.definition.begin.bracket.round.go
+4747	4748	source.go	punctuation.definition.end.bracket.round.go
+4749	4754	source.go
+4754	4755	source.go	punctuation.definition.end.bracket.curly.go
+4756	4760	source.go
+4760	4761	source.go	punctuation.definition.end.bracket.curly.go
+4762	4765	source.go
+4765	4766	source.go	punctuation.definition.end.bracket.curly.go
+4767	4770	source.go
+4770	4772	source.go	variable.other.go
+4772	4773	source.go	punctuation.other.period.go
+4773	4777	source.go	entity.name.function.support.go
+4777	4778	source.go	punctuation.definition.begin.bracket.round.go
+4778	4779	source.go	punctuation.definition.end.bracket.round.go
+4780	4782	source.go
+4782	4783	source.go	punctuation.definition.end.bracket.curly.go
+4783	4784	source.go	punctuation.definition.begin.bracket.round.go
+4784	4785	source.go	punctuation.definition.end.bracket.round.go
+4786	4787	source.go
+4787	4788	source.go	punctuation.definition.end.bracket.curly.go
+4790	4791	source.go
+4791	4793	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+4793	4811	source.go	comment.line.double-slash.go
+4812	4813	source.go
+4813	4821	source.go	variable.other.assignment.go
+4821	4822	source.go
+4822	4824	source.go	keyword.operator.assignment.go
+4824	4825	source.go
+4825	4826	source.go	constant.numeric.decimal.go
+4827	4828	source.go
+4828	4830	source.go	variable.other.go
+4830	4831	source.go	punctuation.other.period.go
+4831	4834	source.go	entity.name.function.support.go
+4834	4835	source.go	punctuation.definition.begin.bracket.round.go
+4835	4836	source.go	constant.numeric.decimal.go
+4836	4837	source.go	punctuation.definition.end.bracket.round.go
+4838	4839	source.go
+4839	4841	source.go	keyword.control.go
+4841	4842	source.go
+4842	4846	source.go	keyword.function.go
+4846	4847	source.go	punctuation.definition.begin.bracket.round.go
+4847	4848	source.go	punctuation.definition.end.bracket.round.go
+4848	4849	source.go
+4849	4850	source.go	punctuation.definition.begin.bracket.curly.go
+4851	4853	source.go
+4853	4856	source.go	keyword.control.go
+4856	4857	source.go
+4857	4858	source.go	variable.other.assignment.go
+4858	4859	source.go
+4859	4861	source.go	keyword.operator.assignment.go
+4861	4862	source.go
+4862	4863	source.go	constant.numeric.decimal.go
+4863	4864	source.go	punctuation.terminator.go
+4864	4865	source.go
+4865	4866	source.go	variable.other.go
+4866	4867	source.go
+4867	4868	source.go	keyword.operator.comparison.go
+4868	4869	source.go
+4869	4870	source.go	variable.other.go
+4870	4871	source.go	punctuation.terminator.go
+4871	4872	source.go
+4872	4873	source.go	variable.other.go
+4873	4875	source.go	keyword.operator.increment.go
+4875	4876	source.go
+4876	4877	source.go	punctuation.definition.begin.bracket.curly.go
+4878	4881	source.go
+4881	4884	source.go	keyword.control.go
+4884	4885	source.go
+4885	4886	source.go	keyword.operator.logical.go
+4886	4887	source.go	variable.other.go
+4887	4888	source.go	punctuation.other.period.go
+4888	4896	source.go	entity.name.function.support.go
+4896	4897	source.go	punctuation.definition.begin.bracket.round.go
+4897	4898	source.go	variable.other.go
+4898	4899	source.go	punctuation.definition.end.bracket.round.go
+4899	4900	source.go
+4900	4901	source.go	punctuation.definition.begin.bracket.curly.go
+4902	4906	source.go
+4906	4908	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+4908	4931	source.go	comment.line.double-slash.go
+4932	4936	source.go
+4936	4943	source.go	variable.other.go
+4943	4944	source.go	punctuation.other.period.go
+4944	4951	source.go	entity.name.function.support.go
+4951	4952	source.go	punctuation.definition.begin.bracket.round.go
+4952	4953	source.go	punctuation.definition.end.bracket.round.go
+4954	4957	source.go
+4957	4958	source.go	punctuation.definition.end.bracket.curly.go
+4959	4962	source.go
+4962	4964	source.go	keyword.control.go
+4964	4965	source.go
+4965	4966	source.go	variable.other.go
+4966	4967	source.go	keyword.operator.arithmetic.go
+4967	4969	source.go	constant.numeric.decimal.go
+4969	4970	source.go
+4970	4972	source.go	keyword.operator.comparison.go
+4972	4973	source.go
+4973	4974	source.go	constant.numeric.decimal.go
+4974	4975	source.go
+4975	4976	source.go	punctuation.definition.begin.bracket.curly.go
+4977	4981	source.go
+4981	4984	source.go	variable.other.assignment.go
+4984	4985	source.go	punctuation.other.comma.go
+4985	4986	source.go
+4986	4988	source.go	variable.other.assignment.go
+4988	4989	source.go
+4989	4991	source.go	keyword.operator.assignment.go
+4991	4992	source.go
+4992	4993	source.go	variable.other.go
+4993	4994	source.go	punctuation.other.period.go
+4994	5001	source.go	entity.name.function.support.go
+5001	5002	source.go	punctuation.definition.begin.bracket.round.go
+5002	5003	source.go	punctuation.definition.end.bracket.round.go
+5004	5008	source.go
+5008	5010	source.go	keyword.control.go
+5010	5011	source.go
+5011	5013	source.go	variable.other.go
+5013	5014	source.go
+5014	5015	source.go	punctuation.definition.begin.bracket.curly.go
+5016	5021	source.go
+5021	5029	source.go	variable.other.go
+5029	5031	source.go	keyword.operator.increment.go
+5032	5037	source.go
+5037	5043	source.go	entity.name.function.support.go
+5043	5044	source.go	punctuation.definition.begin.bracket.round.go
+5044	5047	source.go	variable.other.go
+5047	5048	source.go	punctuation.other.period.go
+5048	5049	source.go	punctuation.definition.begin.bracket.round.go
+5049	5052	source.go	storage.type.numeric.go
+5052	5053	source.go	punctuation.definition.end.bracket.round.go
+5053	5054	source.go	punctuation.definition.end.bracket.round.go
+5055	5059	source.go
+5059	5060	source.go	punctuation.definition.end.bracket.curly.go
+5061	5064	source.go
+5064	5065	source.go	punctuation.definition.end.bracket.curly.go
+5066	5068	source.go
+5068	5069	source.go	punctuation.definition.end.bracket.curly.go
+5070	5072	source.go
+5072	5074	source.go	variable.other.go
+5074	5075	source.go	punctuation.other.period.go
+5075	5079	source.go	entity.name.function.support.go
+5079	5080	source.go	punctuation.definition.begin.bracket.round.go
+5080	5081	source.go	punctuation.definition.end.bracket.round.go
+5082	5083	source.go
+5083	5084	source.go	punctuation.definition.end.bracket.curly.go
+5084	5085	source.go	punctuation.definition.begin.bracket.round.go
+5085	5086	source.go	punctuation.definition.end.bracket.round.go
+5087	5088	source.go
+5088	5090	source.go	variable.other.go
+5090	5091	source.go	punctuation.other.period.go
+5091	5095	source.go	entity.name.function.support.go
+5095	5096	source.go	punctuation.definition.begin.bracket.round.go
+5096	5097	source.go	punctuation.definition.end.bracket.round.go
+5099	5100	source.go
+5100	5102	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+5102	5117	source.go	comment.line.double-slash.go
+5118	5119	source.go
+5119	5122	source.go	keyword.control.go
+5122	5123	source.go
+5123	5124	source.go	variable.other.assignment.go
+5124	5125	source.go	punctuation.other.comma.go
+5125	5126	source.go
+5126	5131	source.go	variable.other.assignment.go
+5131	5132	source.go
+5132	5134	source.go	keyword.operator.assignment.go
+5134	5135	source.go
+5135	5140	source.go	keyword.control.go
+5140	5141	source.go
+5141	5145	source.go	variable.other.go
+5145	5146	source.go
+5146	5147	source.go	punctuation.definition.begin.bracket.curly.go
+5148	5150	source.go
+5150	5152	source.go	keyword.control.go
+5152	5153	source.go
+5153	5158	source.go	variable.other.go
+5158	5159	source.go
+5159	5161	source.go	keyword.operator.comparison.go
+5161	5162	source.go
+5162	5163	source.go	constant.numeric.decimal.go
+5163	5164	source.go
+5164	5165	source.go	punctuation.definition.begin.bracket.curly.go
+5166	5169	source.go
+5169	5170	source.go	variable.other.go
+5170	5171	source.go	punctuation.other.period.go
+5171	5177	source.go	entity.name.function.support.go
+5177	5178	source.go	punctuation.definition.begin.bracket.round.go
+5178	5179	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+5179	5193	source.go	string.quoted.double.go
+5193	5195	source.go	string.quoted.double.go	constant.other.placeholder.go
+5195	5206	source.go	string.quoted.double.go
+5206	5208	source.go	string.quoted.double.go	constant.other.placeholder.go
+5208	5209	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+5209	5210	source.go	punctuation.other.comma.go
+5210	5211	source.go
+5211	5212	source.go	variable.other.go
+5212	5213	source.go	punctuation.other.comma.go
+5213	5214	source.go
+5214	5219	source.go	variable.other.go
+5219	5220	source.go	punctuation.definition.end.bracket.round.go
+5221	5223	source.go
+5223	5224	source.go	punctuation.definition.end.bracket.curly.go
+5225	5226	source.go
+5226	5227	source.go	punctuation.definition.end.bracket.curly.go
+5228	5229	source.go
+5229	5231	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+5231	5289	source.go	comment.line.double-slash.go
+5290	5291	source.go
+5291	5293	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+5293	5349	source.go	comment.line.double-slash.go
+5350	5351	source.go
+5351	5353	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+5353	5409	source.go	comment.line.double-slash.go
+5410	5411	source.go
+5411	5413	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+5413	5470	source.go	comment.line.double-slash.go
+5471	5472	source.go
+5472	5474	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+5474	5483	source.go	comment.line.double-slash.go
+5484	5485	source.go
+5485	5487	source.go	keyword.control.go
+5487	5488	source.go
+5488	5489	source.go	keyword.operator.logical.go
+5489	5496	source.go	variable.other.go
+5496	5497	source.go	punctuation.other.period.go
+5497	5502	source.go	entity.name.function.support.go
+5502	5503	source.go	punctuation.definition.begin.bracket.round.go
+5503	5504	source.go	punctuation.definition.end.bracket.round.go
+5504	5505	source.go
+5505	5507	source.go	keyword.operator.logical.go
+5507	5508	source.go
+5508	5516	source.go	variable.other.go
+5516	5517	source.go
+5517	5519	source.go	keyword.operator.comparison.go
+5519	5520	source.go
+5520	5521	source.go	constant.numeric.decimal.go
+5521	5522	source.go
+5522	5523	source.go	punctuation.definition.begin.bracket.curly.go
+5524	5526	source.go
+5526	5527	source.go	variable.other.go
+5527	5528	source.go	punctuation.other.period.go
+5528	5534	source.go	entity.name.function.support.go
+5534	5535	source.go	punctuation.definition.begin.bracket.round.go
+5535	5536	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+5536	5559	source.go	string.quoted.double.go
+5559	5560	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+5560	5561	source.go	punctuation.definition.end.bracket.round.go
+5562	5563	source.go
+5563	5564	source.go	punctuation.definition.end.bracket.curly.go
+5565	5566	source.go	punctuation.definition.end.bracket.curly.go
+5568	5572	source.go	keyword.function.go
+5572	5573	source.go
+5573	5584	source.go	entity.name.function.go
+5584	5585	source.go	punctuation.definition.begin.bracket.round.go
+5585	5586	source.go	variable.parameter.go
+5586	5587	source.go
+5587	5588	source.go	keyword.operator.address.go
+5588	5595	source.go	entity.name.type.go
+5595	5596	source.go	punctuation.other.period.go
+5596	5597	source.go	entity.name.type.go
+5597	5598	source.go	punctuation.definition.end.bracket.round.go
+5598	5599	source.go
+5599	5600	source.go	punctuation.definition.begin.bracket.curly.go
+5601	5602	source.go
+5602	5607	source.go	variable.other.assignment.go
+5607	5608	source.go
+5608	5610	source.go	keyword.operator.assignment.go
+5610	5611	source.go
+5611	5615	source.go	keyword.function.go
+5615	5616	source.go	punctuation.definition.begin.bracket.round.go
+5616	5617	source.go	punctuation.definition.end.bracket.round.go
+5617	5618	source.go
+5618	5619	source.go	punctuation.definition.begin.bracket.curly.go
+5620	5622	source.go
+5622	5624	source.go	keyword.control.go
+5624	5625	source.go
+5625	5632	source.go	entity.name.function.support.builtin.go
+5632	5633	source.go	punctuation.definition.begin.bracket.round.go
+5633	5634	source.go	punctuation.definition.end.bracket.round.go
+5634	5635	source.go
+5635	5637	source.go	keyword.operator.comparison.go
+5637	5638	source.go
+5638	5641	source.go	constant.language.null.go
+5641	5642	source.go
+5642	5643	source.go	punctuation.definition.begin.bracket.curly.go
+5644	5647	source.go
+5647	5648	source.go	variable.other.go
+5648	5649	source.go	punctuation.other.period.go
+5649	5654	source.go	entity.name.function.support.go
+5654	5655	source.go	punctuation.definition.begin.bracket.round.go
+5655	5656	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+5656	5670	source.go	string.quoted.double.go
+5670	5671	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+5671	5672	source.go	punctuation.definition.end.bracket.round.go
+5673	5675	source.go
+5675	5676	source.go	punctuation.definition.end.bracket.curly.go
+5677	5678	source.go
+5678	5679	source.go	punctuation.definition.end.bracket.curly.go
+5681	5682	source.go
+5682	5685	source.go	keyword.var.go
+5685	5686	source.go
+5686	5687	source.go	variable.other.assignment.go
+5687	5688	source.go
+5688	5689	source.go	keyword.operator.address.go
+5689	5693	source.go	entity.name.type.go
+5694	5695	source.go
+5695	5696	source.go	variable.other.go
+5696	5697	source.go	punctuation.other.period.go
+5697	5700	source.go	entity.name.function.support.go
+5700	5701	source.go	punctuation.definition.begin.bracket.round.go
+5701	5702	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+5702	5705	source.go	string.quoted.double.go
+5705	5706	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+5706	5707	source.go	punctuation.other.comma.go
+5707	5708	source.go
+5708	5712	source.go	keyword.function.go
+5712	5713	source.go	punctuation.definition.begin.bracket.round.go
+5713	5714	source.go	variable.parameter.go
+5714	5715	source.go
+5715	5716	source.go	keyword.operator.address.go
+5716	5723	source.go	entity.name.type.go
+5723	5724	source.go	punctuation.other.period.go
+5724	5725	source.go	entity.name.type.go
+5725	5726	source.go	punctuation.definition.end.bracket.round.go
+5726	5727	source.go
+5727	5728	source.go	punctuation.definition.begin.bracket.curly.go
+5729	5731	source.go
+5731	5736	source.go	keyword.control.go
+5736	5737	source.go
+5737	5742	source.go	entity.name.function.support.go
+5742	5743	source.go	punctuation.definition.begin.bracket.round.go
+5743	5744	source.go	punctuation.definition.end.bracket.round.go
+5745	5747	source.go
+5747	5749	source.go	keyword.control.go
+5749	5750	source.go
+5750	5751	source.go	variable.other.go
+5751	5752	source.go	punctuation.other.period.go
+5752	5755	source.go	entity.name.function.support.go
+5755	5756	source.go	punctuation.definition.begin.bracket.round.go
+5756	5757	source.go	punctuation.definition.end.bracket.round.go
+5757	5758	source.go
+5758	5760	source.go	keyword.operator.comparison.go
+5760	5761	source.go
+5761	5764	source.go	constant.language.null.go
+5764	5765	source.go
+5765	5766	source.go	punctuation.definition.begin.bracket.curly.go
+5767	5770	source.go
+5770	5771	source.go	variable.other.go
+5771	5772	source.go	punctuation.other.period.go
+5772	5777	source.go	entity.name.function.support.go
+5777	5778	source.go	punctuation.definition.begin.bracket.round.go
+5778	5779	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+5779	5793	source.go	string.quoted.double.go
+5793	5794	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+5794	5795	source.go	punctuation.definition.end.bracket.round.go
+5796	5798	source.go
+5798	5799	source.go	punctuation.definition.end.bracket.curly.go
+5800	5802	source.go
+5802	5803	source.go	variable.other.go
+5803	5804	source.go	punctuation.other.period.go
+5804	5809	source.go	entity.name.function.support.go
+5809	5810	source.go	punctuation.definition.begin.bracket.round.go
+5810	5811	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+5811	5839	source.go	string.quoted.double.go
+5839	5840	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+5840	5841	source.go	punctuation.definition.end.bracket.round.go
+5842	5843	source.go
+5843	5844	source.go	punctuation.definition.end.bracket.curly.go
+5844	5845	source.go	punctuation.definition.end.bracket.round.go
+5846	5847	source.go
+5847	5848	source.go	variable.other.go
+5848	5849	source.go	punctuation.other.period.go
+5849	5852	source.go	entity.name.function.support.go
+5852	5853	source.go	punctuation.definition.begin.bracket.round.go
+5853	5854	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+5854	5857	source.go	string.quoted.double.go
+5857	5858	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+5858	5859	source.go	punctuation.other.comma.go
+5859	5860	source.go
+5860	5864	source.go	keyword.function.go
+5864	5865	source.go	punctuation.definition.begin.bracket.round.go
+5865	5866	source.go	variable.parameter.go
+5866	5867	source.go
+5867	5868	source.go	keyword.operator.address.go
+5868	5875	source.go	entity.name.type.go
+5875	5876	source.go	punctuation.other.period.go
+5876	5877	source.go	entity.name.type.go
+5877	5878	source.go	punctuation.definition.end.bracket.round.go
+5878	5879	source.go
+5879	5880	source.go	punctuation.definition.begin.bracket.curly.go
+5881	5883	source.go
+5883	5888	source.go	keyword.control.go
+5888	5889	source.go
+5889	5894	source.go	entity.name.function.support.go
+5894	5895	source.go	punctuation.definition.begin.bracket.round.go
+5895	5896	source.go	punctuation.definition.end.bracket.round.go
+5897	5899	source.go
+5899	5900	source.go	variable.other.go
+5900	5901	source.go	punctuation.other.period.go
+5901	5904	source.go	entity.name.function.support.go
+5904	5905	source.go	punctuation.definition.begin.bracket.round.go
+5905	5906	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+5906	5907	source.go	string.quoted.double.go
+5907	5908	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+5908	5909	source.go	punctuation.definition.end.bracket.round.go
+5910	5912	source.go
+5912	5913	source.go	variable.other.go
+5913	5914	source.go	punctuation.other.period.go
+5914	5919	source.go	entity.name.function.support.go
+5919	5920	source.go	punctuation.definition.begin.bracket.round.go
+5920	5921	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+5921	5949	source.go	string.quoted.double.go
+5949	5950	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+5950	5951	source.go	punctuation.definition.end.bracket.round.go
+5952	5953	source.go
+5953	5954	source.go	punctuation.definition.end.bracket.curly.go
+5954	5955	source.go	punctuation.definition.end.bracket.round.go
+5956	5957	source.go	punctuation.definition.end.bracket.curly.go
+5959	5963	source.go	keyword.function.go
+5963	5964	source.go
+5964	5977	source.go	entity.name.function.go
+5977	5978	source.go	punctuation.definition.begin.bracket.round.go
+5978	5979	source.go	variable.parameter.go
+5979	5980	source.go
+5980	5981	source.go	keyword.operator.address.go
+5981	5988	source.go	entity.name.type.go
+5988	5989	source.go	punctuation.other.period.go
+5989	5990	source.go	entity.name.type.go
+5990	5991	source.go	punctuation.definition.end.bracket.round.go
+5991	5992	source.go
+5992	5993	source.go	punctuation.definition.begin.bracket.curly.go
+5994	5995	source.go
+5995	5998	source.go	keyword.var.go
+5998	5999	source.go
+5999	6000	source.go	variable.other.assignment.go
+6000	6001	source.go
+6001	6005	source.go	entity.name.type.go
+6006	6007	source.go
+6007	6008	source.go	variable.other.go
+6008	6009	source.go	punctuation.other.period.go
+6009	6020	source.go	entity.name.function.support.go
+6020	6021	source.go	punctuation.definition.begin.bracket.round.go
+6021	6025	source.go	keyword.function.go
+6025	6026	source.go	punctuation.definition.begin.bracket.round.go
+6026	6028	source.go	variable.parameter.go
+6028	6029	source.go
+6029	6030	source.go	keyword.operator.address.go
+6030	6037	source.go	entity.name.type.go
+6037	6038	source.go	punctuation.other.period.go
+6038	6040	source.go	entity.name.type.go
+6040	6041	source.go	punctuation.definition.end.bracket.round.go
+6041	6042	source.go
+6042	6043	source.go	punctuation.definition.begin.bracket.curly.go
+6044	6046	source.go
+6046	6049	source.go	keyword.control.go
+6049	6050	source.go
+6050	6052	source.go	variable.other.go
+6052	6053	source.go	punctuation.other.period.go
+6053	6057	source.go	entity.name.function.support.go
+6057	6058	source.go	punctuation.definition.begin.bracket.round.go
+6058	6059	source.go	punctuation.definition.end.bracket.round.go
+6059	6060	source.go
+6060	6061	source.go	punctuation.definition.begin.bracket.curly.go
+6062	6065	source.go
+6065	6066	source.go	variable.other.go
+6066	6067	source.go	punctuation.other.period.go
+6067	6070	source.go	entity.name.function.support.go
+6070	6071	source.go	punctuation.definition.begin.bracket.round.go
+6071	6072	source.go	constant.numeric.decimal.go
+6072	6073	source.go	punctuation.definition.end.bracket.round.go
+6074	6077	source.go
+6077	6078	source.go	variable.other.go
+6078	6079	source.go	punctuation.other.period.go
+6079	6082	source.go	entity.name.function.support.go
+6082	6083	source.go	punctuation.definition.begin.bracket.round.go
+6083	6084	source.go	punctuation.definition.end.bracket.round.go
+6085	6087	source.go
+6087	6088	source.go	punctuation.definition.end.bracket.curly.go
+6089	6090	source.go
+6090	6091	source.go	punctuation.definition.end.bracket.curly.go
+6091	6092	source.go	punctuation.definition.end.bracket.round.go
+6093	6094	source.go	punctuation.definition.end.bracket.curly.go
+6096	6100	source.go	keyword.function.go
+6100	6101	source.go
+6101	6122	source.go	entity.name.function.go
+6122	6123	source.go	punctuation.definition.begin.bracket.round.go
+6123	6124	source.go	variable.parameter.go
+6124	6125	source.go
+6125	6126	source.go	keyword.operator.address.go
+6126	6133	source.go	entity.name.type.go
+6133	6134	source.go	punctuation.other.period.go
+6134	6135	source.go	entity.name.type.go
+6135	6136	source.go	punctuation.definition.end.bracket.round.go
+6136	6137	source.go
+6137	6138	source.go	punctuation.definition.begin.bracket.curly.go
+6139	6140	source.go
+6140	6143	source.go	keyword.var.go
+6143	6144	source.go
+6144	6145	source.go	variable.other.assignment.go
+6145	6146	source.go
+6146	6150	source.go	entity.name.type.go
+6151	6152	source.go
+6152	6153	source.go	variable.other.go
+6153	6154	source.go	punctuation.other.period.go
+6154	6165	source.go	entity.name.function.support.go
+6165	6166	source.go	punctuation.definition.begin.bracket.round.go
+6166	6170	source.go	keyword.function.go
+6170	6171	source.go	punctuation.definition.begin.bracket.round.go
+6171	6173	source.go	variable.parameter.go
+6173	6174	source.go
+6174	6175	source.go	keyword.operator.address.go
+6175	6182	source.go	entity.name.type.go
+6182	6183	source.go	punctuation.other.period.go
+6183	6185	source.go	entity.name.type.go
+6185	6186	source.go	punctuation.definition.end.bracket.round.go
+6186	6187	source.go
+6187	6188	source.go	punctuation.definition.begin.bracket.curly.go
+6189	6191	source.go
+6191	6194	source.go	keyword.control.go
+6194	6195	source.go
+6195	6197	source.go	variable.other.go
+6197	6198	source.go	punctuation.other.period.go
+6198	6202	source.go	entity.name.function.support.go
+6202	6203	source.go	punctuation.definition.begin.bracket.round.go
+6203	6204	source.go	punctuation.definition.end.bracket.round.go
+6204	6205	source.go
+6205	6206	source.go	punctuation.definition.begin.bracket.curly.go
+6207	6210	source.go
+6210	6211	source.go	variable.other.assignment.go
+6211	6212	source.go
+6212	6213	source.go	keyword.operator.assignment.go
+6213	6214	source.go
+6214	6215	source.go	variable.other.go
+6215	6216	source.go	punctuation.other.period.go
+6216	6219	source.go	entity.name.function.support.go
+6219	6220	source.go	punctuation.definition.begin.bracket.round.go
+6220	6221	source.go	punctuation.definition.end.bracket.round.go
+6222	6224	source.go
+6224	6225	source.go	punctuation.definition.end.bracket.curly.go
+6226	6227	source.go
+6227	6228	source.go	punctuation.definition.end.bracket.curly.go
+6228	6229	source.go	punctuation.definition.end.bracket.round.go
+6230	6231	source.go	punctuation.definition.end.bracket.curly.go
+6233	6237	source.go	keyword.function.go
+6237	6238	source.go
+6238	6259	source.go	entity.name.function.go
+6259	6260	source.go	punctuation.definition.begin.bracket.round.go
+6260	6261	source.go	variable.parameter.go
+6261	6262	source.go
+6262	6263	source.go	keyword.operator.address.go
+6263	6270	source.go	entity.name.type.go
+6270	6271	source.go	punctuation.other.period.go
+6271	6272	source.go	entity.name.type.go
+6272	6273	source.go	punctuation.definition.end.bracket.round.go
+6273	6274	source.go
+6274	6275	source.go	punctuation.definition.begin.bracket.curly.go
+6276	6277	source.go
+6277	6280	source.go	keyword.var.go
+6280	6281	source.go
+6281	6282	source.go	variable.other.assignment.go
+6282	6283	source.go
+6283	6287	source.go	entity.name.type.go
+6288	6289	source.go
+6289	6290	source.go	variable.other.go
+6290	6291	source.go	punctuation.other.period.go
+6291	6302	source.go	entity.name.function.support.go
+6302	6303	source.go	punctuation.definition.begin.bracket.round.go
+6303	6307	source.go	keyword.function.go
+6307	6308	source.go	punctuation.definition.begin.bracket.round.go
+6308	6310	source.go	variable.parameter.go
+6310	6311	source.go
+6311	6312	source.go	keyword.operator.address.go
+6312	6319	source.go	entity.name.type.go
+6319	6320	source.go	punctuation.other.period.go
+6320	6322	source.go	entity.name.type.go
+6322	6323	source.go	punctuation.definition.end.bracket.round.go
+6323	6324	source.go
+6324	6325	source.go	punctuation.definition.begin.bracket.curly.go
+6326	6328	source.go
+6328	6331	source.go	keyword.control.go
+6331	6332	source.go
+6332	6334	source.go	variable.other.go
+6334	6335	source.go	punctuation.other.period.go
+6335	6339	source.go	entity.name.function.support.go
+6339	6340	source.go	punctuation.definition.begin.bracket.round.go
+6340	6341	source.go	punctuation.definition.end.bracket.round.go
+6341	6342	source.go
+6342	6343	source.go	punctuation.definition.begin.bracket.curly.go
+6344	6347	source.go
+6347	6350	source.go	keyword.control.go
+6350	6351	source.go
+6351	6352	source.go	variable.other.assignment.go
+6352	6353	source.go
+6353	6355	source.go	keyword.operator.assignment.go
+6355	6356	source.go
+6356	6357	source.go	constant.numeric.decimal.go
+6357	6358	source.go	punctuation.terminator.go
+6358	6359	source.go
+6359	6360	source.go	variable.other.go
+6360	6361	source.go
+6361	6362	source.go	keyword.operator.comparison.go
+6362	6363	source.go
+6363	6366	source.go	constant.numeric.decimal.go
+6366	6367	source.go	punctuation.terminator.go
+6367	6368	source.go
+6368	6369	source.go	variable.other.go
+6369	6371	source.go	keyword.operator.increment.go
+6371	6372	source.go
+6372	6373	source.go	punctuation.definition.begin.bracket.curly.go
+6374	6378	source.go
+6378	6379	source.go	variable.other.go
+6379	6380	source.go	punctuation.other.period.go
+6380	6383	source.go	entity.name.function.support.go
+6383	6384	source.go	punctuation.definition.begin.bracket.round.go
+6384	6385	source.go	constant.numeric.decimal.go
+6385	6386	source.go	punctuation.definition.end.bracket.round.go
+6387	6390	source.go
+6390	6391	source.go	punctuation.definition.end.bracket.curly.go
+6392	6395	source.go
+6395	6398	source.go	keyword.control.go
+6398	6399	source.go
+6399	6400	source.go	variable.other.assignment.go
+6400	6401	source.go
+6401	6403	source.go	keyword.operator.assignment.go
+6403	6404	source.go
+6404	6405	source.go	constant.numeric.decimal.go
+6405	6406	source.go	punctuation.terminator.go
+6406	6407	source.go
+6407	6408	source.go	variable.other.go
+6408	6409	source.go
+6409	6410	source.go	keyword.operator.comparison.go
+6410	6411	source.go
+6411	6414	source.go	constant.numeric.decimal.go
+6414	6415	source.go	punctuation.terminator.go
+6415	6416	source.go
+6416	6417	source.go	variable.other.go
+6417	6419	source.go	keyword.operator.increment.go
+6419	6420	source.go
+6420	6421	source.go	punctuation.definition.begin.bracket.curly.go
+6422	6426	source.go
+6426	6427	source.go	variable.other.go
+6427	6428	source.go	punctuation.other.period.go
+6428	6431	source.go	entity.name.function.support.go
+6431	6432	source.go	punctuation.definition.begin.bracket.round.go
+6432	6433	source.go	punctuation.definition.end.bracket.round.go
+6434	6437	source.go
+6437	6438	source.go	punctuation.definition.end.bracket.curly.go
+6439	6441	source.go
+6441	6442	source.go	punctuation.definition.end.bracket.curly.go
+6443	6444	source.go
+6444	6445	source.go	punctuation.definition.end.bracket.curly.go
+6445	6446	source.go	punctuation.definition.end.bracket.round.go
+6447	6448	source.go	punctuation.definition.end.bracket.curly.go
+6450	6452	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+6452	6517	source.go	comment.line.double-slash.go
+6518	6520	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+6520	6535	source.go	comment.line.double-slash.go
+6536	6540	source.go	keyword.function.go
+6540	6541	source.go
+6541	6564	source.go	entity.name.function.go
+6564	6565	source.go	punctuation.definition.begin.bracket.round.go
+6565	6566	source.go	variable.parameter.go
+6566	6567	source.go
+6567	6568	source.go	keyword.operator.address.go
+6568	6575	source.go	entity.name.type.go
+6575	6576	source.go	punctuation.other.period.go
+6576	6577	source.go	entity.name.type.go
+6577	6578	source.go	punctuation.definition.end.bracket.round.go
+6578	6579	source.go
+6579	6580	source.go	punctuation.definition.begin.bracket.curly.go
+6581	6582	source.go
+6582	6585	source.go	keyword.var.go
+6585	6586	source.go
+6586	6587	source.go	variable.other.assignment.go
+6587	6588	source.go
+6588	6592	source.go	entity.name.type.go
+6593	6594	source.go
+6594	6599	source.go	variable.other.assignment.go
+6599	6600	source.go
+6600	6602	source.go	keyword.operator.assignment.go
+6602	6603	source.go
+6603	6606	source.go	constant.numeric.decimal.go
+6607	6608	source.go
+6608	6610	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+6610	6681	source.go	comment.line.double-slash.go
+6682	6683	source.go
+6683	6685	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+6685	6744	source.go	comment.line.double-slash.go
+6745	6746	source.go
+6746	6758	source.go	variable.other.assignment.go
+6758	6759	source.go
+6759	6761	source.go	keyword.operator.assignment.go
+6761	6762	source.go
+6762	6767	source.go	variable.other.go
+6767	6768	source.go
+6768	6769	source.go	keyword.operator.arithmetic.go
+6769	6770	source.go
+6770	6773	source.go	storage.type.numeric.go
+6773	6774	source.go	punctuation.definition.begin.bracket.round.go
+6774	6781	source.go	storage.type.numeric.go
+6781	6782	source.go	punctuation.definition.begin.bracket.round.go
+6782	6787	source.go	variable.other.go
+6787	6788	source.go	punctuation.definition.end.bracket.round.go
+6788	6789	source.go	keyword.operator.arithmetic.go
+6789	6790	source.go	constant.numeric.decimal.go
+6790	6791	source.go	constant.numeric.decimal.point.go
+6791	6793	source.go	constant.numeric.decimal.go
+6793	6794	source.go	punctuation.definition.end.bracket.round.go
+6795	6796	source.go
+6796	6797	source.go	variable.other.go
+6797	6798	source.go	punctuation.other.period.go
+6798	6809	source.go	entity.name.function.support.go
+6809	6810	source.go	punctuation.definition.begin.bracket.round.go
+6810	6814	source.go	keyword.function.go
+6814	6815	source.go	punctuation.definition.begin.bracket.round.go
+6815	6817	source.go	variable.parameter.go
+6817	6818	source.go
+6818	6819	source.go	keyword.operator.address.go
+6819	6826	source.go	entity.name.type.go
+6826	6827	source.go	punctuation.other.period.go
+6827	6829	source.go	entity.name.type.go
+6829	6830	source.go	punctuation.definition.end.bracket.round.go
+6830	6831	source.go
+6831	6832	source.go	punctuation.definition.begin.bracket.curly.go
+6833	6835	source.go
+6835	6838	source.go	keyword.control.go
+6838	6839	source.go
+6839	6841	source.go	variable.other.go
+6841	6842	source.go	punctuation.other.period.go
+6842	6846	source.go	entity.name.function.support.go
+6846	6847	source.go	punctuation.definition.begin.bracket.round.go
+6847	6848	source.go	punctuation.definition.end.bracket.round.go
+6848	6849	source.go
+6849	6850	source.go	punctuation.definition.begin.bracket.curly.go
+6851	6854	source.go
+6854	6857	source.go	keyword.control.go
+6857	6858	source.go
+6858	6859	source.go	variable.other.assignment.go
+6859	6860	source.go
+6860	6862	source.go	keyword.operator.assignment.go
+6862	6863	source.go
+6863	6864	source.go	constant.numeric.decimal.go
+6864	6865	source.go	punctuation.terminator.go
+6865	6866	source.go
+6866	6867	source.go	variable.other.go
+6867	6868	source.go
+6868	6869	source.go	keyword.operator.comparison.go
+6869	6870	source.go
+6870	6882	source.go	variable.other.go
+6882	6883	source.go	punctuation.terminator.go
+6883	6884	source.go
+6884	6885	source.go	variable.other.go
+6885	6887	source.go	keyword.operator.increment.go
+6887	6888	source.go
+6888	6889	source.go	punctuation.definition.begin.bracket.curly.go
+6890	6894	source.go
+6894	6895	source.go	variable.other.go
+6895	6896	source.go	punctuation.other.period.go
+6896	6899	source.go	entity.name.function.support.go
+6899	6900	source.go	punctuation.definition.begin.bracket.round.go
+6900	6901	source.go	constant.numeric.decimal.go
+6901	6902	source.go	punctuation.definition.end.bracket.round.go
+6903	6906	source.go
+6906	6907	source.go	punctuation.definition.end.bracket.curly.go
+6908	6911	source.go
+6911	6914	source.go	keyword.control.go
+6914	6915	source.go
+6915	6916	source.go	variable.other.assignment.go
+6916	6917	source.go
+6917	6919	source.go	keyword.operator.assignment.go
+6919	6920	source.go
+6920	6921	source.go	constant.numeric.decimal.go
+6921	6922	source.go	punctuation.terminator.go
+6922	6923	source.go
+6923	6924	source.go	variable.other.go
+6924	6925	source.go
+6925	6926	source.go	keyword.operator.comparison.go
+6926	6927	source.go
+6927	6932	source.go	variable.other.go
+6932	6933	source.go	punctuation.terminator.go
+6933	6934	source.go
+6934	6935	source.go	variable.other.go
+6935	6937	source.go	keyword.operator.increment.go
+6937	6938	source.go
+6938	6939	source.go	punctuation.definition.begin.bracket.curly.go
+6940	6944	source.go
+6944	6945	source.go	variable.other.go
+6945	6946	source.go	punctuation.other.period.go
+6946	6949	source.go	entity.name.function.support.go
+6949	6950	source.go	punctuation.definition.begin.bracket.round.go
+6950	6951	source.go	punctuation.definition.end.bracket.round.go
+6952	6955	source.go
+6955	6956	source.go	punctuation.definition.end.bracket.curly.go
+6957	6959	source.go
+6959	6960	source.go	punctuation.definition.end.bracket.curly.go
+6961	6962	source.go
+6962	6963	source.go	punctuation.definition.end.bracket.curly.go
+6963	6964	source.go	punctuation.definition.end.bracket.round.go
+6965	6966	source.go	punctuation.definition.end.bracket.curly.go
+6968	6971	source.go	keyword.var.go
+6971	6972	source.go
+6972	6982	source.go	variable.other.assignment.go
+6982	6983	source.go
+6983	6986	source.go	entity.name.type.any.go
+6988	6992	source.go	keyword.function.go
+6992	6993	source.go
+6993	7009	source.go	entity.name.function.go
+7009	7010	source.go	punctuation.definition.begin.bracket.round.go
+7010	7011	source.go	variable.parameter.go
+7011	7012	source.go
+7012	7013	source.go	keyword.operator.address.go
+7013	7020	source.go	entity.name.type.go
+7020	7021	source.go	punctuation.other.period.go
+7021	7022	source.go	entity.name.type.go
+7022	7023	source.go	punctuation.definition.end.bracket.round.go
+7023	7024	source.go
+7024	7025	source.go	punctuation.definition.begin.bracket.curly.go
+7026	7027	source.go
+7027	7029	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+7029	7049	source.go	comment.line.double-slash.go
+7050	7051	source.go
+7051	7056	source.go	keyword.control.go
+7056	7057	source.go
+7057	7062	source.go	variable.other.go
+7062	7063	source.go	punctuation.other.period.go
+7063	7075	source.go	entity.name.function.support.go
+7075	7076	source.go	punctuation.definition.begin.bracket.round.go
+7076	7081	source.go	variable.other.go
+7081	7082	source.go	punctuation.other.period.go
+7082	7094	source.go	entity.name.function.support.go
+7094	7095	source.go	punctuation.definition.begin.bracket.round.go
+7095	7096	source.go	keyword.operator.arithmetic.go
+7096	7097	source.go	constant.numeric.decimal.go
+7097	7098	source.go	punctuation.definition.end.bracket.round.go
+7098	7099	source.go	punctuation.definition.end.bracket.round.go
+7101	7102	source.go
+7102	7105	source.go	keyword.var.go
+7105	7106	source.go
+7106	7112	source.go	variable.other.assignment.go
+7112	7113	source.go
+7113	7120	source.go	entity.name.type.go
+7120	7121	source.go	punctuation.other.period.go
+7121	7129	source.go	entity.name.type.go
+7130	7131	source.go
+7131	7134	source.go	keyword.var.go
+7134	7135	source.go
+7135	7141	source.go	variable.other.assignment.go
+7141	7142	source.go
+7142	7143	source.go	punctuation.definition.begin.bracket.square.go
+7143	7144	source.go	punctuation.definition.end.bracket.square.go
+7144	7150	source.go	storage.type.numeric.go
+7152	7153	source.go
+7153	7156	source.go	keyword.var.go
+7156	7157	source.go
+7157	7158	source.go	variable.other.assignment.go
+7158	7159	source.go
+7159	7163	source.go	entity.name.type.go
+7164	7165	source.go
+7165	7168	source.go	keyword.control.go
+7168	7169	source.go
+7169	7170	source.go	variable.other.assignment.go
+7170	7171	source.go
+7171	7173	source.go	keyword.operator.assignment.go
+7173	7174	source.go
+7174	7175	source.go	constant.numeric.decimal.go
+7175	7176	source.go	punctuation.terminator.go
+7176	7177	source.go
+7177	7178	source.go	variable.other.go
+7178	7179	source.go
+7179	7180	source.go	keyword.operator.comparison.go
+7180	7181	source.go
+7181	7182	source.go	variable.other.go
+7182	7183	source.go	punctuation.other.period.go
+7183	7184	source.go	variable.other.go
+7184	7185	source.go	punctuation.terminator.go
+7185	7186	source.go
+7186	7187	source.go	variable.other.go
+7187	7189	source.go	keyword.operator.increment.go
+7189	7190	source.go
+7190	7191	source.go	punctuation.definition.begin.bracket.curly.go
+7192	7194	source.go
+7194	7196	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+7196	7237	source.go	comment.line.double-slash.go
+7238	7240	source.go
+7240	7245	source.go	keyword.const.go
+7245	7246	source.go
+7246	7247	source.go	variable.other.constant.go
+7247	7248	source.go
+7248	7249	source.go	keyword.operator.assignment.go
+7249	7250	source.go
+7250	7256	source.go	constant.numeric.decimal.go
+7257	7259	source.go
+7259	7262	source.go	keyword.var.go
+7262	7263	source.go
+7263	7267	source.go	variable.other.assignment.go
+7267	7268	source.go
+7268	7271	source.go	entity.name.type.any.go
+7271	7272	source.go
+7272	7273	source.go	keyword.operator.assignment.go
+7273	7274	source.go
+7274	7276	source.go	constant.numeric.decimal.go
+7277	7279	source.go
+7279	7282	source.go	keyword.control.go
+7282	7283	source.go
+7283	7284	source.go	variable.other.assignment.go
+7284	7285	source.go
+7285	7287	source.go	keyword.operator.assignment.go
+7287	7288	source.go
+7288	7289	source.go	constant.numeric.decimal.go
+7289	7290	source.go	punctuation.terminator.go
+7290	7291	source.go
+7291	7292	source.go	variable.other.go
+7292	7293	source.go
+7293	7294	source.go	keyword.operator.comparison.go
+7294	7295	source.go
+7295	7296	source.go	variable.other.go
+7296	7297	source.go	punctuation.terminator.go
+7297	7298	source.go
+7298	7299	source.go	variable.other.go
+7299	7301	source.go	keyword.operator.increment.go
+7301	7302	source.go
+7302	7303	source.go	punctuation.definition.begin.bracket.curly.go
+7304	7307	source.go
+7307	7308	source.go	variable.other.go
+7308	7309	source.go	punctuation.other.period.go
+7309	7312	source.go	entity.name.function.support.go
+7312	7313	source.go	punctuation.definition.begin.bracket.round.go
+7313	7317	source.go	variable.other.go
+7317	7318	source.go	punctuation.definition.end.bracket.round.go
+7319	7321	source.go
+7321	7322	source.go	punctuation.definition.end.bracket.curly.go
+7323	7325	source.go
+7325	7327	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+7327	7336	source.go	comment.line.double-slash.go
+7337	7339	source.go
+7339	7346	source.go	variable.other.go
+7346	7347	source.go	punctuation.other.period.go
+7347	7349	source.go	entity.name.function.support.go
+7349	7350	source.go	punctuation.definition.begin.bracket.round.go
+7350	7351	source.go	punctuation.definition.end.bracket.round.go
+7352	7354	source.go
+7354	7356	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+7356	7375	source.go	comment.line.double-slash.go
+7376	7378	source.go
+7378	7385	source.go	variable.other.go
+7385	7386	source.go	punctuation.other.period.go
+7386	7398	source.go	entity.name.function.support.go
+7398	7399	source.go	punctuation.definition.begin.bracket.round.go
+7399	7400	source.go	keyword.operator.address.go
+7400	7406	source.go	variable.other.go
+7406	7407	source.go	punctuation.definition.end.bracket.round.go
+7408	7410	source.go
+7410	7416	source.go	variable.other.assignment.go
+7416	7417	source.go
+7417	7418	source.go	keyword.operator.assignment.go
+7418	7419	source.go
+7419	7425	source.go	entity.name.function.support.builtin.go
+7425	7426	source.go	punctuation.definition.begin.bracket.round.go
+7426	7432	source.go	variable.other.go
+7432	7433	source.go	punctuation.other.comma.go
+7433	7434	source.go
+7434	7440	source.go	variable.other.go
+7440	7441	source.go	punctuation.other.period.go
+7441	7448	source.go	variable.other.go
+7448	7449	source.go	punctuation.definition.begin.bracket.square.go
+7449	7450	source.go	punctuation.definition.begin.bracket.round.go
+7450	7456	source.go	variable.other.go
+7456	7457	source.go	punctuation.other.period.go
+7457	7462	source.go	variable.other.go
+7462	7463	source.go	keyword.operator.arithmetic.go
+7463	7466	source.go	constant.numeric.decimal.go
+7466	7467	source.go	punctuation.definition.end.bracket.round.go
+7467	7468	source.go	keyword.operator.arithmetic.go
+7468	7471	source.go	constant.numeric.decimal.go
+7471	7472	source.go	punctuation.definition.end.bracket.square.go
+7472	7473	source.go	punctuation.definition.end.bracket.round.go
+7474	7475	source.go
+7475	7476	source.go	punctuation.definition.end.bracket.curly.go
+7478	7479	source.go
+7479	7481	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+7481	7503	source.go	comment.line.double-slash.go
+7504	7505	source.go
+7505	7511	source.go	variable.other.go
+7511	7512	source.go	punctuation.other.period.go
+7512	7516	source.go	entity.name.function.support.go
+7516	7517	source.go	punctuation.definition.begin.bracket.round.go
+7517	7523	source.go	variable.other.go
+7523	7524	source.go	punctuation.definition.end.bracket.round.go
+7525	7526	source.go
+7526	7529	source.go	keyword.var.go
+7529	7530	source.go
+7530	7535	source.go	variable.other.assignment.go
+7535	7536	source.go
+7536	7542	source.go	storage.type.numeric.go
+7543	7544	source.go
+7544	7547	source.go	keyword.control.go
+7547	7548	source.go
+7548	7549	source.go	variable.other.assignment.go
+7549	7550	source.go	punctuation.other.comma.go
+7550	7551	source.go
+7551	7553	source.go	variable.other.assignment.go
+7553	7554	source.go
+7554	7556	source.go	keyword.operator.assignment.go
+7556	7557	source.go
+7557	7562	source.go	keyword.control.go
+7562	7563	source.go
+7563	7569	source.go	variable.other.go
+7569	7570	source.go
+7570	7571	source.go	punctuation.definition.begin.bracket.curly.go
+7572	7574	source.go
+7574	7579	source.go	variable.other.go
+7579	7580	source.go
+7580	7582	source.go	keyword.operator.assignment.go
+7582	7583	source.go
+7583	7585	source.go	variable.other.go
+7586	7587	source.go
+7587	7588	source.go	punctuation.definition.end.bracket.curly.go
+7589	7590	source.go
+7590	7592	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+7592	7638	source.go	comment.line.double-slash.go
+7639	7640	source.go
+7640	7641	source.go	variable.other.go
+7641	7642	source.go	punctuation.other.period.go
+7642	7654	source.go	entity.name.function.support.go
+7654	7655	source.go	punctuation.definition.begin.bracket.round.go
+7655	7662	source.go	storage.type.numeric.go
+7662	7663	source.go	punctuation.definition.begin.bracket.round.go
+7663	7668	source.go	variable.other.go
+7668	7669	source.go	punctuation.definition.end.bracket.round.go
+7669	7670	source.go	keyword.operator.arithmetic.go
+7670	7677	source.go	storage.type.numeric.go
+7677	7678	source.go	punctuation.definition.begin.bracket.round.go
+7678	7679	source.go	variable.other.go
+7679	7680	source.go	punctuation.other.period.go
+7680	7681	source.go	variable.other.go
+7681	7682	source.go	punctuation.definition.end.bracket.round.go
+7682	7683	source.go	punctuation.other.comma.go
+7683	7684	source.go
+7684	7685	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+7685	7690	source.go	string.quoted.double.go
+7690	7691	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+7691	7692	source.go	punctuation.definition.end.bracket.round.go
+7693	7694	source.go
+7694	7695	source.go	variable.other.go
+7695	7696	source.go	punctuation.other.period.go
+7696	7708	source.go	entity.name.function.support.go
+7708	7709	source.go	punctuation.definition.begin.bracket.round.go
+7709	7716	source.go	storage.type.numeric.go
+7716	7717	source.go	punctuation.definition.begin.bracket.round.go
+7717	7723	source.go	variable.other.go
+7723	7724	source.go	punctuation.definition.begin.bracket.square.go
+7724	7727	source.go	entity.name.function.support.builtin.go
+7727	7728	source.go	punctuation.definition.begin.bracket.round.go
+7728	7734	source.go	variable.other.go
+7734	7735	source.go	punctuation.definition.end.bracket.round.go
+7735	7736	source.go	keyword.operator.arithmetic.go
+7736	7738	source.go	constant.numeric.decimal.go
+7738	7739	source.go	keyword.operator.arithmetic.go
+7739	7742	source.go	constant.numeric.decimal.go
+7742	7743	source.go	punctuation.definition.end.bracket.square.go
+7743	7744	source.go	punctuation.definition.end.bracket.round.go
+7744	7745	source.go	punctuation.other.comma.go
+7745	7746	source.go
+7746	7747	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+7747	7757	source.go	string.quoted.double.go
+7757	7758	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+7758	7759	source.go	punctuation.definition.end.bracket.round.go
+7760	7761	source.go
+7761	7762	source.go	variable.other.go
+7762	7763	source.go	punctuation.other.period.go
+7763	7775	source.go	entity.name.function.support.go
+7775	7776	source.go	punctuation.definition.begin.bracket.round.go
+7776	7783	source.go	storage.type.numeric.go
+7783	7784	source.go	punctuation.definition.begin.bracket.round.go
+7784	7790	source.go	variable.other.go
+7790	7791	source.go	punctuation.definition.begin.bracket.square.go
+7791	7794	source.go	entity.name.function.support.builtin.go
+7794	7795	source.go	punctuation.definition.begin.bracket.round.go
+7795	7801	source.go	variable.other.go
+7801	7802	source.go	punctuation.definition.end.bracket.round.go
+7802	7803	source.go	keyword.operator.arithmetic.go
+7803	7805	source.go	constant.numeric.decimal.go
+7805	7806	source.go	keyword.operator.arithmetic.go
+7806	7809	source.go	constant.numeric.decimal.go
+7809	7810	source.go	punctuation.definition.end.bracket.square.go
+7810	7811	source.go	punctuation.definition.end.bracket.round.go
+7811	7812	source.go	punctuation.other.comma.go
+7812	7813	source.go
+7813	7814	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+7814	7824	source.go	string.quoted.double.go
+7824	7825	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+7825	7826	source.go	punctuation.definition.end.bracket.round.go
+7827	7828	source.go	punctuation.definition.end.bracket.curly.go
+7830	7834	source.go	keyword.function.go
+7834	7835	source.go
+7835	7860	source.go	entity.name.function.go
+7860	7861	source.go	punctuation.definition.begin.bracket.round.go
+7861	7862	source.go	variable.parameter.go
+7862	7863	source.go
+7863	7864	source.go	keyword.operator.address.go
+7864	7871	source.go	entity.name.type.go
+7871	7872	source.go	punctuation.other.period.go
+7872	7873	source.go	entity.name.type.go
+7873	7874	source.go	punctuation.definition.end.bracket.round.go
+7874	7875	source.go
+7875	7876	source.go	punctuation.definition.begin.bracket.curly.go
+7877	7878	source.go
+7878	7880	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+7880	7939	source.go	comment.line.double-slash.go
+7940	7941	source.go
+7941	7943	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+7943	7997	source.go	comment.line.double-slash.go
+7999	8000	source.go
+8000	8002	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+8002	8058	source.go	comment.line.double-slash.go
+8059	8060	source.go
+8060	8062	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+8062	8088	source.go	comment.line.double-slash.go
+8089	8090	source.go
+8090	8100	source.go	variable.other.assignment.go
+8100	8101	source.go
+8101	8102	source.go	keyword.operator.assignment.go
+8102	8103	source.go
+8103	8107	source.go	entity.name.function.support.builtin.go
+8107	8108	source.go	punctuation.definition.begin.bracket.round.go
+8108	8109	source.go	punctuation.definition.begin.bracket.square.go
+8109	8110	source.go	punctuation.definition.end.bracket.square.go
+8110	8114	source.go	storage.type.byte.go
+8114	8115	source.go	punctuation.other.comma.go
+8115	8116	source.go
+8116	8117	source.go	constant.numeric.decimal.go
+8117	8119	source.go	keyword.operator.arithmetic.bitwise.go
+8119	8121	source.go	constant.numeric.decimal.go
+8121	8122	source.go	punctuation.definition.end.bracket.round.go
+8123	8124	source.go
+8124	8129	source.go	keyword.control.go
+8129	8130	source.go
+8130	8134	source.go	keyword.function.go
+8134	8135	source.go	punctuation.definition.begin.bracket.round.go
+8135	8136	source.go	punctuation.definition.end.bracket.round.go
+8136	8137	source.go
+8137	8138	source.go	punctuation.definition.begin.bracket.curly.go
+8138	8139	source.go
+8139	8149	source.go	variable.other.assignment.go
+8149	8150	source.go
+8150	8151	source.go	keyword.operator.assignment.go
+8151	8152	source.go
+8152	8155	source.go	constant.language.null.go
+8155	8156	source.go
+8156	8157	source.go	punctuation.definition.end.bracket.curly.go
+8157	8158	source.go	punctuation.definition.begin.bracket.round.go
+8158	8159	source.go	punctuation.definition.end.bracket.round.go
+8161	8162	source.go
+8162	8164	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+8164	8206	source.go	comment.line.double-slash.go
+8207	8208	source.go
+8208	8211	source.go	keyword.var.go
+8211	8212	source.go
+8212	8213	source.go	variable.other.assignment.go
+8213	8214	source.go
+8214	8218	source.go	entity.name.type.go
+8219	8220	source.go
+8220	8223	source.go	keyword.var.go
+8223	8224	source.go
+8224	8228	source.go	variable.other.assignment.go
+8228	8229	source.go
+8229	8235	source.go	storage.type.numeric.go
+8236	8237	source.go
+8237	8238	source.go	variable.other.assignment.go
+8238	8239	source.go	punctuation.other.period.go
+8239	8242	source.go	variable.other.assignment.go
+8242	8243	source.go
+8243	8244	source.go	keyword.operator.assignment.go
+8244	8245	source.go
+8245	8249	source.go	keyword.function.go
+8249	8250	source.go	punctuation.definition.begin.bracket.round.go
+8250	8251	source.go	punctuation.definition.end.bracket.round.go
+8251	8252	source.go
+8252	8255	source.go	entity.name.type.any.go
+8255	8256	source.go
+8256	8257	source.go	punctuation.definition.begin.bracket.curly.go
+8258	8260	source.go
+8260	8266	source.go	variable.other.go
+8266	8267	source.go	punctuation.other.period.go
+8267	8276	source.go	entity.name.function.support.go
+8276	8277	source.go	punctuation.definition.begin.bracket.round.go
+8277	8278	source.go	keyword.operator.address.go
+8278	8282	source.go	variable.other.go
+8282	8283	source.go	punctuation.other.comma.go
+8283	8284	source.go
+8284	8285	source.go	constant.numeric.decimal.go
+8285	8286	source.go	punctuation.definition.end.bracket.round.go
+8287	8289	source.go
+8289	8293	source.go	variable.other.go
+8293	8294	source.go	punctuation.other.period.go
+8294	8299	source.go	entity.name.function.support.go
+8299	8300	source.go	punctuation.definition.begin.bracket.round.go
+8300	8304	source.go	variable.other.go
+8304	8305	source.go	punctuation.other.period.go
+8305	8316	source.go	variable.other.go
+8316	8317	source.go	punctuation.definition.end.bracket.round.go
+8318	8320	source.go
+8320	8326	source.go	keyword.control.go
+8326	8327	source.go
+8327	8329	source.go	constant.numeric.decimal.go
+8330	8331	source.go
+8331	8332	source.go	punctuation.definition.end.bracket.curly.go
+8333	8334	source.go
+8334	8337	source.go	keyword.var.go
+8337	8338	source.go
+8338	8345	source.go	variable.other.assignment.go
+8345	8346	source.go	punctuation.other.comma.go
+8346	8347	source.go
+8347	8354	source.go	variable.other.assignment.go
+8354	8355	source.go
+8355	8362	source.go	entity.name.type.go
+8362	8363	source.go	punctuation.other.period.go
+8363	8371	source.go	entity.name.type.go
+8372	8373	source.go
+8373	8380	source.go	variable.other.go
+8380	8381	source.go	punctuation.other.period.go
+8381	8393	source.go	entity.name.function.support.go
+8393	8394	source.go	punctuation.definition.begin.bracket.round.go
+8394	8395	source.go	keyword.operator.address.go
+8395	8402	source.go	variable.other.go
+8402	8403	source.go	punctuation.definition.end.bracket.round.go
+8404	8405	source.go
+8405	8406	source.go	variable.other.go
+8406	8407	source.go	punctuation.other.period.go
+8407	8418	source.go	entity.name.function.support.go
+8418	8419	source.go	punctuation.definition.begin.bracket.round.go
+8419	8423	source.go	keyword.function.go
+8423	8424	source.go	punctuation.definition.begin.bracket.round.go
+8424	8426	source.go	variable.parameter.go
+8426	8427	source.go
+8427	8428	source.go	keyword.operator.address.go
+8428	8435	source.go	entity.name.type.go
+8435	8436	source.go	punctuation.other.period.go
+8436	8438	source.go	entity.name.type.go
+8438	8439	source.go	punctuation.definition.end.bracket.round.go
+8439	8440	source.go
+8440	8441	source.go	punctuation.definition.begin.bracket.curly.go
+8442	8444	source.go
+8444	8446	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+8446	8498	source.go	comment.line.double-slash.go
+8499	8501	source.go
+8501	8503	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+8503	8545	source.go	comment.line.double-slash.go
+8546	8548	source.go
+8548	8553	source.go	variable.other.assignment.go
+8553	8554	source.go
+8554	8556	source.go	keyword.operator.assignment.go
+8556	8557	source.go
+8557	8561	source.go	entity.name.function.support.builtin.go
+8561	8562	source.go	punctuation.definition.begin.bracket.round.go
+8562	8563	source.go	punctuation.definition.begin.bracket.square.go
+8563	8564	source.go	punctuation.definition.end.bracket.square.go
+8564	8567	source.go	entity.name.type.any.go
+8567	8568	source.go	punctuation.other.comma.go
+8568	8569	source.go
+8569	8572	source.go	constant.numeric.decimal.go
+8572	8573	source.go	punctuation.definition.end.bracket.round.go
+8574	8576	source.go
+8576	8579	source.go	keyword.var.go
+8579	8580	source.go
+8580	8584	source.go	variable.other.assignment.go
+8584	8585	source.go
+8585	8586	source.go	punctuation.definition.begin.bracket.square.go
+8586	8587	source.go	punctuation.definition.end.bracket.square.go
+8587	8591	source.go	storage.type.byte.go
+8592	8594	source.go
+8594	8597	source.go	keyword.control.go
+8597	8598	source.go
+8598	8600	source.go	variable.other.go
+8600	8601	source.go	punctuation.other.period.go
+8601	8605	source.go	entity.name.function.support.go
+8605	8606	source.go	punctuation.definition.begin.bracket.round.go
+8606	8607	source.go	punctuation.definition.end.bracket.round.go
+8607	8608	source.go
+8608	8609	source.go	punctuation.definition.begin.bracket.curly.go
+8610	8613	source.go
+8613	8615	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+8615	8632	source.go	comment.line.double-slash.go
+8633	8636	source.go
+8636	8639	source.go	keyword.control.go
+8639	8640	source.go
+8640	8641	source.go	variable.other.assignment.go
+8641	8642	source.go
+8642	8644	source.go	keyword.operator.assignment.go
+8644	8645	source.go
+8645	8650	source.go	keyword.control.go
+8650	8651	source.go
+8651	8656	source.go	variable.other.go
+8656	8657	source.go
+8657	8658	source.go	punctuation.definition.begin.bracket.curly.go
+8659	8663	source.go
+8663	8668	source.go	variable.other.go
+8668	8669	source.go	punctuation.definition.begin.bracket.square.go
+8669	8670	source.go	variable.other.go
+8670	8671	source.go	punctuation.definition.end.bracket.square.go
+8671	8672	source.go
+8672	8673	source.go	keyword.operator.assignment.go
+8673	8674	source.go
+8674	8675	source.go	variable.other.go
+8675	8676	source.go	punctuation.other.period.go
+8676	8679	source.go	entity.name.function.support.go
+8679	8680	source.go	punctuation.definition.begin.bracket.round.go
+8680	8681	source.go	punctuation.definition.end.bracket.round.go
+8682	8686	source.go
+8686	8688	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+8688	8723	source.go	comment.line.double-slash.go
+8724	8728	source.go
+8728	8730	source.go	comment.line.double-slash.go	punctuation.definition.comment.go
+8730	8748	source.go	comment.line.double-slash.go
+8749	8753	source.go
+8753	8757	source.go	variable.other.assignment.go
+8757	8758	source.go
+8758	8759	source.go	keyword.operator.assignment.go
+8759	8760	source.go
+8760	8764	source.go	entity.name.function.support.builtin.go
+8764	8765	source.go	punctuation.definition.begin.bracket.round.go
+8765	8766	source.go	punctuation.definition.begin.bracket.square.go
+8766	8767	source.go	punctuation.definition.end.bracket.square.go
+8767	8771	source.go	storage.type.byte.go
+8771	8772	source.go	punctuation.other.comma.go
+8772	8773	source.go
+8773	8775	source.go	constant.numeric.decimal.go
+8775	8777	source.go	keyword.operator.arithmetic.bitwise.go
+8777	8779	source.go	constant.numeric.decimal.go
+8779	8780	source.go	punctuation.definition.end.bracket.round.go
+8781	8784	source.go
+8784	8785	source.go	punctuation.definition.end.bracket.curly.go
+8786	8789	source.go
+8789	8792	source.go	keyword.control.go
+8792	8793	source.go
+8793	8794	source.go	variable.other.assignment.go
+8794	8795	source.go	punctuation.other.comma.go
+8795	8796	source.go
+8796	8797	source.go	variable.other.assignment.go
+8797	8798	source.go
+8798	8800	source.go	keyword.operator.assignment.go
+8800	8801	source.go
+8801	8806	source.go	keyword.control.go
+8806	8807	source.go
+8807	8812	source.go	variable.other.go
+8812	8813	source.go
+8813	8814	source.go	punctuation.definition.begin.bracket.curly.go
+8815	8819	source.go
+8819	8820	source.go	variable.other.go
+8820	8821	source.go	punctuation.other.period.go
+8821	8824	source.go	entity.name.function.support.go
+8824	8825	source.go	punctuation.definition.begin.bracket.round.go
+8825	8826	source.go	variable.other.go
+8826	8827	source.go	punctuation.definition.end.bracket.round.go
+8828	8832	source.go
+8832	8837	source.go	variable.other.go
+8837	8838	source.go	punctuation.definition.begin.bracket.square.go
+8838	8839	source.go	variable.other.go
+8839	8840	source.go	punctuation.definition.end.bracket.square.go
+8840	8841	source.go
+8841	8842	source.go	keyword.operator.assignment.go
+8842	8843	source.go
+8843	8846	source.go	constant.language.null.go
+8847	8850	source.go
+8850	8851	source.go	punctuation.definition.end.bracket.curly.go
+8852	8854	source.go
+8854	8855	source.go	punctuation.definition.end.bracket.curly.go
+8856	8858	source.go
+8858	8859	source.go	variable.other.assignment.go
+8859	8860	source.go
+8860	8861	source.go	keyword.operator.assignment.go
+8861	8862	source.go
+8862	8866	source.go	variable.other.go
+8867	8868	source.go
+8868	8869	source.go	punctuation.definition.end.bracket.curly.go
+8869	8870	source.go	punctuation.definition.end.bracket.round.go
+8871	8872	source.go
+8872	8879	source.go	variable.other.go
+8879	8880	source.go	punctuation.other.period.go
+8880	8892	source.go	entity.name.function.support.go
+8892	8893	source.go	punctuation.definition.begin.bracket.round.go
+8893	8894	source.go	keyword.operator.address.go
+8894	8901	source.go	variable.other.go
+8901	8902	source.go	punctuation.definition.end.bracket.round.go
+8904	8905	source.go
+8905	8906	source.go	variable.other.go
+8906	8907	source.go	punctuation.other.period.go
+8907	8919	source.go	entity.name.function.support.go
+8919	8920	source.go	punctuation.definition.begin.bracket.round.go
+8920	8927	source.go	storage.type.numeric.go
+8927	8928	source.go	punctuation.definition.begin.bracket.round.go
+8928	8935	source.go	variable.other.go
+8935	8936	source.go	punctuation.other.period.go
+8936	8941	source.go	variable.other.go
+8941	8942	source.go	keyword.operator.arithmetic.go
+8942	8949	source.go	variable.other.go
+8949	8950	source.go	punctuation.other.period.go
+8950	8955	source.go	variable.other.go
+8955	8956	source.go	punctuation.definition.end.bracket.round.go
+8956	8957	source.go	keyword.operator.arithmetic.go
+8957	8964	source.go	storage.type.numeric.go
+8964	8965	source.go	punctuation.definition.begin.bracket.round.go
+8965	8966	source.go	variable.other.go
+8966	8967	source.go	punctuation.other.period.go
+8967	8968	source.go	variable.other.go
+8968	8969	source.go	punctuation.definition.end.bracket.round.go
+8969	8970	source.go	punctuation.other.comma.go
+8970	8971	source.go
+8971	8972	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+8972	8978	source.go	string.quoted.double.go
+8978	8979	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+8979	8980	source.go	punctuation.definition.end.bracket.round.go
+8981	8982	source.go
+8982	8983	source.go	variable.other.go
+8983	8984	source.go	punctuation.other.period.go
+8984	8996	source.go	entity.name.function.support.go
+8996	8997	source.go	punctuation.definition.begin.bracket.round.go
+8997	9004	source.go	storage.type.numeric.go
+9004	9005	source.go	punctuation.definition.begin.bracket.round.go
+9005	9009	source.go	variable.other.go
+9009	9010	source.go	punctuation.definition.end.bracket.round.go
+9010	9011	source.go	keyword.operator.arithmetic.go
+9011	9018	source.go	storage.type.numeric.go
+9018	9019	source.go	punctuation.definition.begin.bracket.round.go
+9019	9020	source.go	variable.other.go
+9020	9021	source.go	punctuation.other.period.go
+9021	9022	source.go	variable.other.go
+9022	9023	source.go	punctuation.definition.end.bracket.round.go
+9023	9024	source.go	punctuation.other.comma.go
+9024	9025	source.go
+9025	9026	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+9026	9032	source.go	string.quoted.double.go
+9032	9033	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+9033	9034	source.go	punctuation.definition.end.bracket.round.go
+9035	9036	source.go	punctuation.definition.end.bracket.curly.go

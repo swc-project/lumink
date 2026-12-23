@@ -1,0 +1,315 @@
+kind = "pending"
+reason = "Compare variable, parameter, field and type scopes in the surrounding declaration or expression."
+
+[[cases]]
+input = "upstream/src/cmd/api/testdata/src/pkg/p1/p1.go"
+changes = [
+  "3267..3268 source.go entity.name.type.go -> source.go variable.other.go",
+]
+
+[[cases]]
+input = "upstream/src/cmd/compile/internal/noder/noder.go"
+changes = [
+  "2625..2631 source.go variable.other.property.go -> source.go variable.other.go",
+  "2632..2636 source.go variable.other.property.go -> source.go variable.other.go",
+  "2649..2655 source.go variable.other.property.go -> source.go variable.other.go",
+  "2656..2659 source.go variable.other.property.go -> source.go variable.other.go",
+  "2674..2680 source.go variable.other.property.go -> source.go variable.other.go",
+  "2681..2684 source.go variable.other.property.go -> source.go variable.other.go",
+  "2699..2705 source.go variable.other.property.go -> source.go variable.other.go",
+  "2706..2709 source.go variable.other.property.go -> source.go variable.other.go",
+  "2721..2727 source.go variable.other.property.go -> source.go variable.other.go",
+  "2728..2731 source.go variable.other.property.go -> source.go variable.other.go",
+  "2746..2752 source.go variable.other.property.go -> source.go variable.other.go",
+  "2753..2756 source.go variable.other.property.go -> source.go variable.other.go",
+  "2769..2775 source.go variable.other.property.go -> source.go variable.other.go",
+  "2776..2779 source.go variable.other.property.go -> source.go variable.other.go",
+  "2819..2825 source.go variable.other.property.go -> source.go variable.other.go",
+  "2826..2830 source.go variable.other.property.go -> source.go variable.other.go",
+  "2845..2851 source.go variable.other.property.go -> source.go variable.other.go",
+  "2852..2858 source.go variable.other.property.go -> source.go variable.other.go",
+  "2874..2880 source.go variable.other.property.go -> source.go variable.other.go",
+  "2881..2884 source.go variable.other.property.go -> source.go variable.other.go",
+  "2895..2901 source.go variable.other.property.go -> source.go variable.other.go",
+  "2902..2905 source.go variable.other.property.go -> source.go variable.other.go",
+  "2916..2922 source.go variable.other.property.go -> source.go variable.other.go",
+  "2923..2926 source.go variable.other.property.go -> source.go variable.other.go",
+  "2937..2943 source.go variable.other.property.go -> source.go variable.other.go",
+  "2944..2947 source.go variable.other.property.go -> source.go variable.other.go",
+  "2958..2964 source.go variable.other.property.go -> source.go variable.other.go",
+  "2965..2968 source.go variable.other.property.go -> source.go variable.other.go",
+  "2979..2985 source.go variable.other.property.go -> source.go variable.other.go",
+  "2986..2989 source.go variable.other.property.go -> source.go variable.other.go",
+  "3001..3007 source.go variable.other.property.go -> source.go variable.other.go",
+  "3008..3011 source.go variable.other.property.go -> source.go variable.other.go",
+  "3023..3029 source.go variable.other.property.go -> source.go variable.other.go",
+  "3030..3033 source.go variable.other.property.go -> source.go variable.other.go",
+  "3045..3051 source.go variable.other.property.go -> source.go variable.other.go",
+  "3052..3054 source.go variable.other.property.go -> source.go variable.other.go",
+  "3066..3072 source.go variable.other.property.go -> source.go variable.other.go",
+  "3073..3076 source.go variable.other.property.go -> source.go variable.other.go",
+  "3089..3095 source.go variable.other.property.go -> source.go variable.other.go",
+  "3096..3099 source.go variable.other.property.go -> source.go variable.other.go",
+  "3114..3120 source.go variable.other.property.go -> source.go variable.other.go",
+  "3121..3124 source.go variable.other.property.go -> source.go variable.other.go",
+  "3139..3145 source.go variable.other.property.go -> source.go variable.other.go",
+  "3146..3149 source.go variable.other.property.go -> source.go variable.other.go",
+  "3164..3170 source.go variable.other.property.go -> source.go variable.other.go",
+  "3171..3174 source.go variable.other.property.go -> source.go variable.other.go",
+  "3189..3195 source.go variable.other.property.go -> source.go variable.other.go",
+  "3196..3202 source.go variable.other.property.go -> source.go variable.other.go",
+  "3217..3223 source.go variable.other.property.go -> source.go variable.other.go",
+  "3224..3227 source.go variable.other.property.go -> source.go variable.other.go",
+  "3242..3248 source.go variable.other.property.go -> source.go variable.other.go",
+  "3249..3252 source.go variable.other.property.go -> source.go variable.other.go",
+]
+
+[[cases]]
+input = "upstream/src/crypto/internal/cryptotest/key.go"
+changes = [
+  "5982..5983 source.go variable.other.go -> source.go entity.name.type.go",
+  "6025..6026 source.go variable.other.go -> source.go entity.name.type.go",
+]
+
+[[cases]]
+input = "upstream/src/crypto/tls/cipher_suites.go"
+changes = [
+  "16198..16201 source.go variable.other.assignment.go -> source.go variable.other.go",
+  "16202..16209 source.go variable.other.assignment.go -> source.go variable.other.go",
+  "16210..16219 source.go variable.other.assignment.go -> source.go variable.other.go",
+  "18718..18733 source.go entity.name.type.go -> source.go variable.other.go",
+  "19719..19734 source.go entity.name.type.go -> source.go variable.other.go",
+]
+
+[[cases]]
+input = "upstream/src/go/parser/parser.go"
+changes = [
+  "12307..12312 source.go variable.other.property.go -> source.go variable.other.go",
+  "12313..12318 source.go variable.other.property.go -> source.go variable.other.go",
+  "12333..12338 source.go variable.other.property.go -> source.go variable.other.go",
+  "12339..12344 source.go variable.other.property.go -> source.go variable.other.go",
+  "12359..12364 source.go variable.other.property.go -> source.go variable.other.go",
+  "12365..12373 source.go variable.other.property.go -> source.go variable.other.go",
+  "12385..12390 source.go variable.other.property.go -> source.go variable.other.go",
+  "12391..12396 source.go variable.other.property.go -> source.go variable.other.go",
+  "12411..12416 source.go variable.other.property.go -> source.go variable.other.go",
+  "12417..12428 source.go variable.other.property.go -> source.go variable.other.go",
+  "12437..12442 source.go variable.other.property.go -> source.go variable.other.go",
+  "12443..12446 source.go variable.other.property.go -> source.go variable.other.go",
+  "12463..12468 source.go variable.other.property.go -> source.go variable.other.go",
+  "12469..12471 source.go variable.other.property.go -> source.go variable.other.go",
+  "12489..12494 source.go variable.other.property.go -> source.go variable.other.go",
+  "12495..12499 source.go variable.other.property.go -> source.go variable.other.go",
+  "12515..12520 source.go variable.other.property.go -> source.go variable.other.go",
+  "12521..12523 source.go variable.other.property.go -> source.go variable.other.go",
+  "12541..12546 source.go variable.other.property.go -> source.go variable.other.go",
+  "12547..12553 source.go variable.other.property.go -> source.go variable.other.go",
+  "12567..12572 source.go variable.other.property.go -> source.go variable.other.go",
+  "12573..12579 source.go variable.other.property.go -> source.go variable.other.go",
+  "12593..12598 source.go variable.other.property.go -> source.go variable.other.go",
+  "12599..12605 source.go variable.other.property.go -> source.go variable.other.go",
+  "12619..12624 source.go variable.other.property.go -> source.go variable.other.go",
+  "12625..12629 source.go variable.other.property.go -> source.go variable.other.go",
+  "12645..12650 source.go variable.other.property.go -> source.go variable.other.go",
+  "12651..12654 source.go variable.other.property.go -> source.go variable.other.go",
+  "12712..12717 source.go variable.other.property.go -> source.go variable.other.go",
+  "12718..12724 source.go variable.other.property.go -> source.go variable.other.go",
+  "12733..12738 source.go variable.other.property.go -> source.go variable.other.go",
+  "12739..12744 source.go variable.other.property.go -> source.go variable.other.go",
+  "12754..12759 source.go variable.other.property.go -> source.go variable.other.go",
+  "12760..12764 source.go variable.other.property.go -> source.go variable.other.go",
+  "12775..12780 source.go variable.other.property.go -> source.go variable.other.go",
+  "12781..12784 source.go variable.other.property.go -> source.go variable.other.go",
+  "12835..12840 source.go variable.other.property.go -> source.go variable.other.go",
+  "12841..12846 source.go variable.other.property.go -> source.go variable.other.go",
+  "12859..12864 source.go variable.other.property.go -> source.go variable.other.go",
+  "12865..12870 source.go variable.other.property.go -> source.go variable.other.go",
+  "12883..12888 source.go variable.other.property.go -> source.go variable.other.go",
+  "12889..12898 source.go variable.other.property.go -> source.go variable.other.go",
+  "12907..12912 source.go variable.other.property.go -> source.go variable.other.go",
+  "12913..12919 source.go variable.other.property.go -> source.go variable.other.go",
+  "12931..12936 source.go variable.other.property.go -> source.go variable.other.go",
+  "12937..12943 source.go variable.other.property.go -> source.go variable.other.go",
+  "12955..12960 source.go variable.other.property.go -> source.go variable.other.go",
+  "12961..12967 source.go variable.other.property.go -> source.go variable.other.go",
+  "39347..39348 source.go entity.name.type.go -> source.go variable.other.go",
+  "39371..39372 source.go entity.name.type.go -> source.go variable.other.go",
+  "39377..39382 source.go variable.other.go -> source.go entity.name.type.go",
+  "39383..39386 source.go variable.other.go -> source.go entity.name.type.go",
+  "62944..62948 source.go constant.language.iota.go -> source.go variable.parameter.go",
+  "63897..63901 source.go constant.language.iota.go -> source.go variable.parameter.go",
+  "70453..70457 source.go constant.language.iota.go -> source.go variable.other.assignment.go",
+]
+
+[[cases]]
+input = "upstream/src/go/types/expr.go"
+changes = [
+  "2706..2711 source.go variable.other.property.go -> source.go variable.other.go",
+  "2712..2715 source.go variable.other.property.go -> source.go variable.other.go",
+  "2731..2736 source.go variable.other.property.go -> source.go variable.other.go",
+  "2737..2740 source.go variable.other.property.go -> source.go variable.other.go",
+  "2756..2761 source.go variable.other.property.go -> source.go variable.other.go",
+  "2762..2765 source.go variable.other.property.go -> source.go variable.other.go",
+  "2781..2786 source.go variable.other.property.go -> source.go variable.other.go",
+  "2787..2790 source.go variable.other.property.go -> source.go variable.other.go",
+  "3838..3843 source.go variable.other.property.go -> source.go variable.other.go",
+  "3844..3847 source.go variable.other.property.go -> source.go variable.other.go",
+  "3963..3968 source.go variable.other.property.go -> source.go variable.other.go",
+  "3969..3972 source.go variable.other.property.go -> source.go variable.other.go",
+  "3987..3992 source.go variable.other.property.go -> source.go variable.other.go",
+  "3993..3996 source.go variable.other.property.go -> source.go variable.other.go",
+  "4014..4019 source.go variable.other.property.go -> source.go variable.other.go",
+  "4020..4023 source.go variable.other.property.go -> source.go variable.other.go",
+  "4041..4046 source.go variable.other.property.go -> source.go variable.other.go",
+  "4047..4050 source.go variable.other.property.go -> source.go variable.other.go",
+  "4071..4076 source.go variable.other.property.go -> source.go variable.other.go",
+  "4077..4080 source.go variable.other.property.go -> source.go variable.other.go",
+  "24683..24688 source.go variable.other.property.go -> source.go variable.other.go",
+  "24689..24692 source.go variable.other.property.go -> source.go variable.other.go",
+  "24716..24721 source.go variable.other.property.go -> source.go variable.other.go",
+  "24722..24725 source.go variable.other.property.go -> source.go variable.other.go",
+  "24741..24746 source.go variable.other.property.go -> source.go variable.other.go",
+  "24747..24750 source.go variable.other.property.go -> source.go variable.other.go",
+  "24766..24771 source.go variable.other.property.go -> source.go variable.other.go",
+  "24772..24775 source.go variable.other.property.go -> source.go variable.other.go",
+  "24791..24796 source.go variable.other.property.go -> source.go variable.other.go",
+  "24797..24800 source.go variable.other.property.go -> source.go variable.other.go",
+  "24817..24822 source.go variable.other.property.go -> source.go variable.other.go",
+  "24823..24826 source.go variable.other.property.go -> source.go variable.other.go",
+  "24846..24851 source.go variable.other.property.go -> source.go variable.other.go",
+  "24852..24854 source.go variable.other.property.go -> source.go variable.other.go",
+  "24875..24880 source.go variable.other.property.go -> source.go variable.other.go",
+  "24881..24884 source.go variable.other.property.go -> source.go variable.other.go",
+  "24904..24909 source.go variable.other.property.go -> source.go variable.other.go",
+  "24910..24917 source.go variable.other.property.go -> source.go variable.other.go",
+  "24934..24939 source.go variable.other.property.go -> source.go variable.other.go",
+  "24940..24944 source.go variable.other.property.go -> source.go variable.other.go",
+  "24960..24965 source.go variable.other.property.go -> source.go variable.other.go",
+  "24966..24969 source.go variable.other.property.go -> source.go variable.other.go",
+]
+
+[[cases]]
+input = "upstream/src/go/types/stmt.go"
+changes = [
+  "430..434 source.go constant.language.iota.go -> source.go variable.parameter.go",
+  "1017..1021 source.go constant.language.iota.go -> source.go variable.other.property.go",
+]
+
+[[cases]]
+input = "upstream/src/internal/abi/uncommon_test.go"
+changes = [
+  "3159..3160 source.go entity.name.type.go -> source.go variable.other.property.go",
+  "3622..3623 source.go entity.name.type.go -> source.go variable.other.property.go",
+  "4638..4639 source.go entity.name.type.go -> source.go variable.other.property.go",
+]
+
+[[cases]]
+input = "upstream/src/internal/reflectlite/all_test.go"
+changes = [
+  "1221..1228 source.go variable.other.go -> source.go entity.name.type.go",
+  "1581..1582 source.go entity.name.type.go -> source.go variable.parameter.go",
+  "1589..1590 source.go variable.other.property.go -> source.go variable.parameter.go",
+  "21617..21621 source.go entity.name.type.go -> source.go variable.other.go",
+  "22703..22705 source.go variable.other.go -> source.go entity.name.type.go",
+  "22755..22757 source.go variable.other.go -> source.go entity.name.type.go",
+  "22781..22783 source.go variable.other.go -> source.go entity.name.type.go",
+  "23492..23493 source.go variable.other.go -> source.go entity.name.type.go",
+  "23574..23575 source.go variable.other.go -> source.go entity.name.type.go",
+  "24524..24528 source.go storage.type.byte.go -> source.go variable.other.property.go",
+  "24561..24565 source.go storage.type.rune.go -> source.go variable.other.property.go",
+]
+
+[[cases]]
+input = "upstream/src/internal/types/testdata/fixedbugs/issue48008.go"
+changes = [
+  "267..268 source.go variable.other.go -> source.go entity.name.type.go",
+  "283..284 source.go variable.other.go -> source.go entity.name.type.go",
+  "301..302 source.go variable.other.go -> source.go entity.name.type.go",
+  "322..323 source.go variable.other.go -> source.go entity.name.type.go",
+  "338..339 source.go variable.other.go -> source.go entity.name.type.go",
+  "357..358 source.go variable.other.go -> source.go entity.name.type.go",
+  "384..385 source.go variable.other.go -> source.go entity.name.type.go",
+  "431..432 source.go variable.other.go -> source.go entity.name.type.go",
+  "446..447 source.go variable.other.go -> source.go entity.name.type.go",
+  "527..528 source.go variable.other.go -> source.go entity.name.type.go",
+  "579..580 source.go variable.other.go -> source.go entity.name.type.go",
+  "634..635 source.go variable.other.go -> source.go entity.name.type.go",
+  "684..685 source.go variable.other.go -> source.go entity.name.type.go",
+  "737..738 source.go variable.other.go -> source.go entity.name.type.go",
+  "798..799 source.go variable.other.go -> source.go entity.name.type.go",
+  "913..914 source.go variable.other.go -> source.go entity.name.type.go",
+  "962..963 source.go variable.other.go -> source.go entity.name.type.go",
+  "1005..1006 source.go variable.other.go -> source.go entity.name.type.go",
+]
+
+[[cases]]
+input = "upstream/src/log/slog/record.go"
+changes = [
+  "1174..1186 source.go entity.name.type.go -> source.go variable.other.go",
+  "5879..5885 source.go variable.other.go -> source.go entity.name.type.go",
+]
+
+[[cases]]
+input = "upstream/src/math/big/floatmarsh.go"
+changes = [
+  "1750..1751 source.go variable.other.property.go -> source.go variable.other.go",
+]
+
+[[cases]]
+input = "upstream/src/net/http/internal/http2/databuffer.go"
+changes = [
+  "3408..3409 source.go variable.other.property.go -> source.go variable.other.go",
+  "3410..3411 source.go variable.other.property.go -> source.go variable.other.go",
+  "3440..3441 source.go variable.other.property.go -> source.go variable.other.go",
+  "3442..3443 source.go variable.other.property.go -> source.go variable.other.go",
+]
+
+[[cases]]
+input = "upstream/src/net/http/request_test.go"
+changes = [
+  "12167..12174 source.go variable.other.go -> source.go entity.name.type.go",
+]
+
+[[cases]]
+input = "upstream/src/os/signal/signal.go"
+changes = [
+  "413..419 source.go entity.name.type.go -> source.go variable.other.go",
+  "860..866 source.go entity.name.type.go -> source.go variable.other.go",
+]
+
+[[cases]]
+input = "upstream/src/runtime/chan_test.go"
+changes = [
+  "10201..10203 source.go variable.other.go -> source.go entity.name.type.go",
+]
+
+[[cases]]
+input = "upstream/src/runtime/print.go"
+changes = [
+  "3792..3804 source.go entity.name.type.go -> source.go variable.other.go",
+  "4032..4044 source.go entity.name.type.go -> source.go variable.other.go",
+  "4290..4305 source.go entity.name.type.go -> source.go variable.other.go",
+  "4541..4555 source.go entity.name.type.go -> source.go variable.other.go",
+]
+
+[[cases]]
+input = "upstream/test/fibo.go"
+changes = [
+  "2221..2222 source.go entity.name.type.go -> source.go variable.other.go",
+  "2907..2908 source.go entity.name.type.go -> source.go variable.other.go",
+]
+
+[[cases]]
+input = "upstream/test/typeparam/issue48191.go"
+changes = [
+  "1685..1687 source.go variable.other.property.go -> source.go variable.other.go",
+  "1688..1692 source.go variable.other.property.go -> source.go variable.other.go",
+  "3400..3403 source.go variable.other.property.go -> source.go variable.other.go",
+  "4731..4732 source.go variable.other.property.go -> source.go variable.other.go",
+  "7166..7168 source.go variable.other.property.go -> source.go variable.other.go",
+  "8633..8636 source.go variable.other.go -> source.go variable.other.property.go",
+  "9435..9438 source.go variable.other.property.go -> source.go variable.other.go",
+  "9439..9442 source.go variable.other.property.go -> source.go variable.other.go",
+  "9443..9446 source.go variable.other.property.go -> source.go variable.other.go",
+  "9447..9449 source.go variable.other.property.go -> source.go variable.other.go",
+]

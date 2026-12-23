@@ -187,3 +187,32 @@ changes = [
   "-8479 45217..45217 comment",
   "-8481 45221..45221 comment",
 ]
+
+[[cases]]
+input = "upstream/lua54/recovery/errors-630.lua"
+changes = [
+  "-2 3..3 variable",
+]
+
+[[cases]]
+input = "upstream/lua54/recovery/errors-66.lua"
+changes = [
+  "-6 14..14 punctuation.bracket",
+  "-7 14..14 constructor",
+]
+
+[[cases]]
+input = "upstream/lua54/src/constructs.lua"
+changes = [
+  "-2738 7782..7782 comment",
+  "-2740 7849..7849 comment",
+  "-3249 9813..9813 comment",
+]
+
+[[cases]]
+input = "upstream/lua54/src/goto.lua"
+changes = [
+  "-537 3009..3009 comment",
+  "-1046 4624..4624 comment",
+  "-1293 5743..5743 comment",
+]

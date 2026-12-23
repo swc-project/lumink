@@ -1,0 +1,8 @@
+kind = "pending"
+reason = "Check why an extra closing parenthesis in an if condition drops the preceding call capture."
+
+[[cases]]
+input = "upstream/src/go/parser/testdata/issue11377.src.go"
+changes = [
+  "-15 295..296 function.call",
+]

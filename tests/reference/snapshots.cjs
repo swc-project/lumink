@@ -69,16 +69,16 @@ async function main([language, channel, ...args]) {
     return fs.realpathSync(option(key));
   };
   const tests = path.resolve(__dirname, '../languages', language);
-  const inputs = path.join(tests, 'inputs');
-  const names = files(inputs);
-  if (!names.length || names.some(file => !profile.extensions.includes(path.extname(file).slice(1)))) {
-    throw new Error('empty or unrecognized input in ' + inputs);
-  }
   const destination = path.resolve(option('output') ?? path.join(tests, 'references'), channel);
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'lumink-capture-'));
   const stage = path.join(scratch, channel);
-  const groups = Map.groupBy(names, name => path.dirname(name));
   try {
+    const inputs = path.join(tests, 'inputs');
+    const names = files(inputs).filter(file =>
+      channel !== 'semantic' || !Object.hasOwn(profile.semanticUnavailable ?? {}, file.split(path.sep).join('/')));
+    if (!names.length || names.some(file => !profile.extensions.includes(path.extname(file).slice(1)))) {
+      throw new Error('empty or unrecognized input in ' + inputs);
+    }
     if (channel === 'textmate' && language === 'python') {
       await require('./python/textmate.cjs').textmate(inputs, names, stage, scratch, option('grammars'));
     } else if (channel === 'textmate') {
@@ -93,16 +93,22 @@ async function main([language, channel, ...args]) {
       };
       const byGrammar = Map.groupBy(names, grammar);
       for (const [name, batch] of byGrammar) {
-        if (name !== 'php') script('prepare-zed.cjs', '--language', name, '--output', grammars);
+        if (name !== 'php') {
+          script('prepare-zed.cjs', '--language', name, '--output', grammars);
+          // Compile the grammar once for the whole input tree, including nested upstream packages.
+          cargo('capture-zed', '--language', name, '--grammars', grammars, '--inputs', inputs,
+            '--output', stage, ...batch.map(file => path.join(inputs, file)));
+          continue;
+        }
         for (const [group, files] of Map.groupBy(batch, file => path.dirname(file))) {
-          const params = ['--output', path.join(stage, group), ...files.map(file => path.join(inputs, file))];
-          if (name === 'php') run('python3', path.join(__dirname, 'php/capture.py'), ...params);
-          else cargo('capture-zed', '--language', name, '--grammars', grammars, ...params);
+          run('python3', path.join(__dirname, 'php/capture.py'), '--output', path.join(stage, group),
+            ...files.map(file => path.join(inputs, file)));
         }
       }
     } else {
       const server = need('server');
       if (profile.semantic === 'rust-analyzer') {
+        const groups = Map.groupBy(names, name => path.dirname(name));
         for (const group of groups.keys()) {
           cargo('capture-rust', '--server', server, '--fixtures', path.join(inputs, group), '--output', path.join(stage, group));
         }

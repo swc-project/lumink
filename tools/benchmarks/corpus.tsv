@@ -1,10 +1,10 @@
 language	size	path
-dart	small	parsers/dart/tests/fixtures/dart/tests/language/implicit_creation/implicit_new_prefix_constructor_generic_named_test.dart
-dart	medium	parsers/dart/tests/fixtures/dart/sdk/lib/async/broadcast_stream_controller.dart
-dart	large	parsers/dart/tests/fixtures/dart/pkg/analyzer/lib/src/dart/analysis/file_state.dart
+dart	small	tests/languages/dart/inputs/upstream/tests/language/implicit_creation/implicit_new_prefix_constructor_generic_named_test.dart
+dart	medium	tests/languages/dart/inputs/upstream/sdk/lib/async/broadcast_stream_controller.dart
+dart	large	tests/languages/dart/inputs/upstream/pkg/analyzer/lib/src/dart/analysis/file_state.dart
 go	small	tests/languages/go/inputs/expressions/heap.go
 go	medium	tests/languages/go/inputs/expressions/slices.go
-go	large	parsers/go/tests/fixtures/go/src/strings/strings.go
+go	large	tests/languages/go/inputs/upstream/src/strings/strings.go
 graphql	small	tests/languages/graphql/inputs/examples/catalog.graphql
 graphql	medium	tests/languages/graphql/inputs/upstream/apollo-rs/0032_supergraph.graphql
 graphql	large	tests/languages/graphql/inputs/upstream/vscode-pull-request-github/queriesShared.graphql
