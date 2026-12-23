@@ -1,0 +1,11 @@
+kind = "pending"
+reason = "Check control keywords and terminators in alternate control syntax and generator expressions."
+
+[[cases]]
+input = "upstream/generators/yield_in_parenthesis.php"
+changes = [
+  "85..86 text.html.php meta.embedded.block.php source.php punctuation.terminator.statement.php -> text.html.php meta.embedded.block.php source.php punctuation.separator.colon.php",
+  "106..107 text.html.php meta.embedded.block.php source.php punctuation.terminator.statement.php -> text.html.php meta.embedded.block.php source.php punctuation.separator.colon.php",
+  "108..113 text.html.php meta.embedded.block.php source.php keyword.control.endif.php -> text.html.php meta.embedded.block.php source.php",
+  "218..221 text.html.php meta.embedded.block.php source.php keyword.control.die.php -> text.html.php meta.embedded.block.php source.php",
+]

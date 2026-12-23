@@ -1,0 +1,8 @@
+kind = "pending"
+reason = "Check whether never should receive a built-in type capture in return position."
+
+[[cases]]
+input = "upstream/return_types/never_generator.php"
+changes = [
+  "+9 43..48 type.builtin",
+]

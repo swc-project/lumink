@@ -1,0 +1,8 @@
+kind = "pending"
+reason = "Check why never loses its dedicated return type scope."
+
+[[cases]]
+input = "upstream/return_types/never_generator.php"
+changes = [
+  "43..48 text.html.php meta.embedded.block.php source.php meta.function.php keyword.other.type.never.php -> text.html.php meta.embedded.block.php source.php meta.function.php keyword.other.type.php",
+]

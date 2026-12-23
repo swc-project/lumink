@@ -1,0 +1,20 @@
+kind = "pending"
+reason = "Check bracket scopes in namespace blocks and name scopes in trait adaptations."
+
+[[cases]]
+input = "upstream/traits/bug55086.php"
+changes = [
+  "19..20 text.html.php meta.embedded.block.php source.php meta.namespace.php punctuation.definition.namespace.begin.bracket.curly.php -> text.html.php meta.embedded.block.php source.php meta.namespace.php punctuation.definition.begin.bracket.curly.php",
+  "186..187 text.html.php meta.embedded.block.php source.php meta.namespace.php punctuation.definition.namespace.end.bracket.curly.php -> text.html.php meta.embedded.block.php source.php meta.namespace.php punctuation.definition.end.bracket.curly.php",
+  "201..202 text.html.php meta.embedded.block.php source.php meta.namespace.php punctuation.definition.namespace.begin.bracket.curly.php -> text.html.php meta.embedded.block.php source.php meta.namespace.php punctuation.definition.begin.bracket.curly.php",
+  "280..282 text.html.php meta.embedded.block.php source.php meta.namespace.php meta.class.php meta.class.body.php meta.use.php support.class.php -> text.html.php meta.embedded.block.php source.php meta.namespace.php meta.class.php meta.class.body.php meta.use.php constant.other.php",
+  "284..289 text.html.php meta.embedded.block.php source.php meta.namespace.php meta.class.php meta.class.body.php meta.use.php constant.other.class.php -> text.html.php meta.embedded.block.php source.php meta.namespace.php meta.class.php meta.class.body.php meta.use.php constant.other.php",
+  "290..299 text.html.php meta.embedded.block.php source.php meta.namespace.php meta.class.php meta.class.body.php meta.use.php keyword.other.use-insteadof.php -> text.html.php meta.embedded.block.php source.php meta.namespace.php meta.class.php meta.class.body.php meta.use.php",
+  "300..302 text.html.php meta.embedded.block.php source.php meta.namespace.php meta.class.php meta.class.body.php meta.use.php support.class.php -> text.html.php meta.embedded.block.php source.php meta.namespace.php meta.class.php meta.class.body.php meta.use.php constant.other.php",
+  "316..318 text.html.php meta.embedded.block.php source.php meta.namespace.php meta.class.php meta.class.body.php meta.use.php support.class.php -> text.html.php meta.embedded.block.php source.php meta.namespace.php meta.class.php meta.class.body.php meta.use.php constant.other.php",
+  "320..325 text.html.php meta.embedded.block.php source.php meta.namespace.php meta.class.php meta.class.body.php meta.use.php constant.other.class.php -> text.html.php meta.embedded.block.php source.php meta.namespace.php meta.class.php meta.class.body.php meta.use.php constant.other.php",
+  "388..395 text.html.php meta.embedded.block.php source.php meta.namespace.php support.constant.core.php -> text.html.php meta.embedded.block.php source.php meta.namespace.php constant.other.php",
+  "417..424 text.html.php meta.embedded.block.php source.php meta.namespace.php support.constant.core.php -> text.html.php meta.embedded.block.php source.php meta.namespace.php constant.other.php",
+  "449..458 text.html.php meta.embedded.block.php source.php meta.namespace.php meta.catch.php support.other.namespace.php variable.language.namespace.php -> text.html.php meta.embedded.block.php source.php meta.namespace.php meta.catch.php support.other.namespace.php",
+  "479..480 text.html.php meta.embedded.block.php source.php meta.namespace.php punctuation.definition.namespace.end.bracket.curly.php -> text.html.php meta.embedded.block.php source.php meta.namespace.php punctuation.definition.end.bracket.curly.php",
+]

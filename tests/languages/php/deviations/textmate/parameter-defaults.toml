@@ -737,3 +737,37 @@ changes = [
   "64136..64137 text.html.php meta.embedded.block.php source.php meta.class.php meta.class.body.php meta.function.php meta.function.parameters.php meta.function.parameter.default.php -> text.html.php meta.embedded.block.php source.php meta.class.php meta.class.body.php meta.function.php meta.function.parameters.php",
   "64137..64141 text.html.php meta.embedded.block.php source.php meta.class.php meta.class.body.php meta.function.php meta.function.parameters.php meta.function.parameter.default.php constant.language.php -> text.html.php meta.embedded.block.php source.php meta.class.php meta.class.body.php meta.function.php meta.function.parameters.php constant.language.php",
 ]
+
+[[cases]]
+input = "upstream/anon/003.php"
+changes = [
+  "109..110 text.html.php meta.embedded.block.php source.php meta.function-call.php meta.class.php meta.class.body.php meta.function.php meta.function.parameters.php meta.function.parameter.no-default.php variable.other.php punctuation.definition.variable.php -> text.html.php meta.embedded.block.php source.php meta.function-call.php meta.function.php meta.function.parameters.php variable.other.php punctuation.definition.variable.php",
+  "110..111 text.html.php meta.embedded.block.php source.php meta.function-call.php meta.class.php meta.class.body.php meta.function.php meta.function.parameters.php meta.function.parameter.no-default.php variable.other.php -> text.html.php meta.embedded.block.php source.php meta.function-call.php meta.function.php meta.function.parameters.php variable.other.php",
+]
+
+[[cases]]
+input = "upstream/exceptions/exception_during_include_stat.php"
+changes = [
+  "79..80 text.html.php meta.embedded.block.php source.php meta.class.php meta.class.body.php meta.function.php meta.function.parameters.php meta.function.parameter.no-default.php variable.other.php punctuation.definition.variable.php -> text.html.php meta.embedded.block.php source.php meta.class.php meta.class.body.php meta.function.php meta.function.parameters.php variable.other.php punctuation.definition.variable.php",
+  "80..84 text.html.php meta.embedded.block.php source.php meta.class.php meta.class.body.php meta.function.php meta.function.parameters.php meta.function.parameter.no-default.php variable.other.php -> text.html.php meta.embedded.block.php source.php meta.class.php meta.class.body.php meta.function.php meta.function.parameters.php variable.other.php",
+  "86..87 text.html.php meta.embedded.block.php source.php meta.class.php meta.class.body.php meta.function.php meta.function.parameters.php meta.function.parameter.no-default.php variable.other.php punctuation.definition.variable.php -> text.html.php meta.embedded.block.php source.php meta.class.php meta.class.body.php meta.function.php meta.function.parameters.php variable.other.php punctuation.definition.variable.php",
+  "87..92 text.html.php meta.embedded.block.php source.php meta.class.php meta.class.body.php meta.function.php meta.function.parameters.php meta.function.parameter.no-default.php variable.other.php -> text.html.php meta.embedded.block.php source.php meta.class.php meta.class.body.php meta.function.php meta.function.parameters.php variable.other.php",
+]
+
+[[cases]]
+input = "upstream/gh11488.php"
+changes = [
+  "49..50 text.html.php meta.embedded.block.php source.php meta.function.php meta.function.parameters.php meta.function.parameter.no-default.php variable.other.php punctuation.definition.variable.php -> text.html.php meta.embedded.block.php source.php meta.function.php meta.function.parameters.php variable.other.php punctuation.definition.variable.php",
+  "50..51 text.html.php meta.embedded.block.php source.php meta.function.php meta.function.parameters.php meta.function.parameter.no-default.php variable.other.php -> text.html.php meta.embedded.block.php source.php meta.function.php meta.function.parameters.php variable.other.php",
+  "97..98 text.html.php meta.embedded.block.php source.php meta.function.php meta.function.parameters.php meta.function.parameter.no-default.php variable.other.php punctuation.definition.variable.php -> text.html.php meta.embedded.block.php source.php meta.function.php meta.function.parameters.php variable.other.php punctuation.definition.variable.php",
+  "98..99 text.html.php meta.embedded.block.php source.php meta.function.php meta.function.parameters.php meta.function.parameter.no-default.php variable.other.php -> text.html.php meta.embedded.block.php source.php meta.function.php meta.function.parameters.php variable.other.php",
+  "152..153 text.html.php meta.embedded.block.php source.php meta.function.php meta.function.parameters.php meta.function.parameter.no-default.php variable.other.php punctuation.definition.variable.php -> text.html.php meta.embedded.block.php source.php meta.function.php meta.function.parameters.php variable.other.php punctuation.definition.variable.php",
+  "153..154 text.html.php meta.embedded.block.php source.php meta.function.php meta.function.parameters.php meta.function.parameter.no-default.php variable.other.php -> text.html.php meta.embedded.block.php source.php meta.function.php meta.function.parameters.php variable.other.php",
+]
+
+[[cases]]
+input = "upstream/nullsafe_operator/040.php"
+changes = [
+  "28..29 text.html.php meta.embedded.block.php source.php meta.function.php meta.function.parameters.php meta.function.parameter.no-default.php variable.other.php punctuation.definition.variable.php -> text.html.php meta.embedded.block.php source.php meta.function.php meta.function.parameters.php variable.other.php punctuation.definition.variable.php",
+  "29..35 text.html.php meta.embedded.block.php source.php meta.function.php meta.function.parameters.php meta.function.parameter.no-default.php variable.other.php -> text.html.php meta.embedded.block.php source.php meta.function.php meta.function.parameters.php variable.other.php",
+]

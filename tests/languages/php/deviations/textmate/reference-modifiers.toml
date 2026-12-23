@@ -1,0 +1,22 @@
+kind = "pending"
+reason = "Check when an ampersand binds a reference instead of acting as a bitwise operator."
+
+[[cases]]
+input = "upstream/list/bug71030.php"
+changes = [
+  "51..52 text.html.php meta.embedded.block.php source.php storage.modifier.reference.php -> text.html.php meta.embedded.block.php source.php keyword.operator.bitwise.php",
+]
+
+[[cases]]
+input = "upstream/nullsafe_operator/040.php"
+changes = [
+  "15..16 text.html.php meta.embedded.block.php source.php meta.function.php storage.modifier.reference.php -> text.html.php meta.embedded.block.php source.php meta.function.php keyword.operator.bitwise.php",
+  "85..86 text.html.php meta.embedded.block.php source.php meta.function.php storage.modifier.reference.php -> text.html.php meta.embedded.block.php source.php meta.function.php keyword.operator.bitwise.php",
+  "164..165 text.html.php meta.embedded.block.php source.php storage.modifier.reference.php -> text.html.php meta.embedded.block.php source.php keyword.operator.bitwise.php",
+]
+
+[[cases]]
+input = "upstream/varSyntax/parenthesesDeref.php"
+changes = [
+  "17..18 text.html.php meta.embedded.block.php source.php storage.modifier.reference.php -> text.html.php meta.embedded.block.php source.php keyword.operator.bitwise.php",
+]

@@ -1,0 +1,11 @@
+kind = "pending"
+reason = "Check whether the visibility keyword and parentheses in private(set) need separate captures."
+
+[[cases]]
+input = "upstream/asymmetric_visibility/bug003.php"
+changes = [
+  "-5 28..35 keyword",
+  "+5 28..40 keyword",
+  "-6 35..36 punctuation.bracket",
+  "-7 39..40 punctuation.bracket",
+]

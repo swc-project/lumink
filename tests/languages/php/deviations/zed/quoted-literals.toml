@@ -804,3 +804,127 @@ changes = [
   "-7441 58918..58931 string",
   "+6287 59586..59590 string",
 ]
+
+[[cases]]
+input = "upstream/bug47165.php"
+changes = [
+  "+45 200..206 string",
+  "-44 201..203 string",
+]
+
+[[cases]]
+input = "upstream/exceptions/exception_during_include_stat.php"
+changes = [
+  "+23 124..137 string",
+  "-23 125..136 string",
+  "+30 173..179 string",
+  "-30 174..178 string",
+  "+37 221..244 string",
+  "-37 222..243 string",
+  "+43 271..289 string",
+  "-43 272..288 string",
+  "+57 336..340 string",
+  "-59 337..339 string",
+  "+65 360..364 string",
+  "+71 386..404 string",
+  "-71 387..403 string",
+  "+85 451..455 string",
+  "-87 452..454 string",
+  "+93 475..479 string",
+  "+99 506..524 string",
+  "-99 507..523 string",
+  "+113 571..575 string",
+  "-115 572..574 string",
+  "+121 595..599 string",
+  "+127 621..639 string",
+  "-127 622..638 string",
+  "+141 686..690 string",
+  "-143 687..689 string",
+  "+149 710..714 string",
+]
+
+[[cases]]
+input = "upstream/generators/yield_in_parenthesis.php"
+changes = [
+  "+90 318..324 string",
+  "-91 319..323 string",
+]
+
+[[cases]]
+input = "upstream/nullsafe_operator/040.php"
+changes = [
+  "+44 189..194 string",
+  "-43 190..193 string",
+]
+
+[[cases]]
+input = "upstream/traits/bug55086.php"
+changes = [
+  "+17 78..93 string",
+  "-17 79..92 string",
+  "+32 160..175 string",
+  "-32 161..174 string",
+]
+
+[[cases]]
+input = "upstream/varSyntax/parenthesesDeref.php"
+changes = [
+  "+49 108..111 string",
+  "-49 109..110 string",
+  "+52 118..121 string",
+  "-52 119..120 string",
+  "+66 152..155 string",
+  "-66 153..154 string",
+  "+69 162..165 string",
+  "-69 163..164 string",
+  "+72 170..180 string",
+  "-72 171..179 string",
+]
+
+[[cases]]
+input = "upstream/ast/ast_serialize_backtick_literal.php"
+changes = [
+  "+7 33..45 string",
+  "+23 93..97 string",
+  "-24 94..96 string",
+  "+31 117..121 string",
+]
+
+[[cases]]
+input = "upstream/asymmetric_visibility/bug003.php"
+changes = [
+  "+53 203..207 string",
+  "-57 204..206 string",
+  "+61 227..231 string",
+  "+83 304..308 string",
+  "-87 305..307 string",
+  "+91 328..332 string",
+]
+
+[[cases]]
+input = "upstream/bug67111.php"
+changes = [
+  "+37 119..120 string",
+  "+43 125..127 string",
+  "+44 127..128 string",
+]
+
+[[cases]]
+input = "upstream/list/bug71030.php"
+changes = [
+  "+53 151..154 string",
+  "-53 152..153 string",
+]
+
+[[cases]]
+input = "upstream/switch/bug26696.php"
+changes = [
+  "+5 13..21 string",
+  "-5 14..20 string",
+  "+42 109..112 string",
+  "-42 110..111 string",
+  "+46 127..133 string",
+  "-46 128..130 string",
+  "+59 185..188 string",
+  "-59 186..187 string",
+]

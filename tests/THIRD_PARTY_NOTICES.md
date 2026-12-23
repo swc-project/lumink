@@ -15,7 +15,7 @@ Paths below are relative to the upstream project unless noted.
 | tree-sitter-emmyluadoc | Individual inputs from `test/corpus/` under `lua/inputs/upstream/emmyluadoc/`, named after each test | [MIT](licenses/EmmyLuaDoc-MIT.txt) |
 | Neovim | `runtime/lua/nvim/tutor.lua` · `runtime/lua/vim/treesitter/languagetree.lua` | [Neovim license](licenses/Neovim.txt) |
 | Cargo | `doc/book/src/getting-started/first-steps.md` · `doc/book/src/reference/{workspaces,config}.md` | [MIT](licenses/MIT.txt) |
-| PHP | `--FILE--` sections of `Zend/tests/generators/bug71297.phpt` and `Zend/tests/grammar/regression_004.phpt` | [BSD-3-Clause](licenses/PHP-BSD-3-Clause.txt) |
+| PHP | `--FILE--` sections from `Zend/tests/` under `php/inputs/upstream/`, renamed from `.phpt` to `.php`. The original paths for `bug71297` and `regression_004` start with `generators/` and `grammar/` respectively. | [BSD-3-Clause](licenses/PHP-BSD-3-Clause.txt) |
 | Laravel | `src/Illuminate/Support/{Number,Str}.php` | [MIT](licenses/Laravel-MIT.txt) |
 | CPython | `Lib/signal.py` · `Lib/queue.py` · `Lib/dataclasses.py` | [PSF](../languages/python/CPYTHON-LICENSE.txt) |
 | CPython PyREPL | `Lib/_pyrepl/trace.py` | [PSF](../languages/python/CPYTHON-LICENSE.txt) · [PyREPL](licenses/PyREPL.txt) |

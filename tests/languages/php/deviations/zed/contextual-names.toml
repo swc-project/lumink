@@ -1,5 +1,5 @@
 kind = "pending"
-reason = "Check which constructor, constant and variable captures should coexist with the enclosing type and identifier captures, including order at equal ranges."
+reason = "Compare overlapping names and keywords in class, property, trait and type contexts, including the order of captures at equal ranges."
 
 [[cases]]
 input = "examples/realistic.php"
@@ -301,4 +301,115 @@ changes = [
   "-8213 65377..65383 constructor",
   "-8220 65411..65417 constructor",
   "-8227 65445..65451 constructor",
+]
+
+[[cases]]
+input = "upstream/anon/003.php"
+changes = [
+  "+21 69..71 variable",
+  "-22 69..71 variable",
+]
+
+[[cases]]
+input = "upstream/bug47165.php"
+changes = [
+  "+4 22..25 keyword",
+  "-4 26..30 property",
+  "+6 26..30 property",
+]
+
+[[cases]]
+input = "upstream/exceptions/exception_during_include_stat.php"
+changes = [
+  "+5 40..48 variable",
+  "-6 40..48 variable",
+  "+32 196..201 keyword",
+  "-32 196..201 constant",
+  "+47 300..309 constructor",
+  "-47 300..309 type",
+  "-49 300..309 constructor",
+  "+56 329..334 keyword",
+  "-57 329..334 constant",
+  "-75 415..424 type",
+  "+76 415..424 type",
+  "-76 415..424 type",
+  "+84 444..449 keyword",
+  "-85 444..449 constant",
+  "-103 535..544 type",
+  "+104 535..544 type",
+  "-104 535..544 type",
+  "+112 564..569 keyword",
+  "-113 564..569 constant",
+  "+131 650..659 constructor",
+  "-131 650..659 type",
+  "-133 650..659 constructor",
+  "+140 679..684 keyword",
+  "-141 679..684 constant",
+]
+
+[[cases]]
+input = "upstream/generators/yield_in_parenthesis.php"
+changes = [
+  "-61 218..221 function",
+]
+
+[[cases]]
+input = "upstream/gh11488.php"
+changes = [
+  "+6 29..33 constant.builtin",
+  "+20 74..77 constructor",
+  "-20 74..77 type",
+  "-21 74..77 constructor",
+  "-23 78..81 type",
+  "+24 78..81 type",
+  "-24 78..81 type",
+  "+38 123..126 constructor",
+  "-39 123..126 type",
+  "-41 123..126 constructor",
+  "+41 127..130 constructor",
+  "-43 127..130 type",
+  "-45 127..130 constructor",
+  "+45 132..136 constant.builtin",
+]
+
+[[cases]]
+input = "upstream/nullsafe_operator/040.php"
+changes = [
+  "+29 146..150 constant.builtin",
+]
+
+[[cases]]
+input = "upstream/traits/bug55086.php"
+changes = [
+  "-61 284..289 constant",
+  "-67 320..325 constant",
+  "-97 449..458 keyword",
+  "+95 449..462 type",
+]
+
+[[cases]]
+input = "upstream/ast/ast_serialize_backtick_literal.php"
+changes = [
+  "-12 57..66 type",
+  "-13 57..66 type",
+  "+14 57..66 type",
+  "+22 86..91 keyword",
+  "-22 86..91 constant",
+]
+
+[[cases]]
+input = "upstream/asymmetric_visibility/bug003.php"
+changes = [
+  "+8 45..47 property",
+  "-9 45..47 property",
+  "+44 167..176 type",
+  "-45 167..176 type",
+  "-46 167..176 type",
+  "+52 196..201 keyword",
+  "-55 196..201 constant",
+  "+74 268..277 type",
+  "-75 268..277 type",
+  "-76 268..277 type",
+  "+82 297..302 keyword",
+  "-85 297..302 constant",
 ]
