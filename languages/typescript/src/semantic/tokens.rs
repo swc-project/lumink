@@ -38,14 +38,13 @@ pub(crate) const LEGEND: Legend = Legend {
 };
 
 pub(crate) struct OccurrenceCursor {
-    facts: std::iter::Peekable<std::vec::IntoIter<Occurrence>>,
+    facts: Vec<Occurrence>,
+    next: usize,
 }
 
 impl OccurrenceCursor {
-    pub(crate) fn new(occurrences: Vec<Occurrence>) -> Self {
-        Self {
-            facts: occurrences.into_iter().peekable(),
-        }
+    pub(crate) fn new(facts: Vec<Occurrence>) -> Self {
+        Self { facts, next: 0 }
     }
 
     /// Return whether syntax should color this name as the builtin `undefined`.
@@ -60,6 +59,7 @@ impl OccurrenceCursor {
         fact.provenance == OccurrenceProvenance::BuiltinUndefined
     }
 
+    #[inline]
     fn take_for_token(&mut self, token: Token) -> Option<Occurrence> {
         let tag = token.tag();
         if !tag.is_identifier_like()
@@ -72,16 +72,18 @@ impl OccurrenceCursor {
             return None;
         }
         // Anchor each fact to a real token, including when the parser recovered.
-        let key = (span.start, span.end);
-        while self
-            .facts
-            .peek()
-            .is_some_and(|fact| (fact.span.start, fact.span.end) < key)
-        {
-            self.facts.next();
+        let key = span.into();
+        while let Some(&fact) = self.facts.get(self.next) {
+            if fact.span == key {
+                self.next += 1;
+                return Some(fact);
+            }
+            if fact.span > key {
+                return None;
+            }
+            self.next += 1;
         }
-        self.facts
-            .next_if(|fact| (fact.span.start, fact.span.end) == key)
+        None
     }
 }
 
