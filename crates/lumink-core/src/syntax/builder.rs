@@ -118,6 +118,12 @@ impl<S: LayerKey> LayerBuilder<S> {
         Self::default()
     }
 
+    /// Reserve space for at least `additional` more calls to [`Self::push_layer`].
+    /// Use this when the parser already knows the approximate token count.
+    pub fn reserve_layers(&mut self, additional: usize) {
+        self.layers.reserve_exact(additional);
+    }
+
     /// Register one region. Empty ranges and scope lists have no effect.
     /// Starts must be nondecreasing. At a shared start, register the longest
     /// range first. Overlapping ranges must nest, including across line breaks.

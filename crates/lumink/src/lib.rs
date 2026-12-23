@@ -43,6 +43,8 @@
 
 pub use lumink_core::*;
 
+#[cfg(feature = "dart")]
+pub use lumink_language_dart as dart;
 #[cfg(feature = "go")]
 pub use lumink_language_go as go;
 #[cfg(feature = "graphql")]

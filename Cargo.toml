@@ -31,11 +31,13 @@ swc_next_graphql_parser = "=0.12.0"
 swc_next_simd = "=0.10.1"
 lumink-core = { path = "crates/lumink-core", version = "0.1.0" }
 lumink-scope-macros = { path = "crates/lumink-scope-macros", version = "0.1.0" }
+lumink-parser-dart = { path = "parsers/dart", version = "0.1.0" }
 lumink-parser-go = { path = "parsers/go", version = "0.1.0" }
 lumink-parser-lua = { path = "parsers/lua", version = "0.1.0" }
 lumink-theme-compiler = { path = "crates/lumink-theme-compiler", version = "0.1.0", default-features = false }
 lumink-themes = { path = "crates/lumink-themes", version = "0.1.0" }
 lumink-test-support = { path = "tests/support" }
+lumink-language-dart = { path = "languages/dart", version = "0.1.0" }
 lumink-language-json = { path = "languages/json", version = "0.1.0" }
 lumink-language-typescript = { path = "languages/typescript", version = "0.1.0" }
 lumink-language-lua = { path = "languages/lua", version = "0.1.0" }

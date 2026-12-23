@@ -1,0 +1,18 @@
+[package]
+name = "lumink-language-dart"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = ["crates-io"]
+license.workspace = true
+repository.workspace = true
+description = "Dart highlighting for Lumink"
+include = ["src/**", "LICENSE-MIT", "LICENSE-APACHE"]
+
+[dependencies]
+lumink-core.workspace = true
+lumink-parser-dart.workspace = true
+lumink-scope-macros.workspace = true
+
+[lints]
+workspace = true

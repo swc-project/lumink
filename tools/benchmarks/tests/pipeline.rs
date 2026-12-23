@@ -112,8 +112,11 @@ where
     }
 }
 
-// Go has all three inputs in the repository. Other languages require the cache.
+// All three Dart and Go inputs are in the repository.
 macro_rules! corpus_test {
+    (dart, $test:item) => {
+        $test
+    };
     (go, $test:item) => {
         $test
     };

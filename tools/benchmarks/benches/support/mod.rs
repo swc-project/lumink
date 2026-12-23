@@ -12,6 +12,8 @@ pub use pipeline::Pipeline;
 macro_rules! languages {
     ($register:ident) => {
         $register! {
+            #[cfg(feature = "dart")]
+            dart: lumink_language_dart::Dart, semantic;
             #[cfg(feature = "go")]
             go: lumink_language_go::Go, semantic;
             #[cfg(feature = "graphql")]
@@ -29,9 +31,13 @@ macro_rules! languages {
             toml: lumink_language_toml::Toml, semantic;
             #[cfg(feature = "yaml")]
             yaml: lumink_language_yaml::Yaml, syntax;
+            #[cfg(feature = "typescript")]
             typescript: lumink_language_typescript::TypeScript, syntax;
+            #[cfg(feature = "typescript")]
             tsx: lumink_language_typescript::Tsx, syntax;
+            #[cfg(feature = "typescript")]
             javascript: lumink_language_typescript::JavaScript, syntax;
+            #[cfg(feature = "typescript")]
             jsx: lumink_language_typescript::Jsx, syntax;
             json: lumink_language_json::Json, syntax;
             jsonc: lumink_language_json::Jsonc, syntax;
