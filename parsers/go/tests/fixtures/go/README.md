@@ -43,12 +43,10 @@ from that revision to [regenerate the manifest](../../../../../tests/reference/g
 ```sh
 fixtures=parsers/go/tests/fixtures/go
 go run ./tests/reference/go-parser/main.go "$fixtures" > "$fixtures/manifest.tsv"
-cargo test -p lumink-parser-go -p lumink-language-go
+cargo test -p lumink-parser-go -p lumink-tests
 ```
 
 The generator reports the malformed inputs on stderr. Review changes to the
 two suites and the digests before committing. Keep the paths, revisions, byte
 lengths and hashes of the three shared samples in
 [the benchmark manifest](../../../../../tools/benchmarks/corpus.tsv) in sync.
-Recheck the [binding expectations](../../../../../languages/go/tests/conformance/expectations/strings.tsv)
-if those bytes change.

@@ -1,0 +1,17 @@
+kind = "improvement"
+reason = "Resume local declarations after the broken parameter list. LuaLS continues to classify the following statement as parameters."
+
+[[cases]]
+input = "expressions/recovery.lua"
+changes = [
+  "-7 166..171 parameter.declaration",
+  "+7 172..177 variable.declaration",
+  "-8 172..177 parameter.declaration",
+  "+8 182..187 property",
+  "-9 182..187 parameter.declaration",
+  "+9 190..198 variable.global",
+  "-10 190..198 parameter.declaration",
+  "+10 212..217 variable",
+  "-11 205..211 parameter.declaration",
+  "-12 212..217 parameter.declaration",
+]

@@ -1,0 +1,28 @@
+kind = "improvement"
+reason = "Use the parsed role so local operands in receive, slice and key expressions keep variable styling and a type-switch case keeps type styling."
+
+[[cases]]
+input = "bindings/scopes.go"
+changes = [
+  "549..556 source.go variable.other.property.go -> source.go variable.other.go",
+  "589..596 source.go variable.other.property.go -> source.go variable.other.go",
+]
+
+[[cases]]
+input = "expressions/slices.go"
+changes = [
+  "6285..6286 source.go variable.other.property.go -> source.go variable.other.go",
+  "6287..6288 source.go variable.other.property.go -> source.go variable.other.go",
+]
+
+[[cases]]
+input = "identifiers/roles.go"
+changes = [
+  "1208..1212 source.go variable.other.go -> source.go entity.name.type.go",
+]
+
+[[cases]]
+input = "identifiers/shapes.go"
+changes = [
+  "390..397 source.go variable.other.property.go -> source.go variable.other.go",
+]

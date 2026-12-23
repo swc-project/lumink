@@ -1,0 +1,29 @@
+kind = "pending"
+reason = "Check how the analyzer classifies field parameters, import prefixes, extensions, record fields and wildcard bindings before changing their roles."
+
+[[cases]]
+input = "expressions/modern.dart"
+changes = [
+  "+0 23..28 namespace.declaration",
+  "-3 23..28 variable.importPrefix",
+  "+7 171..172 property.declaration.readonly",
+  "+8 174..175 property.declaration.readonly",
+  "+10 196..197 parameter.declaration",
+  "+11 214..215 parameter.declaration",
+  "-18 171..172 variable.declaration.instance",
+  "-19 174..175 variable.declaration.instance",
+  "+22 318..320 type.declaration",
+  "-23 196..197 variable.instance",
+  "+24 325..330 property.declaration.readonly",
+  "-26 214..215 variable.instance",
+  "+28 379..385 type.declaration",
+  "+39 522..526 type.declaration",
+  "+43 539..545 property.declaration.readonly",
+  "-50 318..320 class.declaration",
+  "-52 325..330 parameter.declaration",
+  "-59 379..385 class",
+  "-82 492..493 variable.declaration.wildcard",
+  "-85 522..526 type",
+  "+88 874..879 parameter.label",
+  "-144 874..879 parameter",
+]

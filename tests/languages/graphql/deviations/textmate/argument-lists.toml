@@ -1,0 +1,21 @@
+kind = "improvement"
+reason = "Give directive arguments their own scope so a theme can distinguish them from variable declarations and style each number through its exponent."
+
+[[cases]]
+input = "expressions/contexts.graphql"
+changes = [
+  "180..181 source.graphql meta.brace.round.graphql -> source.graphql meta.arguments.graphql meta.brace.round.directive.graphql",
+  "181..184 source.graphql meta.variables.graphql variable.parameter.graphql -> source.graphql meta.arguments.graphql variable.parameter.graphql",
+  "184..185 source.graphql meta.variables.graphql punctuation.colon.graphql -> source.graphql meta.arguments.graphql punctuation.colon.graphql",
+  "185..186 source.graphql meta.variables.graphql -> source.graphql meta.arguments.graphql",
+  "186..187 source.graphql meta.variables.graphql -> source.graphql meta.arguments.graphql constant.numeric.float.graphql",
+  "187..188 source.graphql meta.variables.graphql punctuation.comma.graphql -> source.graphql meta.arguments.graphql punctuation.comma.graphql",
+  "188..189 source.graphql meta.variables.graphql -> source.graphql meta.arguments.graphql",
+  "189..195 source.graphql meta.variables.graphql variable.parameter.graphql -> source.graphql meta.arguments.graphql variable.parameter.graphql",
+  "195..196 source.graphql meta.variables.graphql punctuation.colon.graphql -> source.graphql meta.arguments.graphql punctuation.colon.graphql",
+  "196..197 source.graphql meta.variables.graphql -> source.graphql meta.arguments.graphql",
+  "197..202 source.graphql meta.variables.graphql -> source.graphql meta.arguments.graphql constant.numeric.float.graphql",
+  "202..203 source.graphql meta.variables.graphql support.type.graphql -> source.graphql meta.arguments.graphql constant.numeric.float.graphql",
+  "203..205 source.graphql meta.variables.graphql -> source.graphql meta.arguments.graphql constant.numeric.float.graphql",
+  "205..206 source.graphql meta.brace.round.graphql -> source.graphql meta.arguments.graphql meta.brace.round.directive.graphql",
+]

@@ -36,17 +36,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902"
 
 [[package]]
-name = "apollo-parser"
-version = "0.8.8"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "31b1364e0df57e2e2f37f06d8207523bb3fc811cef1910c6b776c00f40bf5d8d"
-dependencies = [
- "memchr",
- "rowan 0.16.1",
- "thiserror",
-]
-
-[[package]]
 name = "approx"
 version = "0.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1065,17 +1054,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "insta"
-version = "1.49.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b67d3d2e287e4b86c10b3f3b641033d1f89b74bdb39d05f34952e2b9a6fe21cd"
-dependencies = [
- "once_cell",
- "similar",
- "tempfile",
-]
-
-[[package]]
 name = "intrusive-collections"
 version = "0.10.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1286,8 +1264,8 @@ dependencies = [
  "lumink-language-toml",
  "lumink-language-typescript",
  "lumink-language-yaml",
- "lumink-test-support",
  "lumink-themes",
+ "sha2",
 ]
 
 [[package]]
@@ -1315,22 +1293,14 @@ dependencies = [
  "lumink-core",
  "lumink-parser-go",
  "lumink-scope-macros",
- "lumink-test-support",
- "lumink-themes",
- "serde_json",
 ]
 
 [[package]]
 name = "lumink-language-graphql"
 version = "0.1.0"
 dependencies = [
- "apollo-parser",
- "insta",
  "lumink-core",
  "lumink-scope-macros",
- "lumink-test-support",
- "rowan 0.16.1",
- "serde_json",
  "swc_next_graphql_parser",
 ]
 
@@ -1339,9 +1309,6 @@ name = "lumink-language-json"
 version = "0.1.0"
 dependencies = [
  "lumink-core",
- "lumink-test-support",
- "lumink-theme-compiler",
- "serde_json",
  "swc_next_json_parser",
 ]
 
@@ -1349,13 +1316,9 @@ dependencies = [
 name = "lumink-language-lua"
 version = "0.1.0"
 dependencies = [
- "insta",
  "lumink-core",
  "lumink-parser-lua",
  "lumink-scope-macros",
- "lumink-test-support",
- "lumink-theme-compiler",
- "serde_json",
 ]
 
 [[package]]
@@ -1363,9 +1326,7 @@ name = "lumink-language-markdown"
 version = "0.1.0"
 dependencies = [
  "lumink-core",
- "lumink-test-support",
  "memchr",
- "serde_json",
  "swc_next_markdown_parser",
 ]
 
@@ -1373,43 +1334,32 @@ dependencies = [
 name = "lumink-language-php"
 version = "0.1.0"
 dependencies = [
- "insta",
  "lumink-core",
  "lumink-scope-macros",
- "lumink-test-support",
  "mago-allocator",
  "mago-database",
  "mago-span",
  "mago-syntax",
  "mago-syntax-core",
- "serde_json",
 ]
 
 [[package]]
 name = "lumink-language-python"
 version = "0.1.0"
 dependencies = [
- "insta",
  "lumink-core",
  "lumink-scope-macros",
- "lumink-test-support",
- "lumink-theme-compiler",
  "ruff_python_ast",
  "ruff_python_parser",
  "ruff_text_size",
- "serde_json",
- "sha2",
 ]
 
 [[package]]
 name = "lumink-language-rust"
 version = "0.1.0"
 dependencies = [
- "insta",
  "lumink-core",
  "lumink-scope-macros",
- "lumink-test-support",
- "lumink-theme-compiler",
  "ra-ap-rustc_lexer 0.192.0",
  "ra_ap_base_db",
  "ra_ap_hir",
@@ -1419,7 +1369,6 @@ dependencies = [
  "ra_ap_syntax",
  "salsa",
  "salsa-macro-rules",
- "serde_json",
  "triomphe",
 ]
 
@@ -1429,8 +1378,6 @@ version = "0.1.0"
 dependencies = [
  "lumink-core",
  "lumink-scope-macros",
- "lumink-test-support",
- "serde_json",
  "toml_parser",
 ]
 
@@ -1438,13 +1385,8 @@ dependencies = [
 name = "lumink-language-typescript"
 version = "0.1.0"
 dependencies = [
- "insta",
  "lumink-core",
  "lumink-scope-macros",
- "lumink-test-support",
- "lumink-theme-compiler",
- "lumink-themes",
- "serde_json",
  "swc_next_allocator",
  "swc_next_ecma_ast",
  "swc_next_ecma_parser",
@@ -1457,8 +1399,6 @@ version = "0.1.0"
 dependencies = [
  "lumink-core",
  "lumink-scope-macros",
- "lumink-test-support",
- "serde_json",
  "swc_next_yaml_parser",
 ]
 
@@ -1509,20 +1449,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "lumink-test-support"
-version = "0.1.0"
-dependencies = [
- "insta",
- "lumink-core",
- "serde_json",
- "sha2",
-]
-
-[[package]]
 name = "lumink-tests"
 version = "0.1.0"
 dependencies = [
  "lumink-core",
+ "lumink-language-dart",
  "lumink-language-go",
  "lumink-language-graphql",
  "lumink-language-json",
@@ -1535,7 +1466,12 @@ dependencies = [
  "lumink-language-typescript",
  "lumink-language-yaml",
  "lumink-theme-compiler",
+ "lumink-themes",
+ "serde",
  "serde_json",
+ "sha2",
+ "similar",
+ "toml",
 ]
 
 [[package]]
@@ -2992,18 +2928,6 @@ name = "regex-syntax"
 version = "0.8.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
-
-[[package]]
-name = "rowan"
-version = "0.16.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "417a3a9f582e349834051b8a10c8d71ca88da4211e4093528e36b9845f6b5f21"
-dependencies = [
- "countme",
- "hashbrown 0.14.5",
- "rustc-hash 1.1.0",
- "text-size",
-]
 
 [[package]]
 name = "rowan"

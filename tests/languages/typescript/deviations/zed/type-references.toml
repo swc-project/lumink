@@ -1,0 +1,1040 @@
+kind = "pending"
+reason = "Check why identifiers in type positions receive variable captures and when to retain enclosing type and class captures."
+
+[[cases]]
+input = "contexts/constructors.ts"
+changes = [
+  "+1 6..13 variable",
+  "-1 6..13 type",
+  "-2 6..13 type.class",
+  "+11 53..61 variable",
+  "-14 53..61 type",
+  "-15 53..61 type.class",
+]
+
+[[cases]]
+input = "contexts/imported-builtin-name.ts"
+changes = [
+  "-10 43..48 type",
+]
+
+[[cases]]
+input = "contexts/mixed-library-member.ts"
+changes = [
+  "-3 21..31 type",
+  "-13 52..108 type",
+  "-21 68..95 type",
+  "-27 76..84 type",
+  "-35 96..106 type",
+  "-46 129..160 type",
+]
+
+[[cases]]
+input = "contexts/projected-local-member.ts"
+changes = [
+  "-12 61..101 type",
+  "-17 69..99 type",
+  "-27 89..97 type",
+]
+
+[[cases]]
+input = "contexts/syntax-context.ts"
+changes = [
+  "+1 5..11 variable",
+  "-1 5..11 type",
+  "-2 5..11 type",
+  "+6 25..32 variable",
+  "+8 35..41 type.builtin",
+  "-8 25..32 type",
+  "-9 25..32 type",
+  "-11 35..41 type",
+  "-12 35..41 type",
+  "+39 144..150 type.class",
+  "-51 144..150 property",
+]
+
+[[cases]]
+input = "contexts/type-labels.ts"
+changes = [
+  "+1 5..10 variable",
+  "-1 5..10 type",
+  "-2 5..10 type",
+  "-7 17..25 type",
+  "-16 33..41 type",
+  "+22 69..77 variable",
+  "+24 78..79 variable",
+  "-24 50..61 type",
+  "+29 86..87 variable",
+  "-33 69..77 type",
+  "-34 69..77 type",
+  "-37 78..79 type",
+  "+43 115..120 variable",
+  "-43 86..87 type",
+  "+45 121..122 variable",
+  "+50 129..130 variable",
+  "-55 115..120 type",
+  "-56 115..120 type",
+  "-59 121..122 type",
+  "-65 129..130 type",
+  "+67 164..171 variable",
+  "+69 172..173 variable",
+  "+74 180..181 variable",
+  "-79 164..171 type",
+  "-80 164..171 type",
+  "-83 172..173 type",
+  "-89 180..181 type",
+]
+
+[[cases]]
+input = "declarations/agreement.ts"
+changes = [
+  "-38 184..192 type",
+  "-43 193..201 type",
+]
+
+[[cases]]
+input = "declarations/control-and-type-query.ts"
+changes = [
+  "+20 85..90 variable",
+  "-21 85..90 type",
+  "-22 85..90 type",
+  "+28 122..128 variable",
+  "-30 122..128 type",
+  "-31 122..128 type",
+]
+
+[[cases]]
+input = "declarations/syntax-roles.ts"
+changes = [
+  "+1 6..9 variable",
+  "-1 6..9 type",
+  "-2 6..9 type.class",
+  "+10 40..44 variable",
+  "-13 40..44 type",
+  "-14 40..44 type",
+  "-19 51..59 type",
+  "+23 82..86 variable",
+  "-26 66..74 type",
+  "-33 82..86 type",
+  "-34 82..86 type",
+  "-40 98..108 type",
+]
+
+[[cases]]
+input = "expressions/comments-unicode.ts"
+changes = [
+  "-7 33..41 type",
+]
+
+[[cases]]
+input = "expressions/contexts.ts"
+changes = [
+  "-6 20..28 type",
+  "-16 40..48 type",
+]
+
+[[cases]]
+input = "expressions/structure.ts"
+changes = [
+  "+12 63..69 variable",
+  "+14 70..71 variable",
+  "-14 63..69 type",
+  "-15 63..69 type",
+  "-18 70..71 type",
+  "-25 83..86 type",
+  "+30 112..113 variable",
+  "-34 100..103 type",
+  "-39 104..107 type",
+  "+43 143..147 variable",
+  "+45 148..149 variable",
+  "-46 112..113 type",
+  "-52 120..123 type",
+  "-57 124..127 type",
+  "+60 180..188 variable",
+  "-65 143..147 type",
+  "-66 143..147 type",
+  "-69 148..149 type",
+  "+72 231..234 variable",
+  "+74 235..236 variable",
+  "-76 158..161 type",
+  "-85 169..172 type",
+  "-92 180..188 type",
+  "-93 180..188 type",
+  "-98 197..205 type",
+  "-108 231..234 type",
+  "-109 231..234 type.class",
+  "-112 235..236 type",
+  "-118 256..259 type",
+  "-129 280..283 type",
+  "-146 317..320 type",
+  "-166 369..377 type",
+]
+
+[[cases]]
+input = "inference/capture-member-witness.ts"
+changes = [
+  "-3 21..42 type",
+  "-8 28..40 type",
+  "-21 66..83 type",
+  "-26 73..81 type",
+  "-35 107..112 type",
+]
+
+[[cases]]
+input = "inference/capture-witness.ts"
+changes = [
+  "-6 20..28 type",
+]
+
+[[cases]]
+input = "inference/lexical-witness.ts"
+changes = [
+  "-17 83..91 type",
+  "+68 314..319 variable",
+  "-83 314..319 type",
+  "-84 314..319 type.class",
+  "+89 389..393 variable",
+  "+98 419..422 variable",
+  "+100 423..424 variable",
+  "+109 447..451 variable",
+  "-109 389..393 type",
+  "-110 389..393 type",
+  "-119 419..422 type",
+  "-120 419..422 type",
+  "-123 423..424 type",
+  "-129 435..438 type",
+  "-136 447..451 type",
+  "-137 447..451 type",
+  "-139 454..457 type",
+  "+145 553..560 variable",
+  "+150 574..582 variable",
+  "-178 553..560 type",
+  "-179 553..560 type",
+  "-185 574..582 type",
+  "-186 574..582 type",
+]
+
+[[cases]]
+input = "inference/return-shapes.ts"
+changes = [
+  "+3 16..17 variable",
+  "-5 16..17 type",
+  "-11 23..26 type",
+  "-18 32..41 type",
+  "-79 218..227 type",
+]
+
+[[cases]]
+input = "inference/semantic-styles.ts"
+changes = [
+  "-1 0..5 type",
+  "+14 36..39 variable",
+  "-17 36..39 type",
+  "-18 36..39 type.class",
+  "-55 141..149 type",
+  "-77 206..244 type",
+  "+81 275..281 type.builtin",
+  "-85 223..232 type",
+  "-90 233..242 type",
+  "-98 254..281 type",
+  "-104 262..270 type",
+  "-110 275..281 type",
+  "-115 289..294 type",
+]
+
+[[cases]]
+input = "library/builtin-members.ts"
+changes = [
+  "-1 0..6 type",
+  "-11 17..23 type",
+  "-23 43..48 type",
+  "-33 62..67 type",
+  "-45 103..126 type",
+]
+
+[[cases]]
+input = "library/constructor-instantiation.ts"
+changes = [
+  "+2 14..17 variable",
+  "-2 14..17 type",
+  "-3 14..17 type.class",
+  "+4 18..19 variable",
+  "-6 18..19 type",
+  "-13 28..31 type",
+  "-69 169..175 type",
+  "+76 235..241 variable",
+  "+78 242..243 variable",
+  "-97 235..241 type",
+  "+98 304..310 type.class",
+  "-98 235..241 type.class",
+  "-101 242..243 type",
+  "-109 252..255 type",
+  "-126 304..310 property",
+]
+
+[[cases]]
+input = "library/library-foundations.ts"
+changes = [
+  "-62 125..131 type",
+  "-71 144..150 type",
+  "-103 220..228 type",
+  "-150 350..361 type",
+  "-191 472..494 type",
+  "-264 637..654 type",
+  "-269 644..652 type",
+  "-278 660..683 type",
+  "-283 673..681 type",
+  "-303 739..744 type",
+]
+
+[[cases]]
+input = "library/library-projections.ts"
+changes = [
+  "+5 16..24 variable",
+  "-5 16..24 type",
+  "-6 16..24 type",
+  "-51 159..190 type",
+  "-86 288..298 type",
+  "-93 313..341 type",
+]
+
+[[cases]]
+input = "library/library-sequences.ts"
+changes = [
+  "-3 19..29 type",
+  "-156 387..395 type",
+  "+180 537..543 variable",
+  "+182 544..545 variable",
+  "-221 537..543 type",
+  "-222 537..543 type",
+  "-225 544..545 type",
+  "-242 596..617 type",
+  "-287 701..729 type",
+  "-340 833..859 type",
+  "-461 1121..1155 type",
+  "-497 1209..1214 type",
+  "-522 1278..1322 type",
+  "-530 1294..1299 type",
+  "-535 1300..1320 type",
+  "-540 1310..1318 type",
+  "+564 1812..1815 variable",
+  "-564 1380..1388 type",
+  "-582 1444..1469 type",
+  "+592 1954..1955 variable",
+  "-592 1462..1467 type",
+  "-621 1536..1624 type",
+  "-627 1552..1560 type",
+  "-633 1568..1578 type",
+  "-645 1597..1606 type",
+  "-651 1614..1622 type",
+  "-714 1812..1815 type",
+  "-715 1812..1815 type",
+  "-749 1949..1988 type",
+  "-754 1954..1955 type",
+  "-770 2011..2016 type",
+  "-793 2067..2089 type",
+  "-839 2191..2202 type",
+]
+
+[[cases]]
+input = "library/name-roles.ts"
+changes = [
+  "+31 137..142 variable",
+  "-32 137..142 type",
+  "-33 137..142 type.class",
+  "+37 172..181 variable",
+  "-40 172..181 type",
+  "-41 172..181 type",
+  "+43 206..210 variable",
+  "-43 190..196 type",
+  "-48 206..210 type",
+  "-49 206..210 type.class",
+  "-51 222..228 type",
+]
+
+[[cases]]
+input = "library/shape-projections.ts"
+changes = [
+  "-3 23..39 type",
+  "-46 151..195 type",
+  "+70 259..264 variable",
+  "-82 259..264 type",
+  "-83 259..264 type",
+  "-87 288..296 type",
+  "+90 398..401 variable",
+  "+92 402..403 variable",
+  "-94 318..326 type",
+  "-101 352..360 type",
+  "+103 437..438 variable",
+  "-108 381..389 type",
+  "-115 398..401 type",
+  "-116 398..401 type",
+  "+119 478..479 variable",
+  "-119 402..403 type",
+  "-125 414..417 type",
+  "-136 437..438 type",
+  "-144 459..462 type",
+  "+147 556..557 variable",
+  "-151 469..513 type",
+  "-157 473..504 type",
+  "-162 478..479 type",
+  "-167 491..502 type",
+  "-185 514..517 type",
+  "-199 556..557 type",
+  "-207 578..581 type",
+]
+
+[[cases]]
+input = "modern/accessors.ts"
+changes = [
+  "+3 74..76 variable",
+  "-3 74..76 type",
+  "-4 74..76 type.class",
+  "-7 94..99 type",
+  "-19 144..149 type",
+]
+
+[[cases]]
+input = "modern/decorators.ts"
+changes = [
+  "-6 107..112 type",
+  "+10 123..124 variable",
+  "-12 123..124 type",
+  "-13 123..124 type.class",
+]
+
+[[cases]]
+input = "resolution/bindings.ts"
+changes = [
+  "+1 10..13 variable",
+  "-1 10..13 type",
+  "-2 10..13 type",
+  "+3 14..15 variable",
+  "-5 14..15 type",
+  "-11 33..36 type",
+  "-20 47..50 type",
+  "+23 69..76 variable",
+  "-25 51..59 type",
+  "-37 69..76 type",
+  "-38 69..76 type.class",
+  "-52 121..134 type",
+]
+
+[[cases]]
+input = "resolution/call-context.ts"
+changes = [
+  "+1 6..9 variable",
+  "-1 6..9 type",
+  "-2 6..9 type.class",
+  "+5 24..44 variable",
+  "-6 24..44 type",
+  "-7 24..44 type",
+  "-11 51..57 type",
+  "+17 87..93 variable",
+  "-18 64..72 type",
+  "-25 87..93 type",
+  "-26 87..93 type",
+  "-29 106..118 type",
+  "-39 130..152 type",
+  "-45 160..172 type",
+  "-55 196..218 type",
+  "-63 240..248 type",
+  "+78 363..367 type.class",
+  "-104 363..367 property",
+  "-114 392..407 type",
+  "-125 417..429 type",
+]
+
+[[cases]]
+input = "resolution/call-results.ts"
+changes = [
+  "+1 10..16 variable",
+  "-1 10..16 type",
+  "-2 10..16 type",
+  "-6 35..43 type",
+  "+14 76..83 variable",
+  "-14 55..61 type",
+  "-22 76..83 type",
+  "-23 76..83 type",
+  "-27 90..98 type",
+  "-35 108..116 type",
+  "-44 142..151 type",
+  "+65 246..249 variable",
+  "+67 250..251 variable",
+  "-86 246..249 type",
+  "-87 246..249 type",
+  "-90 250..251 type",
+  "-97 262..265 type",
+  "+104 346..357 variable",
+  "-106 287..300 type",
+  "-138 346..357 type",
+  "-139 346..357 type.class",
+]
+
+[[cases]]
+input = "resolution/callables.ts"
+changes = [
+  "+1 5..7 variable",
+  "-1 5..7 type",
+  "-2 5..7 type",
+  "-7 16..24 type",
+  "-18 56..60 type",
+  "-31 83..91 type",
+  "+32 129..136 variable",
+  "+37 146..151 variable",
+  "-43 129..136 type",
+  "-48 146..151 type",
+  "-49 146..151 type",
+  "-51 154..156 type",
+  "-57 164..172 type",
+  "-66 195..202 type",
+]
+
+[[cases]]
+input = "resolution/diamond-inheritance.ts"
+changes = [
+  "+1 10..14 variable",
+  "-1 10..14 type",
+  "-2 10..14 type",
+  "-5 25..37 type",
+  "+10 50..52 variable",
+  "-15 50..52 type",
+  "+16 79..81 variable",
+  "-16 50..52 type",
+  "-18 61..65 type",
+  "+22 108..113 variable",
+  "-23 79..81 type",
+  "-24 79..81 type",
+  "-27 90..94 type",
+  "+30 142..144 variable",
+  "-31 108..113 type",
+  "-32 108..113 type",
+  "-34 122..124 type",
+  "+36 172..174 variable",
+  "-37 126..128 type",
+  "+42 202..207 variable",
+  "-42 142..144 type",
+  "-43 142..144 type",
+  "-45 153..158 type",
+  "+50 236..238 variable",
+  "-50 172..174 type",
+  "-51 172..174 type",
+  "-53 183..188 type",
+  "+56 266..268 variable",
+  "-58 202..207 type",
+  "-59 202..207 type",
+  "+62 296..301 variable",
+  "-62 216..218 type",
+  "-64 220..222 type",
+  "-69 236..238 type",
+  "+70 330..332 variable",
+  "-70 236..238 type",
+  "-73 247..252 type",
+  "+76 360..362 variable",
+  "-77 266..268 type",
+  "-78 266..268 type",
+  "-80 277..282 type",
+  "+82 390..395 variable",
+  "-85 296..301 type",
+  "-86 296..301 type",
+  "-89 310..312 type",
+  "+90 424..426 variable",
+  "-91 314..316 type",
+  "+96 454..456 variable",
+  "-96 330..332 type",
+  "-97 330..332 type",
+  "-99 341..346 type",
+  "+102 484..489 variable",
+  "-104 360..362 type",
+  "-105 360..362 type",
+  "-108 371..376 type",
+  "+110 518..520 variable",
+  "-112 390..395 type",
+  "-113 390..395 type",
+  "-115 404..406 type",
+  "+116 548..550 variable",
+  "-119 408..410 type",
+  "+122 578..583 variable",
+  "-123 424..426 type",
+  "-124 424..426 type",
+  "-126 435..440 type",
+  "-131 454..456 type",
+  "-132 454..456 type",
+  "-135 465..470 type",
+  "-139 484..489 type",
+  "-140 484..489 type",
+  "-142 498..500 type",
+  "-145 502..504 type",
+  "-150 518..520 type",
+  "-151 518..520 type",
+  "-154 529..534 type",
+  "-158 548..550 type",
+  "-159 548..550 type",
+  "-161 559..564 type",
+  "-166 578..583 type",
+  "-167 578..583 type",
+  "-170 592..594 type",
+  "-172 596..598 type",
+  "-179 619..626 type",
+]
+
+[[cases]]
+input = "resolution/export-aliases.ts"
+changes = [
+  "+12 40..45 variable",
+  "-13 40..45 type",
+  "-14 40..45 type",
+]
+
+[[cases]]
+input = "resolution/generic-call-inference.ts"
+changes = [
+  "+1 10..16 variable",
+  "-1 10..16 type",
+  "-2 10..16 type",
+  "-6 35..43 type",
+  "-14 55..61 type",
+  "+17 92..93 variable",
+  "-26 92..93 type",
+  "-32 100..103 type",
+  "-37 104..107 type",
+  "+57 227..228 variable",
+  "-79 227..228 type",
+  "-87 250..253 type",
+]
+
+[[cases]]
+input = "resolution/generic-constraints.ts"
+changes = [
+  "+1 10..17 variable",
+  "-1 10..17 type",
+  "-2 10..17 type",
+  "-6 41..50 type",
+  "-13 72..81 type",
+  "-20 105..114 type",
+  "+21 152..156 variable",
+  "-27 134..142 type",
+  "+34 230..234 variable",
+  "-34 152..156 type",
+  "-35 152..156 type.class",
+  "+40 257..262 variable",
+  "-41 180..189 type",
+  "+46 284..288 variable",
+  "-53 230..234 type",
+  "-54 230..234 type.class",
+  "+59 339..340 variable",
+  "-61 257..262 type",
+  "-62 257..262 type.class",
+  "-69 284..288 type",
+  "-70 284..288 type",
+  "combined -72 291..295 type",
+  "syntax -73 291..295 type",
+  "syntax -76 298..303 type",
+  "combined -77 298..303 type",
+  "+84 427..428 variable",
+  "-89 339..340 type",
+  "-97 359..362 type",
+  "-123 427..428 type",
+  "-131 447..450 type",
+  "+139 672..673 variable",
+  "-188 672..673 type",
+  "+189 894..900 variable",
+  "+192 913..914 variable",
+  "-196 692..695 type",
+  "+212 981..982 variable",
+  "-246 894..900 type",
+  "-247 894..900 type.class",
+  "-253 913..914 type",
+  "-261 933..936 type",
+  "-279 981..982 type",
+  "-287 1001..1004 type",
+]
+
+[[cases]]
+input = "resolution/generic-members.ts"
+changes = [
+  "+1 5..19 variable",
+  "-1 5..19 type",
+  "-2 5..19 type",
+  "-7 37..45 type",
+  "+10 60..63 variable",
+  "+12 64..65 variable",
+  "-14 60..63 type",
+  "-15 60..63 type",
+  "-18 64..65 type",
+  "-23 76..79 type",
+  "-32 103..124 type",
+  "+35 155..166 variable",
+  "+37 167..168 variable",
+  "-49 155..166 type",
+  "-50 155..166 type",
+  "-53 167..168 type",
+  "-60 180..183 type",
+  "-65 184..190 type",
+  "-72 201..204 type",
+  "-81 231..260 type",
+]
+
+[[cases]]
+input = "resolution/highlight-evidence.ts"
+changes = [
+  "+3 17..18 variable",
+  "-5 17..18 type",
+  "-11 25..28 type",
+  "-75 266..293 type",
+  "-81 272..284 type",
+  "+97 386..390 variable",
+  "+105 426..430 variable",
+  "+124 516..521 variable",
+  "-127 386..390 type",
+  "-128 386..390 type.class",
+  "-137 426..430 type",
+  "-138 426..430 type.class",
+  "-162 516..521 type",
+  "-163 516..521 type.class",
+  "-185 620..634 type",
+  "+214 924..932 variable",
+  "-234 809..834 type",
+  "-247 835..843 type",
+  "-270 924..932 type",
+  "-271 924..932 type.class",
+  "-280 968..980 type",
+  "+291 1268..1273 variable",
+  "-321 1108..1116 type",
+  "-326 1117..1125 type",
+  "-336 1154..1162 type",
+  "-341 1163..1171 type",
+  "-352 1200..1217 type",
+  "-374 1268..1273 type",
+  "-375 1268..1273 type",
+  "-385 1291..1299 type",
+]
+
+[[cases]]
+input = "resolution/import-equals.ts"
+changes = [
+  "+15 88..94 variable",
+  "-15 88..94 type",
+  "-16 88..94 type.class",
+  "+47 237..243 type.class",
+  "-50 237..243 property",
+]
+
+[[cases]]
+input = "resolution/inheritance.ts"
+changes = [
+  "+1 6..10 variable",
+  "-1 6..10 type",
+  "-2 6..10 type.class",
+  "+19 89..96 variable",
+  "-24 89..96 type",
+  "-25 89..96 type.class",
+  "+51 205..211 variable",
+  "+53 212..213 variable",
+  "-61 205..211 type",
+  "-62 205..211 type",
+  "-65 212..213 type",
+  "+67 269..274 variable",
+  "+69 275..276 variable",
+  "-71 233..236 type",
+  "-79 248..254 type",
+  "-87 269..274 type",
+  "-88 269..274 type",
+  "-91 275..276 type",
+  "-106 318..333 type",
+]
+
+[[cases]]
+input = "resolution/inherited-generic-instances.ts"
+changes = [
+  "+1 10..14 variable",
+  "-1 10..14 type",
+  "-2 10..14 type",
+  "+3 15..16 variable",
+  "-5 15..16 type",
+  "-10 27..30 type",
+  "+11 45..53 variable",
+  "-17 45..53 type",
+  "-18 45..53 type",
+  "+23 92..97 variable",
+  "-33 92..97 type",
+  "-34 92..97 type",
+  "-47 145..155 type",
+  "-55 176..183 type",
+]
+
+[[cases]]
+input = "resolution/inherited-signatures.ts"
+changes = [
+  "+1 10..18 variable",
+  "-1 10..18 type",
+  "-2 10..18 type",
+  "-6 25..31 type",
+  "+10 46..51 variable",
+  "-14 46..51 type",
+  "-15 46..51 type",
+  "-17 60..68 type",
+  "-24 91..98 type",
+  "+28 127..133 variable",
+  "+35 164..175 variable",
+  "-37 127..133 type",
+  "-38 127..133 type",
+  "-41 141..149 type",
+  "-48 164..175 type",
+  "-49 164..175 type",
+  "-51 184..192 type",
+  "-55 194..200 type",
+  "+59 280..287 variable",
+  "-61 224..237 type",
+  "+69 321..333 variable",
+  "-78 280..287 type",
+  "-79 280..287 type",
+  "-84 298..306 type",
+  "+86 406..411 variable",
+  "-91 321..333 type",
+  "-92 321..333 type",
+  "+94 444..457 variable",
+  "-94 342..349 type",
+  "-101 371..385 type",
+  "-113 406..411 type",
+  "-114 406..411 type.class",
+  "-123 444..457 type",
+  "-124 444..457 type",
+  "-126 466..474 type",
+  "-129 476..481 type",
+  "-136 512..527 type",
+]
+
+[[cases]]
+input = "resolution/local-boundaries.ts"
+changes = [
+  "-27 91..99 type",
+  "+35 130..135 variable",
+  "+37 136..137 variable",
+  "-39 130..135 type",
+  "-40 130..135 type.class",
+  "-43 136..137 type",
+]
+
+[[cases]]
+input = "resolution/member-resolution.ts"
+changes = [
+  "+5 37..42 variable",
+  "-5 37..42 type",
+  "-6 37..42 type",
+  "-10 62..70 type",
+  "-18 84..90 type",
+  "-42 161..174 type",
+  "+59 236..239 variable",
+  "-73 236..239 type",
+  "-74 236..239 type.class",
+]
+
+[[cases]]
+input = "resolution/merged-facets.ts"
+changes = [
+  "+1 6..16 variable",
+  "-1 6..16 type",
+  "-2 6..16 type.class",
+  "+58 306..316 variable",
+  "-61 306..316 type",
+  "-62 306..316 type",
+  "-66 338..346 type",
+  "+77 415..426 variable",
+  "-85 415..426 type",
+  "-86 415..426 type.class",
+  "-99 496..526 type",
+]
+
+[[cases]]
+input = "resolution/merged.ts"
+changes = [
+  "+1 10..16 variable",
+  "-1 10..16 type",
+  "-2 10..16 type",
+  "-5 24..32 type",
+  "-22 92..100 type",
+]
+
+[[cases]]
+input = "resolution/modifiers.ts"
+changes = [
+  "+2 15..27 variable",
+  "-2 15..27 type",
+  "-7 55..63 type",
+  "-16 84..90 type",
+  "-26 122..136 type",
+]
+
+[[cases]]
+input = "resolution/object-members.ts"
+changes = [
+  "+41 145..156 variable",
+  "-46 145..156 type",
+  "-47 145..156 type.class",
+]
+
+[[cases]]
+input = "resolution/object-spread.ts"
+changes = [
+  "+1 10..16 variable",
+  "-1 10..16 type",
+  "-2 10..16 type",
+  "-6 35..43 type",
+  "-14 55..61 type",
+  "-24 86..94 type",
+  "+116 487..498 variable",
+  "-132 487..498 type",
+  "-133 487..498 type",
+  "-139 509..515 type",
+  "-151 529..535 type",
+  "-161 564..577 type",
+]
+
+[[cases]]
+input = "resolution/recovery.ts"
+changes = [
+  "-5 21..29 type",
+]
+
+[[cases]]
+input = "resolution/recursive-generic.ts"
+changes = [
+  "+1 5..9 variable",
+  "-1 5..9 type",
+  "-2 5..9 type",
+  "-4 12..16 type",
+  "+8 33..37 variable",
+  "-8 19..25 type",
+  "+12 47..53 variable",
+  "-12 33..37 type",
+  "-13 33..37 type.class",
+  "+14 54..55 variable",
+  "-17 47..53 type",
+  "-18 47..53 type.class",
+  "-21 54..55 type",
+]
+
+[[cases]]
+input = "resolution/remaining-evidence.ts"
+changes = [
+  "-5 17..51 type",
+  "-10 24..33 type",
+  "-16 41..49 type",
+  "-82 214..226 type",
+  "+85 280..284 variable",
+  "+87 285..286 variable",
+  "+95 313..321 variable",
+  "+97 322..323 variable",
+  "+109 354..358 variable",
+  "-110 280..284 type",
+  "+111 359..360 variable",
+  "-111 280..284 type",
+  "-114 285..286 type",
+  "-120 302..305 type",
+  "-126 313..321 type",
+  "-127 313..321 type",
+  "-130 322..323 type",
+  "+137 447..452 variable",
+  "-137 334..337 type",
+  "-147 354..358 type",
+  "-148 354..358 type.class",
+  "-151 359..360 type",
+  "+161 534..538 variable",
+  "-162 387..395 type",
+  "-172 415..434 type",
+  "+189 660..667 variable",
+  "-191 447..452 type",
+  "-192 447..452 type.class",
+  "+200 732..737 variable",
+  "-222 534..538 type",
+  "-223 534..538 type",
+  "-227 564..572 type",
+  "-235 594..622 type",
+  "-256 660..667 type",
+  "+257 986..993 variable",
+  "-257 660..667 type",
+  "-261 682..693 type",
+  "+265 1016..1024 variable",
+  "-268 711..719 type",
+  "-274 732..737 type",
+  "-275 732..737 type",
+  "-279 752..761 type",
+  "-289 788..797 type",
+  "-300 831..840 type",
+  "-348 986..993 type",
+  "-349 986..993 type",
+  "-354 1001..1007 type",
+  "-361 1016..1024 type",
+  "-362 1016..1024 type.class",
+  "-364 1036..1043 type",
+  "-371 1065..1074 type",
+  "-389 1112..1133 type",
+]
+
+[[cases]]
+input = "resolution/structural-composition.ts"
+changes = [
+  "+1 10..22 variable",
+  "-1 10..22 type",
+  "-2 10..22 type",
+  "-6 42..50 type",
+  "+12 81..92 variable",
+  "-12 58..66 type",
+  "-19 81..92 type",
+  "-20 81..92 type",
+  "-23 103..111 type",
+  "-29 120..128 type",
+  "-38 152..180 type",
+  "-61 248..276 type",
+  "+62 344..364 variable",
+  "-82 344..364 type",
+  "-83 344..364 type",
+  "+94 496..509 variable",
+  "-97 396..404 type",
+  "-106 430..452 type",
+  "-123 496..509 type",
+  "-124 496..509 type",
+  "-128 522..530 type",
+  "-137 546..554 type",
+  "-146 580..595 type",
+]
+
+[[cases]]
+input = "resolution/type-name-spaces.ts"
+changes = [
+  "-20 95..101 type",
+  "-32 132..138 type",
+  "+54 247..254 variable",
+  "-61 247..254 type",
+  "-62 247..254 type",
+  "-75 298..320 type",
+  "+78 339..345 variable",
+  "+87 378..385 variable",
+  "-90 339..345 type",
+  "-91 339..345 type",
+  "+97 436..441 variable",
+  "-97 365..371 type",
+  "-101 378..385 type",
+  "-102 378..385 type",
+  "-105 388..399 type",
+  "-113 436..441 type",
+  "-114 436..441 type.class",
+  "-128 483..492 type",
+]
+
+[[cases]]
+input = "resolution/unicode.ts"
+changes = [
+  "-8 19..27 type",
+]
+
+[[cases]]
+input = "variants/sample.tsx"
+changes = [
+  "+1 10..15 variable",
+  "-1 10..15 type",
+  "-2 10..15 type",
+  "-5 22..30 type",
+  "-16 52..59 type",
+]

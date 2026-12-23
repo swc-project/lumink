@@ -1,0 +1,126 @@
+# {"rootScope":"source.ts","source":{"sha256":"e716faa4eb2f78d44b700cd268eaf6f47ef7da169a69bf97f6f7289c9a352012","byteLength":205}}
+0	4	source.ts	meta.type.declaration.ts	storage.type.type.ts
+4	5	source.ts	meta.type.declaration.ts
+5	10	source.ts	meta.type.declaration.ts	entity.name.type.alias.ts
+10	11	source.ts	meta.type.declaration.ts
+11	12	source.ts	meta.type.declaration.ts	keyword.operator.assignment.ts
+12	13	source.ts	meta.type.declaration.ts
+13	14	source.ts	meta.type.declaration.ts	meta.type.tuple.ts	meta.brace.square.ts
+14	17	source.ts	meta.type.declaration.ts	meta.type.tuple.ts	entity.name.label.ts
+17	18	source.ts	meta.type.declaration.ts	meta.type.tuple.ts	punctuation.separator.label.ts
+18	19	source.ts	meta.type.declaration.ts	meta.type.tuple.ts
+19	25	source.ts	meta.type.declaration.ts	meta.type.tuple.ts	support.type.primitive.ts
+25	26	source.ts	meta.type.declaration.ts	meta.type.tuple.ts	punctuation.separator.comma.ts
+26	27	source.ts	meta.type.declaration.ts	meta.type.tuple.ts
+27	32	source.ts	meta.type.declaration.ts	meta.type.tuple.ts	entity.name.label.ts
+32	33	source.ts	meta.type.declaration.ts	meta.type.tuple.ts	keyword.operator.optional.ts
+33	34	source.ts	meta.type.declaration.ts	meta.type.tuple.ts	punctuation.separator.label.ts
+34	35	source.ts	meta.type.declaration.ts	meta.type.tuple.ts
+35	41	source.ts	meta.type.declaration.ts	meta.type.tuple.ts	support.type.primitive.ts
+41	42	source.ts	meta.type.declaration.ts	meta.type.tuple.ts	punctuation.separator.comma.ts
+42	43	source.ts	meta.type.declaration.ts	meta.type.tuple.ts
+43	46	source.ts	meta.type.declaration.ts	meta.type.tuple.ts	keyword.operator.rest.ts
+46	50	source.ts	meta.type.declaration.ts	meta.type.tuple.ts	entity.name.label.ts
+50	51	source.ts	meta.type.declaration.ts	meta.type.tuple.ts	punctuation.separator.label.ts
+51	52	source.ts	meta.type.declaration.ts	meta.type.tuple.ts
+52	59	source.ts	meta.type.declaration.ts	meta.type.tuple.ts	support.type.primitive.ts
+59	60	source.ts	meta.type.declaration.ts	meta.type.tuple.ts	meta.type.tuple.ts	meta.brace.square.ts
+60	61	source.ts	meta.type.declaration.ts	meta.type.tuple.ts	meta.type.tuple.ts	meta.brace.square.ts
+61	62	source.ts	meta.type.declaration.ts	meta.type.tuple.ts	meta.brace.square.ts
+62	63	source.ts	punctuation.terminator.statement.ts
+64	68	source.ts	meta.type.declaration.ts	storage.type.type.ts
+68	69	source.ts	meta.type.declaration.ts
+69	77	source.ts	meta.type.declaration.ts	entity.name.type.alias.ts
+77	78	source.ts	meta.type.declaration.ts	meta.type.parameters.ts	punctuation.definition.typeparameters.begin.ts
+78	79	source.ts	meta.type.declaration.ts	meta.type.parameters.ts	entity.name.type.ts
+79	80	source.ts	meta.type.declaration.ts	meta.type.parameters.ts	punctuation.definition.typeparameters.end.ts
+80	81	source.ts	meta.type.declaration.ts
+81	82	source.ts	meta.type.declaration.ts	keyword.operator.assignment.ts
+82	83	source.ts	meta.type.declaration.ts
+83	84	source.ts	meta.type.declaration.ts	meta.object.type.ts	punctuation.definition.block.ts
+84	85	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts
+85	86	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts	meta.brace.square.ts
+86	87	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts	entity.name.type.ts
+87	88	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts
+88	90	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts	keyword.operator.expression.in.ts
+90	91	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts
+91	96	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts	keyword.operator.expression.keyof.ts
+96	97	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts
+97	98	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts	entity.name.type.ts
+98	99	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts	meta.brace.square.ts
+99	100	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts	keyword.operator.optional.ts
+100	101	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.type.annotation.ts	keyword.operator.type.annotation.ts
+101	102	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.type.annotation.ts
+102	103	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.type.annotation.ts	entity.name.type.ts
+103	104	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.type.annotation.ts	meta.type.tuple.ts	meta.brace.square.ts
+104	105	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.type.annotation.ts	meta.type.tuple.ts	entity.name.type.ts
+105	106	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.type.annotation.ts	meta.type.tuple.ts	meta.brace.square.ts
+106	107	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.type.annotation.ts
+107	108	source.ts	meta.type.declaration.ts	meta.object.type.ts	punctuation.definition.block.ts
+108	109	source.ts	punctuation.terminator.statement.ts
+110	114	source.ts	meta.type.declaration.ts	storage.type.type.ts
+114	115	source.ts	meta.type.declaration.ts
+115	120	source.ts	meta.type.declaration.ts	entity.name.type.alias.ts
+120	121	source.ts	meta.type.declaration.ts	meta.type.parameters.ts	punctuation.definition.typeparameters.begin.ts
+121	122	source.ts	meta.type.declaration.ts	meta.type.parameters.ts	entity.name.type.ts
+122	123	source.ts	meta.type.declaration.ts	meta.type.parameters.ts	punctuation.definition.typeparameters.end.ts
+123	124	source.ts	meta.type.declaration.ts
+124	125	source.ts	meta.type.declaration.ts	keyword.operator.assignment.ts
+125	126	source.ts	meta.type.declaration.ts
+126	127	source.ts	meta.type.declaration.ts	meta.object.type.ts	punctuation.definition.block.ts
+127	128	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts
+128	129	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts	meta.brace.square.ts
+129	130	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts	entity.name.type.ts
+130	131	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts
+131	133	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts	keyword.operator.expression.in.ts
+133	134	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts
+134	139	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts	keyword.operator.expression.keyof.ts
+139	140	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts
+140	141	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts	entity.name.type.ts
+141	142	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts
+142	144	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts	keyword.control.as.ts
+144	145	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts
+145	146	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts	entity.name.type.ts
+146	147	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts	meta.brace.square.ts
+147	148	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts	keyword.operator.type.modifier.ts
+148	149	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts	keyword.operator.optional.ts
+149	150	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.type.annotation.ts	keyword.operator.type.annotation.ts
+150	151	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.type.annotation.ts
+151	152	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.type.annotation.ts	entity.name.type.ts
+152	153	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.type.annotation.ts	meta.type.tuple.ts	meta.brace.square.ts
+153	154	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.type.annotation.ts	meta.type.tuple.ts	entity.name.type.ts
+154	155	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.type.annotation.ts	meta.type.tuple.ts	meta.brace.square.ts
+155	156	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.type.annotation.ts
+156	157	source.ts	meta.type.declaration.ts	meta.object.type.ts	punctuation.definition.block.ts
+157	158	source.ts	punctuation.terminator.statement.ts
+159	163	source.ts	meta.type.declaration.ts	storage.type.type.ts
+163	164	source.ts	meta.type.declaration.ts
+164	171	source.ts	meta.type.declaration.ts	entity.name.type.alias.ts
+171	172	source.ts	meta.type.declaration.ts	meta.type.parameters.ts	punctuation.definition.typeparameters.begin.ts
+172	173	source.ts	meta.type.declaration.ts	meta.type.parameters.ts	entity.name.type.ts
+173	174	source.ts	meta.type.declaration.ts	meta.type.parameters.ts	punctuation.definition.typeparameters.end.ts
+174	175	source.ts	meta.type.declaration.ts
+175	176	source.ts	meta.type.declaration.ts	keyword.operator.assignment.ts
+176	177	source.ts	meta.type.declaration.ts
+177	178	source.ts	meta.type.declaration.ts	meta.object.type.ts	punctuation.definition.block.ts
+178	179	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts
+179	180	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts	meta.brace.square.ts
+180	181	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts	entity.name.type.ts
+181	182	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts
+182	184	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts	keyword.operator.expression.in.ts
+184	185	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts
+185	190	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts	keyword.operator.expression.keyof.ts
+190	191	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts
+191	192	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts	entity.name.type.ts
+192	193	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts	meta.brace.square.ts
+193	194	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts	keyword.operator.type.modifier.ts
+194	195	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.indexer.mappedtype.declaration.ts	keyword.operator.optional.ts
+195	196	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.type.annotation.ts	keyword.operator.type.annotation.ts
+196	197	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.type.annotation.ts
+197	198	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.type.annotation.ts	entity.name.type.ts
+198	199	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.type.annotation.ts	meta.type.tuple.ts	meta.brace.square.ts
+199	200	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.type.annotation.ts	meta.type.tuple.ts	entity.name.type.ts
+200	201	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.type.annotation.ts	meta.type.tuple.ts	meta.brace.square.ts
+201	202	source.ts	meta.type.declaration.ts	meta.object.type.ts	meta.type.annotation.ts
+202	203	source.ts	meta.type.declaration.ts	meta.object.type.ts	punctuation.definition.block.ts
+203	204	source.ts	punctuation.terminator.statement.ts

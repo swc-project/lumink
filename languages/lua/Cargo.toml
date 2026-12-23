@@ -14,11 +14,5 @@ lumink-core.workspace = true
 lumink-parser-lua.workspace = true
 lumink-scope-macros.workspace = true
 
-[dev-dependencies]
-insta.workspace = true
-lumink-test-support.workspace = true
-lumink-theme-compiler = { workspace = true, features = ["source"] }
-serde_json.workspace = true
-
 [lints]
 workspace = true

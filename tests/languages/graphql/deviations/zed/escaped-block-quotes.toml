@@ -1,0 +1,16 @@
+kind = "upstream-issue"
+reason = "The query ends the block string at an escaped triple quote, leaving the rest of the literal outside the string."
+
+[[cases]]
+input = "examples/query.graphql"
+changes = [
+  "-147 879..911 string",
+  "+167 879..921 string",
+]
+
+[[cases]]
+input = "expressions/values.graphql"
+changes = [
+  "-47 221..243 string",
+  "+52 221..254 string",
+]

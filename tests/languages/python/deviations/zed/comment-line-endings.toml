@@ -1,0 +1,11 @@
+kind = "improvement"
+reason = "End the comment before the carriage return so line terminators receive the same treatment with LF and CRLF."
+
+[[cases]]
+input = "expressions/unicode.py"
+changes = [
+  "+0 0..44 comment",
+  "-0 0..45 comment",
+  "+14 82..96 comment",
+  "-16 82..97 comment",
+]

@@ -1,0 +1,433 @@
+kind = "pending"
+reason = "Check where the grammar distinguishes method declarations, mapped members and destructuring from ordinary object members."
+
+[[cases]]
+input = "contexts/constructors.ts"
+changes = [
+  "102..106 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts",
+  "106..117 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.definition.method.ts entity.name.function.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts entity.name.function.ts",
+  "117..118 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.parameters.ts punctuation.definition.parameters.begin.ts",
+  "118..119 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.parameters.ts punctuation.definition.parameters.end.ts",
+  "119..120 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts",
+]
+
+[[cases]]
+input = "contexts/mixed-library-member.ts"
+changes = [
+  "106..107 source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts meta.object.type.ts meta.method.declaration.ts meta.return.type.ts -> source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts meta.object.type.ts",
+]
+
+[[cases]]
+input = "contexts/projected-local-member.ts"
+changes = [
+  "97..98 source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts meta.object.type.ts meta.field.declaration.ts meta.type.annotation.ts meta.object.type.ts meta.method.declaration.ts meta.return.type.ts -> source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts meta.object.type.ts meta.field.declaration.ts meta.type.annotation.ts meta.object.type.ts",
+  "110..111 source.ts meta.var.expr.ts meta.object-binding-pattern-variable.ts -> source.ts meta.var.expr.ts",
+  "111..115 source.ts meta.var.expr.ts meta.object-binding-pattern-variable.ts meta.definition.variable.ts variable.other.constant.ts -> source.ts meta.var.expr.ts variable.other.readwrite.ts",
+  "115..116 source.ts meta.var.expr.ts meta.object-binding-pattern-variable.ts -> source.ts meta.var.expr.ts",
+  "117..118 source.ts meta.var.expr.ts meta.object-binding-pattern-variable.ts -> source.ts meta.var.expr.ts",
+]
+
+[[cases]]
+input = "contexts/syntax-context.ts"
+changes = [
+  "135..143 source.ts meta.var.expr.ts new.expr.ts meta.function-call.ts variable.other.object.ts -> source.ts meta.var.expr.ts variable.other.object.ts",
+]
+
+[[cases]]
+input = "contexts/type-labels.ts"
+changes = [
+  "84..85 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts -> source.ts meta.type.declaration.ts",
+  "85..86 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts meta.brace.square.ts -> source.ts meta.type.declaration.ts meta.brace.square.ts",
+  "86..87 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts entity.name.type.ts -> source.ts meta.type.declaration.ts variable.other.readwrite.ts",
+  "87..88 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts -> source.ts meta.type.declaration.ts",
+  "88..90 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts keyword.operator.expression.in.ts -> source.ts meta.type.declaration.ts keyword.operator.expression.in.ts",
+  "90..91 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts -> source.ts meta.type.declaration.ts",
+  "91..96 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts keyword.operator.expression.keyof.ts -> source.ts meta.type.declaration.ts keyword.operator.expression.keyof.ts",
+  "96..97 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts -> source.ts meta.type.declaration.ts",
+  "97..98 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts entity.name.type.ts -> source.ts meta.type.declaration.ts entity.name.type.ts",
+  "98..99 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts meta.brace.square.ts -> source.ts meta.type.declaration.ts meta.brace.square.ts",
+  "99..100 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts keyword.operator.optional.ts -> source.ts meta.type.declaration.ts keyword.operator.ternary.ts",
+  "100..101 source.ts meta.type.declaration.ts meta.object.type.ts meta.type.annotation.ts keyword.operator.type.annotation.ts -> source.ts meta.type.declaration.ts punctuation.separator.key-value.ts",
+  "101..102 source.ts meta.type.declaration.ts meta.object.type.ts meta.type.annotation.ts -> source.ts meta.type.declaration.ts",
+  "102..103 source.ts meta.type.declaration.ts meta.object.type.ts meta.type.annotation.ts entity.name.type.ts -> source.ts meta.type.declaration.ts entity.name.type.ts",
+  "103..104 source.ts meta.type.declaration.ts meta.object.type.ts meta.type.annotation.ts meta.type.tuple.ts meta.brace.square.ts -> source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts",
+  "104..105 source.ts meta.type.declaration.ts meta.object.type.ts meta.type.annotation.ts meta.type.tuple.ts entity.name.type.ts -> source.ts meta.type.declaration.ts meta.type.tuple.ts entity.name.type.ts",
+  "105..106 source.ts meta.type.declaration.ts meta.object.type.ts meta.type.annotation.ts meta.type.tuple.ts meta.brace.square.ts -> source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts",
+  "106..107 source.ts meta.type.declaration.ts meta.object.type.ts meta.type.annotation.ts -> source.ts meta.type.declaration.ts",
+  "127..128 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts -> source.ts meta.type.declaration.ts",
+  "128..129 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts meta.brace.square.ts -> source.ts meta.type.declaration.ts meta.brace.square.ts",
+  "129..130 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts entity.name.type.ts -> source.ts meta.type.declaration.ts variable.other.readwrite.ts",
+  "130..131 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts -> source.ts meta.type.declaration.ts",
+  "131..133 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts keyword.operator.expression.in.ts -> source.ts meta.type.declaration.ts keyword.operator.expression.in.ts",
+  "133..134 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts -> source.ts meta.type.declaration.ts",
+  "134..139 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts keyword.operator.expression.keyof.ts -> source.ts meta.type.declaration.ts keyword.operator.expression.keyof.ts",
+  "139..140 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts -> source.ts meta.type.declaration.ts",
+  "140..141 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts entity.name.type.ts -> source.ts meta.type.declaration.ts entity.name.type.ts",
+  "141..142 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts -> source.ts meta.type.declaration.ts",
+  "142..144 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts keyword.control.as.ts -> source.ts meta.type.declaration.ts keyword.control.as.ts",
+  "144..145 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts -> source.ts meta.type.declaration.ts",
+  "145..146 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts entity.name.type.ts -> source.ts meta.type.declaration.ts entity.name.type.ts",
+  "146..147 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts meta.brace.square.ts -> source.ts meta.type.declaration.ts meta.brace.square.ts",
+  "147..148 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts keyword.operator.type.modifier.ts -> source.ts meta.type.declaration.ts keyword.operator.arithmetic.ts",
+  "148..149 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts keyword.operator.optional.ts -> source.ts meta.type.declaration.ts keyword.operator.ternary.ts",
+  "149..150 source.ts meta.type.declaration.ts meta.object.type.ts meta.type.annotation.ts keyword.operator.type.annotation.ts -> source.ts meta.type.declaration.ts punctuation.separator.key-value.ts",
+  "150..151 source.ts meta.type.declaration.ts meta.object.type.ts meta.type.annotation.ts -> source.ts meta.type.declaration.ts",
+  "151..152 source.ts meta.type.declaration.ts meta.object.type.ts meta.type.annotation.ts entity.name.type.ts -> source.ts meta.type.declaration.ts entity.name.type.ts",
+  "152..153 source.ts meta.type.declaration.ts meta.object.type.ts meta.type.annotation.ts meta.type.tuple.ts meta.brace.square.ts -> source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts",
+  "153..154 source.ts meta.type.declaration.ts meta.object.type.ts meta.type.annotation.ts meta.type.tuple.ts entity.name.type.ts -> source.ts meta.type.declaration.ts meta.type.tuple.ts entity.name.type.ts",
+  "154..155 source.ts meta.type.declaration.ts meta.object.type.ts meta.type.annotation.ts meta.type.tuple.ts meta.brace.square.ts -> source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts",
+  "155..156 source.ts meta.type.declaration.ts meta.object.type.ts meta.type.annotation.ts -> source.ts meta.type.declaration.ts",
+  "178..179 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts -> source.ts meta.type.declaration.ts",
+  "179..180 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts meta.brace.square.ts -> source.ts meta.type.declaration.ts meta.brace.square.ts",
+  "180..181 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts entity.name.type.ts -> source.ts meta.type.declaration.ts variable.other.readwrite.ts",
+  "181..182 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts -> source.ts meta.type.declaration.ts",
+  "182..184 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts keyword.operator.expression.in.ts -> source.ts meta.type.declaration.ts keyword.operator.expression.in.ts",
+  "184..185 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts -> source.ts meta.type.declaration.ts",
+  "185..190 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts keyword.operator.expression.keyof.ts -> source.ts meta.type.declaration.ts keyword.operator.expression.keyof.ts",
+  "190..191 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts -> source.ts meta.type.declaration.ts",
+  "191..192 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts entity.name.type.ts -> source.ts meta.type.declaration.ts entity.name.type.ts",
+  "192..193 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts meta.brace.square.ts -> source.ts meta.type.declaration.ts meta.brace.square.ts",
+  "193..194 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts keyword.operator.type.modifier.ts -> source.ts meta.type.declaration.ts keyword.operator.arithmetic.ts",
+  "194..195 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts keyword.operator.optional.ts -> source.ts meta.type.declaration.ts keyword.operator.ternary.ts",
+  "195..196 source.ts meta.type.declaration.ts meta.object.type.ts meta.type.annotation.ts keyword.operator.type.annotation.ts -> source.ts meta.type.declaration.ts punctuation.separator.key-value.ts",
+  "196..197 source.ts meta.type.declaration.ts meta.object.type.ts meta.type.annotation.ts -> source.ts meta.type.declaration.ts",
+  "197..198 source.ts meta.type.declaration.ts meta.object.type.ts meta.type.annotation.ts entity.name.type.ts -> source.ts meta.type.declaration.ts entity.name.type.ts",
+  "198..199 source.ts meta.type.declaration.ts meta.object.type.ts meta.type.annotation.ts meta.type.tuple.ts meta.brace.square.ts -> source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts",
+  "199..200 source.ts meta.type.declaration.ts meta.object.type.ts meta.type.annotation.ts meta.type.tuple.ts entity.name.type.ts -> source.ts meta.type.declaration.ts meta.type.tuple.ts entity.name.type.ts",
+  "200..201 source.ts meta.type.declaration.ts meta.object.type.ts meta.type.annotation.ts meta.type.tuple.ts meta.brace.square.ts -> source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts",
+  "201..202 source.ts meta.type.declaration.ts meta.object.type.ts meta.type.annotation.ts -> source.ts meta.type.declaration.ts",
+]
+
+[[cases]]
+input = "declarations/control-and-type-query.ts"
+changes = [
+  "100..108 source.ts meta.type.declaration.ts variable.other.object.ts -> source.ts meta.type.declaration.ts variable.other.readwrite.ts",
+  "138..146 source.ts meta.type.declaration.ts variable.other.object.ts -> source.ts meta.type.declaration.ts variable.other.readwrite.ts",
+  "147..151 source.ts meta.type.declaration.ts variable.other.object.property.ts -> source.ts meta.type.declaration.ts",
+]
+
+[[cases]]
+input = "inference/capture-member-witness.ts"
+changes = [
+  "25..28 source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts meta.object.type.ts meta.field.declaration.ts meta.definition.property.ts entity.name.function.ts -> source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts meta.object.type.ts meta.field.declaration.ts meta.definition.property.ts variable.object.property.ts",
+]
+
+[[cases]]
+input = "inference/return-shapes.ts"
+changes = [
+  "160..161 source.ts meta.objectliteral.ts -> source.ts",
+  "161..167 source.ts meta.objectliteral.ts meta.object.member.ts variable.other.readwrite.ts -> source.ts variable.other.readwrite.ts",
+  "167..168 source.ts meta.objectliteral.ts punctuation.separator.comma.ts -> source.ts punctuation.separator.comma.ts",
+  "168..169 source.ts meta.objectliteral.ts -> source.ts",
+  "169..173 source.ts meta.objectliteral.ts meta.object.member.ts variable.other.readwrite.ts -> source.ts variable.other.readwrite.ts",
+  "173..174 source.ts meta.objectliteral.ts meta.object.member.ts -> source.ts",
+]
+
+[[cases]]
+input = "inference/semantic-styles.ts"
+changes = [
+  "70..71 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts",
+  "71..78 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.definition.method.ts entity.name.function.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts entity.name.function.ts",
+  "78..79 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.parameters.ts punctuation.definition.parameters.begin.ts",
+  "79..80 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.parameters.ts punctuation.definition.parameters.end.ts",
+  "80..81 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts",
+  "98..99 source.ts meta.var.expr.ts meta.objectliteral.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts",
+  "242..243 source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.object.type.ts meta.method.declaration.ts meta.return.type.ts -> source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.object.type.ts",
+]
+
+[[cases]]
+input = "library/constructor-instantiation.ts"
+changes = [
+  "163..164 source.ts meta.var.expr.ts new.expr.ts meta.type.parameters.ts meta.object.type.ts meta.method.declaration.ts -> source.ts meta.var.expr.ts meta.type.parameters.ts meta.object.type.ts meta.method.declaration.ts",
+  "164..167 source.ts meta.var.expr.ts new.expr.ts meta.type.parameters.ts meta.object.type.ts meta.method.declaration.ts meta.definition.method.ts entity.name.function.ts -> source.ts meta.var.expr.ts meta.type.parameters.ts meta.object.type.ts meta.method.declaration.ts meta.definition.method.ts entity.name.function.ts",
+  "167..168 source.ts meta.var.expr.ts new.expr.ts meta.type.parameters.ts meta.object.type.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts -> source.ts meta.var.expr.ts meta.type.parameters.ts meta.object.type.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts",
+  "168..169 source.ts meta.var.expr.ts new.expr.ts meta.type.parameters.ts meta.object.type.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts -> source.ts meta.var.expr.ts meta.type.parameters.ts meta.object.type.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts",
+  "169..170 source.ts meta.var.expr.ts new.expr.ts meta.type.parameters.ts meta.object.type.ts meta.method.declaration.ts meta.return.type.ts keyword.operator.type.annotation.ts -> source.ts meta.var.expr.ts meta.type.parameters.ts meta.object.type.ts meta.method.declaration.ts meta.return.type.ts keyword.operator.type.annotation.ts",
+  "170..171 source.ts meta.var.expr.ts new.expr.ts meta.type.parameters.ts meta.object.type.ts meta.method.declaration.ts meta.return.type.ts -> source.ts meta.var.expr.ts meta.type.parameters.ts meta.object.type.ts meta.method.declaration.ts meta.return.type.ts",
+  "171..175 source.ts meta.var.expr.ts new.expr.ts meta.type.parameters.ts meta.object.type.ts meta.method.declaration.ts meta.return.type.ts support.type.primitive.ts -> source.ts meta.var.expr.ts meta.type.parameters.ts meta.object.type.ts meta.method.declaration.ts meta.return.type.ts support.type.primitive.ts",
+  "175..176 source.ts meta.var.expr.ts new.expr.ts meta.type.parameters.ts meta.object.type.ts meta.method.declaration.ts meta.return.type.ts -> source.ts meta.var.expr.ts meta.type.parameters.ts meta.object.type.ts",
+  "182..190 source.ts meta.function-call.ts variable.other.object.ts -> source.ts meta.function-call.ts meta.function-call.ts variable.other.object.ts",
+  "298..303 source.ts meta.var.expr.ts new.expr.ts meta.function-call.ts variable.other.object.ts -> source.ts meta.var.expr.ts variable.other.object.ts",
+]
+
+[[cases]]
+input = "library/library-foundations.ts"
+changes = [
+  "60..64 source.ts meta.function-call.ts variable.other.constant.object.ts -> source.ts meta.function-call.ts meta.function-call.ts variable.other.constant.object.ts",
+  "144..150 source.ts meta.function-call.ts variable.other.object.ts -> source.ts meta.function-call.ts meta.function-call.ts variable.other.object.ts",
+  "230..234 source.ts meta.function-call.ts variable.other.object.ts -> source.ts meta.function-call.ts meta.function-call.ts variable.other.object.ts",
+]
+
+[[cases]]
+input = "library/library-sequences.ts"
+changes = [
+  "31..36 source.ts meta.function-call.ts variable.other.object.ts -> source.ts meta.function-call.ts meta.function-call.ts meta.function-call.ts variable.other.object.ts",
+  "49..53 source.ts meta.function-call.ts variable.other.object.ts -> source.ts meta.function-call.ts meta.function-call.ts meta.function-call.ts variable.other.object.ts",
+  "98..101 source.ts meta.function-call.ts variable.other.object.ts -> source.ts meta.function-call.ts meta.function-call.ts variable.other.object.ts",
+  "440..446 source.ts meta.array.literal.ts variable.other.object.ts -> source.ts meta.function-call.ts meta.element.access.ts variable.other.object.ts",
+  "473..478 source.ts meta.function-call.ts variable.other.object.ts -> source.ts meta.function-call.ts meta.function-call.ts meta.function-call.ts variable.other.object.ts",
+  "619..628 source.ts meta.function-call.ts variable.other.object.ts -> source.ts meta.function-call.ts meta.function-call.ts variable.other.object.ts",
+  "783..794 source.ts meta.array.literal.ts variable.other.object.ts -> source.ts meta.function-call.ts meta.element.access.ts variable.other.object.ts",
+  "1036..1039 source.ts meta.var.expr.ts meta.function-call.ts variable.other.object.ts -> source.ts meta.var.expr.ts meta.function-call.ts meta.function-call.ts variable.other.object.ts",
+  "1157..1165 source.ts meta.function-call.ts variable.other.object.ts -> source.ts meta.function-call.ts meta.function-call.ts variable.other.object.ts",
+  "1173..1178 source.ts variable.other.object.property.ts -> source.ts meta.function-call.ts variable.other.object.property.ts",
+  "1320..1321 source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts meta.object.type.ts meta.method.declaration.ts meta.return.type.ts -> source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts meta.object.type.ts",
+  "1952..1953 source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts -> source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts",
+  "1953..1954 source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts meta.brace.square.ts -> source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts meta.brace.square.ts",
+  "1954..1955 source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts entity.name.type.ts -> source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts variable.other.readwrite.ts",
+  "1955..1956 source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts -> source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts",
+  "1956..1958 source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts keyword.operator.expression.in.ts -> source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts keyword.operator.expression.in.ts",
+  "1958..1959 source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts -> source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts",
+  "1959..1962 source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts entity.name.type.ts -> source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts entity.name.type.ts",
+  "1962..1963 source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts meta.brace.square.ts -> source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts meta.brace.square.ts",
+  "1963..1964 source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts keyword.operator.optional.ts -> source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts keyword.operator.ternary.ts",
+  "1964..1965 source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts meta.object.type.ts meta.type.annotation.ts keyword.operator.type.annotation.ts -> source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts punctuation.separator.key-value.ts",
+  "1965..1966 source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts meta.object.type.ts meta.type.annotation.ts -> source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts",
+  "1966..1972 source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts meta.object.type.ts meta.type.annotation.ts support.type.primitive.ts -> source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts support.type.primitive.ts",
+  "1972..1974 source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts meta.object.type.ts meta.type.annotation.ts meta.type.tuple.ts meta.brace.square.ts -> source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts meta.type.tuple.ts meta.brace.square.ts",
+  "1974..1975 source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts meta.object.type.ts meta.type.annotation.ts -> source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts",
+]
+
+[[cases]]
+input = "library/name-roles.ts"
+changes = [
+  "239..240 source.ts meta.var.expr.ts meta.object-binding-pattern-variable.ts -> source.ts meta.var.expr.ts",
+  "240..245 source.ts meta.var.expr.ts meta.object-binding-pattern-variable.ts variable.object.property.ts -> source.ts meta.var.expr.ts",
+  "245..246 source.ts meta.var.expr.ts meta.object-binding-pattern-variable.ts punctuation.destructuring.ts -> source.ts meta.var.expr.ts punctuation.separator.key-value.ts",
+  "246..247 source.ts meta.var.expr.ts meta.object-binding-pattern-variable.ts -> source.ts meta.var.expr.ts",
+  "247..252 source.ts meta.var.expr.ts meta.object-binding-pattern-variable.ts meta.definition.variable.ts variable.other.constant.ts -> source.ts meta.var.expr.ts variable.other.readwrite.ts",
+  "252..253 source.ts meta.var.expr.ts meta.object-binding-pattern-variable.ts -> source.ts meta.var.expr.ts",
+  "254..255 source.ts meta.var.expr.ts meta.object-binding-pattern-variable.ts -> source.ts meta.var.expr.ts",
+]
+
+[[cases]]
+input = "library/shape-projections.ts"
+changes = [
+  "476..477 source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts -> source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts",
+  "477..478 source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts meta.brace.square.ts -> source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts meta.brace.square.ts",
+  "478..479 source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts entity.name.type.ts -> source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts variable.other.readwrite.ts",
+  "479..480 source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts -> source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts",
+  "480..482 source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts keyword.operator.expression.in.ts -> source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.expression.in.ts",
+  "482..483 source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts -> source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts",
+  "483..488 source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts keyword.operator.expression.keyof.ts -> source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.expression.keyof.ts",
+  "488..489 source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts -> source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts",
+  "489..490 source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts entity.name.type.ts -> source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts entity.name.type.ts",
+  "490..491 source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts meta.object.type.ts meta.indexer.mappedtype.declaration.ts meta.brace.square.ts -> source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts meta.brace.square.ts",
+  "491..492 source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts meta.object.type.ts meta.type.annotation.ts keyword.operator.type.annotation.ts -> source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts punctuation.separator.key-value.ts",
+  "492..493 source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts meta.object.type.ts meta.type.annotation.ts -> source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts",
+  "493..496 source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts meta.object.type.ts meta.type.annotation.ts entity.name.type.ts -> source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts entity.name.type.ts",
+  "496..497 source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts meta.object.type.ts meta.type.annotation.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts -> source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts",
+  "497..498 source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts meta.object.type.ts meta.type.annotation.ts meta.type.parameters.ts entity.name.type.ts -> source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.parameters.ts entity.name.type.ts",
+  "498..499 source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts meta.object.type.ts meta.type.annotation.ts meta.type.parameters.ts meta.type.tuple.ts meta.brace.square.ts -> source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.parameters.ts meta.type.tuple.ts meta.brace.square.ts",
+  "499..500 source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts meta.object.type.ts meta.type.annotation.ts meta.type.parameters.ts meta.type.tuple.ts entity.name.type.ts -> source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.parameters.ts meta.type.tuple.ts entity.name.type.ts",
+  "500..501 source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts meta.object.type.ts meta.type.annotation.ts meta.type.parameters.ts meta.type.tuple.ts meta.brace.square.ts -> source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.parameters.ts meta.type.tuple.ts meta.brace.square.ts",
+  "501..502 source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts meta.object.type.ts meta.type.annotation.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts -> source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts",
+  "502..503 source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts meta.object.type.ts meta.type.annotation.ts -> source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts",
+]
+
+[[cases]]
+input = "modern/using.ts"
+changes = [
+  "132..133 source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts -> source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts",
+  "133..134 source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.array.literal.ts meta.brace.square.ts -> source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.brace.square.ts",
+  "134..140 source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.array.literal.ts variable.other.object.ts -> source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts variable.other.object.ts",
+  "140..141 source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.array.literal.ts punctuation.accessor.ts -> source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts punctuation.accessor.ts",
+  "141..148 source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.array.literal.ts variable.other.property.ts -> source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts variable.other.property.ts",
+  "148..149 source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.array.literal.ts meta.brace.square.ts -> source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.brace.square.ts",
+  "149..150 source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts -> source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.parameters.ts punctuation.definition.parameters.begin.ts",
+  "150..151 source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts -> source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.parameters.ts punctuation.definition.parameters.end.ts",
+  "151..152 source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts -> source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts",
+  "154..155 source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts -> source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts",
+  "175..176 source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts -> source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts",
+  "176..177 source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.array.literal.ts meta.brace.square.ts -> source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.brace.square.ts",
+  "177..183 source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.array.literal.ts variable.other.object.ts -> source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts variable.other.object.ts",
+  "183..184 source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.array.literal.ts punctuation.accessor.ts -> source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts punctuation.accessor.ts",
+  "184..191 source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.array.literal.ts variable.other.property.ts -> source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts variable.other.property.ts",
+  "191..192 source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.array.literal.ts meta.brace.square.ts -> source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.brace.square.ts",
+  "192..193 source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts -> source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.parameters.ts punctuation.definition.parameters.begin.ts",
+  "193..194 source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts -> source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.parameters.ts punctuation.definition.parameters.end.ts",
+  "194..195 source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts -> source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts",
+  "197..198 source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts -> source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts",
+]
+
+[[cases]]
+input = "resolution/bindings.ts"
+changes = [
+  "105..106 source.ts meta.class.ts -> source.ts meta.class.ts meta.method.declaration.ts",
+]
+
+[[cases]]
+input = "resolution/call-context.ts"
+changes = [
+  "98..106 source.ts meta.interface.ts meta.field.declaration.ts meta.definition.property.ts entity.name.function.ts -> source.ts meta.interface.ts meta.field.declaration.ts meta.definition.property.ts variable.object.property.ts",
+  "356..362 source.ts new.expr.ts meta.function-call.ts variable.other.object.ts -> source.ts variable.other.object.ts",
+]
+
+[[cases]]
+input = "resolution/call-results.ts"
+changes = [
+  "100..102 source.ts meta.interface.ts meta.method.declaration.ts -> source.ts meta.interface.ts",
+  "102..105 source.ts meta.interface.ts meta.method.declaration.ts keyword.operator.new.ts -> source.ts meta.interface.ts keyword.operator.new.ts",
+  "105..106 source.ts meta.interface.ts meta.method.declaration.ts -> source.ts meta.interface.ts",
+  "106..107 source.ts meta.interface.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts -> source.ts meta.interface.ts meta.parameters.ts punctuation.definition.parameters.begin.ts",
+  "107..108 source.ts meta.interface.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts -> source.ts meta.interface.ts meta.parameters.ts punctuation.definition.parameters.end.ts",
+  "108..109 source.ts meta.interface.ts meta.method.declaration.ts meta.return.type.ts keyword.operator.type.annotation.ts -> source.ts meta.interface.ts meta.type.annotation.ts keyword.operator.type.annotation.ts",
+  "109..110 source.ts meta.interface.ts meta.method.declaration.ts meta.return.type.ts -> source.ts meta.interface.ts meta.type.annotation.ts",
+  "110..116 source.ts meta.interface.ts meta.method.declaration.ts meta.return.type.ts entity.name.type.ts -> source.ts meta.interface.ts meta.type.annotation.ts entity.name.type.ts",
+  "319..322 source.ts meta.function-call.ts variable.other.object.ts -> source.ts meta.function-call.ts meta.function-call.ts variable.other.object.ts",
+]
+
+[[cases]]
+input = "resolution/diamond-inheritance.ts"
+changes = [
+  "17..25 source.ts meta.interface.ts meta.field.declaration.ts meta.definition.property.ts entity.name.function.ts -> source.ts meta.interface.ts meta.field.declaration.ts meta.definition.property.ts variable.object.property.ts",
+]
+
+[[cases]]
+input = "resolution/generic-call-inference.ts"
+changes = [
+  "150..152 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts",
+  "152..158 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.definition.method.ts entity.name.function.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts entity.name.function.ts",
+  "158..159 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.parameters.ts punctuation.definition.parameters.begin.ts",
+  "159..160 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.parameters.ts punctuation.definition.parameters.end.ts",
+  "160..161 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts",
+]
+
+[[cases]]
+input = "resolution/highlight-evidence.ts"
+changes = [
+  "495..496 source.ts meta.class.ts meta.field.declaration.ts meta.objectliteral.ts meta.method.declaration.ts -> source.ts meta.class.ts meta.field.declaration.ts meta.objectliteral.ts",
+  "496..499 source.ts meta.class.ts meta.field.declaration.ts meta.objectliteral.ts meta.method.declaration.ts meta.definition.method.ts entity.name.function.ts -> source.ts meta.class.ts meta.field.declaration.ts meta.objectliteral.ts meta.object.member.ts entity.name.function.ts",
+  "499..500 source.ts meta.class.ts meta.field.declaration.ts meta.objectliteral.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts -> source.ts meta.class.ts meta.field.declaration.ts meta.objectliteral.ts meta.object.member.ts meta.parameters.ts punctuation.definition.parameters.begin.ts",
+  "500..501 source.ts meta.class.ts meta.field.declaration.ts meta.objectliteral.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts -> source.ts meta.class.ts meta.field.declaration.ts meta.objectliteral.ts meta.object.member.ts meta.parameters.ts punctuation.definition.parameters.end.ts",
+  "501..502 source.ts meta.class.ts meta.field.declaration.ts meta.objectliteral.ts meta.method.declaration.ts -> source.ts meta.class.ts meta.field.declaration.ts meta.objectliteral.ts meta.object.member.ts",
+  "504..505 source.ts meta.class.ts meta.field.declaration.ts meta.objectliteral.ts -> source.ts meta.class.ts meta.field.declaration.ts meta.objectliteral.ts meta.object.member.ts",
+]
+
+[[cases]]
+input = "resolution/import-equals.ts"
+changes = [
+  "230..236 source.ts new.expr.ts meta.function-call.ts variable.other.object.ts -> source.ts variable.other.object.ts",
+]
+
+[[cases]]
+input = "resolution/inheritance.ts"
+changes = [
+  "63..65 source.ts meta.class.ts -> source.ts meta.class.ts meta.method.declaration.ts",
+  "170..177 source.ts support.class.ts -> source.ts variable.other.object.ts",
+  "178..187 source.ts support.variable.property.ts -> source.ts variable.other.object.property.ts",
+]
+
+[[cases]]
+input = "resolution/inherited-signatures.ts"
+changes = [
+  "290..292 source.ts meta.interface.ts meta.method.declaration.ts -> source.ts meta.interface.ts",
+  "292..295 source.ts meta.interface.ts meta.method.declaration.ts keyword.operator.new.ts -> source.ts meta.interface.ts keyword.operator.new.ts",
+  "295..296 source.ts meta.interface.ts meta.method.declaration.ts -> source.ts meta.interface.ts",
+  "296..297 source.ts meta.interface.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts -> source.ts meta.interface.ts meta.parameters.ts punctuation.definition.parameters.begin.ts",
+  "297..298 source.ts meta.interface.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts -> source.ts meta.interface.ts meta.parameters.ts punctuation.definition.parameters.end.ts",
+  "298..299 source.ts meta.interface.ts meta.method.declaration.ts meta.return.type.ts keyword.operator.type.annotation.ts -> source.ts meta.interface.ts meta.type.annotation.ts keyword.operator.type.annotation.ts",
+  "299..300 source.ts meta.interface.ts meta.method.declaration.ts meta.return.type.ts -> source.ts meta.interface.ts meta.type.annotation.ts",
+  "300..306 source.ts meta.interface.ts meta.method.declaration.ts meta.return.type.ts entity.name.type.ts -> source.ts meta.interface.ts meta.type.annotation.ts entity.name.type.ts",
+]
+
+[[cases]]
+input = "resolution/member-resolution.ts"
+changes = [
+  "293..295 source.ts meta.class.ts -> source.ts meta.class.ts meta.method.declaration.ts",
+  "431..432 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts",
+  "432..438 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.definition.method.ts entity.name.function.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts entity.name.function.ts",
+  "438..439 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.parameters.ts punctuation.definition.parameters.begin.ts",
+  "439..440 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.parameters.ts punctuation.definition.parameters.end.ts",
+  "440..441 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts",
+  "443..444 source.ts meta.var.expr.ts meta.objectliteral.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts",
+]
+
+[[cases]]
+input = "resolution/merged-facets.ts"
+changes = [
+  "217..222 source.ts meta.enum.declaration.ts variable.other.enummember.ts -> source.ts",
+  "505..514 source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts variable.other.object.ts -> source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts variable.other.readwrite.ts",
+]
+
+[[cases]]
+input = "resolution/modifiers.ts"
+changes = [
+  "65..67 source.ts meta.class.ts -> source.ts meta.class.ts meta.method.declaration.ts",
+  "188..189 source.ts comment.block.documentation.ts storage.type.class.jsdoc punctuation.definition.block.tag.jsdoc -> source.ts comment.block.documentation.ts",
+  "189..199 source.ts comment.block.documentation.ts storage.type.class.jsdoc -> source.ts comment.block.documentation.ts",
+]
+
+[[cases]]
+input = "resolution/object-members.ts"
+changes = [
+  "19..24 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts storage.modifier.async.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts storage.modifier.async.ts",
+  "24..25 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts",
+  "25..28 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.definition.method.ts entity.name.function.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts entity.name.function.ts",
+  "28..29 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.parameters.ts punctuation.definition.parameters.begin.ts",
+  "29..30 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.parameters.ts punctuation.definition.parameters.end.ts",
+  "30..31 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts",
+  "61..64 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts storage.type.property.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts storage.modifier.ts",
+  "64..65 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts",
+  "65..70 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.definition.method.ts entity.name.function.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts",
+  "70..71 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.parameters.ts punctuation.definition.parameters.begin.ts",
+  "71..72 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.parameters.ts punctuation.definition.parameters.end.ts",
+  "72..73 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts",
+]
+
+[[cases]]
+input = "resolution/object-spread.ts"
+changes = [
+  "111..114 source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts keyword.operator.spread.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts keyword.operator.spread.ts",
+  "114..120 source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts variable.other.readwrite.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts",
+  "120..121 source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts",
+  "169..170 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts",
+  "170..176 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.definition.method.ts entity.name.function.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts entity.name.function.ts",
+  "176..177 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.parameters.ts punctuation.definition.parameters.begin.ts",
+  "177..178 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.parameters.ts punctuation.definition.parameters.end.ts",
+  "178..179 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts",
+  "181..182 source.ts meta.var.expr.ts meta.objectliteral.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts",
+  "237..240 source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts keyword.operator.spread.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts keyword.operator.spread.ts",
+  "240..246 source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts variable.other.readwrite.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts",
+  "248..251 source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts keyword.operator.spread.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts keyword.operator.spread.ts",
+  "251..258 source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts variable.other.readwrite.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts",
+  "258..259 source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts",
+  "302..305 source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts keyword.operator.spread.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts keyword.operator.spread.ts",
+  "305..312 source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts variable.other.readwrite.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts",
+  "314..317 source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts keyword.operator.spread.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts keyword.operator.spread.ts",
+  "317..323 source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts variable.other.readwrite.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts",
+  "323..324 source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts",
+  "369..372 source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts keyword.operator.spread.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts keyword.operator.spread.ts",
+  "372..379 source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts variable.other.readwrite.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts",
+  "448..451 source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts keyword.operator.spread.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts keyword.operator.spread.ts",
+  "451..458 source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts variable.other.readwrite.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts",
+  "458..459 source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts",
+  "515..516 source.ts meta.type.declaration.ts meta.object.type.ts meta.method.declaration.ts meta.return.type.ts -> source.ts meta.type.declaration.ts meta.object.type.ts",
+  "535..536 source.ts meta.type.declaration.ts meta.object.type.ts meta.method.declaration.ts meta.return.type.ts -> source.ts meta.type.declaration.ts meta.object.type.ts",
+  "599..602 source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts keyword.operator.spread.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts keyword.operator.spread.ts",
+  "602..613 source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts variable.other.readwrite.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts",
+  "613..614 source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts",
+]
+
+[[cases]]
+input = "resolution/remaining-evidence.ts"
+changes = [
+  "108..109 source.ts meta.objectliteral.ts -> source.ts",
+  "109..112 source.ts meta.objectliteral.ts meta.object.member.ts variable.other.readwrite.ts -> source.ts variable.other.readwrite.ts",
+  "112..113 source.ts meta.objectliteral.ts meta.object.member.ts -> source.ts",
+  "135..136 source.ts meta.var.expr.ts meta.object-binding-pattern-variable.ts -> source.ts meta.var.expr.ts",
+  "136..142 source.ts meta.var.expr.ts meta.object-binding-pattern-variable.ts variable.object.property.ts -> source.ts meta.var.expr.ts",
+  "142..143 source.ts meta.var.expr.ts meta.object-binding-pattern-variable.ts punctuation.destructuring.ts -> source.ts meta.var.expr.ts punctuation.separator.key-value.ts",
+  "143..144 source.ts meta.var.expr.ts meta.object-binding-pattern-variable.ts -> source.ts meta.var.expr.ts",
+  "144..149 source.ts meta.var.expr.ts meta.object-binding-pattern-variable.ts meta.definition.variable.ts variable.other.constant.ts -> source.ts meta.var.expr.ts variable.other.readwrite.ts",
+  "149..150 source.ts meta.var.expr.ts meta.object-binding-pattern-variable.ts -> source.ts meta.var.expr.ts",
+  "151..152 source.ts meta.var.expr.ts meta.object-binding-pattern-variable.ts -> source.ts meta.var.expr.ts",
+  "171..172 source.ts meta.var.expr.ts meta.object-binding-pattern-variable.ts -> source.ts meta.var.expr.ts",
+  "172..175 source.ts meta.var.expr.ts meta.object-binding-pattern-variable.ts variable.object.property.ts -> source.ts meta.var.expr.ts",
+  "175..176 source.ts meta.var.expr.ts meta.object-binding-pattern-variable.ts punctuation.destructuring.ts -> source.ts meta.var.expr.ts punctuation.separator.key-value.ts",
+  "176..177 source.ts meta.var.expr.ts meta.object-binding-pattern-variable.ts -> source.ts meta.var.expr.ts",
+  "177..183 source.ts meta.var.expr.ts meta.object-binding-pattern-variable.ts meta.definition.variable.ts variable.other.constant.ts -> source.ts meta.var.expr.ts variable.other.readwrite.ts",
+  "183..184 source.ts meta.var.expr.ts meta.object-binding-pattern-variable.ts -> source.ts meta.var.expr.ts",
+  "185..186 source.ts meta.var.expr.ts meta.object-binding-pattern-variable.ts -> source.ts meta.var.expr.ts",
+  "1007..1008 source.ts meta.interface.ts meta.method.declaration.ts meta.return.type.ts -> source.ts meta.interface.ts",
+]

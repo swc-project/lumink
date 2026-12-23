@@ -1,0 +1,35 @@
+kind = "improvement"
+reason = "Keep the documentation capture on schema descriptions without an overlapping string capture that can override documentation styling."
+
+[[cases]]
+input = "examples/catalog.graphql"
+changes = [
+  "-2 77..150 string",
+]
+
+[[cases]]
+input = "examples/representative.graphql"
+changes = [
+  "-14 138..171 string",
+]
+
+[[cases]]
+input = "examples/schema.graphql"
+changes = [
+  "-1 0..18 string",
+]
+
+[[cases]]
+input = "expressions/contexts.graphql"
+changes = [
+  "-1 0..62 string",
+]
+
+[[cases]]
+input = "expressions/multiline.graphql"
+changes = [
+  "-13 56..79 string",
+  "-22 120..147 string",
+  "-31 192..223 string",
+  "-37 251..286 string",
+]

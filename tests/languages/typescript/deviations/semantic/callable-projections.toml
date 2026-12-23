@@ -1,0 +1,15 @@
+kind = "pending"
+reason = "Decide whether to keep the variable role assigned by tsgo when a loop binding has a callable type, including destructured entries."
+
+[[cases]]
+input = "library/shape-projections.ts"
+changes = [
+  "+1 52..60 function.declaration.readonly",
+  "-1 52..60 variable.declaration.readonly",
+  "+3 75..83 function.readonly",
+  "-3 75..83 variable.readonly",
+  "+8 209..217 function.declaration.readonly",
+  "-8 209..217 variable.declaration.readonly",
+  "+11 236..244 function.readonly",
+  "-11 236..244 variable.readonly",
+]

@@ -1,0 +1,49 @@
+# {"rootScope":"source.ts","source":{"sha256":"cb7395f8b84de4e5d8296a6b9b2702d7dedddf72865f9576f3831be99a064b76","byteLength":112}}
+0	5	source.ts	meta.var.expr.ts	storage.type.ts
+5	6	source.ts	meta.var.expr.ts
+6	11	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.definition.variable.ts	variable.other.constant.ts
+11	12	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts
+12	13	source.ts	meta.var.expr.ts	keyword.operator.assignment.ts
+13	14	source.ts	meta.var.expr.ts
+14	15	source.ts	meta.var.expr.ts	constant.numeric.decimal.ts
+15	16	source.ts	punctuation.terminator.statement.ts
+17	25	source.ts	meta.function.ts	storage.type.function.ts
+25	26	source.ts	meta.function.ts
+26	29	source.ts	meta.function.ts	meta.definition.function.ts	entity.name.function.ts
+29	30	source.ts	meta.function.ts	meta.parameters.ts	punctuation.definition.parameters.begin.ts
+30	31	source.ts	meta.function.ts	meta.parameters.ts	punctuation.definition.parameters.end.ts
+31	32	source.ts	meta.function.ts
+32	33	source.ts	meta.function.ts	meta.block.ts	punctuation.definition.block.ts
+33	34	source.ts	meta.function.ts	meta.block.ts	punctuation.definition.block.ts
+35	39	source.ts	meta.type.declaration.ts	storage.type.type.ts
+39	40	source.ts	meta.type.declaration.ts
+40	45	source.ts	meta.type.declaration.ts	entity.name.type.alias.ts
+45	46	source.ts	meta.type.declaration.ts
+46	47	source.ts	meta.type.declaration.ts	keyword.operator.assignment.ts
+47	48	source.ts	meta.type.declaration.ts
+48	54	source.ts	meta.type.declaration.ts	support.type.primitive.ts
+54	55	source.ts	punctuation.terminator.statement.ts
+57	63	source.ts	meta.export.ts	keyword.control.export.ts
+63	64	source.ts	meta.export.ts
+64	65	source.ts	meta.export.ts	meta.block.ts	punctuation.definition.block.ts
+65	66	source.ts	meta.export.ts	meta.block.ts
+66	71	source.ts	meta.export.ts	meta.block.ts	variable.other.readwrite.alias.ts
+71	72	source.ts	meta.export.ts	meta.block.ts	punctuation.separator.comma.ts
+72	73	source.ts	meta.export.ts	meta.block.ts
+73	76	source.ts	meta.export.ts	meta.block.ts	variable.other.readwrite.ts
+76	77	source.ts	meta.export.ts	meta.block.ts
+77	79	source.ts	meta.export.ts	meta.block.ts	keyword.control.as.ts
+79	80	source.ts	meta.export.ts	meta.block.ts
+80	87	source.ts	meta.export.ts	meta.block.ts	variable.other.readwrite.alias.ts
+87	88	source.ts	meta.export.ts	meta.block.ts	punctuation.separator.comma.ts
+88	89	source.ts	meta.export.ts	meta.block.ts
+89	93	source.ts	meta.export.ts	meta.block.ts	keyword.control.type.ts
+93	94	source.ts	meta.export.ts	meta.block.ts
+94	99	source.ts	meta.export.ts	meta.block.ts	variable.other.readwrite.ts
+99	100	source.ts	meta.export.ts	meta.block.ts
+100	102	source.ts	meta.export.ts	meta.block.ts	keyword.control.as.ts
+102	103	source.ts	meta.export.ts	meta.block.ts
+103	108	source.ts	meta.export.ts	meta.block.ts	variable.other.readwrite.alias.ts
+108	109	source.ts	meta.export.ts	meta.block.ts
+109	110	source.ts	meta.export.ts	meta.block.ts	punctuation.definition.block.ts
+110	111	source.ts	punctuation.terminator.statement.ts

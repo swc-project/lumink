@@ -1,0 +1,22 @@
+kind = "pending"
+reason = "Check why shifts, bitwise operators and closure pipes use logical operator scopes, and distinguish comparisons from generic brackets."
+
+[[cases]]
+input = "bindings/roles.rs"
+changes = [
+  "1862..1863 source.rust keyword.operator.bitwise.rust -> source.rust keyword.operator.logical.rust",
+  "1872..1873 source.rust keyword.operator.bitwise.rust -> source.rust keyword.operator.logical.rust",
+]
+
+[[cases]]
+input = "examples/realistic.rs"
+changes = [
+  "2495..2497 source.rust keyword.operator.bitwise.rust -> source.rust keyword.operator.logical.rust",
+  "2501..2502 source.rust keyword.operator.bitwise.rust -> source.rust keyword.operator.logical.rust",
+]
+
+[[cases]]
+input = "expressions/patterns-calls.rs"
+changes = [
+  "655..656 source.rust punctuation.brackets.angle.rust -> source.rust keyword.operator.comparison.rust",
+]

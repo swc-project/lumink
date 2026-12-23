@@ -1,7 +1,0 @@
----
-source: languages/graphql/tests/conformance/vscode_syntax.rs
-expression: "compare(include_str!(\"../cases/query.graphql\"),\ninclude_str!(\"../cases/vscode/query.vscode.tsv\"),)"
----
-368..369 " "
-  reference: ["source.graphql", "meta.selectionset.graphql", "meta.selectionset.graphql"]
-  native:    ["source.graphql", "meta.selectionset.graphql", "meta.selectionset.graphql", "meta.selectionset.graphql"]

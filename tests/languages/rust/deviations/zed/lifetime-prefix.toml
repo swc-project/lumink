@@ -1,0 +1,164 @@
+kind = "improvement"
+reason = "Keep the apostrophe and name together so lifetimes and loop labels have consistent styling across the full token."
+
+[[cases]]
+input = "bindings/roles.rs"
+changes = [
+  "+352 1551..1553 lifetime",
+  "+360 1566..1568 lifetime",
+  "+366 1580..1582 lifetime",
+  "-423 1551..1552 lifetime",
+  "-424 1552..1553 variable",
+  "-425 1552..1553 lifetime",
+  "-435 1566..1567 lifetime",
+  "-436 1567..1568 variable",
+  "-437 1567..1568 lifetime",
+  "-443 1580..1581 lifetime",
+  "-444 1581..1582 variable",
+  "-445 1581..1582 lifetime",
+  "+607 2687..2694 lifetime",
+  "+617 2745..2752 lifetime",
+  "+625 2801..2808 lifetime",
+]
+
+[[cases]]
+input = "examples/realistic.rs"
+changes = [
+  "+77 505..507 lifetime",
+  "+89 553..555 lifetime",
+  "-96 505..506 lifetime",
+  "-97 506..507 variable",
+  "-98 506..507 lifetime",
+  "+99 582..584 lifetime",
+  "+106 606..608 lifetime",
+  "-111 553..554 lifetime",
+  "-112 554..555 variable",
+  "-113 554..555 lifetime",
+  "+119 653..655 lifetime",
+  "-124 582..583 lifetime",
+  "+125 671..673 lifetime",
+  "-125 583..584 variable",
+  "-126 583..584 lifetime",
+  "-137 606..607 lifetime",
+  "-138 607..608 variable",
+  "-139 607..608 lifetime",
+  "+152 770..772 lifetime",
+  "+156 781..783 lifetime",
+  "-156 653..654 lifetime",
+  "-157 654..655 variable",
+  "-158 654..655 lifetime",
+  "+165 806..808 lifetime",
+  "-165 671..672 lifetime",
+  "-166 672..673 variable",
+  "-167 672..673 lifetime",
+  "-199 770..771 lifetime",
+  "-200 771..772 variable",
+  "-201 771..772 lifetime",
+  "-207 781..782 lifetime",
+  "-208 782..783 variable",
+  "-209 782..783 lifetime",
+  "-221 806..807 lifetime",
+  "-222 807..808 variable",
+  "-223 807..808 lifetime",
+  "+270 1244..1246 lifetime",
+  "-340 1244..1245 lifetime",
+  "-341 1245..1246 variable",
+  "-342 1245..1246 lifetime",
+  "+952 4260..4262 lifetime",
+  "-1142 4260..4261 lifetime",
+  "-1143 4261..4262 variable",
+  "-1144 4261..4262 lifetime",
+]
+
+[[cases]]
+input = "expressions/coordinates.rs"
+changes = [
+  "+4 47..49 lifetime",
+  "-7 47..48 lifetime",
+  "-8 48..49 variable",
+  "-9 48..49 lifetime",
+  "+10 59..61 lifetime",
+  "-17 59..60 lifetime",
+  "-18 60..61 variable",
+  "-19 60..61 lifetime",
+]
+
+[[cases]]
+input = "expressions/declarations.rs"
+changes = [
+  "+33 125..127 lifetime",
+  "-39 125..126 lifetime",
+  "-40 126..127 variable",
+  "-41 126..127 lifetime",
+  "+47 168..170 lifetime",
+  "-58 168..169 lifetime",
+  "-59 169..170 variable",
+  "-60 169..170 lifetime",
+  "+73 236..238 lifetime",
+  "+90 306..308 lifetime",
+  "-96 236..237 lifetime",
+  "-97 237..238 variable",
+  "-98 237..238 lifetime",
+  "+103 339..341 lifetime",
+  "+114 369..371 lifetime",
+  "-120 306..307 lifetime",
+  "-121 307..308 variable",
+  "-122 307..308 lifetime",
+  "+128 406..408 lifetime",
+  "-137 339..340 lifetime",
+  "-138 340..341 variable",
+  "-139 340..341 lifetime",
+  "-154 369..370 lifetime",
+  "-155 370..371 variable",
+  "-156 370..371 lifetime",
+  "-173 406..407 lifetime",
+  "-174 407..408 variable",
+  "-175 407..408 lifetime",
+]
+
+[[cases]]
+input = "expressions/macros.rs"
+changes = [
+  "+125 544..546 lifetime",
+  "-125 544..545 lifetime",
+  "-126 545..546 variable",
+  "-127 545..546 lifetime",
+  "+131 556..558 lifetime",
+  "-135 556..557 lifetime",
+  "-136 557..558 variable",
+  "-137 557..558 lifetime",
+  "+158 665..667 lifetime",
+  "+221 915..920 lifetime",
+  "+226 926..931 lifetime",
+  "+231 940..945 lifetime",
+  "-237 915..916 lifetime",
+  "-238 916..920 variable",
+  "-239 916..920 lifetime",
+  "-245 926..927 lifetime",
+  "-246 927..931 variable",
+  "-247 927..931 lifetime",
+  "-252 940..941 lifetime",
+  "-253 941..945 variable",
+  "-254 941..945 lifetime",
+]
+
+[[cases]]
+input = "expressions/patterns-calls.rs"
+changes = [
+  "+165 524..531 lifetime",
+  "+179 583..590 lifetime",
+  "+183 611..618 lifetime",
+]
+
+[[cases]]
+input = "expressions/recovery.rs"
+changes = [
+  "+45 158..160 lifetime",
+  "+53 173..175 lifetime",
+  "-54 158..159 lifetime",
+  "-55 159..160 variable",
+  "-56 159..160 lifetime",
+  "-66 173..174 lifetime",
+  "-67 174..175 variable",
+  "-68 174..175 lifetime",
+]

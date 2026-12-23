@@ -1,0 +1,65 @@
+kind = "limitation"
+reason = "Recovering these interface and result types would require loading imported declarations. Keep local highlighting independent of the Go toolchain."
+
+[[cases]]
+input = "expressions/heap.go"
+changes = [
+  "+38 1368..1377 type",
+  "-39 1368..1377 type.interface",
+  "+55 1779..1780 variable.definition",
+  "-56 1779..1780 variable.definition.number",
+  "+60 1797..1798 variable.definition",
+  "-61 1797..1798 variable.definition.number",
+  "+62 1802..1803 variable",
+  "-63 1802..1803 variable.number",
+  "+67 1811..1812 variable",
+  "-68 1811..1812 variable.number",
+  "+70 1819..1820 variable",
+  "-71 1819..1820 variable.number",
+  "+74 1835..1836 variable",
+  "+75 1838..1839 variable",
+  "-75 1835..1836 variable.number",
+  "-76 1838..1839 variable.number",
+]
+
+[[cases]]
+input = "expressions/inventory.go"
+changes = [
+  "+17 236..240 variable.definition.static",
+  "-17 236..240 variable.definition.interface.static",
+  "+19 247..253 type",
+  "-19 247..253 type.interface",
+  "+65 519..525 type",
+  "-65 519..525 type.interface",
+]
+
+[[cases]]
+input = "expressions/slices.go"
+changes = [
+  "+113 1846..1853 type",
+  "-119 1846..1853 type.interface",
+  "+136 1952..1953 variable.definition",
+  "+142 1978..1979 variable",
+  "-142 1952..1953 variable.definition.number",
+  "+146 1997..1998 variable",
+  "-148 1978..1979 variable.number",
+  "-152 1997..1998 variable.number",
+  "+1189 12819..12827 variable.definition",
+  "-1195 12819..12827 variable.definition.number",
+  "+1196 12855..12863 variable",
+  "-1202 12855..12863 variable.number",
+  "+1221 13118..13126 variable",
+  "-1227 13118..13126 variable.number",
+  "+1242 13208..13216 variable",
+  "-1248 13208..13216 variable.number",
+  "+1398 14709..14711 variable.definition",
+  "+1399 14713..14715 variable.definition",
+  "-1404 14709..14711 variable.definition.number",
+  "-1405 14713..14715 variable.definition.number",
+  "+1409 14759..14761 variable",
+  "+1413 14769..14771 variable",
+  "-1415 14759..14761 variable.number",
+  "-1419 14769..14771 variable.number",
+  "+1423 14864..14866 variable",
+  "-1429 14864..14866 variable.number",
+]

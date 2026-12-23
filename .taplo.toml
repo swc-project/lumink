@@ -8,10 +8,16 @@ include = [
   "examples/Cargo.toml",
   "tests/Cargo.toml",
   "tests/reference/Cargo.toml",
-  "tests/support/Cargo.toml",
+  "tests/languages/*/deviations/*/*.toml",
   "tools/*/Cargo.toml",
 ]
-exclude = ["**/fixtures/**", "**/tests/inputs/**", "**/target/**", "**/node_modules/**"]
+exclude = ["**/fixtures/**", "**/inputs/**", "**/target/**", "**/node_modules/**"]
 
 [formatting]
 column_width = 120
+
+[[rule]]
+include = ["tests/languages/*/deviations/*/*.toml"]
+
+[rule.formatting]
+array_auto_collapse = false

@@ -1,0 +1,11 @@
+kind = "improvement"
+reason = "Give bit-clear operations the same operator styling as other bitwise expressions, including compound assignment."
+
+[[cases]]
+input = "identifiers/precision.go"
+changes = [
+  "syntax +57 228..231 operator",
+  "combined +60 228..231 operator",
+  "syntax +62 248..250 operator",
+  "combined +65 248..250 operator",
+]

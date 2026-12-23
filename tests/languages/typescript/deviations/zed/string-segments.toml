@@ -1,0 +1,75 @@
+kind = "pending"
+reason = "Check how string segments around escapes and template substitutions should interact with enclosing string, embedded and bracket captures."
+
+[[cases]]
+input = "declarations/agreement.ts"
+changes = [
+  "+19 115..120 string",
+  "-19 115..126 string",
+  "+21 122..126 string",
+  "-25 144..161 string",
+  "+26 144..151 string",
+  "-26 151..160 embedded",
+  "-29 159..160 punctuation.bracket",
+  "+30 160..161 string",
+]
+
+[[cases]]
+input = "expressions/comments-unicode.ts"
+changes = [
+  "+13 91..96 string",
+  "+15 105..106 string",
+  "-17 91..106 string",
+  "+18 117..125 string",
+  "-21 117..141 string",
+  "+22 131..132 string",
+  "-22 125..131 embedded",
+  "-25 130..131 punctuation.bracket",
+  "+26 140..141 string",
+  "-27 132..140 embedded",
+  "-30 139..140 punctuation.bracket",
+]
+
+[[cases]]
+input = "expressions/templates.ts"
+changes = [
+  "+3 16..22 string",
+  "-3 16..94 string",
+  "+5 24..25 string",
+  "-5 25..52 embedded",
+  "+9 35..42 string",
+  "-9 35..51 string",
+  "-10 42..50 embedded",
+  "+13 50..51 string",
+  "-13 49..50 punctuation.bracket",
+  "+15 52..63 string",
+  "-15 51..52 punctuation.bracket",
+  "+17 65..66 string",
+  "+19 68..78 string",
+  "-19 78..93 embedded",
+  "-24 92..93 punctuation.bracket",
+  "+25 93..94 string",
+]
+
+[[cases]]
+input = "inference/lexical-witness.ts"
+changes = [
+  "+33 170..178 string",
+  "+37 187..188 string",
+  "-39 170..197 string",
+  "-40 178..187 embedded",
+  "+41 196..197 string",
+  "-43 186..187 punctuation.bracket",
+  "-45 188..196 embedded",
+  "-48 195..196 punctuation.bracket",
+]
+
+[[cases]]
+input = "library/library-foundations.ts"
+changes = [
+  "+112 298..306 string",
+  "+116 313..314 string",
+  "-134 298..314 string",
+  "-135 306..313 embedded",
+  "-138 312..313 punctuation.bracket",
+]

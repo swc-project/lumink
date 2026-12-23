@@ -1,0 +1,333 @@
+kind = "pending"
+reason = "Review overlapping identifier captures at annotations, parameters and calls. Check which fallback roles disappear when a more specific role is available."
+
+[[cases]]
+input = "bindings/depth-member-127.py"
+changes = [
+  "-12 29..33 variable.parameter",
+  "-29 77..81 variable.parameter",
+  "-39 110..114 function.call",
+]
+
+[[cases]]
+input = "bindings/depth-member-128.py"
+changes = [
+  "-12 29..33 variable.parameter",
+  "-29 77..81 variable.parameter",
+  "-39 110..114 function.call",
+]
+
+[[cases]]
+input = "bindings/inheritance.py"
+changes = [
+  "-46 76..80 variable.parameter",
+  "-82 135..139 variable.parameter",
+  "-106 197..198 function.call",
+  "-114 209..214 function.call",
+]
+
+[[cases]]
+input = "bindings/queue.py"
+changes = [
+  "-131 870..874 variable.parameter",
+  "-258 1947..1951 variable.parameter",
+  "-294 2705..2715 type.class.call",
+  "-323 2863..2867 variable.parameter",
+  "-360 3405..3409 variable.parameter",
+  "-388 3557..3561 variable.parameter",
+  "-417 4132..4136 variable.parameter",
+  "-453 4580..4584 variable.parameter",
+  "-572 5754..5764 type.class.call",
+  "-674 6329..6333 variable.parameter",
+  "-791 7505..7515 type.class.call",
+  "-894 8050..8054 variable.parameter",
+  "-924 8310..8314 variable.parameter",
+  "-949 8558..8562 variable.parameter",
+  "-1056 9819..9823 variable.parameter",
+  "-1079 9880..9884 variable.parameter",
+  "-1085 9902..9905 function.call",
+  "-1101 9966..9970 variable.parameter",
+  "-1127 10058..10062 variable.parameter",
+  "-1146 10126..10137 function.call",
+  "-1175 10370..10374 variable.parameter",
+  "-1196 10426..10430 variable.parameter",
+  "-1202 10448..10451 function.call",
+  "-1217 10478..10482 variable.parameter",
+  "-1241 10540..10544 variable.parameter",
+  "-1275 10700..10704 variable.parameter",
+  "-1296 10756..10760 variable.parameter",
+  "-1302 10778..10781 function.call",
+  "-1317 10808..10812 variable.parameter",
+  "-1342 10867..10871 variable.parameter",
+  "-1377 11322..11326 variable.parameter",
+  "-1412 11417..11421 variable.parameter",
+  "-1460 11745..11749 variable.parameter",
+  "-1491 12378..12388 type.class.call",
+  "-1534 12565..12569 variable.parameter",
+  "-1564 12842..12846 variable.parameter",
+  "-1589 13087..13091 variable.parameter",
+  "-1597 13191..13194 function.call",
+  "-1614 13228..13232 variable.parameter",
+  "-1622 13322..13325 function.call",
+  "-1634 13364..13375 function.call",
+]
+
+[[cases]]
+input = "bindings/reachability-shadowing.py"
+changes = [
+  "-146 869..873 type",
+  "-260 1468..1471 type",
+  "-413 2144..2148 variable.parameter",
+  "-418 2153..2156 type",
+  "-427 2189..2205 function.call",
+  "-435 2213..2229 function.call",
+  "-443 2243..2259 function.call",
+  "-451 2271..2287 function.call",
+  "-459 2299..2315 function.call",
+]
+
+[[cases]]
+input = "bindings/reachability.py"
+changes = [
+  "-23 160..164 variable.parameter",
+  "-30 172..175 type",
+  "-35 180..183 type",
+  "-44 215..220 function.call",
+  "-67 284..289 function.call",
+  "-90 364..368 variable.parameter",
+  "-123 460..463 type",
+  "-176 699..704 function.call",
+  "-189 734..739 function.call",
+  "-200 766..771 function.call",
+  "-230 889..892 function.call",
+  "-247 943..948 function.call",
+  "-259 992..995 function.call",
+  "-260 992..995 function.builtin",
+  "-270 1029..1032 function.call",
+  "-309 1211..1214 type",
+  "-320 1247..1252 function.call",
+]
+
+[[cases]]
+input = "bindings/roles.py"
+changes = [
+  "-108 507..511 type",
+  "-115 516..519 type",
+  "-116 516..519 type.builtin",
+  "+117 512..513 type",
+  "-120 523..528 type",
+  "-139 539..546 function.call",
+  "-179 654..657 type",
+  "-184 669..672 type",
+  "-205 715..719 variable.parameter",
+  "-212 728..731 type",
+  "-219 739..742 type",
+  "-244 805..809 variable.parameter",
+  "-272 879..883 type",
+  "-296 927..931 variable.parameter",
+  "-350 1070..1073 variable.parameter",
+  "-377 1142..1146 variable.parameter",
+  "-394 1169..1173 type",
+  "+445 1372..1373 type",
+  "-533 1548..1553 function.call",
+  "-551 1607..1610 type",
+  "-567 1656..1659 type",
+  "-574 1668..1671 type",
+  "-623 1893..1897 type",
+  "-627 1898..1901 type",
+  "-633 1907..1910 type",
+  "-639 1924..1927 function.call",
+  "-664 2016..2025 function.call",
+  "-755 2353..2356 type",
+  "-763 2381..2385 function.call",
+  "-782 2453..2457 function.call",
+  "-817 2576..2588 type.class.call",
+  "-827 2636..2641 function.call",
+  "-863 2770..2775 function.call",
+  "-909 2882..2888 function.call",
+]
+
+[[cases]]
+input = "bindings/roles.pyi"
+changes = [
+  "-32 194..197 type",
+  "-38 205..211 type",
+  "+40 212..213 type",
+  "-45 216..221 type",
+  "-46 216..221 type.builtin",
+  "-50 225..230 type",
+  "-59 234..237 type",
+  "-79 278..282 variable.parameter",
+  "-86 291..294 type",
+  "-93 305..310 type",
+  "-116 358..361 type",
+  "-131 394..398 variable.parameter",
+  "-152 440..444 variable.parameter",
+  "-179 497..501 variable.parameter",
+  "-201 545..548 variable.parameter",
+  "-221 601..604 type",
+  "-226 609..614 type",
+  "-242 649..654 type",
+  "-247 659..662 type",
+]
+
+[[cases]]
+input = "examples/edges.py"
+changes = [
+  "-77 503..507 variable.parameter",
+  "-84 516..519 type",
+  "-89 524..527 type",
+  "-98 574..579 function.call",
+  "-122 659..662 type",
+  "-127 667..670 type",
+  "-141 704..707 type",
+  "-146 712..715 type",
+  "-259 1156..1159 function.call",
+  "-287 1243..1247 function.call",
+  "-288 1243..1247 function.builtin",
+  "-295 1251..1258 function.call",
+  "-337 1454..1458 type",
+  "-341 1459..1462 type",
+  "-370 1593..1597 type",
+  "-441 2034..2037 type",
+  "-457 2075..2079 variable.parameter",
+  "-484 2140..2144 variable.parameter",
+  "-520 2228..2232 variable.parameter",
+  "+537 2352..2353 type",
+  "-605 2483..2487 type",
+  "-638 2676..2680 type",
+  "-672 2866..2870 variable.parameter",
+  "-677 2875..2878 type",
+  "-688 2911..2915 variable.parameter",
+  "-693 2920..2923 type",
+  "-706 2973..2983 function.call",
+  "-748 3164..3168 variable.parameter",
+  "-753 3173..3176 type",
+  "-762 3217..3233 function.call",
+  "-784 3312..3316 variable.parameter",
+  "-791 3324..3327 type",
+  "-808 3387..3394 function.call",
+  "-818 3414..3428 function.call",
+  "-832 3455..3458 type",
+  "-840 3473..3478 type",
+  "-849 3484..3489 type",
+]
+
+[[cases]]
+input = "expressions/control.py"
+changes = [
+  "-94 477..489 type.class.call",
+  "-98 490..493 function.call",
+  "-99 490..493 function.builtin",
+]
+
+[[cases]]
+input = "expressions/definitions.py"
+changes = [
+  "-62 240..243 variable.parameter",
+  "-69 251..254 type",
+  "-78 266..269 type",
+  "-117 373..377 variable.parameter",
+  "-124 385..389 type",
+  "-128 390..393 type",
+  "-137 404..409 type",
+  "-144 417..421 type",
+  "-180 524..528 variable.parameter",
+  "-186 546..549 function.call",
+  "+204 624..627 type.builtin",
+  "-222 630..633 type",
+  "-230 645..650 type",
+  "-234 651..654 type",
+  "-238 656..659 type",
+]
+
+[[cases]]
+input = "expressions/expressions.py"
+changes = [
+  "-61 229..234 function.call",
+  "-62 229..234 function.builtin",
+  "-179 562..570 property",
+]
+
+[[cases]]
+input = "expressions/overlap.py"
+changes = [
+  "-2 5..9 function.call",
+  "-15 37..42 function.call",
+]
+
+[[cases]]
+input = "expressions/recovery-call.py"
+changes = [
+  "+4 62..69 function.call",
+  "+9 86..90 function.kwargs",
+  "-9 92..102 variable",
+]
+
+[[cases]]
+input = "expressions/recovery.py"
+changes = [
+  "-22 103..106 type",
+]
+
+[[cases]]
+input = "expressions/render.py"
+changes = [
+  "-9 18..21 type",
+]
+
+[[cases]]
+input = "expressions/unicode.py"
+changes = [
+  "-10 64..67 type",
+  "-31 128..136 property",
+]
+
+[[cases]]
+input = "identifiers/contexts.py"
+changes = [
+  "-39 190..198 function.method.constructor",
+  "-42 199..203 variable.parameter",
+  "-71 310..317 property",
+  "-88 358..362 type",
+  "-92 363..366 type",
+  "-106 402..412 function.call",
+  "-118 434..437 function.call",
+  "-141 499..508 function.call",
+  "-205 639..649 type.class.call",
+  "-218 689..694 function.call",
+]
+
+[[cases]]
+input = "identifiers/fixture.py"
+changes = [
+  "-43 221..224 variable.parameter",
+  "-50 232..235 type",
+  "-66 266..270 type",
+  "-70 271..274 type",
+  "-113 421..425 variable.parameter",
+  "-120 434..437 type",
+  "-143 495..499 variable.parameter",
+  "-164 553..559 function.call",
+  "-192 656..661 function.call",
+]
+
+[[cases]]
+input = "identifiers/typing.pyi"
+changes = [
+  "-10 44..48 type",
+  "-19 54..59 type",
+  "-58 122..126 variable.parameter",
+  "-65 135..138 type",
+  "-102 206..209 type",
+  "-110 219..222 type",
+  "-124 247..250 function.call",
+]
+
+[[cases]]
+input = "recovery/inheritance-recovery.py"
+changes = [
+  "-39 61..65 variable.parameter",
+  "-82 138..144 function.call",
+  "-113 211..221 function.call",
+]

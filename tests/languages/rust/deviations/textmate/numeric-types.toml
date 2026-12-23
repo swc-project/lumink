@@ -1,0 +1,155 @@
+kind = "pending"
+reason = "Check whether using entity name scopes for primitive types breaks themes that select the grammar's storage type scopes."
+
+[[cases]]
+input = "bindings/roles.rs"
+changes = [
+  "165..170 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "204..209 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "250..255 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "300..305 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "395..397 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "451..454 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "476..479 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "561..565 source.rust storage.type.primitive.rust -> source.rust entity.name.type.primitive.rust",
+  "654..659 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "979..981 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "994..996 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "1025..1027 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "1052..1056 source.rust storage.type.primitive.rust -> source.rust entity.name.type.primitive.rust",
+  "1105..1107 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+  "1271..1273 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "1298..1300 source.rust meta.function.call.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "1305..1307 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "1324..1326 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "1350..1352 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "1379..1381 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+  "1386..1388 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+  "1448..1450 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+  "1455..1457 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+  "1516..1518 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+  "1523..1525 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+  "1615..1617 source.rust meta.function.definition.rust meta.function.call.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust meta.function.call.rust entity.name.type.numeric.rust",
+  "1622..1624 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+  "1646..1648 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+  "1653..1655 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+  "1706..1708 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+  "1726..1728 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+  "1821..1823 source.rust meta.function.call.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "1828..1830 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "1870..1872 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "2318..2320 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "2490..2492 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "2534..2536 source.rust constant.numeric.decimal.rust storage.type.numeric.rust -> source.rust constant.numeric.decimal.rust entity.name.type.numeric.rust",
+  "3297..3299 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+  "3304..3306 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+]
+
+[[cases]]
+input = "coordinates/coordinates.rs"
+changes = [
+  "142..144 source.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+]
+
+[[cases]]
+input = "examples/realistic.rs"
+changes = [
+  "219..224 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "251..253 source.rust meta.function.call.rust storage.type.numeric.rust -> source.rust meta.function.call.rust entity.name.type.numeric.rust",
+  "272..274 source.rust meta.function.call.rust storage.type.numeric.rust -> source.rust meta.function.call.rust entity.name.type.numeric.rust",
+  "303..308 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "321..326 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "456..459 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "477..482 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "557..559 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "675..677 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "694..699 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "710..715 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "748..750 source.rust meta.function.call.rust storage.type.numeric.rust -> source.rust meta.function.call.rust entity.name.type.numeric.rust",
+  "810..812 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+  "820..825 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+  "1148..1153 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+  "1210..1212 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+  "1226..1231 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+  "2113..2116 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "2332..2335 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "2594..2599 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "3140..3145 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "3185..3190 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "3203..3208 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "3237..3242 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "3398..3403 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+  "3469..3473 source.rust meta.function.definition.rust storage.type.primitive.rust -> source.rust meta.function.definition.rust entity.name.type.primitive.rust",
+  "3787..3791 source.rust meta.function.definition.rust storage.type.primitive.rust -> source.rust meta.function.definition.rust entity.name.type.primitive.rust",
+  "4268..4273 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+  "4430..4435 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+]
+
+[[cases]]
+input = "expressions/coordinates.rs"
+changes = [
+  "62..65 source.rust meta.function.definition.rust storage.type.primitive.rust -> source.rust meta.function.definition.rust entity.name.type.primitive.rust",
+]
+
+[[cases]]
+input = "expressions/declarations.rs"
+changes = [
+  "141..146 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "278..282 source.rust storage.type.primitive.rust -> source.rust entity.name.type.primitive.rust",
+  "310..312 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+  "355..360 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "477..479 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+  "507..509 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+  "558..560 source.rust meta.function.call.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "572..574 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "594..599 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "626..631 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "655..660 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+  "677..679 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+]
+
+[[cases]]
+input = "expressions/literals.rs"
+changes = [
+  "668..671 source.rust constant.numeric.decimal.rust storage.type.numeric.rust -> source.rust constant.numeric.decimal.rust entity.name.type.numeric.rust",
+  "680..683 source.rust constant.numeric.decimal.rust storage.type.numeric.rust -> source.rust constant.numeric.decimal.rust entity.name.type.numeric.rust",
+  "695..697 source.rust constant.numeric.hex.rust storage.type.numeric.rust -> source.rust constant.numeric.hex.rust entity.name.type.numeric.rust",
+  "713..718 source.rust constant.numeric.bin.rust storage.type.numeric.rust -> source.rust constant.numeric.bin.rust entity.name.type.numeric.rust",
+]
+
+[[cases]]
+input = "expressions/macros.rs"
+changes = [
+  "262..265 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "270..273 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "481..486 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "502..506 source.rust storage.type.primitive.rust -> source.rust entity.name.type.primitive.rust",
+  "932..934 source.rust meta.function.definition.rust meta.function.call.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust meta.function.call.rust entity.name.type.numeric.rust",
+  "946..948 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+]
+
+[[cases]]
+input = "expressions/patterns-calls.rs"
+changes = [
+  "123..125 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+  "135..137 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+  "139..141 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+  "362..364 source.rust meta.function.call.rust storage.type.numeric.rust -> source.rust meta.function.call.rust entity.name.type.numeric.rust",
+  "506..508 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+]
+
+[[cases]]
+input = "expressions/recovery.rs"
+changes = [
+  "42..44 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+]
+
+[[cases]]
+input = "recovery/recovery.rs"
+changes = [
+  "127..129 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "151..153 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+  "158..160 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+  "201..203 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+  "470..472 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+]

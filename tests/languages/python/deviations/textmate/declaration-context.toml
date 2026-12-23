@@ -1,0 +1,69 @@
+kind = "pending"
+reason = "Check which parts of a class or function header should inherit declaration scopes, including incomplete signatures."
+
+[[cases]]
+input = "bindings/roles.py"
+changes = [
+  "750..755 source.python storage.type.class.python -> source.python meta.class.python storage.type.class.python",
+  "755..756 source.python -> source.python meta.class.python",
+  "764..765 source.python punctuation.separator.colon.python -> source.python meta.class.python punctuation.section.class.begin.python",
+  "1329..1332 source.python storage.type.function.python -> source.python meta.function.python storage.type.function.python",
+  "1332..1333 source.python -> source.python meta.function.python",
+  "1341..1342 source.python punctuation.definition.arguments.begin.python -> source.python meta.function.python meta.function.parameters.python punctuation.definition.parameters.begin.python",
+  "1403..1404 source.python punctuation.definition.arguments.end.python -> source.python meta.function.python meta.function.parameters.python punctuation.definition.parameters.end.python",
+  "1404..1405 source.python -> source.python meta.function.python",
+  "1405..1407 source.python invalid.illegal.annotation.python -> source.python meta.function.python punctuation.separator.annotation.result.python",
+  "1407..1409 source.python -> source.python meta.function.python",
+  "1409..1410 source.python punctuation.separator.colon.python -> source.python meta.function.python punctuation.section.function.begin.python",
+]
+
+[[cases]]
+input = "bindings/roles.pyi"
+changes = [
+  "318..323 source.python storage.type.class.python -> source.python meta.class.python storage.type.class.python",
+  "323..324 source.python -> source.python meta.class.python",
+  "333..334 source.python punctuation.separator.colon.python -> source.python meta.class.python punctuation.section.class.begin.python",
+  "670..673 source.python storage.type.function.python -> source.python meta.function.python storage.type.function.python",
+  "673..674 source.python -> source.python meta.function.python",
+  "684..685 source.python punctuation.definition.arguments.begin.python -> source.python meta.function.python meta.function.parameters.python punctuation.definition.parameters.begin.python",
+  "714..715 source.python punctuation.definition.arguments.end.python -> source.python meta.function.python meta.function.parameters.python punctuation.definition.parameters.end.python",
+  "715..716 source.python -> source.python meta.function.python",
+  "716..718 source.python invalid.illegal.annotation.python -> source.python meta.function.python punctuation.separator.annotation.result.python",
+  "718..719 source.python -> source.python meta.function.python",
+  "728..729 source.python punctuation.separator.colon.python -> source.python meta.function.python punctuation.section.function.begin.python",
+]
+
+[[cases]]
+input = "examples/edges.py"
+changes = [
+  "1963..1968 source.python storage.type.class.python -> source.python meta.class.python storage.type.class.python",
+  "1968..1969 source.python -> source.python meta.class.python",
+  "1979..1980 source.python punctuation.separator.colon.python -> source.python meta.class.python punctuation.section.class.begin.python",
+  "2210..2214 source.python -> source.python meta.function.python",
+  "2214..2217 source.python storage.type.function.python -> source.python meta.function.python storage.type.function.python",
+  "2217..2218 source.python -> source.python meta.function.python",
+  "2227..2228 source.python punctuation.definition.arguments.begin.python -> source.python meta.function.python meta.function.parameters.python punctuation.definition.parameters.begin.python",
+  "2242..2243 source.python punctuation.definition.arguments.end.python -> source.python meta.function.python meta.function.parameters.python punctuation.definition.parameters.end.python",
+  "2243..2244 source.python -> source.python meta.function.python",
+  "2244..2246 source.python invalid.illegal.annotation.python -> source.python meta.function.python punctuation.separator.annotation.result.python",
+  "2246..2248 source.python -> source.python meta.function.python",
+  "2248..2249 source.python punctuation.separator.colon.python -> source.python meta.function.python punctuation.section.function.begin.python",
+  "2273..2276 source.python storage.type.function.python -> source.python meta.function.python storage.type.function.python",
+  "2276..2277 source.python -> source.python meta.function.python",
+  "2296..2297 source.python punctuation.definition.arguments.begin.python -> source.python meta.function.python meta.function.parameters.python punctuation.definition.parameters.begin.python",
+  "2305..2306 source.python punctuation.definition.arguments.end.python -> source.python meta.function.python meta.function.parameters.python punctuation.definition.parameters.end.python",
+  "2306..2307 source.python -> source.python meta.function.python",
+  "2307..2309 source.python invalid.illegal.annotation.python -> source.python meta.function.python punctuation.separator.annotation.result.python",
+  "2309..2311 source.python -> source.python meta.function.python",
+  "2311..2312 source.python punctuation.separator.colon.python -> source.python meta.function.python punctuation.section.function.begin.python",
+]
+
+[[cases]]
+input = "identifiers/typing.pyi"
+changes = [
+  "67..72 source.python storage.type.class.python -> source.python meta.class.python storage.type.class.python",
+  "72..73 source.python -> source.python meta.class.python",
+  "83..84 source.python punctuation.definition.arguments.begin.python -> source.python meta.class.python meta.class.inheritance.python punctuation.definition.inheritance.begin.python",
+  "92..93 source.python punctuation.definition.arguments.end.python -> source.python meta.class.python meta.class.inheritance.python punctuation.definition.inheritance.end.python",
+  "93..94 source.python punctuation.separator.colon.python -> source.python meta.class.python punctuation.section.class.begin.python",
+]

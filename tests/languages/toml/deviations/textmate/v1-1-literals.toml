@@ -1,0 +1,17 @@
+kind = "improvement"
+reason = "Recognize the added string escapes and short time forms as complete TOML literals."
+
+[[cases]]
+input = "boundaries/toml-1.1.toml"
+changes = [
+  "52..54 source.toml string.quoted.single.basic.line.toml invalid.illegal.escape.toml -> source.toml string.quoted.single.basic.line.toml constant.character.escape.toml",
+  "55..57 source.toml string.quoted.single.basic.line.toml invalid.illegal.escape.toml -> source.toml string.quoted.single.basic.line.toml constant.character.escape.toml",
+  "57..59 source.toml string.quoted.single.basic.line.toml -> source.toml string.quoted.single.basic.line.toml constant.character.escape.toml",
+  "74..77 source.toml -> source.toml constant.other.time.time.toml",
+  "77..79 source.toml constant.numeric.integer.toml -> source.toml constant.other.time.time.toml",
+  "94..104 source.toml constant.other.time.date.toml -> source.toml constant.other.time.datetime.local.toml",
+  "104..108 source.toml -> source.toml constant.other.time.datetime.local.toml",
+  "108..110 source.toml constant.numeric.integer.toml -> source.toml constant.other.time.datetime.local.toml",
+  "126..136 source.toml constant.other.time.date.toml -> source.toml constant.other.time.datetime.offset.toml",
+  "136..143 source.toml -> source.toml constant.other.time.datetime.offset.toml",
+]

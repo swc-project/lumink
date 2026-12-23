@@ -14,9 +14,5 @@ lumink-core.workspace = true
 memchr = "2"
 swc_next_markdown_parser = { version = "=0.12.0", default-features = false }
 
-[dev-dependencies]
-lumink-test-support.workspace = true
-serde_json.workspace = true
-
 [lints]
 workspace = true

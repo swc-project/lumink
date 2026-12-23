@@ -1,0 +1,8 @@
+kind = "upstream-issue"
+reason = "The grammar assigns a class scope to the method being aliased in a trait adaptation. The name refers to the method."
+
+[[cases]]
+input = "examples/representative.php"
+changes = [
+  "513..521 text.html.php meta.embedded.block.php source.php meta.class.php meta.class.body.php meta.use.php support.class.php -> text.html.php meta.embedded.block.php source.php meta.class.php meta.class.body.php meta.use.php entity.name.function.php",
+]

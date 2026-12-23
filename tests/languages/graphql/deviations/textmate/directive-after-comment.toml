@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Retain the directive role on both the prefix and name across the intervening comment so a theme can style the whole directive name."
+
+[[cases]]
+input = "expressions/contexts.graphql"
+changes = [
+  "151..152 source.graphql -> source.graphql entity.name.function.directive.graphql",
+  "175..180 source.graphql entity.name.function.graphql -> source.graphql entity.name.function.directive.graphql",
+]

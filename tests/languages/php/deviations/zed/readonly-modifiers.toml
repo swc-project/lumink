@@ -1,0 +1,16 @@
+kind = "pending"
+reason = "Check why readonly loses its keyword capture on class and property declarations."
+
+[[cases]]
+input = "examples/realistic.php"
+changes = [
+  "-62 362..370 keyword",
+  "-141 800..808 keyword",
+  "-148 837..845 keyword",
+]
+
+[[cases]]
+input = "examples/representative.php"
+changes = [
+  "-111 619..627 keyword",
+]

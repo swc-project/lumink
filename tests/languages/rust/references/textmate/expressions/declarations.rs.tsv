@@ -1,0 +1,343 @@
+# {"rootScope":"source.rust","source":{"sha256":"1fe5d7be3af83ba28a8eae17d31045aab25ade54837389ca7e8f7da3c03ca3cb","byteLength":705}}
+0	3	source.rust	storage.modifier.visibility.rust
+3	4	source.rust
+4	7	source.rust	storage.type.rust
+7	8	source.rust
+8	15	source.rust	entity.name.module.rust
+15	16	source.rust
+16	17	source.rust	punctuation.brackets.curly.rust
+17	18	source.rust	punctuation.brackets.curly.rust
+19	25	source.rust	meta.import.rust	storage.type.rust
+25	26	source.rust	meta.import.rust
+26	31	source.rust	meta.import.rust	keyword.other.crate.rust
+31	37	source.rust	meta.import.rust
+37	38	source.rust	meta.import.rust	punctuation.semi.rust
+39	42	source.rust	meta.use.rust	keyword.other.rust
+42	43	source.rust	meta.use.rust
+43	50	source.rust	meta.use.rust	entity.name.namespace.rust
+50	52	source.rust	meta.use.rust	keyword.operator.namespace.rust
+52	53	source.rust	meta.use.rust	punctuation.brackets.curly.rust
+53	59	source.rust	meta.use.rust	entity.name.type.rust
+59	60	source.rust	meta.use.rust
+60	62	source.rust	meta.use.rust	keyword.other.rust
+62	63	source.rust	meta.use.rust
+63	73	source.rust	meta.use.rust	entity.name.type.rust
+73	74	source.rust	meta.use.rust	punctuation.comma.rust
+74	75	source.rust	meta.use.rust
+75	79	source.rust	meta.use.rust	variable.language.self.rust
+79	80	source.rust	meta.use.rust	punctuation.brackets.curly.rust
+80	81	source.rust	meta.use.rust	punctuation.semi.rust
+83	84	source.rust	meta.attribute.rust	punctuation.definition.attribute.rust
+84	85	source.rust	meta.attribute.rust	punctuation.brackets.attribute.rust
+85	91	source.rust	meta.attribute.rust
+91	92	source.rust	meta.attribute.rust	punctuation.brackets.round.rust
+92	97	source.rust	meta.attribute.rust	entity.name.type.rust
+97	98	source.rust	meta.attribute.rust	punctuation.comma.rust
+98	99	source.rust	meta.attribute.rust
+99	104	source.rust	meta.attribute.rust	entity.name.type.rust
+104	105	source.rust	meta.attribute.rust	punctuation.brackets.round.rust
+105	106	source.rust	meta.attribute.rust	punctuation.brackets.attribute.rust
+107	110	source.rust	storage.modifier.visibility.rust
+110	111	source.rust
+111	117	source.rust	keyword.declaration.struct.rust	storage.type.rust
+117	118	source.rust
+118	124	source.rust	entity.name.type.struct.rust
+124	125	source.rust	punctuation.brackets.angle.rust
+125	126	source.rust	punctuation.definition.lifetime.rust
+126	127	source.rust	entity.name.type.lifetime.rust
+127	128	source.rust	punctuation.comma.rust
+128	129	source.rust
+129	130	source.rust	entity.name.type.rust
+130	131	source.rust	punctuation.comma.rust
+131	132	source.rust
+132	137	source.rust	storage.type.rust
+137	138	source.rust
+138	139	source.rust	constant.other.caps.rust
+139	140	source.rust	keyword.operator.key-value.rust
+140	141	source.rust
+141	146	source.rust	storage.type.numeric.rust
+146	147	source.rust	punctuation.brackets.angle.rust
+147	148	source.rust
+148	149	source.rust	punctuation.brackets.curly.rust
+150	154	source.rust
+154	157	source.rust	storage.modifier.visibility.rust
+157	158	source.rust
+158	165	source.rust	variable.other.rust
+165	166	source.rust	keyword.operator.key-value.rust
+166	167	source.rust
+167	168	source.rust	keyword.operator.borrow.and.rust
+168	169	source.rust	punctuation.definition.lifetime.rust
+169	170	source.rust	entity.name.type.lifetime.rust
+170	171	source.rust
+171	172	source.rust	punctuation.brackets.square.rust
+172	173	source.rust	entity.name.type.rust
+173	174	source.rust	punctuation.semi.rust
+174	175	source.rust
+175	176	source.rust	entity.name.type.rust
+176	177	source.rust	punctuation.brackets.square.rust
+177	178	source.rust	punctuation.comma.rust
+179	180	source.rust	punctuation.brackets.curly.rust
+181	184	source.rust	storage.modifier.visibility.rust
+184	185	source.rust
+185	189	source.rust	keyword.declaration.enum.rust	storage.type.rust
+189	190	source.rust
+190	195	source.rust	entity.name.type.enum.rust
+195	196	source.rust	punctuation.brackets.angle.rust
+196	197	source.rust	entity.name.type.rust
+197	198	source.rust	punctuation.brackets.angle.rust
+198	199	source.rust
+199	200	source.rust	punctuation.brackets.curly.rust
+200	201	source.rust
+201	206	source.rust	meta.function.call.rust	entity.name.function.rust
+206	207	source.rust	meta.function.call.rust	punctuation.brackets.round.rust
+207	208	source.rust	meta.function.call.rust	entity.name.type.rust
+208	209	source.rust	meta.function.call.rust	punctuation.brackets.round.rust
+209	210	source.rust	punctuation.comma.rust
+210	211	source.rust
+211	216	source.rust	entity.name.type.rust
+216	217	source.rust
+217	218	source.rust	punctuation.brackets.curly.rust
+219	222	source.rust	storage.modifier.visibility.rust
+222	223	source.rust
+223	228	source.rust	keyword.declaration.trait.rust	storage.type.rust
+228	229	source.rust
+229	235	source.rust	entity.name.type.trait.rust
+235	236	source.rust	punctuation.brackets.angle.rust
+236	237	source.rust	punctuation.definition.lifetime.rust
+237	238	source.rust	entity.name.type.lifetime.rust
+238	239	source.rust	punctuation.brackets.angle.rust
+239	240	source.rust
+240	241	source.rust	punctuation.brackets.curly.rust
+242	246	source.rust
+246	250	source.rust	keyword.declaration.type.rust	storage.type.rust
+250	251	source.rust
+251	257	source.rust	entity.name.type.declaration.rust
+257	258	source.rust	punctuation.semi.rust
+259	263	source.rust
+263	268	source.rust	storage.type.rust
+268	269	source.rust
+269	276	source.rust	constant.other.caps.rust
+276	277	source.rust	keyword.operator.key-value.rust
+277	278	source.rust
+278	282	source.rust	storage.type.primitive.rust
+282	283	source.rust	punctuation.semi.rust
+284	288	source.rust
+288	290	source.rust	meta.function.definition.rust	keyword.other.fn.rust
+290	291	source.rust	meta.function.definition.rust
+291	297	source.rust	meta.function.definition.rust	entity.name.function.rust
+297	298	source.rust	meta.function.definition.rust	punctuation.brackets.round.rust
+298	303	source.rust	meta.function.definition.rust	variable.other.rust
+303	304	source.rust	meta.function.definition.rust	keyword.operator.key-value.rust
+304	305	source.rust	meta.function.definition.rust
+305	306	source.rust	meta.function.definition.rust	keyword.operator.borrow.and.rust
+306	307	source.rust	meta.function.definition.rust	punctuation.definition.lifetime.rust
+307	308	source.rust	meta.function.definition.rust	entity.name.type.lifetime.rust
+308	309	source.rust	meta.function.definition.rust
+309	310	source.rust	meta.function.definition.rust	punctuation.brackets.square.rust
+310	312	source.rust	meta.function.definition.rust	storage.type.numeric.rust
+312	313	source.rust	meta.function.definition.rust	punctuation.brackets.square.rust
+313	314	source.rust	meta.function.definition.rust	punctuation.brackets.round.rust
+314	315	source.rust	meta.function.definition.rust
+315	317	source.rust	meta.function.definition.rust	keyword.operator.arrow.skinny.rust
+317	318	source.rust	meta.function.definition.rust
+318	322	source.rust	meta.function.definition.rust	variable.language.self.rust
+322	324	source.rust	meta.function.definition.rust	keyword.operator.namespace.rust
+324	330	source.rust	meta.function.definition.rust	entity.name.type.rust
+330	331	source.rust	meta.function.definition.rust	punctuation.semi.rust
+332	333	source.rust	punctuation.brackets.curly.rust
+334	338	source.rust	keyword.other.rust
+338	339	source.rust	punctuation.brackets.angle.rust
+339	340	source.rust	punctuation.definition.lifetime.rust
+340	341	source.rust	entity.name.type.lifetime.rust
+341	342	source.rust	punctuation.comma.rust
+342	343	source.rust
+343	344	source.rust	entity.name.type.rust
+344	345	source.rust	punctuation.comma.rust
+345	346	source.rust
+346	351	source.rust	storage.type.rust
+351	352	source.rust
+352	353	source.rust	constant.other.caps.rust
+353	354	source.rust	keyword.operator.key-value.rust
+354	355	source.rust
+355	360	source.rust	storage.type.numeric.rust
+360	361	source.rust	punctuation.brackets.angle.rust
+361	362	source.rust
+362	368	source.rust	entity.name.type.rust
+368	369	source.rust	punctuation.brackets.angle.rust
+369	370	source.rust	punctuation.definition.lifetime.rust
+370	371	source.rust	entity.name.type.lifetime.rust
+371	372	source.rust	punctuation.comma.rust
+372	373	source.rust
+373	374	source.rust	entity.name.type.rust
+374	375	source.rust	punctuation.comma.rust
+375	376	source.rust
+376	377	source.rust	entity.name.type.rust
+377	378	source.rust	punctuation.brackets.angle.rust
+378	379	source.rust
+379	380	source.rust	punctuation.brackets.curly.rust
+381	385	source.rust
+385	388	source.rust	storage.modifier.visibility.rust
+388	389	source.rust
+389	391	source.rust	meta.function.definition.rust	keyword.other.fn.rust
+391	392	source.rust	meta.function.definition.rust
+392	395	source.rust	meta.function.definition.rust	entity.name.function.rust
+395	396	source.rust	meta.function.definition.rust	punctuation.brackets.round.rust
+396	403	source.rust	meta.function.definition.rust	variable.other.rust
+403	404	source.rust	meta.function.definition.rust	keyword.operator.key-value.rust
+404	405	source.rust	meta.function.definition.rust
+405	406	source.rust	meta.function.definition.rust	keyword.operator.borrow.and.rust
+406	407	source.rust	meta.function.definition.rust	punctuation.definition.lifetime.rust
+407	408	source.rust	meta.function.definition.rust	entity.name.type.lifetime.rust
+408	409	source.rust	meta.function.definition.rust
+409	410	source.rust	meta.function.definition.rust	punctuation.brackets.square.rust
+410	411	source.rust	meta.function.definition.rust	entity.name.type.rust
+411	412	source.rust	meta.function.definition.rust	punctuation.semi.rust
+412	413	source.rust
+413	414	source.rust	entity.name.type.rust
+414	415	source.rust	punctuation.brackets.square.rust
+415	416	source.rust	punctuation.brackets.round.rust
+416	417	source.rust
+417	419	source.rust	keyword.operator.arrow.skinny.rust
+419	420	source.rust
+420	424	source.rust	variable.language.self.rust
+424	425	source.rust
+425	426	source.rust	punctuation.brackets.curly.rust
+426	427	source.rust
+427	431	source.rust	variable.language.self.rust
+431	432	source.rust
+432	433	source.rust	punctuation.brackets.curly.rust
+433	434	source.rust
+434	441	source.rust	variable.other.rust
+441	442	source.rust
+442	443	source.rust	punctuation.brackets.curly.rust
+443	444	source.rust
+444	445	source.rust	punctuation.brackets.curly.rust
+446	450	source.rust
+450	453	source.rust	storage.modifier.visibility.rust
+453	454	source.rust
+454	456	source.rust	meta.function.definition.rust	keyword.other.fn.rust
+456	457	source.rust	meta.function.definition.rust
+457	460	source.rust	meta.function.definition.rust	entity.name.function.rust
+460	461	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+461	462	source.rust	meta.function.definition.rust	entity.name.type.rust
+462	463	source.rust	meta.function.definition.rust	keyword.operator.key-value.rust
+463	464	source.rust	meta.function.definition.rust
+464	469	source.rust	meta.function.definition.rust	meta.function.call.rust	entity.name.function.rust
+469	470	source.rust	meta.function.definition.rust	meta.function.call.rust	punctuation.brackets.round.rust
+470	471	source.rust	meta.function.definition.rust	meta.function.call.rust	keyword.operator.borrow.and.rust
+471	472	source.rust	meta.function.definition.rust	meta.function.call.rust	entity.name.type.rust
+472	473	source.rust	meta.function.definition.rust	meta.function.call.rust	punctuation.brackets.round.rust
+473	474	source.rust	meta.function.definition.rust
+474	476	source.rust	meta.function.definition.rust	keyword.operator.arrow.skinny.rust
+476	477	source.rust	meta.function.definition.rust
+477	479	source.rust	meta.function.definition.rust	storage.type.numeric.rust
+479	480	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+480	481	source.rust	meta.function.definition.rust	punctuation.brackets.round.rust
+481	482	source.rust	meta.function.definition.rust	keyword.operator.borrow.and.rust
+482	486	source.rust	meta.function.definition.rust	variable.language.self.rust
+486	487	source.rust	meta.function.definition.rust	punctuation.comma.rust
+487	488	source.rust	meta.function.definition.rust
+488	495	source.rust	meta.function.definition.rust	variable.other.rust
+495	496	source.rust	meta.function.definition.rust	keyword.operator.key-value.rust
+496	497	source.rust	meta.function.definition.rust
+497	498	source.rust	meta.function.definition.rust	entity.name.type.rust
+498	499	source.rust	meta.function.definition.rust	punctuation.brackets.round.rust
+499	500	source.rust	meta.function.definition.rust
+500	502	source.rust	meta.function.definition.rust	keyword.operator.arrow.skinny.rust
+502	503	source.rust	meta.function.definition.rust
+503	506	source.rust	meta.function.definition.rust	entity.name.type.rust
+506	507	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+507	509	source.rust	meta.function.definition.rust	storage.type.numeric.rust
+509	510	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+510	511	source.rust	meta.function.definition.rust
+511	512	source.rust	meta.function.definition.rust	punctuation.brackets.curly.rust
+513	521	source.rust
+521	524	source.rust	entity.name.type.rust
+524	526	source.rust	keyword.operator.namespace.rust
+526	529	source.rust	meta.function.call.rust	entity.name.function.rust
+529	530	source.rust	meta.function.call.rust	punctuation.brackets.round.rust
+530	531	source.rust	meta.function.call.rust	punctuation.brackets.round.rust
+532	536	source.rust
+536	537	source.rust	punctuation.brackets.curly.rust
+538	539	source.rust	punctuation.brackets.curly.rust
+540	544	source.rust	keyword.declaration.type.rust	storage.type.rust
+544	545	source.rust
+545	552	source.rust	entity.name.type.declaration.rust
+552	553	source.rust
+553	554	source.rust	keyword.operator.assignment.equal.rust
+554	555	source.rust
+555	557	source.rust	meta.function.call.rust	entity.name.function.rust
+557	558	source.rust	meta.function.call.rust	punctuation.brackets.round.rust
+558	560	source.rust	meta.function.call.rust	storage.type.numeric.rust
+560	561	source.rust	meta.function.call.rust	punctuation.brackets.round.rust
+561	562	source.rust
+562	564	source.rust	keyword.operator.arrow.skinny.rust
+564	565	source.rust
+565	571	source.rust	entity.name.type.rust
+571	572	source.rust	punctuation.brackets.angle.rust
+572	574	source.rust	storage.type.numeric.rust
+574	575	source.rust	punctuation.comma.rust
+575	576	source.rust
+576	577	source.rust	punctuation.brackets.round.rust
+577	578	source.rust	punctuation.brackets.round.rust
+578	579	source.rust	punctuation.brackets.angle.rust
+579	580	source.rust	punctuation.semi.rust
+581	586	source.rust	storage.type.rust
+586	587	source.rust
+587	592	source.rust	constant.other.caps.rust
+592	593	source.rust	keyword.operator.key-value.rust
+593	594	source.rust
+594	599	source.rust	storage.type.numeric.rust
+599	600	source.rust
+600	601	source.rust	keyword.operator.assignment.equal.rust
+601	602	source.rust
+602	604	source.rust	constant.numeric.decimal.rust
+604	605	source.rust	punctuation.semi.rust
+606	612	source.rust	storage.modifier.rust
+612	613	source.rust
+613	616	source.rust	storage.modifier.mut.rust
+616	617	source.rust
+617	624	source.rust	constant.other.caps.rust
+624	625	source.rust	keyword.operator.key-value.rust
+625	626	source.rust
+626	631	source.rust	storage.type.numeric.rust
+631	632	source.rust
+632	633	source.rust	keyword.operator.assignment.equal.rust
+633	634	source.rust
+634	635	source.rust	constant.numeric.decimal.rust
+635	636	source.rust	punctuation.semi.rust
+637	639	source.rust	meta.function.definition.rust	keyword.other.fn.rust
+639	640	source.rust	meta.function.definition.rust
+640	645	source.rust	meta.function.definition.rust	entity.name.function.rust
+645	646	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+646	651	source.rust	meta.function.definition.rust	storage.modifier.rust
+651	652	source.rust	meta.function.definition.rust
+652	653	source.rust	meta.function.definition.rust	entity.name.type.rust
+653	654	source.rust	meta.function.definition.rust	keyword.operator.key-value.rust
+654	655	source.rust	meta.function.definition.rust
+655	660	source.rust	meta.function.definition.rust	storage.type.numeric.rust
+660	661	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+661	662	source.rust	meta.function.definition.rust	punctuation.brackets.round.rust
+662	663	source.rust	meta.function.definition.rust	punctuation.brackets.round.rust
+663	664	source.rust	meta.function.definition.rust
+664	666	source.rust	meta.function.definition.rust	keyword.operator.arrow.skinny.rust
+666	667	source.rust	meta.function.definition.rust
+667	675	source.rust	meta.function.definition.rust	entity.name.type.rust
+675	676	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+676	677	source.rust	meta.function.definition.rust	punctuation.brackets.square.rust
+677	679	source.rust	meta.function.definition.rust	storage.type.numeric.rust
+679	680	source.rust	meta.function.definition.rust	punctuation.semi.rust
+680	681	source.rust	meta.function.definition.rust
+681	682	source.rust	meta.function.definition.rust	variable.other.rust
+682	683	source.rust	meta.function.definition.rust	punctuation.brackets.square.rust
+683	684	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+684	685	source.rust	meta.function.definition.rust
+685	686	source.rust	meta.function.definition.rust	punctuation.brackets.curly.rust
+686	687	source.rust
+687	695	source.rust	entity.name.type.rust
+695	697	source.rust	keyword.operator.namespace.rust
+697	700	source.rust	meta.function.call.rust	entity.name.function.rust
+700	701	source.rust	meta.function.call.rust	punctuation.brackets.round.rust
+701	702	source.rust	meta.function.call.rust	punctuation.brackets.round.rust
+702	703	source.rust
+703	704	source.rust	punctuation.brackets.curly.rust

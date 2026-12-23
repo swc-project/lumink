@@ -1,0 +1,19 @@
+kind = "improvement"
+reason = "Restart at the next statement after a missing expression or parameter so the following if and local keep their keyword styling."
+
+[[cases]]
+input = "expressions/recovery.lua"
+changes = [
+  "+4 89..91 keyword.control",
+  "-4 89..91 variable",
+  "+21 166..171 keyword",
+  "-21 166..171 variable",
+  "-22 166..171 parameter",
+]
+
+[[cases]]
+input = "recovery/recovery.lua"
+changes = [
+  "+8 100..102 keyword.control",
+  "-8 100..102 variable",
+]

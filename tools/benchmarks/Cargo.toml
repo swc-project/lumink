@@ -6,8 +6,8 @@ rust-version.workspace = true
 publish = false
 
 [features]
-# Keep the wall clock runner usable without the profiler or Rust analysis.
-default = ["typescript"]
+# Run every pipeline test with `cargo test`.
+default = ["all-languages"]
 all-languages = ["dart", "go", "graphql", "lua", "php", "python", "rust", "toml", "typescript", "yaml"]
 # Build the CodSpeed targets with the corpus embedded. See build.rs.
 codspeed = ["all-languages"]
@@ -53,7 +53,7 @@ lumink-language-yaml = { workspace = true, optional = true }
 
 [dev-dependencies]
 criterion.workspace = true
-lumink-test-support.workspace = true
+sha2.workspace = true
 lumink-core.workspace = true
 lumink-themes.workspace = true
 lumink-language-json.workspace = true

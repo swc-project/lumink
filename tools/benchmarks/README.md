@@ -4,9 +4,9 @@ Run the commands from the workspace root. List the available cases before
 downloading inputs. Use a substring of a case name to narrow a run.
 
 ```sh
-cargo bench -p lumink-benchmarks --features all-languages --bench wall_time -- --list
+cargo bench -p lumink-benchmarks --bench wall_time -- --list
 cargo run -p lumink-benchmarks --example fetch_corpus
-cargo bench -p lumink-benchmarks --features all-languages --bench wall_time -- rust/large/
+cargo bench -p lumink-benchmarks --bench wall_time -- rust/large/
 ```
 
 Only `fetch_corpus` downloads missing inputs. The runners verify the source

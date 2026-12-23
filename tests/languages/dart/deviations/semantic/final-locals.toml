@@ -1,0 +1,84 @@
+kind = "improvement"
+reason = "Mark final locals and their uses as readonly so themes can distinguish them from mutable variables."
+
+[[cases]]
+input = "expressions/ambiguity.dart"
+changes = [
+  "+19 96..103 variable.declaration.readonly",
+  "-21 96..103 variable.declaration",
+  "+22 130..137 variable.readonly",
+  "+26 168..175 variable.declaration.readonly",
+  "-27 130..137 variable",
+  "-33 168..175 variable.declaration",
+]
+
+[[cases]]
+input = "expressions/modern.dart"
+changes = [
+  "+33 451..452 variable.declaration.readonly",
+  "+36 469..470 variable.readonly",
+  "+37 480..481 variable.readonly",
+  "+59 633..639 variable.declaration.readonly",
+  "+63 695..699 variable.declaration.readonly",
+  "-68 451..452 variable.declaration",
+  "+69 735..741 variable.readonly",
+  "+70 752..756 variable.declaration.readonly",
+  "-73 469..470 variable",
+  "+75 783..787 variable.declaration.readonly",
+  "-77 480..481 variable",
+  "+80 820..825 variable.declaration.readonly",
+  "+86 857..863 variable.declaration.readonly",
+  "+87 867..872 variable.readonly",
+  "+89 901..906 variable.declaration.readonly",
+  "+90 909..914 variable.declaration.readonly",
+  "+91 918..924 variable.readonly",
+  "+92 932..937 variable.readonly",
+  "+94 956..957 variable.declaration.readonly",
+  "+95 964..965 variable.readonly",
+  "+97 985..990 variable.readonly",
+  "+98 996..997 variable.readonly",
+  "+99 1020..1024 variable.declaration.readonly",
+  "+100 1061..1066 variable.readonly",
+  "+104 1134..1138 variable.readonly",
+  "-106 633..639 variable.declaration",
+  "-115 695..699 variable.declaration",
+  "-121 735..741 variable",
+  "-123 752..756 variable.declaration",
+  "-129 783..787 variable.declaration",
+  "-135 820..825 variable.declaration",
+  "-142 857..863 variable.declaration",
+  "-143 867..872 variable",
+  "-147 901..906 variable.declaration",
+  "-148 909..914 variable.declaration",
+  "-149 918..924 variable",
+  "-151 932..937 variable",
+  "-155 956..957 variable.declaration",
+  "-157 964..965 variable",
+  "-162 985..990 variable",
+  "-167 996..997 variable",
+  "-175 1020..1024 variable.declaration",
+  "-181 1061..1066 variable",
+  "-189 1134..1138 variable",
+]
+
+[[cases]]
+input = "recovery/incomplete.dart"
+changes = [
+  "+3 27..28 variable.declaration.readonly",
+  "+5 54..56 variable.declaration.readonly",
+  "-5 27..28 variable.declaration",
+  "+7 71..73 variable.readonly",
+  "-13 54..56 variable.declaration",
+  "-16 71..73 variable",
+]
+
+[[cases]]
+input = "recovery/missing-close.dart"
+changes = [
+  "+1 22..23 variable.declaration.readonly",
+  "+3 44..46 variable.declaration.readonly",
+  "-3 22..23 variable.declaration",
+  "+5 61..63 variable.readonly",
+  "-8 44..46 variable.declaration",
+  "-11 61..63 variable",
+]

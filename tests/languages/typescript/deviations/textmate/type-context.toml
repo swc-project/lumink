@@ -1,0 +1,101 @@
+kind = "pending"
+reason = "Check how generic brackets, type annotations and type operators affect the surrounding type scopes."
+
+[[cases]]
+input = "contexts/mixed-library-member.ts"
+changes = [
+  "131..137 source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts keyword.operator.expression.typeof.ts -> source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts keyword.operator.expression.ts",
+  "148..154 source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts keyword.operator.expression.typeof.ts -> source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts keyword.operator.expression.ts",
+]
+
+[[cases]]
+input = "declarations/control-and-type-query.ts"
+changes = [
+  "93..99 source.ts meta.type.declaration.ts keyword.operator.expression.typeof.ts -> source.ts meta.type.declaration.ts keyword.operator.expression.ts",
+  "131..137 source.ts meta.type.declaration.ts keyword.operator.expression.typeof.ts -> source.ts meta.type.declaration.ts keyword.operator.expression.ts",
+]
+
+[[cases]]
+input = "inference/lexical-witness.ts"
+changes = [
+  "264..265 source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts constant.numeric.decimal.ts storage.type.numeric.bigint.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts constant.numeric.decimal.ts",
+]
+
+[[cases]]
+input = "library/library-projections.ts"
+changes = [
+  "326..332 source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts meta.type.parameters.ts keyword.operator.expression.typeof.ts -> source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts meta.type.parameters.ts keyword.operator.expression.ts",
+]
+
+[[cases]]
+input = "library/name-roles.ts"
+changes = [
+  "18..22 source.ts meta.import.ts meta.block.ts keyword.control.type.ts -> source.ts meta.import.ts meta.block.ts storage.type.type.ts",
+  "89..93 source.ts meta.export.ts keyword.control.type.ts -> source.ts meta.export.ts storage.type.type.ts",
+]
+
+[[cases]]
+input = "modern/accessors.ts"
+changes = [
+  "84..92 source.ts meta.class.ts storage.type.property.ts -> source.ts meta.class.ts meta.field.declaration.ts storage.type.property.ts",
+  "106..114 source.ts meta.class.ts storage.type.property.ts -> source.ts meta.class.ts meta.field.declaration.ts storage.type.property.ts",
+  "134..142 source.ts meta.class.ts storage.type.property.ts -> source.ts meta.class.ts meta.field.declaration.ts storage.type.property.ts",
+  "163..171 source.ts meta.class.ts storage.type.property.ts -> source.ts meta.class.ts meta.field.declaration.ts storage.type.property.ts",
+]
+
+[[cases]]
+input = "resolution/call-context.ts"
+changes = [
+  "162..168 source.ts meta.interface.ts meta.field.declaration.ts meta.type.annotation.ts keyword.operator.expression.typeof.ts -> source.ts meta.interface.ts meta.field.declaration.ts meta.type.annotation.ts keyword.operator.expression.ts",
+  "394..397 source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.constructor.ts keyword.control.new.ts -> source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.new.ts",
+  "397..398 source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.constructor.ts -> source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts",
+]
+
+[[cases]]
+input = "resolution/highlight-evidence.ts"
+changes = [
+  "854..860 source.ts meta.function.ts meta.block.ts keyword.operator.expression.typeof.ts -> source.ts meta.function.ts meta.block.ts keyword.operator.expression.ts",
+  "1282..1283 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.declaration.ts meta.type.annotation.ts keyword.operator.type.annotation.ts -> source.ts meta.type.declaration.ts meta.object.type.ts meta.type.annotation.ts keyword.operator.type.annotation.ts",
+  "1283..1284 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.declaration.ts meta.type.annotation.ts -> source.ts meta.type.declaration.ts meta.object.type.ts meta.type.annotation.ts",
+  "1284..1290 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.declaration.ts meta.type.annotation.ts support.type.primitive.ts -> source.ts meta.type.declaration.ts meta.object.type.ts meta.type.annotation.ts support.type.primitive.ts",
+]
+
+[[cases]]
+input = "resolution/member-resolution.ts"
+changes = [
+  "169..174 source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts entity.name.type.ts -> source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts",
+]
+
+[[cases]]
+input = "resolution/merged-facets.ts"
+changes = [
+  "198..202 source.ts meta.enum.declaration.ts storage.type.enum.ts -> source.ts storage.modifier.ts",
+  "203..212 source.ts meta.enum.declaration.ts entity.name.type.enum.ts -> source.ts variable.other.readwrite.ts",
+  "498..504 source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts keyword.operator.expression.typeof.ts -> source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts keyword.operator.expression.ts",
+]
+
+[[cases]]
+input = "resolution/remaining-evidence.ts"
+changes = [
+  "852..859 source.ts meta.function.ts meta.return.type.ts entity.name.type.ts -> source.ts meta.function.ts meta.return.type.ts meta.type.annotation.ts entity.name.type.ts",
+  "859..860 source.ts meta.function.ts meta.return.type.ts -> source.ts meta.function.ts meta.return.type.ts meta.type.annotation.ts",
+  "860..861 source.ts meta.function.ts meta.return.type.ts keyword.operator.type.ts -> source.ts meta.function.ts meta.return.type.ts meta.type.annotation.ts keyword.operator.type.ts",
+  "861..862 source.ts meta.function.ts meta.return.type.ts -> source.ts meta.function.ts meta.return.type.ts meta.type.annotation.ts",
+  "862..867 source.ts meta.function.ts meta.return.type.ts entity.name.type.ts -> source.ts meta.function.ts meta.return.type.ts meta.type.annotation.ts entity.name.type.ts",
+  "1165..1173 source.ts meta.function.ts meta.block.ts entity.name.type.ts -> source.ts meta.function.ts meta.block.ts variable.other.readwrite.ts",
+]
+
+[[cases]]
+input = "resolution/type-name-spaces.ts"
+changes = [
+  "313..320 source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts entity.name.type.ts -> source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts",
+  "365..371 source.ts meta.type.declaration.ts entity.name.type.ts -> source.ts meta.type.declaration.ts",
+  "504..510 source.ts meta.class.ts meta.method.declaration.ts meta.return.type.ts keyword.operator.expression.typeof.ts -> source.ts meta.class.ts meta.method.declaration.ts meta.return.type.ts meta.type.annotation.ts keyword.operator.expression.ts",
+  "510..511 source.ts meta.class.ts meta.method.declaration.ts meta.return.type.ts -> source.ts meta.class.ts meta.method.declaration.ts meta.return.type.ts meta.type.annotation.ts",
+  "511..515 source.ts meta.class.ts meta.method.declaration.ts meta.return.type.ts variable.language.this.ts -> source.ts meta.class.ts meta.method.declaration.ts meta.return.type.ts meta.type.annotation.ts variable.language.this.ts",
+  "515..516 source.ts meta.class.ts meta.method.declaration.ts meta.return.type.ts punctuation.accessor.ts -> source.ts meta.class.ts meta.method.declaration.ts meta.return.type.ts meta.type.annotation.ts punctuation.accessor.ts",
+  "516..520 source.ts meta.class.ts meta.method.declaration.ts meta.return.type.ts variable.other.property.ts -> source.ts meta.class.ts meta.method.declaration.ts meta.return.type.ts meta.type.annotation.ts",
+  "520..521 source.ts meta.class.ts meta.method.declaration.ts meta.return.type.ts meta.array.literal.ts meta.brace.square.ts -> source.ts meta.class.ts meta.method.declaration.ts meta.return.type.ts meta.type.annotation.ts meta.type.tuple.ts meta.brace.square.ts",
+  "521..527 source.ts meta.class.ts meta.method.declaration.ts meta.return.type.ts meta.array.literal.ts variable.other.readwrite.ts -> source.ts meta.class.ts meta.method.declaration.ts meta.return.type.ts meta.type.annotation.ts meta.type.tuple.ts support.type.primitive.ts",
+  "527..528 source.ts meta.class.ts meta.method.declaration.ts meta.return.type.ts meta.array.literal.ts meta.brace.square.ts -> source.ts meta.class.ts meta.method.declaration.ts meta.return.type.ts meta.type.annotation.ts meta.type.tuple.ts meta.brace.square.ts",
+]

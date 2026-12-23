@@ -1,0 +1,31 @@
+kind = "pending"
+reason = "Check why string escape captures move or disappear in ordinary literals and after a malformed escape."
+
+[[cases]]
+input = "bindings/roles.rs"
+changes = [
+  "+754 3445..3447 string.escape",
+  "+760 3467..3471 string.escape",
+  "-905 3609..3611 string.escape",
+]
+
+[[cases]]
+input = "expressions/literals.rs"
+changes = [
+  "-28 352..354 string.escape",
+  "-29 354..358 string.escape",
+  "+57 588..590 string.escape",
+  "+63 610..614 string.escape",
+]
+
+[[cases]]
+input = "expressions/recovery.rs"
+changes = [
+  "-25 70..72 string.escape",
+]
+
+[[cases]]
+input = "recovery/recovery.rs"
+changes = [
+  "-57 268..270 string.escape",
+]

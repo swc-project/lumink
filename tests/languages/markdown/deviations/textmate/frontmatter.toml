@@ -1,0 +1,30 @@
+kind = "limitation"
+reason = "Keep front matter in the host document so recognizing a metadata block does not require a second language grammar."
+
+[[cases]]
+input = "blocks/frontmatter-toml.md"
+changes = [
+  "0..3 text.html.markdown meta.paragraph.markdown -> text.html.markdown",
+  "4..18 text.html.markdown meta.paragraph.markdown -> text.html.markdown",
+  "19..22 text.html.markdown meta.paragraph.markdown -> text.html.markdown",
+]
+
+[[cases]]
+input = "blocks/frontmatter-yaml.md"
+changes = [
+  "4..9 text.html.markdown meta.embedded.block.frontmatter meta.stream.yaml meta.document.yaml meta.mapping.yaml meta.map.key.yaml string.unquoted.plain.yaml entity.name.tag.yaml -> text.html.markdown",
+  "9..10 text.html.markdown meta.embedded.block.frontmatter meta.stream.yaml meta.document.yaml meta.mapping.yaml meta.map.value.yaml punctuation.separator.map.value.yaml -> text.html.markdown",
+  "10..11 text.html.markdown meta.embedded.block.frontmatter meta.stream.yaml meta.document.yaml meta.mapping.yaml meta.map.value.yaml punctuation.whitespace.separator.yaml -> text.html.markdown",
+  "11..12 text.html.markdown meta.embedded.block.frontmatter meta.stream.yaml meta.document.yaml meta.mapping.yaml meta.map.value.yaml string.quoted.double.yaml punctuation.definition.string.begin.yaml -> text.html.markdown",
+  "12..20 text.html.markdown meta.embedded.block.frontmatter meta.stream.yaml meta.document.yaml meta.mapping.yaml meta.map.value.yaml string.quoted.double.yaml -> text.html.markdown",
+  "20..21 text.html.markdown meta.embedded.block.frontmatter meta.stream.yaml meta.document.yaml meta.mapping.yaml meta.map.value.yaml string.quoted.double.yaml punctuation.definition.string.end.yaml -> text.html.markdown",
+  "22..27 text.html.markdown meta.embedded.block.frontmatter meta.stream.yaml meta.document.yaml meta.mapping.yaml meta.map.key.yaml string.unquoted.plain.yaml entity.name.tag.yaml -> text.html.markdown",
+  "27..28 text.html.markdown meta.embedded.block.frontmatter meta.stream.yaml meta.document.yaml meta.mapping.yaml meta.map.value.yaml punctuation.separator.map.value.yaml -> text.html.markdown",
+  "28..29 text.html.markdown meta.embedded.block.frontmatter meta.stream.yaml meta.document.yaml meta.mapping.yaml meta.map.value.yaml punctuation.whitespace.separator.yaml -> text.html.markdown",
+  "29..30 text.html.markdown meta.embedded.block.frontmatter meta.stream.yaml meta.document.yaml meta.mapping.yaml meta.map.value.yaml meta.flow.sequence.yaml punctuation.definition.sequence.begin.yaml -> text.html.markdown",
+  "30..31 text.html.markdown meta.embedded.block.frontmatter meta.stream.yaml meta.document.yaml meta.mapping.yaml meta.map.value.yaml meta.flow.sequence.yaml string.unquoted.plain.in.yaml -> text.html.markdown",
+  "31..32 text.html.markdown meta.embedded.block.frontmatter meta.stream.yaml meta.document.yaml meta.mapping.yaml meta.map.value.yaml meta.flow.sequence.yaml punctuation.separator.sequence.yaml -> text.html.markdown",
+  "32..33 text.html.markdown meta.embedded.block.frontmatter meta.stream.yaml meta.document.yaml meta.mapping.yaml meta.map.value.yaml meta.flow.sequence.yaml punctuation.whitespace.separator.yaml -> text.html.markdown",
+  "33..34 text.html.markdown meta.embedded.block.frontmatter meta.stream.yaml meta.document.yaml meta.mapping.yaml meta.map.value.yaml meta.flow.sequence.yaml string.unquoted.plain.in.yaml -> text.html.markdown",
+  "34..35 text.html.markdown meta.embedded.block.frontmatter meta.stream.yaml meta.document.yaml meta.mapping.yaml meta.map.value.yaml meta.flow.sequence.yaml punctuation.definition.sequence.end.yaml -> text.html.markdown",
+]

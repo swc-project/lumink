@@ -1,0 +1,14 @@
+kind = "improvement"
+reason = "A double-tilde pair opens a single strikeout span. Keep its delimiters and text in one range to avoid a spurious nested strikeout."
+
+[[cases]]
+input = "expressions/constructs.md"
+changes = [
+  "-11 84..90 strikethrough.markup",
+]
+
+[[cases]]
+input = "inline/strikethrough.md"
+changes = [
+  "-2 6..12 strikethrough.markup",
+]

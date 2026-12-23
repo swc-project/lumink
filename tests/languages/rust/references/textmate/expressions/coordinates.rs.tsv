@@ -1,0 +1,67 @@
+# {"rootScope":"source.rust","source":{"sha256":"bb02ccf00579a5bf8d45efdd73b5aa0ce59f020d50702f4a1a53221b9a3c73c5","byteLength":189}}
+0	3	source.rust	comment.line.documentation.rust	punctuation.definition.comment.rust
+3	30	source.rust	comment.line.documentation.rust
+32	34	source.rust	meta.function.definition.rust	keyword.other.fn.rust
+34	35	source.rust	meta.function.definition.rust
+35	46	source.rust	meta.function.definition.rust	entity.name.function.rust
+46	47	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+47	48	source.rust	meta.function.definition.rust	punctuation.definition.lifetime.rust
+48	49	source.rust	meta.function.definition.rust	entity.name.type.lifetime.rust
+49	50	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+50	51	source.rust	meta.function.definition.rust	punctuation.brackets.round.rust
+51	56	source.rust	meta.function.definition.rust
+56	57	source.rust	meta.function.definition.rust	keyword.operator.key-value.rust
+57	58	source.rust	meta.function.definition.rust
+58	59	source.rust	meta.function.definition.rust	keyword.operator.borrow.and.rust
+59	60	source.rust	meta.function.definition.rust	punctuation.definition.lifetime.rust
+60	61	source.rust	meta.function.definition.rust	entity.name.type.lifetime.rust
+61	62	source.rust	meta.function.definition.rust
+62	65	source.rust	meta.function.definition.rust	storage.type.primitive.rust
+65	66	source.rust	meta.function.definition.rust	punctuation.brackets.round.rust
+66	67	source.rust	meta.function.definition.rust
+67	68	source.rust	meta.function.definition.rust	punctuation.brackets.curly.rust
+70	74	source.rust
+74	77	source.rust	keyword.other.rust	storage.type.rust
+77	85	source.rust
+85	86	source.rust	keyword.operator.assignment.equal.rust
+86	87	source.rust
+87	88	source.rust	string.quoted.double.rust	punctuation.definition.string.rust
+88	92	source.rust	string.quoted.double.rust
+92	93	source.rust	string.quoted.double.rust	constant.character.escape.rust	constant.character.escape.backslash.rust
+93	94	source.rust	string.quoted.double.rust	constant.character.escape.rust
+94	95	source.rust	string.quoted.double.rust	meta.interpolation.rust	punctuation.definition.interpolation.rust
+95	100	source.rust	string.quoted.double.rust	meta.interpolation.rust
+100	101	source.rust	string.quoted.double.rust	meta.interpolation.rust	punctuation.definition.interpolation.rust
+101	102	source.rust	string.quoted.double.rust	punctuation.definition.string.rust
+102	103	source.rust	punctuation.semi.rust
+105	109	source.rust
+109	112	source.rust	keyword.other.rust	storage.type.rust
+112	120	source.rust
+120	121	source.rust	keyword.operator.assignment.equal.rust
+121	122	source.rust
+122	123	source.rust	string.quoted.double.rust	string.quoted.byte.raw.rust
+123	124	source.rust	string.quoted.double.rust	punctuation.definition.string.raw.rust
+124	125	source.rust	string.quoted.double.rust	punctuation.definition.string.rust
+125	130	source.rust	string.quoted.double.rust
+130	131	source.rust	string.quoted.double.rust	punctuation.definition.string.rust
+131	132	source.rust	string.quoted.double.rust	punctuation.definition.string.raw.rust
+132	133	source.rust	punctuation.semi.rust
+135	144	source.rust
+144	145	source.rust	keyword.operator.access.dot.rust
+145	148	source.rust	meta.function.call.rust	entity.name.function.rust
+148	149	source.rust	meta.function.call.rust	punctuation.brackets.round.rust
+149	150	source.rust	meta.function.call.rust	punctuation.brackets.round.rust
+150	151	source.rust	punctuation.semi.rust
+153	157	source.rust
+157	165	source.rust	meta.macro.rust	entity.name.function.macro.rust
+165	166	source.rust	punctuation.brackets.round.rust
+166	167	source.rust	string.quoted.double.rust	punctuation.definition.string.rust
+167	172	source.rust	string.quoted.double.rust
+172	173	source.rust	string.quoted.double.rust	meta.interpolation.rust	punctuation.definition.interpolation.rust
+173	174	source.rust	string.quoted.double.rust	meta.interpolation.rust	punctuation.definition.interpolation.rust
+174	175	source.rust	string.quoted.double.rust	punctuation.definition.string.rust
+175	176	source.rust	punctuation.comma.rust
+176	182	source.rust
+182	183	source.rust	punctuation.brackets.round.rust
+183	184	source.rust	punctuation.semi.rust
+186	187	source.rust	punctuation.brackets.curly.rust

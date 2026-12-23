@@ -1,0 +1,270 @@
+kind = "pending"
+reason = "Check whether dropping the generic keyword capture alongside a more specific keyword role changes the fallback for themes that style only keywords."
+
+[[cases]]
+input = "bindings/depth-member-127.py"
+changes = [
+  "-0 0..5 keyword",
+  "-6 16..19 keyword",
+  "-23 66..69 keyword",
+]
+
+[[cases]]
+input = "bindings/depth-member-128.py"
+changes = [
+  "-0 0..5 keyword",
+  "-6 16..19 keyword",
+  "-23 66..69 keyword",
+]
+
+[[cases]]
+input = "bindings/depth-not-63.py"
+changes = [
+  "-0 0..5 keyword",
+]
+
+[[cases]]
+input = "bindings/depth-not-64.py"
+changes = [
+  "-0 0..5 keyword",
+]
+
+[[cases]]
+input = "bindings/inheritance.py"
+changes = [
+  "-0 0..5 keyword",
+  "-7 13..18 keyword",
+  "-13 32..37 keyword",
+  "-27 49..54 keyword",
+  "-40 65..68 keyword",
+  "-51 88..93 keyword",
+  "-70 108..113 keyword",
+  "-76 124..127 keyword",
+  "-87 147..152 keyword",
+]
+
+[[cases]]
+input = "bindings/queue.py"
+changes = [
+  "-69 447..452 keyword",
+  "-85 548..553 keyword",
+  "-101 641..646 keyword",
+  "-116 722..727 keyword",
+  "-125 857..860 keyword",
+  "-252 1933..1936 keyword",
+  "-317 2854..2857 keyword",
+  "-354 3395..3398 keyword",
+  "-382 3547..3550 keyword",
+  "-411 4123..4126 keyword",
+  "-447 4572..4575 keyword",
+  "-668 6321..6324 keyword",
+  "-888 8035..8038 keyword",
+  "-918 8295..8298 keyword",
+  "-943 8545..8548 keyword",
+  "-1050 9809..9812 keyword",
+  "-1073 9869..9872 keyword",
+  "-1095 9957..9960 keyword",
+  "-1121 10049..10052 keyword",
+  "-1155 10160..10165 keyword",
+  "-1169 10360..10363 keyword",
+  "-1190 10415..10418 keyword",
+  "-1211 10469..10472 keyword",
+  "-1235 10531..10534 keyword",
+  "-1255 10584..10589 keyword",
+  "-1269 10690..10693 keyword",
+  "-1290 10745..10748 keyword",
+  "-1311 10799..10802 keyword",
+  "-1336 10858..10861 keyword",
+  "-1358 10908..10913 keyword",
+  "-1371 11309..11312 keyword",
+  "-1406 11409..11412 keyword",
+  "-1454 11737..11740 keyword",
+  "-1528 12550..12553 keyword",
+  "-1558 12827..12830 keyword",
+  "-1583 13077..13080 keyword",
+  "-1608 13218..13221 keyword",
+]
+
+[[cases]]
+input = "bindings/reachability-boundaries.py"
+changes = [
+  "-5 97..102 keyword",
+]
+
+[[cases]]
+input = "bindings/reachability-shadowing.py"
+changes = [
+  "-35 281..286 keyword",
+  "-108 686..689 keyword",
+  "-135 833..836 keyword",
+  "-251 1439..1442 keyword",
+  "-383 2013..2018 keyword",
+  "-407 2133..2136 keyword",
+]
+
+[[cases]]
+input = "bindings/reachability.py"
+changes = [
+  "-11 133..138 keyword",
+  "-17 150..153 keyword",
+  "-78 328..333 keyword",
+  "-84 353..356 keyword",
+  "-107 422..425 keyword",
+]
+
+[[cases]]
+input = "bindings/roles.py"
+changes = [
+  "-144 554..559 keyword",
+  "-165 618..623 keyword",
+  "-188 679..684 keyword",
+  "-199 705..708 keyword",
+  "-223 750..755 keyword",
+  "-238 792..795 keyword",
+  "-290 916..919 keyword",
+  "-317 988..991 keyword",
+  "-344 1060..1063 keyword",
+  "-371 1131..1134 keyword",
+  "-436 1329..1332 keyword",
+  "-542 1590..1593 keyword",
+  "-558 1638..1641 keyword",
+  "-586 1767..1772 keyword",
+  "-588 1773..1776 keyword",
+  "-597 1798..1803 keyword",
+  "-614 1871..1874 keyword",
+  "-678 2082..2088 keyword",
+  "-746 2333..2336 keyword",
+]
+
+[[cases]]
+input = "bindings/roles.pyi"
+changes = [
+  "-62 241..246 keyword",
+  "-73 269..272 keyword",
+  "-97 318..323 keyword",
+  "-125 381..384 keyword",
+  "-146 427..430 keyword",
+  "-173 485..488 keyword",
+  "-195 535..538 keyword",
+  "-212 582..585 keyword",
+  "-233 630..633 keyword",
+  "-251 670..673 keyword",
+]
+
+[[cases]]
+input = "examples/edges.py"
+changes = [
+  "-66 476..481 keyword",
+  "-71 495..498 keyword",
+  "-113 633..636 keyword",
+  "-132 691..694 keyword",
+  "-239 1077..1080 keyword",
+  "-251 1126..1132 keyword",
+  "-272 1195..1198 keyword",
+  "-302 1294..1300 keyword",
+  "-309 1327..1333 keyword",
+  "-328 1431..1434 keyword",
+  "-361 1568..1571 keyword",
+  "-399 1793..1796 keyword",
+  "-419 1963..1968 keyword",
+  "-451 2062..2065 keyword",
+  "-478 2132..2135 keyword",
+  "-508 2214..2217 keyword",
+  "-539 2273..2276 keyword",
+  "-582 2361..2367 keyword",
+  "-596 2457..2460 keyword",
+  "-619 2596..2599 keyword",
+  "-629 2648..2651 keyword",
+  "-654 2820..2825 keyword",
+  "-666 2856..2859 keyword",
+  "-682 2902..2905 keyword",
+  "-716 3030..3033 keyword",
+  "-730 3112..3117 keyword",
+  "-742 3154..3157 keyword",
+  "-772 3280..3285 keyword",
+  "-778 3299..3302 keyword",
+]
+
+[[cases]]
+input = "expressions/control.py"
+changes = [
+  "-21 103..108 keyword",
+  "-23 109..112 keyword",
+  "-36 151..156 keyword",
+]
+
+[[cases]]
+input = "expressions/definitions.py"
+changes = [
+  "-25 106..111 keyword",
+  "-56 230..233 keyword",
+  "-109 359..364 keyword",
+  "-111 365..368 keyword",
+  "-174 512..515 keyword",
+  "-195 564..567 keyword",
+  "-252 696..701 keyword",
+]
+
+[[cases]]
+input = "expressions/expressions.py"
+changes = [
+  "-107 349..355 keyword",
+]
+
+[[cases]]
+input = "expressions/recovery.py"
+changes = [
+  "-13 85..88 keyword",
+  "-33 139..144 keyword",
+]
+
+[[cases]]
+input = "expressions/render.py"
+changes = [
+  "-0 0..3 keyword",
+]
+
+[[cases]]
+input = "expressions/unicode.py"
+changes = [
+  "-1 46..49 keyword",
+]
+
+[[cases]]
+input = "identifiers/contexts.py"
+changes = [
+  "-15 74..79 keyword",
+  "-35 186..189 keyword",
+  "-79 341..344 keyword",
+  "-127 461..467 keyword",
+]
+
+[[cases]]
+input = "identifiers/fixture.py"
+changes = [
+  "-37 211..214 keyword",
+  "-93 352..357 keyword",
+  "-107 408..411 keyword",
+  "-137 486..489 keyword",
+  "-204 700..706 keyword",
+]
+
+[[cases]]
+input = "identifiers/typing.pyi"
+changes = [
+  "-32 67..72 keyword",
+  "-52 113..116 keyword",
+  "-82 163..166 keyword",
+]
+
+[[cases]]
+input = "recovery/inheritance-recovery.py"
+changes = [
+  "-0 0..5 keyword",
+  "-8 14..19 keyword",
+  "-16 28..33 keyword",
+  "-33 50..53 keyword",
+  "-44 73..78 keyword",
+  "-62 97..102 keyword",
+  "-93 163..168 keyword",
+]

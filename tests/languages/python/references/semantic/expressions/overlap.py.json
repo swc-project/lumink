@@ -1,0 +1,88 @@
+{
+  "sourceHash": "29a3e0b7c3e8275a72c6f10ec93e288d87adb0511354c63a4460895bb3ed8de9",
+  "positionEncoding": "utf-16",
+  "probes": {
+    "unadvertised-full-no-overlap": {
+      "data": [
+        0, 0, 4, 15, 0,
+        0, 5, 4, 12, 512,
+        0, 4, 1, 21, 0,
+        0, 1, 3, 18, 0,
+        0, 3, 1, 21, 0,
+        0, 2, 2, 15, 0,
+        0, 3, 1, 21, 0,
+        0, 0, 13, 8, 0,
+        0, 1, 4, 8, 0,
+        0, 4, 1, 21, 0,
+        0, 2, 5, 8, 0,
+        0, 5, 1, 21, 0,
+        0, 1, 1, 21, 0,
+        1, 4, 5, 12, 512,
+        0, 5, 1, 21, 0,
+        0, 1, 4, 8, 0,
+        0, 4, 1, 21, 0,
+        0, 2, 5, 8, 0,
+        0, 5, 1, 21, 0
+      ]
+    }
+  },
+  "legend": {
+    "tokenModifiers": [
+      "declaration",
+      "definition",
+      "readonly",
+      "static",
+      "deprecated",
+      "abstract",
+      "async",
+      "modification",
+      "documentation",
+      "defaultLibrary",
+      "selfParameter",
+      "byteString",
+      "escapeSequence",
+      "formatPlaceholder",
+      "formatSpecifier",
+      "formatString",
+      "rawString",
+      "stringPrefix",
+      "templateString"
+    ],
+    "tokenTypes": [
+      "namespace",
+      "type",
+      "class",
+      "enum",
+      "interface",
+      "struct",
+      "typeParameter",
+      "parameter",
+      "variable",
+      "property",
+      "enumMember",
+      "event",
+      "function",
+      "method",
+      "macro",
+      "keyword",
+      "modifier",
+      "comment",
+      "string",
+      "number",
+      "regexp",
+      "operator",
+      "decorator"
+    ]
+  },
+  "result": {
+    "data": [
+      0, 5, 4, 12, 512,
+      0, 13, 13, 8, 0,
+      0, 1, 4, 8, 0,
+      0, 6, 5, 8, 0,
+      1, 4, 5, 12, 512,
+      0, 6, 4, 8, 0,
+      0, 6, 5, 8, 0
+    ]
+  }
+}

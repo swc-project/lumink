@@ -1,13 +1,16 @@
-//! Exercise checked-in benchmark sets by default and downloaded sets on request.
+#[path = "../benches/support/pipeline.rs"]
+mod benchmark;
+#[path = "../benches/support/catalog.rs"]
+mod catalog;
+#[cfg(all(feature = "rust", feature = "toml"))]
+#[path = "../benches/support/fences.rs"]
+mod fences;
 
-#[path = "../benches/support/mod.rs"]
-mod support;
-
+use benchmark::Pipeline;
 use lumink_core::{
     Language, Mode, SyntaxMode, TokenStreams, render_html, tokenize, tokenize_with_syntax,
 };
-use std::{collections::BTreeSet, fmt::Debug};
-use support::{Pipeline, corpus::samples};
+use std::fmt::Debug;
 
 fn check_profile<L: Language + Default>(name: &str, semantic: bool) {
     let metadata = L::default().metadata();
@@ -19,38 +22,6 @@ fn check_profile<L: Language + Default>(name: &str, semantic: bool) {
     if semantic {
         assert!(metadata.modes.contains(&Mode::Combined));
     }
-}
-
-#[test]
-fn catalog_matches_the_adapters_and_covers_three_sizes_each() {
-    let mut languages = BTreeSet::new();
-    macro_rules! register {
-        ($($(#[$attr:meta])* $id:ident: $adapter:ty, $profile:ident;)*) => {
-            $(
-                assert!(languages.insert(stringify!($id)));
-                $(#[$attr])*
-                check_profile::<$adapter>(stringify!($id), stringify!($profile) == "semantic");
-            )*
-        };
-    }
-    support::languages!(register);
-    let mut keys = BTreeSet::new();
-    for sample in samples() {
-        assert!(languages.contains(sample.language));
-        assert!(keys.insert((sample.language, sample.size)));
-        assert!(
-            sample.revision.len() == 40 && sample.revision.bytes().all(|b| b.is_ascii_hexdigit())
-        );
-        let kib = 1024;
-        let range = match sample.size {
-            "small" => kib..4 * kib,
-            "medium" => 6 * kib..18 * kib,
-            "large" => 20 * kib..100 * kib,
-            _ => panic!("unknown size"),
-        };
-        assert!(range.contains(&sample.bytes), "{sample:?}");
-    }
-    assert_eq!(keys.len(), languages.len() * 3);
 }
 
 fn check<L: Language + Default>(source: &str, semantic: bool)
@@ -112,56 +83,62 @@ where
     }
 }
 
-// All three Dart and Go inputs are in the repository.
-macro_rules! corpus_test {
-    (dart, $test:item) => {
-        $test
-    };
-    (go, $test:item) => {
-        $test
-    };
-    ($id:ident, $test:item) => {
-        #[ignore = "run the fetch_corpus example first"]
-        $test
-    };
+fn input(language: &str) -> &'static str {
+    macro_rules! fixture {
+        ($lang:literal, $file:literal) => {
+            include_str!(concat!(
+                "../../../tests/languages/",
+                $lang,
+                "/inputs/",
+                $file
+            ))
+        };
+    }
+    match language {
+        "dart" => fixture!("dart", "expressions/modern.dart"),
+        "go" => fixture!("go", "examples/representative.go"),
+        "yaml" => fixture!("yaml", "expressions/collections.yaml"),
+        "graphql" => fixture!("graphql", "examples/query.graphql"),
+        "lua" => fixture!("lua", "examples/representative.lua"),
+        "php" => fixture!("php", "examples/representative.php"),
+        "python" => fixture!("python", "examples/edges.py"),
+        "rust" => fixture!("rust", "examples/realistic.rs"),
+        "toml" => fixture!("toml", "examples/representative.toml"),
+        "typescript" => fixture!("typescript", "resolution/bindings.ts"),
+        "tsx" => fixture!("typescript", "variants/sample.tsx"),
+        "javascript" => fixture!("typescript", "variants/sample.js"),
+        "jsx" => fixture!("typescript", "variants/sample.jsx"),
+        "markdown" => fixture!("markdown", "blocks/fenced-code-info.md"),
+        "json" => fixture!("json", "examples/sample.json"),
+        "jsonc" => fixture!("json", "examples/sample.jsonc"),
+        _ => panic!("missing offline input for {language}"),
+    }
 }
 
 macro_rules! register {
     ($($(#[$attr:meta])* $id:ident: $adapter:ty, $profile:ident;)*) => {
         $(
             $(#[$attr])*
-            corpus_test! {
-                $id,
-                #[test]
-                fn $id() {
-                    for sample in samples().filter(|s| s.language == stringify!($id)) {
-                        eprintln!("checking {} {}", sample.language, sample.size);
-                        check::<$adapter>(&sample.read(), stringify!($profile) == "semantic");
-                    }
-                }
+            #[test]
+            fn $id() {
+                let semantic = stringify!($profile) == "semantic";
+                check_profile::<$adapter>(stringify!($id), semantic);
+                check::<$adapter>(input(stringify!($id)), semantic);
             }
         )*
     };
 }
-support::languages!(register);
-
-#[cfg(all(feature = "rust", feature = "toml"))]
-#[path = "../benches/support/fences.rs"]
-mod fences;
+catalog::languages!(register);
 
 #[cfg(all(feature = "rust", feature = "toml"))]
 #[test]
-#[ignore = "run the fetch_corpus example first"]
 fn markdown_fences() {
     let mut markdown = fences::markdown();
-    for sample in samples().filter(|sample| sample.language == "markdown") {
-        let source = sample.read();
-        let doc = markdown.highlight_document(&source).unwrap();
-        assert!(doc.layers().len() > 1);
-        assert!(
-            doc.layers()
-                .iter()
-                .all(|layer| layer.tokens().mode() == Mode::SyntaxOnly)
-        );
-    }
+    let doc = markdown.highlight_document(input("markdown")).unwrap();
+    assert!(doc.layers().len() > 1);
+    assert!(
+        doc.layers()
+            .iter()
+            .all(|layer| layer.tokens().mode() == Mode::SyntaxOnly)
+    );
 }

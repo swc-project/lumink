@@ -1,9 +1,9 @@
 //! Shared by the explicit downloader, benchmarks and corpus checks.
 
 #[path = "input_path.rs"]
-mod input_path;
+pub(crate) mod input_path;
 
-use lumink_test_support::fixtures::sha256;
+use sha2::{Digest, Sha256};
 use std::{fs, path::PathBuf};
 
 #[derive(Debug, Clone, Copy)]
@@ -43,7 +43,10 @@ impl Sample {
     pub fn verify(self, source: &str) {
         assert_eq!(source.len(), self.bytes, "unexpected length for {self:?}");
         assert_eq!(
-            sha256(source),
+            Sha256::digest(source.as_bytes())
+                .iter()
+                .map(|byte| format!("{byte:02x}"))
+                .collect::<String>(),
             self.sha256,
             "unexpected content for {self:?}"
         );

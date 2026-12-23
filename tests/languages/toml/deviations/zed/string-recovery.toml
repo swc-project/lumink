@@ -1,0 +1,17 @@
+kind = "improvement"
+reason = "Keep malformed escape sequences inside the recovered string so the remaining text cannot be styled as property names."
+
+[[cases]]
+input = "expressions/recovery.toml"
+changes = [
+  "+19 120..139 string",
+  "-19 126..127 property",
+  "-20 128..131 property",
+  "-21 133..138 property",
+]
+
+[[cases]]
+input = "recovery/legacy-line-endings.toml"
+changes = [
+  "-3 31..35 property",
+]

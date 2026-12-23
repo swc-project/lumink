@@ -1,0 +1,8 @@
+kind = "pending"
+reason = "Check why the unresolved Map gets a type token in the extends clause when standard library declarations are disabled."
+
+[[cases]]
+input = "library/library-sequences.ts"
+changes = [
+  "+38 555..558 type",
+]

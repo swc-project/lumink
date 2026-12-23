@@ -1,0 +1,22 @@
+kind = "improvement"
+reason = "Highlight the sign, optional marker and type separator separately so themes can distinguish adding optionality from removing it."
+
+[[cases]]
+input = "contexts/type-labels.ts"
+changes = [
+  "+34 99..100 punctuation.special",
+  "+35 100..101 punctuation.special",
+  "+57 147..148 operator",
+  "+58 148..149 punctuation.special",
+  "+59 149..150 punctuation.special",
+  "+79 193..194 operator",
+  "+80 194..195 punctuation.special",
+  "+81 195..196 punctuation.special",
+]
+
+[[cases]]
+input = "library/library-sequences.ts"
+changes = [
+  "+596 1963..1964 punctuation.special",
+  "+597 1964..1965 punctuation.special",
+]

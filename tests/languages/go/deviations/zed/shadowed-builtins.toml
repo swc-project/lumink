@@ -1,0 +1,31 @@
+kind = "improvement"
+reason = "Local declarations can shadow predeclared names. Following the binding prevents builtin styling on user-defined types, parameters and variables."
+
+[[cases]]
+input = "bindings/scopes.go"
+changes = [
+  "-103 369..372 function.builtin",
+]
+
+[[cases]]
+input = "identifiers/precision.go"
+changes = [
+  "-5 24..27 type.builtin",
+  "syntax -7 28..34 type.builtin",
+  "-15 63..66 type.builtin",
+  "syntax -25 88..94 type.builtin",
+  "-28 96..99 type.builtin",
+  "syntax -32 106..110 type.builtin",
+  "-36 116..119 type.builtin",
+  "-47 156..159 type.builtin",
+  "syntax +49 188..192 variable",
+  "combined +52 188..192 variable",
+  "syntax +52 201..204 variable",
+  "-52 168..171 function.builtin",
+  "combined +55 201..204 variable",
+  "syntax +55 213..217 variable",
+  "combined +58 213..217 variable",
+  "-58 188..192 boolean",
+  "-61 201..204 constant.builtin",
+  "-64 213..217 constant.builtin",
+]

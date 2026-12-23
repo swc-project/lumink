@@ -1,7 +1,0 @@
----
-source: languages/php/tests/conformance/vscode_syntax.rs
-expression: "compare(include_str!(\"../cases/representative.php\"),\ninclude_str!(\"../cases/vscode/representative.vscode.tsv\"),)"
----
-513..521 "describe"
-  reference: ["text.html.php", "meta.embedded.block.php", "source.php", "meta.class.php", "meta.class.body.php", "meta.use.php", "support.class.php"]
-  native:    ["text.html.php", "meta.embedded.block.php", "source.php", "meta.class.php", "meta.class.body.php", "meta.use.php", "entity.name.function.php"]

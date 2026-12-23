@@ -1,0 +1,23 @@
+kind = "improvement"
+reason = "Recognize the newer string escapes and abbreviated times that the pinned grammar parses as keys."
+
+[[cases]]
+input = "boundaries/toml-1.1.toml"
+changes = [
+  "+3 43..60 string",
+  "-3 53..54 property",
+  "+4 52..54 string.escape",
+  "-4 56..59 property",
+  "+5 55..59 string.escape",
+  "-7 74..76 property",
+  "+8 74..79 string.special",
+  "-8 77..79 property",
+  "+11 94..110 string.special",
+  "-11 94..104 string.special",
+  "-12 104..107 property",
+  "-13 108..110 property",
+  "+14 126..143 string.special",
+  "-16 126..136 string.special",
+  "-17 136..139 property",
+  "-18 140..143 property",
+]

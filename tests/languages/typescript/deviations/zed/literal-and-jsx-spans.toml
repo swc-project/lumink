@@ -1,0 +1,49 @@
+kind = "pending"
+reason = "Compare JSX tag names, entities, text boundaries and closing slashes with the grammar, including namespaced tags."
+
+[[cases]]
+input = "variants/jsx-semantic.jsx"
+changes = [
+  "+32 101..102 operator",
+  "+60 160..163 text.jsx",
+  "+82 214..215 operator",
+  "+85 217..220 text.jsx",
+  "+92 232..233 text.jsx",
+  "+95 234..235 operator",
+]
+
+[[cases]]
+input = "variants/jsx-structure.jsx"
+changes = [
+  "+13 25..26 operator",
+  "-17 33..36 variable",
+  "+18 33..41 tag.jsx",
+  "+19 33..36 type",
+  "-19 37..41 variable",
+  "+20 33..36 tag.component.jsx",
+  "+22 37..41 type",
+  "+23 37..41 tag.component.jsx",
+  "+25 42..43 operator",
+  "+29 45..46 operator",
+  "+54 106..107 operator",
+]
+
+[[cases]]
+input = "variants/sample.jsx"
+changes = [
+  "+23 54..66 text.jsx",
+  "-26 54..60 text.jsx",
+  "-28 65..66 text.jsx",
+  "+32 79..80 operator",
+  "+53 119..120 operator",
+]
+
+[[cases]]
+input = "variants/sample.tsx"
+changes = [
+  "+31 94..106 text.jsx",
+  "+40 119..120 operator",
+  "-40 94..100 text.jsx",
+  "-42 105..106 text.jsx",
+  "+61 159..160 operator",
+]

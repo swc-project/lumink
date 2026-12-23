@@ -25,7 +25,7 @@ function linePositions(source, encoding, clampToLine) {
   return lines;
 }
 
-function decode(source, data, legend, encoding, { clampToLine = false, multiline = false } = {}) {
+function decode(source, data, legend, encoding, { clampToLine = false, multiline = false, allowEmpty = false } = {}) {
   if (!Array.isArray(data) || data.length % 5) throw new Error('expected complete five-value semantic tuples');
   const lines = linePositions(source, encoding, clampToLine);
   const absoluteUnits = new Map();
@@ -56,7 +56,7 @@ function decode(source, data, legend, encoding, { clampToLine = false, multiline
     const start = row?.offsets.get(column);
     const end = multiline ? absoluteBytes.get(absoluteUnits.get(start) + length)
       : clampToLine && row && column + length > row.units ? row.end : row?.offsets.get(column + length);
-    if (!length || start === undefined || end === undefined || end <= start) throw new Error(`invalid source range at tuple ${index / 5}`);
+    if (start === undefined || end === undefined || end < start || (!allowEmpty && end === start)) throw new Error(`invalid source range at tuple ${index / 5}`);
     if (kind >= legend.tokenTypes.length || bits >= 2 ** legend.tokenModifiers.length) throw new Error('tuple exceeds advertised legend');
     result.push({ start, end, type: legend.tokenTypes[kind], modifiers: legend.tokenModifiers.filter((_, bit) => Math.floor(bits / 2 ** bit) % 2) });
   }

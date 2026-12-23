@@ -1,5 +1,0 @@
----
-source: languages/graphql/tests/conformance/zed_conformance.rs
-expression: "compare(source, reference, errors)"
----
-0..18 string → comment "\"A catalog entry.\""

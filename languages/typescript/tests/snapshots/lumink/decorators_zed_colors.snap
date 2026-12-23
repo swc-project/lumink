@@ -1,7 +1,0 @@
----
-source: languages/typescript/tests/conformance/upstream_syntax.rs
-expression: delta
----
-108..109 " "
-  reference: "type"
-  native:    "base"

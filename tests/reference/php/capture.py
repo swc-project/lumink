@@ -251,9 +251,9 @@ def main():
     for path in args.sources:
         source = path.read_bytes()
         records, layers, skipped = collect(reference, source)
-        record = dict(source_sha256=hashlib.sha256(source).hexdigest(), layers=layers,
-                      skipped_optional_injections=skipped, captures=records)
-        safe_write(args.output / (path.name + '.json'), json.dumps(record, ensure_ascii=False, indent=2) + '\n')
+        header = {"source": {"sha256": hashlib.sha256(source).hexdigest(), "byteLength": len(source)}}
+        rows = [f"{row['start']}\t{row['end']}\t{row['capture']}\n" for row in records]
+        safe_write(args.output / (path.name + '.tsv'), '# ' + json.dumps(header, separators=(',', ':')) + '\n' + ''.join(rows))
 
 
 if __name__ == '__main__':

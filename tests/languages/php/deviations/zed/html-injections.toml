@@ -1,0 +1,62 @@
+kind = "limitation"
+reason = "Running an HTML parser for surrounding markup and injected strings would add a second language dependency to PHP highlighting."
+
+[[cases]]
+input = "examples/realistic.php"
+changes = [
+  "-403 2027..2028 punctuation.bracket.html",
+  "-404 2028..2035 tag",
+  "-405 2036..2043 attribute",
+  "-406 2043..2044 punctuation.delimiter.html",
+  "-415 2051..2052 punctuation.bracket.html",
+  "-417 2057..2058 punctuation.bracket.html",
+  "-418 2058..2060 tag",
+  "-419 2060..2061 punctuation.bracket.html",
+  "-425 2072..2074 punctuation.bracket.html",
+  "-426 2074..2076 tag",
+  "-427 2076..2077 punctuation.bracket.html",
+  "-429 2082..2083 punctuation.bracket.html",
+  "-430 2083..2084 tag",
+  "-431 2084..2085 punctuation.bracket.html",
+  "-437 2101..2103 punctuation.bracket.html",
+  "-438 2103..2104 tag",
+  "-439 2104..2105 punctuation.bracket.html",
+  "-441 2106..2108 punctuation.bracket.html",
+  "-442 2108..2115 tag",
+  "-443 2115..2116 punctuation.bracket.html",
+]
+
+[[cases]]
+input = "examples/representative.php"
+changes = [
+  "-325 1534..1535 punctuation.bracket.html",
+  "-326 1535..1542 tag",
+  "-327 1543..1548 attribute",
+  "-328 1548..1549 punctuation.delimiter.html",
+  "-332 1558..1559 punctuation.bracket.html",
+  "-340 1579..1581 punctuation.bracket.html",
+  "-341 1581..1588 tag",
+  "-342 1588..1589 punctuation.bracket.html",
+]
+
+[[cases]]
+input = "expressions/template.php"
+changes = [
+  "-0 0..15 tag.doctype",
+  "-1 0..2 punctuation.bracket.html",
+  "-2 14..15 punctuation.bracket.html",
+  "-3 16..17 punctuation.bracket.html",
+  "-4 17..21 tag",
+  "-5 22..27 attribute",
+  "-6 27..28 punctuation.delimiter.html",
+  "-17 57..58 punctuation.bracket.html",
+  "-28 97..98 punctuation.bracket.html",
+  "-29 98..105 tag",
+  "-30 105..106 punctuation.bracket.html",
+  "-35 118..120 punctuation.bracket.html",
+  "-36 120..127 tag",
+  "-37 127..128 punctuation.bracket.html",
+  "-38 129..131 punctuation.bracket.html",
+  "-39 131..135 tag",
+  "-40 135..136 punctuation.bracket.html",
+]

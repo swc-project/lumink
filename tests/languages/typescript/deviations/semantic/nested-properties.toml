@@ -1,0 +1,9 @@
+kind = "pending"
+reason = "Check whether a later computed key should suppress property tokens for a previously declared nested object when the key could overwrite it."
+
+[[cases]]
+input = "expressions/contexts.ts"
+changes = [
+  "-15 178..184 property",
+  "-16 185..190 property",
+]

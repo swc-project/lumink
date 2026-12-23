@@ -1,0 +1,283 @@
+# {"rootScope":"source.rust","source":{"sha256":"fe6a1e9bbb3a8d723743419301dbec97065f3d8373d05d3f845eaa076b5f0722","byteLength":844}}
+0	3	source.rust	comment.line.documentation.rust	punctuation.definition.comment.rust
+3	43	source.rust	comment.line.documentation.rust
+44	46	source.rust	comment.line.double-slash.rust	punctuation.definition.comment.rust
+46	107	source.rust	comment.line.double-slash.rust
+108	110	source.rust	comment.line.double-slash.rust	punctuation.definition.comment.rust
+110	125	source.rust	comment.line.double-slash.rust
+126	129	source.rust	comment.block.documentation.rust
+129	144	source.rust	comment.block.documentation.rust
+144	146	source.rust	comment.block.documentation.rust	comment.block.rust
+146	154	source.rust	comment.block.documentation.rust	comment.block.rust
+154	156	source.rust	comment.block.documentation.rust	comment.block.rust
+156	161	source.rust	comment.block.documentation.rust
+161	164	source.rust	comment.block.documentation.rust	comment.block.documentation.rust
+164	186	source.rust	comment.block.documentation.rust	comment.block.documentation.rust
+186	188	source.rust	comment.block.documentation.rust	comment.block.documentation.rust
+188	193	source.rust	comment.block.documentation.rust
+193	195	source.rust	comment.block.documentation.rust
+196	198	source.rust	comment.block.rust
+198	205	source.rust	comment.block.rust
+205	207	source.rust	comment.block.rust	comment.block.rust
+207	215	source.rust	comment.block.rust	comment.block.rust
+215	218	source.rust	comment.block.rust	comment.block.rust	comment.block.documentation.rust
+218	226	source.rust	comment.block.rust	comment.block.rust	comment.block.documentation.rust
+226	228	source.rust	comment.block.rust	comment.block.rust	comment.block.documentation.rust
+228	233	source.rust	comment.block.rust	comment.block.rust
+233	235	source.rust	comment.block.rust	comment.block.rust
+235	240	source.rust	comment.block.rust
+240	242	source.rust	comment.block.rust
+243	247	source.rust	comment.block.rust
+248	250	source.rust	meta.function.definition.rust	keyword.other.fn.rust
+250	251	source.rust	meta.function.definition.rust
+251	259	source.rust	meta.function.definition.rust	entity.name.function.rust
+259	260	source.rust	meta.function.definition.rust	punctuation.brackets.round.rust
+260	261	source.rust	meta.function.definition.rust	punctuation.brackets.round.rust
+261	262	source.rust	meta.function.definition.rust
+262	263	source.rust	meta.function.definition.rust	punctuation.brackets.curly.rust
+264	268	source.rust
+268	271	source.rust	keyword.other.rust	storage.type.rust
+271	272	source.rust
+272	276	source.rust	variable.other.rust
+276	277	source.rust
+277	278	source.rust	keyword.operator.assignment.equal.rust
+278	279	source.rust
+279	280	source.rust	string.quoted.double.rust	punctuation.definition.string.rust
+280	290	source.rust	string.quoted.double.rust
+290	291	source.rust	string.quoted.double.rust	constant.character.escape.rust	constant.character.escape.backslash.rust
+291	292	source.rust	string.quoted.double.rust	constant.character.escape.rust
+292	293	source.rust	string.quoted.double.rust	constant.character.escape.rust	constant.character.escape.backslash.rust
+293	294	source.rust	string.quoted.double.rust	constant.character.escape.rust
+294	295	source.rust	string.quoted.double.rust	constant.character.escape.rust	constant.character.escape.backslash.rust
+295	298	source.rust	string.quoted.double.rust	constant.character.escape.rust	constant.character.escape.bit.rust
+298	299	source.rust	string.quoted.double.rust	constant.character.escape.rust	constant.character.escape.backslash.rust
+299	300	source.rust	string.quoted.double.rust	constant.character.escape.rust	constant.character.escape.unicode.rust
+300	301	source.rust	string.quoted.double.rust	constant.character.escape.rust	constant.character.escape.unicode.rust	constant.character.escape.unicode.punctuation.rust
+301	306	source.rust	string.quoted.double.rust	constant.character.escape.rust	constant.character.escape.unicode.rust
+306	307	source.rust	string.quoted.double.rust	constant.character.escape.rust	constant.character.escape.unicode.rust	constant.character.escape.unicode.punctuation.rust
+307	308	source.rust	string.quoted.double.rust
+308	309	source.rust	string.quoted.double.rust	meta.interpolation.rust	punctuation.definition.interpolation.rust
+309	317	source.rust	string.quoted.double.rust	meta.interpolation.rust
+317	318	source.rust	string.quoted.double.rust	meta.interpolation.rust	punctuation.definition.interpolation.rust
+318	320	source.rust	string.quoted.double.rust
+320	321	source.rust	string.quoted.double.rust	meta.interpolation.rust	punctuation.definition.interpolation.rust
+321	328	source.rust	string.quoted.double.rust	meta.interpolation.rust
+328	329	source.rust	string.quoted.double.rust	meta.interpolation.rust	punctuation.definition.interpolation.rust
+329	330	source.rust	string.quoted.double.rust
+330	331	source.rust	string.quoted.double.rust	punctuation.definition.string.rust
+331	332	source.rust	punctuation.semi.rust
+333	337	source.rust
+337	340	source.rust	keyword.other.rust	storage.type.rust
+340	341	source.rust
+341	348	source.rust	variable.other.rust
+348	349	source.rust
+349	350	source.rust	keyword.operator.assignment.equal.rust
+350	351	source.rust
+351	352	source.rust	string.quoted.double.rust	punctuation.definition.string.rust
+352	353	source.rust	string.quoted.double.rust	constant.character.escape.rust	constant.character.escape.backslash.rust
+353	354	source.rust	string.quoted.double.rust	constant.character.escape.rust
+354	355	source.rust	string.quoted.double.rust	constant.character.escape.rust	constant.character.escape.backslash.rust
+355	356	source.rust	string.quoted.double.rust	constant.character.escape.rust
+356	358	source.rust	string.quoted.double.rust
+358	359	source.rust	string.quoted.double.rust	constant.character.escape.rust	constant.character.escape.backslash.rust
+359	360	source.rust	string.quoted.double.rust	constant.character.escape.rust
+360	361	source.rust	string.quoted.double.rust	meta.interpolation.rust	punctuation.definition.interpolation.rust
+361	362	source.rust	string.quoted.double.rust	meta.interpolation.rust
+362	363	source.rust	string.quoted.double.rust	meta.interpolation.rust	punctuation.definition.interpolation.rust
+363	364	source.rust	string.quoted.double.rust	punctuation.definition.string.rust
+364	365	source.rust	punctuation.semi.rust
+366	370	source.rust
+370	373	source.rust	keyword.other.rust	storage.type.rust
+373	374	source.rust
+374	379	source.rust	variable.other.rust
+379	380	source.rust
+380	381	source.rust	keyword.operator.assignment.equal.rust
+381	382	source.rust
+382	383	source.rust	string.quoted.double.rust	string.quoted.byte.raw.rust
+383	384	source.rust	string.quoted.double.rust	punctuation.definition.string.rust
+384	389	source.rust	string.quoted.double.rust
+389	390	source.rust	string.quoted.double.rust	constant.character.escape.rust	constant.character.escape.backslash.rust
+390	393	source.rust	string.quoted.double.rust	constant.character.escape.rust	constant.character.escape.bit.rust
+393	394	source.rust	string.quoted.double.rust
+394	395	source.rust	string.quoted.double.rust	meta.interpolation.rust	punctuation.definition.interpolation.rust
+395	400	source.rust	string.quoted.double.rust	meta.interpolation.rust
+400	401	source.rust	string.quoted.double.rust	meta.interpolation.rust	punctuation.definition.interpolation.rust
+401	402	source.rust	string.quoted.double.rust	punctuation.definition.string.rust
+402	403	source.rust	punctuation.semi.rust
+404	408	source.rust
+408	411	source.rust	keyword.other.rust	storage.type.rust
+411	412	source.rust
+412	415	source.rust	variable.other.rust
+415	416	source.rust
+416	417	source.rust	keyword.operator.assignment.equal.rust
+417	418	source.rust
+418	419	source.rust	string.quoted.double.rust	string.quoted.byte.raw.rust
+419	421	source.rust	string.quoted.double.rust	punctuation.definition.string.raw.rust
+421	422	source.rust	string.quoted.double.rust	punctuation.definition.string.rust
+422	443	source.rust	string.quoted.double.rust
+443	444	source.rust	string.quoted.double.rust	punctuation.definition.string.rust
+444	446	source.rust	string.quoted.double.rust	punctuation.definition.string.raw.rust
+446	447	source.rust	punctuation.semi.rust
+448	452	source.rust
+452	455	source.rust	keyword.other.rust	storage.type.rust
+455	456	source.rust
+456	465	source.rust	variable.other.rust
+465	466	source.rust
+466	467	source.rust	keyword.operator.assignment.equal.rust
+467	468	source.rust
+468	470	source.rust	string.quoted.double.rust	string.quoted.byte.raw.rust
+470	471	source.rust	string.quoted.double.rust	punctuation.definition.string.raw.rust
+471	472	source.rust	string.quoted.double.rust	punctuation.definition.string.rust
+472	482	source.rust	string.quoted.double.rust
+482	483	source.rust	string.quoted.double.rust	punctuation.definition.string.rust
+483	484	source.rust	string.quoted.double.rust	punctuation.definition.string.raw.rust
+484	485	source.rust	punctuation.semi.rust
+486	490	source.rust
+490	493	source.rust	keyword.other.rust	storage.type.rust
+493	494	source.rust
+494	502	source.rust	variable.other.rust
+502	503	source.rust
+503	504	source.rust	keyword.operator.assignment.equal.rust
+504	505	source.rust
+505	506	source.rust	string.quoted.double.c.rust	string.quoted.c.rust
+506	507	source.rust	string.quoted.double.c.rust	punctuation.definition.string.rust
+507	511	source.rust	string.quoted.double.c.rust
+511	512	source.rust	string.quoted.double.c.rust	constant.character.escape.rust	constant.character.escape.backslash.rust
+512	513	source.rust	string.quoted.double.c.rust	constant.character.escape.rust
+513	520	source.rust	string.quoted.double.c.rust
+520	521	source.rust	string.quoted.double.c.rust	punctuation.definition.string.rust
+521	522	source.rust	punctuation.semi.rust
+523	527	source.rust
+527	530	source.rust	keyword.other.rust	storage.type.rust
+530	531	source.rust
+531	543	source.rust	variable.other.rust
+543	544	source.rust
+544	545	source.rust	keyword.operator.assignment.equal.rust
+545	546	source.rust
+546	548	source.rust	string.quoted.double.c.raw.rust	string.quoted.c.raw.rust
+548	549	source.rust	string.quoted.double.c.raw.rust	punctuation.definition.string.raw.rust
+549	550	source.rust	string.quoted.double.c.raw.rust	punctuation.definition.string.rust
+550	563	source.rust	string.quoted.double.c.raw.rust
+563	564	source.rust	string.quoted.double.c.raw.rust	punctuation.definition.string.rust
+564	565	source.rust	string.quoted.double.c.raw.rust	punctuation.definition.string.raw.rust
+565	566	source.rust	punctuation.semi.rust
+567	571	source.rust
+571	574	source.rust	keyword.other.rust	storage.type.rust
+574	575	source.rust
+575	584	source.rust	variable.other.rust
+584	585	source.rust
+585	586	source.rust	keyword.operator.assignment.equal.rust
+586	587	source.rust
+587	588	source.rust	string.quoted.single.char.rust	punctuation.definition.char.rust
+588	589	source.rust	string.quoted.single.char.rust	constant.character.escape.rust	constant.character.escape.backslash.rust
+589	590	source.rust	string.quoted.single.char.rust	constant.character.escape.rust
+590	591	source.rust	string.quoted.single.char.rust	punctuation.definition.char.rust
+591	592	source.rust	punctuation.semi.rust
+593	597	source.rust
+597	600	source.rust	keyword.other.rust	storage.type.rust
+600	601	source.rust
+601	605	source.rust	variable.other.rust
+605	606	source.rust
+606	607	source.rust	keyword.operator.assignment.equal.rust
+607	608	source.rust
+608	609	source.rust	string.quoted.single.char.rust	string.quoted.byte.raw.rust
+609	610	source.rust	string.quoted.single.char.rust	punctuation.definition.char.rust
+610	611	source.rust	string.quoted.single.char.rust	constant.character.escape.rust	constant.character.escape.backslash.rust
+611	614	source.rust	string.quoted.single.char.rust	constant.character.escape.rust	constant.character.escape.bit.rust
+614	615	source.rust	string.quoted.single.char.rust	punctuation.definition.char.rust
+615	616	source.rust	punctuation.semi.rust
+617	621	source.rust
+621	624	source.rust	keyword.other.rust	storage.type.rust
+624	625	source.rust
+625	632	source.rust	variable.other.rust
+632	633	source.rust
+633	634	source.rust	keyword.operator.assignment.equal.rust
+634	635	source.rust
+635	636	source.rust	string.quoted.single.char.rust	punctuation.definition.char.rust
+636	640	source.rust	string.quoted.single.char.rust
+640	641	source.rust	string.quoted.single.char.rust	punctuation.definition.char.rust
+641	642	source.rust	punctuation.semi.rust
+643	647	source.rust
+647	650	source.rust	keyword.other.rust	storage.type.rust
+650	651	source.rust
+651	658	source.rust	variable.other.rust
+658	659	source.rust
+659	660	source.rust	keyword.operator.assignment.equal.rust
+660	661	source.rust
+661	662	source.rust	punctuation.brackets.round.rust
+662	668	source.rust	constant.numeric.decimal.rust
+668	671	source.rust	constant.numeric.decimal.rust	storage.type.numeric.rust
+671	672	source.rust	punctuation.comma.rust
+672	673	source.rust
+673	674	source.rust	constant.numeric.decimal.rust	constant.numeric.decimal.exponent.mantissa.rust
+674	675	source.rust	constant.numeric.decimal.rust	constant.numeric.decimal.exponent.mantissa.rust	punctuation.separator.dot.decimal.rust
+675	677	source.rust	constant.numeric.decimal.rust	constant.numeric.decimal.exponent.mantissa.rust
+677	678	source.rust	constant.numeric.decimal.rust	keyword.operator.exponent.rust
+678	679	source.rust	constant.numeric.decimal.rust	keyword.operator.exponent.sign.rust
+679	680	source.rust	constant.numeric.decimal.rust
+680	683	source.rust	constant.numeric.decimal.rust	storage.type.numeric.rust
+683	684	source.rust	punctuation.comma.rust
+684	685	source.rust
+685	686	source.rust	constant.numeric.decimal.rust	constant.numeric.decimal.exponent.mantissa.rust
+686	687	source.rust	constant.numeric.decimal.rust	keyword.operator.exponent.rust
+687	688	source.rust	constant.numeric.decimal.rust	keyword.operator.exponent.sign.rust
+688	689	source.rust	constant.numeric.decimal.rust
+689	690	source.rust	punctuation.comma.rust
+690	691	source.rust
+691	695	source.rust	constant.numeric.hex.rust
+695	697	source.rust	constant.numeric.hex.rust	storage.type.numeric.rust
+697	698	source.rust	punctuation.comma.rust
+698	699	source.rust
+699	704	source.rust	constant.numeric.oct.rust
+704	705	source.rust	punctuation.comma.rust
+705	706	source.rust
+706	713	source.rust	constant.numeric.bin.rust
+713	718	source.rust	constant.numeric.bin.rust	storage.type.numeric.rust
+718	719	source.rust	punctuation.brackets.round.rust
+719	720	source.rust	punctuation.semi.rust
+721	725	source.rust
+725	728	source.rust	keyword.other.rust	storage.type.rust
+728	729	source.rust
+729	734	source.rust	variable.other.rust
+734	735	source.rust
+735	736	source.rust	keyword.operator.assignment.equal.rust
+736	737	source.rust
+737	741	source.rust	constant.language.bool.rust
+741	742	source.rust	punctuation.semi.rust
+743	747	source.rust
+747	750	source.rust	keyword.other.rust	storage.type.rust
+750	751	source.rust
+751	761	source.rust	variable.other.rust
+761	762	source.rust
+762	763	source.rust	keyword.operator.assignment.equal.rust
+763	764	source.rust
+764	765	source.rust	constant.numeric.decimal.rust
+765	766	source.rust	keyword.operator.access.dot.rust
+766	770	source.rust	meta.function.call.rust	entity.name.function.rust
+770	771	source.rust	meta.function.call.rust	punctuation.brackets.round.rust
+771	772	source.rust	meta.function.call.rust	punctuation.brackets.round.rust
+772	773	source.rust	punctuation.semi.rust
+774	778	source.rust
+778	781	source.rust	keyword.other.rust	storage.type.rust
+781	782	source.rust
+782	790	source.rust	variable.other.rust
+790	791	source.rust
+791	792	source.rust	keyword.operator.assignment.equal.rust
+792	793	source.rust
+793	794	source.rust	constant.numeric.decimal.rust
+794	795	source.rust	keyword.operator.access.dot.rust
+795	796	source.rust	punctuation.semi.rust
+797	801	source.rust
+801	804	source.rust	keyword.other.rust	storage.type.rust
+804	805	source.rust
+805	814	source.rust	variable.other.rust
+814	815	source.rust
+815	816	source.rust	keyword.operator.assignment.equal.rust
+816	817	source.rust
+817	818	source.rust	string.quoted.double.rust	punctuation.definition.string.rust
+818	819	source.rust	string.quoted.double.rust
+820	833	source.rust	string.quoted.double.rust
+834	839	source.rust	string.quoted.double.rust
+839	840	source.rust	string.quoted.double.rust	punctuation.definition.string.rust
+840	841	source.rust	punctuation.semi.rust
+842	843	source.rust	punctuation.brackets.curly.rust

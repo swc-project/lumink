@@ -137,7 +137,7 @@ fn capture(binary: &Path, source_path: &Path, output: &Path, cfgs: &[String]) ->
     files::write_json(
         &output.join(format!("{filename}.json")),
         &json!({
-            "sourceHash": files::sha256(source.as_bytes()), "legend": legend, "result": { "data": first["data"] }
+            "sourceHash": files::sha256(source.as_bytes()), "positionEncoding": encoding, "legend": legend, "result": { "data": first["data"] }
         }),
     )?;
     println!("{filename}: {} tokens", tokens.len());
@@ -146,24 +146,25 @@ fn capture(binary: &Path, source_path: &Path, output: &Path, cfgs: &[String]) ->
 
 fn main() -> Result<()> {
     let mut server = None;
-    let mut fixtures =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../languages/rust/tests/inputs");
+    let mut fixtures = None;
     let mut output = None;
     let mut args = env::args_os().skip(1);
     while let Some(option) = args.next() {
         let value = PathBuf::from(args.next().ok_or("expected a path after option")?);
         match option.to_str() {
             Some("--server") => server = Some(value),
-            Some("--fixtures") => fixtures = value,
+            Some("--fixtures") => fixtures = Some(value),
             Some("--output") => output = Some(value),
             _ => {
                 return Err(
-                    "usage: capture-rust --server BINARY [--fixtures DIR] [--output DIR]".into(),
+                    "usage: capture-rust --server BINARY --fixtures DIR --output DIR".into(),
                 );
             }
         }
     }
     let binary = server.ok_or("--server is required")?.canonicalize()?;
+    let fixtures = fixtures.ok_or("--fixtures is required")?;
+    let output = output.ok_or("--output is required")?;
     if command(&binary, &["--version"])?.trim() != VERSION
         || files::sha256(&fs::read(&binary)?) != BINARY_SHA256
     {
@@ -177,10 +178,6 @@ fn main() -> Result<()> {
     if sources.is_empty() {
         return Err("no Rust fixtures".into());
     }
-    let output = output.unwrap_or_else(|| {
-        Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../languages/rust/tests/snapshots/rust-analyzer")
-    });
     let overrides = cfg_overrides()?;
     for source in sources {
         capture(&binary, &source, &output, &overrides)?;

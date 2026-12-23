@@ -6,8 +6,12 @@ rust-version.workspace = true
 publish.workspace = true
 autotests = false
 
-[dependencies]
-lumink-core.workspace = true
+[lib]
+doctest = false
+
+[dev-dependencies]
+lumink-core = { workspace = true, features = ["serde"] }
+lumink-language-dart.workspace = true
 lumink-language-go.workspace = true
 lumink-language-graphql.workspace = true
 lumink-language-lua.workspace = true
@@ -19,22 +23,17 @@ lumink-language-toml.workspace = true
 lumink-language-json.workspace = true
 lumink-language-typescript.workspace = true
 lumink-language-yaml.workspace = true
-
-[dev-dependencies]
 lumink-theme-compiler = { workspace = true, features = ["source"] }
 serde_json = { workspace = true, features = ["preserve_order"] }
+lumink-themes.workspace = true
+serde = { version = "1", features = ["derive"] }
+sha2.workspace = true
+toml = "0.8"
+similar = { version = "2", default-features = false }
 
 [[test]]
-name = "collection"
-path = "collection.rs"
-
-[[test]]
-name = "embedded"
-path = "embedded.rs"
-
-[[test]]
-name = "themes"
-path = "themes.rs"
+name = "integration"
+path = "integration/main.rs"
 
 [lints]
 workspace = true

@@ -1,0 +1,125 @@
+# {"rootScope":"source.ts","source":{"sha256":"b118101d0a8f798d6319e37ea80fa049ad4886aa9abd574ca8f988e773497632","byteLength":377}}
+0	6	source.ts	meta.export.ts	keyword.control.export.ts
+6	7	source.ts	meta.export.ts
+7	8	source.ts	meta.export.ts	meta.block.ts	punctuation.definition.block.ts
+8	9	source.ts	meta.export.ts	meta.block.ts	punctuation.definition.block.ts
+9	10	source.ts	punctuation.terminator.statement.ts
+11	15	source.ts	meta.type.declaration.ts	storage.type.type.ts
+15	16	source.ts	meta.type.declaration.ts
+16	24	source.ts	meta.type.declaration.ts	entity.name.type.alias.ts
+24	25	source.ts	meta.type.declaration.ts
+25	26	source.ts	meta.type.declaration.ts	keyword.operator.assignment.ts
+26	27	source.ts	meta.type.declaration.ts
+27	28	source.ts	meta.type.declaration.ts	meta.type.function.ts	meta.parameters.ts	punctuation.definition.parameters.begin.ts
+28	29	source.ts	meta.type.declaration.ts	meta.type.function.ts	meta.parameters.ts	punctuation.definition.parameters.end.ts
+29	30	source.ts	meta.type.declaration.ts
+30	32	source.ts	meta.type.declaration.ts	meta.type.function.return.ts	storage.type.function.arrow.ts
+32	33	source.ts	meta.type.declaration.ts	meta.type.function.return.ts
+33	37	source.ts	meta.type.declaration.ts	meta.type.function.return.ts	support.type.primitive.ts
+37	38	source.ts	punctuation.terminator.statement.ts
+39	44	source.ts	meta.var.expr.ts	storage.type.ts
+44	45	source.ts	meta.var.expr.ts
+45	50	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.definition.variable.ts	variable.other.constant.ts
+50	51	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts
+51	52	source.ts	meta.var.expr.ts	keyword.operator.assignment.ts
+52	53	source.ts	meta.var.expr.ts
+53	56	source.ts	meta.var.expr.ts	new.expr.ts	keyword.operator.new.ts
+56	57	source.ts	meta.var.expr.ts	new.expr.ts
+57	64	source.ts	meta.var.expr.ts	new.expr.ts	meta.function-call.ts	entity.name.function.ts
+64	65	source.ts	meta.var.expr.ts	new.expr.ts	meta.type.parameters.ts	punctuation.definition.typeparameters.begin.ts
+65	71	source.ts	meta.var.expr.ts	new.expr.ts	meta.type.parameters.ts	support.type.builtin.ts
+71	72	source.ts	meta.var.expr.ts	new.expr.ts	meta.type.parameters.ts	punctuation.separator.comma.ts
+72	73	source.ts	meta.var.expr.ts	new.expr.ts	meta.type.parameters.ts
+73	81	source.ts	meta.var.expr.ts	new.expr.ts	meta.type.parameters.ts	entity.name.type.ts
+81	82	source.ts	meta.var.expr.ts	new.expr.ts	meta.type.parameters.ts	punctuation.definition.typeparameters.end.ts
+82	83	source.ts	meta.var.expr.ts	new.expr.ts	meta.brace.round.ts
+83	84	source.ts	meta.var.expr.ts	new.expr.ts	meta.brace.round.ts
+84	85	source.ts	punctuation.terminator.statement.ts
+86	91	source.ts	meta.var.expr.ts	storage.type.ts
+91	92	source.ts	meta.var.expr.ts
+92	100	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.definition.variable.ts	variable.other.constant.ts
+100	101	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts
+101	102	source.ts	meta.var.expr.ts	keyword.operator.assignment.ts
+102	103	source.ts	meta.var.expr.ts
+103	108	source.ts	meta.var.expr.ts	meta.function-call.ts	variable.other.object.ts
+108	109	source.ts	meta.var.expr.ts	meta.function-call.ts	punctuation.accessor.ts
+109	112	source.ts	meta.var.expr.ts	meta.function-call.ts	entity.name.function.ts
+112	113	source.ts	meta.var.expr.ts	meta.brace.round.ts
+113	114	source.ts	meta.var.expr.ts	meta.objectliteral.ts	punctuation.definition.block.ts
+114	115	source.ts	meta.var.expr.ts	meta.objectliteral.ts	punctuation.definition.block.ts
+115	116	source.ts	meta.var.expr.ts	meta.brace.round.ts
+116	117	source.ts	punctuation.terminator.statement.ts
+118	126	source.ts	meta.function-call.ts	entity.name.function.ts
+126	128	source.ts	meta.function-call.ts	punctuation.accessor.optional.ts
+128	129	source.ts	meta.brace.round.ts
+129	130	source.ts	meta.brace.round.ts
+130	131	source.ts	punctuation.terminator.statement.ts
+132	139	source.ts	meta.var.expr.ts	storage.modifier.ts
+139	140	source.ts	meta.var.expr.ts
+140	145	source.ts	meta.var.expr.ts	storage.type.ts
+145	146	source.ts	meta.var.expr.ts
+146	159	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.definition.variable.ts	variable.other.constant.ts
+159	160	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts	keyword.operator.type.annotation.ts
+160	161	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts
+161	172	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts	entity.name.type.ts
+172	173	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts	meta.type.parameters.ts	punctuation.definition.typeparameters.begin.ts
+173	179	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts	meta.type.parameters.ts	support.type.builtin.ts
+179	180	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts	meta.type.parameters.ts	punctuation.separator.comma.ts
+180	181	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts	meta.type.parameters.ts
+181	189	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts	meta.type.parameters.ts	entity.name.type.ts
+189	190	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts	meta.type.parameters.ts	punctuation.definition.typeparameters.end.ts
+190	191	source.ts	punctuation.terminator.statement.ts
+192	197	source.ts	meta.var.expr.ts	storage.type.ts
+197	198	source.ts	meta.var.expr.ts
+198	214	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.definition.variable.ts	variable.other.constant.ts
+214	215	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts
+215	216	source.ts	meta.var.expr.ts	keyword.operator.assignment.ts
+216	217	source.ts	meta.var.expr.ts
+217	230	source.ts	meta.var.expr.ts	meta.function-call.ts	variable.other.object.ts
+230	231	source.ts	meta.var.expr.ts	meta.function-call.ts	punctuation.accessor.ts
+231	234	source.ts	meta.var.expr.ts	meta.function-call.ts	entity.name.function.ts
+234	235	source.ts	meta.var.expr.ts	meta.brace.round.ts
+235	236	source.ts	meta.var.expr.ts	meta.objectliteral.ts	punctuation.definition.block.ts
+236	237	source.ts	meta.var.expr.ts	meta.objectliteral.ts	punctuation.definition.block.ts
+237	238	source.ts	meta.var.expr.ts	meta.brace.round.ts
+238	239	source.ts	punctuation.terminator.statement.ts
+240	256	source.ts	meta.function-call.ts	entity.name.function.ts
+256	258	source.ts	meta.function-call.ts	punctuation.accessor.optional.ts
+258	259	source.ts	meta.brace.round.ts
+259	260	source.ts	meta.brace.round.ts
+260	261	source.ts	punctuation.terminator.statement.ts
+262	269	source.ts	meta.function.ts	storage.modifier.ts
+269	270	source.ts	meta.function.ts
+270	278	source.ts	meta.function.ts	storage.type.function.ts
+278	279	source.ts	meta.function.ts
+279	286	source.ts	meta.function.ts	meta.definition.function.ts	entity.name.function.ts
+286	287	source.ts	meta.function.ts	meta.parameters.ts	punctuation.definition.parameters.begin.ts
+287	288	source.ts	meta.function.ts	meta.parameters.ts	punctuation.definition.parameters.end.ts
+288	289	source.ts	meta.function.ts	meta.return.type.ts	keyword.operator.type.annotation.ts
+289	290	source.ts	meta.function.ts	meta.return.type.ts
+290	298	source.ts	meta.function.ts	meta.return.type.ts	entity.name.type.ts
+298	299	source.ts	punctuation.terminator.statement.ts
+300	303	source.ts	meta.var.expr.ts	storage.type.ts
+303	304	source.ts	meta.var.expr.ts
+304	313	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.definition.variable.ts	variable.other.readwrite.ts
+313	314	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts	keyword.operator.type.annotation.ts
+314	315	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts
+315	325	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts	entity.name.type.ts
+325	326	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts	meta.type.parameters.ts	punctuation.definition.typeparameters.begin.ts
+326	332	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts	meta.type.parameters.ts	keyword.operator.expression.typeof.ts
+332	333	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts	meta.type.parameters.ts
+333	340	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts	meta.type.parameters.ts	variable.other.readwrite.ts
+340	341	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts	meta.type.parameters.ts	punctuation.definition.typeparameters.end.ts
+341	342	source.ts	punctuation.terminator.statement.ts
+343	352	source.ts	meta.function-call.ts	entity.name.function.ts
+352	353	source.ts	meta.brace.round.ts
+353	354	source.ts	meta.brace.round.ts
+354	355	source.ts	punctuation.terminator.statement.ts
+356	363	source.ts	meta.function-call.ts	variable.other.object.ts
+363	364	source.ts	meta.function-call.ts	punctuation.accessor.ts
+364	371	source.ts	meta.function-call.ts	entity.name.function.ts
+371	372	source.ts	meta.brace.round.ts
+372	373	source.ts	meta.objectliteral.ts	punctuation.definition.block.ts
+373	374	source.ts	meta.objectliteral.ts	punctuation.definition.block.ts
+374	375	source.ts	meta.brace.round.ts
+375	376	source.ts	punctuation.terminator.statement.ts

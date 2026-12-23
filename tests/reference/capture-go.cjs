@@ -7,7 +7,7 @@ const { execFileSync } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
 const { Client } = require('./lib/lsp.cjs');
 const { decode } = require('./lib/semantic.cjs');
-const { write, argumentsFor, single } = require('./lib/files.cjs');
+const { write } = require('./lib/files.cjs');
 
 const types = 'namespace type typeParameter parameter property variable function method macro keyword comment string number operator label'.split(' ');
 const modifiers = 'definition readonly defaultLibrary static array bool chan format interface map number pointer signature slice string struct shadowing'.split(' ');
@@ -77,13 +77,7 @@ async function capture(go, gopls, sourcePath, destination) {
     assert.equal(modules[0].Path, modulePath);
     assert.equal(modules[0].Main, true);
     assert.ok(!modules[0].Replace);
-    const packages = jsonStream(run(go, ['list', '-e', '-deps', '-json', './...']));
-    for (const pkg of packages) {
-      assert.ok(!pkg.Error && !pkg.DepsErrors, `Go package errors: ${pkg.ImportPath}`);
-      assert.ok(pkg.Standard || pkg.Module?.Main, `non-standard dependency: ${pkg.ImportPath}`);
-    }
-    const buildCommand = [go, 'build', '-mod=readonly', '-o', path.join(runtime, 'build'), './...'];
-    run(go, buildCommand.slice(1));
+    // Recovery cases can be incomplete. Ask the server even when the package would not build.
     const settings = { semanticTokens: true, semanticTokenTypes: {}, semanticTokenModifiers: {}, env: forced };
     client = new Client([gopls, 'serve'], {
       cwd: project, env, timeout: 180000,
@@ -118,22 +112,11 @@ async function capture(go, gopls, sourcePath, destination) {
     const tokens = decode(source, response.message.result.data, provider.legend, encoding).map(token => ({ ...token, modifiers: token.modifiers.toSorted() }));
     await client.stop();
     require('./lib/snapshot.cjs').semantic(destination, bytes, provider.legend, response.message.result);
-    console.log(`${path.basename(sourcePath)}: ${tokens.length} complete gopls tokens; offline build passed`);
+    console.log(`${path.basename(sourcePath)}: ${tokens.length} complete gopls tokens`);
   } finally {
     try { if (client && !client.exit) await client.stop(); }
     finally { fs.rmSync(runtime, { recursive: true, force: true }); }
   }
 }
 
-async function main() {
-  const options = argumentsFor(process.argv.slice(2), { values: ['go', 'gopls', 'output'] });
-  const go = single(options, 'go'), gopls = single(options, 'gopls');
-  if (!go || !gopls) throw new Error('usage: capture-go.cjs --go GO --gopls GOPLS [--output DIR] [SOURCE ...]');
-  const directory = path.resolve(__dirname, '../../languages/go/tests/inputs');
-  const sources = options.sources.length ? options.sources : fs.readdirSync(directory).filter(name => name.endsWith('.go')).sort().map(name => path.join(directory, name));
-  const output = path.resolve(single(options, 'output', path.join(directory, '../snapshots/gopls')));
-  for (const source of sources) await capture(fs.realpathSync(go), fs.realpathSync(gopls), source, path.join(output, path.basename(source) + '.json'));
-}
-
-if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });
-module.exports = { jsonStream };
+module.exports = { jsonStream, capture };

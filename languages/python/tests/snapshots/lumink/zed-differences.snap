@@ -1,9 +1,0 @@
----
-source: languages/python/tests/conformance/zed_conformance.rs
----
-[contexts.py]
-575	576	punctuation.bracket	punctuation.special	"{"
-581	582	punctuation.bracket	punctuation.special	"}"
-[typing.pyi]
-246	247	punctuation.bracket	punctuation.special	"{"
-257	258	punctuation.bracket	punctuation.special	"}"

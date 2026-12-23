@@ -1,0 +1,14 @@
+kind = "improvement"
+reason = "Use local declarations to distinguish pointer types in conversions and method expressions from dereferenced variables."
+
+[[cases]]
+input = "expressions/pointer-contexts.go"
+changes = [
+  "combined +57 213..219 type",
+  "combined -57 213..219 variable",
+  "combined +84 293..299 type",
+  "combined -84 293..299 variable",
+  "syntax +107 389..390 variable",
+  "combined +114 389..390 variable",
+  "-114 389..390 type",
+]

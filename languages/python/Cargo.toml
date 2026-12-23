@@ -16,12 +16,5 @@ ruff_python_ast = "=0.0.25"
 ruff_python_parser = "=0.0.25"
 ruff_text_size = "=0.0.25"
 
-[dev-dependencies]
-insta.workspace = true
-lumink-test-support.workspace = true
-lumink-theme-compiler = { workspace = true, features = ["source"] }
-serde_json.workspace = true
-sha2.workspace = true
-
 [lints]
 workspace = true

@@ -1,0 +1,166 @@
+# {"rootScope":"source.ts","source":{"sha256":"360d4786ae754c7d01fda23415b1f1d02d93b10ac5e60d65474eaf7521aa606a","byteLength":561}}
+0	9	source.ts	meta.interface.ts	storage.type.interface.ts
+9	10	source.ts	meta.interface.ts
+10	18	source.ts	meta.interface.ts	entity.name.type.interface.ts
+18	19	source.ts	meta.interface.ts
+19	20	source.ts	meta.interface.ts	punctuation.definition.block.ts
+21	23	source.ts	meta.interface.ts	meta.method.declaration.ts
+23	24	source.ts	meta.interface.ts	meta.method.declaration.ts	meta.parameters.ts	punctuation.definition.parameters.begin.ts
+24	25	source.ts	meta.interface.ts	meta.method.declaration.ts	meta.parameters.ts	punctuation.definition.parameters.end.ts
+25	26	source.ts	meta.interface.ts	meta.method.declaration.ts	meta.return.type.ts	keyword.operator.type.annotation.ts
+26	27	source.ts	meta.interface.ts	meta.method.declaration.ts	meta.return.type.ts
+27	31	source.ts	meta.interface.ts	meta.method.declaration.ts	meta.return.type.ts	support.type.primitive.ts
+31	32	source.ts	meta.interface.ts	punctuation.terminator.statement.ts
+33	34	source.ts	meta.interface.ts	punctuation.definition.block.ts
+36	45	source.ts	meta.interface.ts	storage.type.interface.ts
+45	46	source.ts	meta.interface.ts
+46	51	source.ts	meta.interface.ts	entity.name.type.interface.ts
+51	52	source.ts	meta.interface.ts
+52	59	source.ts	meta.interface.ts	storage.modifier.ts
+59	60	source.ts	meta.interface.ts
+60	68	source.ts	meta.interface.ts	entity.other.inherited-class.ts
+68	69	source.ts	meta.interface.ts
+69	70	source.ts	meta.interface.ts	punctuation.definition.block.ts
+70	71	source.ts	meta.interface.ts	punctuation.definition.block.ts
+72	79	source.ts	meta.var.expr.ts	storage.modifier.ts
+79	80	source.ts	meta.var.expr.ts
+80	85	source.ts	meta.var.expr.ts	storage.type.ts
+85	86	source.ts	meta.var.expr.ts
+86	91	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.definition.variable.ts	variable.other.constant.ts
+91	92	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts	keyword.operator.type.annotation.ts
+92	93	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts
+93	98	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts	entity.name.type.ts
+98	99	source.ts	punctuation.terminator.statement.ts
+100	105	source.ts	variable.other.readwrite.ts
+105	106	source.ts	punctuation.terminator.statement.ts
+107	112	source.ts	meta.function-call.ts	entity.name.function.ts
+112	113	source.ts	meta.brace.round.ts
+113	114	source.ts	meta.brace.round.ts
+114	115	source.ts	punctuation.terminator.statement.ts
+117	126	source.ts	meta.interface.ts	storage.type.interface.ts
+126	127	source.ts	meta.interface.ts
+127	133	source.ts	meta.interface.ts	entity.name.type.interface.ts
+133	134	source.ts	meta.interface.ts
+134	135	source.ts	meta.interface.ts	punctuation.definition.block.ts
+136	138	source.ts	meta.interface.ts	meta.field.declaration.ts
+138	141	source.ts	meta.interface.ts	meta.field.declaration.ts	meta.definition.property.ts	variable.object.property.ts
+141	142	source.ts	meta.interface.ts	meta.field.declaration.ts	meta.type.annotation.ts	keyword.operator.type.annotation.ts
+142	143	source.ts	meta.interface.ts	meta.field.declaration.ts	meta.type.annotation.ts
+143	149	source.ts	meta.interface.ts	meta.field.declaration.ts	meta.type.annotation.ts	support.type.primitive.ts
+149	150	source.ts	meta.interface.ts	punctuation.terminator.statement.ts
+151	152	source.ts	meta.interface.ts	punctuation.definition.block.ts
+154	163	source.ts	meta.interface.ts	storage.type.interface.ts
+163	164	source.ts	meta.interface.ts
+164	175	source.ts	meta.interface.ts	entity.name.type.interface.ts
+175	176	source.ts	meta.interface.ts
+176	183	source.ts	meta.interface.ts	storage.modifier.ts
+183	184	source.ts	meta.interface.ts
+184	192	source.ts	meta.interface.ts	entity.other.inherited-class.ts
+192	193	source.ts	meta.interface.ts	punctuation.separator.comma.ts
+193	194	source.ts	meta.interface.ts
+194	200	source.ts	meta.interface.ts	entity.other.inherited-class.ts
+200	201	source.ts	meta.interface.ts
+201	202	source.ts	meta.interface.ts	punctuation.definition.block.ts
+202	203	source.ts	meta.interface.ts	punctuation.definition.block.ts
+204	211	source.ts	meta.var.expr.ts	storage.modifier.ts
+211	212	source.ts	meta.var.expr.ts
+212	217	source.ts	meta.var.expr.ts	storage.type.ts
+217	218	source.ts	meta.var.expr.ts
+218	224	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.definition.variable.ts	variable.other.constant.ts
+224	225	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts	keyword.operator.type.annotation.ts
+225	226	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts
+226	237	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts	entity.name.type.ts
+237	238	source.ts	punctuation.terminator.statement.ts
+239	245	source.ts	variable.other.readwrite.ts
+245	246	source.ts	punctuation.terminator.statement.ts
+247	253	source.ts	meta.function-call.ts	entity.name.function.ts
+253	254	source.ts	meta.brace.round.ts
+254	255	source.ts	meta.brace.round.ts
+255	256	source.ts	punctuation.terminator.statement.ts
+257	263	source.ts	variable.other.object.ts
+263	264	source.ts	punctuation.accessor.ts
+264	267	source.ts	variable.other.property.ts
+267	268	source.ts	punctuation.terminator.statement.ts
+270	279	source.ts	meta.interface.ts	storage.type.interface.ts
+279	280	source.ts	meta.interface.ts
+280	287	source.ts	meta.interface.ts	entity.name.type.interface.ts
+287	288	source.ts	meta.interface.ts
+288	289	source.ts	meta.interface.ts	punctuation.definition.block.ts
+290	292	source.ts	meta.interface.ts	meta.method.declaration.ts
+292	295	source.ts	meta.interface.ts	meta.method.declaration.ts	keyword.operator.new.ts
+295	296	source.ts	meta.interface.ts	meta.method.declaration.ts
+296	297	source.ts	meta.interface.ts	meta.method.declaration.ts	meta.parameters.ts	punctuation.definition.parameters.begin.ts
+297	298	source.ts	meta.interface.ts	meta.method.declaration.ts	meta.parameters.ts	punctuation.definition.parameters.end.ts
+298	299	source.ts	meta.interface.ts	meta.method.declaration.ts	meta.return.type.ts	keyword.operator.type.annotation.ts
+299	300	source.ts	meta.interface.ts	meta.method.declaration.ts	meta.return.type.ts
+300	306	source.ts	meta.interface.ts	meta.method.declaration.ts	meta.return.type.ts	entity.name.type.ts
+306	307	source.ts	meta.interface.ts	punctuation.terminator.statement.ts
+308	309	source.ts	meta.interface.ts	punctuation.definition.block.ts
+311	320	source.ts	meta.interface.ts	storage.type.interface.ts
+320	321	source.ts	meta.interface.ts
+321	333	source.ts	meta.interface.ts	entity.name.type.interface.ts
+333	334	source.ts	meta.interface.ts
+334	341	source.ts	meta.interface.ts	storage.modifier.ts
+341	342	source.ts	meta.interface.ts
+342	349	source.ts	meta.interface.ts	entity.other.inherited-class.ts
+349	350	source.ts	meta.interface.ts
+350	351	source.ts	meta.interface.ts	punctuation.definition.block.ts
+351	352	source.ts	meta.interface.ts	punctuation.definition.block.ts
+353	360	source.ts	meta.var.expr.ts	storage.modifier.ts
+360	361	source.ts	meta.var.expr.ts
+361	366	source.ts	meta.var.expr.ts	storage.type.ts
+366	367	source.ts	meta.var.expr.ts
+367	371	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.definition.variable.ts	variable.other.constant.ts
+371	372	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts	keyword.operator.type.annotation.ts
+372	373	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts
+373	385	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts	entity.name.type.ts
+385	386	source.ts	punctuation.terminator.statement.ts
+387	390	source.ts	new.expr.ts	keyword.operator.new.ts
+390	391	source.ts	new.expr.ts
+391	395	source.ts	new.expr.ts	meta.function-call.ts	entity.name.function.ts
+395	396	source.ts	new.expr.ts	meta.brace.round.ts
+396	397	source.ts	new.expr.ts	meta.brace.round.ts
+397	398	source.ts	punctuation.terminator.statement.ts
+400	405	source.ts	meta.class.ts	storage.type.class.ts
+405	406	source.ts	meta.class.ts
+406	411	source.ts	meta.class.ts	entity.name.type.class.ts
+411	412	source.ts	meta.class.ts
+412	413	source.ts	meta.class.ts	punctuation.definition.block.ts
+414	416	source.ts	meta.class.ts
+416	422	source.ts	meta.class.ts	storage.modifier.ts
+422	423	source.ts	meta.class.ts	meta.field.declaration.ts
+423	426	source.ts	meta.class.ts	meta.field.declaration.ts	meta.definition.property.ts	variable.object.property.ts
+426	427	source.ts	meta.class.ts	meta.field.declaration.ts
+427	428	source.ts	meta.class.ts	meta.field.declaration.ts	keyword.operator.assignment.ts
+428	429	source.ts	meta.class.ts	meta.field.declaration.ts
+429	430	source.ts	meta.class.ts	meta.field.declaration.ts	constant.numeric.decimal.ts
+430	431	source.ts	meta.class.ts	punctuation.terminator.statement.ts
+432	433	source.ts	meta.class.ts	punctuation.definition.block.ts
+434	443	source.ts	meta.interface.ts	storage.type.interface.ts
+443	444	source.ts	meta.interface.ts
+444	457	source.ts	meta.interface.ts	entity.name.type.interface.ts
+457	458	source.ts	meta.interface.ts
+458	465	source.ts	meta.interface.ts	storage.modifier.ts
+465	466	source.ts	meta.interface.ts
+466	474	source.ts	meta.interface.ts	entity.other.inherited-class.ts
+474	475	source.ts	meta.interface.ts	punctuation.separator.comma.ts
+475	476	source.ts	meta.interface.ts
+476	481	source.ts	meta.interface.ts	entity.other.inherited-class.ts
+481	482	source.ts	meta.interface.ts
+482	483	source.ts	meta.interface.ts	punctuation.definition.block.ts
+483	484	source.ts	meta.interface.ts	punctuation.definition.block.ts
+485	492	source.ts	meta.var.expr.ts	storage.modifier.ts
+492	493	source.ts	meta.var.expr.ts
+493	498	source.ts	meta.var.expr.ts	storage.type.ts
+498	499	source.ts	meta.var.expr.ts
+499	512	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.definition.variable.ts	variable.other.constant.ts
+512	513	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts	keyword.operator.type.annotation.ts
+513	514	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts
+514	527	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts	entity.name.type.ts
+527	528	source.ts	punctuation.terminator.statement.ts
+529	542	source.ts	variable.other.readwrite.ts
+542	543	source.ts	punctuation.terminator.statement.ts
+544	557	source.ts	meta.function-call.ts	entity.name.function.ts
+557	558	source.ts	meta.brace.round.ts
+558	559	source.ts	meta.brace.round.ts
+559	560	source.ts	punctuation.terminator.statement.ts

@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Keep the pointer modifier on an explicitly embedded pointer field even when the imported type cannot be resolved."
+
+[[cases]]
+input = "identifiers/import-roles.go"
+changes = [
+  "+11 196..200 property.definition.pointer",
+  "-11 196..200 property.definition",
+]

@@ -1,0 +1,67 @@
+# {"rootScope":"source.ts","source":{"sha256":"886e7ac9d35695347fc94bf0befb0d42f80f7cf2c2965fb76b58fffb22993e74","byteLength":179}}
+0	6	source.ts	meta.function-call.ts	variable.other.object.ts
+6	7	source.ts	meta.function-call.ts	punctuation.accessor.ts
+7	11	source.ts	meta.function-call.ts	entity.name.function.ts
+11	12	source.ts	meta.brace.round.ts
+12	13	source.ts	meta.objectliteral.ts	punctuation.definition.block.ts
+13	14	source.ts	meta.objectliteral.ts	punctuation.definition.block.ts
+14	15	source.ts	meta.brace.round.ts
+15	16	source.ts	punctuation.terminator.statement.ts
+17	23	source.ts	meta.function-call.ts	variable.other.object.ts
+23	24	source.ts	meta.function-call.ts	punctuation.accessor.ts
+24	30	source.ts	meta.function-call.ts	entity.name.function.ts
+30	31	source.ts	meta.brace.round.ts
+31	32	source.ts	meta.objectliteral.ts	punctuation.definition.block.ts
+32	33	source.ts	meta.objectliteral.ts	punctuation.definition.block.ts
+33	34	source.ts	punctuation.separator.comma.ts
+34	35	source.ts
+35	36	source.ts	string.quoted.double.ts	punctuation.definition.string.begin.ts
+36	39	source.ts	string.quoted.double.ts
+39	40	source.ts	string.quoted.double.ts	punctuation.definition.string.end.ts
+40	41	source.ts	meta.brace.round.ts
+41	42	source.ts	punctuation.terminator.statement.ts
+43	48	source.ts	meta.function-call.ts	variable.other.object.ts
+48	49	source.ts	meta.function-call.ts	punctuation.accessor.ts
+49	56	source.ts	meta.function-call.ts	entity.name.function.ts
+56	57	source.ts	meta.brace.round.ts
+57	58	source.ts	meta.array.literal.ts	meta.brace.square.ts
+58	59	source.ts	meta.array.literal.ts	meta.brace.square.ts
+59	60	source.ts	meta.brace.round.ts
+60	61	source.ts	punctuation.terminator.statement.ts
+62	67	source.ts	meta.function-call.ts	variable.other.object.ts
+67	68	source.ts	meta.function-call.ts	punctuation.accessor.ts
+68	77	source.ts	meta.function-call.ts	entity.name.function.ts
+77	78	source.ts	meta.brace.round.ts
+78	79	source.ts	meta.array.literal.ts	meta.brace.square.ts
+79	80	source.ts	meta.array.literal.ts	meta.brace.square.ts
+80	81	source.ts	meta.brace.round.ts
+81	82	source.ts	punctuation.terminator.statement.ts
+83	90	source.ts	meta.var.expr.ts	storage.modifier.ts
+90	91	source.ts	meta.var.expr.ts
+91	96	source.ts	meta.var.expr.ts	storage.type.ts
+96	97	source.ts	meta.var.expr.ts
+97	103	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.definition.variable.ts	variable.other.constant.ts
+103	104	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts	keyword.operator.type.annotation.ts
+104	105	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts
+105	118	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts	entity.name.type.ts
+118	119	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts	meta.type.parameters.ts	punctuation.definition.typeparameters.begin.ts
+119	125	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts	meta.type.parameters.ts	support.type.primitive.ts
+125	126	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts	meta.type.parameters.ts	punctuation.definition.typeparameters.end.ts
+126	127	source.ts	punctuation.terminator.statement.ts
+128	134	source.ts	meta.function-call.ts	variable.other.object.ts
+134	135	source.ts	meta.function-call.ts	punctuation.accessor.ts
+135	143	source.ts	meta.function-call.ts	entity.name.function.ts
+143	144	source.ts	meta.brace.round.ts
+144	145	source.ts	meta.brace.round.ts
+145	146	source.ts	punctuation.terminator.statement.ts
+147	153	source.ts	meta.function-call.ts	variable.other.object.ts
+153	154	source.ts	meta.function-call.ts	punctuation.accessor.ts
+154	161	source.ts	meta.function-call.ts	entity.name.function.ts
+161	162	source.ts	meta.brace.round.ts
+162	167	source.ts	meta.arrow.ts	variable.parameter.ts
+167	168	source.ts	meta.arrow.ts
+168	170	source.ts	meta.arrow.ts	storage.type.function.arrow.ts
+170	171	source.ts	meta.arrow.ts
+171	176	source.ts	variable.other.readwrite.ts
+176	177	source.ts	meta.brace.round.ts
+177	178	source.ts	punctuation.terminator.statement.ts

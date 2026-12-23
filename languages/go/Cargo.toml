@@ -14,10 +14,5 @@ lumink-core.workspace = true
 lumink-parser-go.workspace = true
 lumink-scope-macros.workspace = true
 
-[dev-dependencies]
-lumink-test-support.workspace = true
-lumink-themes.workspace = true
-serde_json.workspace = true
-
 [lints]
 workspace = true

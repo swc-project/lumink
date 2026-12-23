@@ -1,0 +1,13 @@
+kind = "limitation"
+reason = "Resolving external documentation links would require a package symbol index. Keep the whole comment styled when its target is unavailable in the file."
+
+[[cases]]
+input = "expressions/slices.go"
+changes = [
+  "+99 1363..1442 comment",
+  "-101 1363..1417 comment",
+  "-102 1417..1420 namespace",
+  "-103 1420..1421 comment",
+  "-104 1421..1428 function.signature",
+  "-105 1428..1442 comment",
+]

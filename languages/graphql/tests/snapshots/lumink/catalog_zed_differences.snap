@@ -1,9 +1,0 @@
----
-source: languages/graphql/tests/conformance/zed_conformance.rs
-expression: "compare(source, reference, errors)"
----
-77..150 string → comment "\"\"\"\nA customer-facing catalog.\nPrices use the smallest currency unit.\n\"\"\""
-731..732 type → base " "
-2215..2222 base → variable "$phrase"
-2237..2246 base → variable "$category"
-2976..2977 type → base " "

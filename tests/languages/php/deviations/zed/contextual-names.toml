@@ -1,0 +1,74 @@
+kind = "pending"
+reason = "Check which constructor, constant and variable captures should coexist with the enclosing type and identifier captures, including order at equal ranges."
+
+[[cases]]
+input = "examples/realistic.php"
+changes = [
+  "+117 688..693 constructor",
+  "-118 688..693 type",
+  "+119 694..700 variable",
+  "-120 688..693 constructor",
+  "-122 694..700 variable",
+  "+125 710..717 constant",
+  "-126 710..717 constant",
+  "+127 731..736 function.builtin",
+  "+129 737..743 variable",
+  "-131 737..743 variable",
+  "+146 846..863 constructor",
+  "-149 846..863 type",
+  "-151 846..863 constructor",
+  "+158 910..914 type",
+  "-161 910..914 type",
+  "-162 910..914 type",
+  "+173 966..973 constructor",
+  "-179 966..973 constructor",
+  "+200 1120..1129 type",
+  "-204 1120..1129 type",
+  "+205 1143..1148 function.builtin",
+  "-205 1120..1129 type",
+  "+246 1324..1332 constant",
+  "-250 1324..1332 constant",
+  "+291 1564..1572 constant",
+  "-295 1564..1572 constant",
+  "+318 1715..1723 constructor",
+  "-324 1715..1723 constructor",
+  "+341 1825..1830 function.builtin",
+  "+475 2348..2364 type",
+  "-500 2348..2364 type",
+  "-501 2348..2364 type",
+]
+
+[[cases]]
+input = "examples/representative.php"
+changes = [
+  "+105 596..602 variable",
+  "-106 596..602 variable",
+  "+113 635..640 variable",
+  "-115 635..640 variable",
+  "+125 705..711 constructor",
+  "-126 705..711 type",
+  "-128 705..711 constructor",
+  "+131 730..735 constructor",
+  "-134 730..735 constructor",
+  "+177 916..920 constructor",
+  "-177 916..920 type",
+  "+183 934..938 constructor",
+  "-193 994..999 type",
+  "+194 994..999 constructor",
+  "-195 994..999 constructor",
+  "+199 1008..1013 constructor",
+  "-199 1008..1013 type",
+  "-201 1008..1013 constructor",
+  "-320 1514..1519 constant",
+  "+321 1514..1519 constant",
+]
+
+[[cases]]
+input = "expressions/classes.php"
+changes = [
+  "+26 160..166 variable",
+  "-27 160..166 variable",
+  "+56 286..290 constructor",
+  "-56 286..290 type",
+  "+62 304..308 constructor",
+]

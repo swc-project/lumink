@@ -1,0 +1,367 @@
+kind = "pending"
+reason = "Check where the enclosing block and switch scopes should end, especially when a branch contains an object or method body."
+
+[[cases]]
+input = "contexts/constructors.ts"
+changes = [
+  "120..122 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.block.ts punctuation.definition.block.ts",
+]
+
+[[cases]]
+input = "contexts/projected-local-member.ts"
+changes = [
+  "109..110 source.ts meta.var.expr.ts meta.object-binding-pattern-variable.ts punctuation.definition.binding-pattern.object.ts -> source.ts meta.var.expr.ts punctuation.definition.block.ts",
+  "116..117 source.ts meta.var.expr.ts meta.object-binding-pattern-variable.ts punctuation.definition.binding-pattern.object.ts -> source.ts meta.var.expr.ts punctuation.definition.block.ts",
+]
+
+[[cases]]
+input = "contexts/type-labels.ts"
+changes = [
+  "83..84 source.ts meta.type.declaration.ts meta.object.type.ts punctuation.definition.block.ts -> source.ts meta.type.declaration.ts punctuation.definition.block.ts",
+  "107..108 source.ts meta.type.declaration.ts meta.object.type.ts punctuation.definition.block.ts -> source.ts meta.type.declaration.ts punctuation.definition.block.ts",
+  "126..127 source.ts meta.type.declaration.ts meta.object.type.ts punctuation.definition.block.ts -> source.ts meta.type.declaration.ts punctuation.definition.block.ts",
+  "156..157 source.ts meta.type.declaration.ts meta.object.type.ts punctuation.definition.block.ts -> source.ts meta.type.declaration.ts punctuation.definition.block.ts",
+  "177..178 source.ts meta.type.declaration.ts meta.object.type.ts punctuation.definition.block.ts -> source.ts meta.type.declaration.ts punctuation.definition.block.ts",
+  "202..203 source.ts meta.type.declaration.ts meta.object.type.ts punctuation.definition.block.ts -> source.ts meta.type.declaration.ts punctuation.definition.block.ts",
+]
+
+[[cases]]
+input = "declarations/agreement.ts"
+changes = [
+  "300..301 source.ts meta.export.ts meta.block.ts punctuation.definition.block.ts -> source.ts meta.export.ts punctuation.definition.block.ts",
+  "301..302 source.ts meta.export.ts meta.block.ts -> source.ts meta.export.ts",
+  "302..307 source.ts meta.export.ts meta.block.ts variable.other.readwrite.alias.ts -> source.ts meta.export.ts",
+  "307..308 source.ts meta.export.ts meta.block.ts punctuation.separator.comma.ts -> source.ts meta.export.ts punctuation.separator.comma.ts",
+  "308..309 source.ts meta.export.ts meta.block.ts -> source.ts meta.export.ts",
+  "309..314 source.ts meta.export.ts meta.block.ts variable.other.readwrite.alias.ts -> source.ts meta.export.ts",
+  "314..315 source.ts meta.export.ts meta.block.ts punctuation.separator.comma.ts -> source.ts meta.export.ts punctuation.separator.comma.ts",
+  "315..316 source.ts meta.export.ts meta.block.ts -> source.ts meta.export.ts",
+  "316..323 source.ts meta.export.ts meta.block.ts variable.other.readwrite.alias.ts -> source.ts meta.export.ts",
+  "323..324 source.ts meta.export.ts meta.block.ts punctuation.separator.comma.ts -> source.ts meta.export.ts punctuation.separator.comma.ts",
+  "324..325 source.ts meta.export.ts meta.block.ts -> source.ts meta.export.ts",
+  "325..332 source.ts meta.export.ts meta.block.ts variable.other.readwrite.alias.ts -> source.ts meta.export.ts",
+  "332..333 source.ts meta.export.ts meta.block.ts -> source.ts meta.export.ts",
+  "333..334 source.ts meta.export.ts meta.block.ts punctuation.definition.block.ts -> source.ts meta.export.ts punctuation.definition.block.ts",
+]
+
+[[cases]]
+input = "declarations/control-and-type-query.ts"
+changes = [
+  "0..6 source.ts switch-statement.expr.ts switch-expression.expr.ts keyword.control.switch.ts -> source.ts keyword.control.switch.ts",
+  "6..7 source.ts switch-statement.expr.ts switch-expression.expr.ts -> source.ts",
+  "7..8 source.ts switch-statement.expr.ts switch-expression.expr.ts meta.brace.round.ts -> source.ts meta.brace.round.ts",
+  "8..13 source.ts switch-statement.expr.ts switch-expression.expr.ts variable.other.readwrite.ts -> source.ts variable.other.readwrite.ts",
+  "13..14 source.ts switch-statement.expr.ts switch-expression.expr.ts meta.brace.round.ts -> source.ts meta.brace.round.ts",
+  "14..15 source.ts switch-statement.expr.ts -> source.ts",
+  "15..16 source.ts switch-statement.expr.ts switch-block.expr.ts punctuation.definition.block.ts -> source.ts punctuation.definition.block.ts",
+  "17..21 source.ts switch-statement.expr.ts switch-block.expr.ts -> source.ts",
+  "21..25 source.ts switch-statement.expr.ts switch-block.expr.ts case-clause.expr.ts keyword.control.switch.ts -> source.ts keyword.control.switch.ts",
+  "25..26 source.ts switch-statement.expr.ts switch-block.expr.ts case-clause.expr.ts -> source.ts",
+  "26..27 source.ts switch-statement.expr.ts switch-block.expr.ts case-clause.expr.ts constant.numeric.decimal.ts -> source.ts constant.numeric.decimal.ts",
+  "27..28 source.ts switch-statement.expr.ts switch-block.expr.ts case-clause.expr.ts punctuation.definition.section.case-statement.ts -> source.ts punctuation.separator.key-value.ts",
+  "28..29 source.ts switch-statement.expr.ts switch-block.expr.ts -> source.ts",
+  "29..34 source.ts switch-statement.expr.ts switch-block.expr.ts keyword.control.loop.ts -> source.ts keyword.control.loop.ts",
+  "34..35 source.ts switch-statement.expr.ts switch-block.expr.ts punctuation.terminator.statement.ts -> source.ts punctuation.terminator.statement.ts",
+  "36..40 source.ts switch-statement.expr.ts switch-block.expr.ts -> source.ts",
+  "40..47 source.ts switch-statement.expr.ts switch-block.expr.ts case-clause.expr.ts keyword.control.switch.ts -> source.ts keyword.control.switch.ts",
+  "47..48 source.ts switch-statement.expr.ts switch-block.expr.ts case-clause.expr.ts punctuation.definition.section.case-statement.ts -> source.ts punctuation.separator.key-value.ts",
+  "48..49 source.ts switch-statement.expr.ts switch-block.expr.ts -> source.ts",
+  "49..54 source.ts switch-statement.expr.ts switch-block.expr.ts keyword.control.loop.ts -> source.ts keyword.control.loop.ts",
+  "54..55 source.ts switch-statement.expr.ts switch-block.expr.ts punctuation.terminator.statement.ts -> source.ts punctuation.terminator.statement.ts",
+  "56..57 source.ts switch-statement.expr.ts punctuation.definition.block.ts -> source.ts punctuation.definition.block.ts",
+  "65..72 source.ts meta.export.default.ts keyword.control.default.ts -> source.ts keyword.control.switch.ts",
+]
+
+[[cases]]
+input = "inference/return-shapes.ts"
+changes = [
+  "159..160 source.ts meta.objectliteral.ts punctuation.definition.block.ts -> source.ts punctuation.definition.block.ts",
+  "174..175 source.ts meta.objectliteral.ts punctuation.definition.block.ts -> source.ts punctuation.definition.block.ts",
+]
+
+[[cases]]
+input = "inference/semantic-styles.ts"
+changes = [
+  "81..82 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.block.ts punctuation.definition.block.ts",
+  "82..83 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.block.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.block.ts",
+  "83..89 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.block.ts keyword.control.flow.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.block.ts keyword.control.flow.ts",
+  "89..90 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.block.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.block.ts",
+  "90..95 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.block.ts constant.language.boolean.false.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.block.ts constant.language.boolean.ts",
+  "95..96 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.block.ts punctuation.terminator.statement.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.block.ts punctuation.terminator.statement.ts",
+  "96..97 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.block.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.block.ts",
+  "97..98 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.block.ts punctuation.definition.block.ts",
+]
+
+[[cases]]
+input = "library/constructor-instantiation.ts"
+changes = [
+  "162..163 source.ts meta.var.expr.ts new.expr.ts meta.type.parameters.ts meta.object.type.ts punctuation.definition.block.ts -> source.ts meta.var.expr.ts meta.type.parameters.ts meta.object.type.ts punctuation.definition.block.ts",
+  "176..177 source.ts meta.var.expr.ts new.expr.ts meta.type.parameters.ts meta.object.type.ts punctuation.definition.block.ts -> source.ts meta.var.expr.ts meta.type.parameters.ts meta.object.type.ts punctuation.definition.block.ts",
+]
+
+[[cases]]
+input = "library/library-foundations.ts"
+changes = [
+  "75..77 source.ts meta.objectliteral.ts punctuation.definition.block.ts -> source.ts meta.function-call.ts meta.objectliteral.ts punctuation.definition.block.ts",
+]
+
+[[cases]]
+input = "library/library-projections.ts"
+changes = [
+  "7..9 source.ts meta.export.ts meta.block.ts punctuation.definition.block.ts -> source.ts meta.export.ts punctuation.definition.block.ts",
+]
+
+[[cases]]
+input = "library/library-sequences.ts"
+changes = [
+  "1630..1636 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-expression.expr.ts keyword.control.switch.ts -> source.ts meta.function.ts meta.block.ts keyword.control.switch.ts",
+  "1636..1637 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-expression.expr.ts -> source.ts meta.function.ts meta.block.ts",
+  "1637..1638 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-expression.expr.ts meta.brace.round.ts -> source.ts meta.function.ts meta.block.ts meta.brace.round.ts",
+  "1638..1643 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-expression.expr.ts variable.other.object.ts -> source.ts meta.function.ts meta.block.ts variable.other.object.ts",
+  "1643..1644 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-expression.expr.ts punctuation.accessor.ts -> source.ts meta.function.ts meta.block.ts punctuation.accessor.ts",
+  "1644..1647 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-expression.expr.ts variable.other.property.ts -> source.ts meta.function.ts meta.block.ts variable.other.property.ts",
+  "1647..1648 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-expression.expr.ts meta.brace.round.ts -> source.ts meta.function.ts meta.block.ts meta.brace.round.ts",
+  "1648..1649 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts -> source.ts meta.function.ts meta.block.ts",
+  "1649..1650 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts punctuation.definition.block.ts -> source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts",
+  "1651..1655 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts -> source.ts meta.function.ts meta.block.ts",
+  "1655..1659 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts case-clause.expr.ts keyword.control.switch.ts -> source.ts meta.function.ts meta.block.ts keyword.control.switch.ts",
+  "1659..1660 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts case-clause.expr.ts -> source.ts meta.function.ts meta.block.ts",
+  "1660..1661 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts case-clause.expr.ts string.quoted.double.ts punctuation.definition.string.begin.ts -> source.ts meta.function.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.begin.ts",
+  "1661..1665 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts case-clause.expr.ts string.quoted.double.ts -> source.ts meta.function.ts meta.block.ts string.quoted.double.ts",
+  "1665..1666 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts case-clause.expr.ts string.quoted.double.ts punctuation.definition.string.end.ts -> source.ts meta.function.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.end.ts",
+  "1666..1667 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts case-clause.expr.ts punctuation.definition.section.case-statement.ts -> source.ts meta.function.ts meta.block.ts punctuation.separator.key-value.ts",
+  "1667..1668 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts -> source.ts meta.function.ts meta.block.ts",
+  "1668..1669 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts punctuation.definition.block.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts punctuation.definition.block.ts",
+  "1670..1676 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts",
+  "1676..1681 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts meta.var.expr.ts storage.type.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts meta.var.expr.ts storage.type.ts",
+  "1681..1682 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts meta.var.expr.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts meta.var.expr.ts",
+  "1682..1688 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.definition.variable.ts variable.other.constant.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.definition.variable.ts variable.other.constant.ts",
+  "1688..1689 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts meta.var.expr.ts meta.var-single-variable.expr.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts meta.var.expr.ts meta.var-single-variable.expr.ts",
+  "1689..1690 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts",
+  "1690..1691 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts meta.var.expr.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts meta.var.expr.ts",
+  "1691..1696 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts meta.var.expr.ts meta.function-call.ts variable.other.object.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts meta.var.expr.ts meta.function-call.ts variable.other.object.ts",
+  "1696..1697 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts meta.var.expr.ts meta.function-call.ts punctuation.accessor.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts meta.var.expr.ts meta.function-call.ts punctuation.accessor.ts",
+  "1697..1703 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts meta.var.expr.ts meta.function-call.ts variable.other.object.property.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts meta.var.expr.ts meta.function-call.ts variable.other.object.property.ts",
+  "1703..1704 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts meta.var.expr.ts meta.function-call.ts punctuation.accessor.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts meta.var.expr.ts meta.function-call.ts punctuation.accessor.ts",
+  "1704..1707 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts meta.var.expr.ts meta.function-call.ts entity.name.function.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts meta.var.expr.ts meta.function-call.ts entity.name.function.ts",
+  "1707..1708 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts meta.var.expr.ts meta.brace.round.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts meta.var.expr.ts meta.brace.round.ts",
+  "1708..1713 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts meta.var.expr.ts meta.arrow.ts variable.parameter.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts meta.var.expr.ts meta.arrow.ts variable.parameter.ts",
+  "1713..1714 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts meta.var.expr.ts meta.arrow.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts meta.var.expr.ts meta.arrow.ts",
+  "1714..1716 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts meta.var.expr.ts meta.arrow.ts storage.type.function.arrow.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts meta.var.expr.ts meta.arrow.ts storage.type.function.arrow.ts",
+  "1716..1717 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts meta.var.expr.ts meta.arrow.ts meta.array.literal.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts meta.var.expr.ts meta.arrow.ts",
+  "1717..1718 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts meta.var.expr.ts meta.arrow.ts meta.array.literal.ts meta.brace.square.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts meta.var.expr.ts meta.array.literal.ts meta.brace.square.ts",
+  "1718..1723 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts meta.var.expr.ts meta.arrow.ts meta.array.literal.ts variable.other.readwrite.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts meta.var.expr.ts meta.array.literal.ts variable.other.readwrite.ts",
+  "1723..1724 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts meta.var.expr.ts meta.arrow.ts meta.array.literal.ts meta.brace.square.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts meta.var.expr.ts meta.array.literal.ts meta.brace.square.ts",
+  "1724..1725 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts meta.var.expr.ts meta.brace.round.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts meta.var.expr.ts meta.brace.round.ts",
+  "1725..1726 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts punctuation.terminator.statement.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts",
+  "1727..1733 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts",
+  "1733..1739 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts variable.other.readwrite.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts meta.function-call.ts variable.other.readwrite.ts",
+  "1739..1740 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts meta.array.literal.ts meta.brace.square.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts meta.function-call.ts meta.element.access.ts meta.brace.square.ts",
+  "1740..1741 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts meta.array.literal.ts constant.numeric.decimal.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts meta.function-call.ts meta.element.access.ts constant.numeric.decimal.ts",
+  "1741..1742 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts meta.array.literal.ts meta.brace.square.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts meta.function-call.ts meta.element.access.ts meta.brace.square.ts",
+  "1742..1743 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts meta.function-call.ts punctuation.accessor.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts meta.function-call.ts punctuation.accessor.ts",
+  "1743..1750 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts meta.function-call.ts entity.name.function.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts meta.function-call.ts entity.name.function.ts",
+  "1750..1751 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts meta.brace.round.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts meta.brace.round.ts",
+  "1751..1756 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts meta.arrow.ts variable.parameter.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts meta.arrow.ts variable.parameter.ts",
+  "1756..1757 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts meta.arrow.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts meta.arrow.ts",
+  "1757..1759 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts meta.arrow.ts storage.type.function.arrow.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts meta.arrow.ts storage.type.function.arrow.ts",
+  "1759..1760 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts meta.arrow.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts meta.arrow.ts",
+  "1760..1765 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts meta.function-call.ts variable.other.object.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts meta.function-call.ts variable.other.object.ts",
+  "1765..1766 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts meta.function-call.ts punctuation.accessor.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts meta.function-call.ts punctuation.accessor.ts",
+  "1766..1777 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts meta.function-call.ts entity.name.function.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts meta.function-call.ts entity.name.function.ts",
+  "1777..1780 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts meta.brace.round.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts meta.brace.round.ts",
+  "1780..1781 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts punctuation.terminator.statement.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts",
+  "1782..1788 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts",
+  "1788..1793 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts keyword.control.loop.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts keyword.control.loop.ts",
+  "1793..1794 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts punctuation.terminator.statement.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts",
+  "1795..1799 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts",
+  "1799..1800 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.block.ts punctuation.definition.block.ts -> source.ts meta.function.ts meta.block.ts meta.block.ts punctuation.definition.block.ts",
+  "1801..1803 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts -> source.ts meta.function.ts meta.block.ts",
+  "1803..1804 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts punctuation.definition.block.ts -> source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts",
+  "1951..1952 source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts meta.object.type.ts punctuation.definition.block.ts -> source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts punctuation.definition.block.ts",
+  "1975..1976 source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts meta.object.type.ts punctuation.definition.block.ts -> source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts punctuation.definition.block.ts",
+]
+
+[[cases]]
+input = "library/name-roles.ts"
+changes = [
+  "58..59 source.ts meta.export.ts meta.block.ts punctuation.definition.block.ts -> source.ts meta.export.ts punctuation.definition.block.ts",
+  "59..60 source.ts meta.export.ts meta.block.ts -> source.ts meta.export.ts",
+  "60..67 source.ts meta.export.ts meta.block.ts variable.other.readwrite.ts -> source.ts meta.export.ts",
+  "67..68 source.ts meta.export.ts meta.block.ts -> source.ts meta.export.ts",
+  "68..70 source.ts meta.export.ts meta.block.ts keyword.control.as.ts -> source.ts meta.export.ts keyword.control.as.ts",
+  "70..71 source.ts meta.export.ts meta.block.ts -> source.ts meta.export.ts",
+  "71..78 source.ts meta.export.ts meta.block.ts variable.other.readwrite.alias.ts -> source.ts meta.export.ts",
+  "78..79 source.ts meta.export.ts meta.block.ts -> source.ts meta.export.ts",
+  "79..80 source.ts meta.export.ts meta.block.ts punctuation.definition.block.ts -> source.ts meta.export.ts punctuation.definition.block.ts",
+  "94..95 source.ts meta.export.ts meta.block.ts punctuation.definition.block.ts -> source.ts meta.export.ts punctuation.definition.block.ts",
+  "95..96 source.ts meta.export.ts meta.block.ts -> source.ts meta.export.ts",
+  "96..102 source.ts meta.export.ts meta.block.ts variable.other.readwrite.alias.ts -> source.ts meta.export.ts",
+  "102..103 source.ts meta.export.ts meta.block.ts -> source.ts meta.export.ts",
+  "103..104 source.ts meta.export.ts meta.block.ts punctuation.definition.block.ts -> source.ts meta.export.ts punctuation.definition.block.ts",
+  "238..239 source.ts meta.var.expr.ts meta.object-binding-pattern-variable.ts punctuation.definition.binding-pattern.object.ts -> source.ts meta.var.expr.ts punctuation.definition.block.ts",
+  "253..254 source.ts meta.var.expr.ts meta.object-binding-pattern-variable.ts punctuation.definition.binding-pattern.object.ts -> source.ts meta.var.expr.ts punctuation.definition.block.ts",
+]
+
+[[cases]]
+input = "library/shape-projections.ts"
+changes = [
+  "475..476 source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts meta.object.type.ts punctuation.definition.block.ts -> source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts punctuation.definition.block.ts",
+  "503..504 source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts meta.object.type.ts punctuation.definition.block.ts -> source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.function.ts meta.parameters.ts meta.type.annotation.ts punctuation.definition.block.ts",
+]
+
+[[cases]]
+input = "modern/using.ts"
+changes = [
+  "152..154 source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts -> source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.block.ts punctuation.definition.block.ts",
+  "195..197 source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts -> source.ts meta.block.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.block.ts punctuation.definition.block.ts",
+]
+
+[[cases]]
+input = "resolution/export-aliases.ts"
+changes = [
+  "64..65 source.ts meta.export.ts meta.block.ts punctuation.definition.block.ts -> source.ts meta.export.ts punctuation.definition.block.ts",
+  "65..66 source.ts meta.export.ts meta.block.ts -> source.ts meta.export.ts",
+  "66..71 source.ts meta.export.ts meta.block.ts variable.other.readwrite.alias.ts -> source.ts meta.export.ts",
+  "71..72 source.ts meta.export.ts meta.block.ts punctuation.separator.comma.ts -> source.ts meta.export.ts punctuation.separator.comma.ts",
+  "72..73 source.ts meta.export.ts meta.block.ts -> source.ts meta.export.ts",
+  "73..76 source.ts meta.export.ts meta.block.ts variable.other.readwrite.ts -> source.ts meta.export.ts",
+  "76..77 source.ts meta.export.ts meta.block.ts -> source.ts meta.export.ts",
+  "77..79 source.ts meta.export.ts meta.block.ts keyword.control.as.ts -> source.ts meta.export.ts keyword.control.as.ts",
+  "79..80 source.ts meta.export.ts meta.block.ts -> source.ts meta.export.ts",
+  "80..87 source.ts meta.export.ts meta.block.ts variable.other.readwrite.alias.ts -> source.ts meta.export.ts",
+  "87..88 source.ts meta.export.ts meta.block.ts punctuation.separator.comma.ts -> source.ts meta.export.ts punctuation.separator.comma.ts",
+  "88..89 source.ts meta.export.ts meta.block.ts -> source.ts meta.export.ts",
+  "89..93 source.ts meta.export.ts meta.block.ts keyword.control.type.ts -> source.ts meta.export.ts storage.type.type.ts",
+  "93..94 source.ts meta.export.ts meta.block.ts -> source.ts meta.export.ts",
+  "94..99 source.ts meta.export.ts meta.block.ts variable.other.readwrite.ts -> source.ts meta.export.ts",
+  "99..100 source.ts meta.export.ts meta.block.ts -> source.ts meta.export.ts",
+  "100..102 source.ts meta.export.ts meta.block.ts keyword.control.as.ts -> source.ts meta.export.ts keyword.control.as.ts",
+  "102..103 source.ts meta.export.ts meta.block.ts -> source.ts meta.export.ts",
+  "103..108 source.ts meta.export.ts meta.block.ts variable.other.readwrite.alias.ts -> source.ts meta.export.ts",
+  "108..109 source.ts meta.export.ts meta.block.ts -> source.ts meta.export.ts",
+  "109..110 source.ts meta.export.ts meta.block.ts punctuation.definition.block.ts -> source.ts meta.export.ts punctuation.definition.block.ts",
+]
+
+[[cases]]
+input = "resolution/generic-call-inference.ts"
+changes = [
+  "161..163 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.block.ts punctuation.definition.block.ts",
+]
+
+[[cases]]
+input = "resolution/highlight-evidence.ts"
+changes = [
+  "502..504 source.ts meta.class.ts meta.field.declaration.ts meta.objectliteral.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts -> source.ts meta.class.ts meta.field.declaration.ts meta.objectliteral.ts meta.object.member.ts meta.block.ts punctuation.definition.block.ts",
+  "660..666 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-expression.expr.ts keyword.control.switch.ts -> source.ts meta.function.ts meta.block.ts keyword.control.switch.ts",
+  "666..667 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-expression.expr.ts -> source.ts meta.function.ts meta.block.ts",
+  "667..668 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-expression.expr.ts meta.brace.round.ts -> source.ts meta.function.ts meta.block.ts meta.brace.round.ts",
+  "668..673 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-expression.expr.ts variable.other.object.ts -> source.ts meta.function.ts meta.block.ts variable.other.object.ts",
+  "673..674 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-expression.expr.ts punctuation.accessor.ts -> source.ts meta.function.ts meta.block.ts punctuation.accessor.ts",
+  "674..677 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-expression.expr.ts variable.other.property.ts -> source.ts meta.function.ts meta.block.ts variable.other.property.ts",
+  "677..678 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-expression.expr.ts meta.brace.round.ts -> source.ts meta.function.ts meta.block.ts meta.brace.round.ts",
+  "678..679 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts -> source.ts meta.function.ts meta.block.ts",
+  "679..680 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts punctuation.definition.block.ts -> source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts",
+  "681..689 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts -> source.ts meta.function.ts meta.block.ts",
+  "689..693 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts case-clause.expr.ts keyword.control.switch.ts -> source.ts meta.function.ts meta.block.ts keyword.control.switch.ts",
+  "693..694 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts case-clause.expr.ts -> source.ts meta.function.ts meta.block.ts",
+  "694..695 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts case-clause.expr.ts string.quoted.double.ts punctuation.definition.string.begin.ts -> source.ts meta.function.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.begin.ts",
+  "695..699 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts case-clause.expr.ts string.quoted.double.ts -> source.ts meta.function.ts meta.block.ts string.quoted.double.ts",
+  "699..700 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts case-clause.expr.ts string.quoted.double.ts punctuation.definition.string.end.ts -> source.ts meta.function.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.end.ts",
+  "700..701 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts case-clause.expr.ts punctuation.definition.section.case-statement.ts -> source.ts meta.function.ts meta.block.ts punctuation.separator.key-value.ts",
+  "701..702 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts -> source.ts meta.function.ts meta.block.ts",
+  "702..708 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts keyword.control.flow.ts -> source.ts meta.function.ts meta.block.ts keyword.control.flow.ts",
+  "708..709 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts -> source.ts meta.function.ts meta.block.ts",
+  "709..714 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.function-call.ts variable.other.object.ts -> source.ts meta.function.ts meta.block.ts meta.function-call.ts variable.other.object.ts",
+  "714..715 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.function-call.ts punctuation.accessor.ts -> source.ts meta.function.ts meta.block.ts meta.function-call.ts punctuation.accessor.ts",
+  "715..720 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.function-call.ts variable.other.object.property.ts -> source.ts meta.function.ts meta.block.ts meta.function-call.ts variable.other.object.property.ts",
+  "720..721 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.function-call.ts punctuation.accessor.ts -> source.ts meta.function.ts meta.block.ts meta.function-call.ts punctuation.accessor.ts",
+  "721..724 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.function-call.ts entity.name.function.ts -> source.ts meta.function.ts meta.block.ts meta.function-call.ts entity.name.function.ts",
+  "724..726 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts meta.brace.round.ts -> source.ts meta.function.ts meta.block.ts meta.brace.round.ts",
+  "726..727 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts punctuation.terminator.statement.ts -> source.ts meta.function.ts meta.block.ts punctuation.terminator.statement.ts",
+  "728..736 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts -> source.ts meta.function.ts meta.block.ts",
+  "736..740 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts case-clause.expr.ts keyword.control.switch.ts -> source.ts meta.function.ts meta.block.ts keyword.control.switch.ts",
+  "740..741 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts case-clause.expr.ts -> source.ts meta.function.ts meta.block.ts",
+  "741..742 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts case-clause.expr.ts string.quoted.double.ts punctuation.definition.string.begin.ts -> source.ts meta.function.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.begin.ts",
+  "742..747 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts case-clause.expr.ts string.quoted.double.ts -> source.ts meta.function.ts meta.block.ts string.quoted.double.ts",
+  "747..748 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts case-clause.expr.ts string.quoted.double.ts punctuation.definition.string.end.ts -> source.ts meta.function.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.end.ts",
+  "748..749 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts case-clause.expr.ts punctuation.definition.section.case-statement.ts -> source.ts meta.function.ts meta.block.ts punctuation.separator.key-value.ts",
+  "749..750 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts -> source.ts meta.function.ts meta.block.ts",
+  "750..756 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts keyword.control.flow.ts -> source.ts meta.function.ts meta.block.ts keyword.control.flow.ts",
+  "756..757 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts -> source.ts meta.function.ts meta.block.ts",
+  "757..762 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts variable.other.object.ts -> source.ts meta.function.ts meta.block.ts variable.other.object.ts",
+  "762..763 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts punctuation.accessor.ts -> source.ts meta.function.ts meta.block.ts punctuation.accessor.ts",
+  "763..774 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts variable.other.property.ts -> source.ts meta.function.ts meta.block.ts variable.other.property.ts",
+  "774..775 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts punctuation.terminator.statement.ts -> source.ts meta.function.ts meta.block.ts punctuation.terminator.statement.ts",
+  "776..780 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts switch-block.expr.ts -> source.ts meta.function.ts meta.block.ts",
+  "780..781 source.ts meta.function.ts meta.block.ts switch-statement.expr.ts punctuation.definition.block.ts -> source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts",
+]
+
+[[cases]]
+input = "resolution/member-resolution.ts"
+changes = [
+  "441..443 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.block.ts punctuation.definition.block.ts",
+]
+
+[[cases]]
+input = "resolution/merged-facets.ts"
+changes = [
+  "213..214 source.ts meta.enum.declaration.ts punctuation.definition.block.ts -> source.ts punctuation.definition.block.ts",
+  "224..225 source.ts meta.enum.declaration.ts punctuation.definition.block.ts -> source.ts punctuation.definition.block.ts",
+]
+
+[[cases]]
+input = "resolution/object-members.ts"
+changes = [
+  "31..32 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.block.ts punctuation.definition.block.ts",
+  "33..37 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.block.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.block.ts",
+  "37..43 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.block.ts keyword.control.flow.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.block.ts keyword.control.flow.ts",
+  "43..44 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.block.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.block.ts",
+  "44..48 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.block.ts variable.language.this.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.block.ts variable.language.this.ts",
+  "48..49 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.block.ts punctuation.accessor.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.block.ts punctuation.accessor.ts",
+  "49..52 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.block.ts variable.other.property.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.block.ts variable.other.property.ts",
+  "52..53 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.block.ts punctuation.terminator.statement.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.block.ts punctuation.terminator.statement.ts",
+  "54..56 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.block.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.block.ts",
+  "56..57 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.block.ts punctuation.definition.block.ts",
+  "73..74 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.block.ts punctuation.definition.block.ts",
+  "75..79 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.block.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.block.ts",
+  "79..85 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.block.ts keyword.control.flow.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.block.ts keyword.control.flow.ts",
+  "85..86 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.block.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.block.ts",
+  "86..87 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.block.ts constant.numeric.decimal.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.block.ts constant.numeric.decimal.ts",
+  "87..88 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.block.ts punctuation.terminator.statement.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.block.ts punctuation.terminator.statement.ts",
+  "89..91 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.block.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.block.ts",
+  "91..92 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.block.ts punctuation.definition.block.ts",
+  "197..198 source.ts meta.class.ts meta.block.ts punctuation.definition.block.ts -> source.ts meta.class.ts punctuation.definition.block.ts",
+  "199..203 source.ts meta.class.ts meta.block.ts -> source.ts meta.class.ts",
+  "203..207 source.ts meta.class.ts meta.block.ts variable.language.this.ts -> source.ts meta.class.ts variable.language.this.ts",
+  "207..208 source.ts meta.class.ts meta.block.ts punctuation.accessor.ts -> source.ts meta.class.ts punctuation.accessor.ts",
+  "208..213 source.ts meta.class.ts meta.block.ts variable.other.property.ts -> source.ts meta.class.ts variable.other.property.ts",
+  "213..214 source.ts meta.class.ts meta.block.ts punctuation.terminator.statement.ts -> source.ts meta.class.ts punctuation.terminator.statement.ts",
+  "215..217 source.ts meta.class.ts meta.block.ts -> source.ts meta.class.ts",
+  "217..218 source.ts meta.class.ts meta.block.ts punctuation.definition.block.ts -> source.ts meta.class.ts punctuation.definition.block.ts",
+]
+
+[[cases]]
+input = "resolution/object-spread.ts"
+changes = [
+  "179..181 source.ts meta.var.expr.ts meta.objectliteral.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts meta.block.ts punctuation.definition.block.ts",
+]
+
+[[cases]]
+input = "resolution/remaining-evidence.ts"
+changes = [
+  "107..108 source.ts meta.objectliteral.ts punctuation.definition.block.ts -> source.ts punctuation.definition.block.ts",
+  "113..114 source.ts meta.objectliteral.ts punctuation.definition.block.ts -> source.ts punctuation.definition.block.ts",
+  "134..135 source.ts meta.var.expr.ts meta.object-binding-pattern-variable.ts punctuation.definition.binding-pattern.object.ts -> source.ts meta.var.expr.ts punctuation.definition.block.ts",
+  "150..151 source.ts meta.var.expr.ts meta.object-binding-pattern-variable.ts punctuation.definition.binding-pattern.object.ts -> source.ts meta.var.expr.ts punctuation.definition.block.ts",
+  "170..171 source.ts meta.var.expr.ts meta.object-binding-pattern-variable.ts punctuation.definition.binding-pattern.object.ts -> source.ts meta.var.expr.ts punctuation.definition.block.ts",
+  "184..185 source.ts meta.var.expr.ts meta.object-binding-pattern-variable.ts punctuation.definition.binding-pattern.object.ts -> source.ts meta.var.expr.ts punctuation.definition.block.ts",
+  "505..506 source.ts new.expr.ts meta.arrow.ts meta.block.ts punctuation.definition.block.ts -> source.ts meta.arrow.ts meta.block.ts punctuation.definition.block.ts",
+  "506..507 source.ts new.expr.ts meta.arrow.ts meta.block.ts -> source.ts meta.arrow.ts meta.block.ts",
+  "507..513 source.ts new.expr.ts meta.arrow.ts meta.block.ts variable.other.object.ts -> source.ts meta.arrow.ts meta.block.ts variable.other.object.ts",
+  "513..514 source.ts new.expr.ts meta.arrow.ts meta.block.ts punctuation.accessor.ts -> source.ts meta.arrow.ts meta.block.ts punctuation.accessor.ts",
+  "514..517 source.ts new.expr.ts meta.arrow.ts meta.block.ts variable.other.property.ts -> source.ts meta.arrow.ts meta.block.ts variable.other.property.ts",
+  "517..518 source.ts new.expr.ts meta.arrow.ts meta.block.ts punctuation.terminator.statement.ts -> source.ts meta.arrow.ts meta.block.ts punctuation.terminator.statement.ts",
+  "518..519 source.ts new.expr.ts meta.arrow.ts meta.block.ts -> source.ts meta.arrow.ts meta.block.ts",
+  "519..520 source.ts new.expr.ts meta.arrow.ts meta.block.ts punctuation.definition.block.ts -> source.ts meta.arrow.ts meta.block.ts punctuation.definition.block.ts",
+]

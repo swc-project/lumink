@@ -1,0 +1,179 @@
+kind = "pending"
+reason = "Determine whether splitting the dollar sign from a variable name helps consumers when both spans carry the same role."
+
+[[cases]]
+input = "coordinates/unicode-crlf.graphql"
+changes = [
+  "+3 14..15 parameter",
+  "-3 14..20 parameter",
+  "+4 15..20 parameter",
+  "-14 64..70 variable",
+  "+15 64..65 variable",
+  "+16 65..70 variable",
+]
+
+[[cases]]
+input = "examples/catalog.graphql"
+changes = [
+  "+438 2116..2117 parameter",
+  "-438 2116..2123 parameter",
+  "+439 2117..2123 parameter",
+  "-443 2147..2156 parameter",
+  "+444 2147..2148 parameter",
+  "+445 2148..2156 parameter",
+  "-447 2163..2169 parameter",
+  "+449 2163..2164 parameter",
+  "+450 2164..2169 parameter",
+  "+464 2215..2216 variable",
+  "+465 2216..2222 variable",
+  "+469 2237..2238 variable",
+  "+470 2238..2246 variable",
+  "-487 2340..2346 variable",
+  "+494 2340..2341 variable",
+  "+495 2341..2346 variable",
+  "-543 2647..2650 parameter",
+  "-547 2657..2663 parameter",
+  "+551 2647..2648 parameter",
+  "+552 2648..2650 parameter",
+  "-552 2674..2681 parameter",
+  "+556 2657..2658 parameter",
+  "+557 2658..2663 parameter",
+  "+562 2674..2675 parameter",
+  "+563 2675..2681 parameter",
+  "-563 2720..2723 variable",
+  "-572 2764..2770 variable",
+  "+574 2720..2721 variable",
+  "+575 2721..2723 variable",
+  "-575 2780..2787 variable",
+  "+584 2764..2765 variable",
+  "+585 2765..2770 variable",
+  "+588 2780..2781 variable",
+  "+589 2781..2787 variable",
+  "-604 2938..2944 parameter",
+  "+618 2938..2939 parameter",
+  "+619 2939..2944 parameter",
+  "-620 3006..3012 variable",
+  "+636 3006..3007 variable",
+  "+637 3007..3012 variable",
+]
+
+[[cases]]
+input = "examples/query.graphql"
+changes = [
+  "+3 16..17 parameter",
+  "-3 16..20 parameter",
+  "+4 17..20 parameter",
+  "-6 35..40 parameter",
+  "+7 35..36 parameter",
+  "+8 36..40 parameter",
+  "-44 216..220 variable",
+  "+48 216..217 variable",
+  "+49 217..220 variable",
+  "-50 235..239 variable",
+  "+56 235..236 variable",
+  "+57 236..239 variable",
+  "-65 338..342 variable",
+  "+74 338..339 variable",
+  "+75 339..342 variable",
+  "-98 537..543 parameter",
+  "-109 639..645 variable",
+  "+111 537..538 parameter",
+  "+112 538..543 parameter",
+  "+125 639..640 variable",
+  "+126 640..645 variable",
+  "-135 818..823 variable",
+  "-138 833..835 variable",
+  "+153 818..819 variable",
+  "+154 819..823 variable",
+  "+157 833..834 variable",
+  "+158 834..835 variable",
+]
+
+[[cases]]
+input = "examples/representative.graphql"
+changes = [
+  "-330 1492..1495 parameter",
+  "+333 1492..1493 parameter",
+  "+334 1493..1495 parameter",
+  "-334 1502..1509 parameter",
+  "+338 1502..1503 parameter",
+  "+339 1503..1509 parameter",
+  "-346 1555..1560 parameter",
+  "+351 1555..1556 parameter",
+  "+352 1556..1560 parameter",
+  "-352 1573..1577 parameter",
+  "+358 1573..1574 parameter",
+  "+359 1574..1577 parameter",
+  "-369 1631..1634 variable",
+  "-372 1644..1651 variable",
+  "+377 1631..1632 variable",
+  "+378 1632..1634 variable",
+  "+381 1644..1645 variable",
+  "+382 1645..1651 variable",
+  "-404 1774..1777 variable",
+  "+415 1774..1775 variable",
+  "+416 1775..1777 variable",
+  "+423 1794..1795 variable",
+  "+424 1795..1797 variable",
+  "+428 1806..1807 variable",
+  "+429 1807..1811 variable",
+  "+432 1820..1821 variable",
+  "+433 1821..1824 variable",
+  "-471 2042..2045 parameter",
+  "-475 2052..2057 parameter",
+  "-485 2085..2088 variable",
+  "-488 2096..2101 variable",
+  "+490 2042..2043 parameter",
+  "+491 2043..2045 parameter",
+  "+495 2052..2053 parameter",
+  "+496 2053..2057 parameter",
+  "-498 2136..2139 parameter",
+  "+506 2085..2086 variable",
+  "+507 2086..2088 variable",
+  "-508 2167..2170 variable",
+  "+510 2096..2097 variable",
+  "+511 2097..2101 variable",
+  "+521 2136..2137 parameter",
+  "+522 2137..2139 parameter",
+  "+532 2167..2168 variable",
+  "+533 2168..2170 variable",
+]
+
+[[cases]]
+input = "expressions/contexts.graphql"
+changes = [
+  "+14 115..116 parameter",
+  "-15 115..120 parameter",
+  "+15 116..120 parameter",
+  "-19 137..141 parameter",
+  "+20 137..138 parameter",
+  "+21 138..141 parameter",
+  "+51 238..239 variable",
+  "+52 239..242 variable",
+  "+56 252..253 variable",
+  "+57 253..257 variable",
+]
+
+[[cases]]
+input = "expressions/values.graphql"
+changes = [
+  "+4 47..48 parameter",
+  "-4 47..51 parameter",
+  "+5 48..51 parameter",
+  "-11 61..66 parameter",
+  "+12 61..62 parameter",
+  "+13 62..66 parameter",
+  "+28 118..119 variable",
+  "+29 119..122 variable",
+]
+
+[[cases]]
+input = "recovery/recovery.graphql"
+changes = [
+  "-2 14..17 parameter",
+  "+3 14..15 parameter",
+  "+4 15..17 parameter",
+  "-11 37..40 variable",
+  "+14 37..38 variable",
+  "+15 38..40 variable",
+]

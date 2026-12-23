@@ -1,0 +1,58 @@
+kind = "pending"
+reason = "Check which static, instance and constructor modifiers the adapter can recover from local declarations and uses."
+
+[[cases]]
+input = "expressions/ambiguity.dart"
+changes = [
+  "+0 5..10 function.declaration",
+  "-1 5..10 function.declaration.static",
+]
+
+[[cases]]
+input = "expressions/modern.dart"
+changes = [
+  "+13 227..232 property.declaration",
+  "+14 236..237 property.readonly",
+  "+16 248..256 method.declaration",
+  "+20 285..286 property.readonly",
+  "+21 289..290 property.readonly",
+  "+26 345..350 property.declaration",
+  "+27 354..359 property.readonly",
+  "-29 227..232 property.declaration.instance",
+  "-30 236..237 property.instance",
+  "+31 406..412 method.declaration",
+  "-32 248..256 method.declaration.instance",
+  "+34 454..455 property",
+  "-40 285..286 property.instance",
+  "-42 289..290 property.instance",
+  "+45 551..559 function.declaration",
+  "+50 588..594 function.declaration",
+  "-55 345..350 property.declaration.instance",
+  "-56 354..359 property.instance",
+  "-63 406..412 method.declaration.instance",
+  "-69 454..455 property.instance",
+  "+81 828..833 class",
+  "-90 551..559 function.declaration.static",
+  "-96 588..594 function.declaration.static",
+  "+106 1156..1159 method",
+  "+108 1164..1167 method",
+  "+112 1188..1193 property",
+  "-136 828..833 class.constructor",
+  "-192 1156..1159 method.instance",
+  "-194 1164..1167 method.instance",
+  "-198 1188..1193 property.instance",
+]
+
+[[cases]]
+input = "recovery/incomplete.dart"
+changes = [
+  "+0 5..9 function.declaration",
+  "-1 5..9 function.declaration.static",
+]
+
+[[cases]]
+input = "recovery/missing-close.dart"
+changes = [
+  "+0 5..9 function.declaration",
+  "-1 5..9 function.declaration.static",
+]

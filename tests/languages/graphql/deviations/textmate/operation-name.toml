@@ -1,0 +1,8 @@
+kind = "upstream-issue"
+reason = "In query query, the second token names the operation. The grammar treats both tokens as operation keywords."
+
+[[cases]]
+input = "expressions/contexts.graphql"
+changes = [
+  "109..114 source.graphql keyword.operation.graphql -> source.graphql entity.name.function.graphql",
+]

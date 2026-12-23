@@ -1,0 +1,26 @@
+kind = "improvement"
+reason = "Use the parsed key and table boundaries so quoted and empty names keep key styling even when a table header resembles an array."
+
+[[cases]]
+input = "expressions/grammar-boundaries.toml"
+changes = [
+  "75..77 source.toml string.quoted.single.basic.line.toml -> source.toml meta.entry.toml support.type.property-name.toml",
+  "77..78 source.toml -> source.toml meta.entry.toml",
+  "78..79 source.toml -> source.toml meta.entry.toml punctuation.eq.toml",
+  "92..94 source.toml string.quoted.single.literal.line.toml -> source.toml meta.entry.toml support.type.property-name.toml",
+  "94..95 source.toml -> source.toml meta.entry.toml",
+  "95..96 source.toml -> source.toml meta.entry.toml punctuation.eq.toml",
+  "117..124 source.toml string.quoted.single.basic.line.toml -> source.toml meta.entry.toml support.type.property-name.toml",
+  "124..126 source.toml string.quoted.single.basic.line.toml constant.character.escape.toml -> source.toml meta.entry.toml support.type.property-name.toml",
+  "126..130 source.toml string.quoted.single.basic.line.toml -> source.toml meta.entry.toml support.type.property-name.toml",
+  "130..131 source.toml -> source.toml meta.entry.toml",
+  "131..132 source.toml -> source.toml meta.entry.toml punctuation.eq.toml",
+  "296..297 source.toml meta.array.toml punctuation.definition.array.toml -> source.toml meta.table.toml punctuation.definition.table.toml",
+  "297..299 source.toml meta.array.toml string.quoted.single.basic.line.toml -> source.toml meta.table.toml support.type.property-name.table.toml",
+  "299..300 source.toml meta.array.toml punctuation.definition.array.toml -> source.toml meta.table.toml punctuation.definition.table.toml",
+  "320..321 source.toml meta.array.toml punctuation.definition.array.toml -> source.toml meta.table.toml punctuation.definition.table.toml",
+  "321..328 source.toml meta.array.toml string.quoted.single.basic.line.toml -> source.toml meta.table.toml support.type.property-name.table.toml",
+  "328..330 source.toml meta.array.toml string.quoted.single.basic.line.toml constant.character.escape.toml -> source.toml meta.table.toml support.type.property-name.table.toml",
+  "330..336 source.toml meta.array.toml string.quoted.single.basic.line.toml -> source.toml meta.table.toml support.type.property-name.table.toml",
+  "336..337 source.toml meta.array.toml punctuation.definition.array.toml -> source.toml meta.table.toml punctuation.definition.table.toml",
+]

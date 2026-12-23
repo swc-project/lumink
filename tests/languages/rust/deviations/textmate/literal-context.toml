@@ -1,0 +1,37 @@
+kind = "pending"
+reason = "Check the missing C string scopes and the boundaries of escapes and format placeholders within string literals."
+
+[[cases]]
+input = "bindings/roles.rs"
+changes = [
+  "3603..3604 source.rust string.quoted.double.c.rust string.quoted.c.rust -> source.rust string.quoted.double.rust",
+  "3604..3605 source.rust string.quoted.double.c.rust punctuation.definition.string.rust -> source.rust string.quoted.double.rust punctuation.definition.string.rust",
+  "3605..3609 source.rust string.quoted.double.c.rust -> source.rust string.quoted.double.rust",
+  "3611..3615 source.rust string.quoted.double.c.rust -> source.rust string.quoted.double.rust",
+  "3615..3616 source.rust string.quoted.double.c.rust punctuation.definition.string.rust -> source.rust string.quoted.double.rust punctuation.definition.string.rust",
+]
+
+[[cases]]
+input = "expressions/literals.rs"
+changes = [
+  "359..360 source.rust string.quoted.double.rust constant.character.escape.rust -> source.rust string.quoted.double.rust constant.character.escape.rust constant.character.escape.unicode.rust",
+  "360..361 source.rust string.quoted.double.rust meta.interpolation.rust punctuation.definition.interpolation.rust -> source.rust string.quoted.double.rust constant.character.escape.rust constant.character.escape.unicode.rust constant.character.escape.unicode.punctuation.rust",
+  "361..362 source.rust string.quoted.double.rust meta.interpolation.rust -> source.rust string.quoted.double.rust constant.character.escape.rust constant.character.escape.unicode.rust",
+  "362..363 source.rust string.quoted.double.rust meta.interpolation.rust punctuation.definition.interpolation.rust -> source.rust string.quoted.double.rust constant.character.escape.rust constant.character.escape.unicode.rust constant.character.escape.unicode.punctuation.rust",
+  "394..395 source.rust string.quoted.double.rust meta.interpolation.rust punctuation.definition.interpolation.rust -> source.rust string.quoted.double.rust",
+  "395..400 source.rust string.quoted.double.rust meta.interpolation.rust -> source.rust string.quoted.double.rust",
+  "400..401 source.rust string.quoted.double.rust meta.interpolation.rust punctuation.definition.interpolation.rust -> source.rust string.quoted.double.rust",
+  "505..506 source.rust string.quoted.double.c.rust string.quoted.c.rust -> source.rust string.quoted.double.rust",
+  "506..507 source.rust string.quoted.double.c.rust punctuation.definition.string.rust -> source.rust string.quoted.double.rust punctuation.definition.string.rust",
+  "507..511 source.rust string.quoted.double.c.rust -> source.rust string.quoted.double.rust",
+  "511..512 source.rust string.quoted.double.c.rust constant.character.escape.rust constant.character.escape.backslash.rust -> source.rust string.quoted.double.rust constant.character.escape.rust constant.character.escape.backslash.rust",
+  "512..513 source.rust string.quoted.double.c.rust constant.character.escape.rust -> source.rust string.quoted.double.rust constant.character.escape.rust",
+  "513..520 source.rust string.quoted.double.c.rust -> source.rust string.quoted.double.rust",
+  "520..521 source.rust string.quoted.double.c.rust punctuation.definition.string.rust -> source.rust string.quoted.double.rust punctuation.definition.string.rust",
+  "546..548 source.rust string.quoted.double.c.raw.rust string.quoted.c.raw.rust -> source.rust string.quoted.double.rust",
+  "548..549 source.rust string.quoted.double.c.raw.rust punctuation.definition.string.raw.rust -> source.rust string.quoted.double.rust punctuation.definition.string.raw.rust",
+  "549..550 source.rust string.quoted.double.c.raw.rust punctuation.definition.string.rust -> source.rust string.quoted.double.rust punctuation.definition.string.rust",
+  "550..563 source.rust string.quoted.double.c.raw.rust -> source.rust string.quoted.double.rust",
+  "563..564 source.rust string.quoted.double.c.raw.rust punctuation.definition.string.rust -> source.rust string.quoted.double.rust punctuation.definition.string.rust",
+  "564..565 source.rust string.quoted.double.c.raw.rust punctuation.definition.string.raw.rust -> source.rust string.quoted.double.rust punctuation.definition.string.raw.rust",
+]

@@ -1,8 +1,0 @@
----
-source: languages/graphql/tests/conformance/zed_conformance.rs
-expression: "compare(source, reference, errors)"
----
-234..235 type → base " "
-337..338 type → base " "
-911..921 base → string "\n      \"\"\""
-984..988 base → constant.builtin "null"

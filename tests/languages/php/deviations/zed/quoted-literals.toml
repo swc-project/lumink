@@ -1,0 +1,139 @@
+kind = "pending"
+reason = "Check when the query includes quote delimiters in a string capture and how interpolation affects those boundaries."
+
+[[cases]]
+input = "examples/realistic.php"
+changes = [
+  "+49 278..287 string",
+  "-49 279..286 string",
+  "+54 309..319 string",
+  "-54 310..318 string",
+  "+59 341..351 string",
+  "-59 342..350 string",
+  "+182 1016..1041 string",
+  "-187 1017..1040 string",
+  "+250 1358..1362 string",
+  "-255 1359..1361 string",
+  "+256 1377..1384 string",
+  "-261 1378..1383 string",
+  "+295 1603..1607 string",
+  "-300 1604..1606 string",
+  "+301 1634..1641 string",
+  "-306 1635..1640 string",
+  "+308 1678..1685 string",
+  "-313 1679..1684 string",
+  "+325 1742..1753 string",
+  "-330 1743..1752 string",
+  "+333 1782..1785 string",
+  "-338 1783..1784 string",
+  "+379 1960..1964 string",
+  "-383 1961..1963 string",
+  "+392 1997..2004 string",
+  "-396 1998..2003 string",
+  "+426 2145..2156 string",
+  "+431 2180..2192 string",
+  "+444 2222..2229 string",
+  "-452 2146..2155 string",
+  "-457 2181..2191 string",
+  "-470 2223..2228 string",
+]
+
+[[cases]]
+input = "examples/representative.php"
+changes = [
+  "+32 206..215 string",
+  "-32 207..214 string",
+  "+75 406..413 string",
+  "-75 407..412 string",
+  "+80 430..439 string",
+  "-80 431..438 string",
+  "+141 761..762 string",
+  "+147 774..775 string",
+  "+265 1282..1291 string",
+  "-266 1283..1290 string",
+  "+274 1324..1327 string",
+  "-275 1325..1326 string",
+  "+310 1478..1485 string",
+  "-311 1479..1484 string",
+  "-329 1549..1550 string",
+  "-330 1550..1557 string",
+  "-331 1557..1558 string",
+]
+
+[[cases]]
+input = "examples/syntax.php"
+changes = [
+  "+15 60..61 string",
+  "+21 74..75 string",
+  "+39 148..150 string",
+  "-55 214..216 string",
+  "+58 213..217 string",
+  "-62 237..246 string",
+  "+65 236..247 string",
+]
+
+[[cases]]
+input = "expressions/basics.php"
+changes = [
+  "+5 14..25 string",
+  "-5 15..24 string",
+  "+26 98..100 string",
+  "-35 120..122 string",
+  "+36 119..123 string",
+]
+
+[[cases]]
+input = "expressions/classes.php"
+changes = [
+  "+31 169..176 string",
+  "-31 170..175 string",
+  "-73 336..340 string",
+  "+74 335..341 string",
+]
+
+[[cases]]
+input = "expressions/escapes.php"
+changes = [
+  "+5 17..53 string",
+  "-5 18..27 string",
+  "+10 67..84 string",
+  "-10 68..71 string",
+  "-11 73..76 string",
+  "-12 78..83 string",
+]
+
+[[cases]]
+input = "expressions/functions.php"
+changes = [
+  "+26 97..108 string",
+  "-26 98..107 string",
+  "+32 124..127 string",
+  "-32 125..126 string",
+]
+
+[[cases]]
+input = "expressions/strings.php"
+changes = [
+  "+5 14..21 string",
+  "-5 15..20 string",
+  "+10 33..50 string",
+  "-10 34..37 string",
+  "-11 39..42 string",
+  "-12 44..49 string",
+  "+15 60..61 string",
+  "+21 74..80 string",
+  "+22 80..81 string",
+  "-22 76..80 string",
+]
+
+[[cases]]
+input = "expressions/template.php"
+changes = [
+  "+4 39..45 string",
+  "-7 28..29 string",
+  "-12 40..44 string",
+  "+12 73..80 string",
+  "-15 50..56 string",
+  "-16 56..57 string",
+  "-23 74..79 string",
+]

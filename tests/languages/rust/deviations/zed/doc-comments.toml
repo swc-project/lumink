@@ -1,0 +1,66 @@
+kind = "pending"
+reason = "Check whether documentation markers and bodies need the enclosing comment capture and whether the range should include the line ending."
+
+[[cases]]
+input = "bindings/roles.rs"
+changes = [
+  "+0 0..75 comment.doc",
+  "-0 0..76 comment",
+  "-1 0..76 comment.doc",
+]
+
+[[cases]]
+input = "coordinates/coordinates.rs"
+changes = [
+  "-0 0..84 comment",
+  "+1 86..123 comment.doc",
+  "-2 86..124 comment",
+  "-3 86..124 comment.doc",
+]
+
+[[cases]]
+input = "examples/realistic.rs"
+changes = [
+  "+0 0..77 comment.doc",
+  "-0 0..78 comment",
+  "-1 0..78 comment.doc",
+  "+1 78..149 comment.doc",
+  "-2 78..150 comment",
+  "-3 78..150 comment.doc",
+]
+
+[[cases]]
+input = "expressions/coordinates.rs"
+changes = [
+  "+0 0..31 comment.doc",
+  "-0 0..32 comment",
+  "-1 0..32 comment.doc",
+]
+
+[[cases]]
+input = "expressions/literals.rs"
+changes = [
+  "+0 0..43 comment.doc",
+  "-0 0..44 comment",
+  "-1 0..44 comment.doc",
+  "+1 44..107 comment.doc",
+  "-2 44..108 comment",
+  "-3 44..108 comment.doc",
+  "-5 126..195 comment",
+]
+
+[[cases]]
+input = "expressions/macros.rs"
+changes = [
+  "+0 0..79 comment.doc",
+  "-0 0..80 comment",
+  "-1 0..80 comment.doc",
+]
+
+[[cases]]
+input = "recovery/recovery.rs"
+changes = [
+  "+0 0..77 comment.doc",
+  "-0 0..78 comment",
+  "-1 0..78 comment.doc",
+]

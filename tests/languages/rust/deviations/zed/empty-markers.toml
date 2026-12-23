@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Omit the missing bracket's zero-width recovery capture so each emitted bracket corresponds to text a theme can style."
+
+[[cases]]
+input = "expressions/recovery.rs"
+changes = [
+  "-47 140..140 punctuation.bracket",
+]

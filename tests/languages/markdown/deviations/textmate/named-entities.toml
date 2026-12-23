@@ -1,0 +1,10 @@
+kind = "pending"
+reason = "Check why named entities lose their punctuation and entity scopes even outside HTML tags."
+
+[[cases]]
+input = "expressions/extensions.md"
+changes = [
+  "71..72 text.html.markdown meta.paragraph.markdown constant.character.entity.named.NotEqualTilde.html punctuation.definition.entity.html -> text.html.markdown meta.paragraph.markdown",
+  "72..85 text.html.markdown meta.paragraph.markdown constant.character.entity.named.NotEqualTilde.html -> text.html.markdown meta.paragraph.markdown",
+  "85..86 text.html.markdown meta.paragraph.markdown constant.character.entity.named.NotEqualTilde.html punctuation.definition.entity.html -> text.html.markdown meta.paragraph.markdown",
+]

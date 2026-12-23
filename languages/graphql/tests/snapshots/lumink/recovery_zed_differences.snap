@@ -1,6 +1,0 @@
----
-source: languages/graphql/tests/conformance/zed_conformance.rs
-expression: "compare(source, reference, errors)"
----
-6..13 base → variable "Partial"
-28..32 base → property "user"

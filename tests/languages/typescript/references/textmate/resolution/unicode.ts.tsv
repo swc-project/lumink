@@ -1,0 +1,25 @@
+# {"rootScope":"source.ts","source":{"sha256":"e662f2ec6c539d207cee4dfeb8eeaeda2f56fb9f008415e440d57f998c450f67","byteLength":53}}
+0	5	source.ts	meta.var.expr.ts	storage.type.ts
+5	6	source.ts	meta.var.expr.ts
+6	12	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.definition.variable.ts	variable.other.constant.ts	entity.name.function.ts
+12	13	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts
+13	14	source.ts	meta.var.expr.ts	keyword.operator.assignment.ts
+14	15	source.ts	meta.var.expr.ts	meta.arrow.ts
+15	16	source.ts	meta.var.expr.ts	meta.arrow.ts	meta.parameters.ts	punctuation.definition.parameters.begin.ts
+16	19	source.ts	meta.var.expr.ts	meta.arrow.ts	meta.parameters.ts	variable.parameter.ts
+19	20	source.ts	meta.var.expr.ts	meta.arrow.ts	meta.parameters.ts	meta.type.annotation.ts	keyword.operator.type.annotation.ts
+20	21	source.ts	meta.var.expr.ts	meta.arrow.ts	meta.parameters.ts	meta.type.annotation.ts
+21	27	source.ts	meta.var.expr.ts	meta.arrow.ts	meta.parameters.ts	meta.type.annotation.ts	support.type.primitive.ts
+27	28	source.ts	meta.var.expr.ts	meta.arrow.ts	meta.parameters.ts	punctuation.definition.parameters.end.ts
+28	29	source.ts	meta.var.expr.ts	meta.arrow.ts
+29	31	source.ts	meta.var.expr.ts	meta.arrow.ts	storage.type.function.arrow.ts
+31	32	source.ts	meta.var.expr.ts	meta.arrow.ts
+32	35	source.ts	meta.var.expr.ts	variable.other.readwrite.ts
+35	36	source.ts	punctuation.terminator.statement.ts
+37	43	source.ts	meta.function-call.ts	entity.name.function.ts
+43	44	source.ts	meta.brace.round.ts
+44	45	source.ts	string.quoted.double.ts	punctuation.definition.string.begin.ts
+45	49	source.ts	string.quoted.double.ts
+49	50	source.ts	string.quoted.double.ts	punctuation.definition.string.end.ts
+50	51	source.ts	meta.brace.round.ts
+51	52	source.ts	punctuation.terminator.statement.ts

@@ -17,13 +17,6 @@ swc_next_ecma_ast = "=0.10.1"
 swc_next_ecma_parser = "=0.10.1"
 swc_next_ecma_semantic = "=0.10.1"
 
-[dev-dependencies]
-insta.workspace = true
-lumink-test-support.workspace = true
-lumink-theme-compiler = { workspace = true, features = ["source"] }
-lumink-themes.workspace = true
-serde_json.workspace = true
-
 [lints.rust]
 # SWC's read-only AST boundary in src/ast.rs is the sole local exception.
 unsafe_code = "deny"

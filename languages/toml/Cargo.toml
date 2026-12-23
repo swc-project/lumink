@@ -14,9 +14,5 @@ lumink-core.workspace = true
 lumink-scope-macros.workspace = true
 toml_parser = { version = "=1.1.7", default-features = false, features = ["alloc"] }
 
-[dev-dependencies]
-lumink-test-support.workspace = true
-serde_json.workspace = true
-
 [lints]
 workspace = true

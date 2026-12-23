@@ -1,0 +1,89 @@
+kind = "pending"
+reason = "Compare the comment spans around annotation prefixes and trailing descriptions to determine which overlapping captures carry useful styling."
+
+[[cases]]
+input = "bindings/documentation.lua"
+changes = [
+  "-2 65..68 comment",
+  "-7 80..83 comment",
+  "-15 111..114 comment",
+  "-48 195..198 comment",
+  "-60 226..229 comment",
+  "-68 257..260 comment",
+  "-79 284..287 comment",
+  "-86 309..316 comment",
+  "-95 336..339 comment",
+  "-107 372..375 comment",
+  "-115 406..409 comment",
+  "-136 462..465 comment",
+  "-144 482..485 comment",
+  "-150 499..502 comment",
+  "-166 536..539 comment",
+  "-170 548..575 comment",
+  "-190 644..647 comment",
+  "-196 666..669 comment",
+  "-202 689..709 comment",
+  "-204 710..713 comment",
+  "-209 725..731 comment",
+  "-231 808..811 comment",
+  "-240 855..858 comment",
+  "-270 945..948 comment",
+  "-279 984..987 comment",
+  "-303 1050..1053 comment",
+  "-324 1107..1110 comment",
+  "-354 1206..1209 comment",
+  "-356 1213..1220 comment",
+  "-358 1221..1224 comment",
+  "-362 1238..1242 comment",
+  "-364 1243..1246 comment",
+  "-367 1258..1261 comment",
+  "-370 1272..1275 comment",
+  "-388 1345..1348 comment",
+  "-398 1414..1417 comment",
+  "-405 1441..1444 comment",
+  "-412 1479..1482 comment",
+  "-416 1503..1506 comment",
+]
+
+[[cases]]
+input = "examples/realistic.lua"
+changes = [
+  "-2 63..66 comment",
+  "-7 82..85 comment",
+  "-14 103..106 comment",
+  "-21 128..131 comment",
+  "-28 155..158 comment",
+  "-35 179..182 comment",
+  "-40 198..201 comment",
+  "-47 225..228 comment",
+  "-55 254..257 comment",
+  "-69 297..300 comment",
+  "-103 393..396 comment",
+  "-110 420..423 comment",
+  "-114 439..445 comment",
+  "-187 718..721 comment",
+  "-194 740..743 comment",
+  "-230 862..865 comment",
+  "-257 955..958 comment",
+  "-264 980..983 comment",
+  "-270 999..1002 comment",
+  "-272 1003..1006 comment",
+  "-278 1021..1028 comment",
+  "-388 1399..1402 comment",
+  "-406 1447..1450 comment",
+  "-411 1465..1475 comment",
+  "-566 2180..2183 comment",
+  "-573 2201..2204 comment",
+  "-578 2221..2225 comment",
+  "-599 2283..2286 comment",
+]
+
+[[cases]]
+input = "expressions/comments.lua"
+changes = [
+  "-18 227..230 comment",
+  "-27 250..253 comment",
+  "-34 274..277 comment",
+  "-41 297..300 comment",
+  "-46 314..321 comment",
+]

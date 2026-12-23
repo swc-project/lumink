@@ -1,0 +1,16 @@
+kind = "improvement"
+reason = "Keep exponent signs, digit separators and lowercase date-time separators inside the scalar so one literal receives a consistent style."
+
+[[cases]]
+input = "expressions/grammar-boundaries.toml"
+changes = [
+  "162..165 source.toml meta.array.toml -> source.toml meta.array.toml constant.numeric.float.toml",
+  "167..168 source.toml meta.array.toml constant.numeric.integer.toml -> source.toml meta.array.toml constant.numeric.float.toml",
+  "168..172 source.toml meta.array.toml -> source.toml meta.array.toml constant.numeric.float.toml",
+  "172..173 source.toml meta.array.toml constant.numeric.integer.toml -> source.toml meta.array.toml constant.numeric.float.toml",
+  "175..182 source.toml meta.array.toml -> source.toml meta.array.toml constant.numeric.float.toml",
+  "235..245 source.toml constant.other.time.date.toml -> source.toml constant.other.time.datetime.offset.toml",
+  "245..246 source.toml -> source.toml constant.other.time.datetime.offset.toml",
+  "246..256 source.toml constant.other.time.time.toml -> source.toml constant.other.time.datetime.offset.toml",
+  "256..257 source.toml -> source.toml constant.other.time.datetime.offset.toml",
+]

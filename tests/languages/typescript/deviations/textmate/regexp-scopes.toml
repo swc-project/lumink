@@ -1,0 +1,44 @@
+kind = "pending"
+reason = "Check how to preserve the grammar's regular expression scopes on delimiters, character classes and quantifiers."
+
+[[cases]]
+input = "declarations/syntax-roles.ts"
+changes = [
+  "126..127 source.ts meta.var.expr.ts string.regexp.ts -> source.ts meta.var.expr.ts",
+  "127..128 source.ts meta.var.expr.ts string.regexp.ts punctuation.definition.string.begin.ts -> source.ts meta.var.expr.ts",
+  "128..129 source.ts meta.var.expr.ts string.regexp.ts constant.other.character-class.set.regexp punctuation.definition.character-class.regexp -> source.ts meta.var.expr.ts",
+  "129..131 source.ts meta.var.expr.ts string.regexp.ts constant.other.character-class.set.regexp constant.character.escape.backslash.regexp -> source.ts meta.var.expr.ts",
+  "131..132 source.ts meta.var.expr.ts string.regexp.ts constant.other.character-class.set.regexp punctuation.definition.character-class.regexp -> source.ts meta.var.expr.ts",
+  "132..133 source.ts meta.var.expr.ts string.regexp.ts keyword.operator.quantifier.regexp -> source.ts meta.var.expr.ts",
+  "133..134 source.ts meta.var.expr.ts string.regexp.ts punctuation.definition.string.end.ts -> source.ts meta.var.expr.ts",
+  "134..136 source.ts meta.var.expr.ts string.regexp.ts keyword.other.ts -> source.ts meta.var.expr.ts",
+  "151..152 source.ts meta.var.expr.ts string.regexp.ts -> source.ts meta.var.expr.ts",
+  "152..153 source.ts meta.var.expr.ts string.regexp.ts punctuation.definition.string.begin.ts -> source.ts meta.var.expr.ts",
+  "153..154 source.ts meta.var.expr.ts string.regexp.ts -> source.ts meta.var.expr.ts",
+  "154..156 source.ts meta.var.expr.ts string.regexp.ts constant.character.escape.backslash.regexp -> source.ts meta.var.expr.ts",
+  "156..157 source.ts meta.var.expr.ts string.regexp.ts -> source.ts meta.var.expr.ts",
+  "157..158 source.ts meta.var.expr.ts string.regexp.ts punctuation.definition.string.end.ts -> source.ts meta.var.expr.ts",
+]
+
+[[cases]]
+input = "inference/lexical-witness.ts"
+changes = [
+  "272..273 source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts string.regexp.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts",
+  "273..274 source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts string.regexp.ts punctuation.definition.string.begin.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts",
+  "274..280 source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts string.regexp.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts",
+  "280..281 source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts string.regexp.ts constant.other.character-class.set.regexp punctuation.definition.character-class.regexp -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts",
+  "281..284 source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts string.regexp.ts constant.other.character-class.set.regexp constant.other.character-class.range.regexp -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts",
+  "284..285 source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts string.regexp.ts constant.other.character-class.set.regexp punctuation.definition.character-class.regexp -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts",
+  "285..286 source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts string.regexp.ts keyword.operator.quantifier.regexp -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts",
+  "286..287 source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts string.regexp.ts punctuation.definition.string.end.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts",
+  "287..289 source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts string.regexp.ts keyword.other.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts",
+]
+
+[[cases]]
+input = "library/library-foundations.ts"
+changes = [
+  "404..405 source.ts meta.var.expr.ts string.regexp.ts -> source.ts meta.var.expr.ts",
+  "405..406 source.ts meta.var.expr.ts string.regexp.ts punctuation.definition.string.begin.ts -> source.ts meta.var.expr.ts",
+  "406..410 source.ts meta.var.expr.ts string.regexp.ts -> source.ts meta.var.expr.ts",
+  "410..411 source.ts meta.var.expr.ts string.regexp.ts punctuation.definition.string.end.ts -> source.ts meta.var.expr.ts",
+]

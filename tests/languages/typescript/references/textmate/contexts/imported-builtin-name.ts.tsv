@@ -1,0 +1,25 @@
+# {"rootScope":"source.ts","source":{"sha256":"8048aeff2ee4dac33d947cd1c63b4f2d0b6d09f6e964a384c1fe17e62aaadebd","byteLength":62}}
+0	6	source.ts	meta.import.ts	keyword.control.import.ts
+6	7	source.ts	meta.import.ts
+7	8	source.ts	meta.import.ts	meta.block.ts	punctuation.definition.block.ts
+8	9	source.ts	meta.import.ts	meta.block.ts
+9	14	source.ts	meta.import.ts	meta.block.ts	variable.other.readwrite.alias.ts
+14	15	source.ts	meta.import.ts	meta.block.ts
+15	16	source.ts	meta.import.ts	meta.block.ts	punctuation.definition.block.ts
+16	17	source.ts	meta.import.ts
+17	21	source.ts	meta.import.ts	keyword.control.from.ts
+21	22	source.ts	meta.import.ts
+22	23	source.ts	meta.import.ts	string.quoted.double.ts	punctuation.definition.string.begin.ts
+23	33	source.ts	meta.import.ts	string.quoted.double.ts
+33	34	source.ts	meta.import.ts	string.quoted.double.ts	punctuation.definition.string.end.ts
+34	35	source.ts	punctuation.terminator.statement.ts
+36	41	source.ts	variable.other.readwrite.ts
+41	42	source.ts	punctuation.terminator.statement.ts
+43	48	source.ts	meta.function-call.ts	variable.other.object.ts
+48	49	source.ts	meta.function-call.ts	punctuation.accessor.ts
+49	56	source.ts	meta.function-call.ts	entity.name.function.ts
+56	57	source.ts	meta.brace.round.ts
+57	58	source.ts	meta.objectliteral.ts	punctuation.definition.block.ts
+58	59	source.ts	meta.objectliteral.ts	punctuation.definition.block.ts
+59	60	source.ts	meta.brace.round.ts
+60	61	source.ts	punctuation.terminator.statement.ts

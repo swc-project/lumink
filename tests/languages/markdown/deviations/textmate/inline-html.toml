@@ -1,0 +1,30 @@
+kind = "limitation"
+reason = "Reproducing tag and attribute stacks would require an HTML tokenizer inside Markdown. Leave the contents of HTML tags to an HTML highlighter."
+
+[[cases]]
+input = "blocks/html-block.md"
+changes = [
+  "0..1 text.html.markdown meta.tag.structure.div.start.html punctuation.definition.tag.begin.html -> text.html.markdown",
+  "1..4 text.html.markdown meta.tag.structure.div.start.html entity.name.tag.html -> text.html.markdown",
+  "4..5 text.html.markdown meta.tag.structure.div.start.html -> text.html.markdown",
+  "5..10 text.html.markdown meta.tag.structure.div.start.html meta.attribute.class.html entity.other.attribute-name.html -> text.html.markdown",
+  "10..11 text.html.markdown meta.tag.structure.div.start.html meta.attribute.class.html punctuation.separator.key-value.html -> text.html.markdown",
+  "11..12 text.html.markdown meta.tag.structure.div.start.html meta.attribute.class.html string.quoted.double.html punctuation.definition.string.begin.html -> text.html.markdown",
+  "12..15 text.html.markdown meta.tag.structure.div.start.html meta.attribute.class.html string.quoted.double.html -> text.html.markdown",
+  "15..16 text.html.markdown meta.tag.structure.div.start.html meta.attribute.class.html string.quoted.double.html punctuation.definition.string.end.html -> text.html.markdown",
+  "16..17 text.html.markdown meta.tag.structure.div.start.html punctuation.definition.tag.end.html -> text.html.markdown",
+  "38..40 text.html.markdown meta.tag.structure.div.end.html punctuation.definition.tag.begin.html -> text.html.markdown",
+  "40..43 text.html.markdown meta.tag.structure.div.end.html entity.name.tag.html -> text.html.markdown",
+  "43..44 text.html.markdown meta.tag.structure.div.end.html punctuation.definition.tag.end.html -> text.html.markdown",
+]
+
+[[cases]]
+input = "expressions/constructs.md"
+changes = [
+  "450..451 text.html.markdown meta.tag.structure.div.start.html punctuation.definition.tag.begin.html -> text.html.markdown",
+  "451..454 text.html.markdown meta.tag.structure.div.start.html entity.name.tag.html -> text.html.markdown",
+  "454..455 text.html.markdown meta.tag.structure.div.start.html punctuation.definition.tag.end.html -> text.html.markdown",
+  "459..461 text.html.markdown meta.tag.structure.div.end.html punctuation.definition.tag.begin.html -> text.html.markdown",
+  "461..464 text.html.markdown meta.tag.structure.div.end.html entity.name.tag.html -> text.html.markdown",
+  "464..465 text.html.markdown meta.tag.structure.div.end.html punctuation.definition.tag.end.html -> text.html.markdown",
+]

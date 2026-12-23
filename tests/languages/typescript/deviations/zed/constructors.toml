@@ -1,0 +1,42 @@
+kind = "improvement"
+reason = "Distinguish class constructors from methods and properties named constructor."
+
+[[cases]]
+input = "contexts/constructors.ts"
+changes = [
+  "-4 20..31 property",
+  "-5 20..31 function.method",
+  "+13 68..79 constructor",
+  "-17 68..79 property",
+  "-26 106..117 property",
+  "-27 106..117 function.method",
+  "-28 106..117 constructor",
+]
+
+[[cases]]
+input = "declarations/syntax-roles.ts"
+changes = [
+  "-4 16..27 property",
+  "-5 16..27 function.method",
+]
+
+[[cases]]
+input = "expressions/structure.ts"
+changes = [
+  "-123 263..274 property",
+  "-124 263..274 function.method",
+]
+
+[[cases]]
+input = "resolution/highlight-evidence.ts"
+changes = [
+  "-273 939..950 property",
+  "-274 939..950 function.method",
+]
+
+[[cases]]
+input = "resolution/remaining-evidence.ts"
+changes = [
+  "-155 364..375 property",
+  "-156 364..375 function.method",
+]

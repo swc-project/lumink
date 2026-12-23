@@ -1,0 +1,888 @@
+kind = "pending"
+reason = "Review which overlapping parameter, property and function captures should survive when a binding has a more specific role."
+
+[[cases]]
+input = "contexts/imported-builtin-name.ts"
+changes = [
+  "-12 49..56 property",
+]
+
+[[cases]]
+input = "contexts/mixed-library-member.ts"
+changes = [
+  "-17 56..59 property",
+  "-20 60..68 variable.parameter",
+  "-26 71..76 variable.parameter",
+]
+
+[[cases]]
+input = "contexts/projected-local-member.ts"
+changes = [
+  "-3 14..18 variable",
+  "-16 65..69 property",
+  "-24 80..87 property",
+  "+26 111..115 variable",
+  "-36 111..115 property",
+]
+
+[[cases]]
+input = "contexts/syntax-context.ts"
+changes = [
+  "-15 48..52 variable",
+  "-21 65..70 variable",
+  "-25 71..76 variable.parameter",
+  "-27 79..83 variable",
+  "-29 79..83 variable.parameter",
+  "-34 87..94 variable.parameter",
+  "-37 101..109 variable",
+  "-39 101..109 variable.parameter",
+  "+43 154..159 label",
+  "+56 192..197 label",
+  "+59 212..217 label",
+]
+
+[[cases]]
+input = "contexts/type-labels.ts"
+changes = [
+  "+4 14..17 label",
+  "-5 14..17 variable",
+  "-6 14..17 variable.parameter",
+  "+8 27..32 label",
+  "-12 27..32 variable",
+  "-13 27..32 variable.parameter",
+  "+14 46..50 label",
+  "-22 46..50 variable",
+  "-23 46..50 variable.parameter",
+]
+
+[[cases]]
+input = "declarations/agreement.ts"
+changes = [
+  "-33 173..178 variable",
+  "-37 179..184 variable.parameter",
+  "-66 278..283 variable",
+]
+
+[[cases]]
+input = "declarations/syntax-roles.ts"
+changes = [
+  "+13 48..51 label",
+  "+17 61..66 label",
+  "-17 48..51 variable",
+  "-18 48..51 variable.parameter",
+  "-24 61..66 variable",
+  "-25 61..66 variable.parameter",
+  "+27 93..98 label",
+  "-38 93..98 variable",
+  "-39 93..98 variable.parameter",
+]
+
+[[cases]]
+input = "expressions/comments-unicode.ts"
+changes = [
+  "-2 23..29 variable",
+  "-6 30..33 variable.parameter",
+]
+
+[[cases]]
+input = "expressions/contexts.ts"
+changes = [
+  "-1 9..14 variable",
+  "-5 15..20 variable.parameter",
+  "-12 30..35 variable.parameter",
+  "-34 110..115 property",
+  "-36 117..123 property",
+  "-39 127..132 property",
+]
+
+[[cases]]
+input = "expressions/structure.ts"
+changes = [
+  "-3 14..19 variable",
+  "-6 23..27 variable",
+  "-22 77..82 property",
+  "-30 90..94 property",
+  "-33 95..100 variable.parameter",
+  "+49 154..158 label",
+  "-51 115..120 variable.parameter",
+  "+53 163..168 label",
+  "-74 154..158 variable",
+  "-75 154..158 variable.parameter",
+  "-81 163..168 variable",
+  "-82 163..168 variable.parameter",
+  "-97 192..197 variable.parameter",
+  "-117 251..256 property",
+  "-128 275..280 variable.parameter",
+  "-142 311..315 property",
+  "-143 311..315 function.method",
+  "-160 352..360 function",
+  "-162 363..387 function",
+  "-165 364..369 variable.parameter",
+]
+
+[[cases]]
+input = "inference/capture-member-witness.ts"
+changes = [
+  "-7 25..28 property",
+  "-25 70..73 property",
+  "-42 122..125 property",
+  "-53 152..155 property",
+  "-58 159..162 variable",
+]
+
+[[cases]]
+input = "inference/capture-witness.ts"
+changes = [
+  "-1 9..14 variable",
+  "-5 15..20 variable.parameter",
+]
+
+[[cases]]
+input = "inference/lexical-witness.ts"
+changes = [
+  "-4 34..38 variable",
+  "-12 72..76 variable",
+  "-16 77..83 variable.parameter",
+  "-23 93..98 variable.parameter",
+  "-60 236..242 property",
+  "-64 251..257 property",
+  "-68 267..271 property",
+  "-86 328..334 variable",
+  "-89 337..341 property",
+  "-90 337..341 function.method",
+  "-97 359..363 property",
+  "-128 430..435 property",
+]
+
+[[cases]]
+input = "inference/return-shapes.ts"
+changes = [
+  "-1 9..15 variable",
+  "-10 19..23 variable.parameter",
+  "-17 28..32 variable.parameter",
+  "-30 68..74 property",
+  "-34 82..86 property",
+  "-39 103..109 property",
+  "-43 118..122 property",
+  "+44 161..167 variable",
+  "+46 169..173 variable",
+  "-57 161..167 property",
+  "-59 169..173 property",
+  "-62 178..184 variable",
+  "-73 202..210 function",
+  "-75 213..263 function",
+  "-78 214..218 variable.parameter",
+  "-89 241..246 property",
+  "-97 265..273 variable",
+]
+
+[[cases]]
+input = "inference/semantic-styles.ts"
+changes = [
+  "-3 6..13 property",
+  "-10 19..25 variable",
+  "-22 47..50 variable",
+  "-31 71..78 property",
+  "-32 71..78 function.method",
+  "-44 108..115 property",
+  "-50 128..135 variable",
+  "-54 136..141 variable.parameter",
+  "-65 169..176 variable",
+  "-72 191..197 variable",
+  "-76 201..206 variable.parameter",
+  "-81 210..217 property",
+  "-84 218..223 variable.parameter",
+  "-97 248..254 variable.parameter",
+  "-103 257..262 variable.parameter",
+  "-117 295..302 property",
+  "-125 317..323 variable",
+]
+
+[[cases]]
+input = "library/builtin-members.ts"
+changes = [
+  "-3 7..11 property",
+  "-13 24..30 property",
+  "-25 49..56 property",
+  "-35 68..77 property",
+  "-57 135..143 property",
+  "-64 154..161 property",
+  "-67 162..176 function",
+  "-69 162..167 variable.parameter",
+]
+
+[[cases]]
+input = "library/constructor-instantiation.ts"
+changes = [
+  "-10 23..26 property",
+  "-23 54..57 variable",
+  "-42 97..100 property",
+  "-47 104..112 variable",
+  "-61 156..161 variable",
+  "-66 164..167 property",
+  "-82 191..194 property",
+  "-87 197..200 property",
+  "-105 247..250 property",
+  "-106 247..250 function.method",
+  "-144 354..357 property",
+  "-149 361..367 variable",
+]
+
+[[cases]]
+input = "library/library-foundations.ts"
+changes = [
+  "-2 5..8 property",
+  "-12 21..24 property",
+  "-22 37..42 property",
+  "-30 52..55 property",
+  "-37 60..64 constant",
+  "-39 65..74 property",
+  "-46 79..90 property",
+  "-55 112..120 property",
+  "-64 132..135 property",
+  "-73 151..157 property",
+  "-76 158..164 variable",
+  "-82 168..173 property",
+  "-88 178..186 variable",
+  "-94 191..196 variable",
+  "-110 235..244 property",
+  "-116 248..259 property",
+  "-123 273..279 property",
+  "-129 283..294 property",
+  "-141 315..325 property",
+  "-157 370..380 property",
+  "-174 421..425 property",
+  "-182 441..445 property",
+  "-213 522..526 property",
+  "-226 551..556 property",
+  "-238 576..583 property",
+  "-241 584..598 function",
+  "-243 584..589 variable.parameter",
+  "-251 604..610 property",
+  "-259 626..632 variable",
+  "-263 633..637 variable.parameter",
+  "-268 641..644 property",
+  "-276 656..660 constant",
+  "-277 656..660 variable.parameter",
+  "-282 664..673 property",
+  "-295 701..705 constant",
+]
+
+[[cases]]
+input = "library/library-projections.ts"
+changes = [
+  "-18 57..64 variable",
+  "-35 109..112 property",
+  "-42 118..126 variable",
+  "-68 231..234 property",
+  "+70 279..286 function",
+  "-75 240..256 variable",
+  "-83 279..286 variable",
+  "-104 343..352 variable",
+  "-111 364..371 property",
+]
+
+[[cases]]
+input = "library/library-sequences.ts"
+changes = [
+  "-12 37..40 property",
+  "-15 41..67 function",
+  "-17 41..45 variable.parameter",
+  "-21 54..65 property",
+  "-27 69..75 property",
+  "-30 76..125 function",
+  "-33 77..81 variable.parameter",
+  "-36 83..88 variable.parameter",
+  "-39 90..93 variable.parameter",
+  "-44 102..109 property",
+  "-53 127..131 property",
+  "-64 159..162 property",
+  "-67 163..177 function",
+  "-69 163..167 variable.parameter",
+  "-81 190..196 property",
+  "-84 197..225 function",
+  "-86 197..201 variable.parameter",
+  "-90 210..220 property",
+  "-99 235..240 property",
+  "-102 241..288 function",
+  "-104 241..246 variable.parameter",
+  "-108 256..260 property",
+  "-111 261..287 function",
+  "-113 261..265 variable.parameter",
+  "-117 274..282 property",
+  "-137 336..343 property",
+  "-140 344..365 function",
+  "-142 344..348 variable.parameter",
+  "-146 357..362 property",
+  "-169 418..429 property",
+  "-186 462..468 property",
+  "-194 479..484 property",
+  "-199 487..491 property",
+  "-204 494..497 property",
+  "-207 498..523 function",
+  "-209 498..502 variable.parameter",
+  "-213 511..520 property",
+  "-259 629..632 property",
+  "-265 639..642 property",
+  "-273 657..664 property",
+  "-276 665..673 function",
+  "-311 750..753 property",
+  "-317 763..766 variable",
+  "-332 807..812 property",
+  "-359 865..872 property",
+  "-362 873..961 function",
+  "-365 874..880 variable.parameter",
+  "-368 882..885 variable.parameter",
+  "-371 887..893 variable.parameter",
+  "-377 909..912 property",
+  "-385 923..934 property",
+  "-392 947..953 property",
+  "-408 989..995 property",
+  "-415 1006..1009 property",
+  "-430 1040..1047 property",
+  "-435 1050..1054 property",
+  "-445 1069..1080 property",
+  "-452 1091..1094 property",
+  "-481 1166..1170 property",
+  "-488 1180..1183 property",
+  "-504 1223..1226 property",
+  "-507 1227..1255 function",
+  "-509 1227..1232 variable.parameter",
+  "-513 1242..1253 property",
+  "-526 1282..1285 property",
+  "-529 1286..1294 variable.parameter",
+  "-539 1304..1310 property",
+  "-549 1331..1334 property",
+  "-552 1335..1344 function",
+  "-574 1416..1421 property",
+  "-591 1459..1462 property",
+  "-600 1477..1480 property",
+  "-603 1481..1509 function",
+  "-605 1481..1486 variable.parameter",
+  "-609 1496..1507 property",
+  "-616 1522..1530 variable",
+  "-620 1531..1536 variable.parameter",
+  "-626 1549..1552 property",
+  "-632 1562..1568 property",
+  "-644 1594..1597 property",
+  "-650 1608..1614 property",
+  "-676 1704..1707 property",
+  "-679 1708..1724 function",
+  "-681 1708..1713 variable.parameter",
+  "-693 1743..1750 property",
+  "-696 1751..1779 function",
+  "-698 1751..1756 variable.parameter",
+  "-702 1766..1777 property",
+  "-785 2044..2048 property",
+  "-816 2129..2132 property",
+  "-819 2133..2147 function",
+  "-821 2133..2138 variable.parameter",
+  "-826 2149..2155 property",
+  "-829 2156..2166 function",
+  "-850 2225..2229 property",
+]
+
+[[cases]]
+input = "library/name-roles.ts"
+changes = [
+  "-5 23..29 variable",
+  "-35 151..158 variable",
+]
+
+[[cases]]
+input = "library/shape-projections.ts"
+changes = [
+  "-23 75..83 variable",
+  "-30 97..104 property",
+  "-33 105..127 function",
+  "-35 105..113 variable.parameter",
+  "-37 117..125 variable",
+  "-76 236..244 variable",
+  "-86 280..288 property",
+  "-93 311..318 property",
+  "-100 341..352 property",
+  "-107 375..381 property",
+  "-124 409..414 property",
+  "-132 430..436 variable",
+  "-143 454..459 variable.parameter",
+  "-150 464..469 variable.parameter",
+  "-156 472..473 variable.parameter",
+  "-195 549..555 variable",
+  "-206 573..578 variable.parameter",
+  "-213 589..595 variable",
+  "-218 603..741 function",
+  "-220 603..604 variable.parameter",
+]
+
+[[cases]]
+input = "modern/accessors.ts"
+changes = [
+  "-6 93..94 property",
+  "-12 115..116 property",
+  "-18 143..144 variable",
+  "-26 172..173 variable",
+]
+
+[[cases]]
+input = "modern/decorators.ts"
+changes = [
+  "-17 137..144 property",
+]
+
+[[cases]]
+input = "resolution/bindings.ts"
+changes = [
+  "-10 28..33 property",
+  "-16 38..41 property",
+  "-19 42..47 variable.parameter",
+  "-42 95..100 property",
+  "-47 112..115 property",
+  "-48 112..115 function.method",
+  "-51 116..121 variable.parameter",
+  "-78 193..200 variable",
+]
+
+[[cases]]
+input = "resolution/call-context.ts"
+changes = [
+  "-17 61..64 property",
+  "-28 98..106 property",
+  "-38 122..130 property",
+  "-44 156..160 property",
+  "-70 258..263 variable",
+  "-81 291..299 property",
+  "-92 327..335 property",
+  "-109 381..387 variable",
+  "-113 388..392 variable.parameter",
+  "-124 409..417 variable.parameter",
+  "-137 443..451 variable",
+]
+
+[[cases]]
+input = "resolution/call-results.ts"
+changes = [
+  "-5 30..35 property",
+  "-11 47..53 property",
+  "-49 153..160 variable",
+  "-56 170..177 variable",
+  "-61 180..186 property",
+  "-67 194..201 variable",
+  "-75 215..222 variable",
+  "-80 225..231 property",
+  "-94 257..260 property",
+  "-118 306..309 property",
+  "-127 323..326 property",
+  "-132 329..335 property",
+  "-142 371..376 property",
+  "-149 391..395 function",
+  "-151 398..421 function",
+  "-156 408..419 variable",
+  "-161 423..427 variable",
+]
+
+[[cases]]
+input = "resolution/callables.ts"
+changes = [
+  "-6 11..16 variable.parameter",
+  "-25 68..74 function",
+  "-27 77..101 function",
+  "-30 78..83 variable.parameter",
+  "-56 161..164 property",
+  "-71 204..209 variable",
+  "-77 214..220 variable",
+  "-84 229..240 variable",
+  "-89 244..249 variable",
+]
+
+[[cases]]
+input = "resolution/diamond-inheritance.ts"
+changes = [
+  "-4 17..25 property",
+  "-186 632..640 property",
+]
+
+[[cases]]
+input = "resolution/export-aliases.ts"
+changes = [
+  "-6 26..29 variable",
+]
+
+[[cases]]
+input = "resolution/generic-call-inference.ts"
+changes = [
+  "-5 30..35 property",
+  "-11 47..53 property",
+  "+15 83..91 function",
+  "-23 83..91 variable",
+  "-31 95..100 variable.parameter",
+  "-45 127..135 variable",
+  "-49 140..145 property",
+  "-53 152..158 property",
+  "-54 152..158 function.method",
+  "-69 195..201 property",
+  "-75 215..226 variable",
+  "-86 245..250 variable.parameter",
+  "-99 280..286 property",
+]
+
+[[cases]]
+input = "resolution/generic-constraints.ts"
+changes = [
+  "-5 33..41 property",
+  "-12 65..72 property",
+  "-19 96..105 property",
+  "-26 129..134 property",
+  "-38 172..179 property",
+  "-47 204..212 property",
+  "-56 243..247 variable",
+  "-64 271..275 variable",
+  "-80 315..322 variable",
+  "-86 338..404 function",
+  "-96 355..359 variable.parameter",
+  "-118 415..423 function",
+  "-120 426..643 function",
+  "-130 443..447 variable.parameter",
+  "-183 652..659 function",
+  "-195 688..692 variable.parameter",
+  "-249 907..912 property",
+  "-250 907..912 function.method",
+  "-260 929..933 variable.parameter",
+  "-275 975..980 variable",
+  "-286 997..1001 variable.parameter",
+]
+
+[[cases]]
+input = "resolution/generic-members.ts"
+changes = [
+  "-6 33..37 property",
+  "-22 71..76 property",
+  "-59 175..180 variable.parameter",
+  "-71 194..201 property",
+  "-93 272..280 variable",
+]
+
+[[cases]]
+input = "resolution/highlight-evidence.ts"
+changes = [
+  "-1 9..16 variable",
+  "-10 20..25 variable.parameter",
+  "-18 43..54 function",
+  "-28 82..89 variable",
+  "-34 94..109 variable",
+  "-40 123..135 variable",
+  "-49 170..174 variable",
+  "-59 204..216 variable",
+  "-64 220..233 variable",
+  "-70 247..257 variable",
+  "-74 258..266 variable.parameter",
+  "-80 269..272 variable.parameter",
+  "-96 298..308 variable",
+  "-99 309..321 function",
+  "-101 309..312 variable.parameter",
+  "-103 316..319 variable",
+  "-110 333..342 variable",
+  "-114 343..346 variable.parameter",
+  "-117 349..362 variable.parameter",
+  "-120 370..373 variable",
+  "-131 406..412 property",
+  "-140 439..443 variable",
+  "-144 459..462 property",
+  "-149 486..491 property",
+  "-152 496..499 property",
+  "-153 496..499 function.method",
+  "-165 530..534 variable",
+  "-169 550..553 property",
+  "-174 578..589 property",
+  "-180 606..614 variable",
+  "-184 615..620 variable.parameter",
+  "-213 721..724 property",
+  "-229 794..803 variable",
+  "-233 804..809 variable.parameter",
+  "+250 1094..1102 function",
+  "+260 1140..1148 function",
+  "-263 906..911 variable",
+  "-279 960..968 variable.parameter",
+  "-291 989..992 property",
+  "-292 989..992 function.method",
+  "-303 1037..1045 property",
+  "-311 1067..1076 variable",
+  "-317 1094..1102 variable",
+  "-320 1103..1108 variable.parameter",
+  "-332 1140..1148 variable",
+  "-335 1149..1154 variable.parameter",
+  "-347 1186..1194 variable",
+  "-351 1195..1200 variable.parameter",
+  "-366 1248..1256 variable",
+  "-380 1279..1282 variable.parameter",
+]
+
+[[cases]]
+input = "resolution/import-equals.ts"
+changes = [
+  "-19 112..117 property",
+  "-41 203..209 property",
+]
+
+[[cases]]
+input = "resolution/inheritance.ts"
+changes = [
+  "-5 24..28 property",
+  "-11 52..57 property",
+  "-16 71..74 property",
+  "-17 71..74 function.method",
+  "-27 105..109 variable",
+  "-32 118..125 variable",
+  "-44 153..160 variable",
+  "-49 163..166 property",
+  "-70 228..233 property",
+  "-76 240..246 property",
+  "-122 354..360 property",
+]
+
+[[cases]]
+input = "resolution/inherited-generic-instances.ts"
+changes = [
+  "-9 22..27 property",
+  "-62 194..199 property",
+]
+
+[[cases]]
+input = "resolution/inherited-signatures.ts"
+changes = [
+  "-31 107..112 variable",
+  "-40 138..141 property",
+  "-68 247..253 variable",
+  "-107 391..395 variable",
+  "-117 423..426 property",
+  "-143 544..557 variable",
+]
+
+[[cases]]
+input = "resolution/local-boundaries.ts"
+changes = [
+  "-22 76..81 variable",
+  "-26 82..91 variable.parameter",
+  "-49 153..159 variable",
+  "-59 189..195 variable",
+]
+
+[[cases]]
+input = "resolution/member-resolution.ts"
+changes = [
+  "-9 58..62 property",
+  "-15 76..82 property",
+  "-33 140..144 variable",
+  "-45 163..168 variable",
+  "-56 195..199 property",
+  "-67 219..225 property",
+  "-78 260..265 property",
+  "-83 282..287 property",
+  "-88 301..307 property",
+  "-89 301..307 function.method",
+  "-100 331..334 variable",
+  "-108 348..351 variable",
+  "-113 354..360 property",
+  "-120 371..379 function",
+  "-122 382..390 function",
+  "-133 409..417 property",
+  "-137 422..430 property",
+  "-139 432..438 property",
+  "-140 432..438 function.method",
+  "-157 488..496 property",
+]
+
+[[cases]]
+input = "resolution/merged-facets.ts"
+changes = [
+  "-20 101..114 variable",
+  "-43 217..222 property",
+  "-65 330..338 property",
+  "-73 354..364 variable",
+  "-90 449..454 property",
+]
+
+[[cases]]
+input = "resolution/merged.ts"
+changes = [
+  "-4 19..24 property",
+]
+
+[[cases]]
+input = "resolution/modifiers.ts"
+changes = [
+  "-6 50..55 property",
+  "-13 76..82 property",
+  "-37 173..179 property",
+  "-44 232..238 variable",
+  "-50 244..250 variable",
+]
+
+[[cases]]
+input = "resolution/object-members.ts"
+changes = [
+  "-5 25..28 property",
+  "-6 25..28 function.method",
+  "-18 65..70 property",
+  "-19 65..70 function.method",
+  "-36 117..120 property",
+  "-51 177..182 property",
+]
+
+[[cases]]
+input = "resolution/object-spread.ts"
+changes = [
+  "-5 30..35 property",
+  "-11 47..53 property",
+  "-43 141..147 property",
+  "-52 170..176 property",
+  "-53 170..176 function.method",
+  "-64 202..208 property",
+  "-106 381..387 property",
+  "-119 437..443 property",
+  "-136 503..507 property",
+  "-148 522..527 property",
+]
+
+[[cases]]
+input = "resolution/remaining-evidence.ts"
+changes = [
+  "-1 9..15 variable",
+  "-9 21..24 property",
+  "-15 35..41 property",
+  "-24 63..66 property",
+  "-28 74..80 property",
+  "+30 109..112 variable",
+  "-41 109..112 property",
+  "-44 117..123 variable",
+  "-57 154..160 variable",
+  "-69 188..194 variable",
+  "-76 203..206 function",
+  "-78 209..237 function",
+  "-81 210..214 variable.parameter",
+  "-92 231..235 variable",
+  "-98 239..242 function",
+  "-100 245..267 function",
+  "-102 245..253 variable.parameter",
+  "-104 257..265 variable",
+  "-119 299..302 property",
+  "-136 328..334 variable.parameter",
+  "-161 383..387 variable.parameter",
+  "-169 406..414 variable.parameter",
+  "-194 461..465 variable",
+  "-204 481..486 variable",
+  "+208 781..786 function",
+  "-209 495..520 function",
+  "-211 495..501 variable.parameter",
+  "+216 816..825 function",
+  "-226 550..564 property",
+  "-260 679..682 property",
+  "-267 704..711 property",
+  "-278 749..752 property",
+  "-286 781..786 variable",
+  "-296 816..825 variable",
+  "-299 826..831 variable.parameter",
+  "-307 843..848 variable",
+  "-308 843..848 variable.parameter",
+  "-318 883..888 variable",
+  "-325 896..905 variable",
+  "-351 996..999 property",
+  "-368 1059..1064 property",
+  "-376 1080..1083 property",
+  "-377 1080..1083 function.method",
+  "-384 1100..1106 variable",
+  "-388 1107..1112 variable.parameter",
+]
+
+[[cases]]
+input = "resolution/structural-composition.ts"
+changes = [
+  "-5 36..42 property",
+  "-11 54..58 property",
+  "-22 97..103 property",
+  "-28 115..120 property",
+  "-96 393..396 property",
+  "-113 464..472 variable",
+  "-127 514..522 property",
+  "-136 537..546 property",
+]
+
+[[cases]]
+input = "resolution/type-name-spaces.ts"
+changes = [
+  "-16 86..90 variable",
+  "+26 123..130 function",
+  "-29 123..130 variable",
+  "-40 153..160 variable",
+  "-47 170..174 variable",
+  "-84 322..329 variable",
+  "-117 457..461 property",
+  "-123 473..477 property",
+  "-124 473..477 function.method",
+  "-127 478..483 variable.parameter",
+  "-135 495..500 variable",
+  "-136 495..500 variable.parameter",
+]
+
+[[cases]]
+input = "resolution/unicode.ts"
+changes = [
+  "-2 6..12 function",
+  "-4 15..35 function",
+  "-7 16..19 variable.parameter",
+  "-16 37..43 variable",
+]
+
+[[cases]]
+input = "variants/jsx-semantic.jsx"
+changes = [
+  "-9 39..44 property",
+  "-13 57..66 variable",
+  "+15 69..74 variable",
+  "-17 69..74 property",
+  "-18 69..74 variable.parameter",
+  "-25 88..92 variable",
+  "-35 102..106 variable",
+  "-48 125..134 variable",
+  "-69 173..182 variable",
+  "-94 235..244 variable",
+]
+
+[[cases]]
+input = "variants/jsx-structure.jsx"
+changes = [
+  "-9 20..24 variable",
+  "-30 69..71 variable",
+  "-31 69..71 constant",
+  "-35 72..76 property",
+]
+
+[[cases]]
+input = "variants/sample.js"
+changes = [
+  "-2 16..21 variable",
+  "-6 22..26 variable.parameter",
+  "-16 59..64 variable",
+  "-26 91..96 property",
+  "-30 105..110 property",
+]
+
+[[cases]]
+input = "variants/sample.jsx"
+changes = [
+  "-1 9..13 variable",
+  "-5 14..19 variable.parameter",
+  "-11 31..34 variable",
+  "-35 80..83 variable",
+  "-48 102..106 variable",
+]
+
+[[cases]]
+input = "variants/sample.tsx"
+changes = [
+  "-4 18..22 property",
+  "-11 42..46 variable",
+  "-15 47..52 variable.parameter",
+  "-25 71..74 variable",
+  "-49 120..123 variable",
+  "-62 142..146 variable",
+]

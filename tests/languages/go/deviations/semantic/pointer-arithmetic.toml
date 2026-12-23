@@ -1,0 +1,13 @@
+kind = "pending"
+reason = "Check why multiplication marks a result numeric when the dereferenced operand is a struct. The operands are known locally."
+
+[[cases]]
+input = "expressions/edges.go"
+changes = [
+  "+40 225..232 variable.definition.number",
+  "-40 225..232 variable.definition",
+  "+49 265..272 variable.number",
+  "-49 265..272 variable",
+  "+61 340..347 variable.number",
+  "-61 340..347 variable",
+]

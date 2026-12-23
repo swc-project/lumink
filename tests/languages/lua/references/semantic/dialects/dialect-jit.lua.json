@@ -1,0 +1,70 @@
+{
+  "sourceHash": "f1b6460c8826da34616d236bded037eaf470b39e93177aea25b7569727ae2d71",
+  "positionEncoding": "utf-16",
+  "runtime": "LuaJIT",
+  "legend": {
+    "tokenModifiers": [
+      "declaration",
+      "definition",
+      "readonly",
+      "static",
+      "deprecated",
+      "abstract",
+      "async",
+      "modification",
+      "documentation",
+      "defaultLibrary",
+      "global"
+    ],
+    "tokenTypes": [
+      "namespace",
+      "type",
+      "class",
+      "enum",
+      "interface",
+      "struct",
+      "typeParameter",
+      "parameter",
+      "variable",
+      "property",
+      "enumMember",
+      "event",
+      "function",
+      "method",
+      "macro",
+      "keyword",
+      "modifier",
+      "comment",
+      "string",
+      "number",
+      "regexp",
+      "operator",
+      "decorator"
+    ]
+  },
+  "result": {
+    "data": [
+      0, 0, 63, 17, 0,
+      1, 6, 3, 8, 1,
+      0, 6, 7, 12, 512,
+      1, 6, 4, 8, 1,
+      0, 7, 3, 8, 512,
+      0, 4, 4, 13, 0,
+      1, 6, 7, 8, 1,
+      1, 6, 8, 8, 1,
+      1, 6, 9, 8, 1,
+      1, 6, 7, 8, 1,
+      1, 15, 7, 12, 1,
+      1, 11, 6, 12, 512,
+      2, 7, 3, 8, 512,
+      0, 4, 7, 9, 0,
+      0, 9, 4, 8, 0,
+      0, 6, 7, 8, 0,
+      0, 9, 8, 8, 0,
+      0, 10, 9, 8, 0,
+      0, 11, 7, 8, 0,
+      0, 9, 7, 12, 0,
+      0, 8, 3, 8, 0
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+kind = "limitation"
+reason = "Go package names can differ from their import paths. Without loading packages, guessing those names can misclassify references and shadowing."
+
+[[cases]]
+input = "expressions/heap.go"
+changes = [
+  "-17 801..805 namespace",
+]
+
+[[cases]]
+input = "expressions/slices.go"
+changes = [
+  "-7 263..266 namespace",
+  "-8 275..279 namespace",
+  "+138 1957..1960 variable",
+  "-144 1957..1960 namespace",
+  "+180 2395..2398 parameter.definition.signature",
+  "-186 2395..2398 parameter.definition.shadowing.signature",
+  "+1401 14719..14723 variable",
+  "-1407 14719..14723 namespace",
+]
+
+[[cases]]
+input = "identifiers/import-roles.go"
+changes = [
+  "+16 238..246 variable",
+  "-16 238..246 namespace",
+]

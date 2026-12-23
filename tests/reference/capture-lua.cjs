@@ -6,9 +6,8 @@ const { execFileSync } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
 const { Client } = require('./lib/lsp.cjs');
 const { decode, tokenTypes, tokenModifiers } = require('./lib/semantic.cjs');
-const { sha256, write, writeJson, json, argumentsFor, single } = require('./lib/files.cjs');
+const { sha256, write, writeJson } = require('./lib/files.cjs');
 
-const directory = path.resolve(__dirname, '../../languages/lua/tests/inputs');
 function runtime(name) {
   if (name === 'dialect-jit') return 'LuaJIT';
   const dialect = /^dialect-5([1-4])$/u.exec(name);
@@ -57,7 +56,8 @@ function verifyServer(server) {
   assert.deepEqual(actual, Object.keys(provenance.builtin_templates_sha256).sort());
 }
 
-async function capture(server, name, timeout, output, sourcePath) {
+async function capture(server, sourcePath, destination) {
+  const name = path.basename(sourcePath, '.lua');
   const source = fs.readFileSync(sourcePath, 'utf8');
   const settings = configuration(runtime(name));
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), `lumink-luals-${name}-`));
@@ -67,7 +67,7 @@ async function capture(server, name, timeout, output, sourcePath) {
   writeJson(path.join(project, '.luarc.json'), settings);
   const command = [server, '--locale=en-US', `--logpath=${temporary}/log`, `--metapath=${temporary}/meta`];
   const client = new Client(command, {
-    cwd: project, timeout, env: Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('LLS_'))),
+    cwd: project, timeout: 120000, env: Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('LLS_'))),
     onRequest: message => {
       if (message.method !== 'workspace/configuration') return;
       return message.params.items.map(item => {
@@ -116,7 +116,7 @@ async function capture(server, name, timeout, output, sourcePath) {
     validate(record, source, name);
     await client.stop();
     assert.equal(Buffer.concat(client.stderr).length, 0, 'LuaLS wrote stderr');
-    require('./lib/snapshot.cjs').semantic(path.join(output, name + '.lua.json'), Buffer.from(source),
+    require('./lib/snapshot.cjs').semantic(destination, Buffer.from(source),
       initialization.result.capabilities.semanticTokensProvider.legend, semantic.message.result, {runtime: runtime(name)});
   } finally {
     try { if (!client.exit) await client.stop(); }
@@ -124,14 +124,4 @@ async function capture(server, name, timeout, output, sourcePath) {
   }
 }
 
-async function main() {
-  const args = argumentsFor(process.argv.slice(2), { values: ['server', 'output'] });
-  const server = single(args, 'server');
-  if (!server) throw new Error('usage: capture-lua.cjs --server BINARY [--output DIR] [SOURCE ...]');
-  const binary = fs.realpathSync(server);
-  verifyServer(binary);
-  const output = single(args, 'output', path.join(directory, '../snapshots/luals'));
-  const sources = args.sources.length ? args.sources : fs.readdirSync(directory).sort().filter(file => file.endsWith('.lua')).map(file => path.join(directory, file));
-  for (const file of sources) await capture(binary, path.basename(file, '.lua'), 120000, output, file);
-}
-main().catch(error => { console.error(error); process.exitCode = 1; });
+module.exports = { capture, verifyServer };

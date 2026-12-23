@@ -1,7 +1,0 @@
----
-source: languages/rust/tests/conformance/zed_conformance.rs
-expression: syntax
----
-557 bytes; 554 agree; 3 differ
-77..78	base	comment.doc	"\n"
-268..270	string	string.escape	"\\q"

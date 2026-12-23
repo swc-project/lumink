@@ -1,7 +1,0 @@
----
-source: languages/graphql/tests/conformance/zed_conformance.rs
----
-56..79 string → comment "\"\"\"description\nbody\n\"\"\""
-120..147 string → comment "\"\"\"description\n    body\n\"\"\""
-192..223 string → comment "\"\"\"description\n    body\n    \"\"\""
-251..286 string → comment "\"\"\"first 😀\nsecond\r\nthird\rfour\"\"\""

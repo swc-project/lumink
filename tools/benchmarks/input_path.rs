@@ -4,6 +4,14 @@ use std::path::{Path, PathBuf};
 
 pub fn resolve(language: &str, upstream_path: &str, sha256: &str) -> PathBuf {
     assert!(sha256.len() == 64 && sha256.bytes().all(|byte| byte.is_ascii_hexdigit()));
+    checked_in(language, upstream_path).unwrap_or_else(|| {
+        Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../target/benchmark-inputs")
+            .join(sha256)
+    })
+}
+
+pub fn checked_in(language: &str, upstream_path: &str) -> Option<PathBuf> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     if matches!(language, "dart" | "go") {
         let source = root
@@ -18,14 +26,11 @@ pub fn resolve(language: &str, upstream_path: &str, sha256: &str) -> PathBuf {
             "missing {language} fixture {}",
             source.display()
         );
-        return source;
+        return Some(source);
     }
     let fixture = root
         .join("fixtures")
         .join(language)
         .join(upstream_path.rsplit('/').next().unwrap());
-    if fixture.is_file() {
-        return fixture;
-    }
-    root.join("../../target/benchmark-inputs").join(sha256)
+    fixture.is_file().then_some(fixture)
 }

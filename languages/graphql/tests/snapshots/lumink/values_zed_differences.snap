@@ -1,7 +1,0 @@
----
-source: languages/graphql/tests/conformance/zed_conformance.rs
-expression: "compare(source, reference, errors)"
----
-118..122 base → variable "$ids"
-159..163 base → constant.builtin "null"
-243..254 base → string " tail\n  \"\"\""

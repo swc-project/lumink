@@ -1,0 +1,18 @@
+kind = "improvement"
+reason = "End continued comment tokens at the last character on each line so clients can map them to source bytes without clamping LuaLS's overlong lengths."
+
+[[cases]]
+input = "bindings/syntax-roles.lua"
+changes = [
+  "-1 59..77 comment utf16-length=9997",
+  "+1 59..77 comment",
+]
+
+[[cases]]
+input = "expressions/comments.lua"
+changes = [
+  "-8 179..195 comment utf16-length=9995",
+  "+8 179..195 comment",
+  "-9 196..219 comment utf16-length=9999",
+  "+9 196..219 comment",
+]

@@ -1,0 +1,67 @@
+# {"rootScope":"source.go","source":{"sha256":"8fa89823f66ba2dc8b7a9c895e8a613ae47e765f434792a2cdc76ed07ee42483","byteLength":256}}
+0	7	source.go	keyword.package.go
+7	8	source.go
+8	15	source.go	entity.name.type.package.go
+17	23	source.go	keyword.control.import.go
+23	24	source.go
+24	25	source.go	punctuation.definition.imports.begin.bracket.round.go
+26	30	source.go
+30	35	source.go	variable.other.import.go
+35	36	source.go
+36	37	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+37	54	source.go	string.quoted.double.go	entity.name.import.go
+54	55	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+56	60	source.go
+60	61	source.go	variable.other.import.go
+61	62	source.go
+62	63	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+63	86	source.go	string.quoted.double.go	entity.name.import.go
+86	87	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+88	92	source.go
+92	93	source.go	punctuation.other.period.go
+93	94	source.go
+94	95	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+95	110	source.go	string.quoted.double.go	entity.name.import.go
+110	111	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+112	116	source.go
+116	117	source.go	string.quoted.double.go	punctuation.definition.string.begin.go
+117	137	source.go	string.quoted.double.go	entity.name.import.go
+137	138	source.go	string.quoted.double.go	punctuation.definition.string.end.go
+139	140	source.go	punctuation.definition.imports.end.bracket.round.go
+142	146	source.go	keyword.type.go
+146	147	source.go
+147	153	source.go	entity.name.type.go
+153	154	source.go
+154	160	source.go	keyword.struct.go
+160	161	source.go
+161	162	source.go	punctuation.definition.begin.bracket.curly.go
+163	167	source.go
+167	172	source.go	entity.name.type.go
+172	173	source.go	punctuation.other.period.go
+173	181	source.go	entity.name.type.go
+182	186	source.go
+186	187	source.go	keyword.operator.address.go
+187	195	source.go	entity.name.type.go
+195	196	source.go	punctuation.other.period.go
+196	200	source.go	entity.name.type.go
+201	202	source.go	punctuation.definition.end.bracket.curly.go
+204	208	source.go	keyword.function.go
+208	209	source.go
+209	212	source.go	entity.name.function.go
+212	213	source.go	punctuation.definition.begin.bracket.round.go
+213	214	source.go	punctuation.definition.end.bracket.round.go
+214	215	source.go
+215	216	source.go	punctuation.definition.begin.bracket.curly.go
+217	221	source.go
+221	226	source.go	variable.other.go
+226	227	source.go	punctuation.other.period.go
+227	231	source.go	entity.name.function.support.go
+231	232	source.go	punctuation.definition.begin.bracket.round.go
+232	233	source.go	punctuation.definition.end.bracket.round.go
+234	238	source.go
+238	246	source.go	variable.other.go
+246	247	source.go	punctuation.other.period.go
+247	251	source.go	entity.name.function.support.go
+251	252	source.go	punctuation.definition.begin.bracket.round.go
+252	253	source.go	punctuation.definition.end.bracket.round.go
+254	255	source.go	punctuation.definition.end.bracket.curly.go

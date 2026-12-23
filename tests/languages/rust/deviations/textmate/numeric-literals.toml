@@ -1,0 +1,14 @@
+kind = "pending"
+reason = "Compare the scopes of the mantissa, exponent and decimal point, including a trailing dot."
+
+[[cases]]
+input = "expressions/literals.rs"
+changes = [
+  "673..674 source.rust constant.numeric.decimal.rust constant.numeric.decimal.exponent.mantissa.rust -> source.rust constant.numeric.decimal.rust",
+  "674..675 source.rust constant.numeric.decimal.rust constant.numeric.decimal.exponent.mantissa.rust punctuation.separator.dot.decimal.rust -> source.rust constant.numeric.decimal.rust punctuation.separator.dot.decimal.rust",
+  "675..677 source.rust constant.numeric.decimal.rust constant.numeric.decimal.exponent.mantissa.rust -> source.rust constant.numeric.decimal.rust",
+  "679..680 source.rust constant.numeric.decimal.rust -> source.rust constant.numeric.decimal.rust constant.numeric.decimal.exponent.mantissa.rust",
+  "685..686 source.rust constant.numeric.decimal.rust constant.numeric.decimal.exponent.mantissa.rust -> source.rust constant.numeric.decimal.rust",
+  "688..689 source.rust constant.numeric.decimal.rust -> source.rust constant.numeric.decimal.rust constant.numeric.decimal.exponent.mantissa.rust",
+  "794..795 source.rust keyword.operator.access.dot.rust -> source.rust constant.numeric.decimal.rust punctuation.separator.dot.decimal.rust",
+]

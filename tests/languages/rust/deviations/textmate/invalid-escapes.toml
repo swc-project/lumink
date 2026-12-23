@@ -1,0 +1,33 @@
+kind = "pending"
+reason = "Verify which escapes are invalid for each literal kind and how much of the escape should receive the invalid scope."
+
+[[cases]]
+input = "bindings/roles.rs"
+changes = [
+  "3609..3610 source.rust string.quoted.double.c.rust constant.character.escape.rust constant.character.escape.backslash.rust -> source.rust string.quoted.double.rust invalid.illegal.escape.rust",
+  "3610..3611 source.rust string.quoted.double.c.rust constant.character.escape.rust -> source.rust string.quoted.double.rust invalid.illegal.escape.rust",
+]
+
+[[cases]]
+input = "expressions/literals.rs"
+changes = [
+  "352..353 source.rust string.quoted.double.rust constant.character.escape.rust constant.character.escape.backslash.rust -> source.rust string.quoted.double.rust invalid.illegal.escape.rust",
+  "353..354 source.rust string.quoted.double.rust constant.character.escape.rust -> source.rust string.quoted.double.rust invalid.illegal.escape.rust",
+  "354..355 source.rust string.quoted.double.rust constant.character.escape.rust constant.character.escape.backslash.rust -> source.rust string.quoted.double.rust invalid.illegal.escape.rust",
+  "355..356 source.rust string.quoted.double.rust constant.character.escape.rust -> source.rust string.quoted.double.rust invalid.illegal.escape.rust",
+  "356..358 source.rust string.quoted.double.rust -> source.rust string.quoted.double.rust invalid.illegal.escape.rust",
+]
+
+[[cases]]
+input = "expressions/recovery.rs"
+changes = [
+  "70..71 source.rust string.quoted.double.rust constant.character.escape.rust constant.character.escape.backslash.rust -> source.rust string.quoted.double.rust invalid.illegal.escape.rust",
+  "71..72 source.rust string.quoted.double.rust constant.character.escape.rust -> source.rust string.quoted.double.rust invalid.illegal.escape.rust",
+]
+
+[[cases]]
+input = "recovery/recovery.rs"
+changes = [
+  "268..269 source.rust string.quoted.double.rust constant.character.escape.rust constant.character.escape.backslash.rust -> source.rust string.quoted.double.rust invalid.illegal.escape.rust",
+  "269..270 source.rust string.quoted.double.rust constant.character.escape.rust -> source.rust string.quoted.double.rust invalid.illegal.escape.rust",
+]

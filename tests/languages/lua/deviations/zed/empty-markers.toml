@@ -1,0 +1,22 @@
+kind = "improvement"
+reason = "Omit zero-width recovery markers so every capture selects text and remains a valid input to the renderer."
+
+[[cases]]
+input = "expressions/comments.lua"
+changes = [
+  "-8 119..119 comment",
+  "-10 136..136 comment",
+]
+
+[[cases]]
+input = "expressions/recovery.lua"
+changes = [
+  "-23 171..171 punctuation.bracket",
+  "-37 237..237 keyword.control",
+]
+
+[[cases]]
+input = "recovery/recovery.lua"
+changes = [
+  "-45 313..313 keyword.control",
+]

@@ -1,0 +1,192 @@
+kind = "pending"
+reason = "Check which keyword and built-in captures are missing for void, undefined and contextual keywords in expressions and type positions."
+
+[[cases]]
+input = "contexts/syntax-context.ts"
+changes = [
+  "-5 14..18 keyword",
+]
+
+[[cases]]
+input = "declarations/control-and-type-query.ts"
+changes = [
+  "-10 40..47 keyword",
+]
+
+[[cases]]
+input = "inference/capture-member-witness.ts"
+changes = [
+  "-15 36..40 keyword",
+]
+
+[[cases]]
+input = "inference/lexical-witness.ts"
+changes = [
+  "+162 624..633 variable",
+  "-181 563..567 boolean",
+  "-189 585..589 keyword",
+  "-199 624..633 constant.builtin",
+]
+
+[[cases]]
+input = "inference/return-shapes.ts"
+changes = [
+  "syntax +73 254..263 variable",
+  "syntax -95 254..263 constant.builtin",
+]
+
+[[cases]]
+input = "library/constructor-instantiation.ts"
+changes = [
+  "-31 64..68 keyword",
+  "-73 171..175 keyword",
+  "-133 317..321 keyword",
+]
+
+[[cases]]
+input = "library/library-foundations.ts"
+changes = [
+  "-199 485..494 constant.builtin",
+]
+
+[[cases]]
+input = "library/library-projections.ts"
+changes = [
+  "-12 33..37 keyword",
+]
+
+[[cases]]
+input = "library/library-sequences.ts"
+changes = [
+  "-474 1145..1154 constant.builtin",
+  "-764 1979..1988 constant.builtin",
+]
+
+[[cases]]
+input = "library/shape-projections.ts"
+changes = [
+  "-11 32..36 keyword",
+  "-57 179..183 keyword",
+  "-183 509..513 keyword",
+]
+
+[[cases]]
+input = "modern/accessors.ts"
+changes = [
+  "+5 84..92 keyword",
+  "+9 106..114 keyword",
+  "+14 134..142 keyword",
+  "-17 134..142 property",
+  "+19 163..171 keyword",
+  "-25 163..171 property",
+]
+
+[[cases]]
+input = "resolution/call-context.ts"
+changes = [
+  "-15 53..57 keyword",
+  "-36 114..118 keyword",
+  "-132 425..429 keyword",
+]
+
+[[cases]]
+input = "resolution/call-results.ts"
+changes = [
+  "-18 57..61 keyword",
+]
+
+[[cases]]
+input = "resolution/diamond-inheritance.ts"
+changes = [
+  "-12 33..37 keyword",
+]
+
+[[cases]]
+input = "resolution/generic-call-inference.ts"
+changes = [
+  "-18 57..61 keyword",
+]
+
+[[cases]]
+input = "resolution/generic-constraints.ts"
+changes = [
+  "syntax +130 631..640 variable",
+  "syntax -177 631..640 constant.builtin",
+  "syntax +184 873..882 variable",
+  "syntax -241 873..882 constant.builtin",
+]
+
+[[cases]]
+input = "resolution/generic-members.ts"
+changes = [
+  "-69 186..190 keyword",
+]
+
+[[cases]]
+input = "resolution/highlight-evidence.ts"
+changes = [
+  "-88 280..284 keyword",
+  "-92 289..293 keyword",
+  "-287 976..980 keyword",
+]
+
+[[cases]]
+input = "resolution/inheritance.ts"
+changes = [
+  "-83 250..254 keyword",
+]
+
+[[cases]]
+input = "resolution/inherited-generic-instances.ts"
+changes = [
+  "-27 73..77 keyword",
+]
+
+[[cases]]
+input = "resolution/inherited-signatures.ts"
+changes = [
+  "-10 27..31 keyword",
+]
+
+[[cases]]
+input = "resolution/member-resolution.ts"
+changes = [
+  "-22 86..90 keyword",
+]
+
+[[cases]]
+input = "resolution/modifiers.ts"
+changes = [
+  "-20 86..90 keyword",
+]
+
+[[cases]]
+input = "resolution/object-spread.ts"
+changes = [
+  "-18 57..61 keyword",
+  "-143 511..515 keyword",
+  "-155 531..535 keyword",
+]
+
+[[cases]]
+input = "resolution/remaining-evidence.ts"
+changes = [
+  "-89 222..226 keyword",
+  "-144 342..346 keyword",
+  "syntax +253 962..971 variable",
+  "syntax -344 962..971 constant.builtin",
+  "-358 1003..1007 keyword",
+  "-395 1124..1133 constant.builtin",
+]
+
+[[cases]]
+input = "resolution/structural-composition.ts"
+changes = [
+  "-90 374..378 keyword",
+]
+
+[[cases]]
+input = "resolution/type-name-spaces.ts"
+changes = [
+  "-68 263..267 keyword",
+]

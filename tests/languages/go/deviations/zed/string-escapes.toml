@@ -1,0 +1,15 @@
+kind = "improvement"
+reason = "Emit individual escapes inside quoted Go literals so themes can select them."
+
+[[cases]]
+input = "expressions/literals.go"
+changes = [
+  "+29 262..268 string.escape",
+]
+
+[[cases]]
+input = "identifiers/roles.go"
+changes = [
+  "syntax +193 699..701 string.escape",
+  "combined +211 699..701 string.escape",
+]

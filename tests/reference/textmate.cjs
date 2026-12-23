@@ -4,6 +4,7 @@ const { capture, formatTsv } = require('./capture-vscode.cjs');
 const { sha256, write } = require('./lib/files.cjs');
 
 const scopes = {
+  dart: 'source.dart',
   go: 'source.go',
   graphql: 'source.graphql',
   lua: 'source.lua',
@@ -21,6 +22,7 @@ const scopes = {
   yml: 'source.yaml',
 };
 const grammarHashes = {
+  dart: 'c3493d9bed2b338e16b05f4c241e8aa2626c3edf0e3625ef5f06edbfe4a1f518',
   graphql: '163350abd98686f1a0c8abfd1c882f2356d480872701a18eab7a1aeb49f694f1',
   toml: '535d51829eee1b852589f501344d88348aa0b8a630285406f004cc51de656a33',
 };
@@ -38,22 +40,19 @@ async function textmate(language, inputs, names, output) {
   const root = process.env.VSCODE_APP;
   if (!root) throw new Error('set VSCODE_APP to the Visual Studio Code application resources directory');
   const revision = JSON.parse(fs.readFileSync(path.join(root, 'product.json'))).commit;
-  const expectedRevision = language === 'yaml'
-    ? 'fd90a6deb021003d28f232fd2199a70348aa3d28'
-    : 'c4453f8ea430795f941c1b2ff6c9321135a74a02';
+  const expectedRevision = '5333c1dd678257d8b3d71cbd683e0923ad2d3d0d';
   if (revision !== expectedRevision) throw new Error('unexpected VS Code revision ' + revision);
   const extensions = path.join(root, 'extensions');
   const extension = language === 'yaml'
     ? [path.join(extensions, 'yaml')]
     : fs.readdirSync(extensions).sort().map(name => path.join(extensions, name))
       .filter(dir => fs.existsSync(path.join(dir, 'package.json')));
-  async function captureFile(name, profile = name) {
-    const scope = scopes[path.extname(profile).slice(1)];
-    if (!scope) throw new Error('unknown TextMate root for ' + profile);
+  async function captureFile(name) {
+    const scope = scopes[path.extname(name).slice(1)];
+    if (!scope) throw new Error('unknown TextMate root for ' + name);
     const result = await capture({ scope, input: path.join(inputs, name), extension, grammar });
-    write(path.join(output, profile + '.tsv'), formatTsv(result));
+    write(path.join(output, name + '.tsv'), formatTsv(result));
   }
   for (const name of names) await captureFile(name);
-  if (language === 'typescript') await captureFile('variants/jsx-structure.jsx', 'variants/jsx-structure.tsx');
 }
 module.exports = { textmate };

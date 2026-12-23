@@ -1,0 +1,158 @@
+kind = "pending"
+reason = "Check how generic brackets, path separators and compound operators are split and when the query emits an additional operator capture."
+
+[[cases]]
+input = "bindings/roles.rs"
+changes = [
+  "-46 237..238 operator",
+  "-56 255..256 operator",
+  "-73 334..335 operator",
+  "-76 336..337 operator",
+  "-119 511..512 operator",
+  "-122 513..514 operator",
+  "-156 641..642 operator",
+  "-166 659..660 operator",
+  "-169 667..668 operator",
+  "-174 672..673 operator",
+  "-249 978..979 operator",
+  "-252 981..982 operator",
+  "-256 993..994 operator",
+  "-261 999..1000 operator",
+  "-329 1270..1271 operator",
+  "-334 1276..1277 operator",
+  "-422 1550..1551 operator",
+  "-429 1556..1557 operator",
+  "-454 1608..1609 operator",
+  "-464 1624..1625 operator",
+  "-620 2317..2318 operator",
+  "-625 2323..2324 operator",
+  "-666 2489..2490 operator",
+  "-671 2495..2496 operator",
+]
+
+[[cases]]
+input = "examples/realistic.rs"
+changes = [
+  "-95 504..505 operator",
+  "-100 507..508 operator",
+  "-123 581..582 operator",
+  "-128 584..585 operator",
+  "-136 605..606 operator",
+  "-141 608..609 operator",
+  "-155 652..653 operator",
+  "-160 655..656 operator",
+  "-198 769..770 operator",
+  "-203 772..773 operator",
+  "-206 780..781 operator",
+  "-211 783..784 operator",
+  "-339 1243..1244 operator",
+  "-344 1246..1247 operator",
+  "-824 3120..3121 operator",
+  "-834 3145..3146 operator",
+  "-857 3217..3218 operator",
+  "-867 3242..3243 operator",
+  "-870 3249..3250 operator",
+  "-875 3261..3262 operator",
+  "-1062 3968..3969 operator",
+  "-1071 3981..3982 operator",
+  "-1141 4259..4260 operator",
+  "-1146 4262..4263 operator",
+]
+
+[[cases]]
+input = "expressions/attributes.rs"
+changes = [
+  "+7 21..22 punctuation.delimiter",
+  "+8 22..23 punctuation.delimiter",
+  "-10 21..23 punctuation.delimiter",
+  "+21 63..64 punctuation.delimiter",
+  "+22 64..65 punctuation.delimiter",
+  "-29 63..65 punctuation.delimiter",
+  "+30 91..92 punctuation.delimiter",
+  "+31 92..93 punctuation.delimiter",
+  "-41 91..93 punctuation.delimiter",
+]
+
+[[cases]]
+input = "expressions/coordinates.rs"
+changes = [
+  "-6 46..47 operator",
+  "-11 49..50 operator",
+]
+
+[[cases]]
+input = "expressions/declarations.rs"
+changes = [
+  "-38 124..125 operator",
+  "-52 146..147 operator",
+  "-74 195..196 operator",
+  "-77 197..198 operator",
+  "-95 235..236 operator",
+  "-100 238..239 operator",
+  "-136 338..339 operator",
+  "-150 360..361 operator",
+  "-153 368..369 operator",
+  "-162 377..378 operator",
+  "-197 460..461 operator",
+  "-208 479..480 operator",
+  "-221 506..507 operator",
+  "-224 509..510 operator",
+  "-245 571..572 operator",
+  "-251 578..579 operator",
+  "-276 645..646 operator",
+  "-284 660..661 operator",
+  "-290 675..676 operator",
+  "-297 683..684 operator",
+]
+
+[[cases]]
+input = "expressions/macros.rs"
+changes = [
+  "+20 162..163 operator",
+  "+21 163..164 operator",
+  "-23 162..164 operator",
+  "+38 229..230 operator",
+  "-38 229..231 operator",
+  "+39 230..231 operator",
+  "-48 267..269 operator",
+  "+50 267..268 operator",
+  "+51 268..269 operator",
+  "-71 378..380 operator",
+  "+76 378..379 operator",
+  "+77 379..380 operator",
+  "-124 543..544 operator",
+  "-129 546..547 operator",
+  "-221 881..882 operator",
+  "-224 883..884 operator",
+  "-236 914..915 operator",
+  "-241 920..921 operator",
+  "+268 1093..1094 punctuation.delimiter",
+  "+269 1094..1095 punctuation.delimiter",
+  "-294 1093..1095 punctuation.delimiter",
+]
+
+[[cases]]
+input = "expressions/patterns-calls.rs"
+changes = [
+  "-17 64..66 operator",
+  "+20 64..65 operator",
+  "+21 65..66 operator",
+  "-24 82..84 punctuation.delimiter",
+  "+28 82..83 punctuation.delimiter",
+  "+29 83..84 punctuation.delimiter",
+  "-41 122..123 operator",
+  "-44 125..126 operator",
+  "-122 357..358 operator",
+  "-125 361..362 operator",
+  "-128 364..365 operator",
+  "-130 365..366 operator",
+]
+
+[[cases]]
+input = "expressions/recovery.rs"
+changes = [
+  "-53 157..158 operator",
+  "+58 188..189 punctuation.bracket",
+  "-60 163..164 operator",
+  "-74 188..189 operator",
+]

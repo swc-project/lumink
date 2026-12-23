@@ -1,0 +1,80 @@
+kind = "improvement"
+reason = "Skip empty markup markers so every capture can style a nonempty range of the source."
+
+[[cases]]
+input = "blocks/fenced-code-info.md"
+changes = [
+  "-2 8..8 punctuation.markup",
+  "-4 23..23 punctuation.markup",
+]
+
+[[cases]]
+input = "blocks/html-block.md"
+changes = [
+  "-0 18..18 punctuation.markup",
+  "-1 38..38 punctuation.markup",
+]
+
+[[cases]]
+input = "blocks/list-fenced-code.md"
+changes = [
+  "-2 7..7 punctuation.markup",
+]
+
+[[cases]]
+input = "blocks/list-markers.md"
+changes = [
+  "-6 23..23 punctuation.markup",
+]
+
+[[cases]]
+input = "coordinates/fenced-code-crlf.md"
+changes = [
+  "-2 7..7 punctuation.markup",
+  "-4 23..23 punctuation.markup",
+]
+
+[[cases]]
+input = "expressions/boundaries.md"
+changes = [
+  "-17 143..143 punctuation.markup",
+  "-40 338..338 punctuation.markup",
+  "-42 349..349 punctuation.markup",
+]
+
+[[cases]]
+input = "expressions/constructs.md"
+changes = [
+  "-33 235..235 punctuation.markup",
+  "-40 294..294 punctuation.markup",
+  "-42 306..306 punctuation.markup",
+]
+
+[[cases]]
+input = "expressions/extensions.md"
+changes = [
+  "-6 32..32 punctuation.markup",
+  "-11 137..137 punctuation.markup",
+  "-13 141..141 punctuation.markup",
+]
+
+[[cases]]
+input = "expressions/guest.md"
+changes = [
+  "-2 8..8 punctuation.markup",
+  "-4 23..23 punctuation.markup",
+]
+
+[[cases]]
+input = "expressions/unicode-crlf.md"
+changes = [
+  "-13 74..74 punctuation.markup",
+  "-16 88..88 punctuation.markup",
+  "-18 96..96 punctuation.markup",
+]
+
+[[cases]]
+input = "recovery/unclosed-fence.md"
+changes = [
+  "-2 7..7 punctuation.markup",
+]

@@ -6,7 +6,7 @@ const { execFileSync } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
 const { Client } = require('./lib/lsp.cjs');
 const { decode } = require('./lib/semantic.cjs');
-const { write, argumentsFor, single } = require('./lib/files.cjs');
+const { write } = require('./lib/files.cjs');
 
 async function capture(server, sourcePath, destination) {
   const bytes = fs.readFileSync(sourcePath);
@@ -57,27 +57,9 @@ async function capture(server, sourcePath, destination) {
   }
 }
 
-async function main() {
-  const options = argumentsFor(process.argv.slice(2), { values: ['server', 'source', 'output'] });
-  const binary = single(options, 'server');
-  if (!binary) throw new Error('usage: capture-toml.cjs --server TOMBI [--output DIR] [--source FILE] [FILE ...]');
-  const server = path.resolve(binary);
+function verifyServer(server) {
   const version = execFileSync(server, ['--version'], { encoding: 'utf8' }).trim();
   assert.ok(version.startsWith('tombi 1.10.0 '), `unexpected Tombi version: ${version}`);
-  const directory = path.resolve(__dirname, '../../languages/toml/tests/inputs');
-  const sources = [...options.sources, ...(options.source ?? []).map(file => path.resolve(file))];
-  if (!sources.length) {
-    for (const group of ['', 'boundaries']) {
-      const folder = path.join(directory, group);
-      sources.push(...fs.readdirSync(folder).sort().filter(file => file.endsWith('.toml')).map(file => path.join(folder, file)));
-    }
-  }
-  const output = path.resolve(single(options, 'output', path.join(directory, '../snapshots/tombi')));
-  for (const source of sources) {
-    const relative = path.relative(directory, source);
-    const name = relative.startsWith('..') ? path.basename(source) : relative;
-    await capture(server, source, path.join(output, name + '.json'));
-  }
 }
 
-main().catch(error => { console.error(error); process.exitCode = 1; });
+module.exports = { capture, verifyServer };

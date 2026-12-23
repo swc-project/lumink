@@ -1,0 +1,22 @@
+kind = "pending"
+reason = "Check the enclosing scopes of JSX tags, attributes and expressions, including embedded text and whitespace."
+
+[[cases]]
+input = "variants/jsx-semantic.jsx"
+changes = [
+  "67..68 source.js.jsx meta.function.js.jsx meta.parameters.js.jsx meta.parameter.object-binding-pattern.js.jsx punctuation.definition.binding-pattern.object.js.jsx -> source.js.jsx meta.function.js.jsx meta.parameters.js.jsx punctuation.definition.block.js.jsx",
+  "68..69 source.js.jsx meta.function.js.jsx meta.parameters.js.jsx meta.parameter.object-binding-pattern.js.jsx -> source.js.jsx meta.function.js.jsx meta.parameters.js.jsx",
+  "69..74 source.js.jsx meta.function.js.jsx meta.parameters.js.jsx meta.parameter.object-binding-pattern.js.jsx variable.parameter.js.jsx -> source.js.jsx meta.function.js.jsx meta.parameters.js.jsx variable.other.readwrite.js.jsx",
+  "74..75 source.js.jsx meta.function.js.jsx meta.parameters.js.jsx meta.parameter.object-binding-pattern.js.jsx -> source.js.jsx meta.function.js.jsx meta.parameters.js.jsx",
+  "75..76 source.js.jsx meta.function.js.jsx meta.parameters.js.jsx meta.parameter.object-binding-pattern.js.jsx punctuation.definition.binding-pattern.object.js.jsx -> source.js.jsx meta.function.js.jsx meta.parameters.js.jsx punctuation.definition.block.js.jsx",
+  "87..88 source.js.jsx meta.function.js.jsx meta.block.js.jsx meta.tag.without-attributes.js.jsx punctuation.definition.tag.begin.js.jsx -> source.js.jsx meta.function.js.jsx meta.block.js.jsx meta.tag.js.jsx punctuation.definition.tag.begin.js.jsx",
+  "88..92 source.js.jsx meta.function.js.jsx meta.block.js.jsx meta.tag.without-attributes.js.jsx entity.name.tag.js.jsx -> source.js.jsx meta.function.js.jsx meta.block.js.jsx meta.tag.js.jsx entity.name.tag.js.jsx",
+  "92..93 source.js.jsx meta.function.js.jsx meta.block.js.jsx meta.tag.without-attributes.js.jsx punctuation.definition.tag.end.js.jsx -> source.js.jsx meta.function.js.jsx meta.block.js.jsx meta.tag.js.jsx punctuation.definition.tag.end.js.jsx",
+  "93..94 source.js.jsx meta.function.js.jsx meta.block.js.jsx meta.tag.without-attributes.js.jsx meta.jsx.children.js.jsx punctuation.section.embedded.begin.js.jsx -> source.js.jsx meta.function.js.jsx meta.block.js.jsx meta.tag.js.jsx meta.jsx.children.js.jsx punctuation.section.embedded.begin.js.jsx",
+  "94..99 source.js.jsx meta.function.js.jsx meta.block.js.jsx meta.tag.without-attributes.js.jsx meta.jsx.children.js.jsx meta.embedded.expression.js.jsx variable.other.readwrite.js.jsx -> source.js.jsx meta.function.js.jsx meta.block.js.jsx meta.tag.js.jsx meta.jsx.children.js.jsx meta.embedded.expression.js.jsx variable.other.readwrite.js.jsx",
+  "99..100 source.js.jsx meta.function.js.jsx meta.block.js.jsx meta.tag.without-attributes.js.jsx meta.jsx.children.js.jsx punctuation.section.embedded.end.js.jsx -> source.js.jsx meta.function.js.jsx meta.block.js.jsx meta.tag.js.jsx meta.jsx.children.js.jsx punctuation.section.embedded.end.js.jsx",
+  "100..102 source.js.jsx meta.function.js.jsx meta.block.js.jsx meta.tag.without-attributes.js.jsx punctuation.definition.tag.begin.js.jsx -> source.js.jsx meta.function.js.jsx meta.block.js.jsx meta.tag.js.jsx punctuation.definition.tag.begin.js.jsx",
+  "102..106 source.js.jsx meta.function.js.jsx meta.block.js.jsx meta.tag.without-attributes.js.jsx entity.name.tag.js.jsx -> source.js.jsx meta.function.js.jsx meta.block.js.jsx meta.tag.js.jsx entity.name.tag.js.jsx",
+  "106..107 source.js.jsx meta.function.js.jsx meta.block.js.jsx meta.tag.without-attributes.js.jsx punctuation.definition.tag.end.js.jsx -> source.js.jsx meta.function.js.jsx meta.block.js.jsx meta.tag.js.jsx punctuation.definition.tag.end.js.jsx",
+  "164..168 source.js.jsx meta.var.expr.js.jsx meta.tag.js.jsx meta.jsx.children.js.jsx meta.embedded.expression.js.jsx constant.language.boolean.true.js.jsx -> source.js.jsx meta.var.expr.js.jsx meta.tag.js.jsx meta.jsx.children.js.jsx meta.embedded.expression.js.jsx constant.language.boolean.js.jsx",
+]

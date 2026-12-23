@@ -1,0 +1,58 @@
+kind = "pending"
+reason = "Check which LuaCATS field, parameter and type names need captures from the injected annotation query and which currently receive extra variable captures."
+
+[[cases]]
+input = "bindings/documentation.lua"
+changes = [
+  "+8 97..102 variable",
+  "+16 131..137 variable",
+  "+49 206..211 variable",
+  "-58 221..225 type",
+  "+60 244..249 variable",
+  "+80 301..307 type",
+  "+83 310..316 variable",
+  "+84 310..316 type",
+  "+139 492..496 variable",
+  "+145 509..518 variable",
+  "+183 654..658 variable",
+  "+184 654..658 type.builtin",
+  "+190 676..682 variable",
+  "+267 993..998 variable",
+  "+268 993..998 type",
+  "-281 993..998 keyword.type",
+  "+367 1360..1377 variable",
+]
+
+[[cases]]
+input = "examples/realistic.lua"
+changes = [
+  "+7 92..94 variable",
+  "+14 113..120 variable",
+  "+21 138..146 variable",
+  "+28 165..169 variable",
+  "+39 208..216 variable",
+  "+46 235..242 variable",
+  "+54 264..271 variable",
+  "+56 272..277 variable",
+  "+57 272..277 type",
+  "-58 272..277 keyword.type",
+  "+69 307..318 variable",
+  "+71 319..324 variable",
+  "+72 319..324 type",
+  "-72 319..324 keyword.type",
+  "+104 403..411 variable",
+  "+186 728..732 variable",
+  "+193 750..758 variable",
+  "+229 872..876 variable",
+  "+256 965..972 variable",
+  "+383 1409..1416 variable",
+  "+559 2190..2192 variable",
+]
+
+[[cases]]
+input = "expressions/comments.lua"
+changes = [
+  "+24 260..265 variable",
+  "-25 245..249 type",
+  "+31 284..289 variable",
+]

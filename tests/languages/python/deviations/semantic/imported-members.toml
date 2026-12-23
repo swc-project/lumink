@@ -1,0 +1,13 @@
+kind = "limitation"
+reason = "Resolving standard-library classes and methods would require Python stubs or a maintained symbol catalog. Keep the single-file adapter independent of a Python installation."
+
+[[cases]]
+input = "identifiers/fixture.py"
+changes = [
+  "+3 123..131 variable",
+  "-3 123..131 class.defaultLibrary",
+  "+17 297..302 property",
+  "-17 297..302 method",
+  "+40 581..585 property",
+  "-40 581..585 class",
+]

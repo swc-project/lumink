@@ -1,0 +1,47 @@
+kind = "limitation"
+reason = "Loading dependencies to recover promoted methods and imported function signatures would make single-file highlighting depend on the package graph."
+
+[[cases]]
+input = "expressions/heap.go"
+changes = [
+  "+58 1786..1789 function",
+  "-59 1786..1789 method.signature",
+  "+90 1992..1995 function",
+  "-91 1992..1995 method.signature",
+  "+106 2211..2214 function",
+  "-107 2211..2214 method.signature",
+  "+110 2224..2228 function",
+  "-111 2224..2228 method.signature",
+  "+132 2432..2435 function",
+  "-133 2432..2435 method.signature",
+  "+140 2459..2463 function",
+  "-141 2459..2463 method.signature",
+  "+173 2895..2898 function",
+  "-174 2895..2898 method.signature",
+  "+199 3005..3009 function",
+  "-200 3005..3009 method.signature",
+  "+204 3035..3039 function",
+  "-205 3035..3039 method.signature",
+  "+254 3255..3259 function",
+  "-255 3255..3259 method.signature",
+  "+264 3321..3325 function",
+  "-265 3321..3325 method.signature",
+  "+269 3351..3355 function",
+  "-270 3351..3355 method.signature",
+]
+
+[[cases]]
+input = "expressions/inventory.go"
+changes = [
+  "+212 1459..1463 function",
+  "-212 1459..1463 function.signature",
+]
+
+[[cases]]
+input = "expressions/slices.go"
+changes = [
+  "+139 1961..1968 function",
+  "-145 1961..1968 function.signature",
+  "+1402 14724..14727 function",
+  "-1408 14724..14727 function.signature",
+]

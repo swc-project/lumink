@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Keep the locally declared method on the known side of an intersection after destructuring an unresolved import."
+
+[[cases]]
+input = "contexts/projected-local-member.ts"
+changes = [
+  "+6 134..141 method",
+]

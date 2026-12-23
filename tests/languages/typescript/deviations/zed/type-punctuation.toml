@@ -1,0 +1,675 @@
+kind = "pending"
+reason = "Check which separator and operator captures should be retained alongside more specific punctuation roles in types and expressions."
+
+[[cases]]
+input = "contexts/mixed-library-member.ts"
+changes = [
+  "-4 21..22 punctuation.delimiter",
+  "-14 52..53 punctuation.delimiter",
+  "-22 68..69 punctuation.delimiter",
+  "-28 76..77 punctuation.delimiter",
+  "-36 96..97 punctuation.delimiter",
+  "-47 129..130 punctuation.delimiter",
+  "-51 146..147 operator",
+]
+
+[[cases]]
+input = "contexts/projected-local-member.ts"
+changes = [
+  "-13 61..62 punctuation.delimiter",
+  "-18 69..70 punctuation.delimiter",
+  "-21 76..77 operator",
+  "-28 89..90 punctuation.delimiter",
+]
+
+[[cases]]
+input = "contexts/type-labels.ts"
+changes = [
+  "-8 17..18 punctuation.delimiter",
+  "-14 32..33 punctuation.delimiter",
+  "-17 33..34 punctuation.delimiter",
+  "-25 50..51 punctuation.delimiter",
+  "-35 77..78 operator",
+  "-38 79..80 operator",
+  "-57 120..121 operator",
+  "-60 122..123 operator",
+  "-81 171..172 operator",
+  "-84 173..174 operator",
+]
+
+[[cases]]
+input = "declarations/agreement.ts"
+changes = [
+  "-39 184..185 punctuation.delimiter",
+  "-44 193..194 punctuation.delimiter",
+]
+
+[[cases]]
+input = "declarations/syntax-roles.ts"
+changes = [
+  "-20 51..52 punctuation.delimiter",
+  "-27 66..67 punctuation.delimiter",
+  "-41 98..99 punctuation.delimiter",
+]
+
+[[cases]]
+input = "expressions/comments-unicode.ts"
+changes = [
+  "-8 33..34 punctuation.delimiter",
+]
+
+[[cases]]
+input = "expressions/contexts.ts"
+changes = [
+  "-7 20..21 punctuation.delimiter",
+  "-17 40..41 punctuation.delimiter",
+]
+
+[[cases]]
+input = "expressions/structure.ts"
+changes = [
+  "-16 69..70 operator",
+  "-19 71..72 operator",
+  "-23 82..83 punctuation.delimiter",
+  "-26 83..84 punctuation.delimiter",
+  "-35 100..101 punctuation.delimiter",
+  "-40 104..105 punctuation.delimiter",
+  "-44 111..112 operator",
+  "-47 113..114 operator",
+  "-53 120..121 punctuation.delimiter",
+  "-58 124..125 punctuation.delimiter",
+  "-67 147..148 operator",
+  "-70 149..150 operator",
+  "-77 158..159 punctuation.delimiter",
+  "-83 168..169 punctuation.delimiter",
+  "-86 169..170 punctuation.delimiter",
+  "-99 197..198 punctuation.delimiter",
+  "-110 234..235 operator",
+  "-113 236..237 operator",
+  "-119 256..257 punctuation.delimiter",
+  "-130 280..281 punctuation.delimiter",
+  "-147 317..318 punctuation.delimiter",
+  "-167 369..370 punctuation.delimiter",
+]
+
+[[cases]]
+input = "inference/capture-member-witness.ts"
+changes = [
+  "-4 21..22 punctuation.delimiter",
+  "-9 28..29 punctuation.delimiter",
+  "-22 66..67 punctuation.delimiter",
+  "-27 73..74 punctuation.delimiter",
+  "-36 107..108 punctuation.delimiter",
+]
+
+[[cases]]
+input = "inference/capture-witness.ts"
+changes = [
+  "-7 20..21 punctuation.delimiter",
+]
+
+[[cases]]
+input = "inference/lexical-witness.ts"
+changes = [
+  "-18 83..84 punctuation.delimiter",
+  "-121 422..423 operator",
+  "-124 424..425 operator",
+  "-130 435..436 punctuation.delimiter",
+  "-141 457..458 operator",
+  "-144 461..462 operator",
+  "-147 468..469 operator",
+  "-149 469..470 operator",
+]
+
+[[cases]]
+input = "inference/return-shapes.ts"
+changes = [
+  "-3 15..16 operator",
+  "-6 17..18 operator",
+  "-12 23..24 punctuation.delimiter",
+  "-19 32..33 punctuation.delimiter",
+  "-80 218..219 punctuation.delimiter",
+  "-86 237..238 punctuation.delimiter",
+  "-93 252..253 punctuation.delimiter",
+]
+
+[[cases]]
+input = "inference/semantic-styles.ts"
+changes = [
+  "-56 141..142 punctuation.delimiter",
+  "-78 206..207 punctuation.delimiter",
+  "-86 223..224 punctuation.delimiter",
+  "-91 233..234 punctuation.delimiter",
+  "-99 254..255 punctuation.delimiter",
+  "-105 262..263 punctuation.delimiter",
+]
+
+[[cases]]
+input = "library/builtin-members.ts"
+changes = [
+  "-46 103..104 punctuation.delimiter",
+  "-49 118..119 operator",
+  "-52 125..126 operator",
+]
+
+[[cases]]
+input = "library/constructor-instantiation.ts"
+changes = [
+  "-4 17..18 operator",
+  "-7 19..20 operator",
+  "-14 28..29 punctuation.delimiter",
+  "-25 57..58 operator",
+  "-32 68..69 operator",
+  "-63 161..162 operator",
+  "-70 169..170 punctuation.delimiter",
+  "-75 177..178 operator",
+  "-99 241..242 operator",
+  "-102 243..244 operator",
+  "-110 252..253 punctuation.delimiter",
+  "-127 310..311 operator",
+  "-134 321..322 operator",
+]
+
+[[cases]]
+input = "library/library-foundations.ts"
+changes = [
+  "-104 220..221 punctuation.delimiter",
+  "-151 350..351 punctuation.delimiter",
+  "-192 472..473 punctuation.delimiter",
+  "-197 483..484 operator",
+  "-265 637..638 punctuation.delimiter",
+  "-270 644..645 punctuation.delimiter",
+  "-279 660..661 punctuation.delimiter",
+  "-284 673..674 punctuation.delimiter",
+  "-304 739..740 punctuation.delimiter",
+]
+
+[[cases]]
+input = "library/library-projections.ts"
+changes = [
+  "-20 64..65 operator",
+  "-25 81..82 operator",
+  "-52 159..160 punctuation.delimiter",
+  "-55 172..173 operator",
+  "-60 189..190 operator",
+  "-87 288..289 punctuation.delimiter",
+  "-94 313..314 punctuation.delimiter",
+  "-97 325..326 operator",
+  "-101 340..341 operator",
+]
+
+[[cases]]
+input = "library/library-sequences.ts"
+changes = [
+  "-4 19..20 punctuation.delimiter",
+  "-157 387..388 punctuation.delimiter",
+  "-223 543..544 operator",
+  "-226 545..546 operator",
+  "-230 558..559 operator",
+  "-235 568..569 operator",
+  "-243 596..597 punctuation.delimiter",
+  "-246 604..605 operator",
+  "-249 608..609 operator",
+  "-252 615..616 operator",
+  "-254 616..617 operator",
+  "-288 701..702 punctuation.delimiter",
+  "-291 706..707 operator",
+  "-296 718..719 operator",
+  "-299 725..726 operator",
+  "-301 726..727 operator",
+  "-341 833..834 punctuation.delimiter",
+  "-344 838..839 operator",
+  "-349 850..851 operator",
+  "-352 857..858 operator",
+  "-354 858..859 operator",
+  "-462 1121..1122 punctuation.delimiter",
+  "-465 1131..1132 operator",
+  "-468 1135..1136 operator",
+  "-471 1142..1143 operator",
+  "-476 1154..1155 operator",
+  "-498 1209..1210 punctuation.delimiter",
+  "-523 1278..1279 punctuation.delimiter",
+  "-531 1294..1295 punctuation.delimiter",
+  "-536 1300..1301 punctuation.delimiter",
+  "-541 1310..1311 punctuation.delimiter",
+  "-565 1380..1381 punctuation.delimiter",
+  "-583 1444..1445 punctuation.delimiter",
+  "-588 1455..1456 operator",
+  "-593 1462..1463 punctuation.delimiter",
+  "-622 1536..1537 punctuation.delimiter",
+  "-628 1552..1553 punctuation.delimiter",
+  "-634 1568..1569 punctuation.delimiter",
+  "-640 1581..1582 operator",
+  "-646 1597..1598 punctuation.delimiter",
+  "-652 1614..1615 punctuation.delimiter",
+  "-718 1825..1826 operator",
+  "-721 1835..1836 operator",
+  "-724 1846..1847 operator",
+  "-727 1857..1858 operator",
+  "-730 1868..1869 operator",
+  "-733 1880..1881 operator",
+  "-736 1891..1892 operator",
+  "-739 1905..1906 operator",
+  "-742 1916..1917 operator",
+  "-750 1949..1950 punctuation.delimiter",
+  "-762 1977..1978 operator",
+  "-771 2011..2012 punctuation.delimiter",
+  "-794 2067..2068 punctuation.delimiter",
+  "-797 2082..2083 operator",
+  "-800 2088..2089 operator",
+  "-840 2191..2192 punctuation.delimiter",
+]
+
+[[cases]]
+input = "library/shape-projections.ts"
+changes = [
+  "-4 23..24 punctuation.delimiter",
+  "-47 151..152 punctuation.delimiter",
+  "-88 288..289 punctuation.delimiter",
+  "-95 318..319 punctuation.delimiter",
+  "-102 352..353 punctuation.delimiter",
+  "-109 381..382 punctuation.delimiter",
+  "-117 401..402 operator",
+  "-120 403..404 operator",
+  "-126 414..415 punctuation.delimiter",
+  "-134 436..437 operator",
+  "-139 452..453 operator",
+  "-145 459..460 punctuation.delimiter",
+  "-152 469..470 punctuation.delimiter",
+  "-158 473..474 punctuation.delimiter",
+  "-168 491..492 punctuation.delimiter",
+  "-171 496..497 operator",
+  "-177 501..502 operator",
+  "-186 514..515 punctuation.delimiter",
+  "-197 555..556 operator",
+  "-202 571..572 operator",
+  "-208 578..579 punctuation.delimiter",
+]
+
+[[cases]]
+input = "modern/accessors.ts"
+changes = [
+  "-8 94..95 punctuation.delimiter",
+  "-20 144..145 punctuation.delimiter",
+]
+
+[[cases]]
+input = "modern/decorators.ts"
+changes = [
+  "-7 107..108 punctuation.delimiter",
+]
+
+[[cases]]
+input = "resolution/bindings.ts"
+changes = [
+  "-3 13..14 operator",
+  "-6 15..16 operator",
+  "-12 33..34 punctuation.delimiter",
+  "-21 47..48 punctuation.delimiter",
+  "-26 51..52 punctuation.delimiter",
+  "-29 56..57 operator",
+  "-32 58..59 operator",
+  "-53 121..122 punctuation.delimiter",
+  "-56 126..127 operator",
+  "-59 133..134 operator",
+]
+
+[[cases]]
+input = "resolution/call-context.ts"
+changes = [
+  "-12 51..52 punctuation.delimiter",
+  "-19 64..65 punctuation.delimiter",
+  "-30 106..107 punctuation.delimiter",
+  "-40 130..131 punctuation.delimiter",
+  "-46 160..161 punctuation.delimiter",
+  "-56 196..197 punctuation.delimiter",
+  "-64 240..241 punctuation.delimiter",
+  "-115 392..393 punctuation.delimiter",
+  "-126 417..418 punctuation.delimiter",
+]
+
+[[cases]]
+input = "resolution/call-results.ts"
+changes = [
+  "-7 35..36 punctuation.delimiter",
+  "-15 55..56 punctuation.delimiter",
+  "-28 90..91 punctuation.delimiter",
+  "-36 108..109 punctuation.delimiter",
+  "-45 142..143 punctuation.delimiter",
+  "-88 249..250 operator",
+  "-91 251..252 operator",
+  "-98 262..263 punctuation.delimiter",
+  "-107 287..288 punctuation.delimiter",
+  "-110 292..293 operator",
+  "-113 299..300 operator",
+]
+
+[[cases]]
+input = "resolution/callables.ts"
+changes = [
+  "-8 16..17 punctuation.delimiter",
+  "-19 56..57 punctuation.delimiter",
+  "-32 83..84 punctuation.delimiter",
+  "-53 157..158 operator",
+  "-58 164..165 punctuation.delimiter",
+  "-67 195..196 punctuation.delimiter",
+]
+
+[[cases]]
+input = "resolution/diamond-inheritance.ts"
+changes = [
+  "-6 25..26 punctuation.delimiter",
+  "-180 619..620 punctuation.delimiter",
+]
+
+[[cases]]
+input = "resolution/generic-call-inference.ts"
+changes = [
+  "-7 35..36 punctuation.delimiter",
+  "-15 55..56 punctuation.delimiter",
+  "-24 91..92 operator",
+  "-27 93..94 operator",
+  "-33 100..101 punctuation.delimiter",
+  "-38 104..105 punctuation.delimiter",
+  "-77 226..227 operator",
+  "-82 243..244 operator",
+  "-88 250..251 punctuation.delimiter",
+]
+
+[[cases]]
+input = "resolution/generic-constraints.ts"
+changes = [
+  "-7 41..42 punctuation.delimiter",
+  "-14 72..73 punctuation.delimiter",
+  "-21 105..106 punctuation.delimiter",
+  "-28 134..135 punctuation.delimiter",
+  "-39 179..180 punctuation.delimiter",
+  "-42 180..181 punctuation.delimiter",
+  "-74 296..297 operator",
+  "-87 338..339 operator",
+  "-92 353..354 operator",
+  "-98 359..360 punctuation.delimiter",
+  "-106 381..382 punctuation.delimiter",
+  "-111 397..398 punctuation.delimiter",
+  "-121 426..427 operator",
+  "-126 441..442 operator",
+  "-132 447..448 punctuation.delimiter",
+  "-142 489..490 punctuation.delimiter",
+  "-149 525..526 punctuation.delimiter",
+  "-170 606..607 punctuation.delimiter",
+  "-175 629..630 punctuation.delimiter",
+  "-186 671..672 operator",
+  "-191 686..687 operator",
+  "-197 692..693 punctuation.delimiter",
+  "-206 731..732 punctuation.delimiter",
+  "-213 766..767 punctuation.delimiter",
+  "-234 848..849 punctuation.delimiter",
+  "-239 871..872 punctuation.delimiter",
+  "-251 912..913 operator",
+  "-256 927..928 operator",
+  "-262 933..934 punctuation.delimiter",
+  "-277 980..981 operator",
+  "-282 995..996 operator",
+  "-288 1001..1002 punctuation.delimiter",
+]
+
+[[cases]]
+input = "resolution/generic-members.ts"
+changes = [
+  "-8 37..38 punctuation.delimiter",
+  "-16 63..64 operator",
+  "-19 65..66 operator",
+  "-24 76..77 punctuation.delimiter",
+  "-33 103..104 punctuation.delimiter",
+  "-36 108..109 operator",
+  "-39 123..124 operator",
+  "-51 166..167 operator",
+  "-54 168..169 operator",
+  "-61 180..181 punctuation.delimiter",
+  "-66 184..185 punctuation.delimiter",
+  "-73 201..202 punctuation.delimiter",
+  "-82 231..232 punctuation.delimiter",
+  "-85 244..245 operator",
+  "-88 259..260 operator",
+]
+
+[[cases]]
+input = "resolution/highlight-evidence.ts"
+changes = [
+  "-3 16..17 operator",
+  "-6 18..19 operator",
+  "-12 25..26 punctuation.delimiter",
+  "-76 266..267 punctuation.delimiter",
+  "-82 272..273 punctuation.delimiter",
+  "-186 620..621 punctuation.delimiter",
+  "-189 627..628 operator",
+  "-235 809..810 punctuation.delimiter",
+  "-238 818..819 operator",
+  "-248 835..836 punctuation.delimiter",
+  "-281 968..969 punctuation.delimiter",
+  "-322 1108..1109 punctuation.delimiter",
+  "-327 1117..1118 punctuation.delimiter",
+  "-337 1154..1155 punctuation.delimiter",
+  "-342 1163..1164 punctuation.delimiter",
+  "-353 1200..1201 punctuation.delimiter",
+  "-356 1209..1210 operator",
+  "-381 1282..1283 punctuation.delimiter",
+  "-386 1291..1292 punctuation.delimiter",
+]
+
+[[cases]]
+input = "resolution/inheritance.ts"
+changes = [
+  "-63 211..212 operator",
+  "-66 213..214 operator",
+  "-72 233..234 punctuation.delimiter",
+  "-80 248..249 punctuation.delimiter",
+  "-89 274..275 operator",
+  "-92 276..277 operator",
+  "-96 292..293 operator",
+  "-99 294..295 operator",
+  "-107 318..319 punctuation.delimiter",
+  "-110 325..326 operator",
+  "-113 332..333 operator",
+]
+
+[[cases]]
+input = "resolution/inherited-generic-instances.ts"
+changes = [
+  "-3 14..15 operator",
+  "-6 16..17 operator",
+  "-11 27..28 punctuation.delimiter",
+  "-21 66..67 operator",
+  "-28 77..78 operator",
+  "-37 110..111 operator",
+  "-40 117..118 operator",
+  "-48 145..146 punctuation.delimiter",
+  "-56 176..177 punctuation.delimiter",
+]
+
+[[cases]]
+input = "resolution/inherited-signatures.ts"
+changes = [
+  "-7 25..26 punctuation.delimiter",
+  "-25 91..92 punctuation.delimiter",
+  "-42 141..142 punctuation.delimiter",
+  "-62 224..225 punctuation.delimiter",
+  "-85 298..299 punctuation.delimiter",
+  "-102 371..372 punctuation.delimiter",
+  "-137 512..513 punctuation.delimiter",
+]
+
+[[cases]]
+input = "resolution/local-boundaries.ts"
+changes = [
+  "-28 91..92 punctuation.delimiter",
+  "-41 135..136 operator",
+  "-44 137..138 operator",
+]
+
+[[cases]]
+input = "resolution/member-resolution.ts"
+changes = [
+  "-11 62..63 punctuation.delimiter",
+  "-19 84..85 punctuation.delimiter",
+  "-43 161..162 punctuation.delimiter",
+]
+
+[[cases]]
+input = "resolution/merged-facets.ts"
+changes = [
+  "-67 338..339 punctuation.delimiter",
+  "-100 496..497 punctuation.delimiter",
+]
+
+[[cases]]
+input = "resolution/merged.ts"
+changes = [
+  "-6 24..25 punctuation.delimiter",
+  "-23 92..93 punctuation.delimiter",
+]
+
+[[cases]]
+input = "resolution/modifiers.ts"
+changes = [
+  "-8 55..56 punctuation.delimiter",
+  "-17 84..85 punctuation.delimiter",
+  "-27 122..123 punctuation.delimiter",
+]
+
+[[cases]]
+input = "resolution/object-spread.ts"
+changes = [
+  "-7 35..36 punctuation.delimiter",
+  "-15 55..56 punctuation.delimiter",
+  "-25 86..87 punctuation.delimiter",
+  "-140 509..510 punctuation.delimiter",
+  "-145 518..519 operator",
+  "-152 529..530 punctuation.delimiter",
+  "-162 564..565 punctuation.delimiter",
+]
+
+[[cases]]
+input = "resolution/recovery.ts"
+changes = [
+  "-6 21..22 punctuation.delimiter",
+]
+
+[[cases]]
+input = "resolution/recursive-generic.ts"
+changes = [
+  "-6 17..18 operator",
+  "-19 53..54 operator",
+  "-26 75..76 operator",
+]
+
+[[cases]]
+input = "resolution/remaining-evidence.ts"
+changes = [
+  "-6 17..18 punctuation.delimiter",
+  "-11 24..25 punctuation.delimiter",
+  "-17 41..42 punctuation.delimiter",
+  "-83 214..215 punctuation.delimiter",
+  "-112 284..285 operator",
+  "-115 286..287 operator",
+  "-121 302..303 punctuation.delimiter",
+  "-128 321..322 operator",
+  "-131 323..324 operator",
+  "-138 334..335 punctuation.delimiter",
+  "-149 358..359 operator",
+  "-152 360..361 operator",
+  "-163 387..388 punctuation.delimiter",
+  "-170 414..415 punctuation.delimiter",
+  "-173 415..416 punctuation.delimiter",
+  "-176 425..426 operator",
+  "-179 430..431 operator",
+  "-182 432..433 operator",
+  "-184 433..434 operator",
+  "-196 465..466 operator",
+  "-199 472..473 operator",
+  "-228 564..565 punctuation.delimiter",
+  "-236 594..595 punctuation.delimiter",
+  "-262 682..683 punctuation.delimiter",
+  "-269 711..712 punctuation.delimiter",
+  "-280 752..753 punctuation.delimiter",
+  "-290 788..789 punctuation.delimiter",
+  "-301 831..832 punctuation.delimiter",
+  "-305 841..842 punctuation.delimiter",
+  "-311 860..861 operator",
+  "-337 944..945 punctuation.delimiter",
+  "-342 960..961 punctuation.delimiter",
+  "-355 1001..1002 punctuation.delimiter",
+  "-369 1064..1065 punctuation.delimiter",
+  "-372 1065..1066 punctuation.delimiter",
+  "-390 1112..1113 punctuation.delimiter",
+  "-393 1122..1123 operator",
+]
+
+[[cases]]
+input = "resolution/structural-composition.ts"
+changes = [
+  "-7 42..43 punctuation.delimiter",
+  "-13 58..59 punctuation.delimiter",
+  "-24 103..104 punctuation.delimiter",
+  "-30 120..121 punctuation.delimiter",
+  "-39 152..153 punctuation.delimiter",
+  "-42 167..168 operator",
+  "-62 248..249 punctuation.delimiter",
+  "-65 263..264 operator",
+  "-92 380..381 operator",
+  "-98 396..397 punctuation.delimiter",
+  "-107 430..431 punctuation.delimiter",
+  "-129 522..523 punctuation.delimiter",
+  "-133 533..534 operator",
+  "-138 546..547 punctuation.delimiter",
+  "-147 580..581 punctuation.delimiter",
+]
+
+[[cases]]
+input = "resolution/type-name-spaces.ts"
+changes = [
+  "-21 95..96 punctuation.delimiter",
+  "-33 132..133 punctuation.delimiter",
+  "-76 298..299 punctuation.delimiter",
+  "-129 483..484 punctuation.delimiter",
+  "-133 493..494 punctuation.delimiter",
+]
+
+[[cases]]
+input = "resolution/unicode.ts"
+changes = [
+  "-9 19..20 punctuation.delimiter",
+]
+
+[[cases]]
+input = "variants/jsx-semantic.jsx"
+changes = [
+  "+31 100..101 operator",
+  "+83 215..216 operator",
+  "+94 233..234 operator",
+]
+
+[[cases]]
+input = "variants/jsx-structure.jsx"
+changes = [
+  "+14 26..27 operator",
+  "+26 43..44 operator",
+  "+28 44..45 operator",
+  "+55 107..108 operator",
+]
+
+[[cases]]
+input = "variants/sample.jsx"
+changes = [
+  "+31 78..79 operator",
+  "+54 120..121 operator",
+]
+
+[[cases]]
+input = "variants/sample.tsx"
+changes = [
+  "-6 22..23 punctuation.delimiter",
+  "-17 52..53 punctuation.delimiter",
+  "+39 118..119 operator",
+  "+62 160..161 operator",
+]

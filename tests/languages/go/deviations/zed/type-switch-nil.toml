@@ -1,0 +1,16 @@
+kind = "improvement"
+reason = "Treat nil in a type-switch case as the predeclared constant so it keeps its literal styling in that position."
+
+[[cases]]
+input = "examples/representative.go"
+changes = [
+  "combined +473 1742..1745 constant.builtin",
+  "combined -473 1742..1745 type",
+]
+
+[[cases]]
+input = "identifiers/roles.go"
+changes = [
+  "combined -346 1173..1176 type",
+  "combined +347 1173..1176 constant.builtin",
+]

@@ -1,0 +1,50 @@
+kind = "pending"
+reason = "Check the boundaries of string segments and interpolation delimiters against the enclosing query captures."
+
+[[cases]]
+input = "expressions/modern.dart"
+changes = [
+  "+56 274..275 string",
+  "+59 281..283 string",
+  "+60 283..285 punctuation.special",
+  "+65 291..292 string",
+  "-65 274..298 string",
+  "+68 297..298 string",
+  "-70 283..284 punctuation.special",
+  "-71 284..285 punctuation.special",
+  "-72 284..285 punctuation.bracket",
+  "+119 478..479 string",
+  "+122 481..483 string",
+  "+125 485..486 string",
+  "-134 478..486 string",
+  "+299 983..984 string",
+  "+302 990..991 string",
+  "+303 991..993 punctuation.special",
+  "+304 993..994 string",
+  "+305 994..996 punctuation.special",
+  "+310 1002..1003 string",
+  "+312 1004..1005 string",
+  "+319 1027..1051 string",
+  "+320 1052..1060 string",
+  "+323 1066..1067 string",
+  "+325 1076..1079 string",
+  "-332 983..1005 string",
+  "-337 991..992 punctuation.special",
+  "-338 992..993 punctuation.special",
+  "-339 992..993 punctuation.bracket",
+  "-340 993..1003 string",
+  "-342 994..995 punctuation.special",
+  "-343 995..996 punctuation.special",
+  "-344 995..996 punctuation.bracket",
+  "-359 1027..1079 string",
+]
+
+[[cases]]
+input = "recovery/incomplete.dart"
+changes = [
+  "+10 31..37 string",
+  "+11 37..39 punctuation.special",
+  "-14 37..38 punctuation.special",
+  "-15 38..39 punctuation.special",
+  "-16 38..39 punctuation.bracket",
+]

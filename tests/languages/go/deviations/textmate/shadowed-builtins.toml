@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Use a parameter scope for true and nil when the function explicitly declares parameters with those names."
+
+[[cases]]
+input = "identifiers/precision.go"
+changes = [
+  "101..105 source.go constant.language.boolean.go -> source.go variable.parameter.go",
+  "112..115 source.go constant.language.null.go -> source.go variable.parameter.go",
+]

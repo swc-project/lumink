@@ -14,12 +14,5 @@ lumink-core.workspace = true
 lumink-scope-macros.workspace = true
 swc_next_graphql_parser.workspace = true
 
-[dev-dependencies]
-apollo-parser = "=0.8.8"
-insta.workspace = true
-lumink-test-support.workspace = true
-rowan = "0.16"
-serde_json.workspace = true
-
 [lints]
 workspace = true

@@ -1,0 +1,228 @@
+kind = "pending"
+reason = "Check where nested expressions lose parent scopes and where field or key scopes leak into the expression."
+
+[[cases]]
+input = "contexts/syntax-context.ts"
+changes = [
+  "43..47 source.ts keyword.operator.expression.void.ts -> source.ts keyword.operator.expression.ts",
+  "154..159 source.ts entity.name.label.ts -> source.ts",
+  "159..160 source.ts punctuation.separator.label.ts -> source.ts punctuation.separator.key-value.ts",
+  "192..197 source.ts meta.block.ts entity.name.label.ts -> source.ts meta.block.ts",
+  "212..217 source.ts meta.block.ts entity.name.label.ts -> source.ts meta.block.ts",
+]
+
+[[cases]]
+input = "contexts/type-labels.ts"
+changes = [
+  "43..46 source.ts meta.type.declaration.ts meta.type.tuple.ts keyword.operator.rest.ts -> source.ts meta.type.declaration.ts meta.type.tuple.ts keyword.operator.spread.ts",
+]
+
+[[cases]]
+input = "declarations/control-and-type-query.ts"
+changes = [
+  "58..64 source.ts meta.export.default.ts keyword.control.export.ts -> source.ts keyword.control.export.ts",
+  "64..65 source.ts meta.export.default.ts -> source.ts",
+  "72..73 source.ts meta.export.default.ts -> source.ts",
+  "73..78 source.ts meta.export.default.ts variable.other.readwrite.ts -> source.ts variable.other.readwrite.ts",
+  "109..115 source.ts meta.type.declaration.ts variable.other.property.ts -> source.ts meta.type.declaration.ts",
+  "152..158 source.ts meta.type.declaration.ts variable.other.property.ts -> source.ts meta.type.declaration.ts",
+]
+
+[[cases]]
+input = "declarations/syntax-roles.ts"
+changes = [
+  "90..93 source.ts meta.type.declaration.ts meta.type.tuple.ts keyword.operator.rest.ts -> source.ts meta.type.declaration.ts meta.type.tuple.ts keyword.operator.spread.ts",
+]
+
+[[cases]]
+input = "inference/lexical-witness.ts"
+changes = [
+  "0..2 source.ts comment.line.shebang.ts punctuation.definition.comment.ts -> source.ts",
+  "2..19 source.ts comment.line.shebang.ts -> source.ts",
+  "353..358 source.ts meta.class.ts meta.method.declaration.ts meta.block.ts meta.function-call.ts variable.language.super.ts -> source.ts meta.class.ts meta.method.declaration.ts meta.block.ts meta.function-call.ts variable.language.this.ts",
+  "529..530 source.ts meta.var.expr.ts meta.array.literal.ts -> source.ts meta.var.expr.ts",
+  "591..595 source.ts keyword.operator.expression.void.ts -> source.ts keyword.operator.expression.ts",
+  "624..633 source.ts constant.language.undefined.ts -> source.ts variable.other.readwrite.ts",
+]
+
+[[cases]]
+input = "inference/return-shapes.ts"
+changes = [
+  "252..253 source.ts meta.var.expr.ts keyword.operator.ternary.ts -> source.ts meta.var.expr.ts punctuation.separator.key-value.ts",
+  "254..263 source.ts meta.var.expr.ts constant.language.undefined.ts -> source.ts meta.var.expr.ts variable.other.readwrite.ts",
+]
+
+[[cases]]
+input = "library/library-foundations.ts"
+changes = [
+  "756..757 source.ts meta.array.literal.ts -> source.ts",
+]
+
+[[cases]]
+input = "library/library-sequences.ts"
+changes = [
+  "170..171 source.ts meta.var.expr.ts meta.arrow.ts meta.array.literal.ts -> source.ts meta.var.expr.ts meta.arrow.ts",
+  "171..172 source.ts meta.var.expr.ts meta.arrow.ts meta.array.literal.ts meta.brace.square.ts -> source.ts meta.var.expr.ts meta.array.literal.ts meta.brace.square.ts",
+  "172..176 source.ts meta.var.expr.ts meta.arrow.ts meta.array.literal.ts variable.other.readwrite.ts -> source.ts meta.var.expr.ts meta.array.literal.ts variable.other.readwrite.ts",
+  "176..177 source.ts meta.var.expr.ts meta.arrow.ts meta.array.literal.ts meta.brace.square.ts -> source.ts meta.var.expr.ts meta.array.literal.ts meta.brace.square.ts",
+  "307..308 source.ts meta.var.expr.ts meta.array.literal.ts -> source.ts meta.var.expr.ts",
+  "981..982 source.ts meta.var.expr.ts meta.var-single-variable.expr.ts -> source.ts",
+  "982..984 source.ts keyword.operator.expression.of.ts -> source.ts storage.modifier.ts",
+  "1020..1021 source.ts meta.var.expr.ts meta.array-binding-pattern-variable.ts punctuation.definition.binding-pattern.array.ts -> source.ts meta.var.expr.ts meta.brace.square.ts",
+  "1021..1024 source.ts meta.var.expr.ts meta.array-binding-pattern-variable.ts meta.definition.variable.ts variable.other.constant.ts -> source.ts meta.var.expr.ts variable.other.readwrite.ts",
+  "1024..1025 source.ts meta.var.expr.ts meta.array-binding-pattern-variable.ts punctuation.separator.comma.ts -> source.ts meta.var.expr.ts punctuation.separator.comma.ts",
+  "1025..1026 source.ts meta.var.expr.ts meta.array-binding-pattern-variable.ts -> source.ts meta.var.expr.ts",
+  "1026..1032 source.ts meta.var.expr.ts meta.array-binding-pattern-variable.ts meta.definition.variable.ts variable.other.constant.ts -> source.ts meta.var.expr.ts variable.other.readwrite.ts",
+  "1032..1033 source.ts meta.var.expr.ts meta.array-binding-pattern-variable.ts punctuation.definition.binding-pattern.array.ts -> source.ts meta.var.expr.ts meta.brace.square.ts",
+  "1033..1034 source.ts meta.var.expr.ts meta.array-binding-pattern-variable.ts -> source.ts meta.var.expr.ts",
+  "2091..2092 source.ts meta.var.expr.ts meta.array.literal.ts -> source.ts meta.var.expr.ts",
+]
+
+[[cases]]
+input = "library/name-roles.ts"
+changes = [
+  "122..123 source.ts meta.array.literal.ts meta.brace.square.ts -> source.ts meta.element.access.ts meta.brace.square.ts",
+  "123..128 source.ts meta.array.literal.ts variable.other.readwrite.ts -> source.ts meta.element.access.ts variable.other.readwrite.ts",
+  "128..129 source.ts meta.array.literal.ts meta.brace.square.ts -> source.ts meta.element.access.ts meta.brace.square.ts",
+]
+
+[[cases]]
+input = "library/shape-projections.ts"
+changes = [
+  "60..61 source.ts meta.var.expr.ts meta.var-single-variable.expr.ts -> source.ts",
+  "61..63 source.ts keyword.operator.expression.of.ts -> source.ts storage.modifier.ts",
+  "208..209 source.ts meta.var.expr.ts meta.array-binding-pattern-variable.ts punctuation.definition.binding-pattern.array.ts -> source.ts meta.var.expr.ts meta.brace.square.ts",
+  "209..217 source.ts meta.var.expr.ts meta.array-binding-pattern-variable.ts meta.definition.variable.ts variable.other.constant.ts -> source.ts meta.var.expr.ts variable.other.readwrite.ts",
+  "217..218 source.ts meta.var.expr.ts meta.array-binding-pattern-variable.ts punctuation.separator.comma.ts -> source.ts meta.var.expr.ts punctuation.separator.comma.ts",
+  "218..219 source.ts meta.var.expr.ts meta.array-binding-pattern-variable.ts -> source.ts meta.var.expr.ts",
+  "219..222 source.ts meta.var.expr.ts meta.array-binding-pattern-variable.ts meta.definition.variable.ts variable.other.constant.ts -> source.ts meta.var.expr.ts variable.other.readwrite.ts",
+  "222..223 source.ts meta.var.expr.ts meta.array-binding-pattern-variable.ts punctuation.definition.binding-pattern.array.ts -> source.ts meta.var.expr.ts meta.brace.square.ts",
+  "223..224 source.ts meta.var.expr.ts meta.array-binding-pattern-variable.ts -> source.ts",
+  "224..226 source.ts keyword.operator.expression.of.ts -> source.ts storage.modifier.ts",
+]
+
+[[cases]]
+input = "modern/accessors.ts"
+changes = [
+  "80..84 source.ts meta.class.ts -> source.ts meta.class.ts meta.field.declaration.ts",
+  "102..106 source.ts meta.class.ts -> source.ts meta.class.ts meta.field.declaration.ts",
+  "123..127 source.ts meta.class.ts -> source.ts meta.class.ts meta.field.declaration.ts",
+  "127..133 source.ts meta.class.ts storage.modifier.ts -> source.ts meta.class.ts meta.field.declaration.ts storage.modifier.ts",
+  "133..134 source.ts meta.class.ts -> source.ts meta.class.ts meta.field.declaration.ts",
+  "152..156 source.ts meta.class.ts -> source.ts meta.class.ts meta.field.declaration.ts",
+  "156..162 source.ts meta.class.ts storage.modifier.ts -> source.ts meta.class.ts meta.field.declaration.ts storage.modifier.ts",
+  "162..163 source.ts meta.class.ts -> source.ts meta.class.ts meta.field.declaration.ts",
+]
+
+[[cases]]
+input = "modern/decorators.ts"
+changes = [
+  "128..132 source.ts meta.class.ts -> source.ts meta.class.ts meta.field.declaration.ts",
+  "132..133 source.ts meta.class.ts meta.decorator.ts punctuation.decorator.ts -> source.ts meta.class.ts meta.field.declaration.ts meta.decorator.ts punctuation.decorator.ts",
+  "133..136 source.ts meta.class.ts meta.decorator.ts variable.other.readwrite.ts -> source.ts meta.class.ts meta.field.declaration.ts meta.decorator.ts variable.other.readwrite.ts",
+]
+
+[[cases]]
+input = "resolution/bindings.ts"
+changes = [
+  "79..85 source.ts meta.class.ts storage.modifier.ts -> source.ts meta.class.ts meta.field.declaration.ts storage.modifier.ts",
+  "85..86 source.ts meta.class.ts -> source.ts meta.class.ts meta.field.declaration.ts",
+]
+
+[[cases]]
+input = "resolution/generic-constraints.ts"
+changes = [
+  "337..338 source.ts meta.function.ts meta.block.ts meta.arrow.ts -> source.ts meta.function.ts meta.block.ts",
+  "397..398 source.ts meta.function.ts meta.block.ts keyword.operator.ternary.ts -> source.ts meta.function.ts meta.block.ts punctuation.separator.key-value.ts",
+  "526..527 source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.array.literal.ts -> source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts",
+  "606..607 source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts keyword.operator.ternary.ts -> source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts punctuation.separator.key-value.ts",
+  "629..630 source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts keyword.operator.ternary.ts -> source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts punctuation.separator.key-value.ts",
+  "631..640 source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts constant.language.undefined.ts -> source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts variable.other.readwrite.ts",
+  "767..768 source.ts meta.var.expr.ts meta.function.expression.ts meta.block.ts meta.array.literal.ts -> source.ts meta.var.expr.ts meta.function.expression.ts meta.block.ts",
+  "848..849 source.ts meta.var.expr.ts meta.function.expression.ts meta.block.ts keyword.operator.ternary.ts -> source.ts meta.var.expr.ts meta.function.expression.ts meta.block.ts punctuation.separator.key-value.ts",
+  "871..872 source.ts meta.var.expr.ts meta.function.expression.ts meta.block.ts keyword.operator.ternary.ts -> source.ts meta.var.expr.ts meta.function.expression.ts meta.block.ts punctuation.separator.key-value.ts",
+  "873..882 source.ts meta.var.expr.ts meta.function.expression.ts meta.block.ts constant.language.undefined.ts -> source.ts meta.var.expr.ts meta.function.expression.ts meta.block.ts variable.other.readwrite.ts",
+]
+
+[[cases]]
+input = "resolution/highlight-evidence.ts"
+changes = [
+  "42..43 source.ts meta.function.ts meta.block.ts meta.arrow.ts -> source.ts meta.function.ts meta.block.ts",
+  "1277..1278 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.declaration.ts -> source.ts meta.type.declaration.ts meta.object.type.ts",
+  "1278..1279 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.declaration.ts meta.brace.square.ts -> source.ts meta.type.declaration.ts meta.object.type.ts meta.brace.square.ts",
+  "1290..1291 source.ts meta.type.declaration.ts meta.object.type.ts meta.indexer.declaration.ts meta.brace.square.ts -> source.ts meta.type.declaration.ts meta.object.type.ts meta.brace.square.ts",
+]
+
+[[cases]]
+input = "resolution/inheritance.ts"
+changes = [
+  "36..42 source.ts meta.class.ts storage.modifier.ts -> source.ts meta.class.ts meta.field.declaration.ts storage.modifier.ts",
+  "42..43 source.ts meta.class.ts -> source.ts meta.class.ts meta.field.declaration.ts",
+]
+
+[[cases]]
+input = "resolution/inherited-signatures.ts"
+changes = [
+  "414..416 source.ts meta.class.ts -> source.ts meta.class.ts meta.field.declaration.ts",
+  "416..422 source.ts meta.class.ts storage.modifier.ts -> source.ts meta.class.ts meta.field.declaration.ts storage.modifier.ts",
+]
+
+[[cases]]
+input = "resolution/local-boundaries.ts"
+changes = [
+  "14..15 source.ts meta.var.expr.ts meta.var-single-variable.expr.ts -> source.ts",
+  "15..17 source.ts keyword.operator.expression.of.ts -> source.ts storage.modifier.ts",
+  "17..18 source.ts meta.array.literal.ts -> source.ts",
+]
+
+[[cases]]
+input = "resolution/member-resolution.ts"
+changes = [
+  "244..250 source.ts meta.class.ts storage.modifier.ts -> source.ts meta.class.ts meta.field.declaration.ts storage.modifier.ts",
+  "250..251 source.ts meta.class.ts -> source.ts meta.class.ts meta.field.declaration.ts",
+]
+
+[[cases]]
+input = "resolution/merged-facets.ts"
+changes = [
+  "202..203 source.ts meta.enum.declaration.ts -> source.ts",
+  "212..213 source.ts meta.enum.declaration.ts -> source.ts",
+  "215..217 source.ts meta.enum.declaration.ts -> source.ts",
+  "222..223 source.ts meta.enum.declaration.ts punctuation.separator.comma.ts -> source.ts punctuation.separator.comma.ts",
+  "515..526 source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts variable.other.property.ts -> source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts",
+]
+
+[[cases]]
+input = "resolution/modifiers.ts"
+changes = [
+  "32..40 source.ts meta.class.ts storage.modifier.ts -> source.ts meta.class.ts meta.field.declaration.ts storage.modifier.ts",
+  "40..41 source.ts meta.class.ts -> source.ts meta.class.ts meta.field.declaration.ts",
+]
+
+[[cases]]
+input = "resolution/object-members.ts"
+changes = [
+  "161..167 source.ts meta.class.ts storage.modifier.ts -> source.ts meta.class.ts meta.field.declaration.ts storage.modifier.ts",
+  "167..168 source.ts meta.class.ts -> source.ts meta.class.ts meta.field.declaration.ts",
+]
+
+[[cases]]
+input = "resolution/remaining-evidence.ts"
+changes = [
+  "244..245 source.ts -> source.ts meta.arrow.ts",
+  "414..415 source.ts meta.class.ts meta.method.declaration.ts meta.parameters.ts keyword.operator.optional.ts -> source.ts meta.class.ts meta.method.declaration.ts meta.parameters.ts keyword.operator.ternary.ts",
+  "612..615 source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts meta.type.tuple.ts keyword.operator.rest.ts -> source.ts meta.var.expr.ts meta.var-single-variable.expr.ts meta.type.annotation.ts meta.type.tuple.ts keyword.operator.spread.ts",
+  "629..630 source.ts meta.array.literal.ts meta.brace.square.ts -> source.ts meta.element.access.ts meta.brace.square.ts",
+  "630..631 source.ts meta.array.literal.ts constant.numeric.decimal.ts -> source.ts meta.element.access.ts constant.numeric.decimal.ts",
+  "631..632 source.ts meta.array.literal.ts meta.brace.square.ts -> source.ts meta.element.access.ts meta.brace.square.ts",
+  "849..851 source.ts meta.function.ts meta.return.type.ts keyword.operator.expression.is.ts -> source.ts meta.function.ts meta.return.type.ts storage.modifier.ts",
+  "960..961 source.ts meta.block.ts keyword.operator.ternary.ts -> source.ts meta.block.ts punctuation.separator.key-value.ts",
+  "962..971 source.ts meta.block.ts constant.language.undefined.ts -> source.ts meta.block.ts variable.other.readwrite.ts",
+]
+
+[[cases]]
+input = "resolution/type-name-spaces.ts"
+changes = [
+  "463..464 source.ts meta.class.ts meta.field.declaration.ts meta.array.literal.ts -> source.ts meta.class.ts meta.field.declaration.ts",
+  "501..503 source.ts meta.class.ts meta.method.declaration.ts meta.return.type.ts keyword.operator.expression.is.ts -> source.ts meta.class.ts meta.method.declaration.ts meta.return.type.ts storage.modifier.ts",
+]

@@ -1,0 +1,97 @@
+kind = "pending"
+reason = "Trace why names in extends and implements clauses lose the inherited-class scope and acquire variable styling."
+
+[[cases]]
+input = "inference/lexical-witness.ts"
+changes = [
+  "328..334 source.ts meta.class.ts entity.other.inherited-class.ts -> source.ts meta.class.ts variable.other.readwrite.ts",
+]
+
+[[cases]]
+input = "library/library-sequences.ts"
+changes = [
+  "555..558 source.ts meta.interface.ts entity.other.inherited-class.ts -> source.ts meta.interface.ts variable.other.readwrite.ts",
+]
+
+[[cases]]
+input = "library/name-roles.ts"
+changes = [
+  "151..158 source.ts meta.class.ts entity.other.inherited-class.ts -> source.ts meta.class.ts variable.other.readwrite.ts",
+  "190..196 source.ts meta.interface.ts entity.other.inherited-class.ts -> source.ts meta.interface.ts variable.other.readwrite.ts",
+  "222..228 source.ts meta.class.ts entity.other.inherited-class.ts -> source.ts meta.class.ts variable.other.readwrite.ts",
+]
+
+[[cases]]
+input = "resolution/diamond-inheritance.ts"
+changes = [
+  "61..65 source.ts meta.interface.ts entity.other.inherited-class.ts -> source.ts meta.interface.ts variable.other.readwrite.ts",
+  "90..94 source.ts meta.interface.ts entity.other.inherited-class.ts -> source.ts meta.interface.ts variable.other.readwrite.ts",
+  "122..124 source.ts meta.interface.ts entity.other.inherited-class.ts -> source.ts meta.interface.ts variable.other.constant.ts",
+  "126..128 source.ts meta.interface.ts entity.other.inherited-class.ts -> source.ts meta.interface.ts variable.other.constant.ts",
+  "153..158 source.ts meta.interface.ts entity.other.inherited-class.ts -> source.ts meta.interface.ts variable.other.readwrite.ts",
+  "183..188 source.ts meta.interface.ts entity.other.inherited-class.ts -> source.ts meta.interface.ts variable.other.readwrite.ts",
+  "216..218 source.ts meta.interface.ts entity.other.inherited-class.ts -> source.ts meta.interface.ts variable.other.constant.ts",
+  "220..222 source.ts meta.interface.ts entity.other.inherited-class.ts -> source.ts meta.interface.ts variable.other.constant.ts",
+  "247..252 source.ts meta.interface.ts entity.other.inherited-class.ts -> source.ts meta.interface.ts variable.other.readwrite.ts",
+  "277..282 source.ts meta.interface.ts entity.other.inherited-class.ts -> source.ts meta.interface.ts variable.other.readwrite.ts",
+  "310..312 source.ts meta.interface.ts entity.other.inherited-class.ts -> source.ts meta.interface.ts variable.other.constant.ts",
+  "314..316 source.ts meta.interface.ts entity.other.inherited-class.ts -> source.ts meta.interface.ts variable.other.constant.ts",
+  "341..346 source.ts meta.interface.ts entity.other.inherited-class.ts -> source.ts meta.interface.ts variable.other.readwrite.ts",
+  "371..376 source.ts meta.interface.ts entity.other.inherited-class.ts -> source.ts meta.interface.ts variable.other.readwrite.ts",
+  "404..406 source.ts meta.interface.ts entity.other.inherited-class.ts -> source.ts meta.interface.ts variable.other.constant.ts",
+  "408..410 source.ts meta.interface.ts entity.other.inherited-class.ts -> source.ts meta.interface.ts variable.other.constant.ts",
+  "435..440 source.ts meta.interface.ts entity.other.inherited-class.ts -> source.ts meta.interface.ts variable.other.readwrite.ts",
+  "465..470 source.ts meta.interface.ts entity.other.inherited-class.ts -> source.ts meta.interface.ts variable.other.readwrite.ts",
+  "498..500 source.ts meta.interface.ts entity.other.inherited-class.ts -> source.ts meta.interface.ts variable.other.constant.ts",
+  "502..504 source.ts meta.interface.ts entity.other.inherited-class.ts -> source.ts meta.interface.ts variable.other.constant.ts",
+  "529..534 source.ts meta.interface.ts entity.other.inherited-class.ts -> source.ts meta.interface.ts variable.other.readwrite.ts",
+  "559..564 source.ts meta.interface.ts entity.other.inherited-class.ts -> source.ts meta.interface.ts variable.other.readwrite.ts",
+  "592..594 source.ts meta.interface.ts entity.other.inherited-class.ts -> source.ts meta.interface.ts variable.other.constant.ts",
+  "596..598 source.ts meta.interface.ts entity.other.inherited-class.ts -> source.ts meta.interface.ts variable.other.constant.ts",
+]
+
+[[cases]]
+input = "resolution/generic-constraints.ts"
+changes = [
+  "243..247 source.ts meta.class.ts entity.other.inherited-class.ts -> source.ts meta.class.ts variable.other.readwrite.ts",
+  "271..275 source.ts meta.class.ts entity.other.inherited-class.ts -> source.ts meta.class.ts variable.other.readwrite.ts",
+]
+
+[[cases]]
+input = "resolution/highlight-evidence.ts"
+changes = [
+  "439..443 source.ts meta.class.ts entity.other.inherited-class.ts -> source.ts meta.class.ts variable.other.readwrite.ts",
+  "530..534 source.ts meta.class.ts entity.other.inherited-class.ts -> source.ts meta.class.ts variable.other.readwrite.ts",
+]
+
+[[cases]]
+input = "resolution/inheritance.ts"
+changes = [
+  "105..109 source.ts meta.class.ts entity.other.inherited-class.ts -> source.ts meta.class.ts variable.other.readwrite.ts",
+  "286..292 source.ts meta.interface.ts entity.other.inherited-class.ts -> source.ts meta.interface.ts variable.other.readwrite.ts",
+]
+
+[[cases]]
+input = "resolution/inherited-generic-instances.ts"
+changes = [
+  "62..66 source.ts meta.interface.ts entity.other.inherited-class.ts -> source.ts meta.interface.ts variable.other.readwrite.ts",
+  "106..110 source.ts meta.interface.ts entity.other.inherited-class.ts -> source.ts meta.interface.ts variable.other.readwrite.ts",
+]
+
+[[cases]]
+input = "resolution/inherited-signatures.ts"
+changes = [
+  "60..68 source.ts meta.interface.ts entity.other.inherited-class.ts -> source.ts meta.interface.ts variable.other.readwrite.ts",
+  "184..192 source.ts meta.interface.ts entity.other.inherited-class.ts -> source.ts meta.interface.ts variable.other.readwrite.ts",
+  "194..200 source.ts meta.interface.ts entity.other.inherited-class.ts -> source.ts meta.interface.ts variable.other.readwrite.ts",
+  "342..349 source.ts meta.interface.ts entity.other.inherited-class.ts -> source.ts meta.interface.ts variable.other.readwrite.ts",
+  "466..474 source.ts meta.interface.ts entity.other.inherited-class.ts -> source.ts meta.interface.ts variable.other.readwrite.ts",
+  "476..481 source.ts meta.interface.ts entity.other.inherited-class.ts -> source.ts meta.interface.ts variable.other.readwrite.ts",
+]
+
+[[cases]]
+input = "resolution/remaining-evidence.ts"
+changes = [
+  "461..465 source.ts meta.class.ts entity.other.inherited-class.ts -> source.ts meta.class.ts variable.other.readwrite.ts",
+  "1036..1043 source.ts meta.class.ts entity.other.inherited-class.ts -> source.ts meta.class.ts variable.other.readwrite.ts",
+]

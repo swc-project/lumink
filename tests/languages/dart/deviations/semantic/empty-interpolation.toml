@@ -1,0 +1,8 @@
+kind = "upstream-issue"
+reason = "The Dart server emits an empty string token before interpolation at the start of a line. Lumink requires nonempty tokens."
+
+[[cases]]
+input = "expressions/modern.dart"
+changes = [
+  "-179 1060..1060 string",
+]

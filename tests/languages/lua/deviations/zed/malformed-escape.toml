@@ -1,0 +1,8 @@
+kind = "pending"
+reason = "Check whether the letter after a malformed escape belongs to the string or should receive the query's variable role."
+
+[[cases]]
+input = "expressions/literals.lua"
+changes = [
+  "-47 214..215 variable",
+]

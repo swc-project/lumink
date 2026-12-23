@@ -1,0 +1,44 @@
+kind = "improvement"
+reason = "Keep private query predicates out of public highlighting so themes see the decorator or builtin role without an internal matcher name."
+
+[[cases]]
+input = "bindings/roles.py"
+changes = [
+  "-289 903..911 _decorator",
+  "-316 971..983 _decorator",
+  "-343 1044..1055 _decorator",
+]
+
+[[cases]]
+input = "bindings/roles.pyi"
+changes = [
+  "-172 472..480 _decorator",
+  "-194 519..530 _decorator",
+]
+
+[[cases]]
+input = "examples/edges.py"
+changes = [
+  "-665 2843..2851 _decorator",
+  "-741 3141..3149 _decorator",
+]
+
+[[cases]]
+input = "expressions/definitions.py"
+changes = [
+  "-55 214..225 _decorator",
+]
+
+[[cases]]
+input = "identifiers/contexts.py"
+changes = [
+  "-78 324..336 _decorator",
+  "-107 402..412 _isinstance",
+]
+
+[[cases]]
+input = "identifiers/fixture.py"
+changes = [
+  "-36 199..210 _decorator",
+  "-136 473..481 _decorator",
+]

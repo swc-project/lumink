@@ -5,7 +5,6 @@ const os = require('node:os');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { Client, Frames } = require('./lib/lsp.cjs');
-const { argumentsFor, single } = require('./lib/files.cjs');
 
 const tokenTypes = 'namespace class enum interface typeParameter type parameter variable property enumMember function method'.split(' ');
 const tokenModifiers = 'declaration readonly static async defaultLibrary local'.split(' ');
@@ -15,11 +14,10 @@ async function capture(binary, file, destination) {
   const source = fs.readFileSync(file, 'utf8');
   const language = ids[path.extname(file)];
   assert.ok(language, 'unsupported source extension');
-  const expression = language === 'json' || language === 'jsonc';
-  const text = expression ? `(${source}\n)` : source;
   const runtime = fs.mkdtempSync(path.join(os.tmpdir(), 'lumink-script-lsp-'));
-  const document = path.join(runtime, expression ? 'expression.js' : path.basename(file));
-  fs.writeFileSync(document, text);
+  // tsgo infers script kind from the filename and accepts comments in .json.
+  const document = path.join(runtime, path.basename(file).replace(/\.jsonc$/u, '.json'));
+  fs.writeFileSync(document, source);
   fs.writeFileSync(path.join(runtime, 'tsconfig.json'), JSON.stringify({
     compilerOptions: { noLib: true, noResolve: true, noEmit: true, strict: true, target: 'ESNext', module: 'ESNext', jsx: 'preserve', allowJs: true, checkJs: true, types: [] },
     typeAcquisition: { enable: false }, files: [path.basename(document)],
@@ -42,7 +40,7 @@ async function capture(binary, file, destination) {
     assert.ok(!capabilities.positionEncoding || capabilities.positionEncoding === 'utf-16');
     client.notify('initialized', {});
     const uri = pathToFileURL(document).href;
-    const opened = { uri, languageId: expression ? 'javascript' : language, version: 1, text };
+    const opened = { uri, languageId: language, version: 1, text: source };
     client.notify('textDocument/didOpen', { textDocument: opened });
     const full = await client.requestFrame('textDocument/semanticTokens/full', { textDocument: { uri } });
     const data = full.message.result === null ? [] : full.message.result?.data;
@@ -71,12 +69,4 @@ async function capture(binary, file, destination) {
   }
 }
 
-async function main() {
-  const options = argumentsFor(process.argv.slice(2), { values: ['server', 'output'] });
-  const binary = single(options, 'server');
-  const output = single(options, 'output');
-  if (!binary || !output || !options.sources.length) throw new Error('usage: capture-typescript.cjs --server BINARY --output DIR SOURCE...');
-  for (const file of options.sources) await capture(path.resolve(binary), file, path.join(output, path.basename(file) + '.json'));
-}
-if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });
 module.exports = { capture };

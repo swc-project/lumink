@@ -1,0 +1,12 @@
+kind = "upstream-issue"
+reason = "The grammar marks extend as a function name where it introduces a schema extension."
+
+[[cases]]
+input = "examples/representative.graphql"
+changes = [
+  "188..194 source.graphql entity.name.function.graphql -> source.graphql keyword.type.graphql",
+  "320..326 source.graphql entity.name.function.graphql -> source.graphql meta.type.interface.graphql keyword.type.graphql",
+  "762..768 source.graphql entity.name.function.graphql -> source.graphql meta.enum.graphql keyword.type.graphql",
+  "899..905 source.graphql entity.name.function.graphql -> source.graphql meta.type.interface.graphql keyword.type.graphql",
+  "1015..1021 source.graphql entity.name.function.graphql -> source.graphql keyword.type.graphql",
+]

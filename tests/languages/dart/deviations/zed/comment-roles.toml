@@ -1,0 +1,11 @@
+kind = "pending"
+reason = "Check which documentation and block comment capture names must match the extension query."
+
+[[cases]]
+input = "expressions/modern.dart"
+changes = [
+  "+5 31..89 comment.doc",
+  "-5 31..89 comment.documentation",
+  "+327 1083..1111 comment.block",
+  "-365 1083..1111 comment",
+]

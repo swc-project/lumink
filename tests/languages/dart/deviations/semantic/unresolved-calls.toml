@@ -1,0 +1,21 @@
+kind = "pending"
+reason = "Decide when a call is enough evidence to classify an unresolved name as a function, including generic tear-offs."
+
+[[cases]]
+input = "expressions/ambiguity.dart"
+changes = [
+  "+9 59..60 function",
+  "-10 59..60 source",
+  "+14 75..76 function",
+  "-15 75..76 source",
+  "-22 106..107 source",
+  "-25 120..121 source",
+  "-29 145..146 source",
+]
+
+[[cases]]
+input = "recovery/missing-close.dart"
+changes = [
+  "+2 26..27 function",
+  "-4 26..27 source",
+]

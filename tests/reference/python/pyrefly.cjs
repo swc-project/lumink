@@ -7,6 +7,7 @@ const { pathToFileURL } = require('node:url');
 const { Client } = require('../lib/lsp.cjs');
 const { decode, tokenTypes, tokenModifiers } = require('../lib/semantic.cjs');
 const { sha256, write } = require('../lib/files.cjs');
+const { semantic } = require('../lib/snapshot.cjs');
 const pin = require('./pyrefly.pin.json');
 
 const modifiers = [...tokenModifiers, ...'selfParameter byteString escapeSequence formatPlaceholder formatSpecifier formatString rawString stringPrefix templateString'.split(' ')];
@@ -60,7 +61,7 @@ async function capture(server, fixture, bytes, augments, overlaps, liveLegend) {
     const data = response.message.result.data;
     decode(source, data, legend, encoding);
     assert.equal(encoding, 'utf-16');
-    return { encoding, legend, data };
+    return { legend, data };
   } finally {
     try { if (client) await client.stop(); }
     finally { fs.rmSync(workspace, { recursive: true, force: true }); }
@@ -76,26 +77,18 @@ function profileNames(name) {
   return profiles;
 }
 
-async function snapshot(server, fixture) {
+async function snapshot(server, fixture, destination) {
   const bytes = fs.readFileSync(fixture);
-  const profiles = {};
-  let legend, encoding, advertisedLegend;
-  for (const profile of profileNames(path.basename(fixture))) {
+  const { legend, data } = await capture(server, fixture, bytes, true, false);
+  const probes = {};
+  for (const profile of profileNames(path.basename(fixture)).slice(1)) {
     const advertised = profile.startsWith('advertised');
     const overlaps = !profile.endsWith('no-overlap');
-    const result = await capture(server, fixture, bytes, advertised, overlaps, advertisedLegend);
-    if (advertised) advertisedLegend = result.legend;
-    legend ??= result.legend;
-    encoding ??= result.encoding;
+    const result = await capture(server, fixture, bytes, advertised, overlaps, legend);
     assert.deepEqual(result.legend, legend);
-    assert.equal(result.encoding, encoding);
-    const rows = [];
-    for (let i = 0; i < result.data.length; i += 5) rows.push(result.data.slice(i, i + 5));
-    profiles[profile] = rows;
+    probes[profile] = { data: result.data };
   }
-  // One LSP token per line keeps order, duplicates and individual changes visible.
-  const record = { sourceSha256: sha256(bytes), positionEncoding: encoding, legend, profiles };
-  return JSON.stringify(record, null, 2).replace(/\[\s+(\d+),\s+(\d+),\s+(\d+),\s+(\d+),\s+(\d+)\s+\]/g, '[$1, $2, $3, $4, $5]') + '\n';
+  semantic(destination, bytes, legend, { data }, Object.keys(probes).length ? { probes } : {});
 }
 
 module.exports = { checkServer, profileNames, snapshot };

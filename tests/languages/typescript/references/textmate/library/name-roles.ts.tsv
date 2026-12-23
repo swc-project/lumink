@@ -1,0 +1,94 @@
+# {"rootScope":"source.ts","source":{"sha256":"6896ce4400b335335a1b3be8ca7f287fa8c2890ec748ca4d16ba147dfe478ff3","byteLength":266}}
+0	6	source.ts	meta.import.ts	keyword.control.import.ts
+6	7	source.ts	meta.import.ts
+7	8	source.ts	meta.import.ts	meta.block.ts	punctuation.definition.block.ts
+8	9	source.ts	meta.import.ts	meta.block.ts
+9	16	source.ts	meta.import.ts	meta.block.ts	variable.other.readwrite.alias.ts
+16	17	source.ts	meta.import.ts	meta.block.ts	punctuation.separator.comma.ts
+17	18	source.ts	meta.import.ts	meta.block.ts
+18	22	source.ts	meta.import.ts	meta.block.ts	keyword.control.type.ts
+22	23	source.ts	meta.import.ts	meta.block.ts
+23	29	source.ts	meta.import.ts	meta.block.ts	variable.other.readwrite.alias.ts
+29	30	source.ts	meta.import.ts	meta.block.ts
+30	31	source.ts	meta.import.ts	meta.block.ts	punctuation.definition.block.ts
+31	32	source.ts	meta.import.ts
+32	36	source.ts	meta.import.ts	keyword.control.from.ts
+36	37	source.ts	meta.import.ts
+37	38	source.ts	meta.import.ts	string.quoted.double.ts	punctuation.definition.string.begin.ts
+38	48	source.ts	meta.import.ts	string.quoted.double.ts
+48	49	source.ts	meta.import.ts	string.quoted.double.ts	punctuation.definition.string.end.ts
+49	50	source.ts	punctuation.terminator.statement.ts
+51	57	source.ts	meta.export.ts	keyword.control.export.ts
+57	58	source.ts	meta.export.ts
+58	59	source.ts	meta.export.ts	meta.block.ts	punctuation.definition.block.ts
+59	60	source.ts	meta.export.ts	meta.block.ts
+60	67	source.ts	meta.export.ts	meta.block.ts	variable.other.readwrite.ts
+67	68	source.ts	meta.export.ts	meta.block.ts
+68	70	source.ts	meta.export.ts	meta.block.ts	keyword.control.as.ts
+70	71	source.ts	meta.export.ts	meta.block.ts
+71	78	source.ts	meta.export.ts	meta.block.ts	variable.other.readwrite.alias.ts
+78	79	source.ts	meta.export.ts	meta.block.ts
+79	80	source.ts	meta.export.ts	meta.block.ts	punctuation.definition.block.ts
+80	81	source.ts	punctuation.terminator.statement.ts
+82	88	source.ts	meta.export.ts	keyword.control.export.ts
+88	89	source.ts	meta.export.ts
+89	93	source.ts	meta.export.ts	keyword.control.type.ts
+93	94	source.ts	meta.export.ts
+94	95	source.ts	meta.export.ts	meta.block.ts	punctuation.definition.block.ts
+95	96	source.ts	meta.export.ts	meta.block.ts
+96	102	source.ts	meta.export.ts	meta.block.ts	variable.other.readwrite.alias.ts
+102	103	source.ts	meta.export.ts	meta.block.ts
+103	104	source.ts	meta.export.ts	meta.block.ts	punctuation.definition.block.ts
+104	105	source.ts	punctuation.terminator.statement.ts
+106	113	source.ts	variable.other.readwrite.ts
+113	114	source.ts	punctuation.terminator.statement.ts
+115	122	source.ts	variable.other.readwrite.ts
+122	123	source.ts	meta.array.literal.ts	meta.brace.square.ts
+123	128	source.ts	meta.array.literal.ts	variable.other.readwrite.ts
+128	129	source.ts	meta.array.literal.ts	meta.brace.square.ts
+129	130	source.ts	punctuation.terminator.statement.ts
+131	136	source.ts	meta.class.ts	storage.type.class.ts
+136	137	source.ts	meta.class.ts
+137	142	source.ts	meta.class.ts	entity.name.type.class.ts
+142	143	source.ts	meta.class.ts
+143	150	source.ts	meta.class.ts	storage.modifier.ts
+150	151	source.ts	meta.class.ts
+151	158	source.ts	meta.class.ts	entity.other.inherited-class.ts
+158	159	source.ts	meta.class.ts
+159	160	source.ts	meta.class.ts	punctuation.definition.block.ts
+160	161	source.ts	meta.class.ts	punctuation.definition.block.ts
+162	171	source.ts	meta.interface.ts	storage.type.interface.ts
+171	172	source.ts	meta.interface.ts
+172	181	source.ts	meta.interface.ts	entity.name.type.interface.ts
+181	182	source.ts	meta.interface.ts
+182	189	source.ts	meta.interface.ts	storage.modifier.ts
+189	190	source.ts	meta.interface.ts
+190	196	source.ts	meta.interface.ts	entity.other.inherited-class.ts
+196	197	source.ts	meta.interface.ts
+197	198	source.ts	meta.interface.ts	punctuation.definition.block.ts
+198	199	source.ts	meta.interface.ts	punctuation.definition.block.ts
+200	205	source.ts	meta.class.ts	storage.type.class.ts
+205	206	source.ts	meta.class.ts
+206	210	source.ts	meta.class.ts	entity.name.type.class.ts
+210	211	source.ts	meta.class.ts
+211	221	source.ts	meta.class.ts	storage.modifier.ts
+221	222	source.ts	meta.class.ts
+222	228	source.ts	meta.class.ts	entity.other.inherited-class.ts
+228	229	source.ts	meta.class.ts
+229	230	source.ts	meta.class.ts	punctuation.definition.block.ts
+230	231	source.ts	meta.class.ts	punctuation.definition.block.ts
+232	237	source.ts	meta.var.expr.ts	storage.type.ts
+237	238	source.ts	meta.var.expr.ts
+238	239	source.ts	meta.var.expr.ts	meta.object-binding-pattern-variable.ts	punctuation.definition.binding-pattern.object.ts
+239	240	source.ts	meta.var.expr.ts	meta.object-binding-pattern-variable.ts
+240	245	source.ts	meta.var.expr.ts	meta.object-binding-pattern-variable.ts	variable.object.property.ts
+245	246	source.ts	meta.var.expr.ts	meta.object-binding-pattern-variable.ts	punctuation.destructuring.ts
+246	247	source.ts	meta.var.expr.ts	meta.object-binding-pattern-variable.ts
+247	252	source.ts	meta.var.expr.ts	meta.object-binding-pattern-variable.ts	meta.definition.variable.ts	variable.other.constant.ts
+252	253	source.ts	meta.var.expr.ts	meta.object-binding-pattern-variable.ts
+253	254	source.ts	meta.var.expr.ts	meta.object-binding-pattern-variable.ts	punctuation.definition.binding-pattern.object.ts
+254	255	source.ts	meta.var.expr.ts	meta.object-binding-pattern-variable.ts
+255	256	source.ts	meta.var.expr.ts	keyword.operator.assignment.ts
+256	257	source.ts	meta.var.expr.ts
+257	264	source.ts	meta.var.expr.ts	variable.other.readwrite.ts
+264	265	source.ts	punctuation.terminator.statement.ts

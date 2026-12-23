@@ -1,0 +1,18 @@
+kind = "improvement"
+reason = "Separate the leading sign from the magnitude so themes can style negative signs independently without splitting the exponent."
+
+[[cases]]
+input = "examples/sample.json"
+changes = [
+  "+10 34..35 operator",
+  "-10 34..41 number",
+  "+11 35..41 number",
+]
+
+[[cases]]
+input = "examples/sample.jsonc"
+changes = [
+  "+11 84..85 operator",
+  "-11 84..91 number",
+  "+12 85..91 number",
+]

@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Skip the zero-width bracket inserted during recovery so each emitted bracket marks source text."
+
+[[cases]]
+input = "recovery/incomplete.dart"
+changes = [
+  "-34 75..75 punctuation.bracket",
+]

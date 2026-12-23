@@ -1,0 +1,51 @@
+kind = "pending"
+reason = "Check whether the generic boolean scope prevents themes from selecting true and false independently."
+
+[[cases]]
+input = "declarations/agreement.ts"
+changes = [
+  "73..77 source.ts meta.var.expr.ts constant.language.boolean.true.ts -> source.ts meta.var.expr.ts constant.language.boolean.ts",
+]
+
+[[cases]]
+input = "inference/lexical-witness.ts"
+changes = [
+  "134..138 source.ts meta.function.ts meta.block.ts constant.language.boolean.true.ts -> source.ts meta.function.ts meta.block.ts constant.language.boolean.ts",
+  "244..249 source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts constant.language.boolean.false.ts -> source.ts meta.var.expr.ts meta.objectliteral.ts meta.object.member.ts constant.language.boolean.ts",
+]
+
+[[cases]]
+input = "inference/return-shapes.ts"
+changes = [
+  "76..80 source.ts meta.function.ts meta.block.ts meta.objectliteral.ts meta.object.member.ts constant.language.boolean.true.ts -> source.ts meta.function.ts meta.block.ts meta.objectliteral.ts meta.object.member.ts constant.language.boolean.ts",
+  "111..116 source.ts meta.function.ts meta.block.ts meta.objectliteral.ts meta.object.member.ts constant.language.boolean.false.ts -> source.ts meta.function.ts meta.block.ts meta.objectliteral.ts meta.object.member.ts constant.language.boolean.ts",
+  "141..146 source.ts meta.var.expr.ts constant.language.boolean.false.ts -> source.ts meta.var.expr.ts constant.language.boolean.ts",
+  "188..192 source.ts constant.language.boolean.true.ts -> source.ts constant.language.boolean.ts",
+  "274..278 source.ts constant.language.boolean.true.ts -> source.ts constant.language.boolean.ts",
+]
+
+[[cases]]
+input = "library/library-sequences.ts"
+changes = [
+  "2162..2166 source.ts constant.language.boolean.true.ts -> source.ts constant.language.boolean.ts",
+]
+
+[[cases]]
+input = "resolution/generic-constraints.ts"
+changes = [
+  "215..220 source.ts meta.class.ts meta.field.declaration.ts constant.language.boolean.false.ts -> source.ts meta.class.ts meta.field.declaration.ts constant.language.boolean.ts",
+  "399..404 source.ts meta.function.ts meta.block.ts constant.language.boolean.false.ts -> source.ts meta.function.ts meta.block.ts constant.language.boolean.ts",
+]
+
+[[cases]]
+input = "resolution/remaining-evidence.ts"
+changes = [
+  "68..72 source.ts meta.function.ts meta.block.ts meta.objectliteral.ts meta.object.member.ts constant.language.boolean.true.ts -> source.ts meta.function.ts meta.block.ts meta.objectliteral.ts meta.object.member.ts constant.language.boolean.ts",
+  "99..104 source.ts meta.var.expr.ts constant.language.boolean.false.ts -> source.ts meta.var.expr.ts constant.language.boolean.ts",
+]
+
+[[cases]]
+input = "resolution/type-name-spaces.ts"
+changes = [
+  "546..550 source.ts meta.class.ts meta.method.declaration.ts meta.block.ts constant.language.boolean.true.ts -> source.ts meta.class.ts meta.method.declaration.ts meta.block.ts constant.language.boolean.ts",
+]
