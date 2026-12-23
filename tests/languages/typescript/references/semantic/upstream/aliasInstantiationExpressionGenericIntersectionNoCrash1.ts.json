@@ -1,0 +1,48 @@
+{
+  "sourceHash": "a7fb9a41e462c34811a2ddd9f623a192ac0423ea46dc65018694a476083c5caa",
+  "positionEncoding": "utf-16",
+  "legend": {
+    "tokenTypes": [
+      "namespace",
+      "class",
+      "enum",
+      "interface",
+      "typeParameter",
+      "type",
+      "parameter",
+      "variable",
+      "property",
+      "enumMember",
+      "function",
+      "method"
+    ],
+    "tokenModifiers": [
+      "declaration",
+      "readonly",
+      "static",
+      "async",
+      "defaultLibrary",
+      "local"
+    ]
+  },
+  "result": {
+    "data": [
+      3, 6, 7, 1, 1,
+      0, 8, 1, 4, 1,
+      1, 2, 1, 8, 1,
+      0, 4, 1, 4, 0,
+      3, 14, 3, 1, 1,
+      0, 12, 7, 1, 0,
+      0, 12, 1, 4, 1,
+      0, 8, 1, 4, 0,
+      2, 5, 8, 5, 1,
+      0, 9, 1, 4, 1,
+      0, 12, 3, 1, 0,
+      0, 4, 1, 4, 0,
+      2, 14, 1, 1, 1,
+      0, 3, 8, 5, 0,
+      1, 0, 1, 1, 0,
+      0, 5, 8, 5, 0
+    ]
+  }
+}

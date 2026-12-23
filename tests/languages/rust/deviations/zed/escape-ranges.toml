@@ -29,3 +29,11 @@ input = "recovery/recovery.rs"
 changes = [
   "-57 268..270 string.escape",
 ]
+
+[[cases]]
+input = "upstream/syn/buffer.rs"
+changes = [
+  "+1005 8229..8231 string.escape",
+  "+1262 9654..9656 string.escape",
+  "+2180 15015..15017 string.escape",
+]

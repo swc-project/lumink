@@ -1,0 +1,21 @@
+kind = "pending"
+reason = "Check how to highlight a shebang line when the grammar treats the interpreter path as operators and identifiers."
+
+[[cases]]
+input = "upstream/tests/ui/include-macros/auxiliary/shebang-items.rs"
+changes = [
+  "1..2 source.rust keyword.operator.logical.rust -> source.rust",
+  "2..3 source.rust keyword.operator.math.rust -> source.rust",
+  "3..6 source.rust variable.other.rust -> source.rust",
+  "6..7 source.rust keyword.operator.math.rust -> source.rust",
+  "7..10 source.rust variable.other.rust -> source.rust",
+  "10..11 source.rust keyword.operator.math.rust -> source.rust",
+  "11..14 source.rust variable.other.rust -> source.rust",
+  "15..17 source.rust variable.other.rust -> source.rust",
+  "17..18 source.rust keyword.operator.math.rust -> source.rust",
+  "18..22 source.rust variable.other.rust -> source.rust",
+  "22..23 source.rust keyword.operator.math.rust -> source.rust",
+  "23..29 source.rust variable.other.rust -> source.rust",
+  "29..30 source.rust keyword.operator.math.rust -> source.rust",
+  "30..36 source.rust variable.other.rust -> source.rust",
+]

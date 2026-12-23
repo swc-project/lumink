@@ -1,0 +1,2 @@
+---@alias Topic<T> T extends string and `events.${T}` or "events"
+---| "events.*" # all topics

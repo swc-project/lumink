@@ -1,0 +1,2 @@
+---@alias Callback<T, R> fun(arg: T): R
+---@alias Result<T> { success: boolean, data: T }

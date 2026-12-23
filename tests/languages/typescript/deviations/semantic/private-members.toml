@@ -1,0 +1,70 @@
+kind = "pending"
+reason = "Check why references to private fields and methods lose semantic tokens, including the private name prefix."
+
+[[cases]]
+input = "upstream/bun/fs.ts"
+changes = [
+  "-1695 36532..36539 property",
+  "-1697 36570..36575 property",
+  "-1699 36593..36601 property",
+  "-1708 37047..37057 property",
+  "-1724 37295..37308 property",
+  "-1725 37321..37331 property",
+  "-1728 37359..37366 method",
+  "-1734 37450..37457 property",
+  "-1735 37501..37514 property",
+  "-1736 37531..37550 method",
+  "-1738 37579..37587 property",
+  "-1740 37612..37617 property",
+  "-1743 37669..37677 property",
+  "-1745 37711..37719 property",
+  "-1746 37757..37768 property",
+  "-1749 37801..37812 property",
+  "-1764 38152..38160 method",
+  "-1765 38166..38173 method",
+  "-1767 38221..38234 property",
+  "-1768 38247..38257 property",
+  "-1770 38298..38305 property",
+  "-1772 38361..38369 property",
+  "-1774 38400..38411 property",
+  "-1777 38444..38455 property",
+  "-1779 38501..38506 property",
+  "-1782 38562..38570 property",
+  "-1784 38606..38614 property",
+  "-1785 38653..38663 method",
+  "-1788 38715..38723 property",
+  "-1790 38744..38755 property",
+  "-1791 38777..38788 property",
+  "-1794 38821..38832 property",
+  "-1797 38888..38895 property",
+  "-1802 38993..39000 property",
+  "-1816 39239..39247 method",
+  "-1817 39253..39261 method",
+  "-1820 39320..39327 property",
+  "-1822 39387..39400 property",
+  "-1823 39417..39436 method",
+  "-1827 39491..39498 property",
+  "-1828 39696..39703 property",
+  "-1830 39791..39798 property",
+  "-1833 39866..39871 property",
+  "-1834 39930..39935 property",
+  "-1839 40330..40337 property",
+]
+
+[[cases]]
+input = "upstream/prettier/ast-path.js"
+changes = [
+  "-44 1576..1589 method",
+  "-55 2232..2250 method",
+  "-97 3486..3504 method",
+  "-178 5979..5992 method",
+  "-185 6456..6469 method",
+]
+
+[[cases]]
+input = "variants/toggle.jsx"
+changes = [
+  "-3 148..153 property",
+  "-4 162..167 property",
+  "-5 185..190 property",
+]

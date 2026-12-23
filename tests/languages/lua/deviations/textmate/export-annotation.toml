@@ -1,0 +1,9 @@
+kind = "pending"
+reason = "Check why the export annotation loses its tag marker and storage type scopes."
+
+[[cases]]
+input = "upstream/emmyluadoc/export-annotation.lua"
+changes = [
+  "3..4 source.lua comment.line.double-dash.documentation.lua punctuation.definition.block.tag.ldoc -> source.lua comment.line.double-dash.documentation.lua",
+  "4..10 source.lua comment.line.double-dash.documentation.lua storage.type.class.ldoc -> source.lua comment.line.double-dash.documentation.lua",
+]

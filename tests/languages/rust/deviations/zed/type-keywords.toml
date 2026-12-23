@@ -1,0 +1,33 @@
+kind = "pending"
+reason = "Check the keyword roles of dyn, extern, in and for in type and bound syntax."
+
+[[cases]]
+input = "upstream/syn/buffer.rs"
+changes = [
+  "-200 1574..1577 keyword",
+  "-1292 8437..8440 keyword",
+]
+
+[[cases]]
+input = "upstream/syn/ty.rs"
+changes = [
+  "+1063 6668..6671 keyword",
+  "+1185 7238..7244 keyword",
+  "+2229 13221..13227 keyword",
+  "+2288 13465..13468 keyword",
+  "+2324 13677..13679 keyword.control",
+  "+3201 20088..20094 keyword",
+  "+3311 20572..20574 keyword.control",
+  "+3786 23195..23198 keyword",
+  "+3805 23281..23284 keyword",
+  "+3927 23918..23920 keyword.control",
+  "+4272 25450..25452 keyword.control",
+  "+4345 25811..25813 keyword.control",
+  "+4660 27366..27368 keyword.control",
+  "+5028 29444..29446 keyword.control",
+  "+5638 32679..32682 keyword",
+  "-6855 33439..33442 keyword",
+  "-7167 35199..35202 keyword",
+  "+6288 36926..36928 keyword.control",
+  "+6948 39843..39849 keyword",
+]

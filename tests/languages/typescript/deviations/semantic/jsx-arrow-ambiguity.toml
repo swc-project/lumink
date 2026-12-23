@@ -1,0 +1,32 @@
+kind = "pending"
+reason = "Check why ambiguous JSX tags and generic arrows suppress even the bindings declared before them."
+
+[[cases]]
+input = "upstream/tsxGenericArrowFunctionParsing.tsx"
+changes = [
+  "-0 79..82 namespace.declaration",
+  "-1 97..104 interface.declaration",
+  "-2 107..116 property.declaration",
+  "-3 130..131 variable.declaration",
+  "-4 138..140 variable.declaration",
+  "-5 147..149 variable.declaration",
+  "-6 186..188 variable.declaration",
+  "-7 209..211 variable",
+  "-8 212..221 property",
+  "-9 261..263 function.declaration",
+  "-10 267..268 typeParameter.declaration",
+  "-11 291..293 function",
+  "-12 335..337 function.declaration",
+  "-13 341..342 typeParameter.declaration",
+  "-14 344..346 typeParameter.declaration",
+  "-15 358..360 function",
+  "-16 394..396 variable.declaration",
+  "-17 432..434 variable",
+  "-18 435..444 property",
+  "-19 476..478 variable.declaration",
+  "-20 507..509 variable",
+  "-21 510..519 property",
+  "-22 559..561 function.declaration",
+  "-23 565..566 typeParameter.declaration",
+  "-24 588..590 function",
+]

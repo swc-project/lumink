@@ -1,0 +1,2 @@
+---@readonly
+---@field const number

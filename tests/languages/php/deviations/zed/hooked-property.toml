@@ -1,0 +1,8 @@
+kind = "pending"
+reason = "Check why a property with get and set hooks loses the property capture on its declaration."
+
+[[cases]]
+input = "expressions/property-hooks.php"
+changes = [
+  "-6 40..45 property",
+]

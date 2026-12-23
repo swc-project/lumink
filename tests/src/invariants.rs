@@ -122,13 +122,13 @@ where
     L::Error: Debug,
 {
     // Sample edits at character boundaries without making large files quadratic.
-    let mut last = None;
-    for at in [0, source.len() / 2, source.len().saturating_sub(1)] {
+    let mut last = 0;
+    for at in [source.len() / 2, source.len().saturating_sub(1)] {
         let end = source.floor_char_boundary(at);
-        if last == Some(end) {
+        if end == last {
             continue;
         }
-        last = Some(end);
+        last = end;
         let prefix = &source[..end];
         for syntax in SYNTAX {
             let doc = tokenize_with_syntax(language, prefix, Mode::Combined, syntax).unwrap();

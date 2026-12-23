@@ -95,3 +95,29 @@ changes = [
   "461..465 source.ts meta.class.ts entity.other.inherited-class.ts -> source.ts meta.class.ts variable.other.readwrite.ts",
   "1036..1043 source.ts meta.class.ts entity.other.inherited-class.ts -> source.ts meta.class.ts variable.other.readwrite.ts",
 ]
+
+[[cases]]
+input = "upstream/checkJsxGenericTagHasCorrectInferences.tsx"
+changes = [
+  "311..316 source.tsx meta.class.tsx entity.name.type.module.tsx -> source.tsx meta.class.tsx variable.other.object.tsx",
+  "317..326 source.tsx meta.class.tsx entity.other.inherited-class.tsx -> source.tsx meta.class.tsx variable.other.property.tsx",
+]
+
+[[cases]]
+input = "variants/toggle.jsx"
+changes = [
+  "64..73 source.js.jsx meta.class.js.jsx entity.other.inherited-class.js.jsx -> source.js.jsx meta.class.js.jsx variable.other.readwrite.js.jsx",
+]
+
+[[cases]]
+input = "upstream/override16.ts"
+changes = [
+  "110..111 source.ts meta.class.ts entity.other.inherited-class.ts -> source.ts meta.class.ts variable.other.constant.ts",
+]
+
+[[cases]]
+input = "upstream/jsxInExtendsClause.tsx"
+changes = [
+  "379..384 source.tsx meta.class.tsx meta.class.tsx entity.name.type.module.tsx -> source.tsx meta.class.tsx meta.class.tsx variable.other.object.tsx",
+  "385..394 source.tsx meta.class.tsx meta.class.tsx entity.other.inherited-class.tsx -> source.tsx meta.class.tsx meta.class.tsx variable.other.property.tsx",
+]

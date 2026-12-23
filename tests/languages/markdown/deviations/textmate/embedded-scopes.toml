@@ -78,3 +78,23 @@ changes = [
   "20..21 text.html.markdown markup.fenced_code.block.markdown meta.embedded.block.rust constant.numeric.decimal.rust -> text.html.markdown markup.fenced_code.block.markdown",
   "21..22 text.html.markdown markup.fenced_code.block.markdown meta.embedded.block.rust punctuation.semi.rust -> text.html.markdown markup.fenced_code.block.markdown",
 ]
+
+[[cases]]
+input = "upstream/cargo/first-steps.md"
+changes = [
+  "1014..1016 text.html.markdown markup.fenced_code.block.markdown meta.embedded.block.rust meta.function.definition.rust keyword.other.fn.rust -> text.html.markdown markup.fenced_code.block.markdown",
+  "1016..1017 text.html.markdown markup.fenced_code.block.markdown meta.embedded.block.rust meta.function.definition.rust -> text.html.markdown markup.fenced_code.block.markdown",
+  "1017..1021 text.html.markdown markup.fenced_code.block.markdown meta.embedded.block.rust meta.function.definition.rust entity.name.function.rust -> text.html.markdown markup.fenced_code.block.markdown",
+  "1021..1023 text.html.markdown markup.fenced_code.block.markdown meta.embedded.block.rust meta.function.definition.rust punctuation.brackets.round.rust -> text.html.markdown markup.fenced_code.block.markdown",
+  "1023..1024 text.html.markdown markup.fenced_code.block.markdown meta.embedded.block.rust meta.function.definition.rust -> text.html.markdown markup.fenced_code.block.markdown",
+  "1024..1025 text.html.markdown markup.fenced_code.block.markdown meta.embedded.block.rust meta.function.definition.rust punctuation.brackets.curly.rust -> text.html.markdown markup.fenced_code.block.markdown",
+  "1026..1030 text.html.markdown markup.fenced_code.block.markdown meta.embedded.block.rust -> text.html.markdown markup.fenced_code.block.markdown",
+  "1030..1038 text.html.markdown markup.fenced_code.block.markdown meta.embedded.block.rust meta.macro.rust entity.name.function.macro.rust -> text.html.markdown markup.fenced_code.block.markdown",
+  "1038..1039 text.html.markdown markup.fenced_code.block.markdown meta.embedded.block.rust punctuation.brackets.round.rust -> text.html.markdown markup.fenced_code.block.markdown",
+  "1039..1040 text.html.markdown markup.fenced_code.block.markdown meta.embedded.block.rust string.quoted.double.rust punctuation.definition.string.rust -> text.html.markdown markup.fenced_code.block.markdown",
+  "1040..1053 text.html.markdown markup.fenced_code.block.markdown meta.embedded.block.rust string.quoted.double.rust -> text.html.markdown markup.fenced_code.block.markdown",
+  "1053..1054 text.html.markdown markup.fenced_code.block.markdown meta.embedded.block.rust string.quoted.double.rust punctuation.definition.string.rust -> text.html.markdown markup.fenced_code.block.markdown",
+  "1054..1055 text.html.markdown markup.fenced_code.block.markdown meta.embedded.block.rust punctuation.brackets.round.rust -> text.html.markdown markup.fenced_code.block.markdown",
+  "1055..1056 text.html.markdown markup.fenced_code.block.markdown meta.embedded.block.rust punctuation.semi.rust -> text.html.markdown markup.fenced_code.block.markdown",
+  "1057..1058 text.html.markdown markup.fenced_code.block.markdown meta.embedded.block.rust punctuation.brackets.curly.rust -> text.html.markdown markup.fenced_code.block.markdown",
+]

@@ -1,0 +1,97 @@
+# {"rootScope":"source.rust","source":{"sha256":"ea549691a7da241d013fe16e806f47f508919a3cf8d063bf127036e96d404e45","byteLength":187}}
+0	12	source.rust	meta.macro.rules.rust	entity.name.function.macro.rules.rust
+12	13	source.rust	meta.macro.rules.rust
+13	17	source.rust	meta.macro.rules.rust	entity.name.function.macro.rust
+17	18	source.rust	meta.macro.rules.rust
+18	19	source.rust	meta.macro.rules.rust	punctuation.brackets.curly.rust
+20	24	source.rust
+24	25	source.rust	punctuation.brackets.round.rust
+25	26	source.rust	keyword.operator.macro.dollar.rust
+26	27	source.rust	punctuation.brackets.round.rust
+27	28	source.rust	meta.macro.metavariable.rust	keyword.operator.macro.dollar.rust
+28	32	source.rust	meta.macro.metavariable.rust	variable.other.metavariable.name.rust
+32	33	source.rust	meta.macro.metavariable.rust	keyword.operator.key-value.rust
+33	38	source.rust	meta.macro.metavariable.rust	variable.other.metavariable.specifier.rust
+38	39	source.rust
+39	41	source.rust	keyword.operator.arrow.fat.rust
+41	42	source.rust
+42	43	source.rust	meta.macro.metavariable.rust	keyword.operator.macro.dollar.rust
+43	48	source.rust	meta.macro.metavariable.rust	variable.other.metavariable.name.rust
+48	49	source.rust	meta.macro.metavariable.rust	keyword.operator.key-value.rust
+49	53	source.rust	meta.macro.metavariable.rust	variable.other.metavariable.specifier.rust
+53	54	source.rust	punctuation.brackets.round.rust
+54	55	source.rust	punctuation.comma.rust
+55	56	source.rust	keyword.operator.math.rust
+56	57	source.rust
+57	58	source.rust	keyword.operator.macro.dollar.rust
+58	59	source.rust	punctuation.brackets.round.rust
+59	60	source.rust	punctuation.comma.rust
+60	61	source.rust	punctuation.brackets.round.rust
+61	62	source.rust	keyword.operator.question.rust
+62	63	source.rust	punctuation.brackets.round.rust
+63	64	source.rust
+64	66	source.rust	keyword.operator.arrow.fat.rust
+66	67	source.rust
+67	68	source.rust	punctuation.brackets.curly.rust
+69	77	source.rust
+77	78	source.rust	punctuation.brackets.square.rust
+78	79	source.rust	keyword.operator.macro.dollar.rust
+79	80	source.rust	punctuation.brackets.round.rust
+80	81	source.rust
+81	82	source.rust	punctuation.brackets.round.rust
+82	92	source.rust	meta.macro.rust	entity.name.function.macro.rust
+92	93	source.rust	punctuation.brackets.round.rust
+93	94	source.rust	meta.macro.metavariable.rust	keyword.operator.macro.dollar.rust
+94	98	source.rust	meta.macro.metavariable.rust	variable.other.metavariable.name.rust
+98	99	source.rust	punctuation.brackets.round.rust
+99	100	source.rust	punctuation.comma.rust
+100	101	source.rust
+101	102	source.rust	meta.macro.metavariable.rust	keyword.operator.macro.dollar.rust
+102	107	source.rust	meta.macro.metavariable.rust	variable.other.metavariable.name.rust
+107	108	source.rust	punctuation.brackets.round.rust
+108	109	source.rust
+109	110	source.rust	punctuation.brackets.round.rust
+110	111	source.rust	punctuation.comma.rust
+111	112	source.rust	keyword.operator.math.rust
+112	113	source.rust	punctuation.brackets.square.rust
+114	118	source.rust
+118	119	source.rust	punctuation.brackets.curly.rust
+119	120	source.rust	punctuation.semi.rust
+121	122	source.rust	punctuation.brackets.curly.rust
+124	129	source.rust	storage.type.rust
+129	130	source.rust
+130	136	source.rust	constant.other.caps.rust
+136	137	source.rust	keyword.operator.key-value.rust
+137	138	source.rust
+138	139	source.rust	punctuation.brackets.square.rust
+139	140	source.rust	punctuation.brackets.round.rust
+140	141	source.rust	keyword.operator.borrow.and.rust
+141	144	source.rust	storage.type.primitive.rust
+144	145	source.rust	punctuation.comma.rust
+145	146	source.rust
+146	149	source.rust	storage.type.numeric.rust
+149	150	source.rust	punctuation.brackets.round.rust
+150	151	source.rust	punctuation.semi.rust
+151	152	source.rust
+152	153	source.rust	constant.numeric.decimal.rust
+153	154	source.rust	punctuation.brackets.square.rust
+154	155	source.rust
+155	156	source.rust	keyword.operator.assignment.equal.rust
+156	157	source.rust
+157	162	source.rust	meta.macro.rust	entity.name.function.macro.rust
+162	163	source.rust	punctuation.brackets.round.rust
+163	165	source.rust	variable.other.rust
+165	166	source.rust
+166	168	source.rust	keyword.operator.arrow.fat.rust
+168	169	source.rust
+169	170	source.rust	constant.numeric.decimal.rust
+170	171	source.rust	punctuation.comma.rust
+171	172	source.rust
+172	178	source.rust	variable.other.rust
+178	179	source.rust
+179	181	source.rust	keyword.operator.arrow.fat.rust
+181	182	source.rust
+182	183	source.rust	keyword.operator.math.rust
+183	184	source.rust	constant.numeric.decimal.rust
+184	185	source.rust	punctuation.brackets.round.rust
+185	186	source.rust	punctuation.semi.rust

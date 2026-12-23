@@ -1,0 +1,2 @@
+---@operator(add): Vector
+---@operator(call): function

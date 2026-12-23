@@ -190,3 +190,291 @@ input = "resolution/type-name-spaces.ts"
 changes = [
   "-68 263..267 keyword",
 ]
+
+[[cases]]
+input = "upstream/assertionFunctionsCanNarrowByDiscriminant.ts"
+changes = [
+  "-16 86..90 boolean",
+  "-34 146..150 boolean",
+  "+45 240..247 keyword",
+  "+70 355..360 type",
+  "-102 355..360 keyword.declaration",
+  "-126 490..499 constant.builtin",
+  "+101 544..549 type",
+  "-138 544..549 keyword.declaration",
+]
+
+[[cases]]
+input = "upstream/bun/_http_common.ts"
+changes = [
+  "-89 484..488 constant.builtin",
+  "-104 540..544 constant.builtin",
+  "-119 594..598 constant.builtin",
+  "-164 750..754 constant.builtin",
+  "-174 790..794 constant.builtin",
+  "-190 829..833 constant.builtin",
+  "-200 846..850 keyword",
+  "-209 862..866 keyword",
+  "-218 880..884 keyword",
+  "-238 947..956 constant.builtin",
+  "-250 988..997 constant.builtin",
+  "-297 1135..1139 constant.builtin",
+  "-305 1146..1150 keyword",
+  "-314 1163..1167 keyword",
+  "-323 1181..1185 keyword",
+  "-338 1214..1218 keyword",
+  "-347 1235..1239 keyword",
+  "-358 1272..1281 constant.builtin",
+  "-370 1306..1315 constant.builtin",
+  "-382 1349..1358 constant.builtin",
+  "syntax +530 3933..3942 variable",
+  "syntax -798 3933..3942 constant.builtin",
+  "-928 4797..4813 constant",
+  "syntax +830 6381..6390 variable",
+  "syntax -1125 6381..6390 constant.builtin",
+  "syntax +851 6470..6479 variable",
+  "syntax -1146 6470..6479 constant.builtin",
+  "-1787 10329..10345 constant",
+  "syntax +1655 11482..11491 variable",
+  "syntax -1996 11482..11491 constant.builtin",
+  "-2074 12000..12016 constant",
+]
+
+[[cases]]
+input = "upstream/bun/bun-bake-react/client.tsx"
+changes = [
+  "-28 301..305 constant",
+]
+
+[[cases]]
+input = "upstream/bun/bun-error/index.tsx"
+changes = [
+  "-4 14..17 constant",
+  "-172 1065..1087 constant",
+  "-489 2105..2108 constant",
+  "-871 3476..3479 constant",
+  "-989 3882..3885 constant",
+  "-1265 4903..4906 constant",
+  "-1356 5268..5271 constant",
+  "-1688 6920..6927 keyword",
+  "-1935 7915..7919 keyword",
+  "-1966 8041..8045 constant.builtin",
+  "-2629 10515..10522 keyword",
+  "-3845 15368..15375 keyword",
+  "-4519 17796..17800 keyword",
+  "-5439 21642..21649 keyword",
+  "-5862 23261..23265 keyword",
+  "-6478 27007..27011 constant.builtin",
+  "syntax +6803 30446..30455 variable",
+  "syntax -7303 30446..30455 constant.builtin",
+  "-7356 30678..30700 constant",
+  "-7429 31075..31078 constant",
+]
+
+[[cases]]
+input = "upstream/bun/bun-framework-react/client.tsx"
+changes = [
+  "-79 829..833 keyword",
+  "-84 837..841 constant.builtin",
+  "-107 902..911 constant.builtin",
+  "syntax +91 914..923 variable",
+  "syntax -109 914..923 constant.builtin",
+  "-261 2323..2332 constant.builtin",
+  "syntax +268 2641..2650 variable",
+  "syntax -311 2641..2650 constant.builtin",
+  "-546 3833..3836 constant",
+  "-796 6032..6038 keyword.import",
+  "-1131 8149..8153 keyword",
+  "-1219 8499..8503 keyword",
+  "-1504 10109..10112 constant",
+  "syntax +1551 11364..11373 variable",
+  "syntax -1735 11364..11373 constant.builtin",
+  "-1753 11418..11424 keyword.import",
+  "-1921 12318..12324 keyword.import",
+  "-1991 12601..12607 keyword.import",
+  "-2166 13537..13543 keyword.import",
+]
+
+[[cases]]
+input = "upstream/bun/dns.promises.ts"
+changes = [
+  "-99 663..667 constant.builtin",
+  "-154 817..821 constant.builtin",
+  "-207 966..970 constant.builtin",
+  "-254 1097..1101 constant.builtin",
+  "-258 1104..1113 constant.builtin",
+  "syntax +556 2946..2955 variable",
+  "syntax -680 2946..2955 constant.builtin",
+  "syntax +578 3056..3065 variable",
+  "syntax -703 3056..3065 constant.builtin",
+]
+
+[[cases]]
+input = "upstream/bun/fs.ts"
+changes = [
+  "syntax +309 2043..2052 variable",
+  "syntax -377 2043..2052 constant.builtin",
+  "syntax +367 2303..2312 variable",
+  "syntax -448 2303..2312 constant.builtin",
+  "syntax +438 2610..2619 variable",
+  "syntax -532 2610..2619 constant.builtin",
+  "syntax +497 2846..2855 variable",
+  "syntax -602 2846..2855 constant.builtin",
+  "syntax +554 3188..3197 variable",
+  "syntax -670 3188..3197 constant.builtin",
+  "syntax +871 4628..4637 variable",
+  "syntax -1052 4628..4637 constant.builtin",
+  "syntax +1016 5257..5266 variable",
+  "syntax -1222 5257..5266 constant.builtin",
+  "syntax +1048 5426..5435 variable",
+  "syntax -1262 5426..5435 constant.builtin",
+  "syntax +1146 5899..5908 variable",
+  "syntax -1382 5899..5908 constant.builtin",
+  "syntax +1196 6138..6147 variable",
+  "syntax -1441 6138..6147 constant.builtin",
+  "syntax +1251 6445..6454 variable",
+  "syntax -1506 6445..6454 constant.builtin",
+  "syntax +1269 6528..6537 variable",
+  "syntax -1525 6528..6537 constant.builtin",
+  "syntax +1483 7853..7862 variable",
+  "syntax -1766 7853..7862 constant.builtin",
+  "syntax +1795 9652..9661 variable",
+  "syntax -2112 9652..9661 constant.builtin",
+  "syntax +1873 10120..10129 variable",
+  "syntax -2200 10120..10129 constant.builtin",
+  "syntax +2001 10728..10737 variable",
+  "syntax -2354 10728..10737 constant.builtin",
+  "syntax +2083 11113..11122 variable",
+  "syntax -2452 11113..11122 constant.builtin",
+  "syntax +2133 11344..11353 variable",
+  "syntax -2511 11344..11353 constant.builtin",
+  "syntax +2163 11508..11517 variable",
+  "syntax -2544 11508..11517 constant.builtin",
+  "syntax +2217 11742..11751 variable",
+  "syntax -2607 11742..11751 constant.builtin",
+  "syntax +2259 11932..11941 variable",
+  "syntax -2658 11932..11941 constant.builtin",
+  "syntax +2271 11997..12006 variable",
+  "syntax -2671 11997..12006 constant.builtin",
+  "syntax +2312 12331..12340 variable",
+  "syntax -2720 12331..12340 constant.builtin",
+  "syntax +2401 12719..12728 variable",
+  "syntax -2820 12719..12728 constant.builtin",
+  "syntax +2702 14119..14128 variable",
+  "syntax -3163 14119..14128 constant.builtin",
+  "syntax +2713 14156..14165 variable",
+  "syntax -3177 14156..14165 constant.builtin",
+  "syntax +2895 15114..15123 variable",
+  "syntax -3388 15114..15123 constant.builtin",
+  "syntax +3735 19889..19898 variable",
+  "syntax -4335 19889..19898 constant.builtin",
+  "syntax +4385 24304..24313 variable",
+  "syntax -5070 24304..24313 constant.builtin",
+  "syntax +4554 25356..25365 variable",
+  "syntax -5250 25356..25365 constant.builtin",
+  "syntax +4676 26111..26120 variable",
+  "syntax -5384 26111..26120 constant.builtin",
+  "syntax +4740 26464..26473 variable",
+  "syntax -5459 26464..26473 constant.builtin",
+  "syntax +4796 26757..26766 variable",
+  "syntax -5524 26757..26766 constant.builtin",
+  "-5787 28410..28414 constant",
+  "-5802 28468..28472 constant",
+  "-5810 28598..28602 constant",
+  "-6047 29884..29888 constant",
+  "-6237 30971..30975 constant",
+  "-6252 31035..31039 constant",
+  "syntax +5488 31240..31249 variable",
+  "syntax -6304 31240..31249 constant.builtin",
+  "syntax +5720 32563..32572 variable",
+  "syntax -6558 32563..32572 constant.builtin",
+  "-7075 35233..35237 constant.builtin",
+  "syntax +6285 35971..35980 variable",
+  "syntax -7222 35971..35980 constant.builtin",
+  "-7360 36817..36821 constant.builtin",
+  "-7623 37855..37859 constant.builtin",
+  "-7635 37883..37887 keyword",
+  "-7933 39042..39046 keyword",
+  "syntax +7174 40517..40526 variable",
+  "syntax -8240 40517..40526 constant.builtin",
+]
+
+[[cases]]
+input = "upstream/material-ui/Autocomplete.jsx"
+changes = [
+  "syntax +2539 14903..14912 variable",
+  "syntax -2817 14903..14912 constant.builtin",
+  "syntax +3019 18792..18801 variable",
+  "syntax -3366 18792..18801 constant.builtin",
+  "syntax +3742 23082..23091 variable",
+  "syntax -4152 23082..23091 constant.builtin",
+  "syntax +4370 29436..29445 variable",
+  "syntax -4812 29436..29445 constant.builtin",
+  "syntax +4984 43060..43069 variable",
+  "syntax -5515 43060..43069 constant.builtin",
+]
+
+[[cases]]
+input = "upstream/material-ui/Modal.jsx"
+changes = [
+  "syntax +476 3435..3444 variable",
+  "syntax -525 3435..3444 constant.builtin",
+]
+
+[[cases]]
+input = "upstream/nondistributiveConditionalTypeInfer.ts"
+changes = [
+  "-32 68..72 keyword",
+  "-133 261..265 keyword",
+  "-170 338..342 keyword",
+  "-192 380..384 keyword",
+  "-214 422..426 keyword",
+]
+
+[[cases]]
+input = "upstream/prettier/ast-path.js"
+changes = [
+  "syntax +841 5115..5124 variable",
+  "syntax -942 5115..5124 constant.builtin",
+]
+
+[[cases]]
+input = "upstream/prettier/get-file-info.js"
+changes = [
+  "-57 810..813 constant",
+]
+
+[[cases]]
+input = "upstream/prettier/handle-comments.js"
+changes = [
+  "syntax +1743 15505..15514 variable",
+  "syntax -1901 15505..15514 constant.builtin",
+  "-3952 29620..29627 keyword",
+  "syntax +3956 32167..32176 variable",
+  "syntax -4333 32167..32176 constant.builtin",
+]
+
+[[cases]]
+input = "variants/load-locale.js"
+changes = [
+  "-27 84..90 keyword.import",
+]
+
+[[cases]]
+input = "upstream/curiousNestedConditionalEvaluationResult.ts"
+changes = [
+  "-29 119..123 boolean",
+  "-32 126..131 boolean",
+]
+
+[[cases]]
+input = "upstream/declFileImportedTypeUseInTypeArgPosition.ts"
+changes = [
+  "+25 155..162 keyword",
+]
+
+[[cases]]
+input = "upstream/thisTypeAsConstraint.ts"
+changes = [
+  "+8 50..54 variable.special",
+]

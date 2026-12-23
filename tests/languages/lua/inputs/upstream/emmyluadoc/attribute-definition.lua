@@ -1,0 +1,1 @@
+---@attribute deprecated(message: string)

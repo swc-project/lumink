@@ -1,0 +1,16 @@
+# {"rootScope":"source.yaml","source":{"sha256":"96781dfb94caac343a437e8eaa4d25bbd94bebae99246777c18e9ab715a45bed","byteLength":46}}
+0	4	source.yaml	meta.stream.yaml	meta.document.yaml	meta.mapping.yaml	meta.map.key.yaml	string.unquoted.plain.yaml	entity.name.tag.yaml
+4	5	source.yaml	meta.stream.yaml	meta.document.yaml	meta.mapping.yaml	meta.map.value.yaml	punctuation.separator.map.value.yaml
+5	6	source.yaml	meta.stream.yaml	meta.document.yaml	meta.mapping.yaml	meta.map.value.yaml	punctuation.whitespace.separator.yaml
+6	7	source.yaml	meta.stream.yaml	meta.document.yaml	meta.mapping.yaml	meta.map.value.yaml	string.quoted.double.yaml	punctuation.definition.string.begin.yaml
+7	18	source.yaml	meta.stream.yaml	meta.document.yaml	meta.mapping.yaml	meta.map.value.yaml	string.quoted.double.yaml
+18	19	source.yaml	meta.stream.yaml	meta.document.yaml	meta.mapping.yaml	meta.map.value.yaml	string.quoted.double.yaml	punctuation.definition.string.end.yaml
+21	27	source.yaml	meta.stream.yaml	meta.document.yaml	meta.mapping.yaml	meta.map.key.yaml	string.unquoted.plain.yaml	entity.name.tag.yaml
+27	28	source.yaml	meta.stream.yaml	meta.document.yaml	meta.mapping.yaml	meta.map.value.yaml	punctuation.separator.map.value.yaml
+28	29	source.yaml	meta.stream.yaml	meta.document.yaml	meta.mapping.yaml	meta.map.value.yaml	punctuation.whitespace.separator.yaml
+29	30	source.yaml	meta.stream.yaml	meta.document.yaml	meta.mapping.yaml	meta.map.value.yaml	meta.flow.sequence.yaml	punctuation.definition.sequence.begin.yaml
+30	36	source.yaml	meta.stream.yaml	meta.document.yaml	meta.mapping.yaml	meta.map.value.yaml	meta.flow.sequence.yaml	string.unquoted.plain.in.yaml
+36	37	source.yaml	meta.stream.yaml	meta.document.yaml	meta.mapping.yaml	meta.map.value.yaml	meta.flow.sequence.yaml	punctuation.separator.sequence.yaml
+37	38	source.yaml	meta.stream.yaml	meta.document.yaml	meta.mapping.yaml	meta.map.value.yaml	meta.flow.sequence.yaml	punctuation.whitespace.separator.yaml
+38	43	source.yaml	meta.stream.yaml	meta.document.yaml	meta.mapping.yaml	meta.map.value.yaml	meta.flow.sequence.yaml	string.unquoted.plain.in.yaml
+43	44	source.yaml	meta.stream.yaml	meta.document.yaml	meta.mapping.yaml	meta.map.value.yaml	meta.flow.sequence.yaml	punctuation.definition.sequence.end.yaml

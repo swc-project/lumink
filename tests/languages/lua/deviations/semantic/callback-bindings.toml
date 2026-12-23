@@ -1,0 +1,19 @@
+kind = "pending"
+reason = "Check when a callback read from a table has enough type information for a function token."
+
+[[cases]]
+input = "upstream/lua55/neovim/languagetree.lua"
+changes = [
+  "+1145 16656..16658 variable.declaration",
+  "-1144 16656..16658 function.declaration",
+  "+1150 16698..16700 variable",
+  "-1149 16698..16700 function",
+  "+2549 37671..37673 variable.declaration",
+  "-2546 37671..37673 function.declaration",
+  "+2554 37717..37719 variable",
+  "-2551 37717..37719 function",
+  "+2556 37740..37742 variable.declaration",
+  "-2553 37740..37742 function.declaration",
+  "+2561 37790..37792 variable",
+  "-2558 37790..37792 function",
+]

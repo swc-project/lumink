@@ -1,0 +1,40 @@
+{
+  "sourceHash": "a896ea2180d16fcdd4f6c30aa27529b5b29e7e195a4e7a9944343028783602e9",
+  "positionEncoding": "utf-16",
+  "tomlVersion": "v1.0.0",
+  "versionSource": "default",
+  "legend": {
+    "tokenTypes": [
+      "string",
+      "number",
+      "operator",
+      "comment",
+      "keyword",
+      "table",
+      "key",
+      "boolean",
+      "offsetDateTime",
+      "localDateTime",
+      "localDate",
+      "localTime"
+    ],
+    "tokenModifiers": []
+  },
+  "result": {
+    "data": [
+      0, 0, 1, 2, 0,
+      0, 1, 5, 5, 0,
+      0, 5, 1, 2, 0,
+      1, 0, 4, 6, 0,
+      0, 5, 1, 2, 0,
+      0, 2, 7, 0, 0,
+      2, 0, 1, 2, 0,
+      0, 1, 5, 5, 0,
+      0, 6, 4, 5, 0,
+      0, 4, 1, 2, 0,
+      1, 0, 5, 6, 0,
+      0, 6, 1, 2, 0,
+      0, 2, 5, 0, 0
+    ]
+  }
+}

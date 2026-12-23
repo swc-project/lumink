@@ -8,9 +8,11 @@ const { Client } = require('./lib/lsp.cjs');
 const { decode, tokenTypes, tokenModifiers } = require('./lib/semantic.cjs');
 const { sha256, write, writeJson } = require('./lib/files.cjs');
 
-function runtime(name) {
+function runtime(sourcePath) {
+  if (sourcePath.split(path.sep).includes('lua55')) return 'Lua 5.5';
+  const name = path.basename(sourcePath, '.lua');
   if (name === 'dialect-jit') return 'LuaJIT';
-  const dialect = /^dialect-5([1-4])$/u.exec(name);
+  const dialect = /^dialect-5([1-5])$/u.exec(name);
   return dialect ? 'Lua 5.' + dialect[1] : 'Lua 5.4';
 }
 
@@ -23,11 +25,12 @@ function configuration(runtime) {
   };
 }
 
-function validate(record, source, name) {
+function validate(record, source, sourcePath) {
+  const name = path.basename(sourcePath, '.lua');
   assert.equal(record.source_sha256, sha256(Buffer.from(source)));
   assert.equal(record.source, `${name}.lua`);
-  assert.equal(record.runtime, runtime(name));
-  assert.deepEqual(record.settings, configuration(runtime(name)));
+  assert.equal(record.runtime, runtime(sourcePath));
+  assert.deepEqual(record.settings, configuration(runtime(sourcePath)));
   const opened = record.document_open_notification.params.textDocument;
   assert.equal(opened.text, source);
   assert.equal(record.semantic_request.params.textDocument.uri, opened.uri);
@@ -59,7 +62,7 @@ function verifyServer(server) {
 async function capture(server, sourcePath, destination) {
   const name = path.basename(sourcePath, '.lua');
   const source = fs.readFileSync(sourcePath, 'utf8');
-  const settings = configuration(runtime(name));
+  const settings = configuration(runtime(sourcePath));
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), `lumink-luals-${name}-`));
   const project = path.join(temporary, 'project');
   const document = path.join(project, `${name}.lua`);
@@ -106,18 +109,18 @@ async function capture(server, sourcePath, destination) {
     const semantic = await client.requestFrame('textDocument/semanticTokens/full', { textDocument: { uri: pathToFileURL(document).href } });
     const configurationIds = new Set(client.messages.filter(row => row.direction === 'server' && row.message.method === 'workspace/configuration').map(row => row.message.id));
     const record = {
-      format: 1, source: `${name}.lua`, source_sha256: sha256(Buffer.from(source)), runtime: runtime(name), position_encoding: encoding, settings,
+      format: 1, source: `${name}.lua`, source_sha256: sha256(Buffer.from(source)), runtime: runtime(sourcePath), position_encoding: encoding, settings,
       project_configuration: { files: [`${name}.lua`, '.luarc.json'], additional_libraries: [], builtin_libraries: 'LuaLS runtime defaults' },
       command, initialize_request: client.messages[0].message, initialize_response: initialization,
       document_open_notification: opened, effective_configuration: effective,
       semantic_request: semantic.request, semantic_response: semantic.message,
       configuration_exchanges: client.messages.filter(row => row.message.method === 'workspace/configuration' || (row.direction === 'client' && Object.hasOwn(row.message, 'result') && configurationIds.has(row.message.id))),
     };
-    validate(record, source, name);
+    validate(record, source, sourcePath);
     await client.stop();
     assert.equal(Buffer.concat(client.stderr).length, 0, 'LuaLS wrote stderr');
     require('./lib/snapshot.cjs').semantic(destination, Buffer.from(source),
-      initialization.result.capabilities.semanticTokensProvider.legend, semantic.message.result, {runtime: runtime(name)});
+      initialization.result.capabilities.semanticTokensProvider.legend, semantic.message.result, {runtime: runtime(sourcePath)});
   } finally {
     try { if (!client.exit) await client.stop(); }
     finally { fs.rmSync(temporary, { recursive: true, force: true }); }

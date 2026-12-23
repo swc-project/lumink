@@ -1,0 +1,9 @@
+kind = "pending"
+reason = "Check whether the module and exports identifiers should receive CommonJS scopes in JavaScript."
+
+[[cases]]
+input = "upstream/typedefCrossModule3.js"
+changes = [
+  "62..68 source.js support.type.object.module.js -> source.js variable.other.object.js",
+  "69..76 source.js support.type.object.module.js -> source.js variable.other.property.js",
+]

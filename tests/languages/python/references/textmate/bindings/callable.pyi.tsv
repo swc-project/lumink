@@ -1,0 +1,75 @@
+# {"rootScope":"source.python","source":{"sha256":"8c9dbc1ac6b343635315471e64f527eb099b546e6a29f80283cf670e61d48710","byteLength":176}}
+0	4	source.python	keyword.control.import.python
+4	5	source.python
+5	16	source.python
+16	17	source.python	punctuation.separator.period.python
+17	20	source.python
+20	21	source.python
+21	27	source.python	keyword.control.import.python
+27	28	source.python
+28	36	source.python
+38	41	source.python	storage.type.function.python
+41	42	source.python
+42	49	source.python	meta.item-access.python	meta.indexed-name.python
+49	50	source.python	meta.item-access.python	punctuation.definition.arguments.begin.python
+50	51	source.python	meta.item-access.python	meta.item-access.arguments.python
+51	52	source.python	meta.item-access.python	meta.item-access.arguments.python	punctuation.separator.slice.python
+52	53	source.python	meta.item-access.python	meta.item-access.arguments.python
+53	54	source.python	meta.item-access.python	meta.item-access.arguments.python	punctuation.parenthesis.begin.python
+54	57	source.python	meta.item-access.python	meta.item-access.arguments.python	support.type.python
+57	58	source.python	meta.item-access.python	meta.item-access.arguments.python	punctuation.separator.element.python
+58	59	source.python	meta.item-access.python	meta.item-access.arguments.python
+59	64	source.python	meta.item-access.python	meta.item-access.arguments.python	support.type.python
+64	65	source.python	meta.item-access.python	meta.item-access.arguments.python	punctuation.parenthesis.end.python
+65	66	source.python	meta.item-access.python	meta.item-access.arguments.python	punctuation.separator.element.python
+66	67	source.python	meta.item-access.python	meta.item-access.arguments.python
+67	68	source.python	meta.item-access.python	meta.item-access.arguments.python	keyword.operator.arithmetic.python
+68	72	source.python	meta.item-access.python	meta.item-access.arguments.python
+72	73	source.python	meta.item-access.python	punctuation.definition.arguments.end.python
+73	74	source.python	punctuation.definition.arguments.begin.python
+75	79	source.python	meta.function-call.arguments.python
+79	85	source.python	meta.function-call.arguments.python
+85	86	source.python	meta.function-call.arguments.python	punctuation.separator.colon.python
+86	87	source.python	meta.function-call.arguments.python
+87	95	source.python	meta.function-call.arguments.python	meta.item-access.python	meta.indexed-name.python
+95	96	source.python	meta.function-call.arguments.python	meta.item-access.python	punctuation.definition.arguments.begin.python
+96	97	source.python	meta.function-call.arguments.python	meta.item-access.python	meta.item-access.arguments.python	punctuation.definition.list.begin.python
+97	98	source.python	meta.function-call.arguments.python	meta.item-access.python	meta.item-access.arguments.python
+98	99	source.python	meta.function-call.arguments.python	meta.item-access.python	meta.item-access.arguments.python	punctuation.definition.list.end.python
+99	100	source.python	meta.function-call.arguments.python	meta.item-access.python	meta.item-access.arguments.python	punctuation.separator.element.python
+100	101	source.python	meta.function-call.arguments.python	meta.item-access.python	meta.item-access.arguments.python
+101	106	source.python	meta.function-call.arguments.python	meta.item-access.python	meta.item-access.arguments.python	support.type.python
+106	107	source.python	meta.function-call.arguments.python	meta.item-access.python	punctuation.definition.arguments.end.python
+107	108	source.python	meta.function-call.arguments.python	punctuation.separator.arguments.python
+109	113	source.python	meta.function-call.arguments.python
+113	117	source.python	meta.function-call.arguments.python
+117	118	source.python	meta.function-call.arguments.python	punctuation.separator.colon.python
+118	119	source.python	meta.function-call.arguments.python
+119	127	source.python	meta.function-call.arguments.python	meta.item-access.python	meta.indexed-name.python
+127	128	source.python	meta.function-call.arguments.python	meta.item-access.python	punctuation.definition.arguments.begin.python
+128	129	source.python	meta.function-call.arguments.python	meta.item-access.python	meta.item-access.arguments.python	punctuation.definition.list.begin.python
+129	130	source.python	meta.function-call.arguments.python	meta.item-access.python	meta.item-access.arguments.python	keyword.operator.arithmetic.python
+130	134	source.python	meta.function-call.arguments.python	meta.item-access.python	meta.item-access.arguments.python
+134	135	source.python	meta.function-call.arguments.python	meta.item-access.python	meta.item-access.arguments.python	punctuation.definition.list.end.python
+135	136	source.python	meta.function-call.arguments.python	meta.item-access.python	meta.item-access.arguments.python	punctuation.separator.element.python
+136	137	source.python	meta.function-call.arguments.python	meta.item-access.python	meta.item-access.arguments.python
+137	138	source.python	meta.function-call.arguments.python	meta.item-access.python	meta.item-access.arguments.python
+138	139	source.python	meta.function-call.arguments.python	meta.item-access.python	punctuation.definition.arguments.end.python
+139	140	source.python	meta.function-call.arguments.python	punctuation.separator.arguments.python
+141	142	source.python	punctuation.definition.arguments.end.python
+142	143	source.python
+143	145	source.python	invalid.illegal.annotation.python
+145	146	source.python
+146	154	source.python	meta.item-access.python	meta.indexed-name.python
+154	155	source.python	meta.item-access.python	punctuation.definition.arguments.begin.python
+155	156	source.python	meta.item-access.python	meta.item-access.arguments.python	punctuation.definition.list.begin.python
+156	157	source.python	meta.item-access.python	meta.item-access.arguments.python	keyword.operator.arithmetic.python
+157	161	source.python	meta.item-access.python	meta.item-access.arguments.python
+161	162	source.python	meta.item-access.python	meta.item-access.arguments.python	punctuation.definition.list.end.python
+162	163	source.python	meta.item-access.python	meta.item-access.arguments.python	punctuation.separator.element.python
+163	164	source.python	meta.item-access.python	meta.item-access.arguments.python
+164	169	source.python	meta.item-access.python	meta.item-access.arguments.python	support.type.python
+169	170	source.python	meta.item-access.python	punctuation.definition.arguments.end.python
+170	171	source.python	punctuation.separator.colon.python
+171	172	source.python
+172	175	source.python	constant.other.ellipsis.python

@@ -1,0 +1,19 @@
+kind = "pending"
+reason = "Check why Pyrefly omits uses of the imported _signal module after the wildcard import while local binding still finds the namespace."
+
+[[cases]]
+input = "upstream/signal.py"
+changes = [
+  "+48 1443..1450 namespace",
+  "+54 1505..1512 namespace",
+  "+63 1621..1628 namespace",
+  "+68 1680..1687 namespace",
+  "+75 1800..1807 namespace",
+  "+81 1880..1887 namespace",
+  "+92 2021..2028 namespace",
+  "+98 2113..2120 namespace",
+  "+102 2175..2182 namespace",
+  "+107 2234..2241 namespace",
+  "+114 2349..2356 namespace",
+  "+120 2447..2454 namespace",
+]

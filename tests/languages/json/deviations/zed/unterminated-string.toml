@@ -1,0 +1,13 @@
+kind = "improvement"
+reason = "Stop an unterminated string at the line break so the following key and value can still be highlighted."
+
+[[cases]]
+input = "recovery/string.json"
+changes = [
+  "+4 13..24 string",
+  "-4 13..28 string",
+  "+5 27..34 string",
+  "+6 27..34 property.json_key",
+  "+7 34..35 punctuation.delimiter",
+  "+8 36..40 boolean",
+]

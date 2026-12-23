@@ -1,0 +1,15 @@
+kind = "improvement"
+reason = "Recover the next document after a misindented sequence item so its keys and values keep their highlighting."
+
+[[cases]]
+input = "recovery/indentation.yaml"
+changes = [
+  "+1 0..5 property",
+  "+5 18..19 punctuation.delimiter",
+  "+6 20..26 string",
+  "+7 27..30 punctuation.special",
+  "+8 31..37 string",
+  "+9 31..37 property",
+  "+10 37..38 punctuation.delimiter",
+  "+11 39..44 string",
+]

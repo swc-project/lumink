@@ -1,0 +1,9 @@
+kind = "pending"
+reason = "Check whether an exponent without digits belongs to the number or should start an invalid range."
+
+[[cases]]
+input = "recovery/exponent.json"
+changes = [
+  "-4 10..11 number",
+  "+4 10..13 number",
+]

@@ -20,3 +20,44 @@ input = "expressions/patterns-calls.rs"
 changes = [
   "655..656 source.rust punctuation.brackets.angle.rust -> source.rust keyword.operator.comparison.rust",
 ]
+
+[[cases]]
+input = "upstream/map_while.rs"
+changes = [
+  "1788..1789 source.rust meta.function.call.rust keyword.operator.bitwise.rust -> source.rust meta.function.call.rust keyword.operator.logical.rust",
+  "1795..1796 source.rust meta.function.call.rust keyword.operator.bitwise.rust -> source.rust meta.function.call.rust keyword.operator.logical.rust",
+]
+
+[[cases]]
+input = "upstream/syn/buffer.rs"
+changes = [
+  "14407..14408 source.rust punctuation.brackets.angle.rust -> source.rust keyword.operator.comparison.rust",
+]
+
+[[cases]]
+input = "upstream/syn/ty.rs"
+changes = [
+  "17062..17063 source.rust punctuation.brackets.angle.rust -> source.rust keyword.operator.comparison.rust",
+  "17942..17943 source.rust keyword.operator.bitwise.rust -> source.rust keyword.operator.logical.rust",
+  "18010..18011 source.rust keyword.operator.bitwise.rust -> source.rust keyword.operator.logical.rust",
+  "33754..33755 source.rust keyword.operator.bitwise.rust -> source.rust keyword.operator.logical.rust",
+  "35454..35455 source.rust keyword.operator.bitwise.rust -> source.rust keyword.operator.logical.rust",
+  "41176..41177 source.rust meta.function.call.rust keyword.operator.bitwise.rust -> source.rust meta.function.call.rust keyword.operator.logical.rust",
+  "41183..41184 source.rust meta.function.call.rust keyword.operator.bitwise.rust -> source.rust meta.function.call.rust keyword.operator.logical.rust",
+  "41459..41460 source.rust meta.function.call.rust keyword.operator.bitwise.rust -> source.rust meta.function.call.rust keyword.operator.logical.rust",
+  "41466..41467 source.rust meta.function.call.rust keyword.operator.bitwise.rust -> source.rust meta.function.call.rust keyword.operator.logical.rust",
+  "42653..42654 source.rust meta.function.call.rust keyword.operator.bitwise.rust -> source.rust meta.function.call.rust keyword.operator.logical.rust",
+  "42660..42661 source.rust meta.function.call.rust keyword.operator.bitwise.rust -> source.rust meta.function.call.rust keyword.operator.logical.rust",
+  "43510..43511 source.rust meta.function.call.rust keyword.operator.bitwise.rust -> source.rust meta.function.call.rust keyword.operator.logical.rust",
+  "43517..43518 source.rust meta.function.call.rust keyword.operator.bitwise.rust -> source.rust meta.function.call.rust keyword.operator.logical.rust",
+  "44854..44855 source.rust meta.function.call.rust keyword.operator.bitwise.rust -> source.rust meta.function.call.rust keyword.operator.logical.rust",
+  "44861..44862 source.rust meta.function.call.rust keyword.operator.bitwise.rust -> source.rust meta.function.call.rust keyword.operator.logical.rust",
+  "45135..45136 source.rust meta.function.call.rust keyword.operator.bitwise.rust -> source.rust meta.function.call.rust keyword.operator.logical.rust",
+  "45142..45143 source.rust meta.function.call.rust keyword.operator.bitwise.rust -> source.rust meta.function.call.rust keyword.operator.logical.rust",
+]
+
+[[cases]]
+input = "upstream/rust-analyzer/half_open_range_pat.rs"
+changes = [
+  "135..136 source.rust keyword.operator.bitwise.rust -> source.rust keyword.operator.logical.rust",
+]

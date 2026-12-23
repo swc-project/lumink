@@ -1,0 +1,10 @@
+kind = "improvement"
+reason = "Highlight the attribute and its brackets on wildcard global declarations just as on named declarations."
+
+[[cases]]
+input = "upstream/lua55/lua/code.lua"
+changes = [
+  "+4 72..73 punctuation.bracket",
+  "+6 73..78 attribute",
+  "+8 78..79 punctuation.bracket",
+]

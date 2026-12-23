@@ -6,6 +6,6 @@ local function gather(...)
     return unpack(arguments)
 end
 setfenv(gather, environment)
-local loaded = loadstring("return 1")
+local goto = loadstring("return 1")
 local version = _VERSION
-return gather(unpacked), loaded, version
+return gather(unpacked), goto, version

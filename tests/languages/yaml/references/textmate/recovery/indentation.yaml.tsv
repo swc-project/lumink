@@ -1,0 +1,16 @@
+# {"rootScope":"source.yaml","source":{"sha256":"bc27885e767444b05a10443441221010e16d4d37291fee88057061c0f6ab3e4f","byteLength":45}}
+0	5	source.yaml	meta.stream.yaml	meta.document.yaml	meta.mapping.yaml	meta.map.key.yaml	string.unquoted.plain.yaml	entity.name.tag.yaml
+5	6	source.yaml	meta.stream.yaml	meta.document.yaml	meta.mapping.yaml	meta.map.value.yaml	punctuation.separator.map.value.yaml
+7	9	source.yaml	meta.stream.yaml	meta.document.yaml	meta.mapping.yaml	meta.map.value.yaml	meta.block.sequence.yaml	punctuation.whitespace.indentation.yaml
+9	10	source.yaml	meta.stream.yaml	meta.document.yaml	meta.mapping.yaml	meta.map.value.yaml	meta.block.sequence.yaml	punctuation.definition.block.sequence.item.yaml
+10	11	source.yaml	meta.stream.yaml	meta.document.yaml	meta.mapping.yaml	meta.map.value.yaml	meta.block.sequence.yaml	punctuation.whitespace.separator.yaml
+11	16	source.yaml	meta.stream.yaml	meta.document.yaml	meta.mapping.yaml	meta.map.value.yaml	meta.block.sequence.yaml	string.unquoted.plain.out.yaml
+17	18	source.yaml	meta.stream.yaml	meta.document.yaml	meta.mapping.yaml	meta.map.value.yaml	meta.block.sequence.yaml	punctuation.whitespace.indentation.yaml
+18	19	source.yaml	meta.stream.yaml	meta.document.yaml	meta.mapping.yaml	meta.map.value.yaml	meta.block.sequence.yaml	invalid.illegal.expected-indentation.yaml
+19	20	source.yaml	meta.stream.yaml	meta.document.yaml	meta.mapping.yaml	meta.map.value.yaml	meta.block.sequence.yaml	string.unquoted.plain.out.yaml	punctuation.whitespace.separator.yaml
+20	26	source.yaml	meta.stream.yaml	meta.document.yaml	meta.mapping.yaml	meta.map.value.yaml	meta.block.sequence.yaml	string.unquoted.plain.out.yaml
+27	30	source.yaml	meta.stream.yaml	meta.document.yaml	entity.other.document.begin.yaml
+31	37	source.yaml	meta.stream.yaml	meta.document.yaml	meta.mapping.yaml	meta.map.key.yaml	string.unquoted.plain.yaml	entity.name.tag.yaml
+37	38	source.yaml	meta.stream.yaml	meta.document.yaml	meta.mapping.yaml	meta.map.value.yaml	punctuation.separator.map.value.yaml
+38	39	source.yaml	meta.stream.yaml	meta.document.yaml	meta.mapping.yaml	meta.map.value.yaml	punctuation.whitespace.separator.yaml
+39	44	source.yaml	meta.stream.yaml	meta.document.yaml	meta.mapping.yaml	meta.map.value.yaml	string.unquoted.plain.out.yaml

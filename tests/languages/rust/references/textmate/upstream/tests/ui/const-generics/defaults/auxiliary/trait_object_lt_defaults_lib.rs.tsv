@@ -1,0 +1,49 @@
+# {"rootScope":"source.rust","source":{"sha256":"70954aa710246df24eba8f1bd913ec7838666ae2d7ba3fe2cb928dc17c5d7f0b","byteLength":72}}
+0	3	source.rust	storage.modifier.visibility.rust
+3	4	source.rust
+4	10	source.rust	keyword.declaration.struct.rust	storage.type.rust
+10	11	source.rust
+11	14	source.rust	entity.name.type.struct.rust
+14	15	source.rust	punctuation.brackets.angle.rust
+15	16	source.rust	punctuation.definition.lifetime.rust
+16	17	source.rust	entity.name.type.lifetime.rust
+17	18	source.rust	punctuation.comma.rust
+18	19	source.rust
+19	24	source.rust	storage.type.rust
+24	25	source.rust
+25	26	source.rust	constant.other.caps.rust
+26	27	source.rust	keyword.operator.key-value.rust
+27	28	source.rust
+28	33	source.rust	storage.type.numeric.rust
+33	34	source.rust	punctuation.comma.rust
+34	35	source.rust
+35	36	source.rust	entity.name.type.rust
+36	37	source.rust	keyword.operator.key-value.rust
+37	38	source.rust
+38	39	source.rust	punctuation.definition.lifetime.rust
+39	40	source.rust	entity.name.type.lifetime.rust
+40	41	source.rust
+41	42	source.rust	keyword.operator.math.rust
+42	43	source.rust
+43	44	source.rust	keyword.operator.question.rust
+44	49	source.rust	entity.name.type.rust
+49	50	source.rust	punctuation.brackets.angle.rust
+50	51	source.rust	punctuation.brackets.round.rust
+51	54	source.rust	storage.modifier.visibility.rust
+54	55	source.rust
+55	56	source.rust	keyword.operator.borrow.and.rust
+56	57	source.rust	punctuation.definition.lifetime.rust
+57	58	source.rust	entity.name.type.lifetime.rust
+58	59	source.rust
+59	60	source.rust	entity.name.type.rust
+60	61	source.rust	punctuation.comma.rust
+61	62	source.rust
+62	63	source.rust	punctuation.brackets.square.rust
+63	64	source.rust	punctuation.brackets.round.rust
+64	65	source.rust	punctuation.brackets.round.rust
+65	66	source.rust	punctuation.semi.rust
+66	67	source.rust
+67	68	source.rust	entity.name.type.rust
+68	69	source.rust	punctuation.brackets.square.rust
+69	70	source.rust	punctuation.brackets.round.rust
+70	71	source.rust	punctuation.semi.rust

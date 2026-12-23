@@ -1,0 +1,12 @@
+kind = "pending"
+reason = "Check whether object keys spread into JSX attributes should retain property declarations when the component type is any."
+
+[[cases]]
+input = "upstream/jsxSpreadWithAssertion.tsx"
+changes = [
+  "+2 139..144 property.declaration",
+  "+3 157..160 property.declaration",
+  "+4 173..176 property.declaration",
+  "+5 196..199 property.declaration",
+  "+6 212..216 property.declaration",
+]

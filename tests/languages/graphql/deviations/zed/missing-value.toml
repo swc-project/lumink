@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Skip the zero-width number inserted for a missing argument so every capture covers source text."
+
+[[cases]]
+input = "recovery/missing-value.graphql"
+changes = [
+  "-7 27..27 number",
+]

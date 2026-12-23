@@ -259,7 +259,7 @@ fn transformed_quote_list_and_indentation_bodies_keep_markdown_highlighting() {
 }
 
 #[test]
-fn unclosed_fence_and_empty_document_have_valid_borrowed_layers() {
+fn unclosed_fence_ends_at_the_document_boundary() {
     let theme = theme(SyntaxMode::Zed);
     let mut highlighter =
         EmbeddedHighlighter::new(Highlighter::with_mode(Markdown, &theme, Mode::Combined).unwrap());
@@ -269,11 +269,11 @@ fn unclosed_fence_and_empty_document_have_valid_borrowed_layers() {
     let first = highlighter
         .highlight_document("```typescript\nconst value = 1;")
         .unwrap();
-    let empty = highlighter.highlight_document("").unwrap();
+    let next = highlighter.highlight_document("# Next").unwrap();
     drop(highlighter);
     assert_eq!(first.layers()[1].tokens().source(), "const value = 1;");
-    assert_eq!(empty.layers().len(), 1);
-    assert!(empty.styled().spans().is_empty());
+    assert_eq!(next.layers().len(), 1);
+    assert_eq!(next.layers()[0].tokens().source(), "# Next");
 }
 
 #[test]

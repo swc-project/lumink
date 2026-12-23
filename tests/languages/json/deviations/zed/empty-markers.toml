@@ -1,0 +1,24 @@
+kind = "improvement"
+reason = "Omit the empty number inserted after a trailing comma so captures always cover source text."
+
+[[cases]]
+input = "upstream/bun/launch.jsonc"
+changes = [
+  "-716 7850..7850 number",
+  "-819 8546..8546 number",
+  "-906 9112..9112 number",
+  "-1011 9836..9836 number",
+  "-1101 10458..10458 number",
+  "-1189 11055..11055 number",
+  "-1325 12172..12172 number",
+  "-1330 12188..12188 number",
+  "-1373 12431..12431 number",
+]
+
+[[cases]]
+input = "upstream/vscode/launch.jsonc"
+changes = [
+  "-1426 11560..11560 number",
+  "-2575 20088..20088 number",
+  "-2781 21580..21580 number",
+]

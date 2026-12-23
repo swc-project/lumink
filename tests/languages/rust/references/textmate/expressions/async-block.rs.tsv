@@ -1,0 +1,57 @@
+# {"rootScope":"source.rust","source":{"sha256":"64eaa39470868b92567008390f36d627944a1826e04ff73c4b8f7febb3860369","byteLength":117}}
+0	5	source.rust	keyword.other.rust
+5	6	source.rust
+6	8	source.rust	meta.function.definition.rust	keyword.other.fn.rust
+8	9	source.rust	meta.function.definition.rust
+9	13	source.rust	meta.function.definition.rust	entity.name.function.rust
+13	14	source.rust	meta.function.definition.rust	punctuation.brackets.round.rust
+14	15	source.rust	meta.function.definition.rust	punctuation.brackets.round.rust
+15	16	source.rust	meta.function.definition.rust
+16	18	source.rust	meta.function.definition.rust	keyword.operator.arrow.skinny.rust
+18	19	source.rust	meta.function.definition.rust
+19	25	source.rust	meta.function.definition.rust	entity.name.type.rust
+25	26	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+26	28	source.rust	meta.function.definition.rust	storage.type.numeric.rust
+28	29	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+29	30	source.rust	meta.function.definition.rust
+30	31	source.rust	meta.function.definition.rust	punctuation.brackets.curly.rust
+32	36	source.rust
+36	39	source.rust	keyword.other.rust	storage.type.rust
+39	40	source.rust
+40	44	source.rust	variable.other.rust
+44	45	source.rust
+45	46	source.rust	keyword.operator.assignment.equal.rust
+46	47	source.rust
+47	52	source.rust	keyword.other.rust
+52	53	source.rust
+53	54	source.rust	punctuation.brackets.curly.rust
+54	55	source.rust
+55	59	source.rust	entity.name.type.option.rust
+59	60	source.rust	punctuation.brackets.round.rust
+60	61	source.rust	constant.numeric.decimal.rust
+61	62	source.rust	punctuation.brackets.round.rust
+62	63	source.rust
+63	64	source.rust	punctuation.brackets.curly.rust
+64	65	source.rust	punctuation.semi.rust
+66	70	source.rust
+70	73	source.rust	keyword.other.rust	storage.type.rust
+73	74	source.rust
+74	79	source.rust	variable.other.rust
+79	80	source.rust
+80	81	source.rust	keyword.operator.assignment.equal.rust
+81	82	source.rust
+82	86	source.rust	variable.other.rust
+86	87	source.rust	keyword.operator.access.dot.rust
+87	92	source.rust	keyword.control.rust
+92	93	source.rust	keyword.operator.question.rust
+93	94	source.rust	punctuation.semi.rust
+95	99	source.rust
+99	103	source.rust	entity.name.type.option.rust
+103	104	source.rust	punctuation.brackets.round.rust
+104	109	source.rust	variable.other.rust
+109	110	source.rust
+110	111	source.rust	keyword.operator.math.rust
+111	112	source.rust
+112	113	source.rust	constant.numeric.decimal.rust
+113	114	source.rust	punctuation.brackets.round.rust
+115	116	source.rust	punctuation.brackets.curly.rust

@@ -1,4 +1,4 @@
-# {"rootScope":"source.lua","source":{"sha256":"1b318c211ae703300dcb64a7b78b4032ea5d59887f15252a9179f5ed6f0c8205","byteLength":348}}
+# {"rootScope":"source.lua","source":{"sha256":"38a28c243f110f4ab0dbe15f5ea752a35a5e8938d88223d509929cc6a4a7eeae","byteLength":344}}
 0	2	source.lua	comment.line.double-dash.lua	punctuation.definition.comment.lua
 2	59	source.lua	comment.line.double-dash.lua
 60	65	source.lua	keyword.local.lua
@@ -56,29 +56,29 @@
 242	243	source.lua
 244	249	source.lua	keyword.local.lua
 249	250	source.lua
-250	256	source.lua	variable.other.lua
+250	254	source.lua	keyword.control.lua
+254	255	source.lua
+255	256	source.lua	keyword.operator.lua
 256	257	source.lua
-257	258	source.lua	keyword.operator.lua
-258	259	source.lua
-259	269	source.lua	support.function.lua
-269	270	source.lua
-270	271	source.lua	string.quoted.double.lua	punctuation.definition.string.begin.lua
-271	279	source.lua	string.quoted.double.lua
-279	280	source.lua	string.quoted.double.lua	punctuation.definition.string.end.lua
-280	281	source.lua
-282	287	source.lua	keyword.local.lua
-287	288	source.lua
-288	295	source.lua	variable.other.lua
+257	267	source.lua	support.function.lua
+267	268	source.lua
+268	269	source.lua	string.quoted.double.lua	punctuation.definition.string.begin.lua
+269	277	source.lua	string.quoted.double.lua
+277	278	source.lua	string.quoted.double.lua	punctuation.definition.string.end.lua
+278	279	source.lua
+280	285	source.lua	keyword.local.lua
+285	286	source.lua
+286	293	source.lua	variable.other.lua
+293	294	source.lua
+294	295	source.lua	keyword.operator.lua
 295	296	source.lua
-296	297	source.lua	keyword.operator.lua
-297	298	source.lua
-298	306	source.lua	constant.language.lua
-307	313	source.lua	keyword.control.lua
-313	314	source.lua
-314	320	source.lua	support.function.any-method.lua
-320	321	source.lua
-321	329	source.lua	variable.other.lua
-329	332	source.lua
-332	338	source.lua	variable.other.lua
-338	340	source.lua
-340	347	source.lua	variable.other.lua
+296	304	source.lua	constant.language.lua
+305	311	source.lua	keyword.control.lua
+311	312	source.lua
+312	318	source.lua	support.function.any-method.lua
+318	319	source.lua
+319	327	source.lua	variable.other.lua
+327	330	source.lua
+330	334	source.lua	keyword.control.lua
+334	336	source.lua
+336	343	source.lua	variable.other.lua

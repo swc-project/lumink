@@ -1,59 +1,64 @@
-# {"rootScope":"source.json.comments","source":{"sha256":"61dc75812360e41f410a6b5b090f06a73cbe7810a726739cbb23e52cd6aa6e31","byteLength":159}}
+# {"rootScope":"source.json.comments","source":{"sha256":"d5491622d631a4c120f586daf7228b55e612a4e2604a67fef0484ca3c70e0bed","byteLength":208}}
 0	1	source.json.comments	meta.structure.dictionary.json.comments	punctuation.definition.dictionary.begin.json.comments
-2	4	source.json.comments	meta.structure.dictionary.json.comments
-4	6	source.json.comments	meta.structure.dictionary.json.comments	comment.line.double-slash.js	punctuation.definition.comment.json.comments
-6	51	source.json.comments	meta.structure.dictionary.json.comments	comment.line.double-slash.js
-52	54	source.json.comments	meta.structure.dictionary.json.comments
-54	55	source.json.comments	meta.structure.dictionary.json.comments	string.json.comments	support.type.property-name.json.comments	punctuation.support.type.property-name.begin.json.comments
-55	61	source.json.comments	meta.structure.dictionary.json.comments	string.json.comments	support.type.property-name.json.comments
-61	62	source.json.comments	meta.structure.dictionary.json.comments	string.json.comments	support.type.property-name.json.comments	punctuation.support.type.property-name.end.json.comments
-62	63	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	punctuation.separator.dictionary.key-value.json.comments
-63	64	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments
-64	65	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	string.quoted.double.json.comments	punctuation.definition.string.begin.json.comments
-65	69	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	string.quoted.double.json.comments
-69	70	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	string.quoted.double.json.comments	punctuation.definition.string.end.json.comments
-70	71	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	punctuation.separator.dictionary.pair.json.comments
-72	74	source.json.comments	meta.structure.dictionary.json.comments
-74	75	source.json.comments	meta.structure.dictionary.json.comments	string.json.comments	support.type.property-name.json.comments	punctuation.support.type.property-name.begin.json.comments
-75	80	source.json.comments	meta.structure.dictionary.json.comments	string.json.comments	support.type.property-name.json.comments
-80	81	source.json.comments	meta.structure.dictionary.json.comments	string.json.comments	support.type.property-name.json.comments	punctuation.support.type.property-name.end.json.comments
-81	82	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	punctuation.separator.dictionary.key-value.json.comments
-82	83	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments
-83	84	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	punctuation.definition.array.begin.json.comments
-84	91	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	constant.numeric.json.comments
-91	92	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	punctuation.separator.array.json.comments
-92	93	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments
-93	97	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	constant.language.json.comments
-97	98	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	punctuation.separator.array.json.comments
-98	99	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments
-99	103	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	constant.language.json.comments
-103	104	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	punctuation.separator.array.json.comments
-104	105	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments
-105	106	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	meta.structure.dictionary.json.comments	punctuation.definition.dictionary.begin.json.comments
-106	107	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	meta.structure.dictionary.json.comments
-107	108	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	meta.structure.dictionary.json.comments	string.json.comments	support.type.property-name.json.comments	punctuation.support.type.property-name.begin.json.comments
-108	111	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	meta.structure.dictionary.json.comments	string.json.comments	support.type.property-name.json.comments
-111	112	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	meta.structure.dictionary.json.comments	string.json.comments	support.type.property-name.json.comments	punctuation.support.type.property-name.end.json.comments
-112	113	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	punctuation.separator.dictionary.key-value.json.comments
-113	114	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments
-114	115	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	string.quoted.double.json.comments	punctuation.definition.string.begin.json.comments
-115	116	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	string.quoted.double.json.comments
-116	118	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	string.quoted.double.json.comments	constant.character.escape.json.comments
-118	119	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	string.quoted.double.json.comments
-119	120	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	string.quoted.double.json.comments	punctuation.definition.string.end.json.comments
-120	121	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments
-121	122	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	meta.structure.dictionary.json.comments	punctuation.definition.dictionary.end.json.comments
-122	123	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	punctuation.definition.array.end.json.comments
-123	124	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	punctuation.separator.dictionary.pair.json.comments
-125	127	source.json.comments	meta.structure.dictionary.json.comments
-127	128	source.json.comments	meta.structure.dictionary.json.comments	string.json.comments	support.type.property-name.json.comments	punctuation.support.type.property-name.begin.json.comments
-128	133	source.json.comments	meta.structure.dictionary.json.comments	string.json.comments	support.type.property-name.json.comments
-133	134	source.json.comments	meta.structure.dictionary.json.comments	string.json.comments	support.type.property-name.json.comments	punctuation.support.type.property-name.end.json.comments
-134	135	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	punctuation.separator.dictionary.key-value.json.comments
-135	136	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments
-136	137	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.dictionary.json.comments	punctuation.definition.dictionary.begin.json.comments
-137	138	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.dictionary.json.comments	punctuation.definition.dictionary.end.json.comments
-138	139	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	punctuation.separator.dictionary.pair.json.comments
-140	141	source.json.comments	meta.structure.dictionary.json.comments	punctuation.definition.dictionary.end.json.comments
-142	144	source.json.comments	comment.line.double-slash.js	punctuation.definition.comment.json.comments
-144	158	source.json.comments	comment.line.double-slash.js
+3	5	source.json.comments	meta.structure.dictionary.json.comments
+5	7	source.json.comments	meta.structure.dictionary.json.comments	comment.line.double-slash.js	punctuation.definition.comment.json.comments
+7	52	source.json.comments	meta.structure.dictionary.json.comments	comment.line.double-slash.js
+54	56	source.json.comments	meta.structure.dictionary.json.comments
+56	58	source.json.comments	meta.structure.dictionary.json.comments	comment.block.json.comments	punctuation.definition.comment.json.comments
+58	74	source.json.comments	meta.structure.dictionary.json.comments	comment.block.json.comments
+76	92	source.json.comments	meta.structure.dictionary.json.comments	comment.block.json.comments
+92	94	source.json.comments	meta.structure.dictionary.json.comments	comment.block.json.comments	punctuation.definition.comment.json.comments
+96	98	source.json.comments	meta.structure.dictionary.json.comments
+98	99	source.json.comments	meta.structure.dictionary.json.comments	string.json.comments	support.type.property-name.json.comments	punctuation.support.type.property-name.begin.json.comments
+99	105	source.json.comments	meta.structure.dictionary.json.comments	string.json.comments	support.type.property-name.json.comments
+105	106	source.json.comments	meta.structure.dictionary.json.comments	string.json.comments	support.type.property-name.json.comments	punctuation.support.type.property-name.end.json.comments
+106	107	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	punctuation.separator.dictionary.key-value.json.comments
+107	108	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments
+108	109	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	string.quoted.double.json.comments	punctuation.definition.string.begin.json.comments
+109	113	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	string.quoted.double.json.comments
+113	114	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	string.quoted.double.json.comments	punctuation.definition.string.end.json.comments
+114	115	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	punctuation.separator.dictionary.pair.json.comments
+117	119	source.json.comments	meta.structure.dictionary.json.comments
+119	120	source.json.comments	meta.structure.dictionary.json.comments	string.json.comments	support.type.property-name.json.comments	punctuation.support.type.property-name.begin.json.comments
+120	125	source.json.comments	meta.structure.dictionary.json.comments	string.json.comments	support.type.property-name.json.comments
+125	126	source.json.comments	meta.structure.dictionary.json.comments	string.json.comments	support.type.property-name.json.comments	punctuation.support.type.property-name.end.json.comments
+126	127	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	punctuation.separator.dictionary.key-value.json.comments
+127	128	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments
+128	129	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	punctuation.definition.array.begin.json.comments
+129	136	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	constant.numeric.json.comments
+136	137	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	punctuation.separator.array.json.comments
+137	138	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments
+138	142	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	constant.language.json.comments
+142	143	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	punctuation.separator.array.json.comments
+143	144	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments
+144	148	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	constant.language.json.comments
+148	149	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	punctuation.separator.array.json.comments
+149	150	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments
+150	151	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	meta.structure.dictionary.json.comments	punctuation.definition.dictionary.begin.json.comments
+151	152	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	meta.structure.dictionary.json.comments
+152	153	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	meta.structure.dictionary.json.comments	string.json.comments	support.type.property-name.json.comments	punctuation.support.type.property-name.begin.json.comments
+153	156	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	meta.structure.dictionary.json.comments	string.json.comments	support.type.property-name.json.comments
+156	157	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	meta.structure.dictionary.json.comments	string.json.comments	support.type.property-name.json.comments	punctuation.support.type.property-name.end.json.comments
+157	158	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	punctuation.separator.dictionary.key-value.json.comments
+158	159	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments
+159	160	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	string.quoted.double.json.comments	punctuation.definition.string.begin.json.comments
+160	161	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	string.quoted.double.json.comments
+161	163	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	string.quoted.double.json.comments	constant.character.escape.json.comments
+163	164	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	string.quoted.double.json.comments
+164	165	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	string.quoted.double.json.comments	punctuation.definition.string.end.json.comments
+165	166	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments
+166	167	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	meta.structure.dictionary.json.comments	punctuation.definition.dictionary.end.json.comments
+167	168	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.array.json.comments	punctuation.definition.array.end.json.comments
+168	169	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	punctuation.separator.dictionary.pair.json.comments
+171	173	source.json.comments	meta.structure.dictionary.json.comments
+173	174	source.json.comments	meta.structure.dictionary.json.comments	string.json.comments	support.type.property-name.json.comments	punctuation.support.type.property-name.begin.json.comments
+174	179	source.json.comments	meta.structure.dictionary.json.comments	string.json.comments	support.type.property-name.json.comments
+179	180	source.json.comments	meta.structure.dictionary.json.comments	string.json.comments	support.type.property-name.json.comments	punctuation.support.type.property-name.end.json.comments
+180	181	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	punctuation.separator.dictionary.key-value.json.comments
+181	182	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments
+182	183	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.dictionary.json.comments	punctuation.definition.dictionary.begin.json.comments
+183	184	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	meta.structure.dictionary.json.comments	punctuation.definition.dictionary.end.json.comments
+184	185	source.json.comments	meta.structure.dictionary.json.comments	meta.structure.dictionary.value.json.comments	punctuation.separator.dictionary.pair.json.comments
+187	188	source.json.comments	meta.structure.dictionary.json.comments	punctuation.definition.dictionary.end.json.comments
+190	192	source.json.comments	comment.line.double-slash.js	punctuation.definition.comment.json.comments
+192	206	source.json.comments	comment.line.double-slash.js

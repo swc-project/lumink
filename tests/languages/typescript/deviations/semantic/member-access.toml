@@ -1,0 +1,15 @@
+kind = "pending"
+reason = "Check which properties can be inferred from local state and assertion functions that narrow a union."
+
+[[cases]]
+input = "upstream/assertionFunctionsCanNarrowByDiscriminant.ts"
+changes = [
+  "-25 373..380 property",
+  "-35 569..576 property",
+]
+
+[[cases]]
+input = "upstream/material-ui/Modal.jsx"
+changes = [
+  "+133 4067..4073 property",
+]

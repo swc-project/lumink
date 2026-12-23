@@ -1,0 +1,12 @@
+kind = "pending"
+reason = "Check which occurrence of on introduces the type condition when the fragment name is itself the reserved word on."
+
+[[cases]]
+input = "upstream/fragment-named-on.graphql"
+changes = [
+  "+1 9..11 keyword",
+  "-1 9..11 variable",
+  "+2 12..14 type",
+  "-2 12..14 keyword",
+  "-3 15..17 type",
+]

@@ -6,6 +6,7 @@ end })
 local function read(value)
     return value + answer
 end
-local alias = answer
-print(read(alias), resource.reason)
+for line in io.lines("values.txt") do
+    print(read(tonumber(line)), resource.reason)
+end
 return answer

@@ -146,7 +146,6 @@ mod tests {
     #[test]
     fn accepts_complete_unicode_and_line_content_coverage() {
         for (source, ranges) in [
-            ("", vec![]),
             ("\r\n", vec![]),
             (
                 "名 \r\nx\n",

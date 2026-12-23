@@ -10,3 +10,9 @@ changes = [
   "899..905 source.graphql entity.name.function.graphql -> source.graphql meta.type.interface.graphql keyword.type.graphql",
   "1015..1021 source.graphql entity.name.function.graphql -> source.graphql keyword.type.graphql",
 ]
+
+[[cases]]
+input = "upstream/extend-schema.graphql"
+changes = [
+  "0..6 source.graphql entity.name.function.graphql -> source.graphql keyword.type.graphql",
+]

@@ -1,0 +1,14 @@
+kind = "pending"
+reason = "Check why assignment targets in if conditions lose their variable tokens."
+
+[[cases]]
+input = "upstream/dataclasses.py"
+changes = [
+  "-441 17889..17898 variable",
+]
+
+[[cases]]
+input = "upstream/_pyrepl/trace.py"
+changes = [
+  "-8 141..155 variable",
+]

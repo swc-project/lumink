@@ -1,0 +1,10 @@
+kind = "pending"
+reason = "Check whether gen should receive a keyword capture when it introduces a generator block."
+
+[[cases]]
+input = "upstream/tests/ui/coroutine/gen_block_is_iter.rs"
+changes = [
+  "+24 165..168 keyword",
+  "+43 229..232 keyword",
+  "+62 293..296 keyword",
+]

@@ -31,3 +31,27 @@ changes = [
   "-169 410..411 operator",
   "-170 410..411 string.regex",
 ]
+
+[[cases]]
+input = "upstream/bun/_http_common.ts"
+changes = [
+  "-692 3438..3439 string.regex",
+  "-694 3466..3467 string.regex",
+  "-714 3577..3578 string.regex",
+  "-716 3601..3602 string.regex",
+  "-2036 11755..11756 string.regex",
+  "-2038 11779..11780 string.regex",
+  "-2045 11805..11806 string.regex",
+  "-2047 11834..11835 string.regex",
+]
+
+[[cases]]
+input = "upstream/bun/fs.ts"
+changes = [
+  "-4664 21882..21883 string.regex",
+  "-4666 21932..21933 string.regex",
+  "-6919 34353..34354 string.regex",
+  "-6921 34363..34364 string.regex",
+  "-6931 34378..34379 string.regex",
+  "-6933 34393..34394 string.regex",
+]

@@ -1,4 +1,4 @@
-# {"rootScope":"source.lua","source":{"sha256":"d4cd97005ccaa8c3ac1516248c2a86d79f39d86a924c5f10fd5440f9f58b62b7","byteLength":316}}
+# {"rootScope":"source.lua","source":{"sha256":"b031e9dca718768aee09341e849c34f80ec449a08e3c947694ee3a8751ba4841","byteLength":350}}
 0	2	source.lua	comment.line.double-dash.lua	punctuation.definition.comment.lua
 2	52	source.lua	comment.line.double-dash.lua
 53	58	source.lua	keyword.local.lua
@@ -58,23 +58,33 @@
 233	234	source.lua
 234	240	source.lua	variable.other.lua
 241	244	source.lua	keyword.control.lua
-245	250	source.lua	keyword.local.lua
-250	251	source.lua
-251	256	source.lua	variable.other.lua
+245	248	source.lua	keyword.control.lua
+248	249	source.lua
+249	253	source.lua	variable.other.lua
+253	254	source.lua
+254	256	source.lua	keyword.control.lua
 256	257	source.lua
-257	258	source.lua	keyword.operator.lua
-258	259	source.lua
-259	265	source.lua	variable.other.lua
-266	271	source.lua	support.function.lua
-271	272	source.lua
-272	276	source.lua	support.function.any-method.lua
-276	277	source.lua
-277	282	source.lua	variable.other.lua
-282	285	source.lua
-285	293	source.lua	variable.other.lua
-293	294	source.lua
-294	300	source.lua	entity.other.attribute.lua
-300	301	source.lua
-302	308	source.lua	keyword.control.lua
-308	309	source.lua
-309	315	source.lua	variable.other.lua
+257	265	source.lua	support.function.library.lua
+265	266	source.lua
+266	267	source.lua	string.quoted.double.lua	punctuation.definition.string.begin.lua
+267	277	source.lua	string.quoted.double.lua
+277	278	source.lua	string.quoted.double.lua	punctuation.definition.string.end.lua
+278	280	source.lua
+280	282	source.lua	keyword.control.lua
+283	287	source.lua
+287	292	source.lua	support.function.lua
+292	293	source.lua
+293	297	source.lua	support.function.any-method.lua
+297	298	source.lua
+298	306	source.lua	support.function.lua
+306	307	source.lua
+307	311	source.lua	variable.other.lua
+311	315	source.lua
+315	323	source.lua	variable.other.lua
+323	324	source.lua
+324	330	source.lua	entity.other.attribute.lua
+330	331	source.lua
+332	335	source.lua	keyword.control.lua
+336	342	source.lua	keyword.control.lua
+342	343	source.lua
+343	349	source.lua	variable.other.lua

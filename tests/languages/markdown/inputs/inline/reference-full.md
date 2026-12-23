@@ -1,3 +1,3 @@
 [read][guide]
 
-[guide]: /manual "Docs"
+[guide]: /manual?lang=en&amp;page=2 "Docs \"Basics\" &#169;"

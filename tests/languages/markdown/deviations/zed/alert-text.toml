@@ -1,0 +1,52 @@
+kind = "pending"
+reason = "Check whether an alert marker in a block quote should be treated as a link and where the following paragraph begins."
+
+[[cases]]
+input = "upstream/cargo/config.md"
+changes = [
+  "+30 808..854 text",
+  "-30 808..856 text",
+  "-46 1937..2194 text",
+  "-47 1937..1944 link_text.markup",
+  "-48 1938..1943 link_text.markup",
+  "+46 1947..2194 text",
+  "-315 13174..13255 text",
+  "-316 13174..13181 link_text.markup",
+  "-317 13175..13180 link_text.markup",
+  "+117 13184..13255 text",
+  "+144 13819..13935 text",
+  "-346 13819..13936 text",
+  "-388 14980..15214 text",
+  "-389 14980..14992 link_text.markup",
+  "-390 14981..14991 link_text.markup",
+  "+185 14995..15214 text",
+  "-460 17530..17913 text",
+  "-461 17530..17537 link_text.markup",
+  "-462 17531..17536 link_text.markup",
+  "+239 17540..17913 text",
+  "-809 25445..25762 text",
+  "-810 25445..25455 link_text.markup",
+  "-811 25446..25454 link_text.markup",
+  "+551 25458..25762 text",
+  "-851 26484..26801 text",
+  "-852 26484..26494 link_text.markup",
+  "-853 26485..26493 link_text.markup",
+  "+589 26497..26801 text",
+  "-1064 31940..32284 text",
+  "-1065 31940..31947 link_text.markup",
+  "-1066 31941..31946 link_text.markup",
+  "+783 31950..32284 text",
+]
+
+[[cases]]
+input = "upstream/cargo/workspaces.md"
+changes = [
+  "-273 4187..4401 text",
+  "-274 4187..4193 link_text.markup",
+  "-275 4188..4192 link_text.markup",
+  "+247 4196..4401 text",
+  "-322 5861..5992 text",
+  "-323 5861..5868 link_text.markup",
+  "-324 5862..5867 link_text.markup",
+  "+290 5871..5992 text",
+]

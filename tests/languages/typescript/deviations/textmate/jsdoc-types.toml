@@ -1,0 +1,13 @@
+kind = "pending"
+reason = "Check which tag, type and brace scopes should be emitted inside a JSDoc typedef."
+
+[[cases]]
+input = "upstream/typedefCrossModule3.js"
+changes = [
+  "4..5 source.js comment.block.documentation.js storage.type.class.jsdoc punctuation.definition.block.tag.jsdoc -> source.js comment.block.documentation.js",
+  "5..12 source.js comment.block.documentation.js storage.type.class.jsdoc -> source.js comment.block.documentation.js",
+  "13..14 source.js comment.block.documentation.js entity.name.type.instance.jsdoc punctuation.definition.bracket.curly.begin.jsdoc -> source.js comment.block.documentation.js",
+  "14..20 source.js comment.block.documentation.js entity.name.type.instance.jsdoc -> source.js comment.block.documentation.js",
+  "20..21 source.js comment.block.documentation.js entity.name.type.instance.jsdoc punctuation.definition.bracket.curly.end.jsdoc -> source.js comment.block.documentation.js",
+  "22..25 source.js comment.block.documentation.js entity.name.type.instance.jsdoc -> source.js comment.block.documentation.js",
+]

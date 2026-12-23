@@ -1,0 +1,206 @@
+# {"rootScope":"source.rust","source":{"sha256":"884b718a8c030eb4620b241f5240a41ebf77a75f37ca1cc4405baee347853850","byteLength":374}}
+0	2	source.rust	meta.function.definition.rust	keyword.other.fn.rust
+2	3	source.rust	meta.function.definition.rust
+3	12	source.rust	meta.function.definition.rust	entity.name.function.rust
+12	13	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+13	14	source.rust	meta.function.definition.rust	entity.name.type.rust
+14	15	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+15	16	source.rust	meta.function.definition.rust	punctuation.brackets.round.rust
+16	17	source.rust	meta.function.definition.rust	punctuation.brackets.round.rust
+18	23	source.rust	meta.function.definition.rust	keyword.other.rust
+24	28	source.rust	meta.function.definition.rust
+28	31	source.rust	meta.function.definition.rust	keyword.control.rust
+31	32	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+32	33	source.rust	meta.function.definition.rust	punctuation.definition.lifetime.rust
+33	34	source.rust	meta.function.definition.rust	entity.name.type.lifetime.rust
+34	35	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+35	36	source.rust	meta.function.definition.rust
+36	37	source.rust	meta.function.definition.rust	entity.name.type.rust
+37	38	source.rust	meta.function.definition.rust	keyword.operator.key-value.rust
+38	39	source.rust	meta.function.definition.rust
+39	41	source.rust	meta.function.definition.rust	meta.function.call.rust	entity.name.function.rust
+41	42	source.rust	meta.function.definition.rust	meta.function.call.rust	punctuation.brackets.round.rust
+42	43	source.rust	meta.function.definition.rust	meta.function.call.rust	keyword.operator.borrow.and.rust
+43	44	source.rust	meta.function.definition.rust	meta.function.call.rust	punctuation.definition.lifetime.rust
+44	45	source.rust	meta.function.definition.rust	meta.function.call.rust	entity.name.type.lifetime.rust
+45	46	source.rust	meta.function.definition.rust	meta.function.call.rust
+46	49	source.rust	meta.function.definition.rust	meta.function.call.rust	storage.type.primitive.rust
+49	50	source.rust	meta.function.definition.rust	meta.function.call.rust	punctuation.brackets.round.rust
+50	51	source.rust	meta.function.definition.rust	punctuation.comma.rust
+52	53	source.rust	meta.function.definition.rust	punctuation.brackets.curly.rust
+54	55	source.rust	punctuation.brackets.curly.rust
+56	58	source.rust	meta.function.definition.rust	keyword.other.fn.rust
+58	59	source.rust	meta.function.definition.rust
+59	66	source.rust	meta.function.definition.rust	entity.name.function.rust
+66	67	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+67	68	source.rust	meta.function.definition.rust	entity.name.type.rust
+68	69	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+69	70	source.rust	meta.function.definition.rust	punctuation.brackets.round.rust
+70	71	source.rust	meta.function.definition.rust	punctuation.brackets.round.rust
+72	77	source.rust	meta.function.definition.rust	keyword.other.rust
+78	82	source.rust	meta.function.definition.rust
+82	85	source.rust	meta.function.definition.rust	keyword.control.rust
+85	86	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+86	87	source.rust	meta.function.definition.rust	punctuation.definition.lifetime.rust
+87	88	source.rust	meta.function.definition.rust	entity.name.type.lifetime.rust
+88	89	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+89	90	source.rust	meta.function.definition.rust
+90	91	source.rust	meta.function.definition.rust	keyword.operator.borrow.and.rust
+91	92	source.rust	meta.function.definition.rust	punctuation.definition.lifetime.rust
+92	93	source.rust	meta.function.definition.rust	entity.name.type.lifetime.rust
+93	94	source.rust	meta.function.definition.rust
+94	95	source.rust	meta.function.definition.rust	entity.name.type.rust
+95	96	source.rust	meta.function.definition.rust	keyword.operator.key-value.rust
+96	97	source.rust	meta.function.definition.rust
+97	102	source.rust	meta.function.definition.rust	entity.name.type.rust
+102	103	source.rust	meta.function.definition.rust	punctuation.comma.rust
+104	105	source.rust	meta.function.definition.rust	punctuation.brackets.curly.rust
+106	107	source.rust	punctuation.brackets.curly.rust
+108	110	source.rust	meta.function.definition.rust	keyword.other.fn.rust
+110	111	source.rust	meta.function.definition.rust
+111	121	source.rust	meta.function.definition.rust	entity.name.function.rust
+121	122	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+122	123	source.rust	meta.function.definition.rust	entity.name.type.rust
+123	124	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+124	125	source.rust	meta.function.definition.rust	punctuation.brackets.round.rust
+125	126	source.rust	meta.function.definition.rust	punctuation.brackets.round.rust
+127	132	source.rust	meta.function.definition.rust	keyword.other.rust
+133	137	source.rust	meta.function.definition.rust
+137	140	source.rust	meta.function.definition.rust	keyword.control.rust
+140	141	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+141	142	source.rust	meta.function.definition.rust	punctuation.definition.lifetime.rust
+142	143	source.rust	meta.function.definition.rust	entity.name.type.lifetime.rust
+143	144	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+144	145	source.rust	meta.function.definition.rust
+145	146	source.rust	meta.function.definition.rust	punctuation.brackets.round.rust
+146	147	source.rust	meta.function.definition.rust	keyword.operator.borrow.and.rust
+147	148	source.rust	meta.function.definition.rust	punctuation.definition.lifetime.rust
+148	149	source.rust	meta.function.definition.rust	entity.name.type.lifetime.rust
+149	150	source.rust	meta.function.definition.rust
+150	151	source.rust	meta.function.definition.rust	entity.name.type.rust
+151	152	source.rust	meta.function.definition.rust	punctuation.brackets.round.rust
+152	153	source.rust	meta.function.definition.rust	keyword.operator.key-value.rust
+153	154	source.rust	meta.function.definition.rust
+154	156	source.rust	meta.function.definition.rust	meta.function.call.rust	entity.name.function.rust
+156	157	source.rust	meta.function.definition.rust	meta.function.call.rust	punctuation.brackets.round.rust
+157	158	source.rust	meta.function.definition.rust	meta.function.call.rust	keyword.operator.borrow.and.rust
+158	159	source.rust	meta.function.definition.rust	meta.function.call.rust	punctuation.definition.lifetime.rust
+159	160	source.rust	meta.function.definition.rust	meta.function.call.rust	entity.name.type.lifetime.rust
+160	161	source.rust	meta.function.definition.rust	meta.function.call.rust
+161	164	source.rust	meta.function.definition.rust	meta.function.call.rust	storage.type.primitive.rust
+164	165	source.rust	meta.function.definition.rust	meta.function.call.rust	punctuation.brackets.round.rust
+165	166	source.rust	meta.function.definition.rust	punctuation.comma.rust
+167	168	source.rust	meta.function.definition.rust	punctuation.brackets.curly.rust
+169	170	source.rust	punctuation.brackets.curly.rust
+171	173	source.rust	meta.function.definition.rust	keyword.other.fn.rust
+173	174	source.rust	meta.function.definition.rust
+174	183	source.rust	meta.function.definition.rust	entity.name.function.rust
+183	184	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+184	185	source.rust	meta.function.definition.rust	entity.name.type.rust
+185	186	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+186	187	source.rust	meta.function.definition.rust	punctuation.brackets.round.rust
+187	188	source.rust	meta.function.definition.rust	punctuation.brackets.round.rust
+189	194	source.rust	meta.function.definition.rust	keyword.other.rust
+195	199	source.rust	meta.function.definition.rust
+199	202	source.rust	meta.function.definition.rust	keyword.control.rust
+202	203	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+203	204	source.rust	meta.function.definition.rust	punctuation.definition.lifetime.rust
+204	205	source.rust	meta.function.definition.rust	entity.name.type.lifetime.rust
+205	206	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+206	207	source.rust	meta.function.definition.rust
+207	208	source.rust	meta.function.definition.rust	punctuation.brackets.square.rust
+208	209	source.rust	meta.function.definition.rust	keyword.operator.borrow.and.rust
+209	210	source.rust	meta.function.definition.rust	punctuation.definition.lifetime.rust
+210	211	source.rust	meta.function.definition.rust	entity.name.type.lifetime.rust
+211	212	source.rust	meta.function.definition.rust
+212	213	source.rust	meta.function.definition.rust	entity.name.type.rust
+213	214	source.rust	meta.function.definition.rust	punctuation.brackets.square.rust
+214	215	source.rust	meta.function.definition.rust	keyword.operator.key-value.rust
+215	216	source.rust	meta.function.definition.rust
+216	218	source.rust	meta.function.definition.rust	entity.name.type.rust
+218	219	source.rust	meta.function.definition.rust	punctuation.comma.rust
+220	221	source.rust	meta.function.definition.rust	punctuation.brackets.curly.rust
+222	223	source.rust	punctuation.brackets.curly.rust
+224	226	source.rust	meta.function.definition.rust	keyword.other.fn.rust
+226	227	source.rust	meta.function.definition.rust
+227	236	source.rust	meta.function.definition.rust	entity.name.function.rust
+236	237	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+237	238	source.rust	meta.function.definition.rust	entity.name.type.rust
+238	239	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+239	240	source.rust	meta.function.definition.rust	punctuation.brackets.round.rust
+240	242	source.rust	meta.function.definition.rust	variable.other.rust
+242	243	source.rust	meta.function.definition.rust	keyword.operator.key-value.rust
+243	244	source.rust	meta.function.definition.rust
+244	245	source.rust	meta.function.definition.rust	keyword.operator.borrow.and.rust
+245	246	source.rust	meta.function.definition.rust	entity.name.type.rust
+246	247	source.rust	meta.function.definition.rust	punctuation.brackets.round.rust
+248	253	source.rust	meta.function.definition.rust	keyword.other.rust
+254	258	source.rust	meta.function.definition.rust
+258	261	source.rust	meta.function.definition.rust	keyword.control.rust
+261	262	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+262	263	source.rust	meta.function.definition.rust	punctuation.definition.lifetime.rust
+263	264	source.rust	meta.function.definition.rust	entity.name.type.lifetime.rust
+264	265	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+265	266	source.rust	meta.function.definition.rust
+266	267	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+267	268	source.rust	meta.function.definition.rust	keyword.operator.borrow.and.rust
+268	269	source.rust	meta.function.definition.rust	punctuation.definition.lifetime.rust
+269	270	source.rust	meta.function.definition.rust	entity.name.type.lifetime.rust
+270	271	source.rust	meta.function.definition.rust
+271	272	source.rust	meta.function.definition.rust	entity.name.type.rust
+272	273	source.rust	meta.function.definition.rust
+273	275	source.rust	meta.function.definition.rust	keyword.other.rust
+275	276	source.rust	meta.function.definition.rust
+276	279	source.rust	meta.function.definition.rust	entity.name.type.rust
+279	280	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+280	282	source.rust	meta.function.definition.rust	keyword.operator.namespace.rust
+282	285	source.rust	meta.function.definition.rust	entity.name.type.rust
+285	286	source.rust	meta.function.definition.rust	keyword.operator.key-value.rust
+286	287	source.rust	meta.function.definition.rust
+287	295	source.rust	meta.function.definition.rust	entity.name.type.rust
+295	296	source.rust	meta.function.definition.rust	punctuation.comma.rust
+297	298	source.rust	meta.function.definition.rust	punctuation.brackets.curly.rust
+299	300	source.rust	punctuation.brackets.curly.rust
+301	303	source.rust	meta.function.definition.rust	keyword.other.fn.rust
+303	304	source.rust	meta.function.definition.rust
+304	314	source.rust	meta.function.definition.rust	entity.name.function.rust
+314	315	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+315	316	source.rust	meta.function.definition.rust	entity.name.type.rust
+316	317	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+317	318	source.rust	meta.function.definition.rust	punctuation.brackets.round.rust
+318	319	source.rust	meta.function.definition.rust	punctuation.brackets.round.rust
+320	325	source.rust	meta.function.definition.rust	keyword.other.rust
+326	330	source.rust	meta.function.definition.rust
+330	333	source.rust	meta.function.definition.rust	keyword.control.rust
+333	334	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+334	335	source.rust	meta.function.definition.rust	punctuation.definition.lifetime.rust
+335	336	source.rust	meta.function.definition.rust	entity.name.type.lifetime.rust
+336	337	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+337	338	source.rust	meta.function.definition.rust
+338	341	source.rust	meta.function.definition.rust	keyword.control.rust
+341	342	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+342	343	source.rust	meta.function.definition.rust	punctuation.definition.lifetime.rust
+343	344	source.rust	meta.function.definition.rust	entity.name.type.lifetime.rust
+344	345	source.rust	meta.function.definition.rust	punctuation.brackets.angle.rust
+345	346	source.rust	meta.function.definition.rust
+346	348	source.rust	meta.function.definition.rust	keyword.other.fn.rust
+348	349	source.rust	meta.function.definition.rust	punctuation.brackets.round.rust
+349	350	source.rust	meta.function.definition.rust	keyword.operator.borrow.and.rust
+350	351	source.rust	meta.function.definition.rust	punctuation.definition.lifetime.rust
+351	352	source.rust	meta.function.definition.rust	entity.name.type.lifetime.rust
+352	353	source.rust	meta.function.definition.rust
+353	354	source.rust	meta.function.definition.rust	entity.name.type.rust
+354	355	source.rust	meta.function.definition.rust	punctuation.comma.rust
+355	356	source.rust	meta.function.definition.rust
+356	357	source.rust	meta.function.definition.rust	keyword.operator.borrow.and.rust
+357	358	source.rust	meta.function.definition.rust	punctuation.definition.lifetime.rust
+358	359	source.rust	meta.function.definition.rust	entity.name.type.lifetime.rust
+359	360	source.rust	meta.function.definition.rust
+360	361	source.rust	meta.function.definition.rust	entity.name.type.rust
+361	362	source.rust	meta.function.definition.rust	punctuation.brackets.round.rust
+362	363	source.rust	meta.function.definition.rust	keyword.operator.key-value.rust
+363	364	source.rust	meta.function.definition.rust
+364	368	source.rust	meta.function.definition.rust	entity.name.type.rust
+368	369	source.rust	meta.function.definition.rust	punctuation.comma.rust
+370	371	source.rust	meta.function.definition.rust	punctuation.brackets.curly.rust
+372	373	source.rust	punctuation.brackets.curly.rust

@@ -1,0 +1,14 @@
+kind = "pending"
+reason = "Check which type tokens survive when the standard library or imported type declarations are unavailable."
+
+[[cases]]
+input = "upstream/bun/_http_common.ts"
+changes = [
+  "+4 314..319 type",
+]
+
+[[cases]]
+input = "upstream/bun/fs.ts"
+changes = [
+  "-1639 34533..34539 type",
+]

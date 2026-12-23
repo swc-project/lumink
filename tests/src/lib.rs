@@ -46,7 +46,9 @@ languages! {
             "dialect-51.lua" => LuaVersion::Lua51,
             "dialect-52.lua" => LuaVersion::Lua52,
             "dialect-53.lua" => LuaVersion::Lua53,
+            "dialect-55.lua" => LuaVersion::Lua55,
             "dialect-jit.lua" => LuaVersion::LuaJit,
+            _ if case.name().starts_with("upstream/lua55/") => LuaVersion::Lua55,
             _ => LuaVersion::Lua54,
         };
         case.check(Lua::new(version));

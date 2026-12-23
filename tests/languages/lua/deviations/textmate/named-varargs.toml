@@ -1,0 +1,8 @@
+kind = "pending"
+reason = "Check how the vararg marker is scoped when a Lua parameter list gives the arguments a name."
+
+[[cases]]
+input = "dialects/dialect-55.lua"
+changes = [
+  "48..51 source.lua meta.function.lua meta.parameter.lua constant.language.lua -> source.lua meta.function.lua meta.parameter.lua",
+]

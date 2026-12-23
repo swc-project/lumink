@@ -1,0 +1,11 @@
+kind = "improvement"
+reason = "End line comments before the carriage return so LF and CRLF receive the same treatment."
+
+[[cases]]
+input = "examples/sample.jsonc"
+changes = [
+  "+1 5..52 comment",
+  "-1 5..53 comment",
+  "+36 190..206 comment",
+  "-34 190..207 comment",
+]

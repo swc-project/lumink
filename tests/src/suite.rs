@@ -78,13 +78,16 @@ pub fn run(language: &str, check: fn(&mut Case<'_>)) {
     let references = directory.join("references");
     let mut unused = files(&references);
     let mut registry = Registry::load(&directory.join("deviations"));
+    let mut digests = BTreeMap::new();
     for name in &names {
         eprintln!("checking {language}/{name}");
         let source = fs::read_to_string(inputs.join(name)).unwrap();
-        let digest = Sha256::digest(source.as_bytes())
-            .iter()
-            .map(|b| format!("{b:02x}"))
-            .collect();
+        assert!(!source.is_empty(), "empty input: {language}/{name}");
+        let digest = Sha256::digest(source.as_bytes());
+        if let Some(other) = digests.insert(digest, name) {
+            panic!("duplicate {language} inputs: {other} and {name}");
+        }
+        let digest = digest.iter().map(|b| format!("{b:02x}")).collect();
         let mut case = Case {
             name,
             source: &source,
@@ -115,6 +118,10 @@ pub struct Case<'a> {
 }
 
 impl<'a> Case<'a> {
+    pub fn name(&self) -> &str {
+        self.name
+    }
+
     pub fn filename(&self) -> &str {
         self.name.rsplit('/').next().unwrap()
     }

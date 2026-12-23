@@ -1,0 +1,10 @@
+kind = "pending"
+reason = "Distinguish keywords used as legal method names from an invalid function name at file scope."
+
+[[cases]]
+input = "upstream/regression_004.php"
+changes = [
+  "+5 32..36 keyword",
+  "+13 63..69 keyword",
+  "+23 95..99 function",
+]

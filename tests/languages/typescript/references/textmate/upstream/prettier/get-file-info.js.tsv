@@ -1,0 +1,494 @@
+# {"rootScope":"source.js","source":{"sha256":"68054f7ab7bc8b85a43cbc5d84c8066dd906de0c7976b454fbc25b2b7326e76f","byteLength":2071}}
+0	6	source.js	meta.import.js	keyword.control.import.js
+6	7	source.js	meta.import.js
+7	8	source.js	meta.import.js	meta.block.js	punctuation.definition.block.js
+8	9	source.js	meta.import.js	meta.block.js
+9	22	source.js	meta.import.js	meta.block.js	variable.other.readwrite.alias.js
+22	23	source.js	meta.import.js	meta.block.js
+23	24	source.js	meta.import.js	meta.block.js	punctuation.definition.block.js
+24	25	source.js	meta.import.js
+25	29	source.js	meta.import.js	keyword.control.from.js
+29	30	source.js	meta.import.js
+30	31	source.js	meta.import.js	string.quoted.double.js	punctuation.definition.string.begin.js
+31	58	source.js	meta.import.js	string.quoted.double.js
+58	59	source.js	meta.import.js	string.quoted.double.js	punctuation.definition.string.end.js
+59	60	source.js	punctuation.terminator.statement.js
+61	67	source.js	meta.import.js	keyword.control.import.js
+67	68	source.js	meta.import.js
+68	69	source.js	meta.import.js	meta.block.js	punctuation.definition.block.js
+69	70	source.js	meta.import.js	meta.block.js
+70	88	source.js	meta.import.js	meta.block.js	variable.other.readwrite.alias.js
+88	89	source.js	meta.import.js	meta.block.js	punctuation.separator.comma.js
+89	90	source.js	meta.import.js	meta.block.js
+90	101	source.js	meta.import.js	meta.block.js	variable.other.readwrite.alias.js
+101	102	source.js	meta.import.js	meta.block.js
+102	103	source.js	meta.import.js	meta.block.js	punctuation.definition.block.js
+103	104	source.js	meta.import.js
+104	108	source.js	meta.import.js	keyword.control.from.js
+108	109	source.js	meta.import.js
+109	110	source.js	meta.import.js	string.quoted.double.js	punctuation.definition.string.begin.js
+110	134	source.js	meta.import.js	string.quoted.double.js
+134	135	source.js	meta.import.js	string.quoted.double.js	punctuation.definition.string.end.js
+135	136	source.js	punctuation.terminator.statement.js
+137	143	source.js	meta.import.js	keyword.control.import.js
+143	144	source.js	meta.import.js
+144	145	source.js	meta.import.js	meta.block.js	punctuation.definition.block.js
+145	146	source.js	meta.import.js	meta.block.js
+146	155	source.js	meta.import.js	meta.block.js	variable.other.readwrite.alias.js
+155	156	source.js	meta.import.js	meta.block.js
+156	157	source.js	meta.import.js	meta.block.js	punctuation.definition.block.js
+157	158	source.js	meta.import.js
+158	162	source.js	meta.import.js	keyword.control.from.js
+162	163	source.js	meta.import.js
+163	164	source.js	meta.import.js	string.quoted.double.js	punctuation.definition.string.begin.js
+164	186	source.js	meta.import.js	string.quoted.double.js
+186	187	source.js	meta.import.js	string.quoted.double.js	punctuation.definition.string.end.js
+187	188	source.js	punctuation.terminator.statement.js
+189	195	source.js	meta.import.js	keyword.control.import.js
+195	196	source.js	meta.import.js
+196	207	source.js	meta.import.js	variable.other.readwrite.alias.js
+207	208	source.js	meta.import.js
+208	212	source.js	meta.import.js	keyword.control.from.js
+212	213	source.js	meta.import.js
+213	214	source.js	meta.import.js	string.quoted.double.js	punctuation.definition.string.begin.js
+214	242	source.js	meta.import.js	string.quoted.double.js
+242	243	source.js	meta.import.js	string.quoted.double.js	punctuation.definition.string.end.js
+243	244	source.js	punctuation.terminator.statement.js
+246	249	source.js	comment.block.documentation.js	punctuation.definition.comment.js
+250	252	source.js	comment.block.documentation.js
+252	253	source.js	comment.block.documentation.js
+253	254	source.js	comment.block.documentation.js	storage.type.class.jsdoc	punctuation.definition.block.tag.jsdoc
+254	261	source.js	comment.block.documentation.js	storage.type.class.jsdoc
+261	262	source.js	comment.block.documentation.js
+262	263	source.js	comment.block.documentation.js	entity.name.type.instance.jsdoc	punctuation.definition.bracket.curly.begin.jsdoc
+263	264	source.js	comment.block.documentation.js	entity.name.type.instance.jsdoc
+264	307	source.js	comment.block.documentation.js	entity.name.type.instance.jsdoc
+307	308	source.js	comment.block.documentation.js	entity.name.type.instance.jsdoc
+308	309	source.js	comment.block.documentation.js	entity.name.type.instance.jsdoc
+309	379	source.js	comment.block.documentation.js	entity.name.type.instance.jsdoc
+379	380	source.js	comment.block.documentation.js	entity.name.type.instance.jsdoc
+380	381	source.js	comment.block.documentation.js	entity.name.type.instance.jsdoc	punctuation.definition.bracket.curly.end.jsdoc
+381	382	source.js	comment.block.documentation.js
+382	397	source.js	comment.block.documentation.js	entity.name.type.instance.jsdoc
+398	400	source.js	comment.block.documentation.js
+400	401	source.js	comment.block.documentation.js
+401	402	source.js	comment.block.documentation.js	storage.type.class.jsdoc	punctuation.definition.block.tag.jsdoc
+402	409	source.js	comment.block.documentation.js	storage.type.class.jsdoc
+409	410	source.js	comment.block.documentation.js
+410	411	source.js	comment.block.documentation.js	entity.name.type.instance.jsdoc	punctuation.definition.bracket.curly.begin.jsdoc
+411	412	source.js	comment.block.documentation.js	entity.name.type.instance.jsdoc
+412	461	source.js	comment.block.documentation.js	entity.name.type.instance.jsdoc
+461	462	source.js	comment.block.documentation.js	entity.name.type.instance.jsdoc
+462	463	source.js	comment.block.documentation.js	entity.name.type.instance.jsdoc	punctuation.definition.bracket.curly.end.jsdoc
+463	464	source.js	comment.block.documentation.js
+464	478	source.js	comment.block.documentation.js	entity.name.type.instance.jsdoc
+479	480	source.js	comment.block.documentation.js
+480	482	source.js	comment.block.documentation.js	punctuation.definition.comment.js
+484	487	source.js	comment.block.documentation.js	punctuation.definition.comment.js
+488	490	source.js	comment.block.documentation.js
+490	491	source.js	comment.block.documentation.js
+491	492	source.js	comment.block.documentation.js	storage.type.class.jsdoc	punctuation.definition.block.tag.jsdoc
+492	497	source.js	comment.block.documentation.js	storage.type.class.jsdoc
+497	498	source.js	comment.block.documentation.js
+498	499	source.js	comment.block.documentation.js	entity.name.type.instance.jsdoc	punctuation.definition.bracket.curly.begin.jsdoc
+499	511	source.js	comment.block.documentation.js	entity.name.type.instance.jsdoc
+511	512	source.js	comment.block.documentation.js	entity.name.type.instance.jsdoc	punctuation.definition.bracket.curly.end.jsdoc
+512	513	source.js	comment.block.documentation.js
+513	517	source.js	comment.block.documentation.js	variable.other.jsdoc
+518	520	source.js	comment.block.documentation.js
+520	521	source.js	comment.block.documentation.js
+521	522	source.js	comment.block.documentation.js	storage.type.class.jsdoc	punctuation.definition.block.tag.jsdoc
+522	527	source.js	comment.block.documentation.js	storage.type.class.jsdoc
+527	528	source.js	comment.block.documentation.js
+528	529	source.js	comment.block.documentation.js	entity.name.type.instance.jsdoc	punctuation.definition.bracket.curly.begin.jsdoc
+529	544	source.js	comment.block.documentation.js	entity.name.type.instance.jsdoc
+544	545	source.js	comment.block.documentation.js	entity.name.type.instance.jsdoc	punctuation.definition.bracket.curly.end.jsdoc
+545	546	source.js	comment.block.documentation.js
+546	553	source.js	comment.block.documentation.js	variable.other.jsdoc
+554	556	source.js	comment.block.documentation.js
+556	557	source.js	comment.block.documentation.js
+557	558	source.js	comment.block.documentation.js	storage.type.class.jsdoc	punctuation.definition.block.tag.jsdoc
+558	565	source.js	comment.block.documentation.js	storage.type.class.jsdoc
+565	566	source.js	comment.block.documentation.js
+566	567	source.js	comment.block.documentation.js	entity.name.type.instance.jsdoc	punctuation.definition.bracket.curly.begin.jsdoc
+567	590	source.js	comment.block.documentation.js	entity.name.type.instance.jsdoc
+590	591	source.js	comment.block.documentation.js	entity.name.type.instance.jsdoc	punctuation.definition.bracket.curly.end.jsdoc
+592	594	source.js	comment.block.documentation.js
+595	597	source.js	comment.block.documentation.js
+597	686	source.js	comment.block.documentation.js
+687	689	source.js	comment.block.documentation.js
+689	704	source.js	comment.block.documentation.js
+705	706	source.js	comment.block.documentation.js
+706	708	source.js	comment.block.documentation.js	punctuation.definition.comment.js
+709	714	source.js	meta.function.js	storage.modifier.async.js
+714	715	source.js	meta.function.js
+715	723	source.js	meta.function.js	storage.type.function.js
+723	724	source.js	meta.function.js
+724	735	source.js	meta.function.js	meta.definition.function.js	entity.name.function.js
+735	736	source.js	meta.function.js	meta.parameters.js	punctuation.definition.parameters.begin.js
+736	740	source.js	meta.function.js	meta.parameters.js	variable.parameter.js
+740	741	source.js	meta.function.js	meta.parameters.js	punctuation.separator.parameter.js
+741	742	source.js	meta.function.js	meta.parameters.js
+742	749	source.js	meta.function.js	meta.parameters.js	variable.parameter.js
+749	750	source.js	meta.function.js	meta.parameters.js
+750	751	source.js	meta.function.js	meta.parameters.js	keyword.operator.assignment.js
+751	752	source.js	meta.function.js	meta.parameters.js
+752	753	source.js	meta.function.js	meta.parameters.js	meta.objectliteral.js	punctuation.definition.block.js
+753	754	source.js	meta.function.js	meta.parameters.js	meta.objectliteral.js	punctuation.definition.block.js
+754	755	source.js	meta.function.js	meta.parameters.js	punctuation.definition.parameters.end.js
+755	756	source.js	meta.function.js
+756	757	source.js	meta.function.js	meta.block.js	punctuation.definition.block.js
+758	760	source.js	meta.function.js	meta.block.js
+760	762	source.js	meta.function.js	meta.block.js	keyword.control.conditional.js
+762	763	source.js	meta.function.js	meta.block.js
+763	764	source.js	meta.function.js	meta.block.js	meta.brace.round.js
+764	770	source.js	meta.function.js	meta.block.js	keyword.operator.expression.typeof.js
+770	771	source.js	meta.function.js	meta.block.js
+771	775	source.js	meta.function.js	meta.block.js	variable.other.readwrite.js
+775	776	source.js	meta.function.js	meta.block.js
+776	779	source.js	meta.function.js	meta.block.js	keyword.operator.comparison.js
+779	780	source.js	meta.function.js	meta.block.js
+780	781	source.js	meta.function.js	meta.block.js	string.quoted.double.js	punctuation.definition.string.begin.js
+781	787	source.js	meta.function.js	meta.block.js	string.quoted.double.js
+787	788	source.js	meta.function.js	meta.block.js	string.quoted.double.js	punctuation.definition.string.end.js
+788	789	source.js	meta.function.js	meta.block.js
+789	791	source.js	meta.function.js	meta.block.js	keyword.operator.logical.js
+791	792	source.js	meta.function.js	meta.block.js
+792	793	source.js	meta.function.js	meta.block.js	keyword.operator.logical.js
+793	794	source.js	meta.function.js	meta.block.js	meta.brace.round.js
+794	798	source.js	meta.function.js	meta.block.js	variable.other.readwrite.js
+798	799	source.js	meta.function.js	meta.block.js
+799	809	source.js	meta.function.js	meta.block.js	keyword.operator.expression.instanceof.js
+809	810	source.js	meta.function.js	meta.block.js
+810	813	source.js	meta.function.js	meta.block.js	entity.name.type.js
+813	814	source.js	meta.function.js	meta.block.js	meta.brace.round.js
+814	815	source.js	meta.function.js	meta.block.js	meta.brace.round.js
+815	816	source.js	meta.function.js	meta.block.js
+816	817	source.js	meta.function.js	meta.block.js	meta.block.js	punctuation.definition.block.js
+818	822	source.js	meta.function.js	meta.block.js	meta.block.js
+822	827	source.js	meta.function.js	meta.block.js	meta.block.js	keyword.control.trycatch.js
+827	828	source.js	meta.function.js	meta.block.js	meta.block.js
+828	831	source.js	meta.function.js	meta.block.js	meta.block.js	new.expr.js	keyword.operator.new.js
+831	832	source.js	meta.function.js	meta.block.js	meta.block.js	new.expr.js
+832	841	source.js	meta.function.js	meta.block.js	meta.block.js	new.expr.js	meta.function-call.js	entity.name.function.js
+841	842	source.js	meta.function.js	meta.block.js	meta.block.js	new.expr.js	meta.brace.round.js
+843	849	source.js	meta.function.js	meta.block.js	meta.block.js	new.expr.js
+849	850	source.js	meta.function.js	meta.block.js	meta.block.js	new.expr.js	string.template.js	punctuation.definition.string.template.begin.js
+850	857	source.js	meta.function.js	meta.block.js	meta.block.js	new.expr.js	string.template.js
+857	859	source.js	meta.function.js	meta.block.js	meta.block.js	new.expr.js	string.template.js	constant.character.escape.js
+859	863	source.js	meta.function.js	meta.block.js	meta.block.js	new.expr.js	string.template.js
+863	865	source.js	meta.function.js	meta.block.js	meta.block.js	new.expr.js	string.template.js	constant.character.escape.js
+865	893	source.js	meta.function.js	meta.block.js	meta.block.js	new.expr.js	string.template.js
+893	895	source.js	meta.function.js	meta.block.js	meta.block.js	new.expr.js	string.template.js	constant.character.escape.js
+895	897	source.js	meta.function.js	meta.block.js	meta.block.js	new.expr.js	string.template.js	meta.template.expression.js	punctuation.definition.template-expression.begin.js
+897	903	source.js	meta.function.js	meta.block.js	meta.block.js	new.expr.js	string.template.js	meta.template.expression.js	meta.embedded.line.js	keyword.operator.expression.typeof.js
+903	904	source.js	meta.function.js	meta.block.js	meta.block.js	new.expr.js	string.template.js	meta.template.expression.js	meta.embedded.line.js
+904	908	source.js	meta.function.js	meta.block.js	meta.block.js	new.expr.js	string.template.js	meta.template.expression.js	meta.embedded.line.js	variable.other.readwrite.js
+908	909	source.js	meta.function.js	meta.block.js	meta.block.js	new.expr.js	string.template.js	meta.template.expression.js	punctuation.definition.template-expression.end.js
+909	911	source.js	meta.function.js	meta.block.js	meta.block.js	new.expr.js	string.template.js	constant.character.escape.js
+911	912	source.js	meta.function.js	meta.block.js	meta.block.js	new.expr.js	string.template.js	punctuation.definition.string.template.end.js
+912	913	source.js	meta.function.js	meta.block.js	meta.block.js	new.expr.js	punctuation.separator.comma.js
+914	918	source.js	meta.function.js	meta.block.js	meta.block.js	new.expr.js
+918	919	source.js	meta.function.js	meta.block.js	meta.block.js	new.expr.js	meta.brace.round.js
+919	920	source.js	meta.function.js	meta.block.js	meta.block.js	punctuation.terminator.statement.js
+921	923	source.js	meta.function.js	meta.block.js	meta.block.js
+923	924	source.js	meta.function.js	meta.block.js	meta.block.js	punctuation.definition.block.js
+926	928	source.js	meta.function.js	meta.block.js
+928	931	source.js	meta.function.js	meta.block.js	meta.var.expr.js	storage.type.js
+931	932	source.js	meta.function.js	meta.block.js	meta.var.expr.js
+932	933	source.js	meta.function.js	meta.block.js	meta.var.expr.js	meta.object-binding-pattern-variable.js	punctuation.definition.binding-pattern.object.js
+933	934	source.js	meta.function.js	meta.block.js	meta.var.expr.js	meta.object-binding-pattern-variable.js
+934	944	source.js	meta.function.js	meta.block.js	meta.var.expr.js	meta.object-binding-pattern-variable.js	meta.definition.variable.js	variable.other.readwrite.js
+944	945	source.js	meta.function.js	meta.block.js	meta.var.expr.js	meta.object-binding-pattern-variable.js	punctuation.separator.comma.js
+945	946	source.js	meta.function.js	meta.block.js	meta.var.expr.js	meta.object-binding-pattern-variable.js
+946	961	source.js	meta.function.js	meta.block.js	meta.var.expr.js	meta.object-binding-pattern-variable.js	meta.definition.variable.js	variable.other.readwrite.js
+961	962	source.js	meta.function.js	meta.block.js	meta.var.expr.js	meta.object-binding-pattern-variable.js
+962	963	source.js	meta.function.js	meta.block.js	meta.var.expr.js	meta.object-binding-pattern-variable.js	punctuation.definition.binding-pattern.object.js
+963	964	source.js	meta.function.js	meta.block.js	meta.var.expr.js	meta.object-binding-pattern-variable.js
+964	965	source.js	meta.function.js	meta.block.js	meta.var.expr.js	keyword.operator.assignment.js
+965	966	source.js	meta.function.js	meta.block.js	meta.var.expr.js
+966	973	source.js	meta.function.js	meta.block.js	meta.var.expr.js	variable.other.readwrite.js
+973	974	source.js	meta.function.js	meta.block.js	punctuation.terminator.statement.js
+975	977	source.js	meta.function.js	meta.block.js	punctuation.whitespace.comment.leading.js
+977	979	source.js	meta.function.js	meta.block.js	comment.line.double-slash.js	punctuation.definition.comment.js
+979	1015	source.js	meta.function.js	meta.block.js	comment.line.double-slash.js
+1016	1018	source.js	meta.function.js	meta.block.js
+1018	1020	source.js	meta.function.js	meta.block.js	keyword.control.conditional.js
+1020	1021	source.js	meta.function.js	meta.block.js
+1021	1022	source.js	meta.function.js	meta.block.js	meta.brace.round.js
+1022	1023	source.js	meta.function.js	meta.block.js	keyword.operator.logical.js
+1023	1028	source.js	meta.function.js	meta.block.js	meta.function-call.js	variable.other.object.js
+1028	1029	source.js	meta.function.js	meta.block.js	meta.function-call.js	punctuation.accessor.js
+1029	1036	source.js	meta.function.js	meta.block.js	meta.function-call.js	entity.name.function.js
+1036	1037	source.js	meta.function.js	meta.block.js	meta.brace.round.js
+1037	1047	source.js	meta.function.js	meta.block.js	variable.other.readwrite.js
+1047	1048	source.js	meta.function.js	meta.block.js	meta.brace.round.js
+1048	1049	source.js	meta.function.js	meta.block.js	meta.brace.round.js
+1049	1050	source.js	meta.function.js	meta.block.js
+1050	1051	source.js	meta.function.js	meta.block.js	meta.block.js	punctuation.definition.block.js
+1052	1056	source.js	meta.function.js	meta.block.js	meta.block.js
+1056	1066	source.js	meta.function.js	meta.block.js	meta.block.js	variable.other.readwrite.js
+1066	1067	source.js	meta.function.js	meta.block.js	meta.block.js
+1067	1068	source.js	meta.function.js	meta.block.js	meta.block.js	keyword.operator.assignment.js
+1068	1069	source.js	meta.function.js	meta.block.js	meta.block.js	meta.array.literal.js
+1069	1070	source.js	meta.function.js	meta.block.js	meta.block.js	meta.array.literal.js	meta.brace.square.js
+1070	1080	source.js	meta.function.js	meta.block.js	meta.block.js	meta.array.literal.js	variable.other.readwrite.js
+1080	1081	source.js	meta.function.js	meta.block.js	meta.block.js	meta.array.literal.js	meta.brace.square.js
+1081	1082	source.js	meta.function.js	meta.block.js	meta.block.js	punctuation.terminator.statement.js
+1083	1085	source.js	meta.function.js	meta.block.js	meta.block.js
+1085	1086	source.js	meta.function.js	meta.block.js	meta.block.js	punctuation.definition.block.js
+1088	1090	source.js	meta.function.js	meta.block.js
+1090	1095	source.js	meta.function.js	meta.block.js	meta.var.expr.js	storage.type.js
+1095	1096	source.js	meta.function.js	meta.block.js	meta.var.expr.js
+1096	1103	source.js	meta.function.js	meta.block.js	meta.var.expr.js	meta.var-single-variable.expr.js	meta.definition.variable.js	variable.other.constant.js
+1103	1104	source.js	meta.function.js	meta.block.js	meta.var.expr.js	meta.var-single-variable.expr.js
+1104	1105	source.js	meta.function.js	meta.block.js	meta.var.expr.js	keyword.operator.assignment.js
+1105	1106	source.js	meta.function.js	meta.block.js	meta.var.expr.js
+1106	1111	source.js	meta.function.js	meta.block.js	meta.var.expr.js	keyword.control.flow.js
+1111	1112	source.js	meta.function.js	meta.block.js	meta.var.expr.js
+1112	1121	source.js	meta.function.js	meta.block.js	meta.var.expr.js	meta.function-call.js	entity.name.function.js
+1121	1122	source.js	meta.function.js	meta.block.js	meta.var.expr.js	meta.brace.round.js
+1122	1126	source.js	meta.function.js	meta.block.js	meta.var.expr.js	variable.other.readwrite.js
+1126	1127	source.js	meta.function.js	meta.block.js	meta.var.expr.js	punctuation.separator.comma.js
+1127	1128	source.js	meta.function.js	meta.block.js	meta.var.expr.js
+1128	1129	source.js	meta.function.js	meta.block.js	meta.var.expr.js	meta.objectliteral.js	punctuation.definition.block.js
+1129	1130	source.js	meta.function.js	meta.block.js	meta.var.expr.js	meta.objectliteral.js
+1130	1140	source.js	meta.function.js	meta.block.js	meta.var.expr.js	meta.objectliteral.js	meta.object.member.js	variable.other.readwrite.js
+1140	1141	source.js	meta.function.js	meta.block.js	meta.var.expr.js	meta.objectliteral.js	punctuation.separator.comma.js
+1141	1142	source.js	meta.function.js	meta.block.js	meta.var.expr.js	meta.objectliteral.js
+1142	1157	source.js	meta.function.js	meta.block.js	meta.var.expr.js	meta.objectliteral.js	meta.object.member.js	variable.other.readwrite.js
+1157	1158	source.js	meta.function.js	meta.block.js	meta.var.expr.js	meta.objectliteral.js	meta.object.member.js
+1158	1159	source.js	meta.function.js	meta.block.js	meta.var.expr.js	meta.objectliteral.js	punctuation.definition.block.js
+1159	1160	source.js	meta.function.js	meta.block.js	meta.var.expr.js	meta.brace.round.js
+1160	1161	source.js	meta.function.js	meta.block.js	punctuation.terminator.statement.js
+1162	1164	source.js	meta.function.js	meta.block.js
+1164	1167	source.js	meta.function.js	meta.block.js	meta.var.expr.js	storage.type.js
+1167	1168	source.js	meta.function.js	meta.block.js	meta.var.expr.js
+1168	1182	source.js	meta.function.js	meta.block.js	meta.var.expr.js	meta.var-single-variable.expr.js	meta.definition.variable.js	variable.other.readwrite.js
+1182	1183	source.js	meta.function.js	meta.block.js	punctuation.terminator.statement.js
+1184	1186	source.js	meta.function.js	meta.block.js
+1186	1188	source.js	meta.function.js	meta.block.js	keyword.control.conditional.js
+1188	1189	source.js	meta.function.js	meta.block.js
+1189	1190	source.js	meta.function.js	meta.block.js	meta.brace.round.js
+1190	1191	source.js	meta.function.js	meta.block.js	keyword.operator.logical.js
+1191	1198	source.js	meta.function.js	meta.block.js	variable.other.readwrite.js
+1198	1199	source.js	meta.function.js	meta.block.js	meta.brace.round.js
+1199	1200	source.js	meta.function.js	meta.block.js
+1200	1201	source.js	meta.function.js	meta.block.js	meta.block.js	punctuation.definition.block.js
+1202	1206	source.js	meta.function.js	meta.block.js	meta.block.js
+1206	1220	source.js	meta.function.js	meta.block.js	meta.block.js	variable.other.readwrite.js
+1220	1221	source.js	meta.function.js	meta.block.js	meta.block.js
+1221	1222	source.js	meta.function.js	meta.block.js	meta.block.js	keyword.operator.assignment.js
+1222	1223	source.js	meta.function.js	meta.block.js	meta.block.js
+1223	1230	source.js	meta.function.js	meta.block.js	meta.block.js	variable.other.object.js
+1230	1231	source.js	meta.function.js	meta.block.js	meta.block.js	punctuation.accessor.js
+1231	1237	source.js	meta.function.js	meta.block.js	meta.block.js	variable.other.property.js
+1237	1238	source.js	meta.function.js	meta.block.js	meta.block.js
+1238	1240	source.js	meta.function.js	meta.block.js	meta.block.js	keyword.operator.logical.js
+1240	1241	source.js	meta.function.js	meta.block.js	meta.block.js
+1241	1242	source.js	meta.function.js	meta.block.js	meta.block.js	meta.brace.round.js
+1242	1247	source.js	meta.function.js	meta.block.js	meta.block.js	keyword.control.flow.js
+1247	1248	source.js	meta.function.js	meta.block.js	meta.block.js
+1248	1257	source.js	meta.function.js	meta.block.js	meta.block.js	meta.function-call.js	entity.name.function.js
+1257	1258	source.js	meta.function.js	meta.block.js	meta.block.js	meta.brace.round.js
+1258	1262	source.js	meta.function.js	meta.block.js	meta.block.js	variable.other.readwrite.js
+1262	1263	source.js	meta.function.js	meta.block.js	meta.block.js	punctuation.separator.comma.js
+1263	1264	source.js	meta.function.js	meta.block.js	meta.block.js
+1264	1271	source.js	meta.function.js	meta.block.js	meta.block.js	variable.other.readwrite.js
+1271	1272	source.js	meta.function.js	meta.block.js	meta.block.js	meta.brace.round.js
+1272	1273	source.js	meta.function.js	meta.block.js	meta.block.js	meta.brace.round.js
+1273	1274	source.js	meta.function.js	meta.block.js	meta.block.js	punctuation.terminator.statement.js
+1275	1277	source.js	meta.function.js	meta.block.js	meta.block.js
+1277	1278	source.js	meta.function.js	meta.block.js	meta.block.js	punctuation.definition.block.js
+1280	1282	source.js	meta.function.js	meta.block.js
+1282	1288	source.js	meta.function.js	meta.block.js	keyword.control.flow.js
+1288	1289	source.js	meta.function.js	meta.block.js
+1289	1290	source.js	meta.function.js	meta.block.js	meta.objectliteral.js	punctuation.definition.block.js
+1291	1295	source.js	meta.function.js	meta.block.js	meta.objectliteral.js
+1295	1302	source.js	meta.function.js	meta.block.js	meta.objectliteral.js	meta.object.member.js	variable.other.readwrite.js
+1302	1303	source.js	meta.function.js	meta.block.js	meta.objectliteral.js	punctuation.separator.comma.js
+1304	1308	source.js	meta.function.js	meta.block.js	meta.objectliteral.js
+1308	1322	source.js	meta.function.js	meta.block.js	meta.objectliteral.js	meta.object.member.js	meta.object-literal.key.js
+1322	1323	source.js	meta.function.js	meta.block.js	meta.objectliteral.js	meta.object.member.js	meta.object-literal.key.js	punctuation.separator.key-value.js
+1323	1324	source.js	meta.function.js	meta.block.js	meta.objectliteral.js	meta.object.member.js
+1324	1338	source.js	meta.function.js	meta.block.js	meta.objectliteral.js	meta.object.member.js	variable.other.readwrite.js
+1338	1339	source.js	meta.function.js	meta.block.js	meta.objectliteral.js	meta.object.member.js
+1339	1341	source.js	meta.function.js	meta.block.js	meta.objectliteral.js	meta.object.member.js	keyword.operator.logical.js
+1341	1342	source.js	meta.function.js	meta.block.js	meta.objectliteral.js	meta.object.member.js
+1342	1346	source.js	meta.function.js	meta.block.js	meta.objectliteral.js	meta.object.member.js	constant.language.null.js
+1346	1347	source.js	meta.function.js	meta.block.js	meta.objectliteral.js	punctuation.separator.comma.js
+1348	1350	source.js	meta.function.js	meta.block.js	meta.objectliteral.js
+1350	1351	source.js	meta.function.js	meta.block.js	meta.objectliteral.js	punctuation.definition.block.js
+1351	1352	source.js	meta.function.js	meta.block.js	punctuation.terminator.statement.js
+1353	1354	source.js	meta.function.js	meta.block.js	punctuation.definition.block.js
+1356	1361	source.js	meta.function.js	storage.modifier.async.js
+1361	1362	source.js	meta.function.js
+1362	1370	source.js	meta.function.js	storage.type.function.js
+1370	1371	source.js	meta.function.js
+1371	1380	source.js	meta.function.js	meta.definition.function.js	entity.name.function.js
+1380	1381	source.js	meta.function.js	meta.parameters.js	punctuation.definition.parameters.begin.js
+1381	1385	source.js	meta.function.js	meta.parameters.js	variable.parameter.js
+1385	1386	source.js	meta.function.js	meta.parameters.js	punctuation.separator.parameter.js
+1386	1387	source.js	meta.function.js	meta.parameters.js
+1387	1394	source.js	meta.function.js	meta.parameters.js	variable.parameter.js
+1394	1395	source.js	meta.function.js	meta.parameters.js	punctuation.definition.parameters.end.js
+1395	1396	source.js	meta.function.js
+1396	1397	source.js	meta.function.js	meta.block.js	punctuation.definition.block.js
+1398	1400	source.js	meta.function.js	meta.block.js
+1400	1403	source.js	meta.function.js	meta.block.js	meta.var.expr.js	storage.type.js
+1403	1404	source.js	meta.function.js	meta.block.js	meta.var.expr.js
+1404	1410	source.js	meta.function.js	meta.block.js	meta.var.expr.js	meta.var-single-variable.expr.js	meta.definition.variable.js	variable.other.readwrite.js
+1410	1411	source.js	meta.function.js	meta.block.js	punctuation.terminator.statement.js
+1412	1414	source.js	meta.function.js	meta.block.js
+1414	1416	source.js	meta.function.js	meta.block.js	keyword.control.conditional.js
+1416	1417	source.js	meta.function.js	meta.block.js
+1417	1418	source.js	meta.function.js	meta.block.js	meta.brace.round.js
+1418	1425	source.js	meta.function.js	meta.block.js	variable.other.object.js
+1425	1426	source.js	meta.function.js	meta.block.js	punctuation.accessor.js
+1426	1439	source.js	meta.function.js	meta.block.js	variable.other.property.js
+1439	1440	source.js	meta.function.js	meta.block.js
+1440	1443	source.js	meta.function.js	meta.block.js	keyword.operator.comparison.js
+1443	1444	source.js	meta.function.js	meta.block.js
+1444	1449	source.js	meta.function.js	meta.block.js	constant.language.boolean.false.js
+1449	1450	source.js	meta.function.js	meta.block.js	meta.brace.round.js
+1450	1451	source.js	meta.function.js	meta.block.js
+1451	1452	source.js	meta.function.js	meta.block.js	meta.block.js	punctuation.definition.block.js
+1453	1457	source.js	meta.function.js	meta.block.js	meta.block.js
+1457	1463	source.js	meta.function.js	meta.block.js	meta.block.js	variable.other.readwrite.js
+1463	1464	source.js	meta.function.js	meta.block.js	meta.block.js
+1464	1465	source.js	meta.function.js	meta.block.js	meta.block.js	keyword.operator.assignment.js
+1465	1466	source.js	meta.function.js	meta.block.js	meta.block.js
+1466	1471	source.js	meta.function.js	meta.block.js	meta.block.js	keyword.control.flow.js
+1471	1472	source.js	meta.function.js	meta.block.js	meta.block.js
+1472	1485	source.js	meta.function.js	meta.block.js	meta.block.js	meta.function-call.js	entity.name.function.js
+1485	1486	source.js	meta.function.js	meta.block.js	meta.block.js	meta.brace.round.js
+1486	1490	source.js	meta.function.js	meta.block.js	meta.block.js	variable.other.readwrite.js
+1490	1491	source.js	meta.function.js	meta.block.js	meta.block.js	punctuation.separator.comma.js
+1491	1492	source.js	meta.function.js	meta.block.js	meta.block.js
+1492	1493	source.js	meta.function.js	meta.block.js	meta.block.js	meta.objectliteral.js	punctuation.definition.block.js
+1494	1500	source.js	meta.function.js	meta.block.js	meta.block.js	meta.objectliteral.js	punctuation.whitespace.comment.leading.js
+1500	1502	source.js	meta.function.js	meta.block.js	meta.block.js	meta.objectliteral.js	comment.line.double-slash.js	punctuation.definition.comment.js
+1502	1531	source.js	meta.function.js	meta.block.js	meta.block.js	meta.objectliteral.js	comment.line.double-slash.js
+1532	1538	source.js	meta.function.js	meta.block.js	meta.block.js	meta.objectliteral.js
+1538	1550	source.js	meta.function.js	meta.block.js	meta.block.js	meta.objectliteral.js	meta.object.member.js	meta.object-literal.key.js
+1550	1551	source.js	meta.function.js	meta.block.js	meta.block.js	meta.objectliteral.js	meta.object.member.js	meta.object-literal.key.js	punctuation.separator.key-value.js
+1551	1552	source.js	meta.function.js	meta.block.js	meta.block.js	meta.objectliteral.js	meta.object.member.js
+1552	1557	source.js	meta.function.js	meta.block.js	meta.block.js	meta.objectliteral.js	meta.object.member.js	constant.language.boolean.false.js
+1557	1558	source.js	meta.function.js	meta.block.js	meta.block.js	meta.objectliteral.js	punctuation.separator.comma.js
+1559	1563	source.js	meta.function.js	meta.block.js	meta.block.js	meta.objectliteral.js
+1563	1564	source.js	meta.function.js	meta.block.js	meta.block.js	meta.objectliteral.js	punctuation.definition.block.js
+1564	1565	source.js	meta.function.js	meta.block.js	meta.block.js	meta.brace.round.js
+1565	1566	source.js	meta.function.js	meta.block.js	meta.block.js	punctuation.terminator.statement.js
+1567	1569	source.js	meta.function.js	meta.block.js	meta.block.js
+1569	1570	source.js	meta.function.js	meta.block.js	meta.block.js	punctuation.definition.block.js
+1572	1574	source.js	meta.function.js	meta.block.js
+1574	1576	source.js	meta.function.js	meta.block.js	keyword.control.conditional.js
+1576	1577	source.js	meta.function.js	meta.block.js
+1577	1578	source.js	meta.function.js	meta.block.js	meta.brace.round.js
+1578	1584	source.js	meta.function.js	meta.block.js	variable.other.object.js
+1584	1586	source.js	meta.function.js	meta.block.js	punctuation.accessor.optional.js
+1586	1592	source.js	meta.function.js	meta.block.js	variable.other.property.js
+1592	1593	source.js	meta.function.js	meta.block.js	meta.brace.round.js
+1593	1594	source.js	meta.function.js	meta.block.js
+1594	1595	source.js	meta.function.js	meta.block.js	meta.block.js	punctuation.definition.block.js
+1596	1600	source.js	meta.function.js	meta.block.js	meta.block.js
+1600	1606	source.js	meta.function.js	meta.block.js	meta.block.js	keyword.control.flow.js
+1606	1607	source.js	meta.function.js	meta.block.js	meta.block.js
+1607	1613	source.js	meta.function.js	meta.block.js	meta.block.js	variable.other.object.js
+1613	1614	source.js	meta.function.js	meta.block.js	meta.block.js	punctuation.accessor.js
+1614	1620	source.js	meta.function.js	meta.block.js	meta.block.js	variable.other.property.js
+1620	1621	source.js	meta.function.js	meta.block.js	meta.block.js	punctuation.terminator.statement.js
+1622	1624	source.js	meta.function.js	meta.block.js	meta.block.js
+1624	1625	source.js	meta.function.js	meta.block.js	meta.block.js	punctuation.definition.block.js
+1627	1629	source.js	meta.function.js	meta.block.js
+1629	1632	source.js	meta.function.js	meta.block.js	meta.var.expr.js	storage.type.js
+1632	1633	source.js	meta.function.js	meta.block.js	meta.var.expr.js
+1633	1640	source.js	meta.function.js	meta.block.js	meta.var.expr.js	meta.var-single-variable.expr.js	meta.definition.variable.js	variable.other.readwrite.js
+1640	1641	source.js	meta.function.js	meta.block.js	meta.var.expr.js	meta.var-single-variable.expr.js
+1641	1642	source.js	meta.function.js	meta.block.js	meta.var.expr.js	keyword.operator.assignment.js
+1642	1643	source.js	meta.function.js	meta.block.js	meta.var.expr.js
+1643	1650	source.js	meta.function.js	meta.block.js	meta.var.expr.js	variable.other.object.js
+1650	1651	source.js	meta.function.js	meta.block.js	meta.var.expr.js	punctuation.accessor.js
+1651	1658	source.js	meta.function.js	meta.block.js	meta.var.expr.js	variable.other.property.js
+1658	1659	source.js	meta.function.js	meta.block.js	meta.var.expr.js
+1659	1661	source.js	meta.function.js	meta.block.js	meta.var.expr.js	keyword.operator.logical.js
+1661	1662	source.js	meta.function.js	meta.block.js	meta.var.expr.js
+1662	1668	source.js	meta.function.js	meta.block.js	meta.var.expr.js	variable.other.object.js
+1668	1670	source.js	meta.function.js	meta.block.js	meta.var.expr.js	punctuation.accessor.optional.js
+1670	1677	source.js	meta.function.js	meta.block.js	meta.var.expr.js	variable.other.property.js
+1677	1678	source.js	meta.function.js	meta.block.js	meta.var.expr.js
+1678	1680	source.js	meta.function.js	meta.block.js	meta.var.expr.js	keyword.operator.logical.js
+1680	1681	source.js	meta.function.js	meta.block.js	meta.var.expr.js	meta.array.literal.js
+1681	1682	source.js	meta.function.js	meta.block.js	meta.var.expr.js	meta.array.literal.js	meta.brace.square.js
+1682	1683	source.js	meta.function.js	meta.block.js	meta.var.expr.js	meta.array.literal.js	meta.brace.square.js
+1683	1684	source.js	meta.function.js	meta.block.js	punctuation.terminator.statement.js
+1686	1688	source.js	meta.function.js	meta.block.js	punctuation.whitespace.comment.leading.js
+1688	1690	source.js	meta.function.js	meta.block.js	comment.line.double-slash.js	punctuation.definition.comment.js
+1690	1805	source.js	meta.function.js	meta.block.js	comment.line.double-slash.js
+1806	1808	source.js	meta.function.js	meta.block.js	punctuation.whitespace.comment.leading.js
+1808	1810	source.js	meta.function.js	meta.block.js	comment.line.double-slash.js	punctuation.definition.comment.js
+1810	1828	source.js	meta.function.js	meta.block.js	comment.line.double-slash.js
+1829	1831	source.js	meta.function.js	meta.block.js	punctuation.whitespace.comment.leading.js
+1831	1833	source.js	meta.function.js	meta.block.js	comment.line.double-slash.js	punctuation.definition.comment.js
+1833	1885	source.js	meta.function.js	meta.block.js	comment.line.double-slash.js
+1886	1888	source.js	meta.function.js	meta.block.js
+1888	1895	source.js	meta.function.js	meta.block.js	entity.name.function.js
+1895	1896	source.js	meta.function.js	meta.block.js
+1896	1897	source.js	meta.function.js	meta.block.js	keyword.operator.assignment.js
+1897	1898	source.js	meta.function.js	meta.block.js
+1898	1899	source.js	meta.function.js	meta.block.js	meta.brace.round.js
+1900	1904	source.js	meta.function.js	meta.block.js
+1904	1909	source.js	meta.function.js	meta.block.js	keyword.control.flow.js
+1909	1910	source.js	meta.function.js	meta.block.js
+1910	1917	source.js	meta.function.js	meta.block.js	meta.function-call.js	support.class.promise.js
+1917	1918	source.js	meta.function.js	meta.block.js	meta.function-call.js	punctuation.accessor.js
+1918	1921	source.js	meta.function.js	meta.block.js	meta.function-call.js	entity.name.function.js
+1921	1922	source.js	meta.function.js	meta.block.js	meta.brace.round.js
+1922	1923	source.js	meta.function.js	meta.block.js	meta.array.literal.js	meta.brace.square.js
+1923	1941	source.js	meta.function.js	meta.block.js	meta.array.literal.js	meta.function-call.js	entity.name.function.js
+1941	1942	source.js	meta.function.js	meta.block.js	meta.array.literal.js	meta.brace.round.js
+1942	1943	source.js	meta.function.js	meta.block.js	meta.array.literal.js	meta.brace.round.js
+1943	1944	source.js	meta.function.js	meta.block.js	meta.array.literal.js	punctuation.separator.comma.js
+1944	1945	source.js	meta.function.js	meta.block.js	meta.array.literal.js
+1945	1956	source.js	meta.function.js	meta.block.js	meta.array.literal.js	meta.function-call.js	entity.name.function.js
+1956	1957	source.js	meta.function.js	meta.block.js	meta.array.literal.js	meta.brace.round.js
+1957	1964	source.js	meta.function.js	meta.block.js	meta.array.literal.js	variable.other.readwrite.js
+1964	1965	source.js	meta.function.js	meta.block.js	meta.array.literal.js	meta.brace.round.js
+1965	1966	source.js	meta.function.js	meta.block.js	meta.array.literal.js	meta.brace.square.js
+1966	1967	source.js	meta.function.js	meta.block.js	meta.brace.round.js
+1968	1970	source.js	meta.function.js	meta.block.js
+1970	1971	source.js	meta.function.js	meta.block.js	meta.brace.round.js
+1971	1972	source.js	meta.function.js	meta.block.js	meta.function-call.js	punctuation.accessor.js
+1972	1976	source.js	meta.function.js	meta.block.js	meta.function-call.js	entity.name.function.js
+1976	1977	source.js	meta.function.js	meta.block.js	meta.brace.round.js
+1977	1978	source.js	meta.function.js	meta.block.js	meta.brace.round.js
+1978	1979	source.js	meta.function.js	meta.block.js	punctuation.terminator.statement.js
+1981	1983	source.js	meta.function.js	meta.block.js
+1983	1989	source.js	meta.function.js	meta.block.js	keyword.control.flow.js
+1989	1990	source.js	meta.function.js	meta.block.js
+1990	2001	source.js	meta.function.js	meta.block.js	meta.function-call.js	entity.name.function.js
+2001	2002	source.js	meta.function.js	meta.block.js	meta.brace.round.js
+2002	2003	source.js	meta.function.js	meta.block.js	meta.objectliteral.js	punctuation.definition.block.js
+2003	2004	source.js	meta.function.js	meta.block.js	meta.objectliteral.js
+2004	2011	source.js	meta.function.js	meta.block.js	meta.objectliteral.js	meta.object.member.js	variable.other.readwrite.js
+2011	2012	source.js	meta.function.js	meta.block.js	meta.objectliteral.js	meta.object.member.js
+2012	2013	source.js	meta.function.js	meta.block.js	meta.objectliteral.js	punctuation.definition.block.js
+2013	2014	source.js	meta.function.js	meta.block.js	punctuation.separator.comma.js
+2014	2015	source.js	meta.function.js	meta.block.js
+2015	2016	source.js	meta.function.js	meta.block.js	meta.objectliteral.js	punctuation.definition.block.js
+2016	2017	source.js	meta.function.js	meta.block.js	meta.objectliteral.js
+2017	2029	source.js	meta.function.js	meta.block.js	meta.objectliteral.js	meta.object.member.js	meta.object-literal.key.js
+2029	2030	source.js	meta.function.js	meta.block.js	meta.objectliteral.js	meta.object.member.js	meta.object-literal.key.js	punctuation.separator.key-value.js
+2030	2031	source.js	meta.function.js	meta.block.js	meta.objectliteral.js	meta.object.member.js
+2031	2035	source.js	meta.function.js	meta.block.js	meta.objectliteral.js	meta.object.member.js	variable.other.readwrite.js
+2035	2036	source.js	meta.function.js	meta.block.js	meta.objectliteral.js	meta.object.member.js
+2036	2037	source.js	meta.function.js	meta.block.js	meta.objectliteral.js	punctuation.definition.block.js
+2037	2038	source.js	meta.function.js	meta.block.js	meta.brace.round.js
+2038	2039	source.js	meta.function.js	meta.block.js	punctuation.terminator.statement.js
+2040	2041	source.js	meta.function.js	meta.block.js	punctuation.definition.block.js
+2043	2049	source.js	meta.export.default.js	keyword.control.export.js
+2049	2050	source.js	meta.export.default.js
+2050	2057	source.js	meta.export.default.js	keyword.control.default.js
+2057	2058	source.js	meta.export.default.js
+2058	2069	source.js	meta.export.default.js	variable.other.readwrite.js
+2069	2070	source.js	punctuation.terminator.statement.js

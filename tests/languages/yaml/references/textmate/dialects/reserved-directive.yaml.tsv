@@ -1,0 +1,12 @@
+# {"rootScope":"source.yaml","source":{"sha256":"d5004eb81c28074223fbd2fef9ecfc4cb904c48d5995dde1fb69264ddb615b78","byteLength":43}}
+0	1	source.yaml	meta.stream.yaml	meta.directives.yaml	punctuation.definition.directive.begin.yaml
+1	4	source.yaml	meta.stream.yaml	meta.directives.yaml	keyword.other.directive.other.yaml
+4	5	source.yaml	meta.stream.yaml	meta.directives.yaml	punctuation.whitespace.separator.yaml
+5	13	source.yaml	meta.stream.yaml	meta.directives.yaml	string.unquoted.directive-name.yaml
+13	14	source.yaml	meta.stream.yaml	meta.directives.yaml	punctuation.whitespace.separator.yaml
+14	24	source.yaml	meta.stream.yaml	meta.directives.yaml	string.unquoted.directive-parameter.yaml
+25	28	source.yaml	meta.stream.yaml	meta.document.yaml	entity.other.document.begin.yaml
+29	36	source.yaml	meta.stream.yaml	meta.document.yaml	meta.mapping.yaml	meta.map.key.yaml	string.unquoted.plain.yaml	entity.name.tag.yaml
+36	37	source.yaml	meta.stream.yaml	meta.document.yaml	meta.mapping.yaml	meta.map.value.yaml	punctuation.separator.map.value.yaml
+37	38	source.yaml	meta.stream.yaml	meta.document.yaml	meta.mapping.yaml	meta.map.value.yaml	punctuation.whitespace.separator.yaml
+38	42	source.yaml	meta.stream.yaml	meta.document.yaml	meta.mapping.yaml	meta.map.value.yaml	string.unquoted.plain.out.yaml	constant.language.boolean.yaml

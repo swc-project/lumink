@@ -1,0 +1,1 @@
+---@type [string | nil, number | boolean]

@@ -153,3 +153,108 @@ changes = [
   "201..203 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
   "470..472 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
 ]
+
+[[cases]]
+input = "expressions/async-block.rs"
+changes = [
+  "26..28 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+]
+
+[[cases]]
+input = "upstream/map_while.rs"
+changes = [
+  "1370..1375 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+  "1384..1389 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+  "2583..2588 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "2642..2647 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+]
+
+[[cases]]
+input = "upstream/syn/buffer.rs"
+changes = [
+  "883..888 source.rust meta.function.call.rust storage.type.numeric.rust -> source.rust meta.function.call.rust entity.name.type.numeric.rust",
+  "1092..1097 source.rust meta.function.call.rust storage.type.numeric.rust -> source.rust meta.function.call.rust entity.name.type.numeric.rust",
+  "1099..1104 source.rust meta.function.call.rust storage.type.numeric.rust -> source.rust meta.function.call.rust entity.name.type.numeric.rust",
+  "2328..2333 source.rust meta.function.call.rust meta.function.call.rust storage.type.numeric.rust -> source.rust meta.function.call.rust meta.function.call.rust entity.name.type.numeric.rust",
+  "2378..2383 source.rust meta.function.call.rust storage.type.numeric.rust -> source.rust meta.function.call.rust meta.function.call.rust entity.name.type.numeric.rust",
+  "3139..3144 source.rust meta.function.call.rust meta.function.call.rust storage.type.numeric.rust -> source.rust meta.function.call.rust meta.function.call.rust entity.name.type.numeric.rust",
+  "7240..7244 source.rust meta.function.definition.rust storage.type.primitive.rust -> source.rust meta.function.definition.rust entity.name.type.primitive.rust",
+  "7772..7775 source.rust meta.function.definition.rust storage.type.primitive.rust -> source.rust meta.function.definition.rust entity.name.type.primitive.rust",
+  "7780..7784 source.rust meta.function.definition.rust storage.type.primitive.rust -> source.rust meta.function.definition.rust entity.name.type.primitive.rust",
+  "8414..8417 source.rust meta.function.definition.rust storage.type.primitive.rust -> source.rust meta.function.definition.rust entity.name.type.primitive.rust",
+  "8422..8426 source.rust meta.function.definition.rust storage.type.primitive.rust -> source.rust meta.function.definition.rust entity.name.type.primitive.rust",
+  "15948..15952 source.rust meta.function.definition.rust storage.type.primitive.rust -> source.rust meta.function.definition.rust entity.name.type.primitive.rust",
+  "16301..16305 source.rust meta.function.definition.rust storage.type.primitive.rust -> source.rust meta.function.definition.rust entity.name.type.primitive.rust",
+  "16392..16396 source.rust meta.function.definition.rust storage.type.primitive.rust -> source.rust meta.function.definition.rust entity.name.type.primitive.rust",
+]
+
+[[cases]]
+input = "upstream/syn/ty.rs"
+changes = [
+  "11066..11070 source.rust meta.function.definition.rust storage.type.primitive.rust -> source.rust meta.function.definition.rust entity.name.type.primitive.rust",
+  "11101..11105 source.rust meta.function.definition.rust storage.type.primitive.rust -> source.rust meta.function.definition.rust entity.name.type.primitive.rust",
+  "31336..31340 source.rust meta.function.definition.rust storage.type.primitive.rust -> source.rust meta.function.definition.rust entity.name.type.primitive.rust",
+  "32570..32574 source.rust meta.function.definition.rust storage.type.primitive.rust -> source.rust meta.function.definition.rust entity.name.type.primitive.rust",
+  "33036..33040 source.rust meta.function.definition.rust storage.type.primitive.rust -> source.rust meta.function.definition.rust entity.name.type.primitive.rust",
+  "34737..34741 source.rust meta.function.definition.rust storage.type.primitive.rust -> source.rust meta.function.definition.rust entity.name.type.primitive.rust",
+  "36763..36767 source.rust meta.function.definition.rust storage.type.primitive.rust -> source.rust meta.function.definition.rust entity.name.type.primitive.rust",
+  "37444..37448 source.rust meta.function.definition.rust storage.type.primitive.rust -> source.rust meta.function.definition.rust entity.name.type.primitive.rust",
+]
+
+[[cases]]
+input = "expressions/repetition.rs"
+changes = [
+  "141..144 source.rust storage.type.primitive.rust -> source.rust entity.name.type.primitive.rust",
+  "146..149 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+]
+
+[[cases]]
+input = "expressions/variadic.rs"
+changes = [
+  "38..41 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+  "58..60 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+]
+
+[[cases]]
+input = "upstream/rust-analyzer/0067_where_for_pred.rs"
+changes = [
+  "46..49 source.rust meta.function.definition.rust meta.function.call.rust storage.type.primitive.rust -> source.rust meta.function.definition.rust meta.function.call.rust entity.name.type.primitive.rust",
+  "161..164 source.rust meta.function.definition.rust meta.function.call.rust storage.type.primitive.rust -> source.rust meta.function.definition.rust meta.function.call.rust entity.name.type.primitive.rust",
+]
+
+[[cases]]
+input = "upstream/rust-analyzer/const_param_default_literal.rs"
+changes = [
+  "18..21 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+]
+
+[[cases]]
+input = "upstream/rust-analyzer/half_open_range_pat.rs"
+changes = [
+  "25..28 source.rust constant.numeric.decimal.rust storage.type.numeric.rust -> source.rust constant.numeric.decimal.rust entity.name.type.numeric.rust",
+  "48..51 source.rust constant.numeric.decimal.rust storage.type.numeric.rust -> source.rust constant.numeric.decimal.rust entity.name.type.numeric.rust",
+  "145..148 source.rust constant.numeric.decimal.rust storage.type.numeric.rust -> source.rust constant.numeric.decimal.rust entity.name.type.numeric.rust",
+]
+
+[[cases]]
+input = "upstream/tests/ui/binding/match-bot.rs"
+changes = [
+  "41..46 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "70..75 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "89..94 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+  "119..124 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+]
+
+[[cases]]
+input = "upstream/tests/ui/const-generics/defaults/auxiliary/trait_object_lt_defaults_lib.rs"
+changes = [
+  "28..33 source.rust storage.type.numeric.rust -> source.rust entity.name.type.numeric.rust",
+]
+
+[[cases]]
+input = "upstream/tests/ui/coroutine/gen_block_is_iter.rs"
+changes = [
+  "154..157 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+  "218..221 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+  "282..285 source.rust meta.function.definition.rust storage.type.numeric.rust -> source.rust meta.function.definition.rust entity.name.type.numeric.rust",
+]

@@ -1,0 +1,9 @@
+kind = "pending"
+reason = "Check why the keyword capture stops at yield and leaves from unstyled."
+
+[[cases]]
+input = "upstream/bug71297.php"
+changes = [
+  "+28 119..124 keyword",
+  "-28 119..129 keyword",
+]

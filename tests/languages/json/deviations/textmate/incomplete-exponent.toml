@@ -1,0 +1,8 @@
+kind = "pending"
+reason = "Check whether an exponent without digits belongs to the number or should start an invalid range."
+
+[[cases]]
+input = "recovery/exponent.json"
+changes = [
+  "11..13 source.json meta.structure.dictionary.json meta.structure.dictionary.value.json invalid.illegal.expected-dictionary-separator.json -> source.json meta.structure.dictionary.json meta.structure.dictionary.value.json constant.numeric.json",
+]

@@ -1,0 +1,2 @@
+---@field oldField string
+---@[deprecated]

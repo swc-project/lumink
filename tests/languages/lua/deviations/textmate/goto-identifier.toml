@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Treat goto as an identifier in Lua 5.1, where it is a legal local name."
+
+[[cases]]
+input = "dialects/dialect-51.lua"
+changes = [
+  "250..254 source.lua keyword.control.lua -> source.lua variable.other.lua",
+  "330..334 source.lua keyword.control.lua -> source.lua variable.other.lua",
+]

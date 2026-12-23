@@ -12,7 +12,7 @@ changes = [
 [[cases]]
 input = "examples/sample.jsonc"
 changes = [
-  "+11 84..85 operator",
-  "-11 84..91 number",
-  "+12 85..91 number",
+  "+12 129..130 operator",
+  "-12 129..136 number",
+  "+13 130..136 number",
 ]

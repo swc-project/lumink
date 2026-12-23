@@ -1,0 +1,15 @@
+kind = "improvement"
+reason = "Stop an unterminated string at the line break so the following key and value can still be highlighted."
+
+[[cases]]
+input = "recovery/string.json"
+changes = [
+  "25..27 source.json meta.structure.dictionary.json meta.structure.dictionary.value.json string.quoted.double.json -> source.json meta.structure.dictionary.json meta.structure.dictionary.value.json",
+  "27..28 source.json meta.structure.dictionary.json meta.structure.dictionary.value.json string.quoted.double.json punctuation.definition.string.end.json -> source.json meta.structure.dictionary.json string.json support.type.property-name.json punctuation.support.type.property-name.begin.json",
+  "28..33 source.json meta.structure.dictionary.json meta.structure.dictionary.value.json invalid.illegal.expected-dictionary-separator.json -> source.json meta.structure.dictionary.json string.json support.type.property-name.json",
+  "33..34 source.json meta.structure.dictionary.json meta.structure.dictionary.value.json string.quoted.double.json punctuation.definition.string.begin.json -> source.json meta.structure.dictionary.json string.json support.type.property-name.json punctuation.support.type.property-name.end.json",
+  "34..35 source.json meta.structure.dictionary.json meta.structure.dictionary.value.json string.quoted.double.json -> source.json meta.structure.dictionary.json meta.structure.dictionary.value.json punctuation.separator.dictionary.key-value.json",
+  "35..36 source.json meta.structure.dictionary.json meta.structure.dictionary.value.json string.quoted.double.json -> source.json meta.structure.dictionary.json meta.structure.dictionary.value.json",
+  "36..40 source.json meta.structure.dictionary.json meta.structure.dictionary.value.json string.quoted.double.json -> source.json meta.structure.dictionary.json meta.structure.dictionary.value.json constant.language.json",
+  "41..42 source.json meta.structure.dictionary.json meta.structure.dictionary.value.json string.quoted.double.json -> source.json meta.structure.dictionary.json punctuation.definition.dictionary.end.json",
+]

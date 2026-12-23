@@ -212,7 +212,7 @@ changes = [
 ]
 
 [[cases]]
-input = "expressions/recovery.py"
+input = "expressions/multiline.py"
 changes = [
   "-13 85..88 keyword",
   "-33 139..144 keyword",
@@ -267,4 +267,112 @@ changes = [
   "-44 73..78 keyword",
   "-62 97..102 keyword",
   "-93 163..168 keyword",
+]
+
+[[cases]]
+input = "recovery/missing-value.py"
+changes = [
+  "-2 11..14 keyword",
+]
+
+[[cases]]
+input = "upstream/signal.py"
+changes = [
+  "-32 154..160 keyword",
+  "-85 367..373 keyword",
+  "-113 517..523 keyword",
+  "-127 585..588 keyword",
+  "-171 893..896 keyword",
+  "-209 1299..1302 keyword",
+  "-218 1324..1327 keyword",
+  "-252 1459..1462 keyword",
+  "-303 1640..1643 keyword",
+  "-346 1829..1832 keyword",
+  "-404 2045..2048 keyword",
+  "-447 2196..2199 keyword",
+  "-490 2376..2379 keyword",
+]
+
+[[cases]]
+input = "upstream/dataclasses.py"
+changes = [
+  "-180 5516..5521 keyword",
+  "-196 5758..5763 keyword",
+  "-203 5796..5799 keyword",
+  "-228 6002..6007 keyword",
+  "-249 6183..6188 keyword",
+  "-285 6466..6471 keyword",
+  "-292 6489..6492 keyword",
+  "-312 6544..6547 keyword",
+  "-471 7937..7942 keyword",
+  "-483 7984..7987 keyword",
+  "-503 8040..8043 keyword",
+  "-563 8298..8301 keyword",
+  "-594 8847..8852 keyword",
+  "-627 9231..9234 keyword",
+  "-762 9814..9817 keyword",
+  "-906 10830..10833 keyword",
+  "-973 11139..11144 keyword",
+  "-1003 11463..11466 keyword",
+  "-1113 11910..11913 keyword",
+  "-1241 12616..12619 keyword",
+  "-1345 13777..13780 keyword",
+  "-1403 14099..14102 keyword",
+  "-1462 14522..14527 keyword",
+  "-1468 14546..14549 keyword",
+  "-1528 14754..14757 keyword",
+  "-1757 16289..16292 keyword",
+  "-2079 18234..18237 keyword",
+  "-2146 18713..18716 keyword",
+  "-2393 21374..21377 keyword",
+  "-2498 22197..22200 keyword",
+  "-2813 24589..24592 keyword",
+  "-2951 25650..25653 keyword",
+  "-3001 25941..25944 keyword",
+  "-3038 26171..26174 keyword",
+  "-3059 26252..26255 keyword",
+  "-3259 28645..28648 keyword",
+  "-3729 32985..32988 keyword",
+  "-3775 33481..33484 keyword",
+  "-3802 33839..33842 keyword",
+  "-3883 34177..34180 keyword",
+  "-4128 35863..35866 keyword",
+  "-5410 47539..47542 keyword",
+  "-5442 47629..47632 keyword",
+  "-5489 47825..47828 keyword",
+  "-5622 48795..48798 keyword",
+  "-5719 49760..49763 keyword",
+  "-6124 52682..52685 keyword",
+  "-6191 53545..53548 keyword",
+  "-6243 53954..53957 keyword",
+  "-6314 54582..54585 keyword",
+  "-6341 54717..54720 keyword",
+  "-6384 54909..54912 keyword",
+  "-6427 55659..55662 keyword",
+  "-6849 58821..58824 keyword",
+  "-6892 59542..59545 keyword",
+  "-7168 61252..61255 keyword",
+  "-7453 63501..63504 keyword",
+  "-7637 64577..64580 keyword",
+  "-7680 65074..65077 keyword",
+]
+
+[[cases]]
+input = "bindings/callable.pyi"
+changes = [
+  "-7 38..41 keyword",
+]
+
+[[cases]]
+input = "bindings/pattern-guards.py"
+changes = [
+  "-7 46..51 keyword",
+  "-23 81..84 keyword",
+]
+
+[[cases]]
+input = "upstream/_pyrepl/trace.py"
+changes = [
+  "-69 313..316 keyword",
+  "-137 535..538 keyword",
 ]

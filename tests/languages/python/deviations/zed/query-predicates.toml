@@ -42,3 +42,30 @@ changes = [
   "-36 199..210 _decorator",
   "-136 473..481 _decorator",
 ]
+
+[[cases]]
+input = "upstream/signal.py"
+changes = [
+  "-145 760..770 _isinstance",
+]
+
+[[cases]]
+input = "upstream/dataclasses.py"
+changes = [
+  "-516 8071..8081 _isinstance",
+  "-3301 29123..29133 _isinstance",
+  "-3411 30545..30555 _isinstance",
+  "-3490 31068..31078 _isinstance",
+  "-4434 39084..39094 _isinstance",
+  "-4535 40013..40023 _isinstance",
+  "-4624 40720..40730 _isinstance",
+  "-6070 52382..52392 _isinstance",
+  "-6358 54837..54847 _isinstance",
+  "-6631 56650..56660 _issubclass",
+  "-6708 57990..58000 _issubclass",
+  "-6810 58588..58598 _issubclass",
+  "-6960 59822..59832 _isinstance",
+  "-7047 60596..60606 _isinstance",
+  "-7285 62714..62724 _isinstance",
+  "-7360 63032..63042 _isinstance",
+]

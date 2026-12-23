@@ -1,0 +1,24 @@
+kind = "pending"
+reason = "Check whether and, or and in should keep the flow keyword scope inside lambda and conditional expressions."
+
+[[cases]]
+input = "upstream/signal.py"
+changes = [
+  "206..209 source.python meta.member.access.python meta.function-call.python meta.function-call.arguments.python keyword.control.flow.python -> source.python meta.member.access.python meta.function-call.python meta.function-call.arguments.python keyword.operator.logical.python",
+  "279..281 source.python meta.member.access.python meta.function-call.python meta.function-call.arguments.python keyword.control.flow.python -> source.python meta.member.access.python meta.function-call.python meta.function-call.arguments.python keyword.operator.logical.python",
+  "385..387 source.python meta.member.access.python meta.function-call.python meta.function-call.arguments.python keyword.control.flow.python -> source.python meta.member.access.python meta.function-call.python meta.function-call.arguments.python keyword.operator.logical.python",
+  "535..537 source.python meta.member.access.python meta.function-call.python meta.function-call.arguments.python keyword.control.flow.python -> source.python meta.member.access.python meta.function-call.python meta.function-call.arguments.python keyword.operator.logical.python",
+]
+
+[[cases]]
+input = "upstream/dataclasses.py"
+changes = [
+  "14002..14005 source.python meta.function-call.python meta.function-call.arguments.python keyword.control.flow.python -> source.python meta.function-call.python meta.function-call.arguments.python keyword.operator.logical.python",
+  "14006..14009 source.python meta.function-call.python meta.function-call.arguments.python keyword.control.flow.python -> source.python meta.function-call.python meta.function-call.arguments.python keyword.operator.logical.python",
+  "14068..14071 source.python meta.function-call.python meta.function-call.arguments.python keyword.control.flow.python -> source.python meta.function-call.python meta.function-call.arguments.python keyword.operator.logical.python",
+  "23807..23809 source.python meta.member.access.python meta.function-call.python meta.function-call.arguments.python keyword.control.flow.python -> source.python meta.member.access.python meta.function-call.python meta.function-call.arguments.python keyword.operator.logical.python",
+  "43151..43153 source.python meta.function-call.python meta.function-call.arguments.python keyword.control.flow.python -> source.python meta.function-call.python meta.function-call.arguments.python keyword.operator.logical.python",
+  "48418..48419 source.python keyword.control.flow.python -> source.python",
+  "48683..48684 source.python keyword.control.flow.python -> source.python",
+  "54569..54571 source.python meta.function-call.python meta.function-call.arguments.python keyword.control.flow.python -> source.python meta.function-call.python meta.function-call.arguments.python keyword.operator.logical.python",
+]

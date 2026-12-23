@@ -1,0 +1,8 @@
+kind = "pending"
+reason = "Check whether the try keyword should be highlighted when it introduces a block."
+
+[[cases]]
+input = "upstream/map_while.rs"
+changes = [
+  "+454 1923..1926 keyword",
+]

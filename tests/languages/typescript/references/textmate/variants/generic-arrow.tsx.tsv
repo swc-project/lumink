@@ -1,0 +1,38 @@
+# {"rootScope":"source.tsx","source":{"sha256":"cf4bece189e537c95d573f84d1bb65e7e653b1ed86c019dc17111b99352b9439","byteLength":75}}
+0	5	source.tsx	meta.var.expr.tsx	storage.type.tsx
+5	6	source.tsx	meta.var.expr.tsx
+6	12	source.tsx	meta.var.expr.tsx	meta.var-single-variable.expr.tsx	meta.definition.variable.tsx	variable.other.constant.tsx	entity.name.function.tsx
+12	13	source.tsx	meta.var.expr.tsx	meta.var-single-variable.expr.tsx
+13	14	source.tsx	meta.var.expr.tsx	keyword.operator.assignment.tsx
+14	15	source.tsx	meta.var.expr.tsx	meta.arrow.tsx
+15	16	source.tsx	meta.var.expr.tsx	meta.arrow.tsx	meta.type.parameters.tsx	punctuation.definition.typeparameters.begin.tsx
+16	17	source.tsx	meta.var.expr.tsx	meta.arrow.tsx	meta.type.parameters.tsx	entity.name.type.tsx
+17	18	source.tsx	meta.var.expr.tsx	meta.arrow.tsx	meta.type.parameters.tsx	punctuation.separator.comma.tsx
+18	19	source.tsx	meta.var.expr.tsx	meta.arrow.tsx	meta.type.parameters.tsx	punctuation.definition.typeparameters.end.tsx
+19	20	source.tsx	meta.var.expr.tsx	meta.arrow.tsx	meta.parameters.tsx	punctuation.definition.parameters.begin.tsx
+20	25	source.tsx	meta.var.expr.tsx	meta.arrow.tsx	meta.parameters.tsx	variable.parameter.tsx
+25	26	source.tsx	meta.var.expr.tsx	meta.arrow.tsx	meta.parameters.tsx	meta.type.annotation.tsx	keyword.operator.type.annotation.tsx
+26	27	source.tsx	meta.var.expr.tsx	meta.arrow.tsx	meta.parameters.tsx	meta.type.annotation.tsx
+27	28	source.tsx	meta.var.expr.tsx	meta.arrow.tsx	meta.parameters.tsx	meta.type.annotation.tsx	entity.name.type.tsx
+28	29	source.tsx	meta.var.expr.tsx	meta.arrow.tsx	meta.parameters.tsx	punctuation.definition.parameters.end.tsx
+29	30	source.tsx	meta.var.expr.tsx	meta.arrow.tsx
+30	32	source.tsx	meta.var.expr.tsx	meta.arrow.tsx	storage.type.function.arrow.tsx
+32	33	source.tsx	meta.var.expr.tsx	meta.arrow.tsx
+33	34	source.tsx	meta.var.expr.tsx	meta.arrow.tsx	meta.tag.without-attributes.tsx	punctuation.definition.tag.begin.tsx
+34	38	source.tsx	meta.var.expr.tsx	meta.arrow.tsx	meta.tag.without-attributes.tsx	entity.name.tag.tsx
+38	39	source.tsx	meta.var.expr.tsx	meta.arrow.tsx	meta.tag.without-attributes.tsx	punctuation.definition.tag.end.tsx
+39	40	source.tsx	meta.var.expr.tsx	meta.arrow.tsx	meta.tag.without-attributes.tsx	meta.jsx.children.tsx	punctuation.section.embedded.begin.tsx
+40	46	source.tsx	meta.var.expr.tsx	meta.arrow.tsx	meta.tag.without-attributes.tsx	meta.jsx.children.tsx	meta.embedded.expression.tsx	meta.function-call.tsx	entity.name.function.tsx
+46	47	source.tsx	meta.var.expr.tsx	meta.arrow.tsx	meta.tag.without-attributes.tsx	meta.jsx.children.tsx	meta.embedded.expression.tsx	meta.brace.round.tsx
+47	52	source.tsx	meta.var.expr.tsx	meta.arrow.tsx	meta.tag.without-attributes.tsx	meta.jsx.children.tsx	meta.embedded.expression.tsx	variable.other.readwrite.tsx
+52	53	source.tsx	meta.var.expr.tsx	meta.arrow.tsx	meta.tag.without-attributes.tsx	meta.jsx.children.tsx	meta.embedded.expression.tsx	meta.brace.round.tsx
+53	54	source.tsx	meta.var.expr.tsx	meta.arrow.tsx	meta.tag.without-attributes.tsx	meta.jsx.children.tsx	punctuation.section.embedded.end.tsx
+54	56	source.tsx	meta.var.expr.tsx	meta.arrow.tsx	meta.tag.without-attributes.tsx	punctuation.definition.tag.begin.tsx
+56	60	source.tsx	meta.var.expr.tsx	meta.arrow.tsx	meta.tag.without-attributes.tsx	entity.name.tag.tsx
+60	61	source.tsx	meta.var.expr.tsx	meta.arrow.tsx	meta.tag.without-attributes.tsx	punctuation.definition.tag.end.tsx
+61	62	source.tsx	punctuation.terminator.statement.tsx
+63	69	source.tsx	meta.function-call.tsx	entity.name.function.tsx
+69	70	source.tsx	meta.brace.round.tsx
+70	72	source.tsx	constant.numeric.decimal.tsx
+72	73	source.tsx	meta.brace.round.tsx
+73	74	source.tsx	punctuation.terminator.statement.tsx

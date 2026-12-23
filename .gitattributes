@@ -1,5 +1,6 @@
 # Test coordinates refer to the exact original source bytes, including line endings.
 tests/languages/*/inputs/** -text -whitespace
+tests/languages/*/inputs/upstream/** linguist-vendored=true
 parsers/dart/tests/fixtures/dart/**/*.dart -text -whitespace linguist-vendored=true
 parsers/dart/tests/fixtures/dart/manifest.tsv text eol=lf linguist-generated=true
 parsers/go/tests/inputs/** -text -whitespace

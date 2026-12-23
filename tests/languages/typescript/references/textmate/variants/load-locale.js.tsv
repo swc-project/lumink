@@ -1,0 +1,122 @@
+# {"rootScope":"source.js","source":{"sha256":"22ef26770d1f24a94188fa57c1456fd7692abb3af42bdd0ac01ebe9263eac791","byteLength":279}}
+0	6	source.js	meta.var.expr.js	keyword.control.export.js
+6	7	source.js	meta.var.expr.js
+7	12	source.js	meta.var.expr.js	storage.type.js
+12	13	source.js	meta.var.expr.js
+13	23	source.js	meta.var.expr.js	meta.var-single-variable.expr.js	meta.definition.variable.js	variable.other.constant.js	entity.name.function.js
+23	24	source.js	meta.var.expr.js	meta.var-single-variable.expr.js
+24	25	source.js	meta.var.expr.js	keyword.operator.assignment.js
+25	26	source.js	meta.var.expr.js
+26	31	source.js	meta.var.expr.js	meta.arrow.js	storage.modifier.async.js
+31	32	source.js	meta.var.expr.js	meta.arrow.js
+32	33	source.js	meta.var.expr.js	meta.arrow.js	meta.parameters.js	punctuation.definition.parameters.begin.js
+33	37	source.js	meta.var.expr.js	meta.arrow.js	meta.parameters.js	variable.parameter.js
+37	38	source.js	meta.var.expr.js	meta.arrow.js	meta.parameters.js	punctuation.definition.parameters.end.js
+38	39	source.js	meta.var.expr.js	meta.arrow.js
+39	41	source.js	meta.var.expr.js	meta.arrow.js	storage.type.function.arrow.js
+41	42	source.js	meta.var.expr.js	meta.arrow.js
+42	43	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	punctuation.definition.block.js
+44	46	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js
+46	51	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.var.expr.js	storage.type.js
+51	52	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.var.expr.js
+52	55	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.var.expr.js	meta.var-single-variable.expr.js	meta.definition.variable.js	variable.other.constant.js
+55	56	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.var.expr.js	meta.var-single-variable.expr.js
+56	57	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.var.expr.js	keyword.operator.assignment.js
+57	58	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.var.expr.js
+58	61	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.var.expr.js	new.expr.js	keyword.operator.new.js
+61	62	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.var.expr.js	new.expr.js
+62	65	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.var.expr.js	new.expr.js	meta.function-call.js	entity.name.function.js
+65	66	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.var.expr.js	new.expr.js	meta.brace.round.js
+66	67	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.var.expr.js	new.expr.js	string.template.js	punctuation.definition.string.template.begin.js
+67	69	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.var.expr.js	new.expr.js	string.template.js
+69	71	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.var.expr.js	new.expr.js	string.template.js	meta.template.expression.js	punctuation.definition.template-expression.begin.js
+71	75	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.var.expr.js	new.expr.js	string.template.js	meta.template.expression.js	meta.embedded.line.js	variable.other.readwrite.js
+75	76	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.var.expr.js	new.expr.js	string.template.js	meta.template.expression.js	punctuation.definition.template-expression.end.js
+76	81	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.var.expr.js	new.expr.js	string.template.js
+81	82	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.var.expr.js	new.expr.js	string.template.js	punctuation.definition.string.template.end.js
+82	83	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.var.expr.js	new.expr.js	punctuation.separator.comma.js
+83	84	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.var.expr.js	new.expr.js
+84	90	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.var.expr.js	new.expr.js	keyword.control.import.js
+90	91	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.var.expr.js	new.expr.js	punctuation.accessor.js
+91	95	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.var.expr.js	new.expr.js	support.variable.property.importmeta.js
+95	96	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.var.expr.js	new.expr.js	punctuation.accessor.js
+96	99	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.var.expr.js	new.expr.js	variable.other.property.js
+99	100	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.var.expr.js	new.expr.js	meta.brace.round.js
+100	101	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	punctuation.terminator.statement.js
+102	104	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js
+104	107	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	keyword.control.trycatch.js
+107	108	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js
+108	109	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	punctuation.definition.block.js
+110	114	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js
+114	119	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js	storage.type.js
+119	120	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js
+120	121	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js	meta.object-binding-pattern-variable.js	punctuation.definition.binding-pattern.object.js
+121	122	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js	meta.object-binding-pattern-variable.js
+122	129	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js	meta.object-binding-pattern-variable.js	variable.object.property.js
+129	130	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js	meta.object-binding-pattern-variable.js	punctuation.destructuring.js
+130	131	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js	meta.object-binding-pattern-variable.js
+131	139	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js	meta.object-binding-pattern-variable.js	meta.definition.variable.js	variable.other.constant.js
+139	140	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js	meta.object-binding-pattern-variable.js
+140	141	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js	meta.object-binding-pattern-variable.js	punctuation.definition.binding-pattern.object.js
+141	142	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js	meta.object-binding-pattern-variable.js
+142	143	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js	keyword.operator.assignment.js
+143	144	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js
+144	149	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js	keyword.control.flow.js
+149	150	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js
+150	156	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js	meta.function-call.js	entity.name.function.js
+156	157	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js	meta.brace.round.js
+157	160	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js	variable.other.readwrite.js
+160	161	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js	punctuation.separator.comma.js
+161	162	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js
+162	163	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js	meta.objectliteral.js	punctuation.definition.block.js
+163	164	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js	meta.objectliteral.js
+164	168	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js	meta.objectliteral.js	meta.object.member.js	meta.object-literal.key.js
+168	169	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js	meta.objectliteral.js	meta.object.member.js	meta.object-literal.key.js	punctuation.separator.key-value.js
+169	170	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js	meta.objectliteral.js	meta.object.member.js
+170	171	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js	meta.objectliteral.js	meta.object.member.js	meta.objectliteral.js	punctuation.definition.block.js
+171	172	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js	meta.objectliteral.js	meta.object.member.js	meta.objectliteral.js
+172	176	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js	meta.objectliteral.js	meta.object.member.js	meta.objectliteral.js	meta.object.member.js	meta.object-literal.key.js
+176	177	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js	meta.objectliteral.js	meta.object.member.js	meta.objectliteral.js	meta.object.member.js	meta.object-literal.key.js	punctuation.separator.key-value.js
+177	178	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js	meta.objectliteral.js	meta.object.member.js	meta.objectliteral.js	meta.object.member.js
+178	179	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js	meta.objectliteral.js	meta.object.member.js	meta.objectliteral.js	meta.object.member.js	string.quoted.double.js	punctuation.definition.string.begin.js
+179	183	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js	meta.objectliteral.js	meta.object.member.js	meta.objectliteral.js	meta.object.member.js	string.quoted.double.js
+183	184	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js	meta.objectliteral.js	meta.object.member.js	meta.objectliteral.js	meta.object.member.js	string.quoted.double.js	punctuation.definition.string.end.js
+184	185	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js	meta.objectliteral.js	meta.object.member.js	meta.objectliteral.js	meta.object.member.js
+185	186	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js	meta.objectliteral.js	meta.object.member.js	meta.objectliteral.js	punctuation.definition.block.js
+186	187	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js	meta.objectliteral.js	meta.object.member.js
+187	188	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js	meta.objectliteral.js	punctuation.definition.block.js
+188	189	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.var.expr.js	meta.brace.round.js
+189	190	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	punctuation.terminator.statement.js
+191	195	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js
+195	201	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	keyword.control.flow.js
+201	202	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js
+202	210	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	variable.other.readwrite.js
+210	211	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	punctuation.terminator.statement.js
+212	214	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js
+214	215	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	punctuation.definition.block.js
+215	216	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js
+216	221	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	keyword.control.trycatch.js
+221	222	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js
+222	223	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.brace.round.js
+223	228	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	variable.other.readwrite.js
+228	229	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.brace.round.js
+229	230	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js
+230	231	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	punctuation.definition.block.js
+232	236	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js
+236	243	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.function-call.js	variable.other.object.js
+243	244	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.function-call.js	punctuation.accessor.js
+244	248	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.function-call.js	entity.name.function.js
+248	249	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.brace.round.js
+249	254	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	variable.other.readwrite.js
+254	255	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.brace.round.js
+255	256	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	punctuation.terminator.statement.js
+257	261	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js
+261	267	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	keyword.control.flow.js
+267	268	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js
+268	269	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.objectliteral.js	punctuation.definition.block.js
+269	270	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	meta.objectliteral.js	punctuation.definition.block.js
+270	271	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	punctuation.terminator.statement.js
+272	274	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js
+274	275	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	meta.block.js	punctuation.definition.block.js
+276	277	source.js	meta.var.expr.js	meta.arrow.js	meta.block.js	punctuation.definition.block.js
+277	278	source.js	punctuation.terminator.statement.js
