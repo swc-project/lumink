@@ -4,6 +4,6 @@ reason = "Check whether the two words of yield from should share a single contro
 [[cases]]
 input = "upstream/bug71297.php"
 changes = [
-  "119..124 text.html.php meta.embedded.block.php source.php keyword.control.yield-from.php -> text.html.php meta.embedded.line.php source.php keyword.control.yield.php",
-  "124..129 text.html.php meta.embedded.block.php source.php keyword.control.yield-from.php -> text.html.php meta.embedded.line.php source.php",
+  "119..124 text.html.php meta.embedded.block.php source.php keyword.control.yield-from.php -> text.html.php meta.embedded.block.php source.php keyword.control.yield.php",
+  "124..129 text.html.php meta.embedded.block.php source.php keyword.control.yield-from.php -> text.html.php meta.embedded.block.php source.php",
 ]

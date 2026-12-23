@@ -162,9 +162,11 @@ impl Plan<'_> {
     // positions and shorten them in place if a closing tag arrives.
     fn open_region(&mut self, opening: ByteRange) -> (usize, usize) {
         let end = self.source.len() as u32;
-        let line = self.source[opening.end as usize..]
-            .split_once('?')
-            .is_some_and(|(_, tail)| tail.starts_with('>'));
+        // TextMate checks only the first question mark on the opening line.
+        let tail = &self.source[opening.end as usize..];
+        let line = tail
+            .find(['?', '\r', '\n'])
+            .is_some_and(|offset| tail[offset..].starts_with("?>"));
         self.contexts_before((opening.start..end).into());
         let region = self.layers.len();
         self.layers.push((
