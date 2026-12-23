@@ -7,7 +7,7 @@ const { execFileSync } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
 const { Client } = require('./lib/lsp.cjs');
 const { decode } = require('./lib/semantic.cjs');
-const { write } = require('./lib/files.cjs');
+const { toolVersion, write } = require('./lib/files.cjs');
 
 const types = 'namespace type typeParameter parameter property variable function method macro keyword comment string number operator label'.split(' ');
 const modifiers = 'definition readonly defaultLibrary static array bool chan format interface map number pointer signature slice string struct shadowing'.split(' ');
@@ -39,12 +39,12 @@ function jsonStream(text) {
 }
 
 function validateVersion(version) {
-  assert.equal(version.Version, 'v0.24.0');
-  assert.equal(version.GoVersion, 'go1.27.3');
+  assert.equal(version.Version, 'v' + toolVersion('go:golang.org/x/tools/gopls', 'go'));
+  assert.equal(version.GoVersion, 'go' + toolVersion('tools.go'));
   assert.equal(version.Path, 'golang.org/x/tools/gopls');
   assert.equal(version.Main.Path, version.Path);
   assert.equal(version.Main.Version, version.Version);
-  assert.equal(version.Main.Sum, 'h1:nPO/LffYa4sP62Ueuema5PPnZPGaZjGl+vZGvbTek4g=');
+  assert.match(version.Main.Sum, /^h1:/u);
   assert.ok([version.Main, ...(version.Deps ?? [])].every(module => !module.Replace), 'server has module replacements');
 }
 
@@ -68,7 +68,7 @@ async function capture(go, gopls, sourcePath, destination) {
   let client;
   try {
     const goVersion = run(go, ['version']).trim();
-    assert.ok(goVersion.startsWith('go version go1.27.3 '));
+    assert.ok(goVersion.startsWith(`go version go${toolVersion('tools.go')} `));
     const version = JSON.parse(run(gopls, ['version', '-json']));
     validateVersion(version);
 

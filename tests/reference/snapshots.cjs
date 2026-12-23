@@ -3,17 +3,17 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { argumentsFor, single, write } = require('./lib/files.cjs');
+const { argumentsFor, single, toolVersion, write } = require('./lib/files.cjs');
 const profiles = require('../languages.json');
-const tsgo = require('./pins/tsgo.json');
 
 const help = [
-  'node tests/reference/snapshots.cjs LANGUAGE zed|textmate|semantic [--output DIR]',
-  'zed: --grammars DIR caches pinned queries. PHP requires PHP_ZED_CACHE and php/prepare.py.',
-  'textmate: npm ci --prefix tests/reference --ignore-scripts, set VSCODE_APP to resources/app.',
-  'Set DART_GRAMMAR, TOML_GRAMMAR or GRAPHQL_GRAMMAR when applicable. Python accepts --grammars DIR.',
-  'semantic: --server PATH (Go also needs --go PATH, Dart uses the SDK root).',
-  `For TypeScript and JSON, build tsc/cmd/tsc at ${tsgo.revision} with Go ${tsgo.go}.`,
+  'mise run reference LANGUAGE parser|zed|textmate|semantic [--output DIR]',
+  'Omit --output to update the checked-in references for this channel.',
+  'parser: Dart, Go or Lua. Lua requires a C compiler.',
+  'zed: --grammars DIR caches grammar sources. PHP can reuse a prepared PHP_ZED_CACHE.',
+  'textmate: set VSCODE_APP to resources/app, except for Python, which accepts --grammars DIR.',
+  'Set DART_GRAMMAR, TOML_GRAMMAR or GRAPHQL_GRAMMAR when applicable.',
+  'semantic: Rust requires --server PATH. Other servers are provided by mise.',
 ].join('\n');
 
 function run(program, ...args) { execFileSync(program, args, { stdio: 'inherit' }); }
@@ -33,7 +33,7 @@ function semanticCapture(producer, server, need) {
     case 'gopls':
       return require('./capture-go.cjs').capture.bind(null, need('go'), server);
     case 'tsgo':
-      if (execFileSync(server, ['--version'], { encoding: 'utf8' }).trim() !== 'Version ' + tsgo.version) {
+      if (execFileSync(server, ['--version'], { encoding: 'utf8' }).trim() !== 'Version ' + toolVersion('npm:typescript', 'tsgo')) {
         throw new Error('unexpected TypeScript version');
       }
       return require('./capture-typescript.cjs').capture.bind(null, server);
@@ -55,8 +55,21 @@ function semanticCapture(producer, server, need) {
   }
 }
 
-async function main([language, channel, ...args]) {
+function managedServer(producer) {
+  const binaries = { dart: 'dart', gopls: 'gopls', luals: 'lua-language-server', pyrefly: 'pyrefly', tombi: 'tombi', tsgo: 'tsc' };
+  const binary = executable(binaries[producer]);
+  return producer === 'dart' ? path.dirname(path.dirname(binary)) : binary;
+}
+
+function executable(name) {
+  return fs.realpathSync(execFileSync('which', [name], { encoding: 'utf8' }).trim());
+}
+
+async function main([language, channel, ...args], mode) {
   const profile = profiles[language];
+  if (mode === '--mise' && channel === 'parser' && ['dart', 'go', 'lua'].includes(language)) {
+    return run('mise', 'run', `ref:${language}-parser`, '--', language, ...args);
+  }
   if (!Object.hasOwn(profiles, language) || !['textmate', 'zed', 'semantic'].includes(channel)
       || (channel === 'semantic' && !profile.semantic)) {
     throw new Error(help);
@@ -64,9 +77,15 @@ async function main([language, channel, ...args]) {
   const parsed = argumentsFor(args, { values: ['output', 'server', 'go', 'grammars'] });
   if (parsed.sources.length) throw new Error('sources are discovered under inputs/');
   const option = key => single(parsed, key);
+  if (mode === '--mise' && !(channel === 'semantic' && profile.semantic === 'rust-analyzer')) {
+    const task = channel === 'semantic' ? (profile.semantic === 'tsgo' ? 'tsgo' : language) : channel;
+    return run('mise', 'run', `ref:${task}`, '--', language, channel, ...args);
+  }
   const need = key => {
-    if (!option(key)) throw new Error('pass --' + key + ' PATH');
-    return fs.realpathSync(option(key));
+    const file = option(key);
+    if (file) return fs.realpathSync(file);
+    if (mode !== '--managed') throw new Error('pass --' + key + ' PATH');
+    return key === 'server' ? managedServer(profile.semantic) : executable(key);
   };
   const tests = path.resolve(__dirname, '../languages', language);
   const destination = path.resolve(option('output') ?? path.join(tests, 'references'), channel);
@@ -100,6 +119,10 @@ async function main([language, channel, ...args]) {
             '--output', stage, ...batch.map(file => path.join(inputs, file)));
           continue;
         }
+        if (!process.env.PHP_ZED_CACHE) {
+          process.env.PHP_ZED_CACHE = path.join(scratch, 'php');
+          run('python3', path.join(__dirname, 'php/prepare.py'));
+        }
         for (const [group, files] of Map.groupBy(batch, file => path.dirname(file))) {
           run('python3', path.join(__dirname, 'php/capture.py'), '--output', path.join(stage, group),
             ...files.map(file => path.join(inputs, file)));
@@ -131,5 +154,6 @@ async function main([language, channel, ...args]) {
 }
 
 const args = process.argv.slice(2);
+const mode = ['--mise', '--managed'].includes(args[0]) ? args.shift() : undefined;
 if (!args.length || args.includes('--help')) console.log(help);
-else main(args).catch(error => { console.error(error); process.exitCode = 1; });
+else main(args, mode).catch(error => { console.error(error); process.exitCode = 1; });

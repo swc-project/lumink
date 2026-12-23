@@ -1,0 +1,110 @@
+[vars]
+dart = "3.14.5"
+dart_source = "24d809390211d757498624e6af8db7d356dc5f2b"
+go_source = "0066243b4935ff7770fb5f9d519495a2cebe15ef"
+lua_source = "5.4.8"
+
+[tools]
+node = "{{ read_file(path=config_root ~ '/.node-version') | trim }}"
+python = "3.15.3"
+go = "1.27.5"
+
+[tasks."deps:reference"]
+sources = ["tests/reference/package.json", "tests/reference/package-lock.json"]
+outputs = ["tests/reference/node_modules/.package-lock.json"]
+run = "npm ci --prefix tests/reference --ignore-scripts --no-audit --no-fund"
+
+[tasks."deps:codemirror"]
+sources = ["packages/codemirror/package.json", "packages/codemirror/package-lock.json"]
+outputs = ["packages/codemirror/node_modules/.package-lock.json"]
+run = "npm ci --prefix packages/codemirror --ignore-scripts --no-audit --no-fund"
+
+[tasks."test:js"]
+description = "Test CodeMirror, the reference generators and CI scripts"
+depends = ["deps:reference", "deps:codemirror"]
+run = "node --test packages/codemirror/index.test.js tests/reference/test/*.test.cjs .github/scripts/*.test.mjs"
+
+[tasks.reference]
+raw_args = true
+description = "Generate offline references for a language and channel"
+run = "node tests/reference/snapshots.cjs --mise"
+
+[task_templates.capture]
+run = "node tests/reference/snapshots.cjs --managed"
+
+[task_templates.parser]
+run = "python3 tests/reference/parser.py"
+
+[task_templates.grammar]
+tools = { gh = "2.108.0" }
+run = "node tests/reference/snapshots.cjs"
+
+[tasks."ref:zed"]
+hide = true
+extends = "grammar"
+
+[tasks."ref:textmate"]
+hide = true
+extends = "grammar"
+depends = ["deps:reference"]
+
+[tasks."ref:dart"]
+hide = true
+extends = "capture"
+tools.dart = "{{ vars.dart }}"
+
+[tasks."ref:go"]
+hide = true
+extends = "capture"
+tools = { "go:golang.org/x/tools/gopls" = "0.25.0" }
+
+[tasks."ref:lua"]
+hide = true
+extends = "capture"
+tools = { lua-language-server = "3.19.4" }
+
+[tasks."ref:toml"]
+hide = true
+extends = "capture"
+tools = { tombi = "1.12.2" }
+
+[tasks."ref:python"]
+hide = true
+extends = "capture"
+tools = { uv = "0.14.0", "pypi:pyrefly" = "1.5.3" }
+
+[tasks."ref:tsgo"]
+hide = true
+extends = "capture"
+tools = { "npm:typescript" = "7.1.2" }
+
+[tasks."ref:lua-parser"]
+hide = true
+extends = "parser"
+
+[tasks."ref:lua-parser".tools."http:lua-source"]
+version = "{{ vars.lua_source }}"
+url = "https://www.lua.org/ftp/lua-{{ vars.lua_source }}.tar.gz"
+format = "raw"
+bin = "lua-source.tar.gz"
+
+[tasks."ref:go-parser"]
+hide = true
+extends = "parser"
+
+[tasks."ref:go-parser".tools."http:go-source"]
+version = "{{ vars.go_source }}"
+url = "https://codeload.github.com/golang/go/tar.gz/{{ vars.go_source }}"
+format = "raw"
+bin = "go-source.tar.gz"
+
+[tasks."ref:dart-parser"]
+hide = true
+extends = "parser"
+tools.dart = "{{ vars.dart }}"
+
+[tasks."ref:dart-parser".tools."http:dart-source"]
+version = "{{ vars.dart_source }}"
+url = "https://codeload.github.com/dart-lang/sdk/tar.gz/{{ vars.dart_source }}"
+format = "raw"
+bin = "dart-source.tar.gz"

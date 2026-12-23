@@ -6,7 +6,7 @@ const { execFileSync } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
 const { Client } = require('./lib/lsp.cjs');
 const { decode } = require('./lib/semantic.cjs');
-const { write } = require('./lib/files.cjs');
+const { toolVersion, write } = require('./lib/files.cjs');
 
 async function capture(server, sourcePath, destination) {
   const bytes = fs.readFileSync(sourcePath);
@@ -59,7 +59,7 @@ async function capture(server, sourcePath, destination) {
 
 function verifyServer(server) {
   const version = execFileSync(server, ['--version'], { encoding: 'utf8' }).trim();
-  assert.ok(version.startsWith('tombi 1.10.0 '), `unexpected Tombi version: ${version}`);
+  assert.ok(version.startsWith(`tombi ${toolVersion('tombi', 'toml')} `), `unexpected Tombi version: ${version}`);
 }
 
 module.exports = { capture, verifyServer };

@@ -71,6 +71,55 @@ changes = [
 ]
 
 [[cases]]
+input = "upstream/lua54/src/closure.lua"
+changes = [
+  "+195 2028..2029 function.declaration",
+  "-195 2028..2029 variable.declaration",
+  "+214 2288..2289 function.declaration",
+  "-214 2288..2289 variable.declaration",
+  "+238 2699..2700 function",
+  "-238 2699..2700 variable",
+  "+239 2721..2722 function",
+  "-239 2721..2722 variable",
+  "+241 2742..2743 function",
+  "-241 2742..2743 variable",
+  "+243 2762..2763 function",
+  "-243 2762..2763 variable",
+  "+247 2795..2796 function",
+  "-247 2795..2796 variable",
+  "+248 2815..2816 function",
+  "-248 2815..2816 variable",
+  "+250 2836..2837 function",
+  "-250 2836..2837 variable",
+  "+269 3073..3074 function.declaration",
+  "-269 3073..3074 variable.declaration",
+  "+270 3076..3077 function.declaration",
+  "-270 3076..3077 variable.declaration",
+  "+332 3957..3958 function.declaration",
+  "-332 3957..3958 variable.declaration",
+  "+335 3990..3991 function",
+  "-335 3990..3991 variable",
+  "+375 4637..4641 function.declaration",
+  "-375 4637..4641 variable.declaration",
+  "+376 4643..4647 function.declaration",
+  "-376 4643..4647 variable.declaration",
+  "+377 4649..4653 function.declaration",
+  "-377 4649..4653 variable.declaration",
+  "+467 5566..5577 property",
+  "-467 5566..5577 method",
+  "+473 5621..5632 property",
+  "-473 5621..5632 method",
+  "+479 5676..5687 property",
+  "-479 5676..5687 method",
+  "+485 5731..5742 property",
+  "-485 5731..5742 method",
+  "+491 5787..5798 property",
+  "-491 5787..5798 method",
+  "+496 5840..5851 property",
+  "-496 5840..5851 method",
+]
+
+[[cases]]
 input = "upstream/lua54/src/events.lua"
 changes = [
   "+94 1039..1046 method",

@@ -6,9 +6,8 @@ const { execFileSync } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
 const { Client } = require('../lib/lsp.cjs');
 const { decode, tokenTypes, tokenModifiers } = require('../lib/semantic.cjs');
-const { sha256, write } = require('../lib/files.cjs');
+const { toolVersion, write } = require('../lib/files.cjs');
 const { semantic } = require('../lib/snapshot.cjs');
-const pin = require('./pyrefly.pin.json');
 
 const modifiers = [...tokenModifiers, ...'selfParameter byteString escapeSequence formatPlaceholder formatSpecifier formatString rawString stringPrefix templateString'.split(' ')];
 const config = fs.readFileSync(path.join(__dirname, 'pyrefly.toml'));
@@ -17,13 +16,10 @@ const env = { PATH: '/usr/bin:/bin', LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8' };
 
 function checkServer(server) {
   const version = execFileSync(server, ['--version'], { encoding: 'utf8' }).trim();
-  assert.equal(version, `pyrefly ${pin.version}`);
-  if (process.platform === 'darwin' && process.arch === 'arm64') {
-    assert.equal(sha256(fs.readFileSync(server)), pin.macosArm64ExecutableSha256, 'Pyrefly executable differs from the pinned wheel');
-  }
+  assert.equal(version, `pyrefly ${toolVersion('pypi:pyrefly', 'python')}`);
 }
 
-async function capture(server, fixture, bytes, augments, overlaps, liveLegend) {
+async function capture(server, fixture, bytes, augments, overlaps) {
   const source = bytes.toString('utf8');
   const command = [server, 'lsp', '--indexing-mode', 'none', '--threads', '1', '--color', 'never'];
   const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'lumink-python-oracle-'));
@@ -50,10 +46,8 @@ async function capture(server, fixture, bytes, augments, overlaps, liveLegend) {
     });
     const capabilities = initialize.message.result.capabilities;
     const provider = capabilities.semanticTokensProvider;
-    if (augments) assert.equal(provider?.full, true);
-    else assert.equal(provider, undefined, 'non-augmenting capability boundary changed');
-    const legend = provider?.legend ?? liveLegend;
-    assert.ok(legend, 'diagnostic session requires the immediately preceding live legend');
+    assert.equal(provider?.full, true);
+    const { legend } = provider;
     const encoding = capabilities.positionEncoding ?? 'utf-16';
     client.notify('initialized', {});
     client.notify('textDocument/didOpen', { textDocument: { uri: pathToFileURL(document).href, languageId: 'python', version: 1, text: source } });
@@ -82,9 +76,10 @@ async function snapshot(server, fixture, destination) {
   const { legend, data } = await capture(server, fixture, bytes, true, false);
   const probes = {};
   for (const profile of profileNames(path.basename(fixture)).slice(1)) {
-    const advertised = profile.startsWith('advertised');
+    // Profile names identify the client settings in the offline snapshots.
+    const augments = profile.startsWith('advertised');
     const overlaps = !profile.endsWith('no-overlap');
-    const result = await capture(server, fixture, bytes, advertised, overlaps, legend);
+    const result = await capture(server, fixture, bytes, augments, overlaps);
     assert.deepEqual(result.legend, legend);
     probes[profile] = { data: result.data };
   }

@@ -6,9 +6,10 @@ const { pathToFileURL } = require('node:url');
 const { Client } = require('./lib/lsp.cjs');
 const { decode } = require('./lib/semantic.cjs');
 const { semantic } = require('./lib/snapshot.cjs');
+const { toolVersion } = require('./lib/files.cjs');
 
 async function capture(sdk, file, output) {
-  assert.equal(fs.readFileSync(path.join(sdk, 'revision'), 'utf8').trim(), '5c0d316d3a95d591473122071ac829c1b04b2d23');
+  assert.equal(fs.readFileSync(path.join(sdk, 'version'), 'utf8').trim(), toolVersion('vars.dart'));
   const source = fs.readFileSync(file);
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lumink-dart-'));
   const document = path.join(root, path.basename(file));

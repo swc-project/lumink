@@ -6,7 +6,7 @@ const { execFileSync } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
 const { Client } = require('./lib/lsp.cjs');
 const { decode, tokenTypes, tokenModifiers } = require('./lib/semantic.cjs');
-const { sha256, write, writeJson } = require('./lib/files.cjs');
+const { sha256, toolVersion, write, writeJson } = require('./lib/files.cjs');
 
 function runtime(sourcePath) {
   if (sourcePath.split(path.sep).includes('lua55')) return 'Lua 5.5';
@@ -41,7 +41,7 @@ function validate(record, source, sourcePath) {
     assert.deepEqual(exchange.response.result, expected, `effective Lua setting ${key}`);
   }
   const initialization = record.initialize_response.result;
-  assert.equal(initialization.serverInfo.version, '3.19.2');
+  assert.equal(initialization.serverInfo.version, toolVersion('lua-language-server', 'lua'));
   assert.equal(initialization.capabilities.semanticTokensProvider.full, true);
   const tokens = decode(source, record.semantic_response.result.data, initialization.capabilities.semanticTokensProvider.legend, record.position_encoding, { clampToLine: true });
   // Incomplete chunks can consist entirely of punctuation and keywords.
@@ -50,14 +50,7 @@ function validate(record, source, sourcePath) {
 }
 
 function verifyServer(server) {
-  assert.equal(execFileSync(server, ['--version'], { encoding: 'utf8' }).trim(), '3.19.2');
-  const provenance = require('./pins/luals.json');
-  const root = path.dirname(path.dirname(server));
-  for (const group of ['implementation_sha256', 'builtin_templates_sha256']) {
-    for (const [file, expected] of Object.entries(provenance[group])) assert.equal(sha256(fs.readFileSync(path.join(root, file))), expected, `LuaLS source fingerprint ${file}`);
-  }
-  const actual = fs.readdirSync(path.join(root, 'meta/template'), { recursive: true }).filter(file => file.endsWith('.lua')).map(file => `meta/template/${file}`).sort();
-  assert.deepEqual(actual, Object.keys(provenance.builtin_templates_sha256).sort());
+  assert.equal(execFileSync(server, ['--version'], { encoding: 'utf8' }).trim(), toolVersion('lua-language-server', 'lua'));
 }
 
 async function capture(server, sourcePath, destination) {

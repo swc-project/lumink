@@ -1,8 +1,20 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { execFileSync } = require('node:child_process');
 
 const sha256 = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
+
+// Direct invocations with --server must check the same versions as mise tasks.
+const versions = new Map();
+function toolVersion(name, task) {
+  const key = task ? `tasks."ref:${task}".tools."${name}"` : name;
+  if (!versions.has(key)) {
+    const file = path.resolve(__dirname, '../../../mise.toml');
+    versions.set(key, execFileSync('mise', ['config', 'get', '--file', file, key], { encoding: 'utf8' }).trim());
+  }
+  return versions.get(key);
+}
 
 function write(file, value) {
   const bytes = Buffer.isBuffer(value) ? value : Buffer.from(value);
@@ -41,4 +53,4 @@ function single(options, key, fallback) {
   return values?.[0] ?? fallback;
 }
 
-module.exports = { sha256, write, writeJson, json, argumentsFor, single };
+module.exports = { sha256, toolVersion, write, writeJson, json, argumentsFor, single };
