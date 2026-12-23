@@ -1,5 +1,3 @@
-//! Project syntax into the official source.graphql scope vocabulary.
-
 use lumink_core::{ByteRange, TokenStreams, VscodeSyntax};
 
 use crate::{
@@ -86,12 +84,8 @@ impl Sink for VscodeScopes<'_> {
 }
 
 impl<'source> VscodeScopes<'source> {
-    /// Events must refer to byte ranges in this exact source.
-    ///
-    /// # Errors
-    ///
-    /// Returns [`GraphqlError::SourceTooLarge`] if the source length exceeds
-    /// the range of 32-bit byte offsets.
+    /// All events must refer to this exact input. Returns
+    /// [`GraphqlError::SourceTooLarge`] if byte offsets would exceed `u32`.
     pub fn new(source: &'source str) -> Result<Self, GraphqlError> {
         let len = u32::try_from(source.len()).map_err(|_| GraphqlError::SourceTooLarge)?;
         let mut scopes = Self {

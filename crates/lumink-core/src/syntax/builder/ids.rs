@@ -7,14 +7,10 @@ use super::{
     StackTable, VscodeSyntax, edge_capacity,
 };
 
-/// One language's canonical static names and ordered sequences.
-///
-/// The scope catalog macro generates these tables. Index zero denotes the
-/// empty sequence. Nonempty names occupy `1..NAMES.len()`. The remaining
-/// IDs index `GROUPS`, whose elements are nonzero name IDs. Constructing
-/// a [`ScopeSequence`] checks the tables at compile time.
-///
-/// A group cannot refer to itself or another group.
+/// A language's scope names and groups. ID zero denotes an empty stack.
+/// Single names precede groups. A group may contain only nonzero name IDs,
+/// so it cannot refer to itself or another group. [`ScopeSequence`] checks
+/// these constraints at compile time.
 ///
 /// ```compile_fail,E0080
 /// use lumink_core::{ScopeSequence, ScopeVocabulary};

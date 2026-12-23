@@ -45,7 +45,7 @@ impl<'a> Theme<'a> {
         Ok(bytes)
     }
 
-    /// Validate a complete theme file and borrow its names. Tables are built once per load.
+    /// Validate a complete `.lumink` file. Selector names borrow the input.
     pub fn from_bytes(mut bytes: &'a [u8]) -> Result<Self, ThemeError> {
         if take(&mut bytes, 4)? != b"LTHM" {
             return Err(ThemeError("invalid theme magic"));

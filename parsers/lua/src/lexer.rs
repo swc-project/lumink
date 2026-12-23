@@ -12,7 +12,7 @@ pub enum TokenKind {
     LongComment,
     Shebang,
     Local,
-    /// Lua 5.5 promotes this name only at the start of a declaration.
+    /// Only a declaration can turn this contextual name into a keyword.
     Global,
     Break,
     Do,
@@ -505,8 +505,8 @@ fn resumes_statement(line: &str) -> bool {
             .starts_with(['(', '=', '.', ':', '[', '{', '\'', '"']))
 }
 
-// Length and the two edge bytes distinguish the 22 keywords in 64 slots.
-// Check collisions at compile time and compare the whole word at runtime.
+// The table must separate all keywords, but other names can land in
+// the same slots. Check the full spelling before accepting a keyword.
 const fn keyword_slot(name: &[u8]) -> usize {
     (name.len() * 8 + name[0] as usize + name[name.len() - 1] as usize) & 63
 }

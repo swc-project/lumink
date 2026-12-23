@@ -1,8 +1,5 @@
-//! TextMate scope stacks projected from the lossless Rust parser tokens.
-//!
-//! The contexts below describe the measured VS Code Rust syntax vocabulary.
-//! They do not load or evaluate a TextMate grammar. Tokens, including recovery
-//! tokens and macro bodies, all come from the same parse used by the adapter.
+//! Derive TextMate scopes from the same parse as the rest of the adapter,
+//! including macro bodies and tokens retained during error recovery.
 
 mod lexical;
 mod literals;

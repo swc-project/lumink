@@ -1,5 +1,3 @@
-//! Schedule borrowed child regions above independent language highlighters.
-
 use std::{
     cmp::Reverse,
     collections::{HashMap, VecDeque},
@@ -12,18 +10,14 @@ use crate::{
     StyledDocument, StyledSpan, TokenizeError, TokenizedDocument,
 };
 
-/// An opt-in dispatcher over explicitly registered, already-bound highlighters.
-///
-/// The root and children keep their own mode, theme binding and legend. No
-/// language implementation is a dependency of this dispatcher. Ordinary
-/// [`Highlighter`] calls do not discover regions or create a work queue.
+/// Highlight embedded languages with independent themes, modes, and token
+/// legends. A plain [`Highlighter`] highlights only the host.
 pub struct EmbeddedHighlighter<'languages> {
     languages: Vec<Box<dyn BoundLanguage + 'languages>>,
     ids: HashMap<&'static str, usize>,
 }
 
 impl<'languages> EmbeddedHighlighter<'languages> {
-    /// Use this highlighter as the document's root language.
     pub fn new<L>(root: Highlighter<L>) -> Self
     where
         L: Language + 'languages,
@@ -36,14 +30,9 @@ impl<'languages> EmbeddedHighlighter<'languages> {
         }
     }
 
-    /// Register a child by its existing canonical language ID.
-    ///
-    /// Registered highlighters are reused across fences and documents. Their
-    /// parsers run only when a nonempty region names that ID.
-    ///
-    /// # Errors
-    ///
-    /// Returns [`EmbeddedError::DuplicateLanguage`] if the ID is already present.
+    /// Reuse this highlighter for all nonempty regions with its language ID,
+    /// even across documents. Registering the same ID twice, including the
+    /// root's ID, returns [`EmbeddedError::DuplicateLanguage`].
     pub fn register<L>(&mut self, highlighter: Highlighter<L>) -> Result<(), EmbeddedError>
     where
         L: Language + 'languages,
@@ -62,17 +51,12 @@ impl<'languages> EmbeddedHighlighter<'languages> {
         }
     }
 
-    /// Collect each selected layer once and compose the original document.
+    /// Highlight the host and its embedded regions. A child supplies all
+    /// styles within its body, including gaps between tokens. Empty regions
+    /// and unknown languages keep the host's styles.
     ///
-    /// Unknown language IDs and empty bodies retain their parent's styles.
-    /// Successful children own their entire body, including unstyled gaps;
-    /// host code-block styles do not leak into a child's base style.
-    ///
-    /// # Errors
-    ///
-    /// Root or child collection failures abort this call and retain the failing
-    /// language ID and its range in the original document. Debug builds also
-    /// report invalid regions and token streams before composition.
+    /// If collection fails, the error identifies the language and its range
+    /// in the original document.
     pub fn highlight_document<'source>(
         &mut self,
         source: &'source str,
@@ -127,7 +111,7 @@ impl<'languages> EmbeddedHighlighter<'languages> {
     }
 }
 
-/// The root and selected child tokens, with one composition for rendering.
+/// The tokens for each language and the combined styles for rendering.
 #[derive(Debug)]
 pub struct EmbeddedDocument<'source> {
     layers: Vec<EmbeddedLayer<'source>>,
@@ -140,13 +124,12 @@ impl<'source> EmbeddedDocument<'source> {
         &self.layers
     }
 
-    /// Render the original source once with either HTML or ANSI.
     pub fn styled(&self) -> &StyledDocument<'source> {
         &self.styled
     }
 }
 
-/// A language layer and its placement in the original document.
+/// A language's tokens and their location in the root document.
 #[derive(Debug)]
 pub struct EmbeddedLayer<'source> {
     range: ByteRange,
@@ -154,19 +137,18 @@ pub struct EmbeddedLayer<'source> {
 }
 
 impl<'source> EmbeddedLayer<'source> {
-    /// Body range in the root input. Add its start to a token's local range.
+    /// Add the start of this range to a local token offset to locate it
+    /// in the root document.
     pub fn range(&self) -> ByteRange {
         self.range
     }
 
-    /// Tokens use absolute offsets within this layer's borrowed source slice.
-    /// Each layer retains its own metadata; numeric IDs are never mixed.
+    /// Offsets are local to this layer. Interpret IDs with its own metadata.
     pub fn tokens(&self) -> &TokenizedDocument<'source> {
         &self.tokens
     }
 }
 
-/// A registration or collection failure in the optional embedded pipeline.
 #[derive(Debug)]
 pub enum EmbeddedError {
     SourceTooLarge,

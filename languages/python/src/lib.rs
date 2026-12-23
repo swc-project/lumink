@@ -1,4 +1,4 @@
-//! Python highlighting from one recovering Ruff parse and two token streams.
+//! Single-file highlighting for Python modules and stubs.
 
 use lumink_core::{Language, LanguageMetadata, Mode, SemanticToken, SyntaxMode, TokenStreams};
 
@@ -16,7 +16,9 @@ static METADATA: LanguageMetadata = LanguageMetadata {
     semantic_fallbacks: &[],
 };
 
-/// Python 3.15 modules and stub syntax with file-local semantic evidence.
+/// Semantic tokens form a sparse overlay. Use [`lumink_core::Mode::Combined`]
+/// for coloring or [`lumink_core::tokenize_semantic`] to export the overlay
+/// on its own.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Python;
 

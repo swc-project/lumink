@@ -1,6 +1,6 @@
 use super::*;
 
-// Zero stops every subexpression. Unary operators bind at level 12.
+// A zero precedence ends the current subexpression.
 const PRECEDENCE: [u8; T::Eof as usize + 1] = {
     let mut table = [0; T::Eof as usize + 1];
     macro_rules! binary {

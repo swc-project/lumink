@@ -1,5 +1,5 @@
-//! Feed the locked rust-analyzer parser from a single rustc lexer cursor.
-//! Only the parser selects contextual keywords, glued punctuation and node roles.
+//! The lexer supplies spans. The parser decides which tokens form
+//! contextual keywords and compound punctuation.
 
 use lumink_core::ByteRange;
 use ra_ap_parser::{Edition, Input, Step, SyntaxKind, TopEntryPoint};
@@ -35,8 +35,7 @@ fn lex(source: &str) -> (Input, Vec<Lexeme>) {
         tokens.push(Lexeme { end, kind });
         offset = end;
 
-        // Match LexedStr::to_input, including its use of jointness as a
-        // signal for splitting tuple fields lexed as a single float.
+        // Jointness tells the parser when to split a float into tuple fields.
         if kind.is_trivia() {
             joint = false;
         } else if kind == SyntaxKind::IDENT {
@@ -59,8 +58,8 @@ fn lex(source: &str) -> (Input, Vec<Lexeme>) {
     (input, tokens)
 }
 
-// Rust 2024 never needs to split a guarded prefix into pre-2024 tokens.
-// Drop diagnostic payloads here. Literal escapes are handled during projection.
+// The selected edition keeps guarded prefixes intact. Escape handling
+// belongs to the syntax projection.
 fn syntax_kind(token: TokenKind, text: &str) -> SyntaxKind {
     use SyntaxKind::*;
     use TokenKind as K;

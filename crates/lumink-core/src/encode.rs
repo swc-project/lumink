@@ -1,5 +1,3 @@
-//! Encode absolute semantic ranges at the LSP output boundary.
-
 use std::fmt;
 
 use crate::{SemanticToken, TokenizedDocument};
@@ -17,7 +15,7 @@ pub enum PositionEncoding {
 pub enum EncodeError {
     /// A relative line, column, length, or modifier mask exceeds an LSP uinteger.
     IntegerOutOfRange,
-    /// LSP consumers expect a token type index below 65536.
+    /// The token type index exceeds the range allowed by LSP.
     TokenTypeOutOfRange,
 }
 
@@ -32,11 +30,9 @@ impl fmt::Display for EncodeError {
 
 impl std::error::Error for EncodeError {}
 
-/// Return the five-integer records of a full LSP `SemanticTokens.data` response.
-///
-/// Register the document's own legend with the client. Each record is relative
-/// to the preceding token's start. Multiline ranges emit one record for each
-/// nonempty line fragment. Overlapping tokens keep their individual records.
+/// Encode the semantic stream as LSP `SemanticTokens.data` using the
+/// document's legend. Multiline tokens produce a record for each nonempty
+/// line fragment. Overlapping tokens keep separate records.
 pub fn encode_semantic_tokens(
     document: &TokenizedDocument<'_>,
     encoding: PositionEncoding,

@@ -1,7 +1,4 @@
-//! Native YAML highlighting from a source-backed event stream.
-//!
-//! [`Yaml`] emits ordered Zed captures or complete VS Code TextMate scope
-//! stacks. YAML has no semantic tokens in any mode.
+//! YAML syntax highlighting with recovery for incomplete documents.
 
 use lumink_core::{InvalidOutput, Language, LanguageMetadata, Legend, Mode, TokenStreams};
 use swc_next_yaml_parser as parser;
@@ -20,11 +17,10 @@ static METADATA: LanguageMetadata = LanguageMetadata::new(
     &[Mode::SyntaxOnly, Mode::Combined, Mode::SemanticOnly],
 );
 
-/// YAML syntax, including incomplete documents.
+/// The semantic stream is empty in every mode.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct Yaml;
 
-/// Failure while projecting YAML syntax into Lumink's byte ranges.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum YamlError {
     SourceTooLarge,

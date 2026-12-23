@@ -1,11 +1,9 @@
-//! Go format grammar and literal positions used by gopls v0.24.0.
-//!
-//! Reference: golang.org/x/tools at 24a65270771e, internal/fmtstr/parse.go
-//! and internal/astutil/stringlit.go. Argument identities do not affect ranges.
+//! Match format verbs in the decoded value, then map them back to the
+//! original literal so escapes keep their full source ranges.
 
 use std::ops::Range;
 
-/// Returns source byte ranges for formatting operations other than percent verbs.
+/// Exclude percent verbs because they consume no argument.
 pub(super) fn ranges(literal: &str) -> Option<Vec<Range<usize>>> {
     let quote = *literal.as_bytes().first()?;
     if !matches!(quote, b'"' | b'`') || literal.as_bytes().last() != Some(&quote) {

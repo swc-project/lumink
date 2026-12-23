@@ -1,7 +1,5 @@
-//! Selected public builtin declarations; lookup always follows local binding.
-//!
-//! These identities are declarations, not a capitalization or call-site rule.
-//! See tests/oracle for the exact server and bundled library reference.
+//! Resolve built-ins only after checking local bindings. Spelling and
+//! capitalization alone cannot establish which declaration a name refers to.
 
 use super::{DEFAULT_LIBRARY, Fact, Kind};
 

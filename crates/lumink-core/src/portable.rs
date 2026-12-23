@@ -1,4 +1,3 @@
-//! Portable theme bytes. Names borrow the input until the theme is prepared.
 use std::collections::BTreeMap;
 use std::fmt;
 
@@ -72,7 +71,7 @@ const fn equal(left: &str, right: &str) -> bool {
     true
 }
 
-/// Validate a dotted capture name with an optional exact language ID.
+/// Validate a dotted Zed capture name with an optional `:language` suffix.
 pub const fn validate_syntax_selector(selector: &str) -> Result<(), ThemeError> {
     let (name, language) = split_language(selector);
     let language_valid = match language {
@@ -86,7 +85,8 @@ pub const fn validate_syntax_selector(selector: &str) -> Result<(), ThemeError> 
     }
 }
 
-/// A list of literal TextMate scope paths separated by commas.
+/// Comma-separated TextMate scope paths. A space matches an ancestor.
+/// Use `>` surrounded by spaces to require an immediate parent.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct VscodeSelector<'a>(&'a str);
 
@@ -120,6 +120,8 @@ impl<'a> VscodeSelector<'a> {
     }
 }
 
+/// A semantic token type or `*`, optionally followed by dot-separated
+/// modifiers and a language ID, as in `*.mutable:rust`.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct Selector<'a>(&'a str);
 
@@ -174,11 +176,12 @@ impl<'a> Selector<'a> {
     }
 }
 
-/// One theme variant, portable across language legends.
+/// A portable theme. Use [`Self::prepare`] to bind its rules to a language.
 #[derive(Default, Debug, PartialEq, Eq)]
 pub struct Theme<'a> {
     pub document_style: StylePatch,
-    /// Zed capture names. Must be empty for a VS Code theme.
+    /// Zed captures, optionally qualified with `:language`. Leave this empty
+    /// for a VS Code theme.
     pub styles: BTreeMap<&'a str, StylePatch>,
     /// Ordered TextMate selectors. An empty list still selects VS Code syntax.
     pub vscode_syntax: Option<Vec<(VscodeSelector<'a>, StylePatch)>>,
@@ -186,7 +189,6 @@ pub struct Theme<'a> {
 }
 
 impl<'a> Theme<'a> {
-    /// Select the matching syntax stream before tokenizing a document.
     pub fn syntax_mode(&self) -> SyntaxMode {
         if self.vscode_syntax.is_some() {
             SyntaxMode::Vscode
@@ -195,12 +197,13 @@ impl<'a> Theme<'a> {
         }
     }
 
-    /// Resolve the document's default style.
     pub fn base_style(&self) -> Style {
         self.document_style
             .apply(Style::default(), Style::default())
     }
 
+    /// Resolve names against the language's vocabulary. The result borrows
+    /// only `metadata`, so the theme and its source bytes can be dropped.
     pub fn prepare<'m>(&self, metadata: &'m LanguageMetadata) -> PreparedTheme<'m> {
         let base = self.base_style();
         let mut theme = match &self.vscode_syntax {

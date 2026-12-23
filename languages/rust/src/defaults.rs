@@ -37,7 +37,6 @@ pub(super) const FALLBACKS: &[SemanticFallback] = defaults! {
         Bitwise | Comparison | Logical => &["operator"],
     }
     vscode {
-        // rust-lang.rust-analyzer 0.3.2971: contributes.semanticTokenScopes.
         SemanticFallback::vscode("attribute", &[], &["meta.attribute.rust"]),
         SemanticFallback::vscode("boolean", &[], &["constant.language.boolean.rust"]),
         SemanticFallback::vscode("builtinType", &[], &["support.type.primitive.rust"]),

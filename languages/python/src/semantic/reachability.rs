@@ -1,16 +1,13 @@
-//! The pinned server's bounded condition producer, not general Python evaluation.
-//!
-//! Pyrefly 1.4.1 `crates/pyrefly_python/src/sys_info.rs::SysInfo::evaluate`
-//! intentionally recognizes environment spellings without consulting bindings.
-//! Keep its abstract value kinds distinct: mixed scalar comparisons, identity
-//! operators, chained comparisons and unknown calls must remain unknown.
+//! Recognize environment checks by spelling, even if a local binding
+//! shadows the name. Leave mixed scalar comparisons, identity checks,
+//! chained comparisons, and unknown calls undecided.
 
 use std::cmp::Ordering;
 
 use ruff_python_ast::{BoolOp, CmpOp, Expr, Number, Stmt, StmtIf, UnaryOp};
 
-// Variant order also belongs to the producer: its derived tuple comparison
-// orders nested abstract kinds. This differs from Python's runtime comparison.
+// Derived tuple ordering depends on the order of these variants. This
+// can differ from Python's runtime ordering.
 #[derive(Clone, PartialEq, PartialOrd)]
 enum Value<'ast> {
     Tuple(Vec<Value<'ast>>),

@@ -1,5 +1,3 @@
-//! Parse directly for syntax, or reuse the analysis snapshot for combined output.
-
 use lumink_core::{ByteRange, Mode, SemanticToken, SyntaxMode, TokenStreams};
 use ra_ap_parser::{Edition, LexedStr, StrStep, SyntaxKind, TopEntryPoint};
 use ra_ap_syntax::{AstNode, NodeOrToken, ast};
@@ -22,8 +20,8 @@ pub(super) fn tokens(
         let highlights = analysis
             .highlight(semantic::highlight_config(), file)
             .map_err(|_| RustError::AnalysisCancelled)?;
-        // highlight and parse share the snapshot's tracked EditionedFileId::parse
-        // query. Replay its result for Combined without parsing the text again.
+        // Reuse the snapshot's cached parse so syntax and semantic tokens
+        // come from the same revision.
         let parsed = if mode == Mode::Combined {
             Some(
                 analysis

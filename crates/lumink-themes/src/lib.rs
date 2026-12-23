@@ -1,4 +1,5 @@
-//! Built-in themes as portable `.lumink` bytes.
+//! Built-in themes compiled to `.lumink` bytes. Pass the bytes to
+//! `Theme::from_bytes`. Enable `catalog` to enumerate themes at runtime.
 
 #[cfg(feature = "catalog")]
 mod catalog;

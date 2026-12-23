@@ -13,8 +13,8 @@ pub use ansi::render_ansi;
 pub(crate) use html::HtmlRenderer;
 pub use html::render_html;
 
-/// A composition tied to its source. Construct it with
-/// [`PreparedTheme::compose_document`](crate::PreparedTheme::compose_document).
+/// Styled spans over the original source. To reuse existing tokens,
+/// call [`crate::PreparedTheme::compose_document`].
 #[derive(Debug)]
 pub struct StyledDocument<'source> {
     pub(crate) source: &'source str,
@@ -33,7 +33,7 @@ impl StyledDocument<'_> {
         self.base.background
     }
 
-    /// Styled spans in source order, without overlapping ranges.
+    /// Spans partition the source in order, including gaps between tokens.
     pub fn spans(&self) -> &[StyledSpan] {
         &self.spans
     }

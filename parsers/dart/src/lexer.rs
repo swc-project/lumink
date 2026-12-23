@@ -1,6 +1,6 @@
 // Portions copyright (c) 2012, the Dart project authors. All rights reserved.
 // Adapted under the BSD-style license in licenses/LICENSE-DART-BSD-3-Clause.txt.
-// See THIRD_PARTY_NOTICES.md for the pinned SDK sources and changes.
+// See THIRD_PARTY_NOTICES.md for attribution and adaptations.
 
 //! Scan once. Group links let the parser skip a potential type or a
 //! parameter list without consuming it or looking through its children.

@@ -1,5 +1,3 @@
-//! Single-file analysis with an optional caller-owned database.
-
 use lumink_core::{Language, LanguageMetadata, Mode, SyntaxMode, TokenStreams};
 use ra_ap_base_db::{
     AbsPathBuf, CrateOrigin, CrateWorkspaceData, Env, FileSet, TargetKind, VfsPath,
@@ -14,13 +12,10 @@ use crate::{METADATA, RustError, collect};
 // names. Limit the history of each database while amortizing its setup.
 const MAX_REVISIONS: usize = 128;
 
-/// Rust highlighting for successive revisions of one virtual file.
-///
-/// Pass a session to [`Highlighter`](lumink_core::Highlighter) in place of
-/// [`Rust`](crate::Rust). Each semantic request replaces the entire file.
-/// Syntax-only requests bypass the database, which is initialized on first
-/// semantic use and periodically rebuilt to limit retained history.
-/// Scope a session to one editor document or one batch of embedded Rust blocks.
+/// Reuse one analysis database across edits or code fences. Each semantic
+/// request replaces the entire virtual file. Syntax-only requests leave the
+/// database untouched. The session periodically clears its cached revisions
+/// to bound memory use.
 ///
 /// ```
 /// use lumink_core::{Highlighter, Mode, Theme};

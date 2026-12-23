@@ -1,40 +1,39 @@
-//! The contract implemented by each supported language.
-
 use crate::{ByteRange, ColorPatch, Mode, SemanticToken, StylePatch, SyntaxMode, TokenStreams};
 
-/// Tokens and direct child regions from one language collection.
+/// Host tokens and the regions delegated to other languages.
 #[derive(Debug)]
 pub struct LanguageOutput<'source> {
     pub tokens: TokenStreams,
     pub embedded: Vec<EmbeddedRegion<'source>>,
 }
 
-/// A directly borrowable child body in the current collection's input.
+/// A contiguous slice of the host input, excluding delimiters.
 ///
-/// IDs use [`LanguageMetadata::language`]. Ranges exclude host delimiters and
-/// use absolute UTF-8 byte offsets in this input. Nonempty regions must be
-/// smaller than their input, so queued collection always makes progress.
-/// Siblings must not overlap. Transformed or discontiguous bodies are deferred.
+/// Use the child's [`LanguageMetadata::language`] and offsets relative to
+/// the host input. Siblings must be disjoint. Each nonempty body must be
+/// smaller than the host input so recursive highlighting terminates.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct EmbeddedRegion<'source> {
     pub language_id: &'source str,
     pub range: ByteRange,
 }
 
+/// Token type IDs index `token_types`. Each modifier occupies the bit at
+/// its index in `token_modifiers` and must fit in the token's `u32` mask.
 #[derive(Debug)]
 pub struct Legend {
     pub token_types: &'static [&'static str],
     pub token_modifiers: &'static [&'static str],
 }
 
-/// A language-owned default over semantic type and modifier names.
-/// Named styles use the first exact theme key present; `style` overlays it.
+/// A default style for a semantic token type and its modifiers.
 #[derive(Clone, Copy, Debug)]
 pub struct SemanticFallback {
-    /// Vocabulary used by the ordered style names.
     pub syntax: SyntaxMode,
     pub kind: Option<&'static str>,
     pub modifiers: &'static [&'static str],
+    /// Try these names in order. Apply `style` over the first match, or
+    /// on its own if none match.
     pub styles: &'static [&'static str],
     pub style: StylePatch,
 }
@@ -61,7 +60,7 @@ impl SemanticFallback {
         }
     }
 
-    /// An extension's ordered TextMate scope probes for a semantic type.
+    /// Look up foreground and font styles using TextMate scopes.
     pub const fn vscode(
         kind: &'static str,
         modifiers: &'static [&'static str],
@@ -79,19 +78,21 @@ impl SemanticFallback {
     }
 }
 
-/// Static metadata for one canonical language ID.
+/// The vocabulary for one language. IDs must stay valid for as long as
+/// a highlighter uses this metadata.
 #[derive(Debug)]
 pub struct LanguageMetadata {
     pub language: &'static str,
     pub capture_names: &'static [&'static str],
     pub legend: Legend,
+    /// Supported coloring modes. Independent semantic export can still
+    /// work when [`Mode::SemanticOnly`] is absent.
     pub modes: &'static [Mode],
-    /// Applied after shared semantic defaults and before explicit theme rules.
+    /// Language defaults take effect before explicit theme rules.
     pub semantic_fallbacks: &'static [SemanticFallback],
 }
 
 impl LanguageMetadata {
-    /// Declare a language with no additional semantic defaults.
     pub const fn new(
         language: &'static str,
         capture_names: &'static [&'static str],
@@ -113,40 +114,32 @@ impl LanguageMetadata {
     }
 }
 
-/// Collect tokens for the supplied UTF-8 source. The source length must fit
-/// u32. Token ranges must be nonempty and lie on character boundaries within
-/// this source. IDs and modifier bits must refer to the declared metadata.
-/// The legend may declare up to 32 modifiers. The returned streams must
-/// match the requested mode and syntax.
+/// Collect tokens from a UTF-8 source whose byte length fits in `u32`.
 ///
-/// With debug assertions enabled, the core checks this contract and reports
-/// [`crate::InvalidOutput`]. Other builds trust the implementation. Invalid
-/// output can produce incorrect highlighting or panic during composition,
-/// rendering or encoding.
+/// Return the requested [`Mode`] and syntax vocabulary. Every token must
+/// span a nonempty range on character boundaries within the original
+/// input. IDs and modifier bits must agree with [`Self::metadata`].
+///
+/// With debug assertions enabled, the core reports invalid ranges, IDs,
+/// and stream shapes as [`crate::InvalidOutput`]. Other builds trust the
+/// adapter, so invalid output can cause a panic or incorrect highlighting.
 pub trait Language {
     type Error;
 
     fn metadata(&self) -> &'static LanguageMetadata;
 
-    /// Project tokens in absolute UTF-8 coordinates. Emit Zed captures in
-    /// source order, longest first at a shared start. Identical ranges keep
-    /// emission order, with later captures taking precedence. Captures may
-    /// cross. Semantic tokens may arrive in any order.
-    /// Preserve the semantic type and modifier indices declared in the Legend.
-    /// SyntaxOnly must skip semantic analysis and return an empty semantic vector.
+    /// Collect Zed captures or, in [`Mode::SemanticOnly`], just semantic tokens.
+    ///
+    /// Emit captures in source order, longest first at a shared start. Captures
+    /// may cross. For identical ranges, later captures take precedence.
+    /// Semantic tokens may arrive in any order.
     fn collect_tokens(&mut self, source: &str, mode: Mode) -> Result<TokenStreams, Self::Error>;
 
-    /// Collect semantics independently of semantic-only coloring support.
+    /// Export semantic tokens even if the language lacks semantic-only coloring.
     ///
-    /// The default calls [`Self::collect_tokens`] once, choosing [`Mode::SemanticOnly`]
-    /// if it is listed in [`LanguageMetadata::modes`] and [`Mode::Combined`]
-    /// otherwise. On success it keeps only the semantic stream. Override this
-    /// method to skip syntax collection when the language has a semantic-only path.
-    ///
-    /// # Errors
-    ///
-    /// The default propagates the selected collector's error directly, including
-    /// errors from syntax collection in combined mode.
+    /// The default uses [`Mode::SemanticOnly`] when supported. Otherwise it
+    /// collects [`Mode::Combined`] and discards the syntax stream. Either
+    /// path propagates collection errors.
     fn collect_semantic_tokens(&mut self, source: &str) -> Result<Vec<SemanticToken>, Self::Error> {
         let mode = if self.metadata().modes.contains(&Mode::SemanticOnly) {
             Mode::SemanticOnly
@@ -157,10 +150,9 @@ pub trait Language {
             .map(TokenStreams::into_semantic_tokens)
     }
 
-    /// Collect native TextMate scope stacks for SyntaxOnly or Combined.
-    /// Only Combined includes the same semantic stream as the Zed projection.
-    /// Return None if this vocabulary is not implemented. SemanticOnly requests
-    /// always use collect_tokens, independently of the theme.
+    /// Collect TextMate scope stacks, or return `None` if unsupported.
+    /// In [`Mode::Combined`], return the same semantic tokens as
+    /// [`Self::collect_tokens`]. Semantic-only requests bypass this method.
     fn collect_vscode_tokens(
         &mut self,
         _source: &str,
@@ -169,20 +161,13 @@ pub trait Language {
         None
     }
 
-    /// Collect tokens and direct embedded bodies without invoking child languages.
+    /// Report direct child regions alongside the usual host tokens, including
+    /// tokens that overlap child bodies. Derive both from the same parse and
+    /// leave child highlighting to [`crate::EmbeddedHighlighter`].
     ///
-    /// Only the opt-in embedded highlighter calls this hook. Return `None`
-    /// before parsing when no specialized path exists; the caller then uses
-    /// the ordinary token entry point once. Hosts override this to derive both
-    /// outputs from the same parse. Semantic-only collection ignores `syntax`.
-    ///
-    /// For the same source, mode, and syntax vocabulary, return the same host
-    /// token streams as ordinary collection, including tokens that overlap child
-    /// bodies. With the same host theme, ordinary styles apply outside selected
-    /// child bodies. Each selected child supplies the styles for its body.
-    ///
-    /// For a given source and mode, each direct child's language ID and
-    /// UTF-8 byte range in that source must match across Zed and TextMate.
+    /// For a given source and mode, child IDs and ranges must agree across
+    /// syntax vocabularies. Ignore `syntax` in [`Mode::SemanticOnly`].
+    /// Return `None` before parsing to fall back to ordinary collection.
     fn collect_embedded_tokens<'source>(
         &mut self,
         _source: &'source str,

@@ -1,39 +1,6 @@
-// Selects the CodSpeed benchmarks that a pull request needs to run.
-//
-// Usage:
-//   node .github/scripts/codspeed-changes.mjs [--base <ref>] [--all]
-//
-// The CodSpeed workflow measures the bench targets in TARGETS of the
-// `lumink-benchmarks` package. The script compares HEAD with the base ref
-// (default `HEAD^1`, the base branch side of the merge commit that GitHub
-// checks out for a pull request), and selects the targets that the change
-// affects:
-//
-// - A change to a file of a target affects that target. The files of a target
-//   are its source, the module files that it declares with `mod`, also with a
-//   `#[path]` attribute, and the files that they include with `include_str!` or
-//   `include_bytes!`.
-// - A change to a workspace package that a target uses affects that target. A
-//   target uses the workspace packages that its files name, and their normal
-//   and build dependencies. See cargo-changes.mjs for the rules, including the
-//   rules for the root `Cargo.toml`.
-// - A change to another file of the `lumink-benchmarks` package, for example
-//   its manifest or its build script, or to the dependencies of the package,
-//   affects every target.
-// - Changes to the toolchain, `.cargo/`, the change detection scripts, and the
-//   CodSpeed workflow affect every target.
-//
-// Changes to files that cannot change the benchmark results do not select a
-// target: Markdown files, and the `tests` directories of the crates and
-// language adapters. A file of a target is an exception: its change always
-// affects the target, also when it is in a `tests` directory.
-//
-// `--all` selects every target for pushes to main and manual runs.
-//
-// The script writes this output to `$GITHUB_OUTPUT`, or prints it when the
-// variable is not set:
-//   bench-args: The `--bench` arguments of cargo-codspeed for the selected
-//   targets, or an empty string when no target is selected.
+// Select benchmarks by tracing each target's modules, included files,
+// and workspace dependencies. Files included directly by a target count
+// even when their directory would otherwise be ignored.
 
 import { appendFileSync, existsSync, readFileSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
@@ -115,11 +82,8 @@ export function moduleFiles(src, readFile, exists = existsSync) {
 }
 
 /**
- * Reads the files and the workspace dependencies of each target of the
- * `lumink-benchmarks` package. The package also has targets that CodSpeed
- * does not run, for example `wall_time` and the examples. A change to their
- * own files does not affect the targets in TARGETS. The build script is not
- * a target here: its files affect every target.
+ * Track all targets so changes confined to examples and local benchmarks
+ * can be excluded. The build script affects every benchmark.
  *
  * @param {object[]} packages The workspace packages, from
  *   `workspacePackages` in cargo-changes.mjs.
@@ -199,10 +163,8 @@ export function selectBenchmarks({ files, packages, targets, manifest, lock, all
     return TARGETS
   }
 
-  // The `lumink-benchmarks` package has the files of every target, so this
-  // function handles the changes in its directory. A change to a file that no
-  // target uses, for example the manifest or the build script, affects every
-  // target in TARGETS.
+  // Shared benchmark files can affect every target. Files owned by an
+  // individual target affect only the targets that use them.
   const pkg = packages.find((p) => p.name === PACKAGE)
   const used = new Set([...targets.values()].flatMap((target) => [...target.files]))
   const inPackage = (file) =>
@@ -228,8 +190,7 @@ export function selectBenchmarks({ files, packages, targets, manifest, lock, all
 
   return TARGETS.filter((name) => {
     const target = targets.get(name)
-    // Compare with all changed files: a target can include a file of another
-    // package, also a file that IGNORED matches.
+    // A target can include a file owned by another package.
     const file = files.find((f) => target.files.has(f))
     const dep = [...target.deps].sort().find((d) => result.changed.has(d))
     const cause = file ?? (dep && `${dep} (${result.changed.get(dep)})`)

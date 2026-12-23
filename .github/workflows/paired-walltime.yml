@@ -32,8 +32,7 @@ jobs:
   paired-walltime:
     name: Measure paired wall time (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
-    # 318 cases × 6 rounds × 2 revisions × 3 seconds already take 191 minutes
-    # before compilation, process startup and Criterion analysis.
+    # Allow for both builds and repeated measurements of the full corpus.
     timeout-minutes: 360
     strategy:
       fail-fast: false

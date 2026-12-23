@@ -1,7 +1,5 @@
-//! Selected ECMAScript declaration facts, independent of parsing and themes.
-//!
-//! This is a deliberately partial library, not a complete type checker. Unknown
-//! members and argument-dependent results stay unknown until modeled explicitly.
+//! Model only known library declarations. Leave unknown members and
+//! argument-dependent results unresolved.
 
 use super::facts::SymbolKind;
 

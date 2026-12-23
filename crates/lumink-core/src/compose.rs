@@ -1,5 +1,3 @@
-//! Overlay base, capture, and semantic styles into source-ordered spans.
-
 use std::{collections::HashMap, ops::Range};
 
 mod semantic;
@@ -10,6 +8,7 @@ use crate::{
     TokenizedDocument,
 };
 
+/// A half-open byte range in the original source and its resolved style.
 #[derive(Debug, Eq, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct StyledSpan {
@@ -17,8 +16,9 @@ pub struct StyledSpan {
     pub style: Style,
 }
 
-/// Apply a theme to a tokenized document.
-/// The theme and document must use the same syntax mode.
+/// Apply a theme to the document. If the document includes syntax, its
+/// vocabulary must match the theme. For repeated use with one language,
+/// bind the theme once with [`Theme::prepare`].
 pub fn compose(
     document: &TokenizedDocument<'_>,
     theme: &Theme<'_>,
@@ -38,8 +38,8 @@ pub(crate) fn compose_prepared_over(
     theme: &PreparedTheme<'_>,
     base_style: Style,
 ) -> Vec<StyledSpan> {
-    // Overlaps and equal styles can collapse many tokens to a single span.
-    // Limit the initial reservation to 1 MiB even for huge input streams.
+    // Cap the reservation because overlapping tokens and equal styles
+    // can collapse many tokens into a single span.
     let capacity = span_count_hint(document).min((1 << 20) / size_of::<StyledSpan>());
     let mut spans = Vec::with_capacity(capacity);
     visit_styles(document, theme, base_style, |range, style| {
@@ -48,7 +48,7 @@ pub(crate) fn compose_prepared_over(
     spans
 }
 
-/// Compose into the requested output. Only a document needs to keep the spans.
+/// Renderers can consume spans as they become available.
 pub(crate) fn visit_styles(
     document: &TokenizedDocument<'_>,
     theme: &PreparedTheme<'_>,
@@ -83,8 +83,8 @@ pub(crate) fn span_count_hint(document: &TokenizedDocument<'_>) -> usize {
         .min(document.source().len())
 }
 
-/// Resolve each capture once per theme binding. Keep the rules for overlays,
-/// where an explicit background reset has a different meaning.
+/// Keep the original patches so overlays can distinguish an inherited
+/// background from an explicit color equal to the document background.
 pub(crate) struct CaptureStyles {
     pub(crate) palette: Palette,
     ids: Vec<Option<usize>>,

@@ -1,7 +1,5 @@
-//! File-local declaration and receiver evidence for semantic highlighting.
-//!
-//! This graph retains identities and declared members. It does not check
-//! assignability, execute control flow, solve overloads, or infer generics.
+//! Track declarations and members within the file. Leave questions that
+//! require overload selection or generic inference unresolved.
 
 use std::collections::{HashMap, HashSet};
 

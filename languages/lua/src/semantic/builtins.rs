@@ -1,5 +1,4 @@
-//! Standard-library declaration identities from LuaLS 3.19.2's `meta/template`.
-//! A spelling is consulted only after lexical binding has failed.
+//! Consult standard library declarations only after checking local bindings.
 
 use crate::LuaVersion;
 

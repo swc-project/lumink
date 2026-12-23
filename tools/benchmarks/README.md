@@ -1,172 +1,55 @@
 # Highlighting benchmarks
 
-Run these commands from the workspace root. The first command uses `curl` to
-populate `target/benchmark-inputs`. Subsequent runs verify and reuse the files.
-The tests and benchmarks themselves are offline.
-
-```sh
-cargo run -p lumink-benchmarks --example fetch_corpus
-cargo test -p lumink-benchmarks --features all-languages --test pipeline -- --include-ignored
-cargo bench -p lumink-benchmarks --features all-languages --bench wall_time
-```
-
-## Inputs
-
-[The manifest](corpus.tsv) pins one complete UTF-8 file per language and size
-to its original repository, commit, path, byte length and SHA-256. Each phase
-reads the same bytes, including line endings. The [input resolver](input_path.rs)
-uses checked-in fixtures when available.
-
-The [Dart](../../parsers/dart/tests/fixtures/dart/) and
-[Go](../../parsers/go/tests/fixtures/go/) benchmarks use parser fixtures.
-Set `language` to `dart` or `go` to run either without downloading inputs.
-
-```sh
-language=dart
-cargo test -p lumink-benchmarks --no-default-features --features "$language" \
-  --test pipeline -- --exact "$language"
-cargo bench -p lumink-benchmarks --no-default-features --features "$language" \
-  --bench wall_time -- "$language/"
-```
-
-| Size | Input bytes in KiB | Purpose |
-| --- | --- | --- |
-| small | 1 to under 4 | Short snippets and fixed per-call costs |
-| medium | 6 to under 18 | Typical modules, manifests and documentation |
-| large | 20 to under 100 | Throughput on substantial files |
-
-Each file is a different workload. Compare revisions on the same file. A
-single file in each band gives limited evidence about scaling.
-
-The [pipeline tests](tests/pipeline.rs) check the manifest and language
-profiles without downloading data. With the corpus available, they also
-compare raw and ordered tokens and check staged composition against the
-public API and HTML.
-
-## Measurement boundaries
-
-| Name | Timed work |
-| --- | --- |
-| `collect/syntax_only/zed` | Source to raw captures via `Language::collect_tokens` |
-| `collect/syntax_only/vscode` | Source to raw scope stacks via `Language::collect_vscode_tokens` |
-| `collect/combined/zed` | Source to raw captures and semantic tokens |
-| `collect/semantic_only` | Source to the semantic-only coloring stream via `Language::collect_tokens` |
-| `compose/syntax_only/zed` | Ordered tokens to `StyledDocument` via `PreparedTheme::compose_document` |
-| `highlight/syntax_only/zed` | Source through collection, ordering and composition via `Highlighter::highlight_document` |
-| `e2e/syntax_only/zed` | Source through `highlight_document` and `render_html` to a complete HTML string |
-| `highlight_html/syntax_only/zed` | Source to the same HTML via `Highlighter::highlight_html`, without storing styled spans |
-
-The `combined` and `semantic_only` cases require an adapter that supports
-`SemanticOnly` and has a nonempty semantic legend.
-
-Collection excludes core ordering, theme preparation and rendering. The VS
-Code case needs no theme. All styled output uses the built-in Zed GitHub Dark
-theme and `SyntaxOnly`. The highlighter, prepared theme and the ordered tokens
-for `compose` are created before timing. The wall time runner warms the
-HTML tag cache during calibration. Gungraun includes tag preparation on
-the first call. Each measurement runs independently.
-
-## Wall time
-
-Enable [language features](Cargo.toml) individually or use `all-languages`.
-Use `--list` to see the enabled cases before fetching inputs and a substring
-filter to select cases.
+Run the commands from the workspace root. List the available cases before
+downloading inputs. Use a substring of a case name to narrow a run.
 
 ```sh
 cargo bench -p lumink-benchmarks --features all-languages --bench wall_time -- --list
-cargo bench -p lumink-benchmarks --features rust --bench wall_time -- rust/large/
-cargo bench -p lumink-benchmarks --features all-languages --bench wall_time -- collect/syntax_only/vscode
+cargo run -p lumink-benchmarks --example fetch_corpus
+cargo bench -p lumink-benchmarks --features all-languages --bench wall_time -- rust/large/
 ```
 
-The tab-separated output reports input bytes, milliseconds per call and
-decimal MB/s of source. After warming up, each case doubles its batch size
-until a batch takes at least 3 ms and reports the median of nine fresh batches.
-Each iteration drops its output inside the loop to bound memory use.
-
-## CodSpeed
-
-The `codspeed` feature enables the [Criterion targets](benches/codspeed/).
-The `typescript` target also measures JSON and JSONC.
-Each target times the same operations on the same samples as the wall time
-runner. Criterion uses the architecture as a parameter, so the CodSpeed report
-on GitHub shows the full case name, for example
-`rust/large/highlight_html/syntax_only/zed[x86_64]` or
-`rust/large/highlight_html/syntax_only/zed[aarch64]`. Local Criterion filters
-use the slash-separated ID `<language>/<size>/<operation>/<arch>`.
-
-The build script embeds the samples in the binaries, because CI builds them on
-one machine and runs them on another. Fetch the inputs before the build.
-Without CodSpeed, the targets run as ordinary Criterion benchmarks:
+Only `fetch_corpus` downloads missing inputs. The runners verify the source
+bytes, including line endings, against `corpus.tsv`. To work offline with
+a checked-in parser fixture, select the language directly.
 
 ```sh
-cargo run -p lumink-benchmarks --example fetch_corpus
+cargo bench -p lumink-benchmarks --no-default-features --features go --bench wall_time -- go/
+```
+
+## Choosing a measurement
+
+- `collect` measures raw language output before ordering and styling.
+- `compose` reuses ordered tokens and a prepared theme.
+- `highlight` collects tokens and produces a styled document.
+- `e2e` includes rendering that document as HTML. `highlight_html` streams
+  HTML directly, so the two cases expose the cost of retaining styled spans.
+
+The wall time runner warms each case and drops its result inside the timed
+loop. It reports the median time per call and source throughput in MB/s.
+
+## Comparing revisions
+
+Use the same inputs, architecture, toolchain, and profiler settings for
+both revisions. The paired wall time workflow alternates the run order on
+one machine and compares only cases with identical input bytes.
+
+CodSpeed embeds the corpus at build time. Fetch the full corpus before
+building any target with the `codspeed` feature.
+
+```sh
 cargo bench -p lumink-benchmarks --features codspeed --bench rust
 ```
 
-The [CodSpeed workflow](../../.github/workflows/codspeed.yml) runs both
-instruments so their results appear in one report. The `profile-perf` job
-estimates CPU cost on a GitHub-hosted x86_64 runner. Walltime measures elapsed
-time on dedicated x86_64 and arm64 Macro Runners. GitHub-hosted runners fetch
-the inputs and compile the binaries for both instruments.
-
-| Trigger | CPU simulation | Walltime |
-| --- | --- | --- |
-| Pull request | Affected targets | Affected targets with the `Codspeed` label |
-| Push to `main` | All targets | — |
-| Hourly on `main` when a refresh is needed | All targets | All targets |
-| Manual CodSpeed run | All targets | All targets |
-
-For a pull request, the [target selector](../../.github/scripts/codspeed-changes.mjs)
-compares GitHub's test merge commit with its first parent and follows workspace
-dependencies. [CodSpeed](https://codspeed.io/docs/features/understanding-the-metrics#baseline-report-selection)
-compares the test merge against the latest report on the target branch. That
-report can predate the first parent.
-
-CodSpeed keeps separate reports for different workflow runs on the same
-commit. A complete baseline requires a single run with successful CPU simulation,
-x86_64 walltime and arm64 walltime. The [hourly check](../../.github/scripts/codspeed-baseline.mjs)
-skips all measurements if no changes since the last complete scheduled or manual
-run affect benchmarks. Walltime builds run alongside simulation. The paid Macro
-Runners start only after both builds and simulation succeed.
-
-CodSpeed must be enabled for the repository, and the organization must allow
-access to the Macro Runners.
-
-## Paired wall time
-
-To verify a change on the same machine, manually run
-[Paired Wall Time](../../.github/workflows/paired-walltime.yml) with a `base`
-and a `head` branch, tag or full commit SHA. The workflow compares exactly
-those two revisions. Both builds use the head revision's Rust toolchain and
-embed their own verified samples. Each architecture runs both versions in one
-job. Only cases present in both builds with matching input hashes are compared.
-
-The default `targets` value of `affected` uses the CodSpeed selector. Use
-`all` or a comma-separated target list to override it. For example, set
-`targets` to `typescript` and `filter` to `json/large/compose` for one case.
-Use an explicit target for an identical-revision check.
-
-Each pair runs back to back, alternating which revision goes first over an
-even number of rounds (default 6). The job summary reports a change when all
-rounds agree on direction and the median head/base ratio of Criterion median
-times differs from 1 by at least 2%. The `paired-walltime-<arch>` artifact
-contains all measurements in `results.json` and the summary in `summary.md`.
-Performance changes alone do not fail the job.
-
-## CPU instructions and allocations
-
-On Linux with Valgrind and `gungraun-runner` 0.20.1 installed, run the
-same workload matrix under Callgrind and DHAT. The `embedded` target separately
-measures Markdown with TOML and Rust guests on the three Cargo Book chapters.
-The regular Markdown cases only highlight the host.
+On Linux, use Valgrind and `gungraun-runner` to measure instructions and
+allocations. The `embedded` target includes child languages in Markdown
+fences. The regular Markdown cases measure only the host.
 
 ```sh
 cargo bench -p lumink-benchmarks --features profile --bench gungraun -- --allow-aslr=yes
 cargo bench -p lumink-benchmarks --features profile --bench embedded -- --allow-aslr=yes
 ```
 
-Callgrind reports simulated instructions (`Ir`). DHAT reports allocated
-bytes, block count and live bytes at peak. Gungraun drops returned values
-outside the measured function. Use the same architecture, compiler and
-profiler flags on both revisions. One run per revision suffices for a
-deterministic instruction count.
+Gungraun excludes result destruction from the profile. Callgrind counts
+simulated instructions, so one run per revision is enough for deterministic
+inputs and execution paths.

@@ -1,8 +1,5 @@
-//! Declaration identities and shallow type constructors, following gopls v0.24.0.
-//!
-//! This is a single-file scope analysis, not an assignability checker. Types
-//! retain only the constructors, local members and results needed to classify
-//! occurrences. No filesystem or language server is used during collection.
+//! Keep just enough type information to classify uses of local declarations,
+//! including their members and return types. Assignability is irrelevant here.
 
 use std::collections::{HashMap, HashSet};
 use std::num::NonZeroU32;
@@ -522,8 +519,7 @@ impl<'a> Analysis<'a> {
     }
 
     fn standard_package(&mut self, path: &str) -> Option<(&'static str, TypeId)> {
-        // Selected declarations from Go 1.27.3 src/fmt/print.go and errors.go.
-        // This explicit catalog does not infer package names from import paths.
+        // An import path alone cannot tell us the declared package name.
         if path != "fmt" {
             return None;
         }

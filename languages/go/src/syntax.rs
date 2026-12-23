@@ -1,4 +1,4 @@
-//! Syntax roles follow Zed's Go query; names are specialized by grammar context.
+//! Use the grammatical role of each name to choose its Zed capture.
 
 use lumink_core::{ByteRange, Capture, CaptureId};
 use lumink_parser_go::token::{TokenGroup, TokenKind};
@@ -6,9 +6,7 @@ use lumink_parser_go::{NameRole as Role, Token, span_text};
 
 use crate::semantic::Kind;
 
-// Reference: Zed e231594b6b8818ea8d668ee2eb73e1fb09300654,
-// crates/grammars/src/go/highlights.scm. The independent query is exercised in
-// tests/conformance/zed_conformance.rs. Builtin spellings additionally require binding evidence.
+// A local declaration can shadow a built-in name, so spelling alone is insufficient.
 pub(super) const CAPTURE_NAMES: &[&str] = &[
     "variable",
     "type",

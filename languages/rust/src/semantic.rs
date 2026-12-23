@@ -1,7 +1,5 @@
-//! Match rust-analyzer's LSP projection with `augmentsSyntaxTokens = true`.
-//!
-//! The projection follows rust-analyzer's `lsp/to_proto.rs`. Lexical highlights
-//! with modifiers remain semantic tokens, and multiline highlights split at line boundaries.
+//! Keep lexical tokens that carry semantic modifiers so a theme can
+//! refine their syntax styles. Split multiline highlights at line breaks.
 
 use lumink_core::{ByteRange, Legend, SemanticToken, TokenTypeId};
 use ra_ap_ide::{

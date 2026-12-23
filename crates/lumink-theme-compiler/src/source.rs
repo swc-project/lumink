@@ -1,5 +1,3 @@
-//! Compile Lumink's native theme JSON into portable theme bytes.
-
 use indexmap::IndexMap;
 use std::collections::HashSet;
 
@@ -13,6 +11,7 @@ pub type Result<T> = std::result::Result<T, Error>;
 
 const FLAGS: [&str; 4] = ["bold", "italic", "underline", "strikethrough"];
 
+/// An editable theme. Both output methods validate edits to the public fields.
 #[derive(Default, Debug, Eq, PartialEq)]
 pub struct ThemeSource {
     /// Display name of this variant in the source catalog.
@@ -24,6 +23,9 @@ pub struct ThemeSource {
 }
 
 impl ThemeSource {
+    /// Read a Lumink theme. Omitting `syntax.mode` selects Zed. Set it to
+    /// `"vscode"` for TextMate selectors. An omitted color inherits the
+    /// layer below. An explicit `null` restores the document color.
     pub fn from_json(input: &[u8]) -> Result<Self> {
         let value: Value = serde_json::from_slice(input)?;
         let root = object(&value, "theme")?;
@@ -55,6 +57,8 @@ impl ThemeSource {
         Ok(source)
     }
 
+    /// Sort Zed capture names while preserving the order of TextMate selectors
+    /// and semantic rules, where order affects precedence.
     pub fn to_json(&self) -> Result<String> {
         self.validate()?;
         let mut styles = self
@@ -78,6 +82,8 @@ impl ThemeSource {
         Ok(serde_json::to_string_pretty(&root)?)
     }
 
+    /// Encode the styles for [`Theme::from_bytes`]. The display name stays
+    /// in the source catalog.
     pub fn compile(&self) -> Result<Vec<u8>> {
         self.validate()?;
         let mut theme = Theme {
@@ -114,8 +120,6 @@ impl ThemeSource {
         Ok(theme.encode()?)
     }
 
-    // Public fields support authoring tools; every output boundary must enforce
-    // the same source contract, including values edited after JSON parsing.
     fn validate(&self) -> Result<()> {
         if self.name.trim().is_empty() {
             return Err("theme name must be a nonempty string".into());

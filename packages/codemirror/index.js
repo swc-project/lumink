@@ -48,7 +48,6 @@ function css(style) {
   return rules.join(";");
 }
 
-/** Build marks from the exact source analyzed by Lumink and its composed spans. */
 export function renderCodeMirror(source, spans) {
   const position = documentPositions(source);
   const marks = new Map();

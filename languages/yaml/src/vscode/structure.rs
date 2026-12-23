@@ -1,5 +1,5 @@
-//! Source ranges for the structural part of the TextMate stack.
-//! Track enclosing collections, mapping pairs and indentation as events arrive.
+//! Track indentation alongside open collections so incomplete mappings
+//! retain their enclosing TextMate scopes.
 
 use super::{
     Builder, Context, Scopes, indices, line_breaks, scopes,
@@ -905,8 +905,7 @@ fn parent_stack(
     layers: &[Layer],
 ) {
     stack.clear();
-    // A document, a mapping and its nested indentation typically need
-    // seven scopes, plus one for an optional version directive.
+    // Reserve enough space for a typical mapping and its enclosing document.
     stack.reserve(8);
     stack.extend(["source.yaml", "meta.stream.yaml"]);
     if let Some((version, _)) = version {

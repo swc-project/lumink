@@ -1,6 +1,4 @@
-//! PHP syntax highlighting from Mago's recovering concrete syntax tree.
-//!
-//! Zed captures and VS Code scopes cover PHP regions. Semantic analysis is deferred.
+//! Syntax highlighting for PHP embedded in templates.
 
 use lumink_core::{Language, LanguageMetadata, Legend, Mode, SemanticToken, TokenStreams};
 
@@ -18,11 +16,11 @@ static METADATA: LanguageMetadata = LanguageMetadata::new(
     &[Mode::SyntaxOnly, Mode::Combined],
 );
 
-/// PHP regions in a single file; surrounding template text retains its base style.
+/// Only PHP regions receive syntax styles. Surrounding text keeps the
+/// document style. Combined mode adds no semantic tokens.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct Php;
 
-/// A source-size, coloring-mode or syntax-output failure at the adapter boundary.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum PhpError {
     SourceTooLarge,

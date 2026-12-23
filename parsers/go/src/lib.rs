@@ -1,21 +1,9 @@
-//! Parse Go source into events without building an abstract syntax tree.
+//! Parse Go source into syntax events for highlighting. [`parse`] and
+//! [`parse_with`] preserve tokens during error recovery. A file can parse
+//! without errors and still be rejected by the compiler.
 //!
-//! [`parse`] accepts a closure and [`parse_with`] accepts a custom [`Sink`].
-//! Both deliver physical tokens in source order. Incomplete declarations
-//! and statements retain lexical highlighting. Recovery emits a zero-width
-//! [`EventKind::Error`] marker and resumes at a grammar boundary.
-//!
-//! This parser targets highlighting while editing. It does not enforce
-//! assignability, argument counts or every restriction on declarations.
-//! An absence of errors does not imply that Go will accept the source.
-//!
-//! [`collect`] retains token kinds and optional [`reduction`] events for
-//! consumers that need to resolve names or replay expressions. The parser
-//! never resolves identifiers or reads other files.
-//!
-//! Grammar references include the [Go specification](https://go.dev/ref/spec)
-//! and [Go parser](https://go.dev/src/go/parser/parser.go), particularly
-//! primary expressions, type specifications and index or instance syntax.
+//! Use [`collect`] with [`ParseOptions::reductions`] to resolve names or
+//! replay expressions yourself.
 
 mod lexer;
 mod parser;
@@ -74,7 +62,7 @@ impl<F: FnMut(Event)> Sink for F {
     }
 }
 
-/// Parse Go source with a callback. See [parse_with] for recovery behavior.
+/// Deliver syntax events to a callback. See [`parse_with`] for recovery behavior.
 ///
 /// ~~~
 /// use lumink_parser_go::{EventKind, NameRole, parse, span_text};
@@ -91,10 +79,9 @@ pub fn parse(source: &str, mut emit: impl FnMut(Event)) -> Result<(), ParseError
     parse_with(source, &mut emit)
 }
 
-/// Parse a single Go file. The parser scans the input before delivering
-/// tokens in declaration order. Malformed literals and unclosed comments
-/// recover within a line when no closing delimiter can be found. Recursive
-/// productions are bounded at 80 levels.
+/// Send events to a [`Sink`] in source order. Unterminated literals and
+/// comments can recover at line boundaries. Excessive nesting triggers
+/// recovery so the parser can continue with the rest of the file.
 pub fn parse_with(source: &str, sink: &mut (impl Sink + ?Sized)) -> Result<(), ParseError> {
     parser::run::<false, _>(source, sink).map(drop)
 }
@@ -220,10 +207,9 @@ pub struct Output {
 }
 
 impl Output {
-    /// Iterate over complete top-level sections in source order. The slice
-    /// contains that section's postfix events, including nested statements.
-    /// Package and import clauses have no operands. With reductions disabled
-    /// this iterator is empty.
+    /// Visit complete top-level sections in source order. Each slice includes
+    /// the postfix events of nested statements. Package and import clauses
+    /// have no operands. Without reductions the iterator is empty.
     pub fn sections(&self) -> impl Iterator<Item = (Section, &[Reduction])> {
         self.sections.iter().scan(0, |start, &(section, end)| {
             let events = &self.reductions[*start..end];
@@ -233,7 +219,7 @@ impl Output {
     }
 }
 
-/// Parse into a buffer instead of delivering events to a callback.
+/// Buffer tokens and optional reductions for later use.
 pub fn collect(source: &str, options: ParseOptions) -> Result<Output, ParseError> {
     if options.reductions {
         parser::run::<true, _>(source, &mut |_| {})

@@ -1,4 +1,4 @@
-//! Exact semanticTokenScopes from VS Code's builtin language extensions.
+//! TextMate scope fallbacks for semantic tokens, selected by dialect.
 use lumink_core::SemanticFallback;
 
 macro_rules! defaults {

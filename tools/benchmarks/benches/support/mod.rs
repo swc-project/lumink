@@ -1,4 +1,4 @@
-//! Shared inputs and measured operations for both benchmark runners.
+//! Share language profiles across benchmark runners.
 
 #[path = "../../corpus.rs"]
 pub mod corpus;
@@ -7,8 +7,8 @@ mod pipeline;
 
 pub use pipeline::Pipeline;
 
-// Gungraun needs static names. The corpus tests check these profiles against
-// the coloring modes and semantic legend advertised by each adapter.
+// Gungraun needs static benchmark names, so the semantic profile has
+// to be known before the adapter's metadata is available.
 macro_rules! languages {
     ($register:ident) => {
         $register! {

@@ -1,4 +1,4 @@
-//! Syntax captures and Tombi-compatible semantic tokens from one event stream.
+//! Syntax and semantic tokens share a single stream of parser events.
 
 use lumink_core::{
     ByteRange, Capture, CaptureId, InvalidOutput, Mode, SemanticToken, TokenStreams, TokenTypeId,
@@ -36,8 +36,6 @@ vocabulary! { CaptureKind, CAPTURE_NAMES, {
     Bracket => "punctuation.bracket",
 }}
 
-// Tombi v1.10.0, crates/tombi-lsp/src/semantic_tokens/token_type.rs.
-// The server declares no modifiers and sends all strings/comments by default.
 vocabulary! { TokenKind, TOKEN_TYPES, {
     String => "string",
     Number => "number",

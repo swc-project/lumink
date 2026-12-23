@@ -5,9 +5,9 @@ use swc_next_simd::prelude::{SimdPartialEq, SimdPartialOrd, mask8x16, u8x16};
 use super::{ColorCache, StyledDocument, text::EscapedText};
 use crate::{PreparedTheme, Style, TokenizedDocument, compose::visit_styles};
 
-/// Render terminal truecolor and SGR attributes. ANSI colors use the RGB
-/// channels of each color. Source control characters other than tabs and line
-/// endings are replaced so source text cannot inject terminal commands.
+/// Render terminal text with RGB colors and SGR attributes. Alpha is
+/// ignored. Control characters other than tabs and line endings are
+/// replaced to prevent the source from injecting terminal commands.
 #[must_use]
 pub fn render_ansi(document: &StyledDocument<'_>) -> String {
     let mut output = Ansi::new(document.source);

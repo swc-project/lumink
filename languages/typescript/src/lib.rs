@@ -1,4 +1,7 @@
-//! JavaScript, JSX, TypeScript and TSX highlighting.
+//! Single-file highlighting for JavaScript, JSX, TypeScript, and TSX.
+//!
+//! Semantic tokens supplement syntax. Use [`lumink_core::Mode::Combined`]
+//! for coloring or [`lumink_core::tokenize_semantic`] for independent export.
 
 use lumink_core::{Language, LanguageMetadata, Mode, SemanticToken, SyntaxMode, TokenStreams};
 
@@ -38,7 +41,7 @@ macro_rules! language {
             }
         }
         impl $name {
-            /// Disable library facts while retaining language intrinsics.
+            /// Ignore standard library declarations while retaining language intrinsics.
             #[must_use]
             pub const fn without_builtins() -> Self {
                 Self { builtins: false }

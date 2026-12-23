@@ -1,4 +1,4 @@
-//! File-local definition identity for Pyrefly's advertised semantic overlay.
+//! Resolve names within the file for semantic highlighting.
 
 use lumink_core::{Legend, SemanticToken, TokenTypeId};
 use ruff_text_size::TextRange;

@@ -1,11 +1,6 @@
-// Selects CodSpeed benchmarks for scheduled hourly runs on the default branch.
-//
-// Usage:
-//   node .github/scripts/codspeed-baseline.mjs
-//
-// A complete baseline has CPU simulation and both walltime measurements in
-// the same run. Write an empty `bench-args` to `$GITHUB_OUTPUT` when no changes
-// since that run affect benchmarks. Otherwise select every target.
+// A baseline is complete only when every required measurement succeeds
+// in the same workflow run. Skip the scheduled run if no benchmark inputs
+// or dependencies have changed since that baseline.
 
 import { execFileSync, spawnSync } from 'node:child_process'
 import { appendFileSync, readFileSync } from 'node:fs'

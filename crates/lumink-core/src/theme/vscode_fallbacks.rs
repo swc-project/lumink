@@ -4,8 +4,7 @@ use crate::{ColorPatch, LanguageMetadata, SemanticFallback, StylePatch, SyntaxMo
 
 use super::{BoundFallback, modifier_bits, vscode::ScopeTheme};
 
-// VS Code c4453f8, tokenClassificationRegistry.ts: modern standard token kinds.
-// `label` has no default scope; deprecated `member` is not a modern LSP kind.
+// Only standard token kinds with a default TextMate scope belong here.
 const STANDARD: &[SemanticFallback] = &[
     SemanticFallback::vscode("comment", &[], &["comment"]),
     SemanticFallback::vscode("string", &[], &["string"]),
@@ -90,8 +89,8 @@ pub(super) fn bind(metadata: &LanguageMetadata, theme: &ScopeTheme) -> Vec<Vec<B
         .map(|r| (r, false))
         .chain(local.map(|r| (r, true)))
         .collect();
-    // VS Code scores an exact kind and each modifier at 100, the language at 10.
-    // Preserve declaration order within the same specificity.
+    // Language-specific rules break ties between equally specific matches.
+    // Keep declaration order for any remaining ties.
     rules.sort_by_key(|(rule, local)| {
         ((usize::from(rule.kind.is_some()) + rule.modifiers.len()) * 100) + usize::from(*local) * 10
     });

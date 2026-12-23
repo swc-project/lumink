@@ -1,12 +1,9 @@
-//! Parse Dart into source-ordered events for highlighting.
+//! Parse Dart into syntax events for highlighting, including incomplete code.
 //!
-//! The scanner links matching delimiters in a flat token buffer. The parser
-//! uses those links for local lookahead and reports roles directly to a sink.
-//! It does not build a tree, resolve imports, or validate expressions.
-//!
-//! Events cover the original source except whitespace and a leading BOM.
-//! Structural events are empty and balanced even during recovery. At 96 nested
-//! constructs the parser falls back to lexical events for the deeper region.
+//! Events cover the source in order, except for whitespace and a leading
+//! byte order mark. Group boundaries stay balanced during recovery. Deeply
+//! nested input falls back to lexical tokens. Names carry syntactic roles
+//! without resolving imports or bindings.
 //!
 //! ```
 //! use lumink_parser_dart::{parse, span_text, EventKind, Role, Binding};
@@ -35,11 +32,7 @@ pub fn span_text(source: &str, span: impl Into<Span>) -> &str {
     &source[span.start as usize..span.end as usize]
 }
 
-/// Parse a compilation unit, calling `emit` in source order.
-///
-/// # Panics
-///
-/// Panics before emitting any events if the input exceeds [`u32::MAX`] bytes.
+/// Call `emit` for each event. See [`parse_with`] for input limits.
 pub fn parse(source: &str, mut emit: impl FnMut(Event)) {
     parse_with(source, &mut emit);
 }
@@ -50,8 +43,8 @@ pub trait Sink {
     /// Splitting and joining operators can change the final count.
     fn reserve(&mut self, _tokens: usize) {}
 
-    /// Return false to receive only non-empty spans. Group boundaries and
-    /// missing tokens have no text. Source-backed errors are always emitted.
+    /// Return `false` to skip zero-width events, including missing tokens
+    /// and group boundaries. Errors that span source text are always emitted.
     fn wants_markers(&self) -> bool {
         true
     }
@@ -127,11 +120,8 @@ pub enum Group {
     Alias,
 }
 
-/// The syntactic role of a name, before binding.
-///
-/// Keep roles with the same syntax projection together. This lets the
-/// highlighter handle adjacent cases as a range while the binder retains
-/// the distinction between a field target and an ordinary value.
+/// The grammatical role of a name before binding. Adjacent roles can
+/// share a syntax color while remaining distinct for name resolution.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Role {
     Declaration(Binding),

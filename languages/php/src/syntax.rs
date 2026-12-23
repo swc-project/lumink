@@ -1,4 +1,4 @@
-//! Capture roles from the official Zed PHP extension, projected from Mago.
+//! Map PHP syntax to Zed captures while preserving the original token ranges.
 
 use std::cmp::Reverse;
 

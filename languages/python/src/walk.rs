@@ -25,8 +25,7 @@ impl Pass for () {
     const ENABLED: bool = false;
 }
 
-/// Syntax still observes code for which the server deliberately creates no
-/// semantic evidence, including unreachable conditions and branch bodies.
+/// Syntax still covers conditions and branches skipped by semantic analysis.
 pub(crate) fn syntax_body<P: Pass>(pass: &mut P, body: &[Stmt]) {
     if P::ENABLED {
         SyntaxWalker(pass).visit_body(body);

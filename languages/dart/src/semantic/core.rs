@@ -1,13 +1,12 @@
-//! A small, SDK-independent subset of Dart's implicit import. Each bit
-//! denotes a public name, so combining imports never scans the name list.
+//! Each bit represents a name from `dart:core` so import combinators can
+//! combine declarations without scanning the name list.
 
 use std::collections::HashMap;
 
 use super::Kind;
 use crate::parser::{Binding, EventKind, Role};
 
-// Checked against Dart 3.14.4 with no explicit imports. Future and Stream
-// are re-exported from dart:async by dart:core.
+// The implicit import also exposes Future and Stream through re-exports.
 fn symbol(name: &str) -> u32 {
     match name {
         "ArgumentError" => 1 << 0,

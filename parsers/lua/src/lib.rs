@@ -1,15 +1,9 @@
-//! Recovering Lua parser for source tools. No AST, name resolution or decoded literals.
+//! Parse Lua into syntax events for highlighting. [`EventKind::Token`]
+//! events cover non-whitespace input in source order, including comments.
+//! Recovery preserves tokens even when the program cannot run.
 //!
-//! [Token](EventKind::Token) events partition the non-whitespace input in source
-//! order, including comments. [parse] and [parse_with] request syntax only.
-//! [parse_with_options] can also report postfix [reduction] events for
-//! resolving names, scopes and values. [collect] retains both streams for
-//! replay. No tree or resolved bindings are needed to parse the file.
-//!
-//! The grammar targets highlighting. It does not validate jump targets,
-//! assignment legality, constant writes, vararg placement or escape values.
-//! An unterminated long bracket can resynchronize at a line beginning with
-//! an apparent statement. A real closing delimiter always takes priority.
+//! Use [`parse_with_options`] for postfix [`reduction`] events or [`collect`]
+//! to replay the events later.
 //!
 //! ```
 //! use lumink_parser_lua::{EventKind, Role, TokenKind, parse, span_text};
@@ -39,16 +33,15 @@ pub fn span_text(source: &str, span: impl Into<Span>) -> &str {
     &source[span.start as usize..span.end as usize]
 }
 
-/// The dialect used for contextual keywords, declarations and library names.
-/// The parser recovers across versions for highlighting and does not enforce
-/// every syntactic restriction of a particular interpreter.
+/// Choose how the parser recognizes contextual keywords and declarations.
+/// Error recovery can accept constructs outside the selected dialect.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum LuaVersion {
     Lua51,
     Lua52,
     Lua53,
     Lua54,
-    /// Lua 5.5 with contextual `global`, prefix attributes and named varargs.
+    /// Recognizes contextual `global`, prefix attributes, and named varargs.
     #[default]
     Lua55,
     /// LuaJIT literals and labels, plus extensions such as short functions,
@@ -79,27 +72,26 @@ impl std::fmt::Display for SourceTooLarge {
 
 impl std::error::Error for SourceTooLarge {}
 
-/// Parse with the default Lua 5.5 dialect, rejecting oversized input before emission.
+/// Emit syntax events for the default dialect. Oversized input fails
+/// before the first callback.
 pub fn parse(source: &str, mut emit: impl FnMut(Event)) -> Result<(), SourceTooLarge> {
     parse_with(source, &mut emit)
 }
 
-/// Deliver syntax for Lua 5.5 to a custom consumer.
+/// Send syntax events for the default dialect to a [`Sink`].
 pub fn parse_with(source: &str, sink: &mut (impl Sink + ?Sized)) -> Result<(), SourceTooLarge> {
     parse_with_options(source, ParseOptions::default(), sink)
 }
 
-/// Select the dialect and whether to report additional grammar facts.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct ParseOptions {
     pub version: LuaVersion,
     pub reductions: bool,
 }
 
-/// Deliver batches at top-level statement boundaries. Temporary space is
-/// bounded by a small batch plus the largest top-level statement. A failed
-/// declaration retains its syntax but cannot introduce a binding.
-/// Oversized input fails before the first callback.
+/// Deliver batches at top-level statement boundaries. Temporary storage
+/// depends on the largest statement. A failed declaration retains its
+/// syntax but introduces no binding. Oversized input fails before emission.
 pub fn parse_with_options(
     source: &str,
     options: ParseOptions,
@@ -190,10 +182,9 @@ fn deliver_comment(
 pub trait Sink {
     fn event(&mut self, event: Event);
 
-    /// Receive a contiguous run up to the next reduction or batch boundary.
-    /// A run can be empty. A token and its trailing comments stay together.
-    /// The default forwards each event to [Self::event] or [Self::comment].
-    /// An override takes responsibility for the entire run.
+    /// A batch ends at a reduction or statement boundary and can be empty.
+    /// Tokens stay with their trailing comments. Overriding this method
+    /// replaces the default dispatch to [`Self::event`] and [`Self::comment`].
     #[inline(always)]
     fn events(&mut self, events: &[Event]) {
         for (offset, &event) in events.iter().enumerate() {
@@ -208,13 +199,10 @@ pub trait Sink {
 
     fn reduction(&mut self, _reduction: Reduction) {}
 
-    /// Receive a comment with its surrounding token boundaries. The default
-    /// forwards the usual token event. Override this to group comments without
-    /// tracking the position of every token.
-    ///
-    /// `previous_end` is the end of the previous token (including comments)
-    /// or zero at the start of the file. `last` ends a run of comment tokens,
-    /// even when the next token is EOF. Whitespace does not break a run.
+    /// Override this method to group comments. `previous_end` is the end of
+    /// the preceding token, including comments, or zero at the start of the
+    /// file. `last` marks the final comment before a non-comment token or
+    /// the end of the file. Whitespace does not break a group.
     #[inline]
     fn comment(&mut self, kind: TokenKind, span: Span, _previous_end: u32, _last: bool) {
         self.event(Event {

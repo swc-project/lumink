@@ -24,7 +24,7 @@ impl ThemeEntry {
         filename.trim_end_matches(".json")
     }
 
-    /// The encoded theme, ready to load with `Theme::from_bytes`.
+    /// The theme's portable `.lumink` bytes.
     pub fn bytes(&self) -> &'static [u8] {
         (self.bytes)()
     }

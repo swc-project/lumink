@@ -1,8 +1,4 @@
-//! Native Markdown highlighting over the SWC Markdown parser.
-//!
-//! Zed captures and VS Code scope stacks are projections of parser events.
-//! Markdown supplies no semantic tokens. Opt-in collection reports borrowed
-//! fence bodies. The high-level dispatcher chooses and invokes child languages.
+//! Markdown highlighting with optional support for embedded languages.
 
 use lumink_core::{
     Language, LanguageMetadata, LanguageOutput, Legend, Mode, SyntaxMode, TokenStreams,
@@ -25,7 +21,9 @@ static METADATA: LanguageMetadata = LanguageMetadata::new(
     &[Mode::SyntaxOnly, Mode::Combined, Mode::SemanticOnly],
 );
 
-/// Source-backed Markdown syntax with Zed and native VS Code vocabularies.
+/// Markdown produces no semantic tokens of its own. With
+/// [`lumink_core::EmbeddedHighlighter`], a fence can delegate its body
+/// to a registered language when the body is a contiguous source slice.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct Markdown;
 
@@ -36,7 +34,6 @@ impl Markdown {
     }
 }
 
-/// A source-size or syntax-output failure at the Lumink adapter boundary.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum MarkdownError {
     SourceTooLarge,

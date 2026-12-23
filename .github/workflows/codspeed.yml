@@ -1,13 +1,6 @@
 name: CodSpeed Benchmarks
 
-# CodSpeed groups measurements by workflow run, even for the same commit.
-# Pull requests simulate affected targets and also measure wall time if labeled
-# Codspeed. Pushes to main refresh the full simulation baseline. The hourly
-# schedule refreshes both instruments when the baseline is missing or stale.
-# Manual runs measure all targets with both instruments.
-#
-# Free GitHub-hosted runners build the benchmarks. The CodSpeed Macro Runners,
-# which bill by the minute, only run them.
+# Build separately so the measurement machines spend their time running benchmarks.
 
 on:
   push:
@@ -51,9 +44,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
-      # The script runs `cargo metadata --no-deps`, which works with the stable
-      # toolchain of the runner. This skips the install of the toolchain in
-      # rust-toolchain.toml.
+      # Target selection only needs package metadata, so it can use the host toolchain.
       - id: select
         env:
           RUSTUP_TOOLCHAIN: stable
@@ -68,7 +59,7 @@ jobs:
             node .github/scripts/codspeed-changes.mjs --all
           fi
 
-  # codspeed-baseline.mjs checks the simulation and walltime jobs by name.
+  # Baseline selection identifies measurement jobs by name.
   profile-perf:
     name: Profile performance (CPU simulation)
     needs: changes
@@ -135,8 +126,7 @@ jobs:
         run: |
           read -ra args <<< "$BENCH_ARGS"
           cargo codspeed build --locked -m walltime -p lumink-benchmarks --features codspeed "${args[@]}"
-      # Artifacts do not keep the executable bit, so pack the binaries in a
-      # tarball. Keep the debug info: CodSpeed uses it for profiles.
+      # Preserve executable permissions in the archive and debug symbols for profiles.
       - name: Pack walltime benchmarks
         run: tar -czf "$RUNNER_TEMP/codspeed-walltime.tar.gz" target/codspeed/walltime
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

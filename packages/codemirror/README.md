@@ -1,6 +1,8 @@
 # Lumink for CodeMirror
 
-Render Lumink's styled spans in CodeMirror 6. Use this adapter from a local checkout.
+Use `renderCodeMirror` to turn a Lumink overlay into editor decorations.
+Enable Lumink's `serde` feature and serialize the spans returned by
+`highlight_overlay(source)?.styled().spans()`.
 
 ```js
 import { EditorView } from "@codemirror/view";
@@ -9,8 +11,5 @@ import { renderCodeMirror } from "@lumink/codemirror";
 const highlighting = EditorView.decorations.of(renderCodeMirror(source, spans));
 ```
 
-Add `highlighting` to the editor's extensions. Use the exact source and its
-ordered, non-overlapping UTF-8 spans from `highlight_overlay(...).styled().spans()`
-(serialize with `serde`). Apply the same styled document's `foreground()` and
-`background()` to the editor. Keep CodeMirror's default line splitting and
-replace the decorations after edits.
+Apply the styled document's foreground and background to the editor. After
+each edit, replace the decorations with an overlay for the new source.

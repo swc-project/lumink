@@ -1,30 +1,5 @@
-// Finds the workspace packages that a change affects. The CodSpeed workflow
-// uses this module through codspeed-changes.mjs.
-//
-// This is a copy of .github/scripts/cargo-changes.mjs in
-// swc-project/anyfiles.
-//
-// A workspace package changes when:
-//
-// - A file in its directory changes.
-// - The root `Cargo.toml` changes an entry of `[workspace.dependencies]` that
-//   the package uses. A change to another part of the root `Cargo.toml`, for
-//   example `[profile.*]` or `[workspace.package]`, affects every package.
-// - `Cargo.lock` changes an external package that the package uses, directly
-//   or through other external packages.
-//
-// A package is affected when it changed, or when a workspace package that it
-// uses changed: a normal or build dependency, a dev-dependency, and their
-// normal and build dependencies. These are the packages that `cargo build`,
-// `cargo test`, and `cargo bench` of the package compile. `cargo metadata`
-// gives the workspace dependency graph.
-//
-// A change to an external dependency that a package uses only as a
-// dev-dependency, in `[workspace.dependencies]` or in `Cargo.lock`, affects
-// only that package. The packages that use it do not compile its
-// dev-dependencies.
-//
-// The module uses only the standard library of Node.js.
+// Adapted from Anyfiles. A change to a development dependency stops at
+// the package that uses it because downstream builds omit that dependency.
 
 import { execFileSync } from 'node:child_process'
 import { dirname, relative, resolve, sep } from 'node:path'
@@ -409,8 +384,7 @@ const run = (exe, args, cwd) =>
   execFileSync(exe, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 1 << 28 })
 
 /**
- * Reads the workspace packages with `cargo metadata --no-deps`. This does not
- * resolve the dependencies, so it works with any Rust toolchain.
+ * Read workspace packages without resolving external dependencies.
  *
  * @param {string} [root] The workspace root.
  * @returns {object[]} For each package: `name`, `dir` (relative to the root,

@@ -1,8 +1,4 @@
-//! Recovering TOML 1.1 highlighting from `toml_parser` events.
-//!
-//! The semantic vocabulary and defaults follow Tombi 1.10.0. Syntax vocabularies
-//! follow Zed's TOML extension 1.1.0 and Even Better TOML 0.21.2. Neither server
-//! nor editor runs at runtime.
+//! TOML highlighting with error recovery and optional semantic tokens.
 
 use lumink_core::{Language, LanguageMetadata, Legend, Mode, TokenStreams};
 
@@ -21,12 +17,10 @@ static METADATA: LanguageMetadata = LanguageMetadata {
     modes: &[Mode::SyntaxOnly, Mode::Combined, Mode::SemanticOnly],
 };
 
-/// TOML highlighting with error recovery. The parser accepts TOML 1.1 syntax
-/// regardless of the document's version directive.
+/// Version directives in the input do not change the parser's grammar.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Toml;
 
-/// A source-size or syntax-output failure at the language boundary.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum TomlError {
     SourceTooLarge,

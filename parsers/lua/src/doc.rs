@@ -1,11 +1,9 @@
-//! Streaming LuaCATS and EmmyLua annotations. Parse adjacent short comments
-//! or a single long comment from the Lua token stream. Spans are absolute,
-//! including for indented continuations. No source text or type tree is copied.
+//! Parse LuaCATS and EmmyLua annotations in adjacent short comments or
+//! one long comment. Spans refer to the original file, including indented
+//! continuations.
 //!
-//! Lexical events give a token's immediate role. Postfix [Type] events describe
-//! how the types fit together for consumers that need declaration information.
-//! [parse] and [parse_with] report syntax only. Set [ParseOptions::reductions]
-//! for type information. A [Buffer] can be reused across groups in one file.
+//! [`parse`] and [`parse_with`] report syntax. Enable [`ParseOptions::reductions`]
+//! to receive postfix [`Type`] events. Reuse a [`Buffer`] across comment groups.
 
 use crate::{SourceTooLarge, Span};
 

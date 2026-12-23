@@ -1,7 +1,5 @@
-// Paired Criterion measurements, adapted from swc-project/swc-next.
-// Run select in the head checkout and build once in each checkout. The workflow
-// copies this driver and the two change detection modules to a temporary directory,
-// so always resolve workspace files relative to the current working directory.
+// Adapted from SWC Next. The workflow copies this driver outside both
+// checkouts, so each build resolves paths from its working directory.
 
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'

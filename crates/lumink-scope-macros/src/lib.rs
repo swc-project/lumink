@@ -1,9 +1,5 @@
-//! Build a dense, per-adapter vocabulary for VS Code scope stacks.
-//!
-//! Each adapter calls [`scope_catalog!`] in its root projection module and
-//! imports `scope_ids::{Builder, Scopes, scopes}`. A child module imports
-//! `super::scopes` and writes `scopes!("source.go")` at the point of use.
-//! IDs are local to this build. The public stack contains the original names.
+//! [`scope_catalog!`] assigns build-local IDs to TextMate scope sequences.
+//! Callers inspecting the resulting stacks see the original scope names.
 
 mod source;
 #[cfg(test)]
@@ -236,17 +232,17 @@ fn expand(catalog: Catalog) -> Result<Tokens> {
     })
 }
 
-/// Read a crate-relative module tree and emit its `scope_ids` module.
+/// Generate a `scope_ids` module from literal `scopes!` calls.
 ///
-/// Write `scope_catalog!(crate::vscode)` in `src/vscode.rs` or
-/// `src/vscode/mod.rs`. A projection shared by multiple languages can add
-/// `; profiles crate::vscode::ScopeSet { base, jsx: ".ts" => ".js.jsx" }`
-/// to construct a static set of variants at each call.
+/// Invoke `scope_catalog!(crate::vscode)` in the projection module and
+/// import `scope_ids::{Builder, Scopes, scopes}`. Use `scopes!()` for an
+/// empty sequence or pass nonempty string literals. For dialects that
+/// share a projection, append a suffix mapping such as
+/// `; profiles crate::vscode::ScopeSet { base, jsx: ".ts" => ".js.jsx" }`.
 ///
-/// Use `scopes!()` for an empty sequence or supply nonempty string literals.
-/// Collection sees literal `scopes!` calls on disk before conditional
-/// compilation or other macro expansion. All declared module files must be
-/// present. Calls introduced by another macro must already be in the table.
+/// The macro reads the module tree before conditional compilation and
+/// macro expansion. All declared files must exist. Other macros can emit
+/// only sequences already present in the catalog.
 #[proc_macro]
 pub fn scope_catalog(input: TokenStream) -> TokenStream {
     let catalog = parse_macro_input!(input as Catalog);

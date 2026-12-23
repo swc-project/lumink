@@ -9,7 +9,11 @@ mod semantic_fallbacks;
 mod vscode;
 mod vscode_fallbacks;
 
-/// A reusable binding for exactly one language metadata table.
+/// A theme bound to a language's token IDs by [`crate::Theme::prepare`].
+///
+/// Composition requires the same [`LanguageMetadata`] instance, even if
+/// another instance contains identical names. Documents with syntax must
+/// also match [`Self::syntax_mode`].
 pub struct PreparedTheme<'a> {
     metadata: &'a LanguageMetadata,
     pub(crate) base_style: Style,
@@ -44,7 +48,7 @@ impl std::fmt::Display for MetadataMismatch {
 impl std::error::Error for MetadataMismatch {}
 
 impl<'a> PreparedTheme<'a> {
-    /// Compose once, retaining the source and document style for both renderers.
+    /// Retain the source and base style alongside the spans for rendering.
     pub fn compose_document<'source>(
         &self,
         document: &crate::TokenizedDocument<'source>,
@@ -159,7 +163,6 @@ impl<'a> PreparedTheme<'a> {
         }
     }
 
-    /// The syntax representation requested by this theme.
     pub fn syntax_mode(&self) -> SyntaxMode {
         if self.vscode.is_some() {
             SyntaxMode::Vscode

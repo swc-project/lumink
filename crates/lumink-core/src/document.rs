@@ -1,5 +1,3 @@
-//! Order language output for composition and check the adapter contract in debug builds.
-
 #[cfg(debug_assertions)]
 mod validate;
 
@@ -10,7 +8,8 @@ use crate::{
     SyntaxMode, TokenStreams, VscodeSyntax,
 };
 
-/// Source-ordered streams tied to their original source and language metadata.
+/// Tokens in source order, tied to the input and vocabulary that produced
+/// them. Semantic tokens with the same start retain their emission order.
 #[derive(Debug)]
 pub struct TokenizedDocument<'source> {
     source: &'source str,
@@ -28,8 +27,7 @@ impl<'source> TokenizedDocument<'source> {
         self.metadata
     }
 
-    /// Report the requested mode even when a combined document has no semantic
-    /// tokens. Independent semantic export always reports SemanticOnly.
+    /// The requested mode. [`tokenize_semantic`] always reports [`Mode::SemanticOnly`].
     pub fn mode(&self) -> Mode {
         self.mode
     }
@@ -155,8 +153,8 @@ impl<E: Error + 'static> Error for TokenizeError<E> {
     }
 }
 
-/// Preserve Zed capture order and sort semantic tokens by start.
-/// See [`Language`] for output requirements.
+/// Use Zed captures when the mode requests syntax. To select another
+/// vocabulary, use [`tokenize_with_syntax`].
 pub fn tokenize<'source, L: Language + ?Sized>(
     language: &mut L,
     source: &'source str,
@@ -165,18 +163,9 @@ pub fn tokenize<'source, L: Language + ?Sized>(
     tokenize_with_syntax(language, source, mode, SyntaxMode::Zed)
 }
 
-/// Collect and order the semantic stream for a source document.
-///
-/// [`Language::collect_semantic_tokens`] defaults to [`Mode::SemanticOnly`] when
-/// the language advertises it and otherwise uses [`Mode::Combined`]. The document
-/// carries only semantic tokens, which can be a sparse editor overlay even for
-/// a language that supports only combined coloring.
-///
-/// # Errors
-///
-/// [`TokenizeError::Language`] wraps the original collection error, including
-/// failures while collecting combined syntax. With debug assertions enabled,
-/// the core reports adapter contract violations as [`TokenizeError::Invalid`].
+/// Export semantic tokens without applying a theme. See
+/// [`Language::collect_semantic_tokens`] for the fallback when the
+/// language collects syntax and semantics together.
 pub fn tokenize_semantic<'source, L: Language + ?Sized>(
     language: &mut L,
     source: &'source str,
@@ -186,7 +175,8 @@ pub fn tokenize_semantic<'source, L: Language + ?Sized>(
         .collect(language, source)
 }
 
-/// Select a syntax vocabulary. Semantic-only collection skips syntax.
+/// Use the theme's [`syntax mode`](crate::Theme::syntax_mode) when collecting
+/// tokens for composition. [`Mode::SemanticOnly`] ignores `syntax`.
 pub fn tokenize_with_syntax<'source, L: Language + ?Sized>(
     language: &mut L,
     source: &'source str,
@@ -198,8 +188,7 @@ pub fn tokenize_with_syntax<'source, L: Language + ?Sized>(
         .collect(language, source)
 }
 
-/// A request over one frozen language vocabulary. Both the public
-/// token functions and the highlighter construct documents through this path.
+/// The vocabulary must stay fixed between theme preparation and collection.
 pub(crate) struct Collection {
     metadata: &'static LanguageMetadata,
     request: Request,

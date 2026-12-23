@@ -1,5 +1,3 @@
-//! Syntax representations emitted alongside a language's semantic stream.
-
 mod builder;
 #[cfg(test)]
 mod tests;
@@ -10,7 +8,8 @@ pub use builder::{LayerBuilder, ScopeSequence, ScopeVocabulary, VscodeSyntaxBuil
 
 use crate::ByteRange;
 
-/// Select the syntax vocabulary for combined highlighting.
+/// The syntax vocabulary a theme expects for [`crate::Mode::SyntaxOnly`]
+/// and [`crate::Mode::Combined`].
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum SyntaxMode {
     #[default]
@@ -27,18 +26,9 @@ struct Prefix {
     depth: usize,
 }
 
-/// A borrowed TextMate scope stack. The leaf is the innermost scope.
-///
-/// # Traversal and cost
-///
-/// [`Self::leaf`], [`Self::parent`] and [`Self::len`] take constant time.
-/// [`Self::iter_rev`] follows parent links from innermost to outermost
-/// without allocating. A search can stop as soon as it finds a match.
-///
-/// For outermost-first TextMate output, [`Self::write_to`] copies the
-/// entire path into a reusable buffer. Exporting every run this way takes
-/// time proportional to the sum of the stack depths, even when runs share
-/// prefixes.
+/// A borrowed TextMate scope stack. [`Self::leaf`], [`Self::parent`], and
+/// [`Self::len`] take constant time. Use [`Self::iter_rev`] for a search
+/// that can stop before visiting the whole stack.
 #[derive(Clone, Copy)]
 pub struct ScopeStack<'a> {
     // Only the last node and its parent chain belong to this stack.
@@ -59,14 +49,13 @@ impl ScopeStack<'_> {
         self.nodes.is_empty()
     }
 
-    /// The innermost scope.
     #[inline]
     #[must_use]
     pub fn leaf(self) -> Option<&'static str> {
         self.nodes.last().map(|node| node.scope)
     }
 
-    /// Drop the innermost scope. The outermost scope has no parent.
+    /// The enclosing stack, or `None` at the outermost scope.
     #[must_use]
     pub fn parent(self) -> Option<Self> {
         let parent = self.nodes.last()?.parent;
@@ -85,15 +74,13 @@ impl ScopeStack<'_> {
         .map(|node| node.scope)
     }
 
-    /// Check for an exact scope name anywhere in the stack.
     #[must_use]
     pub fn contains(self, name: &str) -> bool {
         self.iter_rev().any(|scope| scope == name)
     }
 
-    /// Replace `out` with the scopes in TextMate order (outermost first).
-    /// Once the buffer has enough capacity, subsequent calls reuse its
-    /// storage. Each call still writes every scope in the stack.
+    /// Replace `out` with the scopes in TextMate order, outermost first.
+    /// Reusing the buffer saves allocations, but each call copies the full path.
     #[inline]
     pub fn write_to(self, out: &mut Vec<&'static str>) {
         out.resize(self.len(), "");
@@ -134,8 +121,7 @@ impl fmt::Debug for ScopeStack<'_> {
     }
 }
 
-/// Immutable, ordered, disjoint syntax runs built by [`VscodeSyntaxBuilder`].
-/// Equal prefixes share storage throughout the document.
+/// Disjoint TextMate runs in source order. Stacks share common prefixes.
 #[derive(Debug, Default)]
 pub struct VscodeSyntax {
     nodes: Vec<Prefix>,
@@ -150,8 +136,7 @@ impl VscodeSyntax {
         }
     }
 
-    /// Visit runs in source order. Borrowing each [`ScopeStack`] takes
-    /// constant time and leaves its scope names in the shared prefix tree.
+    /// Each run borrows its [`ScopeStack`] in constant time.
     ///
     /// ```
     /// use lumink_core::{ByteRange, VscodeSyntaxBuilder};

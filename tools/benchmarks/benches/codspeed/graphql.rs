@@ -1,5 +1,3 @@
-//! CodSpeed wall time of the Graphql adapter on the corpus.
-
 mod support;
 
 use criterion::{Criterion, criterion_group, criterion_main};

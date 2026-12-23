@@ -45,7 +45,7 @@ enum Kind {
     KeywordFunction,
     KeywordDirective,
     Module,
-    // Capture 35 is reserved for function.macro in the Zed vocabulary.
+    // Leave a slot for `function.macro` in the Zed vocabulary.
     Namespace = 36,
     Documentation,
 }

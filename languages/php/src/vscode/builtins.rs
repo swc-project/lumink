@@ -1,6 +1,4 @@
-//! Builtin name families from VS Code's PHP grammar, resolved before runtime.
-// Source: microsoft/vscode c4453f8ea430795f941c1b2ff6c9321135a74a02,
-// extensions/php/syntaxes/php.tmLanguage.json (support and class-builtin).
+//! Built-in name groups from the VS Code PHP grammar.
 
 use super::{Scopes, scopes};
 

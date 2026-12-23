@@ -54,8 +54,7 @@ impl SemanticStyles {
     }
 }
 
-/// A cursor over ordered semantic tokens. Nonoverlapping tokens need only a
-/// forward scan. Overlaps use later starts, shorter ranges then later emission.
+/// Disjoint tokens need only a forward scan. The heap tracks overlaps.
 pub(super) struct Overlay<'a> {
     tokens: &'a [SemanticToken],
     cursor: usize,

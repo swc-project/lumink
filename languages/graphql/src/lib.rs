@@ -1,7 +1,4 @@
-//! Syntax-only GraphQL highlighting for executable documents and SDL.
-//!
-//! [`Graphql`] streams byte-ranged syntax events directly into Zed captures
-//! or VS Code scope stacks. Semantic tokens and schema resolution are unsupported.
+//! Syntax highlighting for GraphQL operations and schema definitions.
 
 use lumink_core::{Language, LanguageMetadata, Legend, Mode, SemanticToken, TokenStreams};
 use swc_next_graphql_parser as parser;
@@ -22,11 +19,11 @@ static METADATA: LanguageMetadata = LanguageMetadata::new(
     &[Mode::SyntaxOnly, Mode::Combined],
 );
 
-/// GraphQL queries, mutations, subscriptions, fragments and schema definitions.
+/// Highlight a document without resolving a schema. The combined mode
+/// produces syntax alone. Semantic token export is unsupported.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct Graphql;
 
-/// An unsupported request, source-size failure or invalid syntax projection.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum GraphqlError {
     SourceTooLarge,

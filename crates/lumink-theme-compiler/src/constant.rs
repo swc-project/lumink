@@ -1,12 +1,5 @@
-//! Compile native theme JSON during Rust constant evaluation.
-//!
-//! [`layout`] sizes the output and scratch arrays from the source. [`compile`]
-//! uses only those arrays, without heap allocation or a build script. Native
-//! source objects must have unique keys; repeated keys are rejected rather than
-//! silently replacing an earlier definition.
-//!
-//! This prototype accepts Zed syntax. TextMate syntax remains available through
-//! the existing source compiler.
+//! Compile a Zed theme during constant evaluation. Use [`layout`] to size
+//! the output and scratch arrays for [`compile`]. Object keys must be unique.
 
 use lumink_core::{ColorPatch, Selector, StylePatch, validate_syntax_selector};
 
@@ -52,16 +45,14 @@ pub const fn layout(source: &str) -> Layout {
     read_theme(source, &mut workspace).layout
 }
 
-/// Compile native theme JSON to an exactly sized `.lumink` array.
-///
-/// Supply all three capacities from [`layout`] for this same source. Zed syntax
-/// is sorted by decoded name; semantic rules retain their source order.
+/// Compile a theme with the capacities returned by [`layout`] for the
+/// same source. Syntax keys are sorted by decoded name. Semantic rules
+/// keep their original order.
 ///
 /// # Panics
 ///
-/// Panics on malformed source, invalid or repeated selectors, or capacities
-/// that do not match the source. Use a constant initializer to report invalid
-/// checked-in sources as Rust compilation errors.
+/// Panics on malformed input, invalid or repeated selectors, or a layout
+/// mismatch. In a `const` initializer these errors surface at compile time.
 ///
 /// ```compile_fail
 /// use lumink_theme_compiler::constant::{self, Layout};

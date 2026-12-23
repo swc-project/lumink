@@ -1,9 +1,5 @@
-//! Single-file Lua highlighting.
-//!
-//! [Lua] projects syntax into the selected editor vocabulary and resolves
-//! names only when requested. Annotations are enabled by default.
-//! Use [lumink_parser_lua] directly for Lua and LuaJIT syntax events, and
-//! [lumink_parser_lua::doc] for annotation syntax.
+//! Single-file highlighting for Lua and LuaJIT. Use [`lumink_parser_lua`]
+//! for syntax events and [`lumink_parser_lua::doc`] for annotation events.
 
 use lumink_core::{Language, LanguageMetadata, Mode, SyntaxMode, TokenStreams};
 
@@ -22,13 +18,9 @@ static METADATA: LanguageMetadata = LanguageMetadata {
 
 pub use lumink_parser_lua::LuaVersion;
 
-/// Single-file Lua highlighting with selected standard-library declaration facts.
-///
-/// Defaults to Lua 5.5. Use [Lua::new] to select a different [LuaVersion].
-/// LuaCATS and EmmyLua annotations are enabled by default. Syntax uses only
-/// the written roles. Semantic modes also follow local bindings, explicit
-/// parameter and result types, and callable members within this file.
-/// Generic instantiation and overload selection are outside this analysis.
+/// Semantic coloring follows local bindings, explicit type annotations,
+/// and callable members within the file. It does not instantiate generics
+/// or select overloads. Use [`Self::new`] to choose a dialect.
 #[derive(Clone, Copy, Debug)]
 pub struct Lua {
     version: LuaVersion,
@@ -50,11 +42,9 @@ impl Lua {
         }
     }
 
-    /// Enable or disable parsing of LuaCATS and EmmyLua annotations in all modes.
-    ///
-    /// With annotations disabled, short and long comments keep ordinary Lua
-    /// comment scopes. Tags and types produce no extra syntax or semantic
-    /// tokens and cannot influence the types of Lua bindings.
+    /// LuaCATS and EmmyLua annotations are enabled by default. Disable them
+    /// to treat annotations as ordinary comments in every mode and exclude
+    /// them from name and type resolution.
     ///
     /// ```
     /// use lumink_language_lua::{Lua, LuaVersion};

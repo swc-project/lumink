@@ -32,8 +32,7 @@ pub enum Field {
     Method,
 }
 
-/// A contiguous list of names in the original token stream, including any
-/// intervening commas and comments. No strings or per-list allocations.
+/// A token range covering the names, including intervening commas and comments.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Names {
     pub first: TokenId,

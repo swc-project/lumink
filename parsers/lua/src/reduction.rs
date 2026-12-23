@@ -1,6 +1,6 @@
-//! Optional postfix facts for name and value resolution.
-//! A prefix is parsed once. Its final suffix distinguishes a call
-//! statement from an assignment. Reductions can refer to earlier spans.
+//! Postfix events for resolving names and values. A reduction may refer
+//! to an earlier span because the final suffix determines whether a
+//! statement is a call or an assignment.
 
 use crate::{Span, TokenKind};
 

@@ -1,4 +1,9 @@
-//! Native token streams, theme composition, rendering, and LSP encoding.
+//! Syntax and semantic highlighting for UTF-8 source text.
+//!
+//! Use [`Highlighter`] to reuse a theme across documents. To apply several
+//! themes to the same tokens, call [`tokenize_with_syntax`] once per syntax
+//! vocabulary and [`compose`] for each theme. For LSP output, pass the
+//! result of [`tokenize_semantic`] to [`encode_semantic_tokens`].
 
 mod compose;
 mod document;

@@ -1,5 +1,5 @@
-//! Collect names, lexical scopes and links to explicit types from parser events.
-//! Resolve after the last declaration to allow forward references.
+//! Defer name resolution until all declarations are known so a use can
+//! precede its declaration.
 
 use std::collections::HashMap;
 

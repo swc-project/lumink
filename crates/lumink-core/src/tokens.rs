@@ -1,8 +1,4 @@
-//! Raw capture and semantic streams in absolute UTF-8 coordinates.
-
-/// A half-open range of bytes in the original UTF-8 source.
-///
-/// Construct a range with `ByteRange { start, end }` or `ByteRange::from(start..end)`.
+/// A half-open range of UTF-8 byte offsets in the original source.
 pub type ByteRange = std::range::Range<u32>;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash)]
@@ -17,6 +13,8 @@ pub struct Capture {
     pub kind: CaptureId,
 }
 
+/// When semantic tokens overlap, the latest start wins. Ties favor the
+/// shorter range, then the token emitted last.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct SemanticToken {
     pub range: ByteRange,
@@ -24,10 +22,10 @@ pub struct SemanticToken {
     pub modifiers: u32,
 }
 
-/// Select which kinds of highlighting the language should compute.
+/// Which token streams to collect for coloring.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum Mode {
-    /// Collect only syntax, without running semantic analysis.
+    /// Skip semantic analysis and return an empty semantic stream.
     #[default]
     SyntaxOnly,
     /// Use syntax as the base and overlay semantic styles.
@@ -36,19 +34,17 @@ pub enum Mode {
     SemanticOnly,
 }
 
-/// Unvalidated streams over the exact source passed to the language. Empty
-/// vectors are valid. Both syntax vocabularies require an empty semantic
-/// stream in [`Mode::SyntaxOnly`]. A combined document may also have no
-/// semantic tokens, so callers should use [`crate::TokenizedDocument::mode`].
+/// Raw output from a [`crate::Language`]. Even in [`Mode::Combined`] the
+/// semantic stream can be empty. Check [`crate::TokenizedDocument::mode`]
+/// to distinguish it from syntax-only output.
 #[derive(Debug)]
 pub enum TokenStreams {
     Zed {
-        /// Ordered by increasing start, then decreasing end. Equal ranges
-        /// retain their emission order during composition.
+        /// See [`crate::Language::collect_tokens`] for ordering and precedence.
         captures: Vec<Capture>,
         semantic: Vec<SemanticToken>,
     },
-    /// Native parser-produced TextMate scope stacks.
+    /// TextMate scope stacks in source order.
     Vscode {
         syntax: crate::VscodeSyntax,
         semantic: Vec<SemanticToken>,
@@ -59,7 +55,6 @@ pub enum TokenStreams {
 }
 
 impl TokenStreams {
-    /// Keep the absolute semantic stream, dropping any syntax output.
     pub fn into_semantic_tokens(self) -> Vec<SemanticToken> {
         match self {
             Self::Zed { semantic, .. }

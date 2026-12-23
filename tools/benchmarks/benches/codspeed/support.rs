@@ -1,13 +1,11 @@
-//! Criterion cases for CodSpeed. They time the same operations as wall_time.
+//! Run the same highlighting operations under Criterion and CodSpeed.
 
-// These targets read the embedded inputs, not the input cache.
 #[allow(dead_code)]
 #[path = "../../corpus.rs"]
 mod corpus;
 #[path = "../support/pipeline.rs"]
 mod pipeline;
 
-// `INPUTS` gives the source of each sample. The build script embeds it.
 include!(concat!(env!("OUT_DIR"), "/inputs.rs"));
 
 use criterion::{BenchmarkId, Criterion, Throughput};
@@ -21,16 +19,12 @@ pub fn config() -> Criterion {
         .measurement_time(Duration::from_secs(2))
 }
 
-/// Measures the small, medium and large samples of one corpus language.
-///
-/// CodSpeed shows only the last `::` segment in GitHub reports. Passing the
-/// architecture as a parameter keeps the full case name visible as
-/// `<language>/<size>/<operation>[<arch>]`.
+/// Pass the architecture as a parameter so the report retains the
+/// language, sample size, and operation in the case name.
 pub fn bench<L: Language + Default>(c: &mut Criterion, language: &str)
 where
     L::Error: Debug,
 {
-    // The corpus tests check the same profile for each adapter.
     let metadata = L::default().metadata();
     let semantic =
         metadata.modes.contains(&Mode::SemanticOnly) && !metadata.legend.token_types.is_empty();

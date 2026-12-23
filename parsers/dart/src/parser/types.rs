@@ -1,6 +1,6 @@
 // Portions copyright (c) 2018, the Dart project authors. All rights reserved.
 // Adapted under the BSD-style license in licenses/LICENSE-DART-BSD-3-Clause.txt.
-// See THIRD_PARTY_NOTICES.md for the pinned SDK sources and changes.
+// See THIRD_PARTY_NOTICES.md for attribution and adaptations.
 
 //! Type lookahead follows precomputed group links. Only a recognized
 //! declaration or expression suffix commits a candidate '<...>' to a type.

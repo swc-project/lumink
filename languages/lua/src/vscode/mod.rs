@@ -1,7 +1,5 @@
-//! Syntax projection of VS Code's bundled Lua scopes.
-//!
-//! Function headers and declarations supply context; original parser tokens
-//! supply lexical leaves. Production never loads or interprets a grammar.
+//! Function headers and declarations provide the enclosing scopes for
+//! each token, including those inside an incomplete function.
 
 mod comments;
 mod events;

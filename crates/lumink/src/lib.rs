@@ -1,10 +1,7 @@
-//! Highlight source code with your choice of language and theme.
+//! Highlight source code with a language and a theme.
 //!
-//! [`Highlighter::new`] uses syntax alone. Opt into semantic coloring with
-//! [`Highlighter::with_mode`] and [`Mode::Combined`]. Each registered embedded
-//! language selects its own mode.
-//!
-//! With the default features, you can render a Go snippet in a terminal:
+//! [`Highlighter::new`] highlights syntax by default. Use
+//! [`Highlighter::with_mode`] with [`Mode::Combined`] to add semantic colors.
 //!
 //! ```
 //! # #[cfg(all(feature = "go", feature = "builtin_themes"))]
@@ -20,8 +17,9 @@
 //! # fn main() {}
 //! ```
 //!
-//! To share Rust analysis across fenced blocks, register one session per
-//! Markdown document. Each block still replaces the entire virtual file.
+//! Each language in an [`EmbeddedHighlighter`] can use its own mode. The
+//! Rust fences below share a session, but each fence replaces the virtual
+//! file, so declarations stay local to the block.
 //!
 //! ```
 //! # #[cfg(all(feature = "markdown", feature = "rust", feature = "builtin_themes"))]

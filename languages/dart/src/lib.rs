@@ -1,17 +1,5 @@
-//! Dart highlighting with syntax events and optional single-file bindings.
-//! Use [`lumink_parser_dart`] directly for source spans and syntax events.
-//!
-//! [`Dart`] supports Zed captures and VS Code TextMate scope stacks. Both
-//! projections use the same syntax facts. Only Combined and SemanticOnly
-//! collect declarations and resolve names. Explicit local types can identify
-//! method tear-offs and enum shorthand in initializers. Metadata targets and
-//! forwarded constructor parameters use the same member scopes.
-//! Common `dart:core` classes and the `override`
-//! and `pragma` annotations are recognized without an SDK or project index.
-//!
-//! Member lookup is bounded and follows only unprefixed local `extends`
-//! clauses. Imported libraries, mixin application and inferred receiver
-//! types are outside the scope of this highlighter.
+//! Single-file Dart highlighting. Use [`parser`] directly for syntax events
+//! and source spans.
 
 use lumink_core::{InvalidOutput, Language, LanguageMetadata, Mode, SyntaxMode, TokenStreams};
 pub use lumink_parser_dart as parser;
@@ -27,7 +15,9 @@ static METADATA: LanguageMetadata = LanguageMetadata::new(
     &[Mode::SyntaxOnly, Mode::Combined, Mode::SemanticOnly],
 );
 
-/// A stateless highlighter. Binding state belongs to one compilation unit.
+/// Resolve names within one compilation unit, including selected `dart:core`
+/// names. Member lookup follows explicit local types and unprefixed `extends`
+/// clauses. Imports, mixins, and inferred receiver types are outside its scope.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Dart;
 

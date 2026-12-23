@@ -1,7 +1,5 @@
-//! Single-file Go highlighting.
-//!
-//! [`Go`] resolves declarations and projects syntax into the selected editor
-//! vocabulary. Use [`lumink_parser_go`] directly for source spans and syntax events.
+//! Single-file Go highlighting. Use [`lumink_parser_go`] directly for syntax
+//! events and source spans.
 
 use lumink_core::{Language, LanguageMetadata, Mode, SyntaxMode, TokenStreams};
 
@@ -19,11 +17,8 @@ static METADATA: LanguageMetadata = LanguageMetadata {
     semantic_fallbacks: semantic::FALLBACKS,
 };
 
-/// A Go source highlighter. Each request owns its parser and scope tables.
-///
-/// The event parser handles method type parameters and generic receivers.
-/// Incomplete statements and declarations receive lexical highlighting.
-/// Binding analysis continues for the remaining complete productions.
+/// Incomplete declarations keep their lexical highlighting. Name resolution
+/// continues in the parts of the file that parsed successfully.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Go;
 

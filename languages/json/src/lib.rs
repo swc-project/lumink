@@ -1,4 +1,5 @@
-//! Recovering JSON and JSONC highlighting in original UTF-8 coordinates.
+//! Syntax highlighting for [`Json`] and [`Jsonc`]. Both recover from
+//! incomplete input and produce an empty semantic stream.
 
 mod vscode;
 mod zed;
@@ -10,7 +11,6 @@ use swc_next_json_parser::{
     Error, ErrorKind, Event, EventKind, ParseOptions, Sink, Span, parse_with,
 };
 
-/// JSON syntax highlighting.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Json;
 
@@ -80,8 +80,8 @@ trait Projection {
     fn finish(self) -> Result<TokenStreams, InvalidOutput>;
 }
 
-/// The parser reports escapes before the enclosing string. Reuse one buffer
-/// across strings so each projection can emit parents before their children.
+/// Buffer escapes until the enclosing string arrives so each projection
+/// can emit the parent before its children.
 struct Events<P> {
     projection: P,
     escapes: Vec<Escape>,

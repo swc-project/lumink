@@ -1,5 +1,5 @@
-//! Six independently optional style fields, merged one field at a time.
-
+/// Resolved colors use RGBA byte order. A flag set to `Some(false)`
+/// explicitly disables the attribute.
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct Style {
@@ -11,7 +11,8 @@ pub struct Style {
     pub strikethrough: Option<bool>,
 }
 
-/// A theme color can inherit the layer below or explicitly restore the document color.
+/// [`Self::Inherit`] keeps the underlying color. [`Self::Document`] resets
+/// it to the document color even when a lower rule set a different one.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum ColorPatch {
     #[default]

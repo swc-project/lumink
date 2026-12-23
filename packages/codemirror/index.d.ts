@@ -2,7 +2,7 @@ import type { DecorationSet } from "@codemirror/view";
 
 type Rgba = readonly [number, number, number, number];
 
-/** Serialize the UTF-8 byte spans from Lumink's `highlight_overlay` with serde. */
+/** A half-open UTF-8 byte range. Each RGBA channel is a byte. */
 export interface StyledSpan {
   range: { start: number; end: number };
   style: {
@@ -15,5 +15,9 @@ export interface StyledSpan {
   };
 }
 
-/** Pass the exact source and ordered, non-overlapping spans. Uses CodeMirror's default line splitting. */
+/**
+ * Pass the exact text Lumink analyzed, including its original line endings.
+ * Spans must be disjoint and in source order. Position conversion assumes
+ * CodeMirror's default line splitting.
+ */
 export function renderCodeMirror(source: string, spans: Iterable<StyledSpan>): DecorationSet;

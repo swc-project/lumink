@@ -14,9 +14,7 @@ pub use ids::{ScopeSequence, ScopeVocabulary};
 
 type LayerScopes = &'static [&'static str];
 
-/// Assemble VS Code scope stacks from static slices of scope names.
-///
-/// See [`LayerBuilder`] for the ordering contract and construction methods.
+/// A [`LayerBuilder`] for static slices of TextMate scope names.
 pub type VscodeSyntaxBuilder = LayerBuilder<LayerScopes>;
 
 // Keep the vocabulary in the builder's type. Erase it on insertion so every
@@ -64,18 +62,12 @@ impl<K> Layer<K> {
     }
 }
 
-/// Assemble parser-owned context and token layers into complete scope stacks.
+/// Build TextMate stacks from nested layers and exact runs. Use
+/// [`VscodeSyntaxBuilder`] for strings or [`ScopeSequence`] for typed IDs.
 ///
-/// Use [`VscodeSyntaxBuilder`] for static strings or
-/// [`ScopeSequence`] for a vocabulary compiled by a language adapter.
-///
-/// Supply layers in source order, parents before children. Siblings must be
-/// disjoint. Equal ranges nest in registration order. Scope names within
-/// each layer or exact run go from outermost to innermost.
-///
-/// Exact runs form a separate ordered stream and can be supplied before,
-/// between or after the layers. They override every layer on their range.
-/// Include a root layer over the source for full coverage.
+/// List scopes from outermost to innermost. Include a root layer for
+/// full coverage. Layers and exact runs have independent ordering, so
+/// you can interleave [`Self::push_layer`] and [`Self::push_run`] calls.
 #[expect(
     private_bounds,
     reason = "only static slices and typed scope IDs are valid layer keys"
@@ -118,15 +110,14 @@ impl<S: LayerKey> LayerBuilder<S> {
         Self::default()
     }
 
-    /// Reserve space for at least `additional` more calls to [`Self::push_layer`].
-    /// Use this when the parser already knows the approximate token count.
+    /// Reserve space for `additional` layers when the parser knows the token count.
     pub fn reserve_layers(&mut self, additional: usize) {
         self.layers.reserve_exact(additional);
     }
 
-    /// Register one region. Empty ranges and scope lists have no effect.
-    /// Starts must be nondecreasing. At a shared start, register the longest
-    /// range first. Overlapping ranges must nest, including across line breaks.
+    /// Add layers in source order, parents first. Overlapping ranges must
+    /// nest. Equal ranges nest in insertion order. Empty ranges and empty
+    /// scope lists have no effect.
     #[inline]
     pub fn push_layer(&mut self, range: ByteRange, scopes: S) {
         if let Some(layer) = Layer::new(range, scopes) {
@@ -174,12 +165,10 @@ impl<S: LayerKey> LayerBuilder<S> {
         runs.table.push(runs.prefix, range, suffix);
     }
 
-    /// Supply an exact run for a recurring parser context.
-    ///
-    /// Each pair of zero-based depth and key (such as the opening node's
-    /// index) must identify one stack within this builder. A sibling replaces
-    /// the cached entry at its depth. The closure runs only on a cache miss.
-    /// The same range requirements apply as for [`Self::push_run`].
+    /// Reuse an exact stack for a recurring parser context. Each pair of
+    /// `depth` and `key` must identify one stack. A sibling can evict the
+    /// entry at its depth, so `scopes` may run again for the same key.
+    /// The range must satisfy [`Self::push_run`].
     #[inline]
     pub fn push_run_in_context<'a>(
         &mut self,
@@ -220,10 +209,9 @@ impl<S: LayerKey> LayerBuilder<S> {
         Ok(())
     }
 
-    /// Emit disjoint runs, excluding physical CR/LF as TextMate does.
-    /// The source length must fit u32 and all ranges must lie on UTF-8
-    /// boundaries within it. With debug assertions enabled, this reports
-    /// invalid layers, exact runs, and overlaps as [`InvalidOutput`].
+    /// Emit disjoint runs that exclude carriage returns and line feeds.
+    /// The source length must fit in `u32` and all offsets must fall on UTF-8
+    /// boundaries. Debug builds check these and the ordering requirements.
     pub fn finish(self, source: &str) -> Result<VscodeSyntax, InvalidOutput> {
         #[cfg(debug_assertions)]
         self.validate(source)?;

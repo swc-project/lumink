@@ -1,8 +1,5 @@
-//! Parser contexts and lexical leaves for the bundled VS Code Go scopes.
-//!
-//! The parser identifies declarations, types, parameters and expressions.
-//! Original lexer ranges preserve comments, whitespace and literal spelling.
-//! No TextMate grammar is interpreted or loaded during highlighting.
+//! Parser events supply the enclosing scopes. Lexer ranges preserve the
+//! original spelling of comments and literals.
 
 mod lexical;
 mod roles;

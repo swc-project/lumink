@@ -1,8 +1,5 @@
-//! LuaLS-compatible single-file name, member, and documentation roles.
-//!
-//! The vocabulary is the actual LuaLS 3.19.2 initialize legend, including its
-//! `global` extension. Lexical tokens stay in the syntax stream, as in LuaLS's
-//! default `semantic.keyword = false` configuration.
+//! The semantic stream distinguishes global names from locals. Keywords
+//! stay in the syntax stream so themes can style them independently.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 

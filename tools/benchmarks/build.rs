@@ -1,8 +1,5 @@
-//! Embed the corpus in the CodSpeed benchmarks.
-//!
-//! CI builds these benchmarks on one machine and runs them on another, so they
-//! cannot read the input cache at run time. Other targets read the cache and
-//! build without it.
+//! Embed CodSpeed inputs so the runner can execute the binaries on a
+//! different machine without the build machine's corpus cache.
 
 mod input_path;
 

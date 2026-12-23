@@ -1,7 +1,5 @@
-//! Native projection of a measured subset of VS Code's TypeScript grammar.
-//!
-//! AST nodes supply structural parent scopes; original parser tokens supply
-//! lexical leaves. This module does not interpret or execute a TextMate grammar.
+//! AST nodes provide the enclosing TextMate scopes. Parser tokens preserve
+//! the original spelling and boundaries of the leaves.
 
 mod jsx;
 mod lexical;
