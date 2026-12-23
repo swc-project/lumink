@@ -6,7 +6,7 @@ use crate::walk::Pass;
 
 use lumink_core::{Capture, CaptureId};
 use swc_next_ecma_ast::{
-    Ast, CallExpression, Comment, Expr, ExprData, GetSpan, ImportDeclaration,
+    Ast, CallExpression, Expr, ExprData, GetSpan, ImportDeclaration,
     ImportDeclarationSpecifierData, ImportOrExportKind, MethodDefinitionKind, NodeKindData,
     PropertyKey, Span, SubRange, TsLiteralData, TsMappedTypeModifier, TsQualifiedName,
     TsQualifiedNameLeftData, TsType, TsTypeName, TsTypeNameData, TsTypeQueryExprNameData,
@@ -112,7 +112,6 @@ impl<'a, 'ast> SyntaxCollector for Collector<'a, 'ast> {
             captures,
             contextual: self.contextual,
             next_context: 0,
-            comments: self.ast.comments(),
         }
     }
 }
@@ -126,19 +125,9 @@ pub(super) struct Projection<'a, 'ast> {
     captures: Vec<Capture>,
     contextual: Vec<Capture>,
     next_context: usize,
-    comments: &'a [Comment],
 }
 
 impl Projection<'_, '_> {
-    fn comments_before(&mut self, start: u32) {
-        while let Some((comment, rest)) = self.comments.split_first()
-            && comment.span.start <= start
-        {
-            self.comments = rest;
-            self.emit(comment.span, CaptureKind::Comment);
-        }
-    }
-
     fn emit(&mut self, span: Span, kind: CaptureKind) {
         if span.start >= span.end {
             return;
@@ -163,9 +152,12 @@ impl TokenProjection for Projection<'_, '_> {
         }
     }
 
+    fn comment(&mut self, span: Span) {
+        self.emit(span, CaptureKind::Comment);
+    }
+
     fn token(&mut self, index: usize, token: Token, builtin_undefined: bool) {
         let span = token.span();
-        self.comments_before(span.start);
         match token.tag() {
             TokenTag::TemplateHead | TokenTag::TemplateMiddle | TokenTag::TemplateTail => {
                 template_segment(self, self.ast.source(), span, token.tag());
@@ -194,7 +186,6 @@ impl TokenProjection for Projection<'_, '_> {
     }
 
     fn finish(mut self) -> Self::Output {
-        self.comments_before(u32::MAX);
         self.captures
             .extend_from_slice(&self.contextual[self.next_context..]);
         self.captures

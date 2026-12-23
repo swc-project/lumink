@@ -12,5 +12,4 @@ mod type_view;
 mod tests;
 
 pub(super) use analysis::Analysis;
-pub(super) use facts::OccurrenceProvenance;
-pub(super) use tokens::{LEGEND, OccurrenceCursor, semantic_token};
+pub(super) use tokens::{LEGEND, OccurrenceCursor};

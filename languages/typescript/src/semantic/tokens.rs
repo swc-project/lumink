@@ -48,7 +48,19 @@ impl OccurrenceCursor {
         }
     }
 
-    pub(crate) fn take_for_token(&mut self, token: Token) -> Option<Occurrence> {
+    /// Return whether syntax should color this name as the builtin `undefined`.
+    #[inline(always)]
+    pub(crate) fn emit(&mut self, token: Token, output: &mut Vec<SemanticToken>) -> bool {
+        let Some(fact) = self.take_for_token(token) else {
+            return false;
+        };
+        if let Some(token) = semantic_token(fact) {
+            output.push(token);
+        }
+        fact.provenance == OccurrenceProvenance::BuiltinUndefined
+    }
+
+    fn take_for_token(&mut self, token: Token) -> Option<Occurrence> {
         let tag = token.tag();
         if !tag.is_identifier_like()
             && !matches!(tag, TokenTag::PrivateIdentifier | TokenTag::JsxIdentifier)
@@ -73,7 +85,7 @@ impl OccurrenceCursor {
     }
 }
 
-pub(crate) fn semantic_token(fact: Occurrence) -> Option<SemanticToken> {
+fn semantic_token(fact: Occurrence) -> Option<SemanticToken> {
     if matches!(
         fact.provenance,
         OccurrenceProvenance::Unresolved | OccurrenceProvenance::BuiltinUndefined

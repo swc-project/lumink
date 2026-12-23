@@ -18,6 +18,7 @@ mod ast;
 mod collect;
 mod input;
 mod jsx;
+mod recovery;
 mod semantic;
 mod semantic_scope_defaults;
 mod syntax;

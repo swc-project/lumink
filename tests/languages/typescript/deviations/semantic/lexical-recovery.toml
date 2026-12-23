@@ -1,5 +1,5 @@
-kind = "pending"
-reason = "Check why ambiguous JSX tags and generic arrows suppress even the bindings declared before them."
+kind = "limitation"
+reason = "When SWC discards the program body, lexical recovery cannot resolve bindings, even for declarations before the error."
 
 [[cases]]
 input = "upstream/tsxGenericArrowFunctionParsing.tsx"

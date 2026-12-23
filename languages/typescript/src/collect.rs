@@ -2,12 +2,18 @@
 
 use lumink_core::{Mode, SemanticToken, SyntaxMode, TokenStreams};
 use swc_next_allocator::Allocator;
-use swc_next_ecma_ast::AstCtx;
-use swc_next_ecma_parser::{Parser, Token, TokenParserConfig};
+use swc_next_ecma_ast::{Comment, Span};
+use swc_next_ecma_parser::{ParseReturn, Parser, Token, TokenParserConfig};
 use swc_next_ecma_semantic::AnalyzeOptions;
 
 use crate::input::Profile;
-use crate::{TypeScriptError, semantic, syntax, vscode, walk};
+use crate::{TypeScriptError, recovery, semantic, syntax, vscode, walk};
+
+enum Analysis {
+    Lexical(Vec<Comment>),
+    Syntax,
+    Combined { builtins: bool },
+}
 
 pub(super) fn collect_token_streams(
     source: &str,
@@ -18,23 +24,36 @@ pub(super) fn collect_token_streams(
 ) -> Result<TokenStreams, TypeScriptError> {
     u32::try_from(source.len()).map_err(|_| TypeScriptError::SourceTooLarge)?;
     let allocator = Allocator::default();
-    let parsed = Parser::init(&allocator, source, profile.options(), TokenParserConfig).parse();
-    let context = &parsed.ast;
-    let ast = crate::ast::read(context);
-    let tokens = &parsed.tokens;
-    Ok(match (mode, syntax) {
-        (Mode::SemanticOnly, _) => {
-            let (semantic, ()) = collect(context, tokens, mode, builtins, ());
-            TokenStreams::SemanticOnly { semantic }
+    let mut parsed = Parser::init(&allocator, source, profile.options(), TokenParserConfig).parse();
+    let aborted = recovery::aborted(&parsed);
+    if mode == Mode::SemanticOnly {
+        let mut semantic = Vec::new();
+        if !aborted {
+            let (mut occurrences, ()) = analyze(&parsed, builtins, ());
+            for &token in &parsed.tokens {
+                occurrences.emit(token, &mut semantic);
+            }
         }
-        (_, SyntaxMode::Zed) => {
+        return Ok(TokenStreams::SemanticOnly { semantic });
+    }
+    let analysis = if aborted {
+        Analysis::Lexical(recovery::resume(&allocator, &mut parsed))
+    } else if mode == Mode::SyntaxOnly {
+        Analysis::Syntax
+    } else {
+        Analysis::Combined { builtins }
+    };
+    let ast = crate::ast::read(&parsed.ast);
+    let tokens = &parsed.tokens;
+    Ok(match syntax {
+        SyntaxMode::Zed => {
             let collector = syntax::Collector::new(ast, tokens);
-            let (semantic, captures) = collect(context, tokens, mode, builtins, collector);
+            let (semantic, captures) = collect(&parsed, analysis, collector);
             TokenStreams::Zed { captures, semantic }
         }
-        (_, SyntaxMode::Vscode) => {
+        SyntaxMode::Vscode => {
             let collector = vscode::Collector::new(ast, tokens, profile);
-            let (semantic, syntax) = collect(context, tokens, mode, builtins, collector);
+            let (semantic, syntax) = collect(&parsed, analysis, collector);
             TokenStreams::Vscode {
                 syntax: syntax.map_err(TypeScriptError::Syntax)?,
                 semantic,
@@ -44,65 +63,87 @@ pub(super) fn collect_token_streams(
 }
 
 fn collect<P: TokenProjection>(
-    context: &AstCtx<'_>,
-    tokens: &[Token],
-    mode: Mode,
-    builtins: bool,
+    parsed: &ParseReturn<'_>,
+    analysis: Analysis,
     mut syntax: impl SyntaxCollector<Projection = P>,
 ) -> (Vec<SemanticToken>, P::Output) {
-    if mode == Mode::SyntaxOnly {
-        walk::collect(crate::ast::read(context), &mut syntax);
-        let mut projection = syntax.into_projection();
-        projection.begin_tokens();
-        for (index, &token) in tokens.iter().enumerate() {
-            // Only binding can distinguish the builtin undefined from a local.
-            projection.token(index, token, false);
+    let context = &parsed.ast;
+    let tokens = &parsed.tokens;
+    let mut semantic = Vec::new();
+    let output = match analysis {
+        Analysis::Lexical(comments) => {
+            syntax.lexical_literals(tokens);
+            project(syntax.into_projection(), tokens, &comments, |_| false)
         }
-        return (Vec::new(), projection.finish());
-    }
-
-    let (occurrences, mut syntax) = {
-        let binding = swc_next_ecma_semantic::analyze(context, AnalyzeOptions::default()).semantic;
-        let ast = crate::ast::read(binding.ctx());
-        let mut passes = (
-            semantic::Analysis::new(ast, binding.semantic(), builtins),
-            syntax,
-        );
-        walk::collect(ast, &mut passes);
-        let (analysis, syntax) = passes;
-        let syntax = syntax.into_projection();
-        // Consume inference state before materializing output. SWC binding data
-        // belongs to the parser arena and remains alive with that arena.
-        (analysis.into_occurrences(), syntax)
+        Analysis::Syntax => {
+            walk::collect(crate::ast::read(context), &mut syntax);
+            let syntax = syntax.into_projection();
+            project(syntax, tokens, context.comments(), |_| false)
+        }
+        Analysis::Combined { builtins } => {
+            let (mut occurrences, syntax) = analyze(parsed, builtins, syntax);
+            project(syntax, tokens, context.comments(), |token| {
+                occurrences.emit(token, &mut semantic)
+            })
+        }
     };
-    let mut occurrences = semantic::OccurrenceCursor::new(occurrences);
-    let mut semantic_tokens = Vec::new();
+    (semantic, output)
+}
+
+fn analyze<S: SyntaxCollector>(
+    parsed: &ParseReturn<'_>,
+    builtins: bool,
+    syntax: S,
+) -> (semantic::OccurrenceCursor, S::Projection) {
+    let binding = swc_next_ecma_semantic::analyze(&parsed.ast, AnalyzeOptions::default()).semantic;
+    let ast = crate::ast::read(binding.ctx());
+    let mut passes = (
+        semantic::Analysis::new(ast, binding.semantic(), builtins),
+        syntax,
+    );
+    walk::collect(ast, &mut passes);
+    let (analysis, syntax) = passes;
+    let syntax = syntax.into_projection();
+    let occurrences = semantic::OccurrenceCursor::new(analysis.into_occurrences());
+    (occurrences, syntax)
+}
+
+fn project<P: TokenProjection>(
+    mut syntax: P,
+    tokens: &[Token],
+    mut comments: &[Comment],
+    mut emit_semantic: impl FnMut(Token) -> bool,
+) -> P::Output {
     syntax.begin_tokens();
     for (index, &token) in tokens.iter().enumerate() {
-        let mut builtin_undefined = false;
-        if let Some(fact) = occurrences.take_for_token(token) {
-            builtin_undefined = fact.provenance == semantic::OccurrenceProvenance::BuiltinUndefined;
-            if let Some(token) = semantic::semantic_token(fact) {
-                semantic_tokens.push(token);
-            }
+        while let Some((comment, rest)) = comments.split_first()
+            && comment.span.start <= token.start()
+        {
+            syntax.comment(comment.span);
+            comments = rest;
         }
-        syntax.token(index, token, builtin_undefined);
+        syntax.token(index, token, emit_semantic(token));
     }
-    (semantic_tokens, syntax.finish())
+    for comment in comments {
+        syntax.comment(comment.span);
+    }
+    syntax.finish()
 }
 
 /// End AST collection before semantic resolution and token projection, dropping
 /// neighbor-token indices and other tables that the emitter no longer needs.
 pub(super) trait SyntaxCollector: walk::Pass {
-    type Projection: TokenProjection;
+    type Projection;
+    fn lexical_literals(&mut self, _tokens: &[Token]) {}
     fn into_projection(self) -> Self::Projection;
 }
 
 pub(super) trait TokenProjection {
     type Output;
 
-    fn begin_tokens(&mut self) {}
-    fn token(&mut self, _index: usize, _token: Token, _builtin_undefined: bool) {}
+    fn begin_tokens(&mut self);
+    fn comment(&mut self, span: Span);
+    fn token(&mut self, index: usize, token: Token, builtin_undefined: bool);
     fn finish(self) -> Self::Output;
 }
 
@@ -110,10 +151,4 @@ impl SyntaxCollector for () {
     type Projection = ();
 
     fn into_projection(self) -> Self::Projection {}
-}
-
-impl TokenProjection for () {
-    type Output = ();
-
-    fn finish(self) {}
 }

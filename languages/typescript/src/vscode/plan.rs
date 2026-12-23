@@ -35,7 +35,6 @@ type Layer = (ByteRange, Sequence);
 pub(super) struct Plan {
     contexts: Vec<Layer>,
     suffixes: Vec<Layer>,
-    next_comment: usize,
     next: usize,
     builder: Builder,
     profile: Profile,
@@ -46,7 +45,6 @@ impl Plan {
         Self {
             contexts: Vec::new(),
             suffixes: Vec::new(),
-            next_comment: 0,
             next: 0,
             builder: Builder::new(),
             profile,
@@ -97,16 +95,7 @@ impl Plan {
         self.contexts.extend(self.suffixes.drain(..).rev());
     }
 
-    pub(super) fn comments_before(&mut self, ast: &Ast<'_>, offset: u32) {
-        while let Some(comment) = ast.comments().get(self.next_comment)
-            && comment.span.start <= offset
-        {
-            self.next_comment += 1;
-            self.comment(ast.source(), comment.span);
-        }
-    }
-
-    fn comment(&mut self, source: &str, span: Span) {
+    pub(super) fn comment(&mut self, source: &str, span: Span) {
         let text = &source[span.start as usize..span.end as usize];
         let block = text.starts_with("/*");
         let doc = text.starts_with("/**") && !text.starts_with("/**/");
@@ -161,7 +150,6 @@ impl Plan {
     }
 
     pub(super) fn finish(mut self, ast: &Ast<'_>) -> Result<VscodeSyntax, InvalidOutput> {
-        self.comments_before(ast, u32::MAX);
         for &(range, scopes) in &self.contexts[self.next..] {
             self.builder.push_layer(range, scopes);
         }

@@ -57,6 +57,26 @@ impl<'a, 'ast> Collector<'a, 'ast> {
 impl<'a, 'ast> SyntaxCollector for Collector<'a, 'ast> {
     type Projection = Projection<'a, 'ast>;
 
+    fn lexical_literals(&mut self, tokens: &[Token]) {
+        for &token in tokens {
+            let span = token.span();
+            match token.tag() {
+                TokenTag::StringLiteral => {
+                    lexical::string(&mut self.plan, self.ast.source(), span, false)
+                }
+                TokenTag::NoSubstitutionTemplate
+                | TokenTag::TemplateHead
+                | TokenTag::TemplateMiddle
+                | TokenTag::TemplateTail => {
+                    self.plan.add(span, scopes!("string.template.ts"));
+                    self.plan.quasi(self.ast.source(), span);
+                }
+                TokenTag::RegexLiteral => self.plan.add(span, scopes!("string.regexp.ts")),
+                _ => {}
+            }
+        }
+    }
+
     fn into_projection(self) -> Self::Projection {
         // Drop the neighbor-token index and AST-only annotation/export tables.
         Projection {
@@ -80,9 +100,12 @@ impl TokenProjection for Projection<'_, '_> {
         self.plan.begin_tokens();
     }
 
+    fn comment(&mut self, span: Span) {
+        self.plan.comment(self.ast.source(), span);
+    }
+
     fn token(&mut self, index: usize, token: Token, _: bool) {
         let span = token.span();
-        self.plan.comments_before(self.ast, span.start);
         let scopes = self.leaves[index].unwrap_or_else(|| {
             lexical::classify(
                 token.tag(),
