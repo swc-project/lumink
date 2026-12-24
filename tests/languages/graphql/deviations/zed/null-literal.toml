@@ -4,24 +4,24 @@ reason = "Give null the same literal styling as the other built-in values in arg
 [[cases]]
 input = "examples/query.graphql"
 changes = [
-  "+182 984..988 constant.builtin",
+  "+173 984..988 constant.builtin",
 ]
 
 [[cases]]
 input = "examples/representative.graphql"
 changes = [
   "+194 892..896 constant.builtin",
-  "+436 1833..1837 constant.builtin",
+  "+426 1833..1837 constant.builtin",
 ]
 
 [[cases]]
 input = "expressions/contexts.graphql"
 changes = [
-  "+19 131..135 constant.builtin",
+  "+18 131..135 constant.builtin",
 ]
 
 [[cases]]
 input = "expressions/values.graphql"
 changes = [
-  "+39 159..163 constant.builtin",
+  "+36 159..163 constant.builtin",
 ]

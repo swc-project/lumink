@@ -1,0 +1,38 @@
+kind = "improvement"
+reason = "Keep the variable role inside input objects and lists so nested references receive the same styling as direct arguments."
+
+[[cases]]
+input = "examples/catalog.graphql"
+changes = [
+  "+461 2215..2222 variable",
+  "+465 2237..2246 variable",
+]
+
+[[cases]]
+input = "examples/representative.graphql"
+changes = [
+  "+416 1794..1797 variable",
+  "+420 1806..1811 variable",
+  "+423 1820..1824 variable",
+]
+
+[[cases]]
+input = "expressions/contexts.graphql"
+changes = [
+  "+49 238..242 variable",
+  "+53 252..257 variable",
+]
+
+[[cases]]
+input = "expressions/values.graphql"
+changes = [
+  "+26 118..122 variable",
+]
+
+[[cases]]
+input = "upstream/vscode-pull-request-github/queriesShared.graphql"
+changes = [
+  "+3067 20998..21004 variable",
+  "+3070 21027..21030 variable",
+  "+3073 21038..21043 variable",
+]

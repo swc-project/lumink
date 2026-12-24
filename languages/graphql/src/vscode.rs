@@ -47,37 +47,17 @@ fn region_scopes(region: Region) -> Scopes {
 }
 
 impl Sink for VscodeScopes<'_> {
+    #[inline]
     fn event(&mut self, event: Event) {
         let span = event.span;
         match event.kind {
-            EventKind::Start(region) => {
-                let start = self.region_span(region, span);
-                self.open.push(self.layers.len());
-                self.layers.push((start, region_scopes(region)));
-            }
+            EventKind::Start(region) => self.start(region, span),
             EventKind::End(_) => {
                 if let Some(index) = self.open.pop() {
                     self.layers[index].0.end = span.end;
                 }
             }
-            EventKind::Token { kind, owner } => {
-                if kind == K::At {
-                    // A comment or comma can separate @ from its name.
-                    // Reserve the earlier position until we know the owner.
-                    self.at = Some(self.layers.len());
-                    self.layers.push((span, scopes!()));
-                } else if !matches!(kind, K::Comment | K::Comma)
-                    && let Some(at) = self.at.take()
-                    && owner.kind == K::Name
-                    && matches!(
-                        owner.parent,
-                        Some(K::Directive | K::DirectiveDefinition | K::DirectiveExtension)
-                    )
-                {
-                    self.directive(at, span);
-                }
-                self.token(kind, span, parser::span_text(self.source, span), owner);
-            }
+            EventKind::Token { kind, owner } => self.token(kind, span, owner),
             EventKind::Error(_) => {}
         }
     }
@@ -104,7 +84,23 @@ impl<'source> VscodeScopes<'source> {
         builder.finish(self.source).map_err(GraphqlError::Syntax)
     }
 
-    fn token(&mut self, kind: K, span: ByteRange, text: &str, owner: Owner) {
+    fn token(&mut self, kind: K, span: ByteRange, owner: Owner) {
+        if kind == K::At {
+            // A comment or comma can separate @ from its name.
+            // Reserve the earlier position until we know the owner.
+            self.at = Some(self.layers.len());
+            self.layers.push((span, scopes!()));
+        } else if !matches!(kind, K::Comment | K::Comma)
+            && let Some(at) = self.at.take()
+            && owner.kind == K::Name
+            && matches!(
+                owner.parent,
+                Some(K::Directive | K::DirectiveDefinition | K::DirectiveExtension)
+            )
+        {
+            self.directive(at, span);
+        }
+        let text = parser::span_text(self.source, span);
         if owner.kind == K::DirectiveLocation {
             self.layer(span, scopes!("support.type.location.graphql"));
             return;
@@ -149,6 +145,7 @@ impl<'source> VscodeScopes<'source> {
                 K::VariableDefinitions | K::ArgumentsDefinition => {
                     scopes!("meta.variables.graphql", "punctuation.comma.graphql")
                 }
+                K::Directive if self.open.is_empty() => scopes!(),
                 K::ObjectValue | K::ListValue => scopes!(),
                 _ => scopes!("punctuation.comma.graphql"),
             },
@@ -197,11 +194,27 @@ impl<'source> VscodeScopes<'source> {
         self.layer(span, scope);
     }
 
+    fn start(&mut self, region: Region, span: ByteRange) {
+        let start = self.region_span(region, span);
+        self.open.push(self.layers.len());
+        self.layers.push((start, region_scopes(region)));
+    }
+
     fn region_span(&self, region: Region, span: ByteRange) -> ByteRange {
-        match region {
-            Region::Variable { .. } | Region::Fields { implements: true } => span,
-            _ => self.leading(span),
+        if matches!(
+            region,
+            Region::Variable { .. } | Region::Fields { implements: true }
+        ) {
+            return span;
         }
+        let leading = self.leading(span);
+        // A bare spread consumes the space before its selection set.
+        if region == Region::SelectionSet
+            && self.source.as_bytes()[..leading.start as usize].ends_with(b"...")
+        {
+            return span;
+        }
+        leading
     }
 
     fn directive(&mut self, index: usize, name: ByteRange) {

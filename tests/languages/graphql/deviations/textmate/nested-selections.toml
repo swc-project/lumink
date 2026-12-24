@@ -1,8 +1,0 @@
-kind = "pending"
-reason = "Check where the nested selection scope should begin on the whitespace following a spread."
-
-[[cases]]
-input = "examples/query.graphql"
-changes = [
-  "368..369 source.graphql meta.selectionset.graphql meta.selectionset.graphql -> source.graphql meta.selectionset.graphql meta.selectionset.graphql meta.selectionset.graphql",
-]

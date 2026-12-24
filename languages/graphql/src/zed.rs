@@ -1,8 +1,8 @@
 //! Project concrete token roles without resolving a schema or binding names.
 
-use lumink_core::{Capture, CaptureId};
+use lumink_core::{ByteRange, Capture, CaptureId};
 
-use crate::parser::{Event, EventKind, Owner, Sink, SyntaxKind};
+use crate::parser::{Event, EventKind, Owner, Region, Sink, SyntaxKind};
 
 #[repr(u32)]
 #[derive(Clone, Copy)]
@@ -46,25 +46,54 @@ pub(super) const CAPTURE_NAMES: &[&str] = &[
 
 /// Collect Zed syntax captures from a stream of GraphQL events.
 #[derive(Default)]
-pub struct ZedCaptures(Vec<Capture>);
+pub struct ZedCaptures {
+    captures: Vec<Capture>,
+    variable: Option<usize>,
+}
 
 impl ZedCaptures {
     #[must_use]
     pub fn finish(self) -> Vec<Capture> {
-        self.0
+        self.captures
+    }
+
+    fn push(&mut self, range: ByteRange, role: Kind) {
+        self.captures.push(Capture {
+            range,
+            kind: CaptureId(role as u32),
+        });
+    }
+
+    fn token(&mut self, kind: SyntaxKind, owner: Owner, range: ByteRange) {
+        if !range.is_empty()
+            && let Some(role) = classify(kind, owner)
+        {
+            self.push(range, role);
+        }
     }
 }
 
 impl Sink for ZedCaptures {
+    #[inline]
     fn event(&mut self, event: Event) {
-        if let EventKind::Token { kind, owner } = event.kind
-            && !event.span.is_empty()
-            && let Some(role) = classify(kind, owner)
-        {
-            self.0.push(Capture {
-                range: event.span,
-                kind: CaptureId(role as u32),
-            });
+        match event.kind {
+            EventKind::Token { kind, owner } => self.token(kind, owner, event.span),
+            EventKind::Start(Region::Variable { definition }) => {
+                // Reserve the whole variable before any comments between '$' and its name.
+                self.variable = Some(self.captures.len());
+                let role = if definition {
+                    Kind::Parameter
+                } else {
+                    Kind::Variable
+                };
+                self.push(event.span, role);
+            }
+            EventKind::End(Region::Variable { .. }) => {
+                if let Some(index) = self.variable.take() {
+                    self.captures[index].range.end = event.span.end;
+                }
+            }
+            _ => {}
         }
     }
 }
@@ -88,9 +117,6 @@ fn classify(token: SyntaxKind, owner: Owner) -> Option<Kind> {
         SyntaxKind::TrueKw | SyntaxKind::FalseKw => Some(Kind::Boolean),
         SyntaxKind::NullKw => Some(Kind::BuiltinConstant),
         SyntaxKind::Ident => classify_name(owner.parent?, owner.grandparent),
-        SyntaxKind::Dollar if owner.kind == SyntaxKind::Variable => {
-            Some(variable_kind(owner.parent?))
-        }
         SyntaxKind::At
             if matches!(
                 owner.kind,
@@ -160,15 +186,7 @@ fn classify_name(context: SyntaxKind, outer: Option<SyntaxKind>) -> Option<Kind>
             SyntaxKind::InputFieldsDefinition => Some(Kind::Property),
             _ => None,
         },
-        SyntaxKind::Variable => Some(variable_kind(outer?)),
         SyntaxKind::OperationDefinition | SyntaxKind::FragmentName => Some(Kind::Variable),
         _ => None,
-    }
-}
-
-fn variable_kind(parent: SyntaxKind) -> Kind {
-    match parent {
-        SyntaxKind::VariableDefinition => Kind::Parameter,
-        _ => Kind::Variable,
     }
 }

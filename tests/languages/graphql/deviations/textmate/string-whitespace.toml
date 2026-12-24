@@ -1,0 +1,8 @@
+kind = "upstream-issue"
+reason = "The grammar consumes trailing spaces as part of the closing delimiter, leaving the entire content of a single-space string without its string scope."
+
+[[cases]]
+input = "upstream/apollo-rs/0032_supergraph.graphql"
+changes = [
+  "1416..1417 source.graphql meta.type.interface.graphql meta.type.object.graphql meta.variables.graphql -> source.graphql meta.type.interface.graphql meta.type.object.graphql meta.variables.graphql string.quoted.double.graphql",
+]

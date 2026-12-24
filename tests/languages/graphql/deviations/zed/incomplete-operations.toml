@@ -1,9 +1,9 @@
-kind = "pending"
-reason = "Check how much of the operation and field names can be recovered when the selection set lacks its closing braces."
+kind = "improvement"
+reason = "Keep the operation name and field highlighted while the user is still typing the selection set's closing braces."
 
 [[cases]]
 input = "recovery/recovery.graphql"
 changes = [
   "+1 6..13 variable",
-  "+10 28..32 property",
+  "+9 28..32 property",
 ]

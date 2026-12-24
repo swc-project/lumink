@@ -1,5 +1,5 @@
-kind = "pending"
-reason = "Check which occurrence of on introduces the type condition when the fragment name is itself the reserved word on."
+kind = "limitation"
+reason = "The parser treats the first on as the type condition and reports a missing fragment name. Matching the query would require reparsing the invalid header to shift the name and type roles."
 
 [[cases]]
 input = "upstream/fragment-named-on.graphql"

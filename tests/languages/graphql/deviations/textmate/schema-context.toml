@@ -1,11 +1,9 @@
-kind = "pending"
-reason = "Trace how repeated directives and interface fields affect the surrounding type, selection and argument scopes."
+kind = "upstream-issue"
+reason = "When directives start on the line after a type name, the grammar ends the type early and treats field definitions as query selections. This turns field names into aliases and return types into variables."
 
 [[cases]]
 input = "upstream/apollo-rs/0032_supergraph.graphql"
 changes = [
-  "59..60 source.graphql -> source.graphql punctuation.comma.graphql",
-  "1416..1417 source.graphql meta.type.interface.graphql meta.type.object.graphql meta.variables.graphql -> source.graphql meta.type.interface.graphql meta.type.object.graphql meta.variables.graphql string.quoted.double.graphql",
   "3420..3432 source.graphql entity.name.function.directive.graphql -> source.graphql meta.type.interface.graphql entity.name.function.directive.graphql",
   "3432..3433 source.graphql meta.arguments.graphql meta.brace.round.directive.graphql -> source.graphql meta.type.interface.graphql meta.arguments.graphql meta.brace.round.directive.graphql",
   "3433..3438 source.graphql meta.arguments.graphql variable.parameter.graphql -> source.graphql meta.type.interface.graphql meta.arguments.graphql variable.parameter.graphql",

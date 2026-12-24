@@ -1,5 +1,5 @@
-kind = "pending"
-reason = "Check where the fragment scope should end after a reserved name so its type condition and selection set remain distinguishable."
+kind = "limitation"
+reason = "The parser closes the fragment after treating the reserved name on as the start of its type condition. Reattaching the selection set would require a second recovery grammar for malformed headers."
 
 [[cases]]
 input = "upstream/fragment-named-on.graphql"
