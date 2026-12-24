@@ -11,7 +11,8 @@ use std::ops::Range;
 
 use crate::Input;
 use crate::parser::{
-    Event, EventKind, SourceLine, Span, SyntaxKind, SyntaxPart, SyntaxRole, span_text, trim,
+    Event, EventKind, ReferenceKind, SourceLine, Span, SyntaxKind, SyntaxPart, SyntaxRole,
+    span_text, trim,
 };
 use lumink_core::{InvalidOutput, VscodeSyntax};
 
@@ -86,34 +87,60 @@ pub(super) fn project(input: Input<'_, '_>) -> Result<VscodeSyntax, InvalidOutpu
         source,
         runs: Runs::new(source),
     };
-    let mut stack = Vec::<Frame>::new();
-    let mut containers = Containers::default();
-    let mut fields = Vec::new();
-    input.vscode(|event| {
+    let mut state = Traversal::default();
+    input.vscode(|event| projection.event(&event, &mut state));
+    projection.runs.finish()
+}
+
+#[derive(Default)]
+struct Traversal {
+    stack: Vec<Frame>,
+    containers: Containers,
+    fields: Vec<SyntaxPart>,
+    // Definitions and image descriptions have literal fields. Their
+    // contents do not start nested inline scopes.
+    literal_depth: usize,
+}
+
+struct Projection<'a> {
+    source: &'a str,
+    runs: Runs<'a>,
+}
+
+impl Projection<'_> {
+    fn event(&mut self, event: &Event<'_>, state: &mut Traversal) {
+        if state.literal_depth != 0 {
+            match event.kind {
+                EventKind::Start(_) => state.literal_depth += 1,
+                EventKind::End(_) => state.literal_depth -= 1,
+                EventKind::Token(_) => {}
+            }
+            return;
+        }
         let kind = match event.kind {
-            EventKind::Token(SyntaxKind::Text) => return projection.literal_punctuation(&event),
+            EventKind::Token(SyntaxKind::Text) => return self.literal_punctuation(event),
             EventKind::End(kind) => {
-                let frame = stack.pop().unwrap();
+                let frame = state.stack.pop().unwrap();
                 debug_assert_eq!(frame.kind, kind);
-                projection.runs.leave(frame.depth);
+                self.runs.leave(frame.depth);
                 if frame.container {
-                    containers.leave();
+                    state.containers.leave();
                 }
                 return;
             }
             EventKind::Start(kind) | EventKind::Token(kind) => kind,
         };
-        let depth = projection.runs.depth();
-        let (context, lines) = containers.enter(event);
-        let parent = stack.last_mut();
+        let depth = self.runs.depth();
+        let (context, lines) = state.containers.enter(*event);
+        let parent = state.stack.last_mut();
         let mut carried_list = false;
-        let mut in_table = kind == SyntaxKind::Table && projection.is_table(&event);
+        let mut in_table = kind == SyntaxKind::Table && self.is_table(event);
         let parent_kind = parent.as_ref().map(|frame| frame.kind);
         if let Some(parent) = parent {
             in_table |= parent.in_table;
             carried_list = matches!(parent.kind, SyntaxKind::List { .. }) && parent.carried_list;
             if let Some(scope) = parent.list_scope {
-                let (began, continues) = projection.carry_list(&event, context, scope);
+                let (began, continues) = self.carry_list(event, context, scope);
                 carried_list |= began;
                 if !continues {
                     parent.list_scope = None;
@@ -129,53 +156,25 @@ pub(super) fn project(input: Input<'_, '_>) -> Result<VscodeSyntax, InvalidOutpu
                 });
             }
         }
-        let frame = Frame {
-            depth,
-            kind,
-            in_table,
-            carried_list,
-            list_scope: None,
-            container: !lines.is_empty(),
-        };
-        projection.node(&event, &frame, parent_kind, context, lines, &mut fields);
-        if matches!(event.kind, EventKind::Start(_)) {
-            stack.push(frame);
-        } else {
-            projection.runs.leave(depth);
-        }
-    });
-    projection.runs.finish()
-}
-
-struct Projection<'a> {
-    source: &'a str,
-    runs: Runs<'a>,
-}
-
-impl Projection<'_> {
-    fn node(
-        &mut self,
-        event: &Event<'_>,
-        frame: &Frame,
-        parent: Option<SyntaxKind>,
-        context: Option<Context<'_>>,
-        container_lines: &[SourceLine],
-        fields: &mut Vec<SyntaxPart>,
-    ) {
-        match frame.kind {
+        let fields = &mut state.fields;
+        match kind {
             SyntaxKind::Document => {}
             SyntaxKind::Quote | SyntaxKind::Alert => {
-                self.quote(event.parts(fields), context, container_lines)
+                self.quote(event.parts(fields), context, lines)
             }
             SyntaxKind::ListItem => self.item(
                 event.parts(fields),
-                parent,
+                parent_kind,
                 context,
-                frame.carried_list,
-                container_lines,
+                carried_list,
+                lines,
             ),
             SyntaxKind::Paragraph | SyntaxKind::Term => {
-                self.fragments(event, PARAGRAPH);
+                if context.is_some_and(|c| c.item) && event.surface_lines().len() > 1 {
+                    self.list_paragraph(event);
+                } else {
+                    self.fragments(event, PARAGRAPH);
+                }
             }
             SyntaxKind::Heading { level, setext } => {
                 self.heading(event, event.parts(fields), level, setext, context)
@@ -195,8 +194,8 @@ impl Projection<'_> {
                     self.fence(event.parts(fields));
                 }
             }
-            SyntaxKind::Table => self.table(event, event.parts(fields), context, frame.in_table),
-            SyntaxKind::Row { .. } if frame.in_table => {
+            SyntaxKind::Table => self.table(event, event.parts(fields), context, in_table),
+            SyntaxKind::Row { .. } if in_table => {
                 self.runs.fields(|row| {
                     for part in event.parts(fields) {
                         if part.role == SyntaxRole::Marker {
@@ -205,7 +204,20 @@ impl Projection<'_> {
                     }
                 });
             }
-            SyntaxKind::LinkDefinition => self.link_definition(event, event.parts(fields)),
+            SyntaxKind::LinkDefinition => {
+                self.link_definition(event, event.parts(fields));
+                state.literal_depth = 1;
+            }
+            SyntaxKind::FrontMatter => {
+                if let [open, close] = event.parts(fields)
+                    && span_text(self.source, open.span) == "---"
+                {
+                    self.runs
+                        .emit(open.span, &["punctuation.definition.begin.frontmatter"]);
+                    self.runs
+                        .emit(close.span, &["punctuation.definition.end.frontmatter"]);
+                }
+            }
             SyntaxKind::Emphasis => self.delimited(
                 event,
                 event.parts(fields),
@@ -225,7 +237,17 @@ impl Projection<'_> {
                 &["punctuation.definition.strikethrough.markdown"],
             ),
             SyntaxKind::Link { image, reference } => {
-                self.link(event, event.parts(fields), image, reference.is_some())
+                // An unresolved shortcut with spaces is ordinary bracketed prose.
+                // Its inline children still count, even for an image opener.
+                let prose = reference == Some(ReferenceKind::Shortcut)
+                    && span_text(self.source, event.span).contains(char::is_whitespace)
+                    && event.reference_definition().is_none();
+                if !prose {
+                    self.link(event, event.parts(fields), image, reference.is_some());
+                    if image {
+                        state.literal_depth = 1;
+                    }
+                }
             }
             SyntaxKind::FootnoteReference => self.footnote(event),
             SyntaxKind::Entity => self.entity(event),
@@ -233,7 +255,7 @@ impl Projection<'_> {
             SyntaxKind::Math { display } => self.math(
                 event,
                 event.parts(fields),
-                display && context.is_none() && parent == Some(SyntaxKind::Document),
+                display && context.is_none() && parent_kind == Some(SyntaxKind::Document),
             ),
             SyntaxKind::Autolink => {
                 let text = span_text(self.source, event.span);
@@ -252,7 +274,6 @@ impl Projection<'_> {
             | SyntaxKind::DescriptionList
             | SyntaxKind::Description
             | SyntaxKind::FootnoteDefinition
-            | SyntaxKind::FrontMatter
             | SyntaxKind::Row { .. }
             | SyntaxKind::MdxEsm
             | SyntaxKind::MdxJsx
@@ -261,6 +282,19 @@ impl Projection<'_> {
             | SyntaxKind::Recovery(_)
             | SyntaxKind::HardBreak
             | SyntaxKind::SoftBreak => {}
+        }
+
+        if state.literal_depth == 0 && matches!(event.kind, EventKind::Start(_)) {
+            state.stack.push(Frame {
+                depth,
+                kind,
+                in_table,
+                carried_list,
+                list_scope: None,
+                container: !lines.is_empty(),
+            });
+        } else {
+            self.runs.leave(depth);
         }
     }
 
@@ -354,9 +388,6 @@ impl Projection<'_> {
         let outer = context.filter(|context| context.item);
         self.runs.fields(|rows| {
             for line in lines {
-                if line.lazy {
-                    continue;
-                }
                 let mut start = prefix_start(context.map(|c| c.lines), line.raw.start);
                 if carried_list || outer.is_some() {
                     let base = outer.map_or(start, |context| {
@@ -368,12 +399,12 @@ impl Projection<'_> {
                         base,
                         line.ending().start,
                     ));
-                    if Some(line.raw.start) != first
-                        && start
-                            == list_indent_end(self.source.as_bytes(), start, line.ending().start)
-                    {
-                        continue;
-                    }
+                }
+                if (line.lazy || carried_list || outer.is_some())
+                    && Some(line.raw.start) != first
+                    && start == list_indent_end(self.source.as_bytes(), start, line.ending().start)
+                {
+                    continue;
                 }
                 rows.push(start..line.ending().start, scope);
             }
@@ -397,6 +428,21 @@ impl Projection<'_> {
                 _ => {}
             }
         }
+    }
+
+    fn list_paragraph(&mut self, event: &Event<'_>) {
+        // A lazy continuation can still meet the grammar's indentation
+        // threshold even if it falls short of the list marker width.
+        self.runs.fields(|rows| {
+            for line in event.surface_lines() {
+                let mut start = line.raw_content().start.max(event.span.start);
+                let end = line.ending().start.min(event.span.end);
+                if line.lazy && start < end {
+                    start = list_indent_end(self.source.as_bytes(), start, end);
+                }
+                rows.push(start..end, PARAGRAPH);
+            }
+        });
     }
 
     fn task(&mut self, span: Span) {
@@ -482,13 +528,21 @@ impl Projection<'_> {
                 SyntaxRole::Marker => self
                     .runs
                     .emit(part.span, &["punctuation.definition.markdown"]),
-                SyntaxRole::Language => {
-                    let end = parts
-                        .iter()
-                        .find(|p| p.role == SyntaxRole::Info)
-                        .map_or(part.span.end, |p| p.span.end);
-                    self.runs
-                        .emit(part.span.start..end, &["fenced_code.block.language"]);
+                SyntaxRole::Info => {
+                    let info = span_text(self.source, part.span);
+                    if let Some(len) = fence_language_len(info) {
+                        let end = part.span.start + len as u32;
+                        self.runs.emit(
+                            part.span.start..end,
+                            &["fenced_code.block.language.markdown"],
+                        );
+                        self.runs.emit(
+                            end..part.span.end,
+                            &["fenced_code.block.language.attributes.markdown"],
+                        );
+                    } else {
+                        self.runs.emit(part.span, &["fenced_code.block.language"]);
+                    }
                 }
                 _ => {}
             }
@@ -742,7 +796,7 @@ impl Projection<'_> {
                 "&apos;" => &["constant.character.entity.named.apos.html"],
                 "&copy;" => &["constant.character.entity.named.copy.html"],
                 "&nbsp;" => &["constant.character.entity.named.nbsp.html"],
-                _ => return,
+                _ => &["constant.character.entity.named.html"],
             }
         };
         self.fragments(event, scope);
@@ -819,6 +873,44 @@ impl Projection<'_> {
         self.runs
             .emit(close.span, &["punctuation.definition.math.end.markdown"]);
     }
+}
+
+// The Markdown grammar separates attributes only for its built-in languages.
+// This is independent of the guest highlighters registered by the caller.
+fn fence_language_len(info: &str) -> Option<usize> {
+    #[rustfmt::skip]
+    const ALIASES: &[&str] = &[
+        ".textmate_init", "abap", "appraisals", "aw", "bash", "bash_login", "bash_logout",
+        "bash_profile", "bashrc", "bat", "batch", "berksfile", "berksfile.lock", "bibtex", "bsh",
+        "c", "c#", "c++", "cakefile", "capfile", "cgi", "cheffile", "cjs", "clj", "cljs",
+        "clojure", "coffee", "coffee.erb", "commit_editmsg", "conf", "cpp", "cpt", "cpy",
+        "cs", "csharp", "css", "css.erb", "ctp", "cxx", "dart", "dataviewjs", "ddl", "diff",
+        "dml", "dockerfile", "dtml", "elixir", "erlang", "es6", "f#", "fcgi", "fs", "fsharp",
+        "gemfile", "gemspec", "git-rebase-todo", "gitignore", "gnumakefile", "go", "golang",
+        "groovy", "guardfile", "gvy", "gyp", "gypi", "h", "handlebars", "hbs", "hobofile",
+        "htm", "html", "ignore", "inc", "ini", "irbrc", "jade", "java", "javascript", "js",
+        "json", "json5", "jsonc", "jsonl", "jsonlines", "jsp", "jsx", "julia", "latex", "less",
+        "log", "lua", "m", "makefile", "markdown", "md", "merge_msg", "mjs", "mm", "nqp",
+        "obj-c", "objc", "objective-c", "objectivec", "ocamlmakefile", "opml", "p6", "patch",
+        "perl", "perl6", "php", "php3", "php4", "php5", "phpt", "phtml", "pl", "pl6", "pm",
+        "pm6", "pod", "powershell", "prawn", "profile", "ps1", "psd1", "psgi", "psm1", "pt",
+        "pug", "puppetfile", "pwsh", "py", "py3", "python", "pyw", "r", "rake", "rakefile",
+        "rantfile", "rb", "rbx", "re", "regexp", "rej", "restructuredtext", "rjs", "rprofile",
+        "rpy", "rs", "rss", "rst", "ru", "ruby", "rust", "s", "sbt", "scala", "sconscript",
+        "sconstruct", "scss", "sh", "shell", "shtml", "sql", "sublime-build", "sublime-completions",
+        "sublime-keymap", "sublime-menu", "sublime-mousemap", "sublime-project", "sublime-settings",
+        "sublime-theme", "swift", "t", "tex", "thorfile", "tld", "tmpl", "tpl", "ts", "tsx",
+        "twig", "typescript", "vagrantfile", "vb", "vcl", "xhtml", "xml", "xsd", "xsl", "xslt",
+        "yaml", "yang", "yml", "zsh",
+    ];
+    let end = info
+        .find([' ', '\t', ':', ',', '{', '?'])
+        .unwrap_or(info.len());
+    let tag = &info.as_bytes()[..end];
+    ALIASES
+        .binary_search_by(|name| name.bytes().cmp(tag.iter().map(u8::to_ascii_lowercase)))
+        .ok()
+        .map(|_| end)
 }
 
 fn block_line_ranges<'a>(

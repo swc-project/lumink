@@ -53,6 +53,13 @@ struct Projection<'a> {
     targets: Vec<LinkTarget>,
     row_cursor: u32,
     table_separator: Option<Span>,
+    previous_container: Option<ContainerEnd>,
+    block_end: usize,
+}
+
+enum ContainerEnd {
+    List,
+    Quote { next_row: u32 },
 }
 
 impl Projection<'_> {
@@ -60,6 +67,7 @@ impl Projection<'_> {
         use EventKind::{End, Start, Token};
 
         let span = event.span;
+        let previous = self.previous_container.take();
         match event.kind {
             Start(SyntaxKind::Paragraph) => self.block(span, TEXT),
             Start(SyntaxKind::Table) => {
@@ -96,13 +104,31 @@ impl Projection<'_> {
                 }
             }
             Token(SyntaxKind::ThematicBreak) => self.block(span, TITLE),
+            // Block and inline math share an event kind. Only a standalone
+            // display needs its own text capture.
+            Token(SyntaxKind::Math { display: true })
+                if self.captures[..self.block_end]
+                    .last()
+                    .is_none_or(|block| block.range.end <= span.start) =>
+            {
+                self.block(span, TEXT);
+            }
             Token(SyntaxKind::Code { fenced: false }) => {
                 let end = trailing_blank_lines(self.source, span.end);
                 self.block(Span::from(span.start..end), TEXT);
-                self.continuations(event.lines().iter().copied());
+                self.continuations(event.lines().iter().skip(1).copied());
             }
             Start(SyntaxKind::Quote | SyntaxKind::Alert | SyntaxKind::ListItem) => {
-                self.container(event, event.parts(fields));
+                self.container(event, event.parts(fields), previous);
+            }
+            Start(SyntaxKind::List { .. }) => self.previous_container = previous,
+            End(SyntaxKind::ListItem | SyntaxKind::List { .. }) => {
+                self.previous_container = Some(ContainerEnd::List);
+            }
+            End(SyntaxKind::Quote | SyntaxKind::Alert) => {
+                self.previous_container = Some(ContainerEnd::Quote {
+                    next_row: self.after_line_ending(span.end),
+                });
             }
             Start(SyntaxKind::LinkDefinition) => {
                 self.block(span, LINK_TEXT);
@@ -141,7 +167,14 @@ impl Projection<'_> {
         }
     }
 
-    fn container(&mut self, event: Event<'_>, parts: &[SyntaxPart]) {
+    fn container(
+        &mut self,
+        event: Event<'_>,
+        parts: &[SyntaxPart],
+        previous: Option<ContainerEnd>,
+    ) {
+        let mut lines = event.container_lines();
+        let first = lines.as_mut().and_then(Iterator::next);
         if let Some(marker) = parts.iter().find(|part| part.role == SyntaxRole::Marker) {
             let mut end = marker.span.end;
             if event.kind == EventKind::Start(SyntaxKind::ListItem) {
@@ -153,7 +186,9 @@ impl Projection<'_> {
                 {
                     end += 1;
                 }
-                self.emit(Span::from(marker.span.start..end), LIST_MARKER);
+                let row = first.unwrap_or_else(|| event.surface_lines()[0]).raw.start;
+                let start = self.marker_start(row, event.span.start, marker.span.start, previous);
+                self.emit(Span::from(start..end), LIST_MARKER);
             } else {
                 if self
                     .source
@@ -166,9 +201,43 @@ impl Projection<'_> {
                 self.emit(Span::from(event.span.start..end), PUNCTUATION);
             }
         }
-        if let Some(lines) = event.container_lines() {
+        if let Some(lines) = lines {
             self.continuations(lines);
         }
+    }
+
+    fn marker_start(
+        &mut self,
+        row: u32,
+        start: u32,
+        marker: u32,
+        previous: Option<ContainerEnd>,
+    ) -> u32 {
+        // The opening marker owns its indentation. On the row that closes
+        // a container, the same spaces belong to its continuation instead.
+        let continues = match previous {
+            Some(ContainerEnd::List) => true,
+            Some(ContainerEnd::Quote { next_row }) => row == next_row,
+            None => false,
+        };
+        if self.prefixes.is_empty() {
+            return if continues { marker } else { start };
+        }
+        self.flush_prefixes(row, None);
+        let prefix = self.prefixes.front_mut().filter(|p| p.start == row);
+        if !continues {
+            return prefix.map_or(start, |p| start.max(p.end));
+        }
+        let Some(prefix) = prefix.filter(|p| p.end < marker) else {
+            return marker;
+        };
+        if let Some(block) = self.captures[..self.block_end].last_mut()
+            && block.range.end == prefix.end
+        {
+            block.range.end = marker;
+        }
+        prefix.end = marker;
+        marker
     }
 
     fn end_link(&mut self) {
@@ -195,15 +264,22 @@ impl Projection<'_> {
         }
     }
 
+    fn after_line_ending(&self, end: u32) -> u32 {
+        end + match &self.source.as_bytes()[end as usize..] {
+            [b'\r', b'\n', ..] => 2,
+            [b'\r' | b'\n', ..] => 1,
+            _ => 0,
+        }
+    }
+
     fn block(&mut self, span: Span, kind: CaptureId) {
         // Zed includes the final line ending and the next container prefix.
-        let end = span.end
-            + match &self.source.as_bytes()[span.end as usize..] {
-                [b'\r', b'\n', ..] => 2,
-                [b'\r' | b'\n', ..] => 1,
-                _ => 0,
-            };
-        self.emit(Span::from(span.start..self.prefix_end(end)), kind);
+        let end = self.after_line_ending(span.end);
+        let range = Span::from(span.start..self.prefix_end(end));
+        if !range.is_empty() {
+            self.emit(range, kind);
+            self.block_end = self.captures.len();
+        }
     }
 
     fn fence(&mut self, event: Event<'_>, parts: &[SyntaxPart]) {
@@ -229,7 +305,7 @@ impl Projection<'_> {
     // parent. Keep one slot per future row, widening prefixes as we descend.
     fn continuations(&mut self, lines: impl Iterator<Item = SourceLine>) {
         let mut index = 0;
-        for line in lines.skip(1) {
+        for line in lines {
             let start = line.raw.start;
             let end = if line.lazy { start } else { line.content.start };
             while self.prefixes.get(index).is_some_and(|s| s.start < start) {
@@ -258,10 +334,18 @@ impl Projection<'_> {
         if range.is_empty() {
             return;
         }
-        // A wider capture goes first at a shared start. Equal keys keep
-        // regular captures ahead of the continuation punctuation.
+        if !self.prefixes.is_empty() {
+            self.flush_prefixes(range.start, Some(range.end));
+        }
+        self.captures.push(Capture { range, kind });
+    }
+
+    // Keep the current row pending until its marker has claimed indentation.
+    // For a finished range, only a wider prefix precedes it at a shared start.
+    #[inline(never)]
+    fn flush_prefixes(&mut self, start: u32, end: Option<u32>) {
         while let Some(&p) = self.prefixes.front()
-            && (p.start < range.start || p.start == range.start && p.end > range.end)
+            && (p.start < start || p.start == start && end.is_some_and(|end| p.end > end))
         {
             self.prefixes.pop_front();
             if !p.is_empty() {
@@ -271,7 +355,6 @@ impl Projection<'_> {
                 });
             }
         }
-        self.captures.push(Capture { range, kind });
     }
 
     fn finish(mut self) -> Vec<Capture> {

@@ -1,9 +1,0 @@
-kind = "pending"
-reason = "Check whether the YAML front matter markers can retain their punctuation scopes without loading a YAML grammar."
-
-[[cases]]
-input = "blocks/frontmatter-yaml.md"
-changes = [
-  "0..3 text.html.markdown punctuation.definition.begin.frontmatter -> text.html.markdown",
-  "36..39 text.html.markdown punctuation.definition.end.frontmatter -> text.html.markdown",
-]

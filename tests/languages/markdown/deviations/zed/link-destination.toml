@@ -1,12 +1,12 @@
-kind = "pending"
-reason = "Check why the link text covers the destination and title, and whether the URI capture should include the surrounding parentheses."
+kind = "upstream-issue"
+reason = "The inline grammar stops at the label when angle brackets enclose the destination, dropping the URI and its surrounding parentheses."
 
 [[cases]]
 input = "expressions/extensions.md"
 changes = [
-  "+13 187..215 link_text.markup",
-  "+15 192..193 link_uri.markup",
-  "+16 193..206 link_uri.markup",
+  "+14 187..215 link_text.markup",
+  "+16 192..193 link_uri.markup",
+  "+17 193..206 link_uri.markup",
   "-17 187..192 link_text.markup",
-  "+17 214..215 link_uri.markup",
+  "+18 214..215 link_uri.markup",
 ]

@@ -1,11 +1,9 @@
-kind = "pending"
-reason = "Check whether an alert marker in a block quote should be treated as a link and where the following paragraph begins."
+kind = "improvement"
+reason = "Start the paragraph in the alert body so the bracketed alert marker does not appear as a link."
 
 [[cases]]
 input = "upstream/cargo/config.md"
 changes = [
-  "+30 808..854 text",
-  "-30 808..856 text",
   "-46 1937..2194 text",
   "-47 1937..1944 link_text.markup",
   "-48 1938..1943 link_text.markup",
@@ -14,8 +12,6 @@ changes = [
   "-316 13174..13181 link_text.markup",
   "-317 13175..13180 link_text.markup",
   "+117 13184..13255 text",
-  "+144 13819..13935 text",
-  "-346 13819..13936 text",
   "-388 14980..15214 text",
   "-389 14980..14992 link_text.markup",
   "-390 14981..14991 link_text.markup",

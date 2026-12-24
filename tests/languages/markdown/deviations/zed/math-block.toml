@@ -1,8 +1,0 @@
-kind = "pending"
-reason = "Check why the display math block loses its text capture and how the delimiters should be styled."
-
-[[cases]]
-input = "expressions/extensions.md"
-changes = [
-  "-15 176..186 text",
-]

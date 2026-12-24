@@ -1,0 +1,39 @@
+kind = "improvement"
+reason = "Treat the alert label as part of the quote marker so it cannot be mistaken for a shortcut link."
+
+[[cases]]
+input = "upstream/cargo/config.md"
+changes = [
+  "1937..1938 text.html.markdown markup.quote.markdown meta.paragraph.markdown meta.link.reference.markdown punctuation.definition.link.title.begin.markdown -> text.html.markdown markup.quote.markdown",
+  "1938..1943 text.html.markdown markup.quote.markdown meta.paragraph.markdown meta.link.reference.markdown string.other.link.title.markdown -> text.html.markdown markup.quote.markdown",
+  "1943..1944 text.html.markdown markup.quote.markdown meta.paragraph.markdown meta.link.reference.markdown punctuation.definition.link.title.end.markdown -> text.html.markdown markup.quote.markdown",
+  "13174..13175 text.html.markdown markup.quote.markdown meta.paragraph.markdown meta.link.reference.markdown punctuation.definition.link.title.begin.markdown -> text.html.markdown markup.quote.markdown",
+  "13175..13180 text.html.markdown markup.quote.markdown meta.paragraph.markdown meta.link.reference.markdown string.other.link.title.markdown -> text.html.markdown markup.quote.markdown",
+  "13180..13181 text.html.markdown markup.quote.markdown meta.paragraph.markdown meta.link.reference.markdown punctuation.definition.link.title.end.markdown -> text.html.markdown markup.quote.markdown",
+  "14980..14981 text.html.markdown markup.quote.markdown meta.paragraph.markdown meta.link.reference.markdown punctuation.definition.link.title.begin.markdown -> text.html.markdown markup.quote.markdown",
+  "14981..14991 text.html.markdown markup.quote.markdown meta.paragraph.markdown meta.link.reference.markdown string.other.link.title.markdown -> text.html.markdown markup.quote.markdown",
+  "14991..14992 text.html.markdown markup.quote.markdown meta.paragraph.markdown meta.link.reference.markdown punctuation.definition.link.title.end.markdown -> text.html.markdown markup.quote.markdown",
+  "17530..17531 text.html.markdown markup.quote.markdown meta.paragraph.markdown meta.link.reference.markdown punctuation.definition.link.title.begin.markdown -> text.html.markdown markup.quote.markdown",
+  "17531..17536 text.html.markdown markup.quote.markdown meta.paragraph.markdown meta.link.reference.markdown string.other.link.title.markdown -> text.html.markdown markup.quote.markdown",
+  "17536..17537 text.html.markdown markup.quote.markdown meta.paragraph.markdown meta.link.reference.markdown punctuation.definition.link.title.end.markdown -> text.html.markdown markup.quote.markdown",
+  "25445..25446 text.html.markdown markup.quote.markdown meta.paragraph.markdown meta.link.reference.markdown punctuation.definition.link.title.begin.markdown -> text.html.markdown markup.quote.markdown",
+  "25446..25454 text.html.markdown markup.quote.markdown meta.paragraph.markdown meta.link.reference.markdown string.other.link.title.markdown -> text.html.markdown markup.quote.markdown",
+  "25454..25455 text.html.markdown markup.quote.markdown meta.paragraph.markdown meta.link.reference.markdown punctuation.definition.link.title.end.markdown -> text.html.markdown markup.quote.markdown",
+  "26484..26485 text.html.markdown markup.quote.markdown meta.paragraph.markdown meta.link.reference.markdown punctuation.definition.link.title.begin.markdown -> text.html.markdown markup.quote.markdown",
+  "26485..26493 text.html.markdown markup.quote.markdown meta.paragraph.markdown meta.link.reference.markdown string.other.link.title.markdown -> text.html.markdown markup.quote.markdown",
+  "26493..26494 text.html.markdown markup.quote.markdown meta.paragraph.markdown meta.link.reference.markdown punctuation.definition.link.title.end.markdown -> text.html.markdown markup.quote.markdown",
+  "31940..31941 text.html.markdown markup.quote.markdown meta.paragraph.markdown meta.link.reference.markdown punctuation.definition.link.title.begin.markdown -> text.html.markdown markup.quote.markdown",
+  "31941..31946 text.html.markdown markup.quote.markdown meta.paragraph.markdown meta.link.reference.markdown string.other.link.title.markdown -> text.html.markdown markup.quote.markdown",
+  "31946..31947 text.html.markdown markup.quote.markdown meta.paragraph.markdown meta.link.reference.markdown punctuation.definition.link.title.end.markdown -> text.html.markdown markup.quote.markdown",
+]
+
+[[cases]]
+input = "upstream/cargo/workspaces.md"
+changes = [
+  "4187..4188 text.html.markdown markup.quote.markdown meta.paragraph.markdown meta.link.reference.markdown punctuation.definition.link.title.begin.markdown -> text.html.markdown markup.quote.markdown",
+  "4188..4192 text.html.markdown markup.quote.markdown meta.paragraph.markdown meta.link.reference.markdown string.other.link.title.markdown -> text.html.markdown markup.quote.markdown",
+  "4192..4193 text.html.markdown markup.quote.markdown meta.paragraph.markdown meta.link.reference.markdown punctuation.definition.link.title.end.markdown -> text.html.markdown markup.quote.markdown",
+  "5861..5862 text.html.markdown markup.quote.markdown meta.paragraph.markdown meta.link.reference.markdown punctuation.definition.link.title.begin.markdown -> text.html.markdown markup.quote.markdown",
+  "5862..5867 text.html.markdown markup.quote.markdown meta.paragraph.markdown meta.link.reference.markdown string.other.link.title.markdown -> text.html.markdown markup.quote.markdown",
+  "5867..5868 text.html.markdown markup.quote.markdown meta.paragraph.markdown meta.link.reference.markdown punctuation.definition.link.title.end.markdown -> text.html.markdown markup.quote.markdown",
+]
