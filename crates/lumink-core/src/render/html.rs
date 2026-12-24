@@ -16,7 +16,11 @@ pub fn render_html(document: &StyledDocument<'_>) -> String {
     let mut html = Html::new(document.source, base, document.spans.len(), escapes);
     let mut tags = ColorCache::default();
     for span in &document.spans {
-        html.styled(&span.range, span.style, base, &mut tags);
+        html.span(&span.range, |out| {
+            let style = span.style;
+            let [r, g, b, _] = style.foreground.unwrap_or_default();
+            style != base && tags.append(out, [r, g, b], style, |out| open_span(out, style, base))
+        });
     }
     html.finish()
 }
@@ -37,10 +41,16 @@ impl HtmlRenderer {
         let count = span_count_hint(document);
         let mut html = Html::new(document.source(), tags.inherited, count, escapes);
         tags.palette.visit(document, theme, |range, id, styles| {
-            if id >= tags.open.len() {
-                append_tags(&mut tags.open, styles, tags.inherited);
-            }
-            html.tagged(&range, &tags.open[id]);
+            html.span(&range, |out| {
+                let tag = match tags.open.get(id) {
+                    Some(tag) => tag,
+                    None => {
+                        append_tags(&mut tags.open, styles, tags.inherited);
+                        &tags.open[id]
+                    }
+                };
+                append_tag(out, tag)
+            });
         });
         // Scope prefixes and semantic overlays can introduce new styles
         // between calls. Bound how many of their tags remain resident.
@@ -51,6 +61,7 @@ impl HtmlRenderer {
     }
 }
 
+#[cold]
 fn append_tags(open: &mut Vec<String>, styles: &[Style], inherited: Style) {
     for &style in &styles[open.len()..] {
         let mut tag = String::new();
@@ -114,16 +125,12 @@ impl<'a, F: Fn(u8x16) -> mask8x16> Html<'a, F> {
         }
     }
 
-    #[inline(always)]
-    fn tagged(&mut self, range: &Range<usize>, tag: &str) {
-        let wrapped = !tag.is_empty();
-        // Keep the common case independent of the escape loop.
+    #[inline]
+    fn span(&mut self, range: &Range<usize>, open: impl FnOnce(&mut String) -> bool) {
+        let wrapped = open(&mut self.output);
         if let Some(text) = self.text.unescaped(range) {
-            if wrapped {
-                self.open(tag);
-            }
-            // Short punctuation and names dominate. A fixed-size copy avoids
-            // a separate variable-length memory operation for each such run.
+            // A fixed-size copy avoids a variable-length memory operation
+            // for each short name or punctuation mark.
             match text.len() {
                 1 => self.output.push_str(&text[..1]),
                 2 => self.output.push_str(&text[..2]),
@@ -131,58 +138,35 @@ impl<'a, F: Fn(u8x16) -> mask8x16> Html<'a, F> {
                 4 => self.output.push_str(&text[..4]),
                 _ => self.output.push_str(text),
             }
-            if wrapped {
-                self.output.push_str("</span>");
-            }
-            return;
-        }
-        if wrapped {
-            self.open(tag);
-        }
-        self.write(range, wrapped);
-    }
-
-    #[inline]
-    fn open(&mut self, tag: &str) {
-        // A fixed-size copy lets the compiler inline the most common
-        // opening tag. Always copy the actual bytes from the palette.
-        const RGB_TAG_LEN: usize = r#"<span style="color:#ffffff;">"#.len();
-
-        if tag.len() == RGB_TAG_LEN {
-            self.output.push_str(&tag[..RGB_TAG_LEN]);
         } else {
-            self.output.push_str(tag);
+            self.escaped(range);
         }
-    }
-
-    #[inline]
-    fn styled(
-        &mut self,
-        range: &Range<usize>,
-        style: Style,
-        base: Style,
-        tags: &mut ColorCache<Style>,
-    ) {
-        let [r, g, b, _] = style.foreground.unwrap_or_default();
-        let wrapped = style != base
-            && tags.append(&mut self.output, [r, g, b], style, |out| {
-                open_span(out, style, base)
-            });
-        self.write(range, wrapped);
-    }
-
-    #[inline]
-    fn write(&mut self, range: &Range<usize>, wrapped: bool) {
-        self.text.write(&mut self.output, range, escape_text);
         if wrapped {
             self.output.push_str("</span>");
         }
+    }
+
+    #[inline(never)]
+    fn escaped(&mut self, range: &Range<usize>) {
+        self.text.write(&mut self.output, range, escape_text);
     }
 
     fn finish(mut self) -> String {
         self.output.push_str("</code></pre>");
         self.output
     }
+}
+
+#[inline]
+fn append_tag(out: &mut String, tag: &str) -> bool {
+    // A fixed-size copy lets the compiler inline the most common opening tag.
+    const RGB_TAG_LEN: usize = r#"<span style="color:#ffffff;">"#.len();
+    match tag.len() {
+        0 => return false,
+        RGB_TAG_LEN => out.push_str(&tag[..RGB_TAG_LEN]),
+        _ => out.push_str(tag),
+    }
+    true
 }
 
 fn open_span(html: &mut String, style: Style, base: Style) {
