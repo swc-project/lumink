@@ -2,11 +2,11 @@
 
 use lumink_core::{ByteRange, SyntaxMode, TokenStreams};
 use mago_allocator::LocalArena;
-use mago_database::file::FileId;
+use mago_database::file::{File, FileId};
 use mago_syntax::{
     cst::YieldFrom,
     lexer::Lexer,
-    parser::parse_file_content_with_settings,
+    parser::parse_file_borrowed_with_settings,
     settings::{LexerSettings, ParserSettings},
     token::Token,
 };
@@ -23,16 +23,19 @@ pub(super) fn collect(source: &str, syntax: SyntaxMode) -> Result<TokenStreams, 
     u32::try_from(source.len()).map_err(|_| PhpError::SourceTooLarge)?;
     let plan = {
         let arena = LocalArena::new();
-        let file = FileId::new(b"input.php");
+        let file = File::ephemeral(
+            b"input.php".as_slice().into(),
+            source.as_bytes().to_vec().into(),
+        );
         let settings = ParserSettings {
             recover_incomplete: true,
             elide_detached_whitespace: true,
             ..ParserSettings::default()
         };
-        let program = parse_file_content_with_settings(&arena, file, source.as_bytes(), settings);
+        let program = parse_file_borrowed_with_settings(&arena, &file, settings);
         match syntax {
-            SyntaxMode::Zed => Projection::Zed(syntax::collect(program, file, source)),
-            SyntaxMode::Vscode => Projection::Vscode(vscode::collect(program, file, source)),
+            SyntaxMode::Zed => Projection::Zed(syntax::collect(program, file.id, source)),
+            SyntaxMode::Vscode => Projection::Vscode(vscode::collect(program, file.id, source)),
         }
     };
     Ok(match plan {
