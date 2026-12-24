@@ -4,8 +4,7 @@ mod semantic;
 use semantic::{Overlay, SemanticStyles};
 
 use crate::{
-    ByteRange, Capture, MetadataMismatch, PreparedTheme, Style, StylePatch, Theme,
-    TokenizedDocument,
+    Capture, MetadataMismatch, PreparedTheme, Style, StylePatch, Theme, TokenizedDocument,
 };
 
 /// A half-open byte range in the original source and its resolved style.
@@ -87,7 +86,7 @@ pub(crate) fn span_count_hint(document: &TokenizedDocument<'_>) -> usize {
 /// background from an explicit color equal to the document background.
 pub(crate) struct CaptureStyles {
     pub(crate) palette: Palette,
-    ids: Vec<Option<usize>>,
+    ids: Vec<usize>,
     rules: Vec<Option<StylePatch>>,
 }
 
@@ -105,6 +104,10 @@ impl CaptureStyles {
 
 pub(crate) const COMMON_STYLES: usize = 16;
 
+// Keep each lookup in a single word. A reset uses palette index zero,
+// so only an index outside any possible palette can mean no match.
+const UNMATCHED: usize = usize::MAX;
+
 /// Use the same IDs for equal styles even when their syntax and semantic
 /// origins differ. Index zero is the default style, including unstyled gaps.
 #[derive(Clone)]
@@ -121,11 +124,11 @@ impl Palette {
         }
     }
 
-    fn bind(&mut self, rules: &[Option<StylePatch>]) -> Vec<Option<usize>> {
+    fn bind(&mut self, rules: &[Option<StylePatch>]) -> Vec<usize> {
         let base = self.styles[0];
         rules
             .iter()
-            .map(|rule| Some(self.intern(rule.as_ref()?.apply(base, base))))
+            .map(|rule| rule.map_or(UNMATCHED, |patch| self.intern(patch.apply(base, base))))
             .collect()
     }
 
@@ -199,7 +202,7 @@ struct Spans {
 }
 
 impl Spans {
-    #[inline(always)]
+    #[inline]
     fn change(&mut self, at: usize, next: usize, emit: &mut impl FnMut(Range<usize>, usize)) {
         if self.style != next {
             self.finish(at, emit);
@@ -208,7 +211,7 @@ impl Spans {
         }
     }
 
-    #[inline(always)]
+    #[inline]
     fn finish(&self, end: usize, emit: &mut impl FnMut(Range<usize>, usize)) {
         if self.start < end {
             emit(self.start..end, self.style);
@@ -220,29 +223,28 @@ impl Spans {
 /// reset to the base style still participates in precedence.
 fn visit_syntax(
     document: &TokenizedDocument<'_>,
-    ids: &[Option<usize>],
+    ids: &[usize],
     mut emit: impl FnMut(Range<usize>, usize),
 ) {
     let mut spans = Spans::default();
     let mut end = 0;
-    let mut push = |range: ByteRange, id| {
-        let start = range.start as usize;
-        debug_assert!(start >= end);
-        if end < start {
-            spans.change(end, 0, &mut emit);
-        }
-        spans.change(start, id, &mut emit);
-        end = range.end as usize;
-    };
     if let Some(syntax) = document.vscode_syntax() {
         for &(range, id) in syntax.indexed_runs() {
-            if let Some(style) = ids[id] {
-                push(range, style);
+            let style = ids[id];
+            if style != UNMATCHED {
+                if end < range.start {
+                    spans.change(end as usize, 0, &mut emit);
+                }
+                spans.change(range.start as usize, style, &mut emit);
+                end = range.end;
             }
         }
     } else if let Some(captures) = document.captures() {
-        visit_captures(captures, ids, push);
+        end = visit_captures(captures, ids, |at, style| {
+            spans.change(at as usize, style, &mut emit);
+        });
     }
+    let end = end as usize;
     let len = document.source().len();
     if end < len {
         spans.change(end, 0, &mut emit);
@@ -250,40 +252,54 @@ fn visit_syntax(
     spans.finish(len, &mut emit);
 }
 
-fn visit_captures(
-    captures: &[Capture],
-    ids: &[Option<usize>],
-    mut push: impl FnMut(ByteRange, usize),
-) {
-    // A disjoint capture needs no stack. Save only an enclosing style
-    // that can become visible again after a shorter capture ends.
+fn visit_captures(captures: &[Capture], ids: &[usize], mut change: impl FnMut(u32, usize)) -> u32 {
     let mut outer = Vec::new();
-    let mut current = None;
-    let mut cursor = 0;
+    let (mut cursor, mut limit, mut previous) = (0, 0, 0);
     for capture in captures {
-        let Some(style) = ids[capture.kind.0 as usize] else {
+        let style = ids[capture.kind.0 as usize];
+        if style == UNMATCHED {
             continue;
-        };
+        }
         let start = capture.range.start;
         let end = capture.range.end;
-        while let Some((limit, previous)) = current {
-            if cursor < start {
-                let to = start.min(limit);
-                push((cursor..to).into(), previous);
-                cursor = to;
+        // Tied starts can still replace the pending style, so wait until
+        // the next distinct start before emitting a change.
+        if limit <= start && outer.is_empty() {
+            change(cursor, previous);
+            if limit < start {
+                change(limit, 0);
             }
-            if limit > end {
-                outer.push((limit, previous));
-                break;
-            }
-            current = outer.pop();
+            (cursor, limit, previous) = (start, end, style);
+            continue;
         }
-        current = Some((end, style));
-        cursor = start;
+        if cursor < start {
+            change(cursor, previous);
+        }
+        if limit > end {
+            outer.push((limit, previous));
+        } else {
+            // Resume enclosing styles in the gap. Only a style extending
+            // beyond the new capture can become visible again.
+            while let Some(&(until, id)) = outer.last() {
+                if limit < start {
+                    change(limit, id);
+                }
+                limit = until;
+                if until > end {
+                    break;
+                }
+                outer.pop();
+            }
+            if limit < start {
+                change(limit, 0);
+            }
+        }
+        (cursor, limit, previous) = (start, end, style);
     }
-    while let Some((end, style)) = current {
-        push((cursor..end).into(), style);
-        cursor = end;
-        current = outer.pop();
+    change(cursor, previous);
+    while let Some((until, id)) = outer.pop() {
+        change(limit, id);
+        limit = until;
     }
+    limit
 }
