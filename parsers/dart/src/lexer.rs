@@ -120,24 +120,20 @@ pub(super) fn scan(source: &str) -> Tokens {
     if source[scanner.pos..].starts_with("#!") {
         scanner.comment(CommentKind::ScriptTag);
     }
-    'tokens: while scanner.pos < bytes.len() {
-        // Carry the first non-whitespace byte straight into classification.
-        let mut start = scanner.pos;
-        let mut byte = bytes[start];
-        if byte.is_ascii_whitespace() {
-            loop {
-                start += 1;
-                let Some(&next) = bytes.get(start) else {
-                    break 'tokens;
-                };
-                if !next.is_ascii_whitespace() {
-                    byte = next;
-                    break;
-                }
+    let mut start = scanner.pos;
+    while let Some(&byte) = bytes.get(start) {
+        let Some(kind) = Kind::start(byte) else {
+            start += 1;
+            // Skip indentation up to the first non-space byte.
+            if byte == b'\n'
+                && let Some(&chunk) = bytes[start..].first_chunk::<8>()
+            {
+                let diff = u64::from_le_bytes(chunk) ^ u64::from_le_bytes([b' '; 8]);
+                start += diff.trailing_zeros() as usize / 8;
             }
-            scanner.pos = start;
-        }
-        let kind = Kind::start(byte);
+            continue;
+        };
+        scanner.pos = start;
         if kind == Kind::Identifier {
             // Only a lowercase r needs a second byte to rule out a raw string.
             if byte == b'r' && matches!(bytes.get(start + 1), Some(b'\'' | b'"')) {
@@ -148,6 +144,7 @@ pub(super) fn scan(source: &str) -> Tokens {
         } else {
             scanner.non_identifier(kind, byte);
         }
+        start = scanner.pos;
     }
     if scanner.braces != 0 {
         scanner.tokens.recovery_indents = scanner.recovery_indents();
@@ -253,15 +250,12 @@ impl Scanner<'_> {
     #[inline]
     fn non_identifier(&mut self, kind: Kind, byte: u8) {
         let start = self.pos;
-        let next = self.peek(1);
         match kind {
-            Kind::OtherOperator if byte == b'/' && matches!(next, b'/' | b'*') => {
-                self.comment(if next == b'*' {
-                    CommentKind::Block
-                } else {
-                    CommentKind::Line
-                });
-            }
+            Kind::OtherOperator if byte == b'/' => match self.peek(1) {
+                b'*' => self.comment(CommentKind::Block),
+                b'/' => self.comment(CommentKind::Line),
+                next => self.operator(kind, byte, next),
+            },
             Kind::String => self.string(false),
             Kind::RBrace
                 if self
@@ -275,7 +269,7 @@ impl Scanner<'_> {
                 }
             }
             Kind::Number => self.number(),
-            Kind::Dot if next.is_ascii_digit() => self.number(),
+            Kind::Dot if self.peek(1).is_ascii_digit() => self.number(),
             Kind::LParen | Kind::LBracket | Kind::LBrace => {
                 self.pos += 1;
                 match kind {
@@ -295,7 +289,7 @@ impl Scanner<'_> {
                 self.pos += 1;
                 self.push(kind, start);
             }
-            Kind::Dot if next == b'.' => self.operator(kind, byte, next),
+            Kind::Dot if self.peek(1) == b'.' => self.operator(kind, byte, b'.'),
             Kind::Comma | Kind::At | Kind::Dot => {
                 self.pos += 1;
                 self.push(kind, start);
@@ -309,7 +303,7 @@ impl Scanner<'_> {
                 }
                 self.push(Kind::Error, start);
             }
-            _ => self.operator(kind, byte, next),
+            _ => self.operator(kind, byte, self.peek(1)),
         }
     }
 

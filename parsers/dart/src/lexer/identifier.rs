@@ -23,17 +23,21 @@ impl IdentifierBlock {
             target_feature = "simd128",
             target_feature = "ssse3"
         )) {
-            if pos >= self.end
-                && let Some(block) = bytes[pos..].first_chunk::<WIDTH>()
-            {
-                self.end = pos + WIDTH;
-                self.stops = delimiters(block);
-            }
             if pos < self.end {
                 let offset = pos - (self.end - WIDTH);
                 let rest = self.stops >> offset;
                 if rest != 0 {
                     return pos + rest.trailing_zeros() as usize;
+                }
+                pos = self.end;
+            }
+            // A name can straddle blocks. Refill at its continuation so
+            // the next name can reuse the rest of that block.
+            while let Some(block) = bytes[pos..].first_chunk::<WIDTH>() {
+                self.end = pos + WIDTH;
+                self.stops = delimiters(block);
+                if self.stops != 0 {
+                    return pos + self.stops.trailing_zeros() as usize;
                 }
                 pos = self.end;
             }

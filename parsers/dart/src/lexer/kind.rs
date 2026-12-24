@@ -41,20 +41,22 @@ macro_rules! token_kinds {
             }
 
             // Only a few leading bytes need a second dispatch for operators.
-            pub(super) fn start(byte: u8) -> Self {
-                const START: [Kind; 256] = {
-                    let mut table = [Kind::Error; 256];
-                    let mut i = b'!';
+            pub(super) fn start(byte: u8) -> Option<Self> {
+                const START: [Option<Kind>; 256] = {
+                    let mut table = [Some(Kind::Error); 256];
+                    let mut i = 0u8;
                     while i <= b'~' {
                         table[i as usize] = match i {
-                            b'\'' | b'"' => Kind::String,
-                            b'0'..=b'9' => Kind::Number,
-                            _ if super::is_letter(i) => Kind::Identifier,
-                            _ => Kind::OtherOperator,
+                            _ if i.is_ascii_whitespace() => None,
+                            b'\'' | b'"' => Some(Kind::String),
+                            b'0'..=b'9' => Some(Kind::Number),
+                            _ if super::is_letter(i) => Some(Kind::Identifier),
+                            b'!'..=b'~' => Some(Kind::OtherOperator),
+                            _ => Some(Kind::Error),
                         };
                         i += 1;
                     }
-                    $($(table[$punctuation as usize] = Kind::$symbol;)?)*
+                    $($(table[$punctuation as usize] = Some(Kind::$symbol);)?)*
                     table
                 };
                 START[byte as usize]
@@ -71,29 +73,19 @@ macro_rules! token_kinds {
     };
 }
 
-// A Dart keyword fits in ten bytes. Load twelve so that a longer identifier
-// with a keyword prefix always differs in at least one nonzero byte.
 impl Kind {
     #[inline]
     pub(super) fn word(tail: &[u8], len: usize) -> Self {
-        let Some(bytes) = tail.first_chunk::<12>() else {
+        if len > 10 || LENGTHS[tail[0] as usize] & (1 << len) == 0 {
+            return Self::Identifier;
+        }
+        // Longer keywords and partial blocks share the scalar classifier.
+        let Some(&bytes) = tail.first_chunk::<8>().filter(|_| len <= 8) else {
             return Self::short_tail(&tail[..len]);
         };
-        const MASKS: [(u64, u32); 13] = {
-            let mut masks = [(0, 0); 13];
-            let mut n = 1;
-            while n <= 12 {
-                let bits = (1u128 << (8 * n)) - 1;
-                masks[n] = (bits as u64, (bits >> 64) as u32);
-                n += 1;
-            }
-            masks
-        };
-        let (low, high) = MASKS[len.min(12)];
-        let prefix = u64::from_le_bytes(bytes[..8].try_into().unwrap()) & low;
-        let suffix = u32::from_le_bytes(bytes[8..].try_into().unwrap()) & high;
-        let (a, b, kind) = KEYWORDS[slot(prefix)];
-        if prefix == a && suffix == b {
+        let word = u64::from_le_bytes(bytes) & (u64::MAX >> (64 - len * 8));
+        let (expected, kind) = KEYWORDS[slot(word)];
+        if word == expected {
             kind
         } else {
             Self::Identifier
@@ -101,28 +93,43 @@ impl Kind {
     }
 }
 
+// Most identifiers cannot be keywords given their initial and length.
+const LENGTHS: [u16; 256] = {
+    let mut lengths = [0; 256];
+    let mut i = 0;
+    while i < Kind::WORDS.len() {
+        let (word, _) = Kind::WORDS[i];
+        lengths[word[0] as usize] |= 1 << word.len();
+        i += 1;
+    }
+    lengths
+};
+
 // Multiplier chosen for the first eight bytes of the spellings below.
 // Check uniqueness at compile time and compare the full word on lookup.
 const fn slot(prefix: u64) -> usize {
     (prefix.wrapping_mul(0xf093_f277_d6df_e951) >> 56) as usize
 }
 
-const KEYWORDS: [(u64, u32, Kind); 256] = {
-    let mut table = [(0, 0, Kind::Identifier); 256];
+const KEYWORDS: [(u64, Kind); 256] = {
+    let mut table = [(0, Kind::Identifier); 256];
     let mut i = 0;
     while i < Kind::WORDS.len() {
         let (word, kind) = Kind::WORDS[i];
+        i += 1;
         assert!(word.len() <= 10);
-        let mut value = 0u128;
+        if word.len() > 8 {
+            continue;
+        }
+        let mut value = 0u64;
         let mut j = 0;
         while j < word.len() {
-            value |= (word[j] as u128) << (8 * j);
+            value |= (word[j] as u64) << (8 * j);
             j += 1;
         }
-        let index = slot(value as u64);
+        let index = slot(value);
         assert!(table[index].0 == 0, "Dart keyword collision");
-        table[index] = (value as u64, (value >> 64) as u32, kind);
-        i += 1;
+        table[index] = (value, kind);
     }
     table
 };
