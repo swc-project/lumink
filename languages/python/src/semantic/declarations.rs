@@ -114,7 +114,8 @@ pub(super) fn lookup(module: &str, name: &str) -> Option<Fact> {
             "TypeVar" | "TypeVarTuple" | "ParamSpec" | "Generic" | "Protocol" | "NamedTuple"
             | "TypedDict" | "Any" | "Callable" | "Final" | "ClassVar" | "Iterator" | "Iterable"
             | "Optional" | "Union" | "Literal" | "Self" | "TypeAlias" | "Never" | "NoReturn"
-            | "Concatenate" | "Required" | "NotRequired" | "ReadOnly" => Kind::Class,
+            | "Concatenate" | "Required" | "NotRequired" | "ReadOnly" | "Sequence" | "Mapping"
+            | "MutableMapping" | "Set" | "Collection" => Kind::Class,
             "cast"
             | "overload"
             | "final"
@@ -189,6 +190,7 @@ pub(super) fn lookup(module: &str, name: &str) -> Option<Fact> {
             return Some(Fact::new(Kind::Class));
         }
         "types" if name == "GenericAlias" => return Some(Fact::new(Kind::Class)),
+        "types" if name == "new_class" => return Some(Fact::new(Kind::Function)),
         "math"
             if matches!(
                 name,

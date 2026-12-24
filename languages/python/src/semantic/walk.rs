@@ -2,14 +2,14 @@
 
 use ruff_python_ast::visitor::{self, Visitor};
 use ruff_python_ast::{
-    Comprehension, Decorator, ExceptHandler, Expr, ExprContext, FString, Identifier,
+    BoolOp, Comprehension, Decorator, ExceptHandler, Expr, ExprContext, FString, Identifier,
     InterpolatedStringElement, ModModule, Parameters, Pattern, Stmt, TString, TypeParam,
     TypeParams,
 };
 use ruff_text_size::{Ranged, TextRange};
 
 use super::evidence::Evidence;
-use super::scope::{Bases, Bindings, Occurrence, ScopeId, ScopeKind, Value};
+use super::scope::{Bases, Bindings, Field, Occurrence, ScopeId, ScopeKind, Value};
 use super::{Fact, Kind, declarations};
 use crate::walk::{self, Pass};
 
@@ -42,11 +42,14 @@ impl Analysis<'_> {
             let (range, fact) = match *occurrence {
                 Occurrence::Direct(range, fact) => (range, Some(fact)),
                 Occurrence::Attribute {
-                    range,
-                    expr,
+                    attr,
+                    assigned,
                     scope,
                     order,
-                } => (range, Some(evidence.attribute(expr, scope, order))),
+                } => (
+                    attr.attr.range,
+                    Some(evidence.attribute(attr, assigned, scope, order)),
+                ),
                 Occurrence::Definition(range, id) => (range, evidence.fact(id)),
                 Occurrence::Reference {
                     range,
@@ -105,43 +108,36 @@ impl<'ast, S: Pass> Binder<'ast, '_, S> {
         self.bindings.direct(range, Fact::new(kind));
     }
 
-    fn target(&mut self, expr: &'ast Expr, assignment: bool, emit: bool) {
-        match expr {
-            Expr::Name(name) => {
-                self.syntax.expr(expr);
-                let fact = if assignment {
-                    Fact::assignment(name.id.as_str())
-                } else {
-                    Fact::new(Kind::Variable)
-                };
-                let id = self
-                    .bindings
-                    .define(self.scope, name.id.as_str(), Value::Fixed(fact));
-                if emit {
-                    self.bindings.definition(name.range, id);
-                }
+    fn target(&mut self, target: &'ast Expr, value: Value<'ast>) {
+        match (target, value) {
+            (Expr::Name(name), _) => {
+                self.syntax.expr(target);
+                let id = self.bindings.define(self.scope, name.id.as_str(), value);
+                self.bindings.definition(name.range, id);
             }
-            Expr::Tuple(tuple) => {
-                self.syntax.expr(expr);
-                for expr in &tuple.elts {
-                    self.target(expr, false, emit);
-                }
+            (Expr::Attribute(attr), Value::Expression { expr, .. }) => {
+                self.syntax.expr(target);
+                self.record_field(target, Field::Assignment(expr));
+                self.bindings.attribute(attr, self.scope, Some(expr));
+                self.visit_expr(&attr.value);
             }
-            Expr::List(list) => {
-                self.syntax.expr(expr);
-                for expr in &list.elts {
-                    self.target(expr, false, emit);
-                }
-            }
-            Expr::Starred(starred) => {
-                self.syntax.expr(expr);
-                self.target(&starred.value, false, emit);
-            }
-            _ => self.visit_expr(expr),
+            // Each unpacked name binds an individual element.
+            _ => self.visit_expr(target),
         }
     }
 
-    fn record_field(&mut self, target: &'ast Expr, value: &'ast Expr) {
+    fn element(&mut self, target: &'ast Expr, iter: &'ast Expr, scope: ScopeId) {
+        self.target(
+            target,
+            Value::Element {
+                iter,
+                scope,
+                order: self.bindings.now(),
+            },
+        );
+    }
+
+    fn record_field(&mut self, target: &'ast Expr, value: Field<'ast>) {
         let Expr::Attribute(attr) = target else {
             return;
         };
@@ -186,7 +182,7 @@ impl<'ast, S: Pass> Binder<'ast, '_, S> {
             let name = param.name();
             let fact = Fact::parameter(name.as_str());
             let value = if lambda {
-                Value::Unknown
+                Value::LambdaParameter
             } else if index == 0 && owner.is_some() {
                 let (class, class_method) = owner.unwrap_or((0, false));
                 Value::Receiver {
@@ -279,7 +275,13 @@ impl<'ast, S: Pass> Binder<'ast, '_, S> {
         self.nested(ScopeKind::Annotation, None, |this| {
             this.type_params(class.type_params.as_deref(), true);
             if let Some(arguments) = &class.arguments {
-                this.visit_arguments(arguments);
+                for base in &arguments.args {
+                    this.visit_expr(base);
+                }
+                // Only call arguments introduce parameter labels.
+                for keyword in &arguments.keywords {
+                    this.visit_expr(&keyword.value);
+                }
             }
             let annotation_scope = this.scope;
             this.bindings.scopes[class_scope].parent = Some(annotation_scope);
@@ -335,11 +337,20 @@ impl<'ast, S: Pass> Binder<'ast, '_, S> {
             self.direct(module.range, Kind::Namespace);
         }
         for alias in &stmt.names {
+            if alias.name.as_str() == "*" {
+                self.direct(alias.name.range, Kind::Namespace);
+                continue;
+            }
             let local = alias.asname.as_ref().unwrap_or(&alias.name);
-            let value = Value::Import {
-                module,
-                member: alias.name.as_str(),
-                renamed: alias.asname.is_some(),
+            // A standalone module has no parent package to resolve.
+            let value = if stmt.level > 1 {
+                Value::Unknown
+            } else {
+                Value::Import {
+                    module,
+                    member: alias.name.as_str(),
+                    renamed: alias.asname.is_some(),
+                }
             };
             let id = self.bindings.define(self.scope, local.as_str(), value);
             let fact = self
@@ -359,14 +370,15 @@ impl<'ast, S: Pass> Binder<'ast, '_, S> {
             return;
         };
         self.visit_expr(&first.iter);
+        let outer = self.scope;
         self.nested(ScopeKind::Comprehension, None, |this| {
-            this.target(&first.target, false, true);
+            this.element(&first.target, &first.iter, outer);
             for condition in &first.ifs {
                 this.visit_expr(condition);
             }
             for generator in rest {
                 this.visit_expr(&generator.iter);
-                this.target(&generator.target, false, true);
+                this.element(&generator.target, &generator.iter, this.scope);
                 for condition in &generator.ifs {
                     this.visit_expr(condition);
                 }
@@ -397,26 +409,23 @@ impl<'ast, S: Pass> Visitor<'ast> for Binder<'ast, '_, S> {
             Stmt::ClassDef(class) => self.class(class),
             Stmt::Assign(assign) => {
                 self.visit_expr(&assign.value);
-                let single = assign.targets.len() == 1;
+                let order = self.bindings.now();
                 for target in &assign.targets {
-                    if let Expr::Name(name) = target {
-                        let fallback = if single {
+                    let fallback = match target {
+                        Expr::Name(name) if assign.targets.len() == 1 => {
                             Fact::assignment(name.id.as_str())
-                        } else {
-                            Fact::new(Kind::Variable)
-                        };
-                        let value = Value::Expression {
+                        }
+                        _ => Fact::new(Kind::Variable),
+                    };
+                    self.target(
+                        target,
+                        Value::Expression {
                             expr: &assign.value,
                             scope: self.scope,
-                            order: self.bindings.now(),
+                            order,
                             fallback,
-                        };
-                        let id = self.bindings.define(self.scope, name.id.as_str(), value);
-                        self.bindings.definition(name.range, id);
-                    } else {
-                        self.record_field(target, &assign.value);
-                        self.target(target, single, true);
-                    }
+                        },
+                    );
                 }
             }
             Stmt::AnnAssign(assign) => {
@@ -436,13 +445,13 @@ impl<'ast, S: Pass> Visitor<'ast> for Binder<'ast, '_, S> {
                     );
                     self.direct(name.range, Kind::Variable);
                 } else {
-                    self.record_field(&assign.target, &assign.annotation);
-                    self.target(&assign.target, false, true);
+                    self.record_field(&assign.target, Field::Annotation(&assign.annotation));
+                    self.visit_expr(&assign.target);
                 }
             }
             Stmt::AugAssign(assign) => {
                 self.visit_expr(&assign.value);
-                self.target(&assign.target, false, true);
+                self.visit_expr(&assign.target);
             }
             Stmt::TypeAlias(alias) => {
                 self.nested(ScopeKind::TypeAlias, None, |this| {
@@ -462,7 +471,7 @@ impl<'ast, S: Pass> Visitor<'ast> for Binder<'ast, '_, S> {
             Stmt::ImportFrom(stmt) => self.import_from(stmt),
             Stmt::For(stmt) => {
                 self.visit_expr(&stmt.iter);
-                self.target(&stmt.target, false, true);
+                self.element(&stmt.target, &stmt.iter, self.scope);
                 let checkpoint = self.bindings.checkpoint();
                 self.visit_body(&stmt.body);
                 let writes = self.bindings.rollback(checkpoint);
@@ -496,8 +505,13 @@ impl<'ast, S: Pass> Visitor<'ast> for Binder<'ast, '_, S> {
                         walk::syntax_expr(self.syntax, test);
                     }
                     if branch.body_reachable {
+                        let mark = self.bindings.guards.len();
+                        if let Some(test) = branch.test {
+                            self.bindings.guard(self.scope, test, true);
+                        }
                         self.visit_body(branch.body);
                         branches.push(self.bindings.rollback(checkpoint));
+                        self.bindings.restore_guards(mark);
                     } else {
                         super::disabled::collect(branch.body, &mut self.bindings, in_class);
                         walk::syntax_body(self.syntax, branch.body);
@@ -534,7 +548,7 @@ impl<'ast, S: Pass> Visitor<'ast> for Binder<'ast, '_, S> {
                                 },
                             );
                         } else {
-                            self.target(target, false, true);
+                            self.visit_expr(target);
                         }
                     }
                 }
@@ -546,18 +560,42 @@ impl<'ast, S: Pass> Visitor<'ast> for Binder<'ast, '_, S> {
     }
 
     fn visit_expr(&mut self, expr: &'ast Expr) {
-        if matches!(expr, Expr::Name(name) if name.ctx == ExprContext::Store) {
-            self.target(expr, false, true);
-            return;
-        }
         self.syntax.expr(expr);
         match expr {
+            Expr::Name(name) if name.ctx == ExprContext::Store => {
+                let id = self.bindings.define(
+                    self.scope,
+                    name.id.as_str(),
+                    Value::Fixed(Fact::new(Kind::Variable)),
+                );
+                self.bindings.definition(name.range, id);
+            }
             Expr::Name(name) => self
                 .bindings
                 .reference(name.range, self.scope, name.id.as_str()),
             Expr::Attribute(attr) => {
-                self.bindings.attribute(attr.attr.range, expr, self.scope);
+                self.bindings.attribute(attr, self.scope, None);
                 self.visit_expr(&attr.value);
+            }
+            Expr::If(condition) => {
+                self.visit_expr(&condition.test);
+                let mark = self.bindings.guards.len();
+                for (branch, truth) in [(&condition.body, true), (&condition.orelse, false)] {
+                    self.bindings.guard(self.scope, &condition.test, truth);
+                    self.visit_expr(branch);
+                    self.bindings.restore_guards(mark);
+                }
+            }
+            Expr::BoolOp(logical) => {
+                let mark = self.bindings.guards.len();
+                for (index, value) in logical.values.iter().enumerate() {
+                    self.visit_expr(value);
+                    if index + 1 < logical.values.len() {
+                        self.bindings
+                            .guard(self.scope, value, logical.op == BoolOp::And);
+                    }
+                }
+                self.bindings.restore_guards(mark);
             }
             Expr::Lambda(lambda) => {
                 if let Some(params) = &lambda.parameters {
@@ -594,7 +632,15 @@ impl<'ast, S: Pass> Visitor<'ast> for Binder<'ast, '_, S> {
                     };
                     self.scope = parent;
                 }
-                self.target(&named.target, false, false);
+                self.target(
+                    &named.target,
+                    Value::Expression {
+                        expr: &named.value,
+                        scope: previous,
+                        order: self.bindings.now(),
+                        fallback: Fact::new(Kind::Variable),
+                    },
+                );
                 self.scope = previous;
             }
             _ => visitor::walk_expr(self, expr),

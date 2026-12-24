@@ -1,9 +1,0 @@
-kind = "pending"
-reason = "Check why a method called on a parameter annotated as str receives a property token after an incomplete assignment."
-
-[[cases]]
-input = "recovery/missing-value.py"
-changes = [
-  "+6 58..63 property",
-  "-6 58..63 method",
-]

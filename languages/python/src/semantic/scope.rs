@@ -2,7 +2,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use ruff_python_ast::Expr;
+use ruff_python_ast::{Expr, ExprAttribute, ExprCall};
 use ruff_text_size::TextRange;
 
 use super::{Fact, declarations};
@@ -60,8 +60,19 @@ pub(super) enum Value<'ast> {
         order: usize,
         fallback: Fact,
     },
+    Element {
+        iter: &'ast Expr,
+        scope: ScopeId,
+        order: usize,
+    },
     Annotated {
         annotation: &'ast Expr,
+        scope: ScopeId,
+        fact: Fact,
+    },
+    Narrowed {
+        prior: BindingId,
+        class: &'ast Expr,
         scope: ScopeId,
         fact: Fact,
     },
@@ -74,6 +85,7 @@ pub(super) enum Value<'ast> {
         mapping: bool,
         fact: Fact,
     },
+    LambdaParameter,
     Unknown,
     Module(&'ast str),
     Import {
@@ -88,11 +100,17 @@ pub(super) struct Binding<'ast> {
     pub(super) order: usize,
 }
 
+#[derive(Clone, Copy)]
+pub(super) enum Field<'ast> {
+    Annotation(&'ast Expr),
+    Assignment(&'ast Expr),
+}
+
 pub(super) enum Occurrence<'ast> {
     Direct(TextRange, Fact),
     Attribute {
-        range: TextRange,
-        expr: &'ast Expr,
+        attr: &'ast ExprAttribute,
+        assigned: Option<&'ast Expr>,
         scope: ScopeId,
         order: usize,
     },
@@ -108,11 +126,12 @@ pub(super) enum Occurrence<'ast> {
 pub(super) struct Bindings<'ast> {
     pub(super) scopes: Vec<Scope<'ast>>,
     pub(super) bindings: Vec<Binding<'ast>>,
-    pub(super) fields: HashMap<(ScopeId, &'ast str), (ScopeId, &'ast Expr, usize)>,
+    pub(super) fields: HashMap<(ScopeId, &'ast str), (ScopeId, Field<'ast>, usize)>,
     pub(super) bases: HashMap<ScopeId, Bases<'ast>>,
     pub(super) properties: HashSet<(ScopeId, &'ast str)>,
     pub(super) opaque_members: HashSet<(ScopeId, &'ast str)>,
     pub(super) phis: Vec<Vec<BindingId>>,
+    pub(super) guards: Vec<super::guards::Guard<'ast>>,
     changes: Vec<(ScopeId, &'ast str, BindingId, Option<BindingId>)>,
     pub(super) occurrences: Vec<Occurrence<'ast>>,
     order: usize,
@@ -128,6 +147,7 @@ impl<'ast> Bindings<'ast> {
             properties: HashSet::new(),
             opaque_members: HashSet::new(),
             phis: Vec::new(),
+            guards: Vec::new(),
             changes: Vec::new(),
             occurrences: Vec::new(),
             order: 0,
@@ -164,12 +184,7 @@ impl<'ast> Bindings<'ast> {
                 parent = self.scopes[id].parent;
             }
         }
-        let order = self.tick() + 1;
-        let id = self.bindings.len();
-        self.bindings.push(Binding { value, order });
-        let history = self.scopes[scope].bindings.entry(name).or_default();
-        let previous = history.last().copied();
-        history.push(id);
+        let (id, previous) = self.flow_event(scope, name, value);
         self.changes.push((scope, name, id, previous));
         id
     }
@@ -189,6 +204,16 @@ impl<'ast> Bindings<'ast> {
         self.occurrences.push(Occurrence::Direct(range, fact));
     }
 
+    // Class headers also contain keyword arguments, but only a call
+    // associates each label with a parameter.
+    pub(super) fn call_keywords(&mut self, call: &ExprCall) {
+        for keyword in &call.arguments.keywords {
+            if let Some(name) = &keyword.arg {
+                self.direct(name.range, Fact::new(super::Kind::Parameter));
+            }
+        }
+    }
+
     pub(super) fn definition(&mut self, range: TextRange, binding: BindingId) {
         self.occurrences
             .push(Occurrence::Definition(range, binding));
@@ -199,11 +224,13 @@ impl<'ast> Bindings<'ast> {
             match self.bindings[binding].value {
                 Value::Fixed(fact)
                 | Value::Annotated { fact, .. }
+                | Value::Narrowed { fact, .. }
                 | Value::Receiver { fact, .. }
                 | Value::Variadic { fact, .. } => return Some(fact),
                 Value::Class(_) => return Some(Fact::new(super::Kind::Class)),
                 Value::Expression { fallback, .. } => return Some(fallback),
-                Value::Unknown | Value::Absent => return None,
+                Value::Element { .. } => return Some(Fact::new(super::Kind::Variable)),
+                Value::LambdaParameter | Value::Unknown | Value::Absent => return None,
                 Value::Forward(id) => binding = id,
                 Value::Phi(index) => binding = *self.phis[index].first()?,
                 Value::Module(_) => return Some(Fact::new(super::Kind::Namespace)),
@@ -254,15 +281,32 @@ impl<'ast> Bindings<'ast> {
         writes.into_values().collect()
     }
 
-    fn flow_event(&mut self, scope: ScopeId, name: &'ast str, value: Value<'ast>) {
+    pub(super) fn flow_event(
+        &mut self,
+        scope: ScopeId,
+        name: &'ast str,
+        value: Value<'ast>,
+    ) -> (BindingId, Option<BindingId>) {
+        // Restores and branch joins keep their own order, but always point
+        // directly to the original binding, even after repeated guards.
+        let value = match value {
+            Value::Forward(id) => Value::Forward(self.original(id)),
+            other => other,
+        };
         let order = self.tick() + 1;
         let id = self.bindings.len();
         self.bindings.push(Binding { value, order });
-        self.scopes[scope]
-            .bindings
-            .entry(name)
-            .or_default()
-            .push(id);
+        let history = self.scopes[scope].bindings.entry(name).or_default();
+        let previous = history.last().copied();
+        history.push(id);
+        (id, previous)
+    }
+
+    pub(super) fn original(&self, id: BindingId) -> BindingId {
+        match self.value(id) {
+            Value::Forward(target) => target,
+            _ => id,
+        }
     }
 
     pub(super) fn merge(&mut self, branches: Vec<Vec<FlowWrite<'ast>>>, loop_prior: bool) {
@@ -296,11 +340,16 @@ impl<'ast> Bindings<'ast> {
         self.order
     }
 
-    pub(super) fn attribute(&mut self, range: TextRange, expr: &'ast Expr, scope: ScopeId) {
+    pub(super) fn attribute(
+        &mut self,
+        attr: &'ast ExprAttribute,
+        scope: ScopeId,
+        assigned: Option<&'ast Expr>,
+    ) {
         let order = self.tick();
         self.occurrences.push(Occurrence::Attribute {
-            range,
-            expr,
+            attr,
+            assigned,
             scope,
             order,
         });

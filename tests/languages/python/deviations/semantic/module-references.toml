@@ -1,5 +1,5 @@
-kind = "pending"
-reason = "Check why Pyrefly omits uses of the imported _signal module after the wildcard import while local binding still finds the namespace."
+kind = "improvement"
+reason = "An explicit import identifies a namespace even when Pyrefly cannot resolve the module."
 
 [[cases]]
 input = "upstream/signal.py"

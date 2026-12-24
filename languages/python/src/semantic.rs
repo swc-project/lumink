@@ -6,6 +6,7 @@ use ruff_text_size::TextRange;
 mod declarations;
 mod disabled;
 mod evidence;
+mod guards;
 mod reachability;
 mod scope;
 mod walk;

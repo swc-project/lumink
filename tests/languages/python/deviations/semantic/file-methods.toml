@@ -1,0 +1,11 @@
+kind = "improvement"
+reason = "After the None check, open identifies write and flush as file methods even though the IO import is disabled."
+
+[[cases]]
+input = "upstream/_pyrepl/trace.py"
+changes = [
+  "+42 721..726 method",
+  "-42 721..726 property",
+  "+45 759..764 method",
+  "-45 759..764 property",
+]

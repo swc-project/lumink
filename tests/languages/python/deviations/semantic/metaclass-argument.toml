@@ -1,8 +1,0 @@
-kind = "pending"
-reason = "Determine whether class header keywords such as metaclass should receive the same parameter token as keyword arguments at a call."
-
-[[cases]]
-input = "expressions/definitions.py"
-changes = [
-  "+6 141..150 parameter",
-]

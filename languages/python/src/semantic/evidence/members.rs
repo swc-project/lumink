@@ -1,8 +1,8 @@
 //! Member identity and inheritance queries over immutable declaration facts.
 
-use ruff_python_ast::Expr;
 use std::collections::HashMap;
 
+use super::super::scope::Field;
 use super::{Evidence, Fact, Kind, ScopeId, Shape};
 
 impl<'ast> Evidence<'ast, '_> {
@@ -37,7 +37,9 @@ impl<'ast> Evidence<'ast, '_> {
                 }
                 result
             }
-            Shape::LibraryInstance(owner) if library_method(owner, name) => {
+            Shape::LibraryInstance(owner) | Shape::LibraryClass(owner)
+                if library_method(owner, name) =>
+            {
                 (Fact::new(Kind::Method), Shape::Callable(Kind::Method))
             }
             _ => fallback,
@@ -90,15 +92,17 @@ impl<'ast> Evidence<'ast, '_> {
             // Presence, including an unknown value, stops ancestor lookup.
             return Some((Fact::new(kind), shape));
         }
-        let &(scope, expr, order) = self.bindings.fields.get(&(class, name))?;
-        let mut shape = self.expr(expr, scope, order);
-        if shape == Shape::Alias
-            && let Expr::Subscript(subscript) = expr
-        {
-            let owner = self.expr(&subscript.value, scope, order);
-            shape = self.instance(owner);
-        }
-        Some((Fact::new(Kind::Property), shape))
+        let &(scope, field, order) = self.bindings.fields.get(&(class, name))?;
+        Some(match field {
+            Field::Annotation(expr) => (
+                Fact::new(Kind::Property),
+                self.annotation(expr, scope, order),
+            ),
+            Field::Assignment(expr) => {
+                let shape = self.expr(expr, scope, order);
+                (Self::field_fact(expr, shape), shape)
+            }
+        })
     }
 
     fn class_order(&mut self, class: ScopeId) -> Option<usize> {
@@ -148,7 +152,85 @@ impl<'ast> Evidence<'ast, '_> {
 
 fn library_method(owner: &str, name: &str) -> bool {
     match owner {
-        "str" => matches!(name, "startswith"),
+        "object" => matches!(name, "__setattr__" | "__getattribute__" | "__delattr__"),
+        "str" => matches!(
+            name,
+            "capitalize"
+                | "casefold"
+                | "center"
+                | "count"
+                | "encode"
+                | "endswith"
+                | "expandtabs"
+                | "find"
+                | "format"
+                | "format_map"
+                | "index"
+                | "isalnum"
+                | "isalpha"
+                | "isascii"
+                | "isdecimal"
+                | "isdigit"
+                | "isidentifier"
+                | "islower"
+                | "isnumeric"
+                | "isprintable"
+                | "isspace"
+                | "istitle"
+                | "isupper"
+                | "join"
+                | "ljust"
+                | "lower"
+                | "lstrip"
+                | "maketrans"
+                | "partition"
+                | "removeprefix"
+                | "removesuffix"
+                | "replace"
+                | "rfind"
+                | "rindex"
+                | "rjust"
+                | "rpartition"
+                | "rsplit"
+                | "rstrip"
+                | "split"
+                | "splitlines"
+                | "startswith"
+                | "strip"
+                | "swapcase"
+                | "title"
+                | "translate"
+                | "upper"
+                | "zfill"
+        ),
+        "set" | "frozenset"
+            if matches!(
+                name,
+                "__contains__"
+                    | "copy"
+                    | "difference"
+                    | "intersection"
+                    | "isdisjoint"
+                    | "issubset"
+                    | "issuperset"
+                    | "symmetric_difference"
+                    | "union"
+            ) =>
+        {
+            true
+        }
+        "set" => matches!(
+            name,
+            "add"
+                | "clear"
+                | "difference_update"
+                | "discard"
+                | "intersection_update"
+                | "pop"
+                | "remove"
+                | "symmetric_difference_update"
+                | "update"
+        ),
         "list" => matches!(
             name,
             "append"

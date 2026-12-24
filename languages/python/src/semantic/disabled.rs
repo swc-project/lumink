@@ -94,20 +94,10 @@ impl<'ast> Visitor<'ast> for Disabled<'ast, '_> {
                 self.bindings.direct(name.range, Fact::new(Kind::Variable))
             }
             Expr::Attribute(attr) => self.name(&attr.attr, Kind::Property),
-            Expr::Named(named) => {
-                self.visit_expr(&named.value);
-                return;
-            }
+            Expr::Call(call) => self.bindings.call_keywords(call),
             _ => {}
         }
         visitor::walk_expr(self, expr);
-    }
-
-    fn visit_keyword(&mut self, keyword: &'ast ruff_python_ast::Keyword) {
-        if let Some(name) = &keyword.arg {
-            self.name(name, Kind::Parameter);
-        }
-        self.visit_expr(&keyword.value);
     }
 
     fn visit_except_handler(&mut self, handler: &'ast ExceptHandler) {

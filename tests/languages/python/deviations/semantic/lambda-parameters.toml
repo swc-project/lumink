@@ -1,8 +1,0 @@
-kind = "pending"
-reason = "Check why a use of a lambda parameter loses its parameter token even when the binding is local."
-
-[[cases]]
-input = "identifiers/fixture.py"
-changes = [
-  "-46 710..711 parameter",
-]

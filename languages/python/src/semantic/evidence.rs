@@ -2,13 +2,14 @@
 //! require overload selection or generic inference unresolved.
 
 use std::collections::{HashMap, HashSet};
+use std::ops::ControlFlow;
 
 mod inheritance;
 mod members;
 
 use inheritance::ClassOrders;
 
-use ruff_python_ast::Expr;
+use ruff_python_ast::{Expr, ExprAttribute};
 
 use super::scope::{BindingId, Bindings, ScopeId, Value};
 use super::{Fact, Kind, declarations};
@@ -18,6 +19,7 @@ enum Shape<'ast> {
     Unknown,
     Class(ScopeId),
     Instance(ScopeId),
+    DynamicClass,
     Module(&'ast str),
     LibraryClass(&'ast str),
     LibraryInstance(&'ast str),
@@ -27,11 +29,25 @@ enum Shape<'ast> {
     TypeParameter,
 }
 
+enum Projection<'ast> {
+    Binding(BindingId),
+    Member(&'ast str),
+    Call(&'ast ruff_python_ast::Arguments),
+    Subscript,
+}
+
+#[derive(Clone, Copy)]
+enum CachedShape<'ast> {
+    Vacant,
+    Active,
+    Ready(Shape<'ast>),
+}
+
 pub(super) struct Evidence<'ast, 'bindings> {
     bindings: &'bindings Bindings<'ast>,
-    shape_cache: Vec<Option<Shape<'ast>>>,
+    shape_cache: Vec<CachedShape<'ast>>,
     fact_cache: Vec<Option<Option<Fact>>>,
-    active_bindings: HashSet<BindingId>,
+    projections: Vec<Projection<'ast>>,
     active_members: HashSet<(ScopeId, &'ast str)>,
     member_cache: HashMap<(ScopeId, &'ast str), (Fact, Shape<'ast>)>,
     class_orders: ClassOrders,
@@ -43,9 +59,9 @@ impl<'ast, 'bindings> Evidence<'ast, 'bindings> {
     pub(super) fn new(bindings: &'bindings Bindings<'ast>) -> Self {
         Self {
             bindings,
-            shape_cache: vec![None; bindings.bindings.len()],
+            shape_cache: vec![CachedShape::Vacant; bindings.bindings.len()],
             fact_cache: vec![None; bindings.bindings.len()],
-            active_bindings: HashSet::new(),
+            projections: Vec::new(),
             active_members: HashSet::new(),
             member_cache: HashMap::new(),
             class_orders: ClassOrders::default(),
@@ -55,28 +71,14 @@ impl<'ast, 'bindings> Evidence<'ast, 'bindings> {
     }
 
     pub(super) fn fact(&mut self, id: BindingId) -> Option<Fact> {
+        let id = self.bindings.original(id);
+        if let Some(fact) = self.fact_cache[id] {
+            return fact;
+        }
         let cycle_epoch = self.cycle_epoch;
-        let mut cursor = id;
-        let mut forwarding = Vec::new();
-        let result = loop {
-            if let Some(fact) = self.fact_cache[cursor] {
-                break fact;
-            }
-            if let Value::Forward(next) = self.bindings.bindings[cursor].value {
-                forwarding.push(cursor);
-                cursor = next;
-            } else {
-                let fact = self.classify(cursor);
-                if self.cycle_epoch == cycle_epoch {
-                    self.fact_cache[cursor] = Some(fact);
-                }
-                break fact;
-            }
-        };
+        let result = self.classify(id);
         if self.cycle_epoch == cycle_epoch {
-            for id in forwarding {
-                self.fact_cache[id] = Some(result);
-            }
+            self.fact_cache[id] = Some(result);
         }
         result
     }
@@ -106,7 +108,7 @@ impl<'ast, 'bindings> Evidence<'ast, 'bindings> {
         }
         if matches!(
             self.bindings.bindings[id].value,
-            Value::Expression { .. } | Value::Annotated { .. }
+            Value::Expression { .. } | Value::Annotated { .. } | Value::Narrowed { .. }
         ) && basic.kind == Kind::Variable
         {
             let shape = self.binding(id);
@@ -114,7 +116,9 @@ impl<'ast, 'bindings> Evidence<'ast, 'bindings> {
                 return Some(basic);
             }
             let kind = match shape {
-                Shape::Class(_) | Shape::LibraryClass(_) => Kind::Class,
+                Shape::Class(_) | Shape::LibraryClass(_) | Shape::LibraryInstance("type") => {
+                    Kind::Class
+                }
                 Shape::Module(_) => Kind::Namespace,
                 Shape::Callable(kind) => kind,
                 Shape::LibraryFunction(_) => Kind::Function,
@@ -128,35 +132,86 @@ impl<'ast, 'bindings> Evidence<'ast, 'bindings> {
     }
 
     fn binding(&mut self, id: BindingId) -> Shape<'ast> {
-        if let Some(shape) = self.shape_cache[id] {
-            return shape;
-        }
-        if !self.active_bindings.insert(id) {
-            self.cycle_epoch += 1;
-            return Shape::Unknown;
-        }
+        self.resolve(self.projections.len(), ControlFlow::Continue(id))
+    }
+
+    // A flat block can rebind a name through arbitrarily many loops. Interleave
+    // binding completions with expression projections on the same work stack.
+    fn resolve(
+        &mut self,
+        mark: usize,
+        mut next: ControlFlow<Shape<'ast>, BindingId>,
+    ) -> Shape<'ast> {
         let cycle_epoch = self.cycle_epoch;
+        let shape = loop {
+            let id = match next {
+                ControlFlow::Continue(id) => id,
+                ControlFlow::Break(shape) => break shape,
+            };
+            match self.shape_cache[id] {
+                CachedShape::Ready(shape) => break shape,
+                CachedShape::Active => {
+                    self.cycle_epoch += 1;
+                    break Shape::Unknown;
+                }
+                CachedShape::Vacant => self.shape_cache[id] = CachedShape::Active,
+            }
+            self.projections.push(Projection::Binding(id));
+            next = self.binding_step(id);
+        };
+        self.project(shape, mark, cycle_epoch)
+    }
+
+    fn finish_binding(
+        &mut self,
+        id: BindingId,
+        shape: Shape<'ast>,
+        cycle_epoch: u64,
+    ) -> Shape<'ast> {
+        let shape = match self.bindings.value(id) {
+            Value::Element { .. } => Self::element(shape),
+            Value::Narrowed { class, scope, .. }
+                if matches!(
+                    shape,
+                    Shape::Unknown | Shape::LibraryInstance("object" | "Any")
+                ) =>
+            {
+                let order = self.bindings.bindings[id].order;
+                match self.expr(class, scope, order) {
+                    ty @ (Shape::Class(_) | Shape::LibraryClass(_)) => self.instance(ty),
+                    _ => shape,
+                }
+            }
+            _ => shape,
+        };
+        self.shape_cache[id] = if self.cycle_epoch == cycle_epoch {
+            CachedShape::Ready(shape)
+        } else {
+            CachedShape::Vacant
+        };
+        shape
+    }
+
+    fn binding_step(&mut self, id: BindingId) -> ControlFlow<Shape<'ast>, BindingId> {
         let binding = &self.bindings.bindings[id];
         let shape = match binding.value {
             Value::Class(class) => Shape::Class(class),
+            Value::Forward(next) | Value::Narrowed { prior: next, .. } => {
+                return ControlFlow::Continue(next);
+            }
             Value::Expression {
                 expr, scope, order, ..
-            } => self.expr(expr, scope, order),
+            }
+            | Value::Element {
+                iter: expr,
+                scope,
+                order,
+            } => {
+                return self.expr_base(expr, scope, order);
+            }
             Value::Annotated {
                 annotation, scope, ..
-            } => {
-                let annotation = if let Expr::Subscript(subscript) = annotation {
-                    subscript.value.as_ref()
-                } else {
-                    annotation
-                };
-                let shape = self.expr(annotation, scope, binding.order);
-                if shape == Shape::LibraryClass("Callable") {
-                    Shape::Callable(Kind::Function)
-                } else {
-                    self.instance(shape)
-                }
-            }
+            } => self.annotation(annotation, scope, binding.order),
             Value::Receiver {
                 class,
                 class_method,
@@ -177,8 +232,7 @@ impl<'ast, 'bindings> Evidence<'ast, 'bindings> {
                 Kind::Function | Kind::Method => Shape::Callable(fact.kind),
                 _ => Shape::Unknown,
             },
-            Value::Unknown | Value::Absent => Shape::Unknown,
-            Value::Forward(id) => self.binding(id),
+            Value::LambdaParameter | Value::Unknown | Value::Absent => Shape::Unknown,
             Value::Phi(index) => {
                 let mut result = None;
                 for &id in &self.bindings.phis[index] {
@@ -195,11 +249,30 @@ impl<'ast, 'bindings> Evidence<'ast, 'bindings> {
                 result.unwrap_or(Shape::Unknown)
             }
         };
-        self.active_bindings.remove(&id);
-        if self.cycle_epoch == cycle_epoch {
-            self.shape_cache[id] = Some(shape);
+        ControlFlow::Break(shape)
+    }
+
+    fn element(iter: Shape<'ast>) -> Shape<'ast> {
+        match iter {
+            Shape::LibraryInstance("str") => Shape::LibraryInstance("str"),
+            Shape::LibraryInstance("bytes" | "bytearray" | "range") => {
+                Shape::LibraryInstance("int")
+            }
+            _ => Shape::Unknown,
         }
-        shape
+    }
+
+    fn annotation(&mut self, annotation: &'ast Expr, scope: ScopeId, order: usize) -> Shape<'ast> {
+        let annotation = match annotation {
+            Expr::Subscript(subscript) => &subscript.value,
+            _ => annotation,
+        };
+        let shape = self.expr(annotation, scope, order);
+        if shape == Shape::LibraryClass("Callable") {
+            Shape::Callable(Kind::Function)
+        } else {
+            self.instance(shape)
+        }
     }
 
     fn instance(&self, shape: Shape<'ast>) -> Shape<'ast> {
@@ -221,33 +294,36 @@ impl<'ast, 'bindings> Evidence<'ast, 'bindings> {
         }
     }
 
-    fn expr(&mut self, mut expr: &'ast Expr, scope: ScopeId, order: usize) -> Shape<'ast> {
-        // Source projection depth is not a declaration cycle. Peel the path
-        // into a work stack so repeated members retain their receiver identity.
-        // Binding and member queries keep their separate active-key checks.
-        enum Projection<'ast> {
-            Member(&'ast str),
-            Call,
-            Subscript,
-        }
-        let mut path = Vec::new();
-        let mut shape = loop {
+    fn expr(&mut self, expr: &'ast Expr, scope: ScopeId, order: usize) -> Shape<'ast> {
+        let mark = self.projections.len();
+        let base = self.expr_base(expr, scope, order);
+        self.resolve(mark, base)
+    }
+
+    fn expr_base(
+        &mut self,
+        mut expr: &'ast Expr,
+        scope: ScopeId,
+        order: usize,
+    ) -> ControlFlow<Shape<'ast>, BindingId> {
+        let shape = loop {
             match expr {
                 Expr::Attribute(attr) => {
-                    path.push(Projection::Member(attr.attr.as_str()));
+                    self.projections
+                        .push(Projection::Member(attr.attr.as_str()));
                     expr = &attr.value;
                 }
                 Expr::Call(call) => {
-                    path.push(Projection::Call);
+                    self.projections.push(Projection::Call(&call.arguments));
                     expr = &call.func;
                 }
                 Expr::Subscript(subscript) => {
-                    path.push(Projection::Subscript);
+                    self.projections.push(Projection::Subscript);
                     expr = &subscript.value;
                 }
                 Expr::Name(name) => {
                     break match self.bindings.lookup(scope, name.id.as_str(), order) {
-                        Some(id) => self.binding(id),
+                        Some(id) => return ControlFlow::Continue(id),
                         None => self.library("builtins", name.id.as_str()),
                     };
                 }
@@ -261,11 +337,26 @@ impl<'ast, 'bindings> Evidence<'ast, 'bindings> {
                 _ => break Shape::Unknown,
             }
         };
-        for projection in path.into_iter().rev() {
+        ControlFlow::Break(shape)
+    }
+
+    fn project(&mut self, mut shape: Shape<'ast>, mark: usize, cycle_epoch: u64) -> Shape<'ast> {
+        while self.projections.len() > mark {
+            let Some(projection) = self.projections.pop() else {
+                break;
+            };
             shape = match projection {
+                Projection::Binding(id) => self.finish_binding(id, shape, cycle_epoch),
                 Projection::Member(name) => self.member(shape, name).1,
-                Projection::Call => match shape {
+                Projection::Call(arguments) => match shape {
                     Shape::LibraryFunction("open") => Shape::LibraryInstance("TextIO"),
+                    Shape::LibraryFunction("new_class") => Shape::LibraryInstance("type"),
+                    Shape::LibraryClass("type") if arguments.args.len() == 3 => Shape::DynamicClass,
+                    Shape::LibraryClass("type")
+                        if arguments.args.len() != 1 || !arguments.keywords.is_empty() =>
+                    {
+                        Shape::Unknown
+                    }
                     Shape::LibraryClass("TypeVar" | "ParamSpec" | "TypeVarTuple") => {
                         Shape::TypeParameter
                     }
@@ -281,11 +372,31 @@ impl<'ast, 'bindings> Evidence<'ast, 'bindings> {
         shape
     }
 
-    pub(super) fn attribute(&mut self, expr: &'ast Expr, scope: ScopeId, order: usize) -> Fact {
-        let Expr::Attribute(attr) = expr else {
-            return Fact::new(Kind::Property);
-        };
+    pub(super) fn attribute(
+        &mut self,
+        attr: &'ast ExprAttribute,
+        assigned: Option<&'ast Expr>,
+        scope: ScopeId,
+        order: usize,
+    ) -> Fact {
         let receiver = self.expr(&attr.value, scope, order);
+        if receiver == Shape::Unknown
+            && let Some(value) = assigned
+        {
+            return Self::field_fact(value, self.expr(value, scope, order));
+        }
         self.member(receiver, attr.attr.as_str()).0
+    }
+
+    fn field_fact(value: &Expr, shape: Shape<'_>) -> Fact {
+        Fact::new(match shape {
+            Shape::Class(_) | Shape::LibraryClass(_) | Shape::LibraryInstance("type") => {
+                Kind::Class
+            }
+            Shape::Callable(_) if matches!(value, Expr::Lambda(_)) => Kind::Method,
+            Shape::Callable(kind) => kind,
+            Shape::LibraryFunction(_) => Kind::Method,
+            _ => Kind::Property,
+        })
     }
 }

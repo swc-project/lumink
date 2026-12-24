@@ -1,9 +1,0 @@
-kind = "pending"
-reason = "Decide whether the star in a wildcard import should be a namespace or an operator instead of a variable."
-
-[[cases]]
-input = "upstream/signal.py"
-changes = [
-  "+2 35..36 variable",
-  "-2 35..36 namespace",
-]
