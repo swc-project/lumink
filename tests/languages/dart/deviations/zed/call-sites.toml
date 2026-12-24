@@ -1,0 +1,276 @@
+kind = "improvement"
+reason = "Distinguish named constructors, redirects, methods without return annotations and generic calls from bare identifiers and type names."
+
+[[cases]]
+input = "expressions/modern.dart"
+changes = [
+  "+229 702..710 function",
+]
+
+[[cases]]
+input = "upstream/pkg/analyzer/lib/src/dart/analysis/file_state.dart"
+changes = [
+  "+11023 72394..72402 property",
+  "+11024 72394..72402 function.method",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/inline_class/extension_type_missing_name.dart"
+changes = [
+  "+21 74..78 function.method",
+  "+33 111..115 function.method",
+  "+70 209..213 function.method",
+  "+85 249..253 function.method",
+]
+
+[[cases]]
+input = "upstream/sdk/lib/async/broadcast_stream_controller.dart"
+changes = [
+  "+1670 11302..11316 function.method",
+  "-1695 11302..11316 type",
+]
+
+[[cases]]
+input = "upstream/sdk/lib/async/future_impl.dart"
+changes = [
+  "+785 6063..6067 function.method",
+  "-796 6063..6067 type",
+  "+834 6304..6313 function.method",
+  "-845 6304..6313 type",
+  "+874 6509..6519 function.method",
+  "-885 6509..6519 type",
+  "+908 6661..6673 function.method",
+  "-917 6661..6673 type",
+  "+1010 7125..7135 function",
+  "+1561 12689..12693 function.method",
+  "-1567 12689..12693 type",
+  "+1574 12759..12768 function.method",
+  "-1580 12759..12768 type",
+  "+1604 12920..12929 function.method",
+  "-1612 12920..12929 type",
+  "+1627 12990..13004 function.method",
+  "-1636 12990..13004 type",
+  "+1654 13167..13172 function.method",
+  "+1664 13189..13198 property",
+  "-1665 13167..13172 type",
+  "+1963 14829..14833 property",
+  "+1964 14829..14833 function.method",
+  "+2036 15240..15249 property",
+  "+2037 15240..15249 function.method",
+  "+2209 16193..16203 property",
+  "+2210 16193..16203 function.method",
+  "+2327 16903..16913 property",
+  "+2328 16903..16913 function.method",
+  "+2420 17259..17271 property",
+  "+2421 17259..17271 function.method",
+  "+2448 17350..17360 property",
+  "+2449 17350..17360 function.method",
+  "+3773 27406..27416 function",
+  "+4852 35603..35607 property",
+  "+4853 35603..35607 function.method",
+]
+
+[[cases]]
+input = "upstream/sdk/lib/core/duration.dart"
+changes = [
+  "+366 8454..8467 property",
+  "+400 8957..8970 function.method",
+]
+
+[[cases]]
+input = "upstream/tests/language/async/cascade_test.dart"
+changes = [
+  "+54 508..513 property",
+  "+55 508..513 function.method",
+]
+
+[[cases]]
+input = "upstream/tests/language/async_star/await_for_test.dart"
+changes = [
+  "+139 706..715 property",
+  "+140 706..715 function.method",
+  "+388 1410..1419 property",
+  "+389 1410..1419 function.method",
+  "+662 2190..2199 property",
+  "+663 2190..2199 function.method",
+  "+768 2490..2499 property",
+  "+769 2490..2499 function.method",
+  "+799 2586..2595 property",
+  "+800 2586..2595 function.method",
+  "+968 3086..3093 property",
+  "+969 3086..3093 function.method",
+]
+
+[[cases]]
+input = "upstream/tests/language/async_star/basic_test.dart"
+changes = [
+  "+18 368..374 function.method",
+  "-19 368..374 type",
+]
+
+[[cases]]
+input = "upstream/tests/language/cascade/cascade2_test.dart"
+changes = [
+  "+16 411..414 function.method",
+  "-16 411..414 type",
+  "+40 482..486 function.method",
+  "-41 482..486 type",
+]
+
+[[cases]]
+input = "upstream/tests/language/cascade/precedence_test.dart"
+changes = [
+  "+616 3306..3310 function.method",
+  "+663 3405..3409 function.method",
+  "+709 3485..3489 function.method",
+  "+799 3770..3774 function.method",
+  "+862 4002..4006 function.method",
+]
+
+[[cases]]
+input = "upstream/tests/language/dot_shorthands/simple/null_aware_element_test.dart"
+changes = [
+  "+3302 8212..8213 function.method",
+  "+3321 8245..8246 property",
+  "+3345 8318..8320 function.method",
+  "+3352 8330..8331 property",
+  "+3362 8349..8351 function.method",
+  "+3369 8361..8362 property",
+  "+3379 8378..8380 function.method",
+  "+3386 8390..8391 property",
+  "+3396 8407..8409 function.method",
+  "+3403 8419..8420 property",
+  "+3413 8436..8438 function.method",
+  "+3420 8448..8449 property",
+  "+3430 8465..8467 function.method",
+  "+3437 8477..8478 property",
+  "+3447 8494..8496 function.method",
+  "+3454 8506..8507 property",
+  "+3464 8523..8525 function.method",
+  "+3471 8535..8536 property",
+]
+
+[[cases]]
+input = "upstream/tests/language/enum/enhanced_enums_basic_test.dart"
+changes = [
+  "+752 2475..2479 function.method",
+  "+774 2521..2525 function.method",
+  "+796 2567..2571 function.method",
+  "+818 2613..2617 function.method",
+  "+840 2659..2663 function.method",
+  "+862 2705..2709 function.method",
+  "+1600 4763..4765 function.method",
+  "+2133 7009..7014 property",
+  "+2134 7009..7014 function.method",
+  "+2153 7040..7047 property",
+  "+2154 7040..7047 function.method",
+  "+2282 7704..7705 property",
+  "+2304 7798..7803 function.method",
+  "+2346 7956..7963 function.method",
+  "+2363 7988..7993 property",
+  "+2384 8077..8084 function.method",
+  "+2410 8212..8221 function.method",
+  "+2425 8249..8256 property",
+  "+2653 9792..9797 property",
+  "+2654 9792..9797 function.method",
+  "+2663 9807..9812 property",
+  "+2664 9807..9812 function.method",
+  "+2678 9866..9871 function.method",
+  "+2712 10042..10047 property",
+  "+2713 10042..10047 function.method",
+  "+2722 10057..10062 property",
+  "+2723 10057..10062 function.method",
+  "+2745 10170..10175 function.method",
+]
+
+[[cases]]
+input = "upstream/tests/language/generic_methods/bounds_test.dart"
+changes = [
+  "+61 568..571 function.method",
+  "+85 644..647 function.method",
+]
+
+[[cases]]
+input = "upstream/tests/language/implicit_creation/implicit_new_prefix_constructor_generic_named_test.dart"
+changes = [
+  "+38 487..488 function.method",
+  "+123 713..714 property",
+  "+124 713..714 function.method",
+  "+149 810..811 property",
+  "+150 810..811 function.method",
+  "+169 917..918 property",
+  "+170 917..918 function.method",
+  "+188 949..950 property",
+  "+189 949..950 function.method",
+  "+211 985..986 property",
+  "+212 985..986 function.method",
+  "+241 1035..1036 property",
+  "+242 1035..1036 function.method",
+  "+288 1115..1116 property",
+  "+289 1115..1116 function.method",
+  "+309 1151..1152 property",
+  "+310 1151..1152 function.method",
+  "+359 1228..1229 property",
+  "+360 1228..1229 function.method",
+  "+403 1306..1307 property",
+  "+404 1306..1307 function.method",
+  "+429 1360..1361 property",
+  "+430 1360..1361 function.method",
+  "+447 1392..1393 property",
+  "+448 1392..1393 function.method",
+  "+474 1451..1452 property",
+  "+475 1451..1452 function.method",
+  "+502 1515..1516 property",
+  "+503 1515..1516 function.method",
+  "+540 1646..1647 property",
+  "+541 1646..1647 function.method",
+  "+557 1673..1674 property",
+  "+558 1673..1674 function.method",
+  "+572 1693..1694 property",
+  "+573 1693..1694 function.method",
+]
+
+[[cases]]
+input = "upstream/tests/language/metadata/annotation_in_type_test.dart"
+changes = [
+  "+191 1170..1176 function.method",
+]
+
+[[cases]]
+input = "upstream/tests/language/null_aware_elements/evaluation_order_test.dart"
+changes = [
+  "+59 369..379 function",
+  "+100 491..501 function",
+  "+109 511..521 function",
+  "+118 535..545 function",
+  "+149 603..613 function",
+  "+202 749..759 function",
+  "+211 769..779 function",
+  "+220 793..803 function",
+  "+251 864..874 function",
+  "+304 1012..1022 function",
+  "+345 1135..1145 function",
+  "+354 1159..1169 function",
+  "+363 1183..1193 function",
+  "+394 1259..1269 function",
+  "+447 1410..1420 function",
+  "+456 1434..1444 function",
+  "+465 1458..1468 function",
+  "+496 1537..1547 function",
+  "+549 1692..1702 function",
+  "+590 1814..1824 function",
+  "+599 1838..1848 function",
+  "+608 1862..1872 function",
+  "+639 1938..1948 function",
+  "+692 2088..2098 function",
+  "+701 2112..2122 function",
+  "+710 2136..2146 function",
+  "+741 2215..2225 function",
+]
+
+[[cases]]
+input = "upstream/tests/language/operator/index_test.dart"
+changes = [
+  "+86 563..569 property",
+  "+87 563..569 function.method",
+]

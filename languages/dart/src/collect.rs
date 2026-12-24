@@ -19,18 +19,16 @@ pub(super) fn collect(
     }
     match syntax {
         SyntaxMode::Zed => {
-            let mut zed = syntax::Zed::default();
-            let semantic = project(source, mode, &mut zed);
+            let (zed, semantic) = project(source, mode, syntax::Zed::new(source));
             Ok(TokenStreams::Zed {
-                captures: zed.0,
+                captures: zed.captures,
                 semantic,
             })
         }
         SyntaxMode::Vscode => {
-            let mut vscode = syntax::Vscode::new(source);
-            let semantic = project(source, mode, &mut vscode);
+            let (vscode, semantic) = project(source, mode, syntax::Vscode::new(source));
             Ok(TokenStreams::Vscode {
-                syntax: vscode.finish(source)?,
+                syntax: vscode.finish()?,
                 semantic,
             })
         }
@@ -38,17 +36,23 @@ pub(super) fn collect(
 }
 
 // Choose the output sink once per document, outside the token loop.
-fn project(source: &str, mode: Mode, syntax: &mut impl parser::Sink) -> Vec<SemanticToken> {
+fn project<P: syntax::Projection>(
+    source: &str,
+    mode: Mode,
+    projection: P,
+) -> (P, Vec<SemanticToken>) {
+    let mut syntax = syntax::Syntax::new(source, projection);
     if mode == Mode::SyntaxOnly {
-        parser::parse_with(source, syntax);
-        return Vec::new();
+        parser::parse_with(source, &mut syntax);
+        return (syntax.finish(), Vec::new());
     }
     let mut both = Combined {
-        syntax,
+        syntax: &mut syntax,
         bindings: semantic::Bindings::new(source),
     };
     parser::parse_with(source, &mut both);
-    both.bindings.resolve()
+    let semantic = both.bindings.resolve();
+    (syntax.finish(), semantic)
 }
 
 struct Combined<'a, 's, S> {
@@ -60,6 +64,21 @@ impl<S: parser::Sink> parser::Sink for Combined<'_, '_, S> {
     fn reserve(&mut self, tokens: usize) {
         self.syntax.reserve(tokens);
         self.bindings.reserve(tokens);
+    }
+
+    fn comment(&mut self, comment: parser::Comment) {
+        self.syntax.comment(comment);
+        self.bindings.comment(comment);
+    }
+
+    fn token(
+        &mut self,
+        token: parser::TokenKind,
+        span: parser::Span,
+        assigned: Option<parser::EventKind>,
+    ) {
+        self.syntax.token(token, span, assigned);
+        self.bindings.token(token, span, assigned);
     }
 
     fn event(&mut self, event: parser::Event) {

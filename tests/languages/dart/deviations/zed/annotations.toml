@@ -1,0 +1,31 @@
+kind = "improvement"
+reason = "Keep the annotation role across qualified metadata names so the marker and its target remain recognizable together."
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/general/directives_01.dart"
+changes = [
+  "-3 35..39 type",
+  "-28 88..92 type",
+  "-80 273..277 type",
+  "-116 365..369 type",
+]
+
+[[cases]]
+input = "upstream/tests/language/enum/enhanced_enums_basic_test.dart"
+changes = [
+  "+2049 6767..6768 attribute",
+  "+2051 6768..6775 attribute",
+  "+2054 6776..6778 attribute",
+  "+2055 6779..6780 attribute",
+  "+2057 6780..6787 attribute",
+  "+2060 6788..6794 attribute",
+  "-2066 6768..6775 type",
+  "-2069 6776..6778 type",
+  "-2073 6780..6787 type",
+  "-2076 6788..6794 type",
+  "+2097 6948..6949 attribute",
+  "+2099 6949..6956 attribute",
+  "+2102 6957..6959 attribute",
+  "-2117 6949..6956 type",
+  "-2120 6957..6959 type",
+]

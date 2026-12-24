@@ -1,0 +1,34 @@
+kind = "improvement"
+reason = "Keep library names and conditional import keys as identifiers so their components remain distinct from quoted URIs."
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/general/directives_01.dart"
+changes = [
+  "-19 67..84 string",
+  "-52 178..195 string",
+  "-63 217..232 string",
+]
+
+[[cases]]
+input = "upstream/tests/language/generic_methods/bounds_test.dart"
+changes = [
+  "-9 401..428 string",
+]
+
+[[cases]]
+input = "upstream/tests/language/generic_methods/closure_test.dart"
+changes = [
+  "-6 283..311 string",
+]
+
+[[cases]]
+input = "upstream/tests/language/generic_methods/generic_class_tearoff_test.dart"
+changes = [
+  "-7 342..384 string",
+]
+
+[[cases]]
+input = "upstream/tests/language/generic_methods/named_parameters_test.dart"
+changes = [
+  "-6 298..335 string",
+]

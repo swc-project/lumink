@@ -1,0 +1,84 @@
+kind = "limitation"
+reason = "Resolving additional SDK classes and their members would require a broader symbol table and receiver type inference for tear-offs and extension methods."
+
+[[cases]]
+input = "upstream/pkg/analyzer/lib/src/dart/analysis/file_state.dart"
+changes = [
+  "+528 16634..16643 type",
+  "-997 16634..16643 class",
+  "+534 16742..16751 type",
+  "-1003 16742..16751 class",
+  "+558 17356..17365 type",
+  "-1042 17356..17365 class",
+  "+1452 36369..36379 type",
+  "-2306 36369..36379 class.constructor",
+  "+1453 36380..36388 method",
+  "-2307 36380..36388 method.constructor",
+  "+1695 40531..40541 type",
+  "-2619 40531..40541 class",
+  "+1697 40568..40578 type",
+  "-2622 40568..40578 class",
+  "+2184 53682..53690 property.instance",
+  "-3408 53682..53690 method.instance",
+  "+2539 61357..61366 type",
+  "-4027 61357..61366 class",
+  "+2552 61878..61887 type",
+  "-4053 61878..61887 class",
+  "+3168 76462..76465 function",
+  "-5216 76462..76465 method.instance",
+]
+
+[[cases]]
+input = "upstream/tests/language/async_star/await_for_test.dart"
+changes = [
+  "+175 2923..2939 type",
+  "-351 2923..2939 class.constructor",
+]
+
+[[cases]]
+input = "upstream/tests/language/async_star/basic_test.dart"
+changes = [
+  "+7 463..480 type",
+  "-19 463..480 class",
+  "+9 493..510 type",
+  "-21 493..510 class.constructor",
+  "+10 511..523 method",
+  "-22 511..523 method.constructor",
+  "+60 1224..1227 property.instance",
+  "-98 1224..1227 method.instance",
+  "+71 1430..1439 type",
+  "-121 1430..1439 class.constructor",
+  "+76 1489..1492 property.instance",
+  "-127 1489..1492 method.instance",
+  "+84 1556..1564 property.instance",
+  "-138 1556..1564 method.instance",
+]
+
+[[cases]]
+input = "upstream/tests/language/extension_type/extension_type_representation_type_test.dart"
+changes = [
+  "-6 242..250 class",
+  "+24 946..954 type",
+  "-59 946..954 class",
+  "+28 986..994 type",
+  "-65 986..994 class",
+  "+137 2298..2306 type",
+  "-256 2298..2306 class",
+]
+
+[[cases]]
+input = "upstream/tests/language/generic_methods/generic_invocation_all_types_test.dart"
+changes = [
+  "+27 942..946 property",
+  "-55 942..946 class",
+  "+32 1001..1005 type",
+  "-61 1001..1005 class",
+  "+71 1505..1509 type",
+  "-116 1505..1509 class",
+  "+77 1572..1576 type",
+  "-124 1572..1576 class",
+  "+114 2024..2028 type",
+  "-179 2024..2028 class",
+  "+120 2091..2095 type",
+  "-187 2091..2095 class",
+]

@@ -1,0 +1,106 @@
+kind = "limitation"
+reason = "Syntax alone cannot reliably distinguish constants, import prefixes and qualified types. Resolving bindings and imports would add workspace analysis to syntax-only highlighting."
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/general/function_reference_kinds.dart"
+changes = [
+  "-49 346..355 type",
+]
+
+[[cases]]
+input = "upstream/tests/language/generic_methods/generic_invocation_all_types_test.dart"
+changes = [
+  "-125 942..946 type",
+]
+
+[[cases]]
+input = "upstream/tests/language/implicit_creation/implicit_new_prefix_constructor_generic_named_test.dart"
+changes = [
+  "-135 796..802 type",
+  "-137 803..804 type",
+  "+140 796..802 variable",
+  "+142 803..804 variable",
+  "+143 803..804 property",
+  "-152 903..909 type",
+  "-154 910..911 type",
+  "+160 903..909 variable",
+  "+162 910..911 variable",
+  "+163 910..911 property",
+  "-168 935..941 type",
+  "-170 942..943 type",
+  "+179 935..941 variable",
+  "+181 942..943 variable",
+  "+182 942..943 property",
+  "-188 971..977 type",
+  "-190 978..979 type",
+  "+202 971..977 variable",
+  "+204 978..979 variable",
+  "+205 978..979 property",
+  "-215 1021..1027 type",
+  "-217 1028..1029 type",
+  "+232 1021..1027 variable",
+  "+234 1028..1029 variable",
+  "+235 1028..1029 property",
+  "-260 1101..1107 type",
+  "-262 1108..1109 type",
+  "-278 1137..1143 type",
+  "+279 1101..1107 variable",
+  "-280 1144..1145 type",
+  "+281 1108..1109 variable",
+  "+282 1108..1109 property",
+  "+300 1137..1143 variable",
+  "+302 1144..1145 variable",
+  "+303 1144..1145 property",
+  "-324 1214..1220 type",
+  "-326 1221..1222 type",
+  "+350 1214..1220 variable",
+  "+352 1221..1222 variable",
+  "+353 1221..1222 property",
+  "-364 1292..1298 type",
+  "-366 1299..1300 type",
+  "-387 1346..1352 type",
+  "-389 1353..1354 type",
+  "+394 1292..1298 variable",
+  "+396 1299..1300 variable",
+  "+397 1299..1300 property",
+  "-402 1378..1384 type",
+  "-404 1385..1386 type",
+  "+420 1346..1352 variable",
+  "+422 1353..1354 variable",
+  "+423 1353..1354 property",
+  "-426 1437..1443 type",
+  "-428 1444..1445 type",
+  "+438 1378..1384 variable",
+  "+440 1385..1386 variable",
+  "+441 1385..1386 property",
+  "-452 1501..1507 type",
+  "-454 1508..1509 type",
+  "+465 1437..1443 variable",
+  "+467 1444..1445 variable",
+  "+468 1444..1445 property",
+  "-487 1632..1638 type",
+  "-489 1639..1640 type",
+  "+493 1501..1507 variable",
+  "+495 1508..1509 variable",
+  "+496 1508..1509 property",
+  "-501 1659..1665 type",
+  "-503 1666..1667 type",
+  "-513 1679..1685 type",
+  "-515 1686..1687 type",
+  "+531 1632..1638 variable",
+  "+533 1639..1640 variable",
+  "+534 1639..1640 property",
+  "+548 1659..1665 variable",
+  "+550 1666..1667 variable",
+  "+551 1666..1667 property",
+  "+563 1679..1685 variable",
+  "+565 1686..1687 variable",
+  "+566 1686..1687 property",
+]
+
+[[cases]]
+input = "upstream/tests/language/operator/index_test.dart"
+changes = [
+  "+145 701..708 type",
+  "-149 701..708 variable",
+]

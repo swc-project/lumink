@@ -1,148 +1,191 @@
-//! Project each non-empty leaf once. Structural events never need a sort
-//! or an overlap repair pass.
+//! Both projections nest escapes and interpolation inside the original string.
+//! The parser emits only string fragments, in source order.
 
-use lumink_core::{Capture, CaptureId, InvalidOutput, VscodeSyntax};
-use scope_ids::{Builder, Scopes, scopes};
+// Key each projection by the scanner's token tag. Unlisted tokens
+// share the fallback, and context-sensitive cases can opt out.
+macro_rules! token_table {
+    ($default:expr; $($($token:ident)|+ => $value:expr,)+) => {{
+        let mut table = [$default; u8::MAX as usize + 1];
+        $($(table[crate::parser::TokenKind::$token as usize] = $value;)+)+
+        table
+    }};
+}
 
-lumink_scope_macros::scope_catalog!(crate::syntax);
+mod vscode;
+mod zed;
 
-use crate::parser::{Binding, Event, EventKind, Role, Sink};
+use crate::parser::{Comment, Event, EventKind, Sink, Span, TokenKind};
 
-macro_rules! styles {
-    ($($name:ident => $capture:literal, $scope:expr;)*) => {
-        #[derive(Clone, Copy)]
-        enum Style { $($name,)* }
-        pub(super) const CAPTURES: &[&str] = &[$($capture,)*];
-        impl Style {
-            fn scopes(self) -> Scopes {
-                const SCOPES: &[Scopes] = &[$($scope,)*];
-                SCOPES[self as usize]
-            }
+pub(super) use vscode::Vscode;
+pub(super) use zed::{CAPTURES, Zed};
+
+pub(super) trait Projection {
+    fn reserve(&mut self, tokens: usize);
+    fn buffered(&self, in_string: bool) -> bool {
+        in_string
+    }
+    fn simple(&mut self, token: TokenKind, span: Span, assigned: Option<EventKind>) -> bool;
+    fn comment(&mut self, comment: Comment);
+    fn leaf(&mut self, kind: EventKind, span: Span, token: TokenKind, embedded: bool);
+    fn string(&mut self, span: Span) -> usize;
+    fn interpolation(&mut self, span: Span) -> usize;
+    fn end(&mut self, index: usize, end: u32);
+    fn shorthand(&mut self, span: Span);
+}
+
+pub(super) struct Syntax<'a, P> {
+    source: &'a str,
+    projection: P,
+    string: Option<usize>,
+    expressions: Vec<(usize, usize)>,
+    shorthand: Option<usize>,
+    last: u32,
+}
+
+impl<'a, P: Projection> Syntax<'a, P> {
+    pub(super) fn new(source: &'a str, projection: P) -> Self {
+        Self {
+            source,
+            projection,
+            string: None,
+            expressions: Vec::new(),
+            shorthand: None,
+            last: 0,
         }
     }
-}
 
-styles! {
-    Keyword => "keyword", scopes!("keyword.control.dart");
-    Boolean => "boolean", scopes!("constant.language.boolean.dart");
-    Null => "constant.builtin", scopes!("constant.language.null.dart");
-    Number => "number", scopes!("constant.numeric.dart");
-    String => "string", scopes!("string.quoted.dart");
-    Escape => "string.escape", scopes!("constant.character.escape.dart");
-    Interpolation => "punctuation.special", scopes!("punctuation.section.interpolation.dart");
-    Comment => "comment", scopes!("comment.line.double-slash.dart");
-    BlockComment => "comment.block", scopes!("comment.block.dart");
-    Documentation => "comment.doc", scopes!("comment.block.documentation.dart");
-    Operator => "operator", scopes!("keyword.operator.dart");
-    Bracket => "punctuation.bracket", scopes!("punctuation.section.dart");
-    Delimiter => "punctuation.delimiter", scopes!("punctuation.separator.dart");
-    Type => "type", scopes!("entity.name.type.dart");
-    Parameter => "variable.parameter", scopes!("variable.parameter.dart");
-    Function => "function", scopes!("entity.name.function.dart");
-    Method => "function.method", scopes!("entity.name.function.method.dart");
-    Property => "property", scopes!("variable.other.property.dart");
-    Variable => "variable", scopes!("variable.other.dart");
-    Label => "label", scopes!("entity.name.label.dart");
-    Annotation => "attribute", scopes!("storage.type.annotation.dart");
-    Constant => "constant", scopes!("constant.other.dart");
-    Error => "error", scopes!("invalid.illegal.dart");
-}
+    pub(super) fn finish(mut self) -> P {
+        self.end_string();
+        while let Some((string, expression)) = self.expressions.pop() {
+            self.projection.end(expression, self.last);
+            self.projection.end(string, self.last);
+        }
+        self.projection
+    }
 
-fn style(kind: EventKind) -> Style {
-    match kind {
-        EventKind::Keyword => Style::Keyword,
-        EventKind::Boolean => Style::Boolean,
-        EventKind::Null => Style::Null,
-        EventKind::Number => Style::Number,
-        EventKind::String => Style::String,
-        EventKind::Escape => Style::Escape,
-        EventKind::Interpolation => Style::Interpolation,
-        EventKind::Comment {
-            documentation: true,
-            ..
-        } => Style::Documentation,
-        EventKind::Comment { block: true, .. } => Style::BlockComment,
-        EventKind::Comment { .. } => Style::Comment,
-        EventKind::Operator => Style::Operator,
-        EventKind::Bracket => Style::Bracket,
-        EventKind::Delimiter => Style::Delimiter,
-        EventKind::Name(role) => match role {
-            Role::Type | Role::Superclass => Style::Type,
-            Role::Value | Role::InitializerField => Style::Variable,
-            Role::Call => Style::Function,
-            Role::Method => Style::Method,
-            Role::ThisMember | Role::Property | Role::ConstructorTarget => Style::Property,
-            Role::Label | Role::JumpTarget | Role::PatternField => Style::Label,
-            Role::Annotation | Role::AnnotationMember => Style::Annotation,
-            Role::Declaration(binding) => match binding {
-                Binding::Class
-                | Binding::Enum
-                | Binding::Mixin
-                | Binding::Extension
-                | Binding::TypeAlias
-                | Binding::TypeParameter
-                | Binding::ConstructorType
-                | Binding::Constructor => Style::Type,
-                Binding::Parameter | Binding::SuperParameter => Style::Parameter,
-                Binding::Function => Style::Function,
-                Binding::Method => Style::Method,
-                Binding::Operator => Style::Operator,
-                Binding::Accessor | Binding::Field { .. } => Style::Property,
-                Binding::Variable { .. } | Binding::Import => Style::Variable,
-                Binding::Label => Style::Label,
-                Binding::EnumMember => Style::Constant,
-            },
-        },
-        EventKind::Error | EventKind::Begin(_) | EventKind::End(_) => Style::Error,
+    fn end_string(&mut self) {
+        if let Some(index) = self.string.take() {
+            if let Some(short) = self.shorthand.take() {
+                self.projection.end(short, self.last);
+            }
+            self.projection.end(index, self.last);
+        }
+    }
+
+    fn end_expression(&mut self, end: u32) {
+        if let Some((string, expression)) = self.expressions.pop() {
+            self.projection.end(expression, end);
+            self.string = Some(string);
+        }
+    }
+
+    #[inline(never)]
+    fn project(&mut self, token: TokenKind, span: Span, assigned: Option<EventKind>) {
+        let kind = token.event(span, assigned).kind;
+        if self.string.is_some() || matches!(kind, EventKind::String | EventKind::Interpolation) {
+            return self.string_event(kind, span, token);
+        }
+        self.last = span.end;
+        self.projection
+            .leaf(kind, span, token, !self.expressions.is_empty());
+    }
+
+    #[inline(never)]
+    fn string_event(&mut self, kind: EventKind, span: Span, token: TokenKind) {
+        let bytes = self.source.as_bytes();
+        if let Some(index) = self.shorthand.take() {
+            if self.last == span.start && matches!(kind, EventKind::Name(_) | EventKind::Keyword) {
+                self.projection.shorthand(span);
+                self.projection.end(index, span.end);
+                self.last = span.end;
+                return;
+            }
+            self.projection.end(index, self.last);
+        }
+        if self.string.is_some() && span.start != self.last {
+            self.end_string();
+        }
+        match kind {
+            EventKind::String => {
+                // Adjacent literals each start a fresh range. Only an escape or
+                // interpolation immediately following the fragment can extend it.
+                let continues = matches!(bytes.get(span.end as usize), Some(b'\\' | b'$'));
+                if let Some(index) = self.string {
+                    if !continues {
+                        self.projection.end(index, span.end);
+                        self.string = None;
+                    }
+                } else if continues {
+                    self.string = Some(self.projection.string(span));
+                } else {
+                    self.projection
+                        .leaf(kind, span, token, !self.expressions.is_empty());
+                }
+            }
+            EventKind::Interpolation if token == TokenKind::InterpolationEnd => {
+                self.end_string();
+                self.projection.leaf(kind, span, token, true);
+                self.end_expression(span.end);
+            }
+            EventKind::Interpolation if self.string.is_some() => {
+                let expression = self.projection.interpolation(span);
+                // Only braced substitutions can contain another string.
+                if span.end == span.start + 1 {
+                    self.shorthand = Some(expression);
+                } else if let Some(string) = self.string.take() {
+                    self.expressions.push((string, expression));
+                }
+            }
+            EventKind::Escape => self.projection.leaf(kind, span, token, false),
+            EventKind::Interpolation => {
+                self.projection
+                    .leaf(kind, span, token, !self.expressions.is_empty())
+            }
+            _ => {
+                self.end_string();
+                // An unterminated fragment can be followed by an ordinary token.
+                self.token(token, span, Some(kind));
+            }
+        }
+        self.last = span.end;
     }
 }
 
-#[derive(Default)]
-pub(super) struct Zed(pub(super) Vec<Capture>);
-
-impl Sink for Zed {
+impl<P: Projection> Sink for Syntax<'_, P> {
     fn reserve(&mut self, tokens: usize) {
-        self.0.reserve_exact(tokens);
+        self.projection.reserve(tokens);
     }
 
     fn wants_markers(&self) -> bool {
         false
     }
 
-    #[inline]
-    fn event(&mut self, event: Event) {
-        self.0.push(Capture {
-            range: event.span,
-            kind: CaptureId(style(event.kind) as u32),
-        });
-    }
-}
-
-pub(super) struct Vscode(Builder);
-
-impl Vscode {
-    pub(super) fn new(source: &str) -> Self {
-        let mut builder = Builder::new();
-        builder.push_layer((0..source.len() as u32).into(), scopes!("source.dart"));
-        Self(builder)
-    }
-
-    pub(super) fn finish(self, source: &str) -> Result<VscodeSyntax, InvalidOutput> {
-        self.0.finish(source)
-    }
-}
-
-impl Sink for Vscode {
-    fn reserve(&mut self, tokens: usize) {
-        self.0.reserve_layers(tokens);
-    }
-
-    fn wants_markers(&self) -> bool {
-        false
+    fn comment(&mut self, comment: Comment) {
+        self.end_string();
+        self.last = comment.span.end;
+        self.projection.comment(comment);
     }
 
     #[inline]
+    fn token(&mut self, token: TokenKind, span: Span, assigned: Option<EventKind>) {
+        if !self.projection.buffered(self.string.is_some())
+            && self.projection.simple(token, span, assigned)
+        {
+            self.last = span.end;
+            return;
+        }
+        self.project(token, span, assigned);
+    }
+
     fn event(&mut self, event: Event) {
-        self.0.push_layer(event.span, style(event.kind).scopes());
+        // The parser only splits a null-aware selector and joins operators.
+        let token = match event.kind {
+            EventKind::Delimiter => TokenKind::Dot,
+            EventKind::Operator if self.source.as_bytes()[event.span.start as usize] == b'?' => {
+                TokenKind::Question
+            }
+            _ => TokenKind::OtherOperator,
+        };
+        self.token(token, event.span, Some(event.kind));
     }
 }

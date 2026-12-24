@@ -1,0 +1,15 @@
+kind = "upstream-issue"
+reason = "The query marks both sides of a type alias as definitions, including references to existing types on the right."
+
+[[cases]]
+input = "upstream/tests/language/enum/enhanced_enums_basic_test.dart"
+changes = [
+  "-2649 9699..9706 type.definition",
+]
+
+[[cases]]
+input = "upstream/tests/language/extension_type/extension_type_representation_type_test.dart"
+changes = [
+  "-1163 3933..3934 type.definition",
+  "-1170 3952..3956 type.definition",
+]

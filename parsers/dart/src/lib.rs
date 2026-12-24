@@ -21,6 +21,7 @@
 mod lexer;
 mod parser;
 
+pub use lexer::Kind as TokenKind;
 pub use parser::parse_with;
 
 /// Half-open UTF-8 byte offsets in the original input.
@@ -49,6 +50,19 @@ pub trait Sink {
         true
     }
 
+    /// Receive a comment in source order. By default it goes through [`Self::event`].
+    fn comment(&mut self, comment: Comment) {
+        self.event(comment.into());
+    }
+
+    /// Receive a token when the parser retains its lexical classification.
+    /// `assigned` overrides the default event kind in a grammatical context.
+    /// Markers and parser-resolved operators, even a standalone `>`, can
+    /// go directly to [`Self::event`].
+    fn token(&mut self, token: TokenKind, span: Span, assigned: Option<EventKind>) {
+        self.event(token.event(span, assigned));
+    }
+
     fn event(&mut self, event: Event);
 }
 
@@ -58,11 +72,78 @@ impl<F: FnMut(Event)> Sink for F {
     }
 }
 
+impl TokenKind {
+    /// Recover the event that [`Sink::token`] forwards by default.
+    #[inline]
+    pub fn event(self, span: Span, assigned: Option<EventKind>) -> Event {
+        use EventKind as E;
+        let kind = assigned.unwrap_or_else(|| match self {
+            Self::True | Self::False => E::Boolean,
+            Self::Null => E::Null,
+            Self::LParen
+            | Self::RParen
+            | Self::LBracket
+            | Self::RBracket
+            | Self::LBrace
+            | Self::RBrace => E::Bracket,
+            Self::Comma | Self::Colon | Self::Semicolon | Self::Dot | Self::At | Self::Hash => {
+                E::Delimiter
+            }
+            Self::Number => E::Number,
+            Self::String => E::String,
+            Self::Escape => E::Escape,
+            Self::Dollar | Self::InterpolationStart | Self::InterpolationEnd => E::Interpolation,
+            Self::Error => E::Error,
+            word if word.is_keyword() => E::Keyword,
+            word if word.is_word() || word == Self::InterpolatedName => E::Name(Role::Value),
+            _ => E::Operator,
+        });
+        Event { kind, span }
+    }
+}
+
 /// One token or structural boundary. Only boundaries and errors can be empty.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct Event {
     pub kind: EventKind,
     pub span: Span,
+}
+
+/// The scanner distinguishes script tags from line comments for [`Sink::comment`].
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Comment {
+    pub kind: CommentKind,
+    pub span: Span,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum CommentKind {
+    ScriptTag,
+    Line,
+    DocumentationLine,
+    Block,
+    DocumentationBlock,
+}
+
+impl CommentKind {
+    pub fn is_block(self) -> bool {
+        matches!(self, Self::Block | Self::DocumentationBlock)
+    }
+}
+
+impl From<Comment> for Event {
+    fn from(comment: Comment) -> Self {
+        Self {
+            span: comment.span,
+            kind: EventKind::Comment {
+                documentation: matches!(
+                    comment.kind,
+                    CommentKind::DocumentationLine | CommentKind::DocumentationBlock
+                ),
+                block: comment.kind.is_block(),
+            },
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

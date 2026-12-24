@@ -1,0 +1,15 @@
+kind = "improvement"
+reason = "Keep parameters identifiable in destructuring assignments that write to them, just as in the adjacent reads."
+
+[[cases]]
+input = "upstream/sdk/lib/async/broadcast_stream_controller.dart"
+changes = [
+  "+311 8107..8112 parameter",
+  "-520 8107..8112 variable",
+  "+312 8115..8125 parameter",
+  "-521 8115..8125 variable",
+  "+619 14873..14878 parameter",
+  "-973 14873..14878 variable",
+  "+620 14881..14891 parameter",
+  "-974 14881..14891 variable",
+]

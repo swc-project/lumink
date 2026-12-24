@@ -4,7 +4,7 @@
 use std::collections::HashMap;
 
 use super::Kind;
-use crate::parser::{Binding, EventKind, Role};
+use crate::parser::{Binding, EventKind, Role, Span};
 
 // The implicit import also exposes Future and Stream through re-exports.
 fn symbol(name: &str) -> u32 {
@@ -54,6 +54,65 @@ pub(super) fn kind(name: &str) -> Kind {
     }
 }
 
+// Constructors and static methods share the same selector syntax.
+pub(super) fn constructor(owner: &str, name: &str) -> bool {
+    matches!(
+        (owner, name),
+        ("ArgumentError", "notNull" | "value")
+            | (
+                "DateTime",
+                "now"
+                    | "utc"
+                    | "timestamp"
+                    | "fromMicrosecondsSinceEpoch"
+                    | "fromMillisecondsSinceEpoch"
+            )
+            | (
+                "Future",
+                "delayed" | "error" | "microtask" | "sync" | "value"
+            )
+            | ("Iterable", "empty" | "generate")
+            | (
+                "List",
+                "empty" | "filled" | "from" | "generate" | "of" | "unmodifiable"
+            )
+            | (
+                "Map",
+                "from"
+                    | "fromEntries"
+                    | "fromIterable"
+                    | "fromIterables"
+                    | "identity"
+                    | "of"
+                    | "unmodifiable"
+            )
+            | ("Set", "from" | "identity" | "of" | "unmodifiable")
+            | ("StackTrace", "fromString")
+            | (
+                "Stream",
+                "empty"
+                    | "error"
+                    | "eventTransformed"
+                    | "fromFuture"
+                    | "fromFutures"
+                    | "fromIterable"
+                    | "multi"
+                    | "periodic"
+                    | "value"
+            )
+            | (
+                "String",
+                "fromCharCode" | "fromCharCodes" | "fromEnvironment"
+            )
+            | (
+                "Uri",
+                "dataFromBytes" | "dataFromString" | "directory" | "file" | "http" | "https"
+            )
+            | ("bool", "fromEnvironment" | "hasEnvironment")
+            | ("int", "fromEnvironment")
+    )
+}
+
 #[derive(Default)]
 pub(super) struct Imports<'a> {
     // Any explicit import of dart:core replaces the implicit import,
@@ -91,6 +150,7 @@ impl<'a> Imports<'a> {
 
 #[derive(Default)]
 pub(super) struct Directive<'a> {
+    pub(super) library: Option<Span>,
     expect_uri: bool,
     core: bool,
     export: bool,

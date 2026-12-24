@@ -7,8 +7,8 @@ changes = [
   "+19 96..103 variable.declaration.readonly",
   "-21 96..103 variable.declaration",
   "+22 130..137 variable.readonly",
-  "+26 168..175 variable.declaration.readonly",
   "-27 130..137 variable",
+  "+26 168..175 variable.declaration.readonly",
   "-33 168..175 variable.declaration",
 ]
 
@@ -16,48 +16,48 @@ changes = [
 input = "expressions/modern.dart"
 changes = [
   "+33 451..452 variable.declaration.readonly",
-  "+36 469..470 variable.readonly",
-  "+37 480..481 variable.readonly",
-  "+59 633..639 variable.declaration.readonly",
-  "+63 695..699 variable.declaration.readonly",
   "-68 451..452 variable.declaration",
-  "+69 735..741 variable.readonly",
-  "+70 752..756 variable.declaration.readonly",
+  "+36 469..470 variable.readonly",
   "-73 469..470 variable",
-  "+75 783..787 variable.declaration.readonly",
+  "+37 480..481 variable.readonly",
   "-77 480..481 variable",
-  "+80 820..825 variable.declaration.readonly",
-  "+86 857..863 variable.declaration.readonly",
-  "+87 867..872 variable.readonly",
-  "+89 901..906 variable.declaration.readonly",
-  "+90 909..914 variable.declaration.readonly",
-  "+91 918..924 variable.readonly",
-  "+92 932..937 variable.readonly",
-  "+94 956..957 variable.declaration.readonly",
-  "+95 964..965 variable.readonly",
-  "+97 985..990 variable.readonly",
-  "+98 996..997 variable.readonly",
-  "+99 1020..1024 variable.declaration.readonly",
-  "+100 1061..1066 variable.readonly",
-  "+104 1134..1138 variable.readonly",
+  "+60 633..639 variable.declaration.readonly",
   "-106 633..639 variable.declaration",
+  "+64 695..699 variable.declaration.readonly",
   "-115 695..699 variable.declaration",
+  "+70 735..741 variable.readonly",
   "-121 735..741 variable",
+  "+71 752..756 variable.declaration.readonly",
   "-123 752..756 variable.declaration",
+  "+76 783..787 variable.declaration.readonly",
   "-129 783..787 variable.declaration",
+  "+81 820..825 variable.declaration.readonly",
   "-135 820..825 variable.declaration",
+  "+87 857..863 variable.declaration.readonly",
   "-142 857..863 variable.declaration",
+  "+88 867..872 variable.readonly",
   "-143 867..872 variable",
+  "+90 901..906 variable.declaration.readonly",
   "-147 901..906 variable.declaration",
+  "+91 909..914 variable.declaration.readonly",
   "-148 909..914 variable.declaration",
+  "+92 918..924 variable.readonly",
   "-149 918..924 variable",
+  "+93 932..937 variable.readonly",
   "-151 932..937 variable",
+  "+95 956..957 variable.declaration.readonly",
   "-155 956..957 variable.declaration",
+  "+96 964..965 variable.readonly",
   "-157 964..965 variable",
+  "+98 985..990 variable.readonly",
   "-162 985..990 variable",
+  "+99 996..997 variable.readonly",
   "-167 996..997 variable",
+  "+100 1020..1024 variable.declaration.readonly",
   "-175 1020..1024 variable.declaration",
+  "+101 1061..1066 variable.readonly",
   "-181 1061..1066 variable",
+  "+105 1134..1138 variable.readonly",
   "-189 1134..1138 variable",
 ]
 
@@ -65,10 +65,10 @@ changes = [
 input = "recovery/incomplete.dart"
 changes = [
   "+3 27..28 variable.declaration.readonly",
-  "+5 54..56 variable.declaration.readonly",
   "-5 27..28 variable.declaration",
-  "+7 71..73 variable.readonly",
+  "+5 54..56 variable.declaration.readonly",
   "-13 54..56 variable.declaration",
+  "+7 71..73 variable.readonly",
   "-16 71..73 variable",
 ]
 
@@ -76,10 +76,10 @@ changes = [
 input = "recovery/missing-close.dart"
 changes = [
   "+1 22..23 variable.declaration.readonly",
-  "+3 44..46 variable.declaration.readonly",
   "-3 22..23 variable.declaration",
-  "+5 61..63 variable.readonly",
+  "+3 44..46 variable.declaration.readonly",
   "-8 44..46 variable.declaration",
+  "+5 61..63 variable.readonly",
   "-11 61..63 variable",
 ]
 
@@ -101,4 +101,80 @@ changes = [
   "-205 1532..1534 variable",
   "+167 1759..1761 variable.readonly",
   "-234 1759..1761 variable",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/patterns/null_assert_inside_case.dart"
+changes = [
+  "+3 26..27 variable.declaration.readonly",
+  "-4 26..27 variable.declaration",
+  "+5 57..58 variable.readonly",
+  "-9 57..58 variable",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/record/is_and_as.dart"
+changes = [
+  "+3 25..26 variable.declaration.readonly",
+  "-4 25..26 variable.declaration",
+  "+9 99..100 variable.declaration.readonly",
+  "-14 99..100 variable.declaration",
+  "+10 103..104 variable.readonly",
+  "-15 103..104 variable",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/record/record_type_as_type_arguments.dart"
+changes = [
+  "+1 19..20 variable.declaration.readonly",
+  "-3 19..20 variable.declaration",
+]
+
+[[cases]]
+input = "upstream/sdk/lib/async/future_impl.dart"
+changes = [
+  "+1165 29570..29582 variable.declaration.readonly",
+  "-1934 29570..29582 variable.declaration",
+  "+1172 30117..30129 variable.readonly",
+  "-1949 30117..30129 variable",
+  "+1275 32988..33000 variable.readonly",
+  "-2093 32988..33000 variable",
+]
+
+[[cases]]
+input = "upstream/tests/language/dot_shorthands/simple/null_aware_element_test.dart"
+changes = [
+  "+206 3105..3111 variable.declaration.readonly",
+  "-288 3105..3111 variable.declaration",
+  "+216 3204..3210 variable.readonly",
+  "-299 3204..3210 variable",
+  "+217 3243..3248 variable.declaration.readonly",
+  "-302 3243..3248 variable.declaration",
+  "+258 3538..3543 variable.readonly",
+  "-344 3538..3543 variable",
+  "+259 3576..3581 variable.declaration.readonly",
+  "-347 3576..3581 variable.declaration",
+  "+308 3987..3992 variable.readonly",
+  "-397 3987..3992 variable",
+  "+309 4025..4030 variable.declaration.readonly",
+  "-400 4025..4030 variable.declaration",
+  "+319 4123..4128 variable.readonly",
+  "-411 4123..4128 variable",
+  "+320 4161..4166 variable.declaration.readonly",
+  "-414 4161..4166 variable.declaration",
+  "+336 4306..4311 variable.readonly",
+  "-431 4306..4311 variable",
+]
+
+[[cases]]
+input = "upstream/tests/language/records/simple/literals_and_field_access_test.dart"
+changes = [
+  "+333 2696..2697 variable.declaration.readonly",
+  "-349 2696..2697 variable.declaration",
+  "+335 2727..2728 variable.readonly",
+  "-354 2727..2728 variable",
+  "+337 2736..2737 variable.readonly",
+  "-356 2736..2737 variable",
+  "+347 2843..2844 variable.readonly",
+  "-372 2843..2844 variable",
 ]

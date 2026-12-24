@@ -13,9 +13,9 @@ input = "expressions/modern.dart"
 changes = [
   "+3 130..131 typeParameter.declaration",
   "-11 130..131 typeParameter",
-  "+40 527..528 typeParameter.declaration",
-  "+46 560..561 typeParameter.declaration",
+  "+41 527..528 typeParameter.declaration",
   "-86 527..528 typeParameter",
+  "+47 560..561 typeParameter.declaration",
   "-91 560..561 typeParameter",
 ]
 
@@ -30,13 +30,13 @@ changes = [
   "-51 697..698 typeParameter",
   "+32 747..748 typeParameter.declaration",
   "-59 747..748 typeParameter",
-  "+45 914..915 typeParameter.declaration",
+  "+46 914..915 typeParameter.declaration",
   "-82 914..915 typeParameter",
-  "+51 957..958 typeParameter.declaration",
+  "+52 957..958 typeParameter.declaration",
   "-90 957..958 typeParameter",
-  "+67 1103..1104 typeParameter.declaration",
+  "+68 1103..1104 typeParameter.declaration",
   "-111 1103..1104 typeParameter",
-  "+79 1250..1251 typeParameter.declaration",
+  "+80 1250..1251 typeParameter.declaration",
   "-133 1250..1251 typeParameter",
 ]
 
@@ -53,24 +53,400 @@ changes = [
 input = "upstream/sdk/lib/async/broadcast_stream_controller.dart"
 changes = [
   "+1 263..264 typeParameter.declaration",
+  "-7 263..264 typeParameter",
   "+12 448..449 typeParameter.declaration",
+  "-23 448..449 typeParameter",
   "+73 2024..2025 typeParameter.declaration",
+  "-121 2024..2025 typeParameter",
   "+442 10988..10989 typeParameter.declaration",
-  "+503 12548..12549 typeParameter.declaration",
-  "+551 14134..14135 typeParameter.declaration",
+  "-704 10988..10989 typeParameter",
+  "+516 12548..12549 typeParameter.declaration",
+  "-810 12548..12549 typeParameter",
+  "+571 14134..14135 typeParameter.declaration",
+  "-906 14134..14135 typeParameter",
 ]
 
 [[cases]]
 input = "upstream/pkg/analyzer/lib/src/dart/analysis/file_state.dart"
 changes = [
   "+2196 54112..54113 typeParameter.declaration",
-  "+2433 58258..58259 typeParameter.declaration",
-  "+2511 60540..60541 typeParameter.declaration",
-  "+2520 60838..60839 typeParameter.declaration",
-  "+2666 64901..64902 typeParameter.declaration",
-  "+2752 67297..67298 typeParameter.declaration",
-  "+2761 67595..67596 typeParameter.declaration",
-  "+2777 68104..68105 typeParameter.declaration",
-  "+2822 69255..69256 typeParameter.declaration",
-  "+2831 69547..69548 typeParameter.declaration",
+  "-3436 54112..54113 typeParameter",
+  "+2435 58258..58259 typeParameter.declaration",
+  "-3781 58258..58259 typeParameter",
+  "+2516 60540..60541 typeParameter.declaration",
+  "-3960 60540..60541 typeParameter",
+  "+2525 60838..60839 typeParameter.declaration",
+  "-3985 60838..60839 typeParameter",
+  "+2676 64901..64902 typeParameter.declaration",
+  "-4269 64901..64902 typeParameter",
+  "+2765 67297..67298 typeParameter.declaration",
+  "-4458 67297..67298 typeParameter",
+  "+2774 67595..67596 typeParameter.declaration",
+  "-4483 67595..67596 typeParameter",
+  "+2790 68104..68105 typeParameter.declaration",
+  "-4523 68104..68105 typeParameter",
+  "+2838 69255..69256 typeParameter.declaration",
+  "-4625 69255..69256 typeParameter",
+  "+2847 69547..69548 typeParameter.declaration",
+  "-4650 69547..69548 typeParameter",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/general/directives_01.dart"
+changes = [
+  "+27 483..484 typeParameter.declaration",
+  "-73 483..484 typeParameter",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/general/generic_function_typedef.dart"
+changes = [
+  "+1 228..229 typeParameter.declaration",
+  "-5 228..229 typeParameter",
+  "+3 261..262 typeParameter.declaration",
+  "-10 261..262 typeParameter",
+  "+6 306..307 typeParameter.declaration",
+  "-17 306..307 typeParameter",
+  "+7 309..310 typeParameter.declaration",
+  "-18 309..310 typeParameter",
+  "+9 342..343 typeParameter.declaration",
+  "-23 342..343 typeParameter",
+  "+11 357..358 typeParameter.declaration",
+  "-26 357..358 typeParameter",
+  "+14 402..403 typeParameter.declaration",
+  "-33 402..403 typeParameter",
+  "+16 415..416 typeParameter.declaration",
+  "-36 415..416 typeParameter",
+  "+19 460..461 typeParameter.declaration",
+  "-43 460..461 typeParameter",
+  "+21 475..476 typeParameter.declaration",
+  "-46 475..476 typeParameter",
+  "+24 535..536 typeParameter.declaration",
+  "-55 535..536 typeParameter",
+  "+26 568..569 typeParameter.declaration",
+  "-60 568..569 typeParameter",
+  "+29 613..614 typeParameter.declaration",
+  "-67 613..614 typeParameter",
+  "+30 616..617 typeParameter.declaration",
+  "-68 616..617 typeParameter",
+  "+32 649..650 typeParameter.declaration",
+  "-73 649..650 typeParameter",
+  "+34 664..665 typeParameter.declaration",
+  "-76 664..665 typeParameter",
+  "+37 709..710 typeParameter.declaration",
+  "-83 709..710 typeParameter",
+  "+39 722..723 typeParameter.declaration",
+  "-86 722..723 typeParameter",
+  "+42 767..768 typeParameter.declaration",
+  "-93 767..768 typeParameter",
+  "+44 782..783 typeParameter.declaration",
+  "-96 782..783 typeParameter",
+  "+47 810..811 typeParameter.declaration",
+  "-101 810..811 typeParameter",
+  "+48 829..830 typeParameter.declaration",
+  "-104 829..830 typeParameter",
+  "+51 856..857 typeParameter.declaration",
+  "-109 856..857 typeParameter",
+  "+53 887..888 typeParameter.declaration",
+  "-114 887..888 typeParameter",
+  "+56 914..915 typeParameter.declaration",
+  "-119 914..915 typeParameter",
+  "+57 917..918 typeParameter.declaration",
+  "-120 917..918 typeParameter",
+  "+58 936..937 typeParameter.declaration",
+  "-123 936..937 typeParameter",
+  "+60 949..950 typeParameter.declaration",
+  "-126 949..950 typeParameter",
+  "+63 976..977 typeParameter.declaration",
+  "-131 976..977 typeParameter",
+  "+65 991..992 typeParameter.declaration",
+  "-134 991..992 typeParameter",
+  "+67 1026..1027 typeParameter.declaration",
+  "-139 1026..1027 typeParameter",
+  "+69 1039..1040 typeParameter.declaration",
+  "-142 1039..1040 typeParameter",
+  "+72 1066..1067 typeParameter.declaration",
+  "-147 1066..1067 typeParameter",
+  "+74 1097..1098 typeParameter.declaration",
+  "-152 1097..1098 typeParameter",
+  "+76 1110..1111 typeParameter.declaration",
+  "-155 1110..1111 typeParameter",
+  "+79 1137..1138 typeParameter.declaration",
+  "-160 1137..1138 typeParameter",
+  "+81 1168..1169 typeParameter.declaration",
+  "-165 1168..1169 typeParameter",
+  "+83 1181..1182 typeParameter.declaration",
+  "-168 1181..1182 typeParameter",
+  "+86 1239..1240 typeParameter.declaration",
+  "-177 1239..1240 typeParameter",
+  "+88 1287..1288 typeParameter.declaration",
+  "-184 1287..1288 typeParameter",
+  "+91 1347..1348 typeParameter.declaration",
+  "-193 1347..1348 typeParameter",
+  "+92 1350..1351 typeParameter.declaration",
+  "-194 1350..1351 typeParameter",
+  "+94 1398..1399 typeParameter.declaration",
+  "-201 1398..1399 typeParameter",
+  "+96 1413..1414 typeParameter.declaration",
+  "-204 1413..1414 typeParameter",
+  "+99 1473..1474 typeParameter.declaration",
+  "-213 1473..1474 typeParameter",
+  "+101 1486..1487 typeParameter.declaration",
+  "-216 1486..1487 typeParameter",
+  "+104 1546..1547 typeParameter.declaration",
+  "-225 1546..1547 typeParameter",
+  "+106 1561..1562 typeParameter.declaration",
+  "-228 1561..1562 typeParameter",
+  "+108 1593..1594 typeParameter.declaration",
+  "-233 1593..1594 typeParameter",
+  "+110 1616..1617 typeParameter.declaration",
+  "-237 1616..1617 typeParameter",
+  "+113 1651..1652 typeParameter.declaration",
+  "-243 1651..1652 typeParameter",
+  "+114 1654..1655 typeParameter.declaration",
+  "-244 1654..1655 typeParameter",
+  "+116 1677..1678 typeParameter.declaration",
+  "-248 1677..1678 typeParameter",
+  "+118 1692..1693 typeParameter.declaration",
+  "-251 1692..1693 typeParameter",
+  "+121 1727..1728 typeParameter.declaration",
+  "-257 1727..1728 typeParameter",
+  "+123 1740..1741 typeParameter.declaration",
+  "-260 1740..1741 typeParameter",
+  "+126 1775..1776 typeParameter.declaration",
+  "-266 1775..1776 typeParameter",
+  "+128 1790..1791 typeParameter.declaration",
+  "-269 1790..1791 typeParameter",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/general/metadata_type_arguments_gt_gt.dart"
+changes = [
+  "+19 98..99 typeParameter.declaration",
+  "-33 98..99 typeParameter",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/inline_class/extension_type_missing_name.dart"
+changes = [
+  "+10 142..143 typeParameter.declaration",
+  "-20 142..143 typeParameter",
+  "+13 177..178 typeParameter.declaration",
+  "-26 177..178 typeParameter",
+  "+16 206..207 typeParameter.declaration",
+  "-31 206..207 typeParameter",
+  "+20 246..247 typeParameter.declaration",
+  "-37 246..247 typeParameter",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/record/record_type_return_on_function_with_type_parameter.dart"
+changes = [
+  "+3 12..13 typeParameter.declaration",
+  "-3 12..13 typeParameter",
+  "+10 55..56 typeParameter.declaration",
+  "-12 55..56 typeParameter",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/record/record_typedef.dart"
+changes = [
+  "+13 251..252 typeParameter.declaration",
+  "-18 251..252 typeParameter",
+  "+18 299..300 typeParameter.declaration",
+  "-26 299..300 typeParameter",
+  "+24 353..354 typeParameter.declaration",
+  "-35 353..354 typeParameter",
+  "+31 413..414 typeParameter.declaration",
+  "-45 413..414 typeParameter",
+  "+39 479..480 typeParameter.declaration",
+  "-56 479..480 typeParameter",
+  "+48 551..552 typeParameter.declaration",
+  "-68 551..552 typeParameter",
+]
+
+[[cases]]
+input = "upstream/sdk/lib/async/future_impl.dart"
+changes = [
+  "+82 2875..2876 typeParameter.declaration",
+  "-192 2875..2876 typeParameter",
+  "+116 3682..3683 typeParameter.declaration",
+  "-249 3682..3683 typeParameter",
+  "+140 4153..4154 typeParameter.declaration",
+  "-293 4153..4154 typeParameter",
+  "+163 4482..4483 typeParameter.declaration",
+  "-325 4482..4483 typeParameter",
+  "+164 4485..4486 typeParameter.declaration",
+  "-326 4485..4486 typeParameter",
+  "+409 9848..9849 typeParameter.declaration",
+  "-737 9848..9849 typeParameter",
+  "+519 13889..13890 typeParameter.declaration",
+  "-975 13889..13890 typeParameter",
+  "+571 15107..15108 typeParameter.declaration",
+  "-1051 15107..15108 typeParameter",
+  "+649 16560..16561 typeParameter.declaration",
+  "-1154 16560..16561 typeParameter",
+]
+
+[[cases]]
+input = "upstream/tests/language/closure/closures_with_complex_params_test.dart"
+changes = [
+  "+12 437..438 typeParameter.declaration",
+  "-23 437..438 typeParameter",
+  "+13 440..441 typeParameter.declaration",
+  "-24 440..441 typeParameter",
+]
+
+[[cases]]
+input = "upstream/tests/language/enum/enhanced_enums_basic_test.dart"
+changes = [
+  "+446 4892..4893 typeParameter.declaration",
+  "-512 4892..4893 typeParameter",
+  "+537 6447..6448 typeParameter.declaration",
+  "-630 6447..6448 typeParameter",
+  "+557 6808..6809 typeParameter.declaration",
+  "-664 6808..6809 typeParameter",
+  "+559 6823..6824 typeParameter.declaration",
+  "-667 6823..6824 typeParameter",
+  "+704 9308..9309 typeParameter.declaration",
+  "-906 9308..9309 typeParameter",
+  "+754 10318..10319 typeParameter.declaration",
+  "-987 10318..10319 typeParameter",
+  "+795 11134..11135 typeParameter.declaration",
+  "-1066 11134..11135 typeParameter",
+  "+808 11270..11271 typeParameter.declaration",
+  "-1090 11270..11271 typeParameter",
+  "+822 11440..11441 typeParameter.declaration",
+  "-1118 11440..11441 typeParameter",
+]
+
+[[cases]]
+input = "upstream/tests/language/extension_type/exhaustiveness_test.dart"
+changes = [
+  "+6 351..352 typeParameter.declaration",
+  "-19 351..352 typeParameter",
+  "+13 421..422 typeParameter.declaration",
+  "-29 421..422 typeParameter",
+  "+14 424..425 typeParameter.declaration",
+  "-30 424..425 typeParameter",
+  "+34 551..552 typeParameter.declaration",
+  "-53 551..552 typeParameter",
+  "+105 1718..1719 typeParameter.declaration",
+  "-164 1718..1719 typeParameter",
+]
+
+[[cases]]
+input = "upstream/tests/language/extension_type/extension_type_representation_type_test.dart"
+changes = [
+  "+127 2227..2228 typeParameter.declaration",
+  "-242 2227..2228 typeParameter",
+  "+131 2258..2259 typeParameter.declaration",
+  "-248 2258..2259 typeParameter",
+  "+136 2295..2296 typeParameter.declaration",
+  "-255 2295..2296 typeParameter",
+  "+338 3928..3929 typeParameter.declaration",
+  "-522 3928..3929 typeParameter",
+]
+
+[[cases]]
+input = "upstream/tests/language/generic_methods/bounds_test.dart"
+changes = [
+  "+5 514..515 typeParameter.declaration",
+  "-19 514..515 typeParameter",
+]
+
+[[cases]]
+input = "upstream/tests/language/generic_methods/closure_test.dart"
+changes = [
+  "+3 372..373 typeParameter.declaration",
+  "-12 372..373 typeParameter",
+  "+8 413..414 typeParameter.declaration",
+  "-20 413..414 typeParameter",
+  "+13 449..450 typeParameter.declaration",
+  "-26 449..450 typeParameter",
+  "+34 629..630 typeParameter.declaration",
+  "-54 629..630 typeParameter",
+]
+
+[[cases]]
+input = "upstream/tests/language/generic_methods/generic_class_tearoff_test.dart"
+changes = [
+  "+2 433..434 typeParameter.declaration",
+  "-11 433..434 typeParameter",
+  "+19 630..631 typeParameter.declaration",
+  "-36 630..631 typeParameter",
+]
+
+[[cases]]
+input = "upstream/tests/language/generic_methods/generic_invocation_all_types_test.dart"
+changes = [
+  "+14 816..817 typeParameter.declaration",
+  "-40 816..817 typeParameter",
+]
+
+[[cases]]
+input = "upstream/tests/language/generic_methods/named_parameters_test.dart"
+changes = [
+  "+3 413..414 typeParameter.declaration",
+  "-12 413..414 typeParameter",
+  "+9 476..477 typeParameter.declaration",
+  "-20 476..477 typeParameter",
+  "+15 533..534 typeParameter.declaration",
+  "-28 533..534 typeParameter",
+  "+21 591..592 typeParameter.declaration",
+  "-36 591..592 typeParameter",
+  "+27 625..626 typeParameter.declaration",
+  "-42 625..626 typeParameter",
+  "+35 676..677 typeParameter.declaration",
+  "-50 676..677 typeParameter",
+  "+43 721..722 typeParameter.declaration",
+  "-58 721..722 typeParameter",
+  "+51 767..768 typeParameter.declaration",
+  "-66 767..768 typeParameter",
+]
+
+[[cases]]
+input = "upstream/tests/language/metadata/annotation_in_type_test.dart"
+changes = [
+  "+31 1077..1078 typeParameter.declaration",
+  "-83 1077..1078 typeParameter",
+]
+
+[[cases]]
+input = "upstream/tests/language/named_arguments_anywhere/order_side_effects_ok_test.dart"
+changes = [
+  "+3 399..400 typeParameter.declaration",
+  "-12 399..400 typeParameter",
+  "+17 621..622 typeParameter.declaration",
+  "-31 621..622 typeParameter",
+  "+20 665..666 typeParameter.declaration",
+  "-36 665..666 typeParameter",
+  "+39 833..834 typeParameter.declaration",
+  "-60 833..834 typeParameter",
+  "+46 911..912 typeParameter.declaration",
+  "-69 911..912 typeParameter",
+]
+
+[[cases]]
+input = "upstream/tests/language/null_aware_elements/evaluation_order_test.dart"
+changes = [
+  "+4 286..287 typeParameter.declaration",
+  "-10 286..287 typeParameter",
+]
+
+[[cases]]
+input = "upstream/tests/language/patterns/record_type_object_pattern_test.dart"
+changes = [
+  "+1 266..267 typeParameter.declaration",
+  "-7 266..267 typeParameter",
+  "+2 269..270 typeParameter.declaration",
+  "-8 269..270 typeParameter",
+  "+3 272..273 typeParameter.declaration",
+  "-9 272..273 typeParameter",
+  "+95 1627..1628 typeParameter.declaration",
+  "-150 1627..1628 typeParameter",
+  "+96 1630..1631 typeParameter.declaration",
+  "-151 1630..1631 typeParameter",
+  "+97 1633..1634 typeParameter.declaration",
+  "-152 1633..1634 typeParameter",
 ]

@@ -1,0 +1,8 @@
+kind = "limitation"
+reason = "A duplicate local replaces the earlier binding in the scope index. Recovering earlier uses would require keeping a declaration history for invalid scopes."
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/nnbd/late_modifier.dart"
+changes = [
+  "-7 46..49 variable",
+]

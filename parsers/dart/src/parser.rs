@@ -1,5 +1,5 @@
 use crate::{
-    Binding, Event, EventKind as E, Group, Role, Sink, Span,
+    Binding, Comment, Event, EventKind as E, Group, Role, Sink, Span,
     lexer::{self, Kind, Token},
     span_text,
 };
@@ -49,7 +49,7 @@ struct Parser<'a, 'sink, S: ?Sized> {
     source: &'a str,
     items: &'a [Token],
     overflow: &'a lexer::Overflow,
-    comments: &'a [Event],
+    comments: &'a [Comment],
     next_comment: u32,
     recovery_indents: Vec<u32>,
     pos: usize,
@@ -110,7 +110,7 @@ impl<'a, S: Sink + ?Sized> Parser<'a, '_, S> {
             if comment.span.start >= at {
                 break;
             }
-            self.sink.event(*comment);
+            self.sink.comment(*comment);
             self.comments = rest;
         }
         self.next_comment = self.comments.first().map_or(u32::MAX, |c| c.span.start);
@@ -142,22 +142,32 @@ impl<'a, S: Sink + ?Sized> Parser<'a, '_, S> {
     // Common leaves need neither an extended span nor a trivia flush.
     #[inline]
     fn take(&mut self, kind: E) {
+        self.take_token(Some(kind));
+    }
+
+    #[inline]
+    fn take_token(&mut self, assigned: Option<E>) {
         if let Some(&token) = self.items.get(self.pos) {
             if token.len == 0 || self.next_comment < token.start {
-                self.take_slow(kind, token);
+                self.take_slow(assigned, token);
             } else {
-                self.sink.event(Event {
-                    kind,
-                    span: (token.start..token.start + u32::from(token.len)).into(),
-                });
+                let span = (token.start..token.start + u32::from(token.len)).into();
+                self.sink.token(token.kind, span, assigned);
             }
             self.pos += 1;
         }
     }
 
     #[inline(never)]
-    fn take_slow(&mut self, kind: E, token: Token) {
-        self.emit(kind, token.span(self.overflow));
+    fn take_slow(&mut self, assigned: Option<E>, token: Token) {
+        let span = token.span(self.overflow);
+        if span.is_empty() {
+            return self.emit(token.kind.event(span, assigned).kind, span);
+        }
+        if self.next_comment < span.start {
+            self.comments_before(span.start);
+        }
+        self.sink.token(token.kind, span, assigned);
     }
 
     #[inline(always)]
@@ -210,33 +220,13 @@ impl<'a, S: Sink + ?Sized> Parser<'a, '_, S> {
         self.bump_kind(token.kind);
     }
 
-    // For a known delimiter or keyword the compiler can fold the event
-    // classification into the caller.
-    #[inline(always)]
+    #[inline]
     fn bump_kind(&mut self, token: Kind) {
-        let kind = match token {
-            Kind::True | Kind::False => E::Boolean,
-            Kind::Null => E::Null,
-            Kind::LParen
-            | Kind::RParen
-            | Kind::LBracket
-            | Kind::RBracket
-            | Kind::LBrace
-            | Kind::RBrace => E::Bracket,
-            Kind::Comma | Kind::Colon | Kind::Semicolon | Kind::Dot | Kind::At | Kind::Hash => {
-                E::Delimiter
-            }
-            Kind::Gt => return self.shift(E::Operator),
-            Kind::Number => E::Number,
-            Kind::String => E::String,
-            Kind::Escape => E::Escape,
-            Kind::Dollar | Kind::InterpolationStart | Kind::InterpolationEnd => E::Interpolation,
-            Kind::Error => E::Error,
-            word if word.is_keyword() => E::Keyword,
-            word if word.is_word() || word == Kind::InterpolatedName => E::Name(Role::Value),
-            _ => E::Operator,
-        };
-        self.take(kind);
+        if token == Kind::Gt {
+            self.shift(E::Operator);
+        } else {
+            self.take_token(None);
+        }
     }
 
     fn shift(&mut self, kind: E) {

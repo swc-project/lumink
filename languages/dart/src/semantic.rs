@@ -1,13 +1,16 @@
 //! Defer name resolution until all declarations are known so a use can
 //! precede its declaration.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use lumink_core::{Legend, SemanticToken, TokenTypeId};
 
-use crate::parser::{Binding, Event, EventKind, Group, Role, Sink, Span, span_text};
+use crate::parser::{Binding, Group, Role, Span, span_text};
+use events::{Context, Elements, Tail};
 
 mod core;
+mod events;
+mod roles;
 
 pub(super) const LEGEND: Legend = Legend {
     token_types: &[
@@ -31,14 +34,12 @@ pub(super) const LEGEND: Legend = Legend {
         "label",
         "constructor",
         "annotation",
+        "static",
+        "instance",
+        "importPrefix",
+        "wildcard",
     ],
 };
-
-const DECLARATION: u32 = 1;
-const READONLY: u32 = 2;
-const LABEL: u32 = 4;
-const CONSTRUCTOR: u32 = 8;
-const ANNOTATION: u32 = 16;
 
 #[derive(Clone, Copy)]
 enum Kind {
@@ -55,26 +56,6 @@ enum Kind {
     Namespace,
     Annotation,
     Label,
-}
-
-fn classify(binding: Binding) -> (Kind, u32) {
-    match binding {
-        Binding::Class | Binding::Mixin => (Kind::Class, 0),
-        Binding::Enum => (Kind::Enum, 0),
-        Binding::Extension | Binding::TypeAlias => (Kind::Type, 0),
-        Binding::TypeParameter => (Kind::TypeParameter, 0),
-        Binding::EnumMember => (Kind::EnumMember, READONLY),
-        Binding::Function => (Kind::Function, 0),
-        Binding::ConstructorType => (Kind::Class, CONSTRUCTOR),
-        Binding::Constructor => (Kind::Method, CONSTRUCTOR),
-        Binding::Method | Binding::Operator => (Kind::Method, 0),
-        Binding::Accessor => (Kind::Property, 0),
-        Binding::Parameter | Binding::SuperParameter => (Kind::Parameter, 0),
-        Binding::Field { readonly } => (Kind::Property, if readonly { READONLY } else { 0 }),
-        Binding::Variable { readonly } => (Kind::Variable, if readonly { READONLY } else { 0 }),
-        Binding::Label => (Kind::Label, 0),
-        Binding::Import => (Kind::Namespace, 0),
-    }
 }
 
 // Keep a short list of declarations directly in the name buffer. Most
@@ -99,11 +80,14 @@ struct Scope {
     parent: usize,
     group: Option<Group>,
     last: u32,
-    // Name indices, never inferred types. Nested initializers have their own scopes.
+    // The explicit type name of the active declaration and the body scope
+    // of a resolved local superclass. Never infer either from an expression.
     declared_type: u32,
-    superclass: u32,
+    base: u32,
     // Saturates at LOCAL_LIMIT + 1 once this scope has a hash index.
     count: u8,
+    static_member: bool,
+    constructor: bool,
     // Reject impossible matches before scanning declarations or hashing a name.
     initials: u64,
 }
@@ -115,8 +99,10 @@ impl Scope {
             group,
             last: NO_NAME,
             declared_type: NO_NAME,
-            superclass: NO_NAME,
+            base: NO_NAME,
             count: 0,
+            static_member: false,
+            constructor: false,
             initials: 0,
         }
     }
@@ -137,52 +123,33 @@ impl Scope {
     }
 }
 
-fn introduces_scope(group: Group) -> bool {
-    matches!(
-        group,
-        Group::TypeBody(_)
-            | Group::PrimaryBody
-            | Group::FunctionFormal
-            | Group::Function
-            | Group::Block
-            | Group::Case
-            | Group::Loop
-            | Group::Condition
-            | Group::Alias
-            | Group::RecordType
-            | Group::FunctionType
-    )
-}
-
 #[derive(Clone, Copy, PartialEq)]
 enum Origin {
     Lexical,
     Qualified,
     Shorthand,
     CoreCombinator,
-}
-
-// Recognize a direct receiver or the start of a typed initializer. Comments
-// between the name, equals sign, dot and selector are transparent.
-#[derive(Clone, Copy, PartialEq)]
-enum Tail {
-    Other,
-    Bare,
-    Dot,
-    Declarator,
-    Initializer,
-    ShorthandDot,
+    Static,
+    Instance,
+    Extension,
+    Library,
+    FieldFormal,
+    RecordLabel,
+    Wildcard,
 }
 
 struct Name {
     span: Span,
     role: Role,
     origin: Origin,
+    invoked: bool,
+    generic: bool,
     scope: u32,
-    // Body scope for a type declaration, type name for an explicitly
-    // typed binding or dot shorthand. NO_NAME for all other names.
+    // Type declarations link to body scopes. Other links are name indices:
+    // explicit types for declarations, receivers for selectors, and resolved
+    // declarations for lexical references.
     link: u32,
-    // Previous declaration in this scope.
+    // Previous declaration in this scope, or the next selector of a receiver.
     previous: u32,
 }
 
@@ -192,9 +159,13 @@ pub(super) struct Bindings<'a> {
     scopes: Vec<Scope>,
     symbols: HashMap<(usize, &'a str), Symbol>,
     names: Vec<Name>,
+    constructors: HashSet<(usize, &'a str)>,
     imports: core::Imports<'a>,
     directive: Option<core::Directive<'a>>,
     tail: Tail,
+    pending_elements: Elements,
+    contexts: Vec<Context>,
+    patterns: usize,
 }
 
 impl<'a> Bindings<'a> {
@@ -205,154 +176,14 @@ impl<'a> Bindings<'a> {
             scopes: Vec::new(),
             symbols: HashMap::new(),
             names: Vec::new(),
+            constructors: HashSet::new(),
             imports: core::Imports::default(),
             directive: None,
             tail: Tail::Other,
+            pending_elements: Elements::UNKNOWN,
+            contexts: Vec::new(),
+            patterns: 0,
         }
-    }
-}
-
-impl Sink for Bindings<'_> {
-    fn reserve(&mut self, tokens: usize) {
-        // Scanner counts track identifier density better than source bytes,
-        // especially for documentation-heavy libraries and short test cases.
-        self.names.reserve_exact(tokens / 4 + tokens / 8 + 4);
-        self.scopes.reserve_exact(tokens / 10 + 4);
-        self.scopes.push(Scope::new(0, None));
-    }
-
-    #[inline]
-    fn event(&mut self, event: Event) {
-        if let Some(directive) = &mut self.directive {
-            if event.kind == EventKind::End(Group::Directive) {
-                self.imports.add(directive);
-                self.directive = None;
-            } else if directive.event(event.kind, span_text(self.source, event.span)) {
-                self.name(event.span, Role::Value, Origin::CoreCombinator);
-            } else if let EventKind::Name(role @ Role::Declaration(Binding::Import)) = event.kind {
-                self.name(event.span, role, Origin::Lexical);
-            }
-            return;
-        }
-        let previous = std::mem::replace(&mut self.tail, Tail::Other);
-        match event.kind {
-            EventKind::Comment { .. } => self.tail = previous,
-            EventKind::Begin(Group::Directive) => self.directive = Some(core::Directive::default()),
-            EventKind::Begin(Group::TypedDeclaration) => {
-                self.scopes[self.current].declared_type = self.names.len() as u32;
-            }
-            EventKind::End(Group::TypedDeclaration) => {
-                self.scopes[self.current].declared_type = NO_NAME;
-            }
-            EventKind::Begin(group) if introduces_scope(group) => {
-                self.scopes.push(Scope::new(self.current, Some(group)));
-                self.current = self.scopes.len() - 1;
-                if let Group::TypeBody(binding) = group
-                    && let Some(owner) = self.names.last_mut()
-                    && owner.role == Role::Declaration(binding)
-                    && owner.link == NO_NAME
-                {
-                    owner.link = self.current as u32;
-                }
-            }
-            EventKind::End(group) if introduces_scope(group) => {
-                self.current = self.scopes[self.current].parent;
-            }
-            EventKind::Operator
-                if previous == Tail::Declarator && span_text(self.source, event.span) == "=" =>
-            {
-                self.tail = Tail::Initializer;
-            }
-            EventKind::Delimiter
-                if matches!(previous, Tail::Bare | Tail::Initializer)
-                    && self.source.as_bytes()[event.span.start as usize] == b'.' =>
-            {
-                self.tail = if previous == Tail::Bare {
-                    Tail::Dot
-                } else {
-                    Tail::ShorthandDot
-                };
-            }
-            EventKind::Name(role) => {
-                let origin = if previous == Tail::Dot
-                    && matches!(
-                        role,
-                        Role::Type
-                            | Role::Method
-                            | Role::Property
-                            | Role::ConstructorTarget
-                            | Role::AnnotationMember
-                    ) {
-                    Origin::Qualified
-                } else if previous == Tail::ShorthandDot && role == Role::Property {
-                    Origin::Shorthand
-                } else {
-                    Origin::Lexical
-                };
-                self.name(event.span, role, origin);
-            }
-            _ => {}
-        }
-    }
-}
-
-impl<'a> Bindings<'a> {
-    #[inline]
-    fn name(&mut self, span: Span, role: Role, origin: Origin) {
-        let text = span_text(self.source, span);
-        if text == "_"
-            && !matches!(
-                role,
-                Role::Declaration(Binding::Constructor) | Role::ConstructorTarget
-            )
-        {
-            return;
-        }
-        let mut link = NO_NAME;
-        let previous = if let Role::Declaration(binding) = role
-            // Constructors, operators and labels do not bind ordinary names.
-            && !matches!(binding, Binding::ConstructorType | Binding::Constructor | Binding::Operator | Binding::Label)
-        {
-            // Signatures introduce a scope for type parameters.
-            // The declared function or alias binds in the parent.
-            let scope = match binding {
-                Binding::Parameter | Binding::SuperParameter | Binding::Field { .. }
-                    if self.scopes[self.current].group == Some(Group::FunctionFormal) =>
-                {
-                    self.scopes[self.current].parent
-                }
-                Binding::Function | Binding::Method | Binding::Accessor | Binding::TypeAlias => {
-                    self.scopes[self.current].parent
-                }
-                _ => self.current,
-            };
-            link = self.scopes[self.current].declared_type;
-            if link != NO_NAME
-                && matches!(binding, Binding::Variable { .. } | Binding::Field { .. })
-            {
-                self.tail = Tail::Declarator;
-            }
-            self.declare(scope, text, binding)
-        } else {
-            if role == Role::Superclass {
-                self.scopes[self.current].superclass = self.names.len() as u32;
-            } else if origin == Origin::Shorthand {
-                link = self.scopes[self.current].declared_type;
-            } else if origin == Origin::Lexical
-                && matches!(role, Role::Type | Role::Value | Role::Annotation)
-            {
-                self.tail = Tail::Bare;
-            }
-            NO_NAME
-        };
-        self.names.push(Name {
-            span,
-            role,
-            origin,
-            scope: self.current as u32,
-            link,
-            previous,
-        });
     }
 
     fn declare(&mut self, scope: usize, text: &'a str, binding: Binding) -> u32 {
@@ -399,74 +230,105 @@ impl<'a> Bindings<'a> {
         })
     }
 
-    fn lookup(&self, name: &Name) -> Option<Symbol> {
-        let text = span_text(self.source, name.span);
+    fn lookup(&self, name: &Name, text: &str) -> Option<Symbol> {
         let initial = initial_bit(text);
         let mut scope = name.scope as usize;
-        let mut in_method = false;
-        let member_only = matches!(name.role, Role::ThisMember | Role::InitializerField);
-        loop {
-            let parent = &self.scopes[scope];
-            let member = matches!(parent.group, Some(Group::TypeBody(_)));
-            // Primary parameters are visible to initializers and the primary
-            // body, but not to other methods or explicit field references.
-            match parent.group {
-                Some(Group::Function) => in_method = true,
-                Some(Group::PrimaryBody) => in_method = false,
-                _ => {}
+        let member_only = name.role == Role::ThisMember;
+        if member_only {
+            while !matches!(self.scopes[scope].group, Some(Group::TypeBody(_))) {
+                if scope == 0 {
+                    return None;
+                }
+                scope = self.scopes[scope].parent;
             }
-            if parent.initials & initial != 0
-                && (!member_only || member)
+        }
+        // Only primary parameters depend on whether a function separates
+        // the use from its class. Check each intervening scope at most once.
+        let mut cursor = scope;
+        let mut visible = true;
+        let mut primary_visible = |owner| {
+            while cursor != owner {
+                let table = &self.scopes[cursor];
+                match table.group {
+                    Some(Group::Function) => visible = false,
+                    Some(Group::PrimaryBody) => visible = true,
+                    _ => {}
+                }
+                cursor = table.parent;
+            }
+            visible
+        };
+        loop {
+            let table = &self.scopes[scope];
+            if table.initials & initial != 0
                 && let Some(symbol) = self.symbol(scope, text)
-                && !(member && symbol.binding == Binding::Parameter && (in_method || member_only))
-                && (scope == 0
-                    || member
+            {
+                if matches!(table.group, Some(Group::TypeBody(_))) {
+                    if symbol.binding != Binding::Parameter
+                        || (!member_only && primary_visible(scope))
+                    {
+                        return Some(symbol);
+                    }
+                } else if scope == 0
                     || symbol.binding == Binding::TypeParameter
-                    || self.names[symbol.index as usize].span.start <= name.span.start)
+                    || self.names[symbol.index as usize].span.start <= name.span.start
+                {
+                    return Some(symbol);
+                }
+            }
+            if table.base != NO_NAME
+                && matches!(name.role, Role::ThisMember | Role::Value | Role::Call)
+                && let Some(symbol) = self.member(table.base as usize, text)
+                && self.names[symbol.index as usize].origin != Origin::Static
             {
                 return Some(symbol);
             }
-            if scope == 0 || (member && member_only) {
-                break;
+            if scope == 0 || member_only {
+                return None;
             }
-            scope = parent.parent;
+            scope = table.parent;
         }
-        None
+    }
+
+    fn bound(&self, name: &Name) -> Option<Symbol> {
+        if name.origin != Origin::Lexical {
+            return None;
+        }
+        let index = name.link;
+        let Role::Declaration(binding) = self.names.get(index as usize)?.role else {
+            return None;
+        };
+        Some(Symbol { binding, index })
     }
 
     fn local_type(&self, index: u32) -> Option<Symbol> {
         let name = self.names.get(index as usize)?;
-        // Classes and enums must be declared at the top level. Still check
-        // the lexical scopes on a potential hit for type parameter shadowing.
-        if !matches!(name.role, Role::Type | Role::Superclass)
-            || self.scopes[0].initials & initial_bit(span_text(self.source, name.span)) == 0
-        {
+        if !matches!(name.role, Role::Type | Role::Superclass) {
             return None;
         }
-        let symbol = self.lookup(name)?;
+        let symbol = self.bound(name)?;
         matches!(
             symbol.binding,
-            Binding::Class | Binding::Mixin | Binding::Enum
+            Binding::Class | Binding::Mixin | Binding::Enum | Binding::Extension
         )
         .then_some(symbol)
     }
 
-    fn reference(&self, name: &Name) -> Option<Symbol> {
-        let symbol = self.lookup(name)?;
-        if symbol.binding != Binding::SuperParameter {
+    fn reference(&self, name: &Name, text: &str) -> Option<Symbol> {
+        let symbol = self.lookup(name, text)?;
+        if symbol.binding != Binding::SuperParameter
+            && self.names[symbol.index as usize].origin != Origin::FieldFormal
+        {
             return Some(symbol);
         }
-        // A forwarded argument is visible to initializers. References in the
+        // An initializing formal is visible to initializers. References in the
         // body (including its closures) resolve against the class hierarchy.
         let formal = self.names[symbol.index as usize].scope as usize;
         let mut scope = name.scope as usize;
         while scope != 0 && scope != formal {
             let child = &self.scopes[scope];
             if child.parent == formal && child.group == Some(Group::Block) {
-                return self.member(
-                    self.scopes[formal].parent,
-                    span_text(self.source, name.span),
-                );
+                return self.member(self.scopes[formal].parent, text);
             }
             scope = child.parent;
         }
@@ -493,160 +355,40 @@ impl<'a> Bindings<'a> {
             {
                 return Some(symbol);
             }
-            let base = self.local_type(table.superclass)?;
-            scope = self.body(base)?;
+            if table.base == NO_NAME {
+                return None;
+            }
+            scope = table.base as usize;
         }
         None
     }
 
-    fn annotation(binding: Binding) -> (Kind, u32) {
-        match binding {
-            Binding::Import => (Kind::Namespace, 0),
-            Binding::Variable { readonly: true } => (Kind::Property, ANNOTATION | READONLY),
-            Binding::Class
-            | Binding::Enum
-            | Binding::EnumMember
-            | Binding::Field { readonly: true } => {
-                let (kind, flags) = classify(binding);
-                (kind, flags | ANNOTATION)
-            }
-            _ => (Kind::Annotation, 0),
-        }
-    }
-
-    fn qualified(&self, name: &Name, receiver: Option<Symbol>) -> Option<(Kind, u32)> {
-        let text = span_text(self.source, name.span);
-        let receiver = receiver?;
-        let declaration = &self.names[receiver.index as usize];
-        match receiver.binding {
-            Binding::Import => {
-                if self
-                    .imports
-                    .contains_prefixed(span_text(self.source, declaration.span), text)
-                {
-                    let flags = if name.role == Role::AnnotationMember {
-                        ANNOTATION
-                    } else {
-                        0
-                    };
-                    return Some((core::kind(text), flags));
-                }
-                // A redirect to p.C can name an imported type without a suffix.
-                if name.role == Role::ConstructorTarget {
-                    return Some((Kind::Type, 0));
-                }
-            }
-            Binding::Class | Binding::Enum if name.role == Role::AnnotationMember => {
-                let target = self.symbol(self.body(receiver)?, text)?;
-                return Some(Self::annotation(target.binding));
-            }
-            Binding::Enum if matches!(name.role, Role::Property | Role::Method) => {
-                if self.symbol(self.body(receiver)?, text)?.binding == Binding::EnumMember {
-                    return Some(classify(Binding::EnumMember));
-                }
-            }
-            Binding::Variable { .. } | Binding::Parameter | Binding::Field { .. }
-                if name.role == Role::Property && declaration.link != NO_NAME =>
+    pub(super) fn resolve(mut self) -> Vec<SemanticToken> {
+        // Resolve each explicit type once. A long base or receiver type must
+        // not be hashed again at every member access.
+        for index in 0..self.names.len() {
+            let name = &self.names[index];
+            if !matches!(name.role, Role::Type | Role::Superclass) || name.origin != Origin::Lexical
             {
-                // A method tear-off has no argument list. A getter or field
-                // returning a function is still a property.
-                let owner = self.local_type(declaration.link)?;
-                if self.member(self.body(owner)?, text)?.binding == Binding::Method {
-                    return Some((Kind::Method, 0));
-                }
+                continue;
             }
-            _ => {}
-        }
-        None
-    }
-
-    fn declaration(&self, name: &Name, binding: Binding) -> (Kind, u32) {
-        // The analyzer treats these two owners as references to the
-        // enclosing type. Only the suffix declares a constructor name.
-        if binding == Binding::ConstructorType {
-            match self.scopes[name.scope as usize].group {
-                Some(Group::TypeBody(Binding::Enum)) => return (Kind::Enum, 0),
-                Some(Group::TypeBody(Binding::Extension)) => return (Kind::Class, 0),
-                _ => {}
+            let scope = name.scope as usize;
+            let superclass = name.role == Role::Superclass;
+            if let Some(symbol) = self.lookup(name, span_text(self.source, name.span)) {
+                self.names[index].link = symbol.index;
+            }
+            if superclass && matches!(self.scopes[scope].group, Some(Group::TypeBody(_))) {
+                self.scopes[scope].base = self
+                    .local_type(index as u32)
+                    .map_or(NO_NAME, |ty| self.names[ty.index as usize].link);
             }
         }
-        let (kind, modifiers) = classify(binding);
-        (kind, modifiers | DECLARATION)
-    }
-
-    fn resolve_name(&self, name: &Name, previous: &mut Option<Symbol>) -> Option<(Kind, u32)> {
-        if name.origin == Origin::CoreCombinator {
-            // The analyzer uses the top-level variable in a show/hide list
-            // and its getter when the constant is referenced as metadata.
-            return Some(match span_text(self.source, name.span) {
-                "override" => (Kind::Variable, DECLARATION),
-                _ => (Kind::Class, 0),
-            });
-        }
-        if matches!(name.origin, Origin::Qualified | Origin::Shorthand) {
-            let receiver = if name.origin == Origin::Qualified {
-                *previous
-            } else {
-                self.local_type(name.link)
-            };
-            if let Some(token) = self.qualified(name, receiver) {
-                return Some(token);
-            }
-            // A type from another library cannot refer to a local namesake.
-            if name.role == Role::Type {
-                return Some((Kind::Type, 0));
-            }
-        }
-        Some(match name.role {
-            Role::Declaration(binding) => self.declaration(name, binding),
-            Role::Label => (Kind::Parameter, LABEL),
-            Role::JumpTarget => (Kind::Label, 0),
-            Role::Method => (Kind::Method, 0),
-            Role::Property | Role::PatternField => (Kind::Property, 0),
-            Role::ConstructorTarget => (Kind::Method, CONSTRUCTOR),
-            Role::AnnotationMember => (Kind::Annotation, 0),
-            Role::Annotation => {
-                let text = span_text(self.source, name.span);
-                *previous = self.lookup(name);
-                match *previous {
-                    Some(symbol) => Self::annotation(symbol.binding),
-                    None if matches!(text, "override" | "pragma")
-                        && self.imports.contains(text) =>
-                    {
-                        (core::kind(text), ANNOTATION)
-                    }
-                    _ => (Kind::Annotation, 0),
-                }
-            }
-            role => {
-                *previous = self.reference(name);
-                if let Some(symbol) = *previous {
-                    return Some(classify(symbol.binding));
-                }
-                let text = span_text(self.source, name.span);
-                match role {
-                    Role::Type | Role::Superclass | Role::Value if self.imports.contains(text) => {
-                        (core::kind(text), 0)
-                    }
-                    Role::Call => (Kind::Function, 0),
-                    Role::Type | Role::Superclass => (Kind::Type, 0),
-                    Role::ThisMember | Role::InitializerField => (Kind::Property, 0),
-                    _ => return None,
-                }
-            }
-        })
-    }
-
-    pub(super) fn resolve(self) -> Vec<SemanticToken> {
         let mut result = Vec::with_capacity(self.names.len());
-        // A qualified selector immediately follows its receiver in the name
-        // stream. Reuse its resolved declaration, including shadowing and misses.
-        let mut previous = None;
-        for name in &self.names {
-            let token = self.resolve_name(name, &mut previous);
+        for index in 0..self.names.len() {
+            let token = self.resolve_name(index);
             if let Some((kind, modifiers)) = token {
                 result.push(SemanticToken {
-                    range: name.span,
+                    range: self.names[index].span,
                     kind: TokenTypeId(kind as u32),
                     modifiers,
                 });

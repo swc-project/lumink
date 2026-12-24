@@ -1,0 +1,108 @@
+kind = "limitation"
+reason = "The parser shares a type role across references, patterns and constructor calls. Reconstructing the query tree to reproduce a secondary variable capture would not change the type color."
+
+[[cases]]
+input = "expressions/modern.dart"
+changes = [
+  "+118 438..443 variable",
+  "-230 711..714 variable",
+  "-275 828..833 variable",
+]
+
+[[cases]]
+input = "upstream/pkg/analyzer/lib/src/dart/analysis/file_state.dart"
+changes = [
+  "+5185 35417..35439 variable",
+  "+5190 35457..35478 variable",
+  "+9636 64200..64224 variable",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/class_modifiers/mixin/mixin_class.dart"
+changes = [
+  "-21 72..78 variable",
+]
+
+[[cases]]
+input = "upstream/sdk/lib/async/broadcast_stream_controller.dart"
+changes = [
+  "+1139 8095..8105 variable",
+  "+2079 13464..13476 variable",
+  "+2304 14861..14871 variable",
+  "+2419 15361..15373 variable",
+]
+
+[[cases]]
+input = "upstream/sdk/lib/async/future_impl.dart"
+changes = [
+  "-1013 7136..7144 variable",
+  "-1018 7148..7156 variable",
+  "+1954 14807..14822 variable",
+  "+2027 15218..15233 variable",
+  "+2200 16171..16186 variable",
+  "+2318 16881..16896 variable",
+  "+2411 17237..17252 variable",
+  "+4845 35592..35599 variable",
+]
+
+[[cases]]
+input = "upstream/tests/language/async_star/await_for_test.dart"
+changes = [
+  "-957 2923..2939 variable",
+]
+
+[[cases]]
+input = "upstream/tests/language/closure/closures_with_complex_params_test.dart"
+changes = [
+  "-10 335..339 variable",
+]
+
+[[cases]]
+input = "upstream/tests/language/enum/enhanced_enums_basic_test.dart"
+changes = [
+  "-753 2480..2487 variable",
+  "-775 2526..2533 variable",
+  "-797 2572..2579 variable",
+  "-819 2618..2625 variable",
+  "-841 2664..2671 variable",
+  "-863 2710..2717 variable",
+  "-1218 3615..3622 variable",
+  "-1248 3677..3684 variable",
+]
+
+[[cases]]
+input = "upstream/tests/language/extension_type/exhaustiveness_test.dart"
+changes = [
+  "+150 696..697 variable",
+  "+159 712..713 variable",
+  "+199 841..844 variable",
+  "+228 949..952 variable",
+  "+239 978..981 variable",
+  "+272 1100..1103 variable",
+  "+321 1376..1392 variable",
+  "+357 1512..1528 variable",
+  "+367 1550..1566 variable",
+  "+399 1679..1695 variable",
+  "+447 1867..1883 variable",
+]
+
+[[cases]]
+input = "upstream/tests/language/metadata/annotation_in_type_test.dart"
+changes = [
+  "-190 1177..1186 variable",
+]
+
+[[cases]]
+input = "upstream/tests/language/named_arguments_anywhere/order_side_effects_ok_test.dart"
+changes = [
+  "-320 1353..1359 variable",
+  "-408 1634..1640 variable",
+]
+
+[[cases]]
+input = "upstream/tests/language/null_aware_elements/evaluation_order_test.dart"
+changes = [
+  "-62 380..386 variable",
+  "-311 1023..1029 variable",
+  "-560 1703..1709 variable",
+]

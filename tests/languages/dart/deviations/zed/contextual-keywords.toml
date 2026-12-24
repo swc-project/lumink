@@ -1,0 +1,94 @@
+kind = "upstream-issue"
+reason = "The grammar treats legal names such as get, set and late as keywords and can misparse the surrounding method body."
+
+[[cases]]
+input = "upstream/pkg/analyzer/lib/src/dart/analysis/file_state.dart"
+changes = [
+  "-556 5477..5480 keyword",
+  "-11355 73958..73961 keyword",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/general/built_in_identifier_class_methods.dart"
+changes = [
+  "+245 681..689 variable",
+  "+246 681..689 function.method",
+  "+247 681..689 variable.builtin",
+  "+251 694..695 variable.parameter",
+  "-254 681..689 keyword.definition",
+  "+257 709..711 operator",
+  "+263 730..736 keyword.return",
+  "-263 709..710 operator",
+  "+264 737..745 variable",
+  "-264 710..711 operator",
+  "+265 737..745 type",
+  "+266 737..745 variable.builtin",
+  "+268 746..747 variable",
+  "+269 748..749 operator",
+  "-270 730..736 type",
+  "-271 737..745 keyword.definition",
+  "-273 746..747 type",
+  "-282 765..768 keyword",
+  "-303 816..819 keyword",
+  "+426 1175..1183 function.method",
+  "+431 1188..1189 variable.parameter",
+  "+437 1203..1205 operator",
+  "-438 1175..1183 keyword",
+  "+443 1224..1230 keyword.return",
+  "+445 1231..1239 function",
+  "+448 1240..1241 variable",
+  "+449 1242..1243 operator",
+  "-449 1203..1204 operator",
+  "-450 1204..1205 operator",
+  "+454 1255..1258 type",
+  "-456 1224..1230 type",
+  "-458 1231..1239 keyword",
+  "-462 1240..1241 type",
+  "-467 1255..1258 variable",
+  "-532 1413..1416 keyword",
+  "-553 1464..1467 keyword",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/nnbd/late_modifier.dart"
+changes = [
+  "+21 58..62 variable",
+  "-21 58..62 keyword.definition",
+  "+22 58..62 function",
+  "+60 175..179 variable",
+  "+61 175..179 function.method",
+  "-62 175..179 keyword.definition",
+  "+66 186..191 function",
+  "+68 192..199 string",
+  "-75 217..221 keyword.definition",
+  "+76 217..221 variable",
+  "+77 217..221 function.method",
+  "-80 230..235 type",
+  "+82 230..235 function",
+  "+84 236..243 string",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/nnbd/required_member.dart"
+changes = [
+  "+68 174..182 function.method",
+  "-71 174..182 type",
+]
+
+[[cases]]
+input = "upstream/tests/language/cascade/precedence_test.dart"
+changes = [
+  "-24 302..305 keyword",
+  "-44 354..357 keyword",
+  "-122 618..621 keyword",
+]
+
+[[cases]]
+input = "upstream/tests/language/control_flow_collections/if_await_test.dart"
+changes = [
+  "-669 2402..2405 keyword",
+  "-695 2488..2491 keyword",
+  "-721 2574..2577 keyword",
+  "-749 2676..2679 keyword",
+  "-777 2774..2777 keyword",
+]

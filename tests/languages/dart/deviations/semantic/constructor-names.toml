@@ -1,0 +1,35 @@
+kind = "improvement"
+reason = "Highlight constructor names in enum values and extension type headers, including partially typed headers."
+
+[[cases]]
+input = "upstream/pkg/analyzer/lib/src/dart/analysis/file_state.dart"
+changes = [
+  "+3141 75821..75822 method.constructor.declaration",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/inline_class/extension_type_missing_name.dart"
+changes = [
+  "+4 74..78 method.constructor.declaration",
+  "+7 111..115 method.constructor.declaration",
+  "+17 209..213 method.constructor.declaration",
+  "+21 249..253 method.constructor.declaration",
+]
+
+[[cases]]
+input = "upstream/tests/language/dot_shorthands/simple/null_aware_element_test.dart"
+changes = [
+  "+700 8212..8213 method.constructor.declaration",
+]
+
+[[cases]]
+input = "upstream/tests/language/enum/enhanced_enums_basic_test.dart"
+changes = [
+  "+580 7009..7014 method.constructor",
+  "+585 7040..7047 method.constructor",
+  "+588 7063..7066 method.constructor",
+  "+729 9792..9797 method.constructor",
+  "+731 9807..9812 method.constructor",
+  "+743 10042..10047 method.constructor",
+  "+745 10057..10062 method.constructor",
+]

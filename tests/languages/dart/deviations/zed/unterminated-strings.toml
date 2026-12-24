@@ -1,0 +1,65 @@
+kind = "improvement"
+reason = "Keep highlighting expressions and later declarations when a single-line string or its interpolation is incomplete."
+
+[[cases]]
+input = "recovery/incomplete.dart"
+changes = [
+  "+12 31..45 string",
+  "+22 48..53 keyword.modifier",
+  "-22 48..53 variable",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/error_recovery/with_outline/typing_string_interpolation_1.dart"
+changes = [
+  "+5 12..19 function.method",
+  "-5 12..19 type",
+  "+11 27..34 function.method",
+  "-11 27..34 type",
+  "+22 55..62 function.method",
+  "-22 55..62 type",
+  "+35 181..213 string",
+  "+36 182..213 none",
+  "+37 182..183 punctuation.special",
+  "-37 184..187 type",
+  "+38 183..184 punctuation.special",
+  "-39 188..194 type",
+  "+40 184..187 variable",
+  "-41 207..208 punctuation.bracket",
+  "+42 188..194 variable",
+  "-42 208..209 punctuation.delimiter",
+  "+43 188..194 property",
+  "+45 201..206 variable",
+  "-45 217..224 type",
+  "+46 206..209 string",
+  "+47 212..213 punctuation.special",
+  "+50 217..224 function",
+  "-56 245..252 type",
+  "+61 245..252 function.method",
+  "-62 260..267 type",
+  "+67 260..267 function.method",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/error_recovery/with_outline/typing_string_missing_end_quote.dart"
+changes = [
+  "+5 12..19 function.method",
+  "-5 12..19 type",
+  "+11 27..34 function.method",
+  "-11 27..34 type",
+  "+19 49..50 type",
+  "-21 55..62 type",
+  "+22 55..62 function.method",
+  "+30 81..86 function",
+  "-30 88..93 variable",
+  "-31 94..99 variable",
+  "+32 87..99 string",
+  "-33 107..114 type",
+  "+34 107..114 variable",
+  "+35 107..114 function.method",
+  "-42 135..142 type",
+  "+43 129..130 type",
+  "+45 135..142 variable",
+  "+46 135..142 function.method",
+  "+52 150..157 function.method",
+]

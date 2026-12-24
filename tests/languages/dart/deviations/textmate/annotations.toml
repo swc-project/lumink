@@ -1,0 +1,27 @@
+kind = "improvement"
+reason = "Highlight complete annotation names and their arguments, including digits and annotations nested inside type arguments."
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/general/metadata_type_arguments_gt_gt.dart"
+changes = [
+  "42..43 source.dart -> source.dart storage.type.annotation.dart",
+  "43..44 source.dart support.class.dart -> source.dart storage.type.annotation.dart",
+  "82..83 source.dart -> source.dart storage.type.annotation.dart",
+  "83..84 source.dart support.class.dart -> source.dart storage.type.annotation.dart",
+]
+
+[[cases]]
+input = "upstream/tests/language/enum/enhanced_enums_basic_test.dart"
+changes = [
+  "6932..6933 source.dart -> source.dart storage.type.annotation.dart",
+  "6938..6939 source.dart -> source.dart storage.type.annotation.dart",
+]
+
+[[cases]]
+input = "upstream/tests/language/metadata/annotation_in_type_test.dart"
+changes = [
+  "1051..1052 source.dart -> source.dart storage.type.annotation.dart",
+  "1052..1053 source.dart support.class.dart -> source.dart storage.type.annotation.dart",
+  "1054..1055 source.dart -> source.dart keyword.operator.arithmetic.dart",
+  "1055..1056 source.dart -> source.dart constant.numeric.dart",
+]

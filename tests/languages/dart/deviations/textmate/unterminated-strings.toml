@@ -1,0 +1,60 @@
+kind = "improvement"
+reason = "Resume highlighting at the next line after an unterminated single-line string so later declarations stay visible while editing."
+
+[[cases]]
+input = "recovery/incomplete.dart"
+changes = [
+  "46..48 source.dart string.interpolated.double.dart -> source.dart",
+  "48..53 source.dart string.interpolated.double.dart -> source.dart storage.modifier.dart",
+  "53..57 source.dart string.interpolated.double.dart -> source.dart",
+  "57..58 source.dart string.interpolated.double.dart -> source.dart keyword.operator.assignment.dart",
+  "58..59 source.dart string.interpolated.double.dart -> source.dart",
+  "59..61 source.dart string.interpolated.double.dart -> source.dart constant.numeric.dart",
+  "61..62 source.dart string.interpolated.double.dart -> source.dart punctuation.terminator.dart",
+  "63..65 source.dart string.interpolated.double.dart -> source.dart",
+  "65..70 source.dart string.interpolated.double.dart -> source.dart entity.name.function.dart",
+  "70..74 source.dart string.interpolated.double.dart -> source.dart",
+  "74..75 source.dart string.interpolated.double.dart -> source.dart punctuation.terminator.dart",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/error_recovery/with_outline/typing_string_interpolation_1.dart"
+changes = [
+  "210..213 source.dart string.interpolated.double.dart meta.embedded.expression.dart string.interpolated.double.dart -> source.dart string.interpolated.double.dart meta.embedded.expression.dart",
+  "215..217 source.dart string.interpolated.double.dart meta.embedded.expression.dart string.interpolated.double.dart -> source.dart",
+  "217..224 source.dart string.interpolated.double.dart meta.embedded.expression.dart string.interpolated.double.dart -> source.dart entity.name.function.dart",
+  "224..229 source.dart string.interpolated.double.dart meta.embedded.expression.dart string.interpolated.double.dart -> source.dart",
+  "230..231 source.dart string.interpolated.double.dart meta.embedded.expression.dart string.interpolated.double.dart -> source.dart",
+  "233..238 source.dart string.interpolated.double.dart meta.embedded.expression.dart string.interpolated.double.dart -> source.dart keyword.declaration.dart",
+  "238..239 source.dart string.interpolated.double.dart meta.embedded.expression.dart string.interpolated.double.dart -> source.dart",
+  "239..240 source.dart string.interpolated.double.dart meta.embedded.expression.dart string.interpolated.double.dart -> source.dart support.class.dart",
+  "240..242 source.dart string.interpolated.double.dart meta.embedded.expression.dart string.interpolated.double.dart -> source.dart",
+  "243..245 source.dart string.interpolated.double.dart meta.embedded.expression.dart string.interpolated.double.dart -> source.dart",
+  "245..252 source.dart string.interpolated.double.dart meta.embedded.expression.dart string.interpolated.double.dart -> source.dart entity.name.function.dart",
+  "252..257 source.dart string.interpolated.double.dart meta.embedded.expression.dart string.interpolated.double.dart -> source.dart",
+  "258..260 source.dart string.interpolated.double.dart meta.embedded.expression.dart string.interpolated.double.dart -> source.dart",
+  "260..267 source.dart string.interpolated.double.dart meta.embedded.expression.dart string.interpolated.double.dart -> source.dart entity.name.function.dart",
+  "267..272 source.dart string.interpolated.double.dart meta.embedded.expression.dart string.interpolated.double.dart -> source.dart",
+  "273..274 source.dart string.interpolated.double.dart meta.embedded.expression.dart string.interpolated.double.dart -> source.dart",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/error_recovery/with_outline/typing_string_missing_end_quote.dart"
+changes = [
+  "100..103 source.dart string.interpolated.double.dart -> source.dart",
+  "105..107 source.dart string.interpolated.double.dart -> source.dart",
+  "107..114 source.dart string.interpolated.double.dart -> source.dart entity.name.function.dart",
+  "114..119 source.dart string.interpolated.double.dart -> source.dart",
+  "120..121 source.dart string.interpolated.double.dart -> source.dart",
+  "123..128 source.dart string.interpolated.double.dart -> source.dart keyword.declaration.dart",
+  "128..129 source.dart string.interpolated.double.dart -> source.dart",
+  "129..130 source.dart string.interpolated.double.dart -> source.dart support.class.dart",
+  "130..132 source.dart string.interpolated.double.dart -> source.dart",
+  "133..135 source.dart string.interpolated.double.dart -> source.dart",
+  "135..142 source.dart string.interpolated.double.dart -> source.dart entity.name.function.dart",
+  "142..147 source.dart string.interpolated.double.dart -> source.dart",
+  "148..150 source.dart string.interpolated.double.dart -> source.dart",
+  "150..157 source.dart string.interpolated.double.dart -> source.dart entity.name.function.dart",
+  "157..162 source.dart string.interpolated.double.dart -> source.dart",
+  "163..164 source.dart string.interpolated.double.dart -> source.dart",
+]

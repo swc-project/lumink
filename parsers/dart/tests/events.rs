@@ -1,5 +1,6 @@
 use lumink_parser_dart::{
-    Binding, Event, EventKind as E, Group, Role, Sink, parse, parse_with, span_text,
+    Binding, Comment, CommentKind, Event, EventKind as E, Group, Role, Sink, parse, parse_with,
+    span_text,
 };
 
 fn events(source: &str) -> Vec<(E, &str)> {
@@ -54,6 +55,13 @@ fn custom_sink_uses_original_byte_coordinates() {
     let mut sink = Recorder::default();
     parse_with(source, &mut sink as &mut dyn Sink);
     assert_eq!(sink.0[0].span.start, 3);
+    assert_eq!(
+        sink.0[0].kind,
+        E::Comment {
+            documentation: false,
+            block: false
+        }
+    );
     assert_eq!(span_text(source, sink.0[1].span), "/* 外 /* 🦀 */ */");
     assert!(matches!(
         sink.0[2].kind,
@@ -69,6 +77,35 @@ fn custom_sink_uses_original_byte_coordinates() {
         .unwrap();
     assert_eq!(name.span.start as usize, source.find("answer").unwrap());
     validate(source);
+}
+
+#[test]
+fn comment_sink_distinguishes_script_tags_and_documentation() {
+    #[derive(Default)]
+    struct Comments(Vec<CommentKind>);
+
+    impl Sink for Comments {
+        fn comment(&mut self, comment: Comment) {
+            self.0.push(comment.kind);
+        }
+
+        fn event(&mut self, _: Event) {}
+    }
+
+    let source =
+        "\u{feff}#!/bin/dart\r\n//// ordinary\n/// docs\n/* outer /* inner */ */ /** docs */";
+    let mut comments = Comments::default();
+    parse_with(source, &mut comments);
+    assert_eq!(
+        comments.0,
+        [
+            CommentKind::ScriptTag,
+            CommentKind::Line,
+            CommentKind::DocumentationLine,
+            CommentKind::Block,
+            CommentKind::DocumentationBlock,
+        ]
+    );
 }
 
 #[test]
@@ -110,8 +147,13 @@ fn leaf_sinks_keep_comments_errors_and_split_operators_in_source_order() {
             false
         }
 
+        fn comment(&mut self, comment: Comment) {
+            self.events.push(comment.into());
+        }
+
         fn event(&mut self, event: Event) {
             assert!(self.estimate.is_some());
+            assert!(!matches!(event.kind, E::Comment { .. }));
             self.events.push(event);
         }
     }

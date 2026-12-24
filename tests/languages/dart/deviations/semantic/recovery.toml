@@ -1,11 +1,9 @@
-kind = "pending"
-reason = "Check which names the analyzer still resolves when a declaration or argument list is incomplete."
+kind = "limitation"
+reason = "Matching the analyzer on malformed identifiers, numbers and incomplete expressions would require reproducing its scanner and parser recovery before binding names."
 
 [[cases]]
 input = "upstream/pkg/front_end/parser_testcases/coverage/numbers.dart"
 changes = [
-  "+0 5..8 function.declaration",
-  "-1 5..8 function.declaration.static",
   "+1 26..27 type",
   "+2 88..89 type",
   "+3 105..107 type",
@@ -13,69 +11,8 @@ changes = [
 ]
 
 [[cases]]
-input = "upstream/pkg/front_end/parser_testcases/dot_shorthands/no_identifier_recovery.dart"
-changes = [
-  "+0 5..10 enum.declaration",
-  "-1 5..10 enum",
-  "+1 13..16 enumMember.declaration.readonly",
-  "-2 13..16 enumMember",
-  "+2 18..22 enumMember.declaration.readonly",
-  "-3 18..22 enumMember",
-  "+3 24..29 enumMember.declaration.readonly",
-  "-4 24..29 enumMember",
-  "+4 38..42 function.declaration",
-  "-6 38..42 function.declaration.static",
-]
-
-[[cases]]
-input = "upstream/pkg/front_end/parser_testcases/error_recovery/bracket_mismatch_01.dart"
-changes = [
-  "+4 24..25 method.declaration",
-  "-5 24..25 method.declaration.instance",
-  "+5 41..42 class",
-  "-7 41..42 class.constructor",
-  "+7 63..64 class",
-  "-9 63..64 class.constructor",
-  "+9 80..81 class",
-  "-11 80..81 class.constructor",
-  "+10 95..96 class",
-  "-12 95..96 class.constructor",
-  "+11 110..111 class",
-  "-13 110..111 class.constructor",
-  "+12 135..136 class",
-  "-14 135..136 class.constructor",
-  "+13 148..149 class",
-  "-15 148..149 class.constructor",
-  "+18 200..201 method.declaration",
-  "-21 200..201 method.declaration.instance",
-  "+19 217..218 class",
-  "-23 217..218 class.constructor",
-  "+21 239..240 class",
-  "-25 239..240 class.constructor",
-  "+23 254..255 class",
-  "-27 254..255 class.constructor",
-  "+24 269..270 class",
-  "-28 269..270 class.constructor",
-  "+25 284..285 class",
-  "-29 284..285 class.constructor",
-  "+26 309..310 class",
-  "-30 309..310 class.constructor",
-  "+27 322..323 class",
-  "-31 322..323 class.constructor",
-]
-
-[[cases]]
-input = "upstream/pkg/front_end/parser_testcases/error_recovery/bracket_mismatch_06.dart"
-changes = [
-  "+0 0..4 function.declaration",
-  "-0 0..4 function.declaration.static",
-]
-
-[[cases]]
 input = "upstream/pkg/front_end/parser_testcases/error_recovery/comment_on_non_ascii_identifier.dart"
 changes = [
-  "+0 0..4 function.declaration",
-  "-0 0..4 function.declaration.static",
   "-4 128..133 variable.declaration",
   "+2 130..133 type",
   "+4 226..229 variable.declaration",
@@ -87,125 +24,16 @@ changes = [
 ]
 
 [[cases]]
-input = "upstream/pkg/front_end/parser_testcases/error_recovery/for_in_with_colon.dart"
-changes = [
-  "+0 217..221 function.declaration",
-  "-3 217..221 function.declaration.static",
-]
-
-[[cases]]
-input = "upstream/pkg/front_end/parser_testcases/error_recovery/for_var_incomplete.dart"
-changes = [
-  "+0 217..221 function.declaration",
-  "-3 217..221 function.declaration.static",
-]
-
-[[cases]]
 input = "upstream/pkg/front_end/parser_testcases/error_recovery/period_missing_name.dart"
 changes = [
-  "+0 5..6 function.declaration",
-  "-1 5..6 function.declaration.static",
   "+14 93..96 class",
-]
-
-[[cases]]
-input = "upstream/pkg/front_end/parser_testcases/error_recovery/with_outline/typing_01.dart"
-changes = [
-  "+1 308..319 method.declaration",
-  "-8 308..319 method.declaration.instance",
-  "+2 558..569 method.declaration",
-  "-22 558..569 method.declaration.instance",
-  "+4 611..622 method.declaration",
-  "-27 611..622 method.declaration.instance",
-  "+5 650..661 method.declaration",
-  "-30 650..661 method.declaration.instance",
-]
-
-[[cases]]
-input = "upstream/pkg/front_end/parser_testcases/error_recovery/with_outline/typing_02.dart"
-changes = [
-  "+1 353..364 method.declaration",
-  "-8 353..364 method.declaration.instance",
-  "+2 548..559 method.declaration",
-  "-17 548..559 method.declaration.instance",
-  "+3 587..603 function.declaration",
-  "-20 587..603 function.declaration.static",
-  "+4 625..641 function.declaration",
-  "-23 625..641 function.declaration.static",
 ]
 
 [[cases]]
 input = "upstream/pkg/front_end/parser_testcases/error_recovery/with_outline/typing_string_interpolation_1.dart"
 changes = [
-  "+1 12..19 method.declaration",
-  "-2 12..19 method.declaration.instance",
-  "+2 27..34 method.declaration",
-  "-3 27..34 method.declaration.instance",
-  "+4 55..62 method.declaration",
-  "-6 55..62 method.declaration.instance",
   "+8 184..187 parameter",
-  "+9 188..194 property",
+  "+9 188..194 property.instance",
   "+10 217..224 function",
   "-15 217..224 method.declaration.instance",
-  "+12 245..252 method.declaration",
-  "-18 245..252 method.declaration.instance",
-  "+13 260..267 method.declaration",
-  "-19 260..267 method.declaration.instance",
-]
-
-[[cases]]
-input = "upstream/pkg/front_end/parser_testcases/error_recovery/with_outline/typing_string_missing_end_quote.dart"
-changes = [
-  "+1 12..19 method.declaration",
-  "-2 12..19 method.declaration.instance",
-  "+2 27..34 method.declaration",
-  "-3 27..34 method.declaration.instance",
-  "+4 55..62 method.declaration",
-  "-6 55..62 method.declaration.instance",
-  "+8 107..114 method.declaration",
-  "-11 107..114 method.declaration.instance",
-  "+10 135..142 method.declaration",
-  "-14 135..142 method.declaration.instance",
-  "+11 150..157 method.declaration",
-  "-15 150..157 method.declaration.instance",
-]
-
-[[cases]]
-input = "upstream/pkg/front_end/parser_testcases/inline_class/extension_type_missing_name.dart"
-changes = [
-  "+1 20..21 property.declaration.readonly",
-  "-3 20..21 parameter.declaration",
-  "+3 52..53 property.declaration.readonly",
-  "-8 52..53 parameter.declaration",
-  "+4 74..78 method.constructor.declaration",
-  "+6 83..84 property.declaration.readonly",
-  "-12 83..84 parameter.declaration",
-  "+7 111..115 method.constructor.declaration",
-  "+9 120..121 property.declaration.readonly",
-  "-17 120..121 parameter.declaration",
-  "+10 142..143 typeParameter.declaration",
-  "-20 142..143 typeParameter",
-  "+12 149..150 property.declaration.readonly",
-  "-22 149..150 parameter.declaration",
-  "+13 177..178 typeParameter.declaration",
-  "-26 177..178 typeParameter",
-  "+15 184..185 property.declaration.readonly",
-  "-28 184..185 parameter.declaration",
-  "+16 206..207 typeParameter.declaration",
-  "-31 206..207 typeParameter",
-  "+17 209..213 method.constructor.declaration",
-  "+19 218..219 property.declaration.readonly",
-  "-33 218..219 parameter.declaration",
-  "+20 246..247 typeParameter.declaration",
-  "-37 246..247 typeParameter",
-  "+21 249..253 method.constructor.declaration",
-  "+23 258..259 property.declaration.readonly",
-  "-39 258..259 parameter.declaration",
-]
-
-[[cases]]
-input = "upstream/pkg/front_end/parser_testcases/patterns/case_identifier_dot_incomplete.dart"
-changes = [
-  "+0 5..6 function.declaration",
-  "-1 5..6 function.declaration.static",
 ]

@@ -1,5 +1,5 @@
-kind = "pending"
-reason = "Check how the analyzer classifies annotations, their names and their arguments."
+kind = "limitation"
+reason = "The analyzer includes punctuation in metadata. Repeating delimiters as semantic annotations would mask their syntax scopes in combined mode."
 
 [[cases]]
 input = "upstream/pkg/front_end/parser_testcases/general/directives_01.dart"
@@ -118,4 +118,61 @@ changes = [
   "-75 1051..1052 annotation",
   "-77 1053..1054 annotation",
   "-79 1056..1057 annotation",
+]
+
+[[cases]]
+input = "upstream/pkg/analyzer/lib/src/dart/analysis/file_state.dart"
+changes = [
+  "-175 3934..3935 annotation",
+  "-182 3987..3988 annotation",
+  "-200 4166..4167 annotation",
+  "-215 4319..4320 annotation",
+  "-250 4713..4714 annotation",
+  "-255 4747..4748 annotation",
+  "-278 4991..4992 annotation",
+  "-301 5273..5274 annotation",
+  "-685 11090..11091 annotation",
+  "-746 12167..12168 annotation",
+  "-1074 17817..17818 annotation",
+  "-1122 18604..18605 annotation",
+  "-1148 18882..18883 annotation",
+  "-1452 23815..23816 annotation",
+  "-2577 40040..40041 annotation",
+  "-2587 40131..40132 annotation",
+  "-2826 44503..44504 annotation",
+  "-2918 45922..45923 annotation",
+  "-3564 56027..56028 annotation",
+  "-3625 56693..56694 annotation",
+  "-3632 56743..56744 annotation",
+  "-3878 59552..59553 annotation",
+  "-3892 59711..59712 annotation",
+  "-3899 59780..59781 annotation",
+  "-3932 60194..60195 annotation",
+  "-3947 60387..60388 annotation",
+  "-4184 63702..63703 annotation",
+  "-4207 64068..64069 annotation",
+  "-4224 64292..64293 annotation",
+  "-4236 64439..64440 annotation",
+  "-4256 64743..64744 annotation",
+  "-4376 66309..66310 annotation",
+  "-4390 66468..66469 annotation",
+  "-4397 66537..66538 annotation",
+  "-4430 66951..66952 annotation",
+  "-4445 67144..67145 annotation",
+  "-4610 69085..69086 annotation",
+  "-4703 70249..70250 annotation",
+  "-4739 70627..70628 annotation",
+  "-4748 70741..70742 annotation",
+  "-4791 71241..71242 annotation",
+  "-4825 71677..71678 annotation",
+  "-4874 72319..72320 annotation",
+  "-4914 72828..72829 annotation",
+  "-4921 72886..72887 annotation",
+  "-4944 73176..73177 annotation",
+  "-4950 73229..73230 annotation",
+  "-4978 73486..73487 annotation",
+  "-4989 73596..73597 annotation",
+  "-4994 73633..73634 annotation",
+  "-4999 73674..73675 annotation",
+  "-5024 73934..73935 annotation",
 ]

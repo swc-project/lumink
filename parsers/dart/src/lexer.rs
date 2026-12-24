@@ -9,12 +9,12 @@ use std::collections::HashMap;
 
 use swc_next_simd::prelude::{SimdPartialEq, u8x16};
 
-use crate::{Event, EventKind, Span};
+use crate::{Comment, CommentKind, Span};
 
 mod identifier;
 mod kind;
 use identifier::IdentifierBlock;
-pub(super) use kind::Kind;
+pub use kind::Kind;
 
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Token {
@@ -72,7 +72,7 @@ impl Token {
 pub(super) struct Tokens {
     pub items: Vec<Token>,
     pub overflow: Overflow,
-    pub comments: Vec<Event>,
+    pub comments: Vec<Comment>,
     // Empty for balanced input. Only control blocks, collection initializers
     // and physical right braces take part in indentation-based recovery.
     pub recovery_indents: Vec<u32>,
@@ -118,7 +118,7 @@ pub(super) fn scan(source: &str) -> Tokens {
     let capacity = (source.len() / 3).min(source.len() / 5 + 512);
     scanner.tokens.items.reserve(capacity);
     if source[scanner.pos..].starts_with("#!") {
-        scanner.comment(false);
+        scanner.comment(CommentKind::ScriptTag);
     }
     'tokens: while scanner.pos < bytes.len() {
         // Carry the first non-whitespace byte straight into classification.
@@ -256,7 +256,11 @@ impl Scanner<'_> {
         let next = self.peek(1);
         match kind {
             Kind::OtherOperator if byte == b'/' && matches!(next, b'/' | b'*') => {
-                self.comment(next == b'*')
+                self.comment(if next == b'*' {
+                    CommentKind::Block
+                } else {
+                    CommentKind::Line
+                });
             }
             Kind::String => self.string(false),
             Kind::RBrace
@@ -310,15 +314,17 @@ impl Scanner<'_> {
     }
 
     #[inline]
-    fn comment(&mut self, block: bool) {
+    fn comment(&mut self, kind: CommentKind) {
         let start = self.pos;
-        let documentation = if block {
-            self.peek(2) == b'*'
-        } else {
-            self.peek(2) == b'/' && self.peek(3) != b'/'
+        let kind = match kind {
+            CommentKind::Block if self.peek(2) == b'*' => CommentKind::DocumentationBlock,
+            CommentKind::Line if self.peek(2) == b'/' && self.peek(3) != b'/' => {
+                CommentKind::DocumentationLine
+            }
+            _ => kind,
         };
         self.pos += 2;
-        if block {
+        if kind.is_block() {
             let mut depth = 1;
             while depth > 0 && self.pos < self.bytes.len() {
                 // Only these two bytes can begin a nesting transition.
@@ -360,12 +366,9 @@ impl Scanner<'_> {
                 self.pos += 16;
             }
         }
-        self.tokens.comments.push(Event {
+        self.tokens.comments.push(Comment {
             span: (start as u32..self.pos as u32).into(),
-            kind: EventKind::Comment {
-                documentation,
-                block,
-            },
+            kind,
         });
     }
 

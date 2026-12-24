@@ -1,14 +1,26 @@
-kind = "pending"
-reason = "Check which mixins and named mixin applications should receive a declaration modifier."
+kind = "improvement"
+reason = "Highlight the declared class name of a named mixin application so it remains visible alongside ordinary class declarations."
 
 [[cases]]
 input = "upstream/tests/language/mixin/accessor_test.dart"
 changes = [
-  "+16 579..585 class.declaration",
-  "-31 579..585 class",
-  "+31 740..746 class.declaration",
-  "-58 740..746 class",
-  "+44 908..913 class.declaration",
-  "+66 1096..1102 class.declaration",
-  "-110 1096..1102 class",
+  "+45 908..913 class.declaration",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/class_modifiers/base/base_class_declaration.dart"
+changes = [
+  "+3 70..71 class.declaration",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/class_modifiers/mixin/mixin_class.dart"
+changes = [
+  "+3 68..69 class.declaration",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/sealed_class/sealed_class.dart"
+changes = [
+  "+2 47..48 class.declaration",
 ]

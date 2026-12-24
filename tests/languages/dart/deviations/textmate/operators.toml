@@ -1,0 +1,157 @@
+kind = "upstream-issue"
+reason = "The grammar matches bitwise operators before logical and compound operators. It colors && and || as bitwise and splits assignments and integer division across scopes."
+
+[[cases]]
+input = "expressions/ambiguity.dart"
+changes = [
+  "223..225 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+  "225..226 source.dart keyword.operator.assignment.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+  "234..237 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+  "237..238 source.dart keyword.operator.assignment.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+]
+
+[[cases]]
+input = "expressions/modern.dart"
+changes = [
+  "765..767 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+]
+
+[[cases]]
+input = "upstream/pkg/analyzer/lib/src/dart/analysis/file_state.dart"
+changes = [
+  "6184..6186 source.dart keyword.operator.ternary.dart -> source.dart keyword.operator.assignment.dart",
+  "6449..6451 source.dart keyword.operator.ternary.dart -> source.dart keyword.operator.assignment.dart",
+  "8114..8116 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "8664..8666 source.dart keyword.operator.ternary.dart -> source.dart keyword.operator.assignment.dart",
+  "18957..18959 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "21314..21316 source.dart keyword.operator.ternary.dart -> source.dart keyword.operator.assignment.dart",
+  "22802..22804 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "24472..24474 source.dart keyword.operator.ternary.dart -> source.dart keyword.operator.assignment.dart",
+  "27084..27086 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "31453..31455 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "35402..35404 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "35442..35444 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "47352..47354 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "47910..47912 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "48622..48624 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "55781..55783 source.dart keyword.operator.ternary.dart -> source.dart keyword.operator.assignment.dart",
+  "55830..55832 source.dart keyword.operator.ternary.dart -> source.dart keyword.operator.assignment.dart",
+  "56330..56332 source.dart keyword.operator.ternary.dart -> source.dart keyword.operator.assignment.dart",
+  "56821..56823 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "56843..56845 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "57378..57380 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "69005..69007 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "71329..71331 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "72471..72473 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "74974..74976 source.dart keyword.operator.ternary.dart -> source.dart keyword.operator.assignment.dart",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/patterns/logical_and_inside_if_case.dart"
+changes = [
+  "38..40 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/patterns/logical_or_inside_if_case.dart"
+changes = [
+  "38..40 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+]
+
+[[cases]]
+input = "upstream/sdk/lib/async/broadcast_stream_controller.dart"
+changes = [
+  "1387..1388 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+  "1388..1389 source.dart keyword.operator.assignment.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+  "1545..1546 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+  "1546..1547 source.dart keyword.operator.assignment.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+  "4905..4907 source.dart keyword.operator.ternary.dart -> source.dart keyword.operator.assignment.dart",
+  "7439..7441 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "8379..8380 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+  "8380..8381 source.dart keyword.operator.assignment.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+  "8653..8654 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+  "8654..8655 source.dart keyword.operator.assignment.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+  "9174..9175 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+  "9175..9176 source.dart keyword.operator.assignment.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+  "9929..9930 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+  "9930..9931 source.dart keyword.operator.assignment.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+  "10143..10144 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+  "10144..10145 source.dart keyword.operator.assignment.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+  "10446..10447 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+  "10447..10448 source.dart keyword.operator.assignment.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+  "10600..10601 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+  "10601..10602 source.dart keyword.operator.assignment.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+  "11284..11286 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "11587..11588 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+  "11588..11589 source.dart keyword.operator.assignment.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+  "11774..11775 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+  "11775..11776 source.dart keyword.operator.assignment.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+  "12425..12427 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "13535..13537 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "14454..14456 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "14541..14543 source.dart keyword.operator.ternary.dart -> source.dart keyword.operator.assignment.dart",
+  "14622..14624 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "14953..14955 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "15316..15318 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "15391..15392 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+  "15392..15393 source.dart keyword.operator.assignment.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+]
+
+[[cases]]
+input = "upstream/sdk/lib/async/future_impl.dart"
+changes = [
+  "8196..8198 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "9815..9817 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "14056..14058 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "14110..14112 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "15326..15327 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+  "15327..15328 source.dart keyword.operator.assignment.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+  "15750..15751 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+  "15751..15752 source.dart keyword.operator.assignment.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+  "17462..17463 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+  "17463..17464 source.dart keyword.operator.assignment.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+  "17588..17589 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+  "17589..17590 source.dart keyword.operator.assignment.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+  "23253..23254 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+  "23254..23255 source.dart keyword.operator.assignment.dart -> source.dart keyword.operator.assignment.bitwise.dart",
+  "23605..23607 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "23651..23653 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "23685..23687 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "25328..25330 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "28799..28801 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "30373..30375 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "30398..30400 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "30486..30488 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "31580..31582 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "31871..31873 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "33293..33295 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "34349..34351 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+]
+
+[[cases]]
+input = "upstream/sdk/lib/core/duration.dart"
+changes = [
+  "10107..10108 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.arithmetic.dart",
+  "10349..10350 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.arithmetic.dart",
+  "11937..11938 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.arithmetic.dart",
+  "12459..12460 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.arithmetic.dart",
+  "12996..12997 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.arithmetic.dart",
+  "13539..13540 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.arithmetic.dart",
+  "13994..13995 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.arithmetic.dart",
+  "14273..14275 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+  "15840..15841 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.arithmetic.dart",
+  "16264..16265 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.arithmetic.dart",
+  "16439..16440 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.arithmetic.dart",
+]
+
+[[cases]]
+input = "upstream/tests/language/async/cascade_test.dart"
+changes = [
+  "455..457 source.dart keyword.operator.ternary.dart -> source.dart keyword.operator.assignment.dart",
+]
+
+[[cases]]
+input = "upstream/tests/language/records/simple/literals_and_field_access_test.dart"
+changes = [
+  "2535..2537 source.dart keyword.operator.bitwise.dart -> source.dart keyword.operator.logical.dart",
+]

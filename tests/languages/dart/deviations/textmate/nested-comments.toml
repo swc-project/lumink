@@ -1,8 +1,0 @@
-kind = "pending"
-reason = "Check whether the inner block comment should keep its own delimiters and comment scope."
-
-[[cases]]
-input = "expressions/modern.dart"
-changes = [
-  "1092..1103 source.dart comment.block.dart comment.block.dart -> source.dart comment.block.dart",
-]

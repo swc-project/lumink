@@ -1,0 +1,96 @@
+kind = "improvement"
+reason = "Highlight named fields in record types as readonly properties to distinguish them from parameters and mutable fields."
+
+[[cases]]
+input = "expressions/modern.dart"
+changes = [
+  "+44 539..545 property.declaration.readonly",
+]
+
+[[cases]]
+input = "upstream/pkg/analyzer/lib/src/dart/analysis/file_state.dart"
+changes = [
+  "+1916 47047..47062 property.declaration.readonly",
+  "+1918 47079..47089 property.declaration.readonly",
+  "+1920 47103..47118 property.declaration.readonly",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/general/metadata_type_arguments_gt_gt.dart"
+changes = [
+  "+4 21..22 property.declaration.readonly",
+  "+6 28..29 property.declaration.readonly",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/record/field_formal_parameter_with_explicit_record_type.dart"
+changes = [
+  "+3 70..71 property.declaration.readonly",
+  "+5 80..81 property.declaration.readonly",
+  "+9 104..105 property.declaration.readonly",
+  "+11 114..115 property.declaration.readonly",
+  "+15 148..149 property.declaration.readonly",
+  "+17 158..159 property.declaration.readonly",
+  "+21 182..183 property.declaration.readonly",
+  "+23 192..193 property.declaration.readonly",
+  "+27 217..218 property.declaration.readonly",
+  "+29 227..228 property.declaration.readonly",
+  "+33 262..263 property.declaration.readonly",
+  "+35 272..273 property.declaration.readonly",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/record/record_typedef.dart"
+changes = [
+  "+4 39..40 property.declaration.readonly",
+  "+10 89..90 property.declaration.readonly",
+]
+
+[[cases]]
+input = "upstream/tests/language/extension_type/extension_type_representation_type_test.dart"
+changes = [
+  "+60 1382..1383 property.declaration.readonly",
+  "+69 1466..1467 property.declaration.readonly",
+  "+73 1502..1503 property.declaration.readonly",
+  "+75 1512..1513 property.declaration.readonly",
+]
+
+[[cases]]
+input = "upstream/tests/language/patterns/record_type_object_pattern_test.dart"
+changes = [
+  "+7 287..289 property.declaration.readonly",
+  "+101 1649..1651 property.declaration.readonly",
+]
+
+[[cases]]
+input = "upstream/tests/language/records/simple/literals_and_field_access_test.dart"
+changes = [
+  "+26 452..454 property.declaration.readonly",
+  "+28 464..466 property.declaration.readonly",
+  "+30 476..478 property.declaration.readonly",
+  "+51 613..616 property.declaration.readonly",
+  "+64 711..714 property.declaration.readonly",
+  "+66 724..727 property.declaration.readonly",
+  "+86 873..876 property.declaration.readonly",
+  "+88 886..889 property.declaration.readonly",
+  "+90 899..902 property.declaration.readonly",
+  "+114 1067..1070 property.declaration.readonly",
+  "+134 1214..1216 property.declaration.readonly",
+  "+136 1227..1230 property.declaration.readonly",
+  "+138 1240..1243 property.declaration.readonly",
+  "+172 1489..1492 property.declaration.readonly",
+  "+174 1502..1505 property.declaration.readonly",
+  "+176 1515..1518 property.declaration.readonly",
+  "+209 1709..1712 property.declaration.readonly",
+  "+217 1768..1771 property.declaration.readonly",
+  "+226 1833..1836 property.declaration.readonly",
+  "+244 1973..1976 property.declaration.readonly",
+  "+246 1986..1989 property.declaration.readonly",
+  "+248 1999..2002 property.declaration.readonly",
+  "+257 2069..2072 property.declaration.readonly",
+  "+259 2082..2084 property.declaration.readonly",
+  "+261 2094..2097 property.declaration.readonly",
+  "+287 2280..2283 property.declaration.readonly",
+  "+289 2293..2296 property.declaration.readonly",
+  "+291 2306..2309 property.declaration.readonly",
+]

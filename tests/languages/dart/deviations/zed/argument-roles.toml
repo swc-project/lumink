@@ -1,0 +1,302 @@
+kind = "improvement"
+reason = "Distinguish forwarded and field parameters, function type parameters, record labels and pattern fields from ordinary value references."
+
+[[cases]]
+input = "expressions/modern.dart"
+changes = [
+  "+37 196..197 variable.parameter",
+  "+44 214..215 variable.parameter",
+  "+126 454..455 label",
+  "+294 874..879 variable.parameter",
+]
+
+[[cases]]
+input = "upstream/pkg/analyzer/lib/src/dart/analysis/file_state.dart"
+changes = [
+  "+174 3273..3282 variable.parameter",
+  "+232 3588..3595 variable.parameter",
+  "+238 3615..3629 variable.parameter",
+  "+244 3649..3657 variable.parameter",
+  "+270 3853..3867 variable.parameter",
+  "+277 3888..3899 variable.parameter",
+  "+283 3919..3923 variable.parameter",
+  "+339 4236..4250 variable.parameter",
+  "+346 4271..4282 variable.parameter",
+  "+352 4302..4308 variable.parameter",
+  "+402 4664..4678 variable.parameter",
+  "+409 4695..4706 variable.parameter",
+  "+455 4970..4984 variable.parameter",
+  "+491 5225..5239 variable.parameter",
+  "+497 5255..5266 variable.parameter",
+  "+597 5747..5751 variable.parameter",
+  "+2194 17072..17080 variable.parameter",
+  "+2199 17091..17095 variable.parameter",
+  "+2204 17106..17109 variable.parameter",
+  "+2209 17120..17126 variable.parameter",
+  "+2214 17137..17153 variable.parameter",
+  "+2219 17164..17179 variable.parameter",
+  "+2224 17190..17200 variable.parameter",
+  "+2229 17211..17233 variable.parameter",
+  "+2234 17244..17259 variable.parameter",
+  "+6138 40121..40125 variable.parameter",
+  "+6361 42397..42402 variable.parameter",
+  "+6374 42564..42568 variable.parameter",
+  "+6385 42679..42683 variable.parameter",
+  "+6435 43799..43809 variable.parameter",
+  "+6440 43820..43836 variable.parameter",
+  "+6445 43847..43858 variable.parameter",
+  "+6450 43869..43883 variable.parameter",
+  "+6455 43894..43904 variable.parameter",
+  "+6460 43915..43933 variable.parameter",
+  "+6465 43944..43960 variable.parameter",
+  "+6470 43971..43987 variable.parameter",
+  "+6475 43998..44016 variable.parameter",
+  "+6485 44072..44095 variable.parameter",
+  "+6491 44115..44134 variable.parameter",
+  "+6497 44154..44171 variable.parameter",
+  "+6503 44191..44204 variable.parameter",
+  "+6509 44224..44235 variable.parameter",
+  "+6515 44255..44264 variable.parameter",
+  "+6521 44284..44292 variable.parameter",
+  "+6527 44312..44332 variable.parameter",
+  "+7116 47963..47978 variable.parameter",
+  "+7135 48083..48093 variable.parameter",
+  "+7140 48115..48130 variable.parameter",
+  "+7254 48990..49005 variable.parameter",
+  "+7259 49030..49040 variable.parameter",
+  "+7269 49092..49107 variable.parameter",
+  "+7819 53424..53429 variable.parameter",
+  "+8306 56121..56126 variable.parameter",
+  "+8415 56673..56677 variable.parameter",
+  "+8420 56684..56687 variable.parameter",
+  "+8784 58435..58444 variable.parameter",
+  "+8790 58464..58472 variable.parameter",
+  "+8796 58492..58503 variable.parameter",
+  "+8802 58523..58527 variable.parameter",
+  "+8849 59129..59138 variable.parameter",
+  "+8856 59159..59167 variable.parameter",
+  "+8863 59188..59199 variable.parameter",
+  "+8870 59220..59224 variable.parameter",
+  "+9018 60088..60097 variable.parameter",
+  "+9025 60118..60126 variable.parameter",
+  "+9032 60147..60158 variable.parameter",
+  "+9039 60179..60183 variable.parameter",
+  "+9117 60639..60648 variable.parameter",
+  "+9124 60669..60677 variable.parameter",
+  "+9131 60698..60709 variable.parameter",
+  "+9138 60730..60734 variable.parameter",
+  "+9168 60935..60944 variable.parameter",
+  "+9175 60965..60973 variable.parameter",
+  "+9182 60994..61005 variable.parameter",
+  "+9189 61026..61030 variable.parameter",
+  "+9241 61718..61722 variable.parameter",
+  "+9247 61738..61742 variable.parameter",
+  "+9252 61749..61762 variable.parameter",
+  "+9796 65078..65087 variable.parameter",
+  "+9802 65107..65115 variable.parameter",
+  "+9808 65135..65146 variable.parameter",
+  "+9814 65166..65170 variable.parameter",
+  "+9881 65886..65895 variable.parameter",
+  "+9888 65916..65924 variable.parameter",
+  "+9895 65945..65956 variable.parameter",
+  "+9902 65977..65981 variable.parameter",
+  "+10050 66845..66854 variable.parameter",
+  "+10057 66875..66883 variable.parameter",
+  "+10064 66904..66915 variable.parameter",
+  "+10071 66936..66940 variable.parameter",
+  "+10149 67396..67405 variable.parameter",
+  "+10156 67426..67434 variable.parameter",
+  "+10163 67455..67466 variable.parameter",
+  "+10170 67487..67491 variable.parameter",
+  "+10200 67692..67701 variable.parameter",
+  "+10207 67722..67730 variable.parameter",
+  "+10214 67751..67762 variable.parameter",
+  "+10221 67783..67787 variable.parameter",
+  "+10243 67903..67907 variable.parameter",
+  "+10291 68272..68281 variable.parameter",
+  "+10297 68301..68309 variable.parameter",
+  "+10303 68329..68340 variable.parameter",
+  "+10309 68360..68364 variable.parameter",
+  "+10334 68559..68568 variable.parameter",
+  "+10341 68589..68597 variable.parameter",
+  "+10348 68618..68629 variable.parameter",
+  "+10355 68650..68654 variable.parameter",
+  "+10477 69352..69361 variable.parameter",
+  "+10484 69382..69390 variable.parameter",
+  "+10491 69411..69422 variable.parameter",
+  "+10498 69443..69447 variable.parameter",
+  "+10528 69642..69651 variable.parameter",
+  "+10535 69672..69680 variable.parameter",
+  "+10542 69701..69712 variable.parameter",
+  "+10549 69733..69737 variable.parameter",
+  "+10575 69914..69918 variable.parameter",
+  "+10581 69934..69942 variable.parameter",
+  "+10896 71536..71540 variable.parameter",
+  "+10902 71556..71564 variable.parameter",
+  "+10951 71975..71979 variable.parameter",
+  "+10958 71996..72004 variable.parameter",
+  "+10964 72020..72027 variable.parameter",
+  "+11151 73140..73144 variable.parameter",
+  "+11158 73161..73169 variable.parameter",
+  "+11283 73727..73734 variable.parameter",
+  "+11289 73750..73761 variable.parameter",
+  "+11295 73777..73783 variable.parameter",
+  "+11315 73911..73928 variable.parameter",
+  "+11419 74532..74538 variable.parameter",
+  "+11439 74634..74638 variable.parameter",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/general/directives_01.dart"
+changes = [
+  "+177 529..532 variable.parameter",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/record/field_formal_parameter_with_explicit_record_type.dart"
+changes = [
+  "+20 89..90 variable.parameter",
+  "+39 123..124 variable.parameter",
+  "+60 167..168 variable.parameter",
+  "+80 202..203 variable.parameter",
+  "+100 237..238 variable.parameter",
+  "+122 282..283 variable.parameter",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/record/record_type_as_type_arguments.dart"
+changes = [
+  "+70 170..171 variable.parameter",
+]
+
+[[cases]]
+input = "upstream/sdk/lib/async/broadcast_stream_controller.dart"
+changes = [
+  "+114 1071..1075 variable.parameter",
+  "+366 3210..3218 variable.parameter",
+  "+371 3225..3233 variable.parameter",
+  "+843 6365..6369 variable.parameter",
+  "+1384 9322..9334 variable.parameter",
+]
+
+[[cases]]
+input = "upstream/sdk/lib/async/future_impl.dart"
+changes = [
+  "+790 6078..6084 variable.parameter",
+  "+839 6324..6330 variable.parameter",
+  "+879 6525..6531 variable.parameter",
+  "+884 6538..6551 variable.parameter",
+  "+889 6558..6566 variable.parameter",
+  "+913 6679..6685 variable.parameter",
+  "+918 6692..6700 variable.parameter",
+  "+1566 12699..12704 variable.parameter",
+  "+1613 12944..12949 variable.parameter",
+  "+1817 13915..13920 variable.parameter",
+  "+2000 15133..15138 variable.parameter",
+  "+2123 15846..15851 variable.parameter",
+]
+
+[[cases]]
+input = "upstream/tests/language/cascade/precedence_test.dart"
+changes = [
+  "+19 287..292 variable.parameter",
+  "+181 795..800 variable.parameter",
+]
+
+[[cases]]
+input = "upstream/tests/language/closure/closures_with_complex_params_test.dart"
+changes = [
+  "+82 495..498 variable.parameter",
+  "+88 507..510 variable.parameter",
+]
+
+[[cases]]
+input = "upstream/tests/language/dot_shorthands/simple/null_aware_element_test.dart"
+changes = [
+  "+3110 7535..7540 variable.parameter",
+]
+
+[[cases]]
+input = "upstream/tests/language/enum/enhanced_enums_basic_test.dart"
+changes = [
+  "+2309 7809..7810 variable.parameter",
+  "+2683 9877..9878 variable.parameter",
+  "+2750 10181..10182 variable.parameter",
+  "+2801 10406..10411 variable.parameter",
+  "+2881 10823..10831 variable.parameter",
+]
+
+[[cases]]
+input = "upstream/tests/language/extension_type/exhaustiveness_test.dart"
+changes = [
+  "+232 953..960 label",
+  "+243 982..989 label",
+]
+
+[[cases]]
+input = "upstream/tests/language/extension_type/extension_type_representation_type_test.dart"
+changes = [
+  "+340 1702..1703 variable.parameter",
+  "+411 1921..1922 variable.parameter",
+  "+429 1970..1971 variable.parameter",
+  "+433 1980..1981 variable.parameter",
+  "+454 2046..2047 variable.parameter",
+  "+473 2104..2105 variable.parameter",
+  "+477 2114..2115 variable.parameter",
+  "+844 2967..2968 variable.parameter",
+  "+873 3006..3007 variable.parameter",
+  "+887 3025..3026 variable.parameter",
+  "+892 3031..3032 variable.parameter",
+]
+
+[[cases]]
+input = "upstream/tests/language/generic_methods/named_parameters_test.dart"
+changes = [
+  "+29 434..435 variable.parameter",
+  "+50 491..492 variable.parameter",
+  "+72 549..550 variable.parameter",
+  "+93 601..602 variable.parameter",
+]
+
+[[cases]]
+input = "upstream/tests/language/implicit_creation/implicit_new_prefix_constructor_generic_named_test.dart"
+changes = [
+  "+29 447..448 variable.parameter",
+  "+43 494..495 variable.parameter",
+]
+
+[[cases]]
+input = "upstream/tests/language/mixin/accessor_test.dart"
+changes = [
+  "+200 1021..1028 variable.parameter",
+  "+292 1319..1326 variable.parameter",
+]
+
+[[cases]]
+input = "upstream/tests/language/patterns/record_type_object_pattern_test.dart"
+changes = [
+  "+43 332..334 variable.parameter",
+  "+71 461..463 label",
+]
+
+[[cases]]
+input = "upstream/tests/language/records/simple/literals_and_field_access_test.dart"
+changes = [
+  "+641 1737..1740 variable.parameter",
+  "+709 1887..1890 variable.parameter",
+  "+807 2165..2168 variable.parameter",
+  "+823 2197..2199 variable.parameter",
+  "+828 2208..2211 variable.parameter",
+  "+890 2372..2375 variable.parameter",
+  "+898 2389..2392 variable.parameter",
+  "+914 2421..2424 variable.parameter",
+  "+941 2489..2490 variable.parameter",
+  "+1016 2673..2676 variable.parameter",
+  "+1054 2786..2789 variable.parameter",
+  "+1082 2838..2841 variable.parameter",
+  "+1110 2902..2905 variable.parameter",
+  "+1128 2934..2937 variable.parameter",
+  "+1133 2948..2951 variable.parameter",
+  "+1188 3061..3064 variable.parameter",
+  "+1203 3078..3081 variable.parameter",
+]

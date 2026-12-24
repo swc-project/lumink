@@ -5,8 +5,10 @@ macro_rules! token_kinds {
     (words { $($word:ident => $spelling:literal,)* }
      keywords { $($keyword:ident => $name:literal,)* }
      symbols { $($symbol:ident $(=> $punctuation:literal)?,)* }) => {
+        /// The scanner's classification before the parser assigns a role.
         #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-        pub(crate) enum Kind {
+        #[non_exhaustive]
+        pub enum Kind {
             Identifier,
             $($word,)*
             $($keyword,)*

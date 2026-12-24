@@ -1,0 +1,75 @@
+kind = "upstream-issue"
+reason = "The query marks identifiers directly inside an arrow expression as types, even when the expression returns a parameter or calls a function."
+
+[[cases]]
+input = "expressions/ambiguity.dart"
+changes = [
+  "-97 190..191 type",
+]
+
+[[cases]]
+input = "upstream/pkg/analyzer/lib/src/dart/analysis/file_state.dart"
+changes = [
+  "-4624 32393..32394 type",
+  "-4700 32736..32737 type",
+  "-5644 37325..37326 type",
+  "-5714 37613..37614 type",
+  "-5792 37918..37919 type",
+  "-9340 62071..62075 type",
+  "-9577 63613..63617 type",
+  "-11776 76476..76480 type",
+]
+
+[[cases]]
+input = "upstream/tests/language/async/await_catch_regression_test.dart"
+changes = [
+  "-104 547..555 type",
+]
+
+[[cases]]
+input = "upstream/tests/language/async_star/await_for_test.dart"
+changes = [
+  "-150 722..723 type",
+  "-412 1426..1427 type",
+  "-810 2506..2507 type",
+  "-1018 3109..3110 type",
+]
+
+[[cases]]
+input = "upstream/tests/language/async_star/basic_test.dart"
+changes = [
+  "-438 1516..1520 type",
+]
+
+[[cases]]
+input = "upstream/tests/language/cascade/precedence_test.dart"
+changes = [
+  "-130 640..644 type",
+]
+
+[[cases]]
+input = "upstream/tests/language/closure/closures_with_complex_params_test.dart"
+changes = [
+  "-123 621..623 type",
+  "-151 681..683 type",
+  "-256 979..981 type",
+  "-288 1055..1057 type",
+]
+
+[[cases]]
+input = "upstream/tests/language/extension_type/extension_type_representation_type_test.dart"
+changes = [
+  "-993 3443..3444 type",
+]
+
+[[cases]]
+input = "upstream/tests/language/metadata/annotation_in_type_test.dart"
+changes = [
+  "-198 1194..1206 type",
+]
+
+[[cases]]
+input = "upstream/tests/language/mixin/accessor_test.dart"
+changes = [
+  "-427 1651..1652 type",
+]

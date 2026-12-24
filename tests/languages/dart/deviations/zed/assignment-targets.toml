@@ -1,0 +1,110 @@
+kind = "improvement"
+reason = "Keep the receiver, member and subscript in a compound assignment target individually visible."
+
+[[cases]]
+input = "upstream/pkg/analyzer/lib/src/dart/analysis/file_state.dart"
+changes = [
+  "-1729 12571..12592 variable",
+  "-1759 12728..12749 variable",
+  "-2676 20358..20382 variable",
+  "-3109 23207..23242 variable",
+  "-3778 27361..27401 variable",
+  "-7820 52883..52903 variable",
+  "-8267 55637..55654 variable",
+  "-8275 55667..55682 variable",
+  "-8425 56318..56329 variable",
+  "-11548 74963..74973 variable",
+]
+
+[[cases]]
+input = "upstream/pkg/front_end/parser_testcases/nnbd/null_shorting_index.dart"
+changes = [
+  "-46 354..361 variable",
+  "-60 380..386 variable",
+  "-75 407..415 variable",
+]
+
+[[cases]]
+input = "upstream/sdk/lib/async/broadcast_stream_controller.dart"
+changes = [
+  "-642 5188..5212 variable",
+  "-668 5396..5414 variable",
+  "-676 5427..5449 variable",
+  "-699 5548..5561 variable",
+  "-790 6013..6027 variable",
+  "-815 6162..6176 variable",
+  "-824 6200..6218 variable",
+  "-830 6221..6243 variable",
+  "-1480 10118..10142 variable",
+  "-1534 10421..10445 variable",
+]
+
+[[cases]]
+input = "upstream/sdk/lib/async/future_impl.dart"
+changes = [
+  "-2096 15736..15749 variable",
+  "-2638 18719..18741 variable",
+  "-2802 19829..19849 variable",
+  "-2968 20974..20995 variable",
+  "-3246 23239..23252 variable",
+  "-4075 29381..29403 variable",
+  "-4241 30943..30956 variable",
+  "-4704 34138..34151 variable",
+]
+
+[[cases]]
+input = "upstream/tests/language/cascade/precedence_test.dart"
+changes = [
+  "-32 323..333 variable",
+  "-156 710..720 variable",
+]
+
+[[cases]]
+input = "upstream/tests/language/enum/enhanced_enums_basic_test.dart"
+changes = [
+  "-938 2913..2931 variable",
+  "-981 3020..3038 variable",
+  "-1033 3147..3163 variable",
+  "-1066 3230..3246 variable",
+  "-1173 3503..3523 variable",
+  "-1365 4031..4054 variable",
+  "-1466 4310..4335 variable",
+]
+
+[[cases]]
+input = "upstream/tests/language/generic_methods/generic_invocation_all_types_test.dart"
+changes = [
+  "-83 839..861 variable",
+  "-95 871..904 variable",
+  "-115 915..947 variable",
+  "-131 967..1010 variable",
+  "-153 1031..1059 variable",
+  "-166 1075..1113 variable",
+  "-188 1129..1168 variable",
+  "-211 1185..1231 variable",
+  "-233 1255..1302 variable",
+]
+
+[[cases]]
+input = "upstream/tests/language/mixin/accessor_test.dart"
+changes = [
+  "-82 656..663 variable",
+  "-306 1370..1384 variable",
+  "-358 1492..1499 variable",
+  "-393 1585..1592 variable",
+]
+
+[[cases]]
+input = "upstream/tests/language/operator/index_test.dart"
+changes = [
+  "-129 661..665 variable",
+  "-146 699..709 variable",
+  "-217 851..855 variable",
+]
+
+[[cases]]
+input = "upstream/tests/language/string/interpolation_test.dart"
+changes = [
+  "-70 553..559 variable",
+  "-78 569..575 variable",
+]
