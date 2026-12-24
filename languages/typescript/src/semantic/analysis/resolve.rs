@@ -10,7 +10,7 @@ use super::super::occurrence_set::{Candidate, OccurrenceSet};
 use super::super::symbol_table::SymbolTable;
 use super::super::type_view::TypeSummary;
 use super::Analysis;
-use super::ast_helpers::inner_expression;
+use super::ast_helpers::{inner_expression, nodes};
 use super::classify::{
     classify_type_summary, normalize_modifiers, reference_context, reference_kind, symbol_modifiers,
 };
@@ -23,6 +23,7 @@ use swc_next_ecma_semantic::{ReferenceSpace, SymbolFlags};
 impl<'semantic, 'ast> Analysis<'semantic, 'ast> {
     pub(super) fn finish(mut self) -> ResolvedFacts {
         let mut occurrences = OccurrenceSet::new(std::mem::take(&mut self.occurrence_candidates));
+        self.resolve_ambient_imports(&mut occurrences);
         self.resolve_contextual_parameters();
         self.resolve_symbol_summaries(&mut occurrences);
         self.resolve_member_declarations(&mut occurrences);
@@ -31,6 +32,48 @@ impl<'semantic, 'ast> Analysis<'semantic, 'ast> {
         self.resolve_pending_shorthands(&mut occurrences);
         let references = self.resolve_pending_references();
         self.into_resolved_facts(occurrences, references)
+    }
+
+    fn resolve_ambient_imports(&mut self, occurrences: &mut OccurrenceSet) {
+        if self.pending.ambient_imports.is_empty() {
+            return;
+        }
+        let ast = self.ast;
+        let modules: std::collections::HashMap<_, _> = nodes(ast, ast.root_program().body(ast))
+            .filter_map(|stmt| self.ambient_module_scope(stmt))
+            .collect();
+        for &(symbol, name, span) in &self.pending.ambient_imports {
+            if let Some(&scope) = modules.get(name)
+                && let Some(binding) = occurrences.get_mut(span.into())
+            {
+                binding.provenance = OccurrenceProvenance::Binding;
+                self.types.ambient_scopes.insert(symbol, scope);
+            }
+        }
+    }
+
+    // A quoted ambient module has a scope but no namespace symbol. Its
+    // bindings are public unless an export list or assignment says otherwise.
+    fn ambient_module_scope(&self, stmt: ast::Stmt) -> Option<(&'ast str, ast::ScopeId)> {
+        let ast = self.ast;
+        let module = stmt.as_declaration(ast)?.as_ts_module_declaration(ast)?;
+        let name = module.id(ast).as_string_literal(ast)?;
+        let body = module.body(ast)?.as_ts_module_block(ast)?;
+        if !module.declare(ast)
+            || nodes(ast, body.body(ast)).any(|stmt| match ast.stmt_data(stmt) {
+                ast::StmtData::ExportNamedDeclaration(export) => export.declaration(ast).is_none(),
+                ast::StmtData::ExportAllDeclaration(_) | ast::StmtData::TsExportAssignment(_) => {
+                    true
+                }
+                _ => false,
+            })
+        {
+            return None;
+        }
+        Some((
+            ast.get_wtf8(name.value(ast)).as_str()?,
+            self.binder.scope_of(body.node_id())?,
+        ))
     }
 
     pub(super) fn resolve_pending_shorthands(&mut self, occurrences: &mut OccurrenceSet) {
@@ -75,7 +118,7 @@ impl<'semantic, 'ast> Analysis<'semantic, 'ast> {
         for pending in pending_references {
             let reference = self.binder.reference(pending.reference_id);
             let Some(binding_symbol) = reference.resolution().symbol() else {
-                let type_position = reference.flags.space == ReferenceSpace::Type
+                let type_position = pending.space == ReferenceSpace::Type
                     && reference.resolution().candidate().is_none();
                 let builtin = self.builtin_reference(pending.reference_id);
                 let builtin_kind = builtin.and_then(|builtin| {
@@ -138,6 +181,7 @@ impl<'semantic, 'ast> Analysis<'semantic, 'ast> {
             }
             let provenance = if flags.intersects(SymbolFlags::ANY_IMPORT)
                 && self.binder.ts_import_alias_target(binding_symbol).is_none()
+                && !self.types.ambient_scopes.contains_key(&binding_symbol)
             {
                 OccurrenceProvenance::Unresolved
             } else if kind != base_kind {

@@ -235,12 +235,18 @@ impl<'semantic, 'ast> Analysis<'semantic, 'ast> {
                     pending.push(assignment.right(self.ast));
                     pending.push(left);
                 }
-                _ => results.push(self.expression_type_with_substitution(
-                    expression,
-                    this_owner,
-                    substitution,
-                    query,
-                )),
+                _ => {
+                    let value = self.expression_type_with_substitution(
+                        expression,
+                        this_owner,
+                        substitution,
+                        query,
+                    );
+                    if matches!(value, TypeView::Unknown) {
+                        return TypeView::Unknown;
+                    }
+                    results.push(value);
+                }
             }
         }
         combine_result_types(results)

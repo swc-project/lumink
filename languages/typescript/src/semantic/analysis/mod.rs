@@ -68,7 +68,7 @@ fn analyze_with<T>(
 pub(crate) struct Analysis<'semantic, 'ast> {
     builtins_enabled: bool,
     declarations_complete: bool,
-    walk: TraversalState,
+    walk: TraversalState<'ast>,
     pending: DeferredUses<'ast>,
     types: TypeEvidence<'ast>,
     ast: &'semantic Ast<'ast>,

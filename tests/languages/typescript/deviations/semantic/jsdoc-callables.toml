@@ -1,0 +1,19 @@
+kind = "limitation"
+reason = "These callback signatures come from JSDoc. The JavaScript binder keeps the parameter role because it does not parse types or generic constraints in comments."
+
+[[cases]]
+input = "upstream/prettier/ast-path.js"
+changes = [
+  "+94 3435..3443 parameter.declaration",
+  "-94 3435..3443 function.declaration",
+  "+101 3600..3608 parameter",
+  "-101 3600..3608 function",
+  "+176 5938..5947 parameter.declaration",
+  "-176 5938..5947 function.declaration",
+  "+179 6008..6017 parameter",
+  "-179 6008..6017 function",
+  "+183 6415..6424 parameter.declaration",
+  "-183 6415..6424 function.declaration",
+  "+186 6485..6494 parameter",
+  "-186 6485..6494 function",
+]

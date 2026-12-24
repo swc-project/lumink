@@ -1,7 +1,8 @@
-//! Resolve destructuring keys through the same member queries as property access.
+//! Classify assignment keys and resolve binding patterns through member queries.
 
 use super::super::facts::{
-    Occurrence, OccurrenceContext, OccurrenceProvenance, OccurrenceRole, SymbolModifiers,
+    Occurrence, OccurrenceContext, OccurrenceProvenance, OccurrenceRole, SymbolKind,
+    SymbolModifiers,
 };
 use super::super::occurrence_set::OccurrenceSet;
 use super::super::type_view::TypeView;
@@ -27,7 +28,6 @@ impl Analysis<'_, '_> {
                 pattern,
                 source,
                 this_owner: self.this_owner(),
-                assignment: false,
             });
         }
     }
@@ -115,12 +115,51 @@ impl Analysis<'_, '_> {
             }
             _ => return,
         };
-        self.pending.patterns.push(PendingPattern {
-            pattern,
-            source: self.local_value_source(assignment.right(self.ast)),
-            this_owner: self.this_owner(),
-            assignment: true,
-        });
+        // Assignment keys declare properties of the pattern itself, even
+        // when the corresponding source property is missing or a method.
+        let ast = self.ast;
+        let mut pending = vec![pattern];
+        while let Some(pattern) = pending.pop() {
+            match ast.binding_pattern_data(pattern) {
+                BindingPatternData::ObjectPattern(object) => {
+                    for property in nodes(ast, object.properties(ast)) {
+                        pending.push(property.value(ast));
+                        self.collect_assignment_key(property);
+                    }
+                }
+                BindingPatternData::ArrayPattern(array) => {
+                    pending.extend(
+                        array
+                            .elements(ast)
+                            .iter()
+                            .filter_map(|slot| ast.get_node_in_sub_range(slot)),
+                    );
+                }
+                BindingPatternData::AssignmentPattern(default) => pending.push(default.left(ast)),
+                _ => {}
+            }
+        }
+    }
+
+    fn collect_assignment_key(&mut self, property: ast::BindingProperty) {
+        if property.computed(self.ast) {
+            return;
+        }
+        let Some(key) = property.key(self.ast).as_identifier_name(self.ast) else {
+            return;
+        };
+        self.record_occurrence(
+            70,
+            Occurrence {
+                span: key.span(self.ast).into(),
+                symbol: None,
+                kind: SymbolKind::Property,
+                modifiers: SymbolModifiers::default(),
+                role: OccurrenceRole::Declaration,
+                context: OccurrenceContext::Pattern,
+                provenance: OccurrenceProvenance::Syntax,
+            },
+        );
     }
 
     pub(super) fn resolve_pattern_members(&mut self, occurrences: &mut OccurrenceSet) {
@@ -182,9 +221,7 @@ impl Analysis<'_, '_> {
         // A fresh query for each edge keeps sibling count independent of the
         // work budget for resolving any one member's type.
         let member = self.lookup_member(source, name, root.this_owner, &TypeQuery::new())?;
-        // A binding shorthand denotes its new local symbol. An assignment
-        // shorthand also denotes the property of its assignment pattern.
-        if (!property.shorthand(ast) || root.assignment)
+        if !property.shorthand(ast)
             && !property.computed(ast)
             && let Some(key) = property.key(ast).as_identifier_name(ast)
             && let Some(fact) = member.fact
@@ -195,16 +232,8 @@ impl Analysis<'_, '_> {
                     span: key.span(ast).into(),
                     symbol: fact.symbol.and_then(|id| self.symbol_ids.get(id).copied()),
                     kind: fact.kind,
-                    modifiers: if root.assignment {
-                        SymbolModifiers::default()
-                    } else {
-                        self.member_modifiers(fact, fact.kind)
-                    },
-                    role: if root.assignment {
-                        OccurrenceRole::Declaration
-                    } else {
-                        OccurrenceRole::Reference
-                    },
+                    modifiers: self.member_modifiers(fact, fact.kind),
+                    role: OccurrenceRole::Reference,
                     context: OccurrenceContext::Pattern,
                     provenance: OccurrenceProvenance::TypeShape,
                 },

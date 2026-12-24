@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Keep properties explicitly set after a spread. They override any same-named properties from the unknown source."
+
+[[cases]]
+input = "upstream/material-ui/Modal.jsx"
+changes = [
+  "+133 4067..4073 property",
+]

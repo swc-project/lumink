@@ -1,0 +1,9 @@
+kind = "limitation"
+reason = "Local branch checks narrow stable, readonly discriminants. Narrowing a mutable tag after a generic assertion call requires tracking writes across statements."
+
+[[cases]]
+input = "upstream/assertionFunctionsCanNarrowByDiscriminant.ts"
+changes = [
+  "-25 373..380 property",
+  "-35 569..576 property",
+]

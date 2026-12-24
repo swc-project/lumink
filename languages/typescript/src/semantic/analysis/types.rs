@@ -466,7 +466,11 @@ impl<'semantic, 'ast> Analysis<'semantic, 'ast> {
         let member = self
             .binder
             .ts_namespace_member(owner, name)
-            .or_else(|| self.binder.ts_enum_member(owner, name))?;
+            .or_else(|| self.binder.ts_enum_member(owner, name))
+            .or_else(|| {
+                self.binder
+                    .binding(*self.types.ambient_scopes.get(&owner)?, name)
+            })?;
         self.symbol_in_space(member, space)
     }
 

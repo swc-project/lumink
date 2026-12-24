@@ -1,5 +1,5 @@
-kind = "pending"
-reason = "Decide whether to keep the variable role assigned by tsgo when a loop binding has a callable type, including destructured entries."
+kind = "improvement"
+reason = "Preserve the declared callable type of array and tuple elements in for-of bindings even when standard library declarations are absent."
 
 [[cases]]
 input = "library/shape-projections.ts"
@@ -12,42 +12,4 @@ changes = [
   "-8 209..217 variable.declaration.readonly",
   "+11 236..244 function.readonly",
   "-11 236..244 variable.readonly",
-]
-
-[[cases]]
-input = "upstream/material-ui/Autocomplete.jsx"
-changes = [
-  "+439 16828..16842 function.declaration.local.readonly",
-  "-439 16828..16842 variable.declaration.local.readonly",
-  "+448 17079..17093 method.declaration",
-  "-448 17079..17093 property.declaration",
-  "+596 21041..21055 function.local.readonly",
-  "-596 21041..21055 variable.local.readonly",
-  "+630 22128..22139 function.declaration.local.readonly",
-  "-630 22128..22139 variable.declaration.local.readonly",
-  "+640 22426..22440 function.local.readonly",
-  "-640 22426..22440 variable.local.readonly",
-  "+642 22482..22494 function.declaration.local.readonly",
-  "-642 22482..22494 variable.declaration.local.readonly",
-  "+652 22658..22670 function.local.readonly",
-  "-652 22658..22670 variable.local.readonly",
-  "+721 25571..25582 function.local.readonly",
-  "-721 25571..25582 variable.local.readonly",
-]
-
-[[cases]]
-input = "upstream/prettier/ast-path.js"
-changes = [
-  "+92 3435..3443 parameter.declaration",
-  "-94 3435..3443 function.declaration",
-  "+98 3600..3608 parameter",
-  "-101 3600..3608 function",
-  "+173 5938..5947 parameter.declaration",
-  "-176 5938..5947 function.declaration",
-  "+175 6008..6017 parameter",
-  "-179 6008..6017 function",
-  "+179 6415..6424 parameter.declaration",
-  "-183 6415..6424 function.declaration",
-  "+181 6485..6494 parameter",
-  "-186 6485..6494 function",
 ]

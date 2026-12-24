@@ -71,7 +71,6 @@ pub(super) struct PendingPattern {
     pub(super) pattern: ast::BindingPattern,
     pub(super) source: TypeSource,
     pub(super) this_owner: Option<Owner>,
-    pub(super) assignment: bool,
 }
 
 #[derive(Clone, Copy)]
@@ -253,18 +252,26 @@ impl ResolvedFacts {
     }
 }
 
-pub(super) struct TraversalState {
+#[derive(Default)]
+pub(super) struct PrivateScope<'ast> {
+    pub(super) declarations: HashMap<&'ast str, (SymbolKind, SymbolModifiers)>,
+    pub(super) references: Vec<(&'ast str, usize)>,
+}
+
+pub(super) struct TraversalState<'ast> {
     pub(super) parents: Vec<NodeKindData>,
+    pub(super) private_scopes: Vec<PrivateScope<'ast>>,
     pub(super) this_scopes: Vec<(usize, Option<Owner>)>,
     pub(super) return_scopes: Vec<Vec<Option<Expr>>>,
     /// The nearest JSX boundary decides whether names belong to markup or JS.
     pub(super) jsx_contexts: Vec<bool>,
 }
 
-impl TraversalState {
+impl TraversalState<'_> {
     pub(super) fn new() -> Self {
         Self {
             parents: Vec::with_capacity(32),
+            private_scopes: Vec::new(),
             this_scopes: Vec::new(),
             return_scopes: Vec::new(),
             jsx_contexts: Vec::new(),
@@ -273,6 +280,7 @@ impl TraversalState {
 }
 
 pub(super) struct DeferredUses<'ast> {
+    pub(super) ambient_imports: Vec<(ast::SymbolId, &'ast str, SourceSpan)>,
     pub(super) references: Vec<PendingReference>,
     pub(super) type_sources: Vec<PendingType>,
     pub(super) patterns: Vec<PendingPattern>,
@@ -284,6 +292,7 @@ pub(super) struct DeferredUses<'ast> {
 impl<'ast> DeferredUses<'ast> {
     pub(super) fn new(reference_count: usize) -> Self {
         Self {
+            ambient_imports: Vec::new(),
             references: Vec::with_capacity(reference_count),
             type_sources: Vec::new(),
             patterns: Vec::new(),
@@ -295,6 +304,7 @@ impl<'ast> DeferredUses<'ast> {
 }
 
 pub(super) struct TypeEvidence<'ast> {
+    pub(super) ambient_scopes: HashMap<ast::SymbolId, ast::ScopeId>,
     pub(super) summaries: SymbolTable<TypeSummary>,
     pub(super) value_sources: SymbolTable<TypeSource>,
     pub(super) type_sources: SymbolTable<TypeSource>,
@@ -327,6 +337,7 @@ pub(super) struct TypeEvidence<'ast> {
 impl<'ast> TypeEvidence<'ast> {
     pub(super) fn new(symbol_count: usize) -> Self {
         Self {
+            ambient_scopes: HashMap::new(),
             summaries: SymbolTable::new(symbol_count),
             value_sources: SymbolTable::new(symbol_count),
             type_sources: SymbolTable::new(symbol_count),

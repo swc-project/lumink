@@ -1,6 +1,8 @@
 //! Classify declaration names and syntax-local identifier roles.
 
-use super::state::{MemberFact, PendingReference, PendingShorthand, ResultSource, TypeSource};
+use super::state::{
+    MemberFact, PendingReference, PendingShorthand, QualifiedNameUse, ResultSource, TypeSource,
+};
 
 use super::super::facts::{
     Occurrence, OccurrenceContext, OccurrenceProvenance, OccurrenceRole, SymbolKind,
@@ -37,9 +39,10 @@ impl<'semantic, 'ast> Analysis<'semantic, 'ast> {
         } else {
             syntax_kind
         };
-        let is_import_equals = self.walk.parents.last().copied().is_some_and(|parent| {
-            matches!(parent, NodeKindData::TsImportEqualsDeclaration(declaration) if declaration.id(self.ast).span(self.ast) == identifier.span(self.ast))
-        });
+        let is_import_equals = matches!(
+            self.walk.parents.last(),
+            Some(NodeKindData::TsImportEqualsDeclaration(_))
+        );
         // TypeScript-Go exposes an import-equals binding as a semantic reference.
         let role = if is_import_equals {
             OccurrenceRole::Reference
@@ -50,10 +53,12 @@ impl<'semantic, 'ast> Analysis<'semantic, 'ast> {
         };
         let mut modifiers = symbol_modifiers(flags);
         modifiers |= self.declaration_modifiers();
-        modifiers |= self.declaration_scope_modifiers(kind);
-        if flags.contains(SymbolFlags::CATCH_VAR) {
-            modifiers |= SymbolModifiers::LOCAL;
-        }
+        // A catch binding has its own scope even inside a const initializer.
+        modifiers |= if flags.contains(SymbolFlags::CATCH_VAR) {
+            SymbolModifiers::LOCAL
+        } else {
+            self.declaration_scope_modifiers(kind)
+        };
         let modifiers = normalize_modifiers(kind, modifiers);
         if let Some(id) = binding_symbol {
             let is_namespace_import =
@@ -230,6 +235,24 @@ impl<'semantic, 'ast> Analysis<'semantic, 'ast> {
 
     pub(super) fn reference_space(&self, id: ast::ReferenceId) -> ReferenceSpace {
         let reference = self.binder.reference(id);
+        // Unresolved heritage expressions have no binding to color. An
+        // unresolved qualifier in a type reference is still part of its type.
+        if reference.resolution().symbol().is_none() {
+            match self.walk.parents.last() {
+                Some(NodeKindData::TsInterfaceHeritage(_) | NodeKindData::TsClassImplements(_)) => {
+                    return ReferenceSpace::Value;
+                }
+                Some(NodeKindData::TsQualifiedName(_))
+                    if matches!(
+                        self.pending.qualified_names.last(),
+                        Some((_, QualifiedNameUse::Type))
+                    ) =>
+                {
+                    return ReferenceSpace::Type;
+                }
+                _ => {}
+            }
+        }
         if reference.flags.space != ReferenceSpace::Any {
             return reference.flags.space;
         }
@@ -359,15 +382,23 @@ impl<'semantic, 'ast> Analysis<'semantic, 'ast> {
 
     pub(super) fn classify_private_identifier(&mut self, identifier: PrivateIdentifier) {
         let (kind, modifiers, priority) = self.member_facts();
+        let span = identifier.span(self.ast);
+        let key = self.ast.get_utf8(identifier.name(self.ast));
         if self.is_member_declaration_name() {
-            let span = identifier.span(self.ast);
+            if let Some(scope) = self.walk.private_scopes.last_mut() {
+                scope.declarations.insert(key, (kind, modifiers));
+            }
             let name = &self.ast.source()[span.start as usize..span.end as usize];
             self.collect_member(span, name, kind, modifiers);
+        } else if let Some(scope) = self.walk.private_scopes.last_mut() {
+            scope
+                .references
+                .push((key, self.occurrence_candidates.len()));
         }
         self.record_occurrence(
             priority,
             Occurrence {
-                span: identifier.span(self.ast).into(),
+                span: span.into(),
                 symbol: None,
                 kind,
                 role: if priority >= 50 {
@@ -380,6 +411,23 @@ impl<'semantic, 'ast> Analysis<'semantic, 'ast> {
                 modifiers,
             },
         );
+    }
+
+    // A private name binds lexically, including in `#name in value`. Wait for
+    // later declarations in this class before looking in the enclosing class.
+    #[inline(never)]
+    pub(super) fn finish_private_scope(&mut self) {
+        let scope = self.walk.private_scopes.pop().unwrap();
+        for (key, index) in scope.references {
+            if let Some(&(kind, modifiers)) = scope.declarations.get(key) {
+                let occurrence = &mut self.occurrence_candidates[index].1;
+                occurrence.kind = kind;
+                occurrence.modifiers = modifiers;
+                occurrence.provenance = OccurrenceProvenance::TypeShape;
+            } else if let Some(outer) = self.walk.private_scopes.last_mut() {
+                outer.references.push((key, index));
+            }
+        }
     }
 
     pub(super) fn member_facts(&self) -> (SymbolKind, SymbolModifiers, u8) {
@@ -481,10 +529,8 @@ impl<'semantic, 'ast> Analysis<'semantic, 'ast> {
         kind: SymbolKind,
         modifiers: SymbolModifiers,
     ) {
-        let mut exported = false;
         for parent in self.walk.parents.iter().rev() {
             match parent {
-                NodeKindData::ExportNamedDeclaration(_) => exported = true,
                 NodeKindData::Function(function) => {
                     if function
                         .id(self.ast)
@@ -507,30 +553,36 @@ impl<'semantic, 'ast> Analysis<'semantic, 'ast> {
                     if module.id(self.ast).span(self.ast) == identifier.span(self.ast) {
                         continue;
                     }
-                    if exported {
-                        let TsModuleNameData::BindingIdentifier(owner_identifier) =
-                            self.ast.ts_module_name_data(module.id(self.ast))
-                        else {
-                            return;
-                        };
-                        let Some(owner_symbol) = self.binder.symbol_of(owner_identifier.node_id())
-                        else {
-                            return;
-                        };
-                        let owner = Owner::symbol(owner_symbol, OwnerSide::Namespace);
-                        let name = self.ast.get_utf8(identifier.name(self.ast));
-                        self.types.members.insert(
-                            (owner, name),
-                            MemberFact {
-                                span: identifier.span(self.ast),
-                                symbol: Some(symbol),
-                                kind,
-                                modifiers,
-                                source: None,
-                                call_result: None,
-                            },
-                        );
+                    let TsModuleNameData::BindingIdentifier(owner_identifier) =
+                        self.ast.ts_module_name_data(module.id(self.ast))
+                    else {
+                        return;
+                    };
+                    let Some(owner_symbol) = self.binder.symbol_of(owner_identifier.node_id())
+                    else {
+                        return;
+                    };
+                    let name = self.ast.get_utf8(identifier.name(self.ast));
+                    // The binder accounts for implicit exports in ambient namespaces.
+                    if self
+                        .binder
+                        .ts_namespace_member(owner_symbol, name.as_bytes())
+                        != Some(symbol)
+                    {
+                        return;
                     }
+                    let owner = Owner::symbol(owner_symbol, OwnerSide::Namespace);
+                    self.types.members.insert(
+                        (owner, name),
+                        MemberFact {
+                            span: identifier.span(self.ast),
+                            symbol: Some(symbol),
+                            kind,
+                            modifiers,
+                            source: None,
+                            call_result: None,
+                        },
+                    );
                     return;
                 }
                 _ => {}

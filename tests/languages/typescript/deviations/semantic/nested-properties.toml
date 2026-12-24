@@ -1,5 +1,5 @@
-kind = "pending"
-reason = "Check whether a later computed key should suppress property tokens for a previously declared nested object when the key could overwrite it."
+kind = "improvement"
+reason = "A later computed key can replace the nested object. Avoid inferring its properties from a potentially overwritten value."
 
 [[cases]]
 input = "expressions/contexts.ts"

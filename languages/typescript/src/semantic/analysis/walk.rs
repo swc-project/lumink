@@ -42,6 +42,9 @@ impl<'semantic, 'ast> Analysis<'semantic, 'ast> {
 
 impl Pass for Analysis<'_, '_> {
     fn enter(&mut self, node: NodeKindData) {
+        if self.inside_markup(node) {
+            return;
+        }
         // Names see the enclosing frame directly. Literal payloads are queried
         // by shape inference; neither needs its own semantic traversal frame.
         match node {
@@ -55,7 +58,7 @@ impl Pass for Analysis<'_, '_> {
     }
 
     fn exit(&mut self, node: NodeKindData) {
-        if !is_leaf(node) {
+        if !is_leaf(node) && !self.inside_markup(node) {
             self.leave_node(node);
         }
     }
@@ -80,13 +83,20 @@ fn is_leaf(node: NodeKindData) -> bool {
 }
 
 impl Analysis<'_, '_> {
+    // JSX spread attributes stay in markup. Only an expression container
+    // or spread child reopens semantic highlighting inside an element.
+    fn inside_markup(&self, node: NodeKindData) -> bool {
+        self.walk.jsx_contexts.last() == Some(&true)
+            && !matches!(
+                node,
+                NodeKindData::JsxElement(_)
+                    | NodeKindData::JsxFragment(_)
+                    | NodeKindData::JsxExpressionContainer(_)
+                    | NodeKindData::JsxSpreadChild(_)
+            )
+    }
+
     fn collect_reference(&mut self, identifier: IdentifierReference) {
-        // TypeScript-Go collects expressions inside JSX, but leaves tag and
-        // attribute names to syntax highlighting. A nested element resets the
-        // boundary even when it appears inside an outer JS expression.
-        if self.walk.jsx_contexts.last() == Some(&true) {
-            return;
-        }
         let Some(reference_id) = self.binder.reference_of(identifier.node_id()) else {
             return;
         };
@@ -176,6 +186,25 @@ impl Analysis<'_, '_> {
             NodeKindData::TsInterfaceDeclaration(declaration) => {
                 self.collect_interface_facts(declaration);
             }
+            NodeKindData::TsImportEqualsDeclaration(declaration)
+                if matches!(
+                    self.walk.parents.last(),
+                    Some(NodeKindData::TsModuleBlock(_))
+                ) =>
+            {
+                let ast = self.ast;
+                let id = declaration.id(ast);
+                if let Some(reference) = declaration
+                    .module_reference(ast)
+                    .as_ts_external_module_reference(ast)
+                    && let Some(name) = ast.get_wtf8(reference.expression(ast).value(ast)).as_str()
+                    && let Some(symbol) = self.binder.symbol_of(id.node_id())
+                {
+                    self.pending
+                        .ambient_imports
+                        .push((symbol, name, id.span(ast)));
+                }
+            }
             NodeKindData::TsTypeParameter(parameter) => {
                 if let Some(constraint) = parameter.constraint(self.ast)
                     && let Some(symbol) = self.binder.symbol_of(parameter.name(self.ast).node_id())
@@ -197,6 +226,7 @@ impl Analysis<'_, '_> {
                     self.types.tuple_prefixes.insert(tuple.node_id(), rest);
                 }
             }
+            NodeKindData::ClassBody(_) => self.walk.private_scopes.push(Default::default()),
             NodeKindData::Class(class) => {
                 let owner = class
                     .id(self.ast)
@@ -337,6 +367,7 @@ impl Analysis<'_, '_> {
             self.walk.this_scopes.pop();
         }
         match kind {
+            NodeKindData::ClassBody(_) => self.finish_private_scope(),
             NodeKindData::JsxElement(_)
             | NodeKindData::JsxFragment(_)
             | NodeKindData::JsxExpressionContainer(_)

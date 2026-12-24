@@ -436,17 +436,25 @@ fn const_assertions_supply_type_syntax_facts() {
 #[test]
 fn missing_type_roles_do_not_invent_symbol_bindings() {
     let source = "namespace Local { type Hidden = string; }
+        interface Derived extends Missing {}
+        type Remote = Absent.Item;
         type Qualified = Local.Hidden; type Bare = Missing; const value = Missing;";
     let model = analyze_source(source);
-    for (context, name) in [("Local.Hidden", "Hidden"), ("Bare = Missing", "Missing")] {
+    for (context, name) in [
+        ("Local.Hidden", "Hidden"),
+        ("Bare = Missing", "Missing"),
+        ("Absent.Item", "Absent"),
+    ] {
         let token = occurrence_in(&model, source, context, name);
         assert_eq!(
             (token.kind, token.provenance, token.symbol),
             (SymbolKind::TypeAlias, OccurrenceProvenance::Syntax, None)
         );
     }
-    let value = occurrence_in(&model, source, "value = Missing", "Missing");
-    assert_eq!(value.provenance, OccurrenceProvenance::Unresolved);
+    for marker in ["value = Missing", "extends Missing"] {
+        let value = occurrence_in(&model, source, marker, "Missing");
+        assert_eq!(value.provenance, OccurrenceProvenance::Unresolved);
+    }
 }
 
 #[test]
@@ -689,6 +697,28 @@ explicitLast.run;
 }
 
 #[test]
+fn private_names_resolve_in_the_innermost_declaring_class() {
+    let source = r"
+class Outer {
+    test(value: object) {
+        return class {
+            read() { return #tag in value && this.#run(); }
+            #run() { return true; }
+        };
+    }
+    #tag = true;
+    #run = false;
+}";
+    let model = analyze_source(source);
+    let tag = occurrence_in(&model, source, "#tag in value", "#tag");
+    assert_eq!(tag.kind, SymbolKind::Property);
+    assert_eq!(tag.provenance, OccurrenceProvenance::TypeShape);
+    let run = occurrence_in(&model, source, "this.#run()", "#run");
+    assert_eq!(run.kind, SymbolKind::Method);
+    assert_eq!(run.role, OccurrenceRole::Reference);
+}
+
+#[test]
 fn reused_member_shape_keeps_the_occurrences_call_context() {
     let source = r"
 interface Callable { (): void; tag: number; }
@@ -797,6 +827,24 @@ Third.value;
         );
         assert_eq!(aliases[0].symbol, aliases[1].symbol, "{name}: {aliases:#?}");
     }
+}
+
+#[test]
+fn ambient_imports_resolve_later_declarations_without_exposing_private_bindings() {
+    let source = r"
+declare module 'consumer' {
+    import A = require('public');
+    import B = require('filtered');
+    let value: A.Item | B.Hidden;
+}
+declare module 'public' { class Item {} }
+declare module 'filtered' { class Hidden {} export {}; }
+";
+    let model = analyze_source(source);
+    let public = occurrence_in(&model, source, "A.Item", "Item");
+    let hidden = occurrence_in(&model, source, "B.Hidden", "Hidden");
+    assert_eq!(public.kind, SymbolKind::Class);
+    assert_eq!(hidden.symbol, None);
 }
 
 #[test]
@@ -911,14 +959,34 @@ fn object_shorthand_is_a_property_declaration_with_type_reclassification() {
 }
 
 #[test]
+fn destructuring_assignment_keys_are_independent_of_the_source_type() {
+    let source = r"
+declare const known: { f(): void };
+declare const unknownSource: any;
+let f;
+({ f } = known);
+({ outer: [{ f }] } = unknownSource);
+";
+    let model = analyze_source(source);
+    for marker in ["{ f } = known", "[{ f }]"] {
+        let key = occurrence_in(&model, source, marker, "f");
+        assert_eq!(key.kind, SymbolKind::Property);
+        assert_eq!(key.role, OccurrenceRole::Declaration);
+    }
+}
+
+#[test]
 fn jsx_markup_stays_out_of_semantic_facts_while_expressions_resolve() {
-    let source = "const value = 1; const view = <Component prop={value} />; missing;";
+    let source =
+        "const value = 1; const view = <Component {...{key: value}} prop={value} />; missing;";
     let model = analyze_source_type(source, Lang::Tsx);
     let component = occurrences(&model, source, "Component");
     assert!(component.is_empty());
     let property = occurrences(&model, source, "prop");
     assert!(property.is_empty());
+    assert!(occurrences(&model, source, "key").is_empty());
     let value = occurrences(&model, source, "value");
+    assert_eq!(value.len(), 2);
     assert_eq!(value[0].provenance, OccurrenceProvenance::Binding);
     assert_eq!(value[1].provenance, OccurrenceProvenance::Binding);
     let missing = occurrences(&model, source, "missing");
