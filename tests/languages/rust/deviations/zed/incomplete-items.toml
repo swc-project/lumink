@@ -1,0 +1,14 @@
+kind = "improvement"
+reason = "Recover the let pattern and the next function signature after an unclosed call so their keywords, fields and types retain their roles."
+
+[[cases]]
+input = "expressions/recovery.rs"
+changes = [
+  "+37 106..109 keyword",
+  "-38 106..109 variable",
+  "+40 119..126 property",
+  "-41 119..126 variable",
+  "+50 147..157 function.definition",
+  "-72 182..188 variable",
+  "+68 188..189 punctuation.bracket",
+]

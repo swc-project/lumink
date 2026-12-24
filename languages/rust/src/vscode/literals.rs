@@ -70,46 +70,48 @@ impl Projection<'_> {
         let decimal = scope == scopes!("constant.numeric.decimal.rust");
         self.add((token.start..token.end()).into(), scope);
         let suffix = [
-            "isize", "usize", "i128", "u128", "i16", "i32", "i64", "u16", "u32", "u64", "f32",
-            "f64", "i8", "u8",
+            "isize", "usize", "i128", "u128", "i16", "i32", "i64", "u16", "u32", "u64", "i8", "u8",
+            "f16", "f32", "f64", "f128",
         ]
         .into_iter()
-        .find(|suffix| text.ends_with(suffix));
+        .find(|suffix| text.ends_with(suffix) && (decimal || !suffix.starts_with('f')));
         let end = suffix.map_or(text.len(), |suffix| text.len() - suffix.len());
         if decimal {
+            let exponent = text[..end].find(['e', 'E']);
+            if let Some(exponent) = exponent {
+                self.add(
+                    (token.start..token.start + exponent as u32).into(),
+                    scopes!("constant.numeric.decimal.exponent.mantissa.rust"),
+                );
+            }
             if let Some(dot) = text[..end].find('.') {
                 self.add(
                     (token.start + dot as u32..token.start + dot as u32 + 1).into(),
                     scopes!("punctuation.separator.dot.decimal.rust"),
                 );
             }
-            if let Some(exponent) = text[..end].find(['e', 'E']) {
+            if let Some(exponent) = exponent {
                 self.add(
                     (token.start + exponent as u32..token.start + exponent as u32 + 1).into(),
                     scopes!("keyword.operator.exponent.rust"),
                 );
-                let mut mantissa = exponent + 1;
+                let sign = exponent + 1;
                 if text
                     .as_bytes()
-                    .get(mantissa)
+                    .get(sign)
                     .is_some_and(|byte| matches!(byte, b'+' | b'-'))
                 {
                     self.add(
-                        (token.start + mantissa as u32..token.start + mantissa as u32 + 1).into(),
+                        (token.start + sign as u32..token.start + sign as u32 + 1).into(),
                         scopes!("keyword.operator.exponent.sign.rust"),
                     );
-                    mantissa += 1;
                 }
-                self.add(
-                    (token.start + mantissa as u32..token.start + end as u32).into(),
-                    scopes!("constant.numeric.decimal.exponent.mantissa.rust"),
-                );
             }
         }
         if suffix.is_some() {
             self.add(
                 (token.start + end as u32..token.end()).into(),
-                scopes!("entity.name.type.numeric.rust"),
+                scopes!("storage.type.numeric.rust"),
             );
         }
     }
@@ -121,20 +123,28 @@ impl Projection<'_> {
         let quote = literal.body.start - 1;
         let prefix = &token.text[..quote];
         let character = matches!(token.kind, SyntaxKind::CHAR | SyntaxKind::BYTE);
-        self.add(
-            (token.start..token.end()).into(),
-            if character {
-                scopes!("string.quoted.single.char.rust")
-            } else {
-                scopes!("string.quoted.double.rust")
-            },
-        );
-        let end = prefix.find('#').unwrap_or(prefix.len());
-        if !prefix.is_empty() && token.kind != SyntaxKind::C_STRING {
-            self.add(
-                (token.start..token.start + end as u32).into(),
+        let (outer, prefix_scope) = match token.kind {
+            SyntaxKind::C_STRING if literal.raw => (
+                scopes!("string.quoted.double.c.raw.rust"),
+                scopes!("string.quoted.c.raw.rust"),
+            ),
+            SyntaxKind::C_STRING => (
+                scopes!("string.quoted.double.c.rust"),
+                scopes!("string.quoted.c.rust"),
+            ),
+            SyntaxKind::CHAR | SyntaxKind::BYTE => (
+                scopes!("string.quoted.single.char.rust"),
                 scopes!("string.quoted.byte.raw.rust"),
-            );
+            ),
+            _ => (
+                scopes!("string.quoted.double.rust"),
+                scopes!("string.quoted.byte.raw.rust"),
+            ),
+        };
+        self.add((token.start..token.end()).into(), outer);
+        let end = prefix.find('#').unwrap_or(prefix.len());
+        if !prefix.is_empty() {
+            self.add((token.start..token.start + end as u32).into(), prefix_scope);
         }
         if literal.raw {
             self.add(

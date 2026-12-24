@@ -20,7 +20,7 @@ impl Projection<'_> {
         {
             return false;
         }
-        let next = &self.source[token.end() as usize..];
+        let next = &self.source.as_bytes()[token.end() as usize..];
         let local = match text {
             "Self" | "self" if region != Region::Import => {
                 scopes!("variable.language.self.rust")
@@ -92,13 +92,13 @@ impl Projection<'_> {
         }
         if region.functions()
             && identifier
-            && (next.starts_with('(') || token.role == Role::GenericCall)
+            && (next.starts_with(b"(") || token.role == Role::GenericCall)
         {
             self.enter(token, Region::Call, scopes!("meta.function.call.rust"));
             self.leaf(index, scopes!("entity.name.function.rust"));
             return true;
         }
-        if region.types() && next.starts_with('<') && type_name(text) {
+        if region.types() && next.starts_with(b"<") && type_name(text) {
             self.enter(token, Region::Type, scopes!());
             self.leaf(index, scopes!("entity.name.type.rust"));
             return true;
@@ -114,21 +114,25 @@ impl Projection<'_> {
                 return true;
             }
         }
-        if matches!(region, Region::Use | Region::Function)
-            && next.starts_with("::")
-            && namespace_name(text)
+        // Call arguments keep namespace precedence inside block expressions.
+        let namespace = next.starts_with(b"::") && namespace_name(text);
+        if namespace
+            && matches!(
+                self.contexts.last().expect("root context").region,
+                Region::Use | Region::Function | Region::Call | Region::Type
+            )
         {
             self.leaf(index, scopes!("entity.name.namespace.rust"));
             return true;
         }
         if region.types() {
             let scopes = match text {
-                "f32" | "f64" | "i128" | "i16" | "i32" | "i64" | "i8" | "isize" | "u128"
-                | "u16" | "u32" | "u64" | "u8" | "usize" => {
-                    scopes!("entity.name.type.numeric.rust")
+                "f16" | "f32" | "f64" | "f128" | "i128" | "i16" | "i32" | "i64" | "i8"
+                | "isize" | "u128" | "u16" | "u32" | "u64" | "u8" | "usize" => {
+                    scopes!("storage.type.numeric.rust")
                 }
-                "bool" | "char" | "str" => scopes!("entity.name.type.primitive.rust"),
-                _ if type_name(text) && !next.starts_with('!') => {
+                "bool" | "char" | "str" => scopes!("storage.type.primitive.rust"),
+                _ if type_name(text) && !next.starts_with(b"!") => {
                     scopes!("entity.name.type.rust")
                 }
                 _ => scopes!(),
@@ -138,7 +142,7 @@ impl Projection<'_> {
                 return true;
             }
         }
-        if region.functions() && next.starts_with('!') && namespace_name(text) {
+        if region.functions() && next.starts_with(b"!") && namespace_name(text) {
             self.add(
                 (token.start..token.end() + 1).into(),
                 scopes!("meta.macro.rust"),
@@ -154,7 +158,7 @@ impl Projection<'_> {
             self.covered_until = token.end() + 1;
             return true;
         }
-        if region.functions() && next.starts_with("::") && namespace_name(text) {
+        if region.functions() && namespace {
             self.leaf(index, scopes!("entity.name.namespace.rust"));
             return true;
         }
@@ -191,14 +195,18 @@ impl Projection<'_> {
                     );
                 }
             }
-            for operator in ["||", "&&", "<<", ">>", "^", "|", "!"] {
-                if tail.starts_with(operator) && tail.as_bytes().get(operator.len()) != Some(&b'=')
-                {
-                    return (
-                        operator.len() as u32,
-                        scopes!("keyword.operator.logical.rust"),
-                    );
+            match tail.as_bytes() {
+                [b'|', b'|', rest @ ..] | [b'&', b'&', rest @ ..] if !rest.starts_with(b"=") => {
+                    return (2, scopes!("keyword.operator.logical.rust"));
                 }
+                [b'!', rest @ ..] if !rest.starts_with(b"=") => {
+                    return (1, scopes!("keyword.operator.logical.rust"));
+                }
+                [b'<', b'<', ..] | [b'>', b'>', ..] => {
+                    return (2, scopes!("keyword.operator.bitwise.rust"));
+                }
+                [b'^' | b'|', ..] => return (1, scopes!("keyword.operator.bitwise.rust")),
+                _ => {}
             }
             for operator in ["==", "!=", "<=", ">="] {
                 if tail.starts_with(operator) {

@@ -1,0 +1,11 @@
+kind = "upstream-issue"
+reason = "The grammar reads *const as a constant declaration and gives the pointed-to type a constant name scope."
+
+[[cases]]
+input = "upstream/syn/buffer.rs"
+changes = [
+  "3996..4001 source.rust storage.type.rust -> source.rust storage.modifier.rust",
+  "4002..4007 source.rust constant.other.caps.rust -> source.rust entity.name.type.rust",
+  "4176..4181 source.rust storage.type.rust -> source.rust storage.modifier.rust",
+  "4182..4187 source.rust constant.other.caps.rust -> source.rust entity.name.type.rust",
+]

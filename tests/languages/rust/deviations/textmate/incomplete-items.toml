@@ -1,5 +1,5 @@
-kind = "pending"
-reason = "Trace which function and type scopes should survive an unfinished item and where highlighting should resume after it."
+kind = "improvement"
+reason = "Resume declaration scopes at the next function after an unclosed argument list so its name and signature remain visible while editing."
 
 [[cases]]
 input = "expressions/recovery.rs"
@@ -31,12 +31,4 @@ changes = [
   "188..189 source.rust punctuation.brackets.angle.rust -> source.rust meta.function.definition.rust punctuation.brackets.angle.rust",
   "189..190 source.rust entity.name.type.rust -> source.rust meta.function.definition.rust entity.name.type.rust",
   "190..191 source.rust punctuation.comma.rust -> source.rust meta.function.definition.rust punctuation.comma.rust",
-]
-
-[[cases]]
-input = "recovery/recovery.rs"
-changes = [
-  "0..2 source.rust comment.line.double-slash.rust punctuation.definition.comment.rust -> source.rust comment.line.documentation.rust punctuation.definition.comment.rust",
-  "2..3 source.rust comment.line.double-slash.rust -> source.rust comment.line.documentation.rust punctuation.definition.comment.rust",
-  "3..77 source.rust comment.line.double-slash.rust -> source.rust comment.line.documentation.rust",
 ]

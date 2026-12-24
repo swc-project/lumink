@@ -1,0 +1,16 @@
+kind = "improvement"
+reason = "Highlight gen and try consistently with other keywords that introduce blocks."
+
+[[cases]]
+input = "upstream/map_while.rs"
+changes = [
+  "+540 1923..1926 keyword",
+]
+
+[[cases]]
+input = "upstream/tests/ui/coroutine/gen_block_is_iter.rs"
+changes = [
+  "+29 165..168 keyword",
+  "+51 229..232 keyword",
+  "+73 293..296 keyword",
+]

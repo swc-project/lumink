@@ -1,0 +1,24 @@
+kind = "upstream-issue"
+reason = "The grammar treats fn in a function pointer type as the name of a called function."
+
+[[cases]]
+input = "bindings/roles.rs"
+changes = [
+  "1295..1297 source.rust meta.function.call.rust entity.name.function.rust -> source.rust keyword.other.fn.rust",
+  "1297..1298 source.rust meta.function.call.rust punctuation.brackets.round.rust -> source.rust punctuation.brackets.round.rust",
+  "1298..1300 source.rust meta.function.call.rust storage.type.numeric.rust -> source.rust storage.type.numeric.rust",
+  "1300..1301 source.rust meta.function.call.rust punctuation.brackets.round.rust -> source.rust punctuation.brackets.round.rust",
+  "1818..1820 source.rust meta.function.call.rust entity.name.function.rust -> source.rust keyword.other.fn.rust",
+  "1820..1821 source.rust meta.function.call.rust punctuation.brackets.round.rust -> source.rust punctuation.brackets.round.rust",
+  "1821..1823 source.rust meta.function.call.rust storage.type.numeric.rust -> source.rust storage.type.numeric.rust",
+  "1823..1824 source.rust meta.function.call.rust punctuation.brackets.round.rust -> source.rust punctuation.brackets.round.rust",
+]
+
+[[cases]]
+input = "expressions/declarations.rs"
+changes = [
+  "555..557 source.rust meta.function.call.rust entity.name.function.rust -> source.rust keyword.other.fn.rust",
+  "557..558 source.rust meta.function.call.rust punctuation.brackets.round.rust -> source.rust punctuation.brackets.round.rust",
+  "558..560 source.rust meta.function.call.rust storage.type.numeric.rust -> source.rust storage.type.numeric.rust",
+  "560..561 source.rust meta.function.call.rust punctuation.brackets.round.rust -> source.rust punctuation.brackets.round.rust",
+]

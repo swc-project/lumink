@@ -1,11 +1,11 @@
-kind = "pending"
-reason = "Verify which escapes are invalid for each literal kind and how much of the escape should receive the invalid scope."
+kind = "improvement"
+reason = "Mark invalid escapes in full, including non-ASCII hex escapes in text and NUL escapes in C strings."
 
 [[cases]]
 input = "bindings/roles.rs"
 changes = [
-  "3609..3610 source.rust string.quoted.double.c.rust constant.character.escape.rust constant.character.escape.backslash.rust -> source.rust string.quoted.double.rust invalid.illegal.escape.rust",
-  "3610..3611 source.rust string.quoted.double.c.rust constant.character.escape.rust -> source.rust string.quoted.double.rust invalid.illegal.escape.rust",
+  "3609..3610 source.rust string.quoted.double.c.rust constant.character.escape.rust constant.character.escape.backslash.rust -> source.rust string.quoted.double.c.rust invalid.illegal.escape.rust",
+  "3610..3611 source.rust string.quoted.double.c.rust constant.character.escape.rust -> source.rust string.quoted.double.c.rust invalid.illegal.escape.rust",
 ]
 
 [[cases]]

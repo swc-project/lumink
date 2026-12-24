@@ -1,5 +1,5 @@
-kind = "pending"
-reason = "Check how to highlight a shebang line when the grammar treats the interpreter path as operators and identifiers."
+kind = "upstream-issue"
+reason = "The grammar tokenizes the interpreter path in a shebang as Rust variables and operators."
 
 [[cases]]
 input = "upstream/tests/ui/include-macros/auxiliary/shebang-items.rs"

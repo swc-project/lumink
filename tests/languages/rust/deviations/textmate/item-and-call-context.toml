@@ -1,68 +1,5 @@
-kind = "pending"
-reason = "Check whether macro paths, calls and function declarations retain the expected name and parent scopes, including Unicode identifiers."
-
-[[cases]]
-input = "bindings/roles.rs"
-changes = [
-  "1295..1297 source.rust meta.function.call.rust entity.name.function.rust -> source.rust keyword.other.fn.rust",
-  "1297..1298 source.rust meta.function.call.rust punctuation.brackets.round.rust -> source.rust punctuation.brackets.round.rust",
-  "1300..1301 source.rust meta.function.call.rust punctuation.brackets.round.rust -> source.rust punctuation.brackets.round.rust",
-  "1818..1820 source.rust meta.function.call.rust entity.name.function.rust -> source.rust keyword.other.fn.rust",
-  "1820..1821 source.rust meta.function.call.rust punctuation.brackets.round.rust -> source.rust punctuation.brackets.round.rust",
-  "1823..1824 source.rust meta.function.call.rust punctuation.brackets.round.rust -> source.rust punctuation.brackets.round.rust",
-  "2546..2551 source.rust -> source.rust variable.other.rust",
-  "2579..2584 source.rust -> source.rust variable.other.rust",
-]
-
-[[cases]]
-input = "coordinates/coordinates.rs"
-changes = [
-  "124..126 source.rust keyword.other.fn.rust -> source.rust meta.function.definition.rust keyword.other.fn.rust",
-  "126..127 source.rust -> source.rust meta.function.definition.rust",
-  "127..133 source.rust -> source.rust meta.function.definition.rust entity.name.function.rust",
-  "133..134 source.rust punctuation.brackets.round.rust -> source.rust meta.function.definition.rust punctuation.brackets.round.rust",
-  "134..140 source.rust -> source.rust meta.function.definition.rust variable.other.rust",
-  "140..141 source.rust keyword.operator.key-value.rust -> source.rust meta.function.definition.rust keyword.operator.key-value.rust",
-  "141..142 source.rust -> source.rust meta.function.definition.rust",
-  "144..145 source.rust punctuation.brackets.round.rust -> source.rust meta.function.definition.rust punctuation.brackets.round.rust",
-  "145..146 source.rust -> source.rust meta.function.definition.rust",
-  "146..147 source.rust punctuation.brackets.curly.rust -> source.rust meta.function.definition.rust punctuation.brackets.curly.rust",
-  "157..162 source.rust -> source.rust variable.other.rust",
-  "178..184 source.rust -> source.rust variable.other.rust",
-  "215..221 source.rust -> source.rust variable.other.rust",
-  "241..247 source.rust meta.function.call.rust -> source.rust meta.function.call.rust variable.other.rust",
-]
-
-[[cases]]
-input = "examples/realistic.rs"
-changes = [
-  "1448..1459 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "1570..1581 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "1762..1773 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "1989..2000 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "2181..2192 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "2400..2411 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "2664..2675 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "2868..2879 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-]
-
-[[cases]]
-input = "expressions/coordinates.rs"
-changes = [
-  "51..56 source.rust meta.function.definition.rust -> source.rust meta.function.definition.rust variable.other.rust",
-  "78..84 source.rust -> source.rust variable.other.rust",
-  "113..119 source.rust -> source.rust variable.other.rust",
-  "139..144 source.rust -> source.rust variable.other.rust",
-  "177..182 source.rust -> source.rust variable.other.rust",
-]
-
-[[cases]]
-input = "expressions/declarations.rs"
-changes = [
-  "555..557 source.rust meta.function.call.rust entity.name.function.rust -> source.rust keyword.other.fn.rust",
-  "557..558 source.rust meta.function.call.rust punctuation.brackets.round.rust -> source.rust punctuation.brackets.round.rust",
-  "560..561 source.rust meta.function.call.rust punctuation.brackets.round.rust -> source.rust punctuation.brackets.round.rust",
-]
+kind = "upstream-issue"
+reason = "The grammar closes a call at a nested parenthesis in a tuple, cast or pattern. Later arguments lose the enclosing call scope and can inherit top-level name rules."
 
 [[cases]]
 input = "expressions/patterns-calls.rs"
@@ -73,11 +10,10 @@ changes = [
 [[cases]]
 input = "upstream/map_while.rs"
 changes = [
-  "1161..1162 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
   "1840..1841 source.rust -> source.rust meta.function.call.rust",
   "1841..1843 source.rust keyword.operator.arrow.fat.rust -> source.rust meta.function.call.rust keyword.operator.arrow.fat.rust",
   "1843..1844 source.rust -> source.rust meta.function.call.rust",
-  "1844..1855 source.rust entity.name.type.rust -> source.rust meta.function.call.rust entity.name.type.rust",
+  "1844..1855 source.rust entity.name.type.rust -> source.rust meta.function.call.rust entity.name.namespace.rust",
   "1855..1857 source.rust keyword.operator.namespace.rust -> source.rust meta.function.call.rust keyword.operator.namespace.rust",
   "1857..1865 source.rust meta.function.call.rust entity.name.function.rust -> source.rust meta.function.call.rust meta.function.call.rust entity.name.function.rust",
   "1865..1866 source.rust meta.function.call.rust punctuation.brackets.round.rust -> source.rust meta.function.call.rust meta.function.call.rust punctuation.brackets.round.rust",
@@ -95,7 +31,7 @@ changes = [
   "1900..1901 source.rust -> source.rust meta.function.call.rust",
   "1901..1903 source.rust keyword.operator.arrow.fat.rust -> source.rust meta.function.call.rust keyword.operator.arrow.fat.rust",
   "1903..1904 source.rust -> source.rust meta.function.call.rust",
-  "1904..1915 source.rust entity.name.type.rust -> source.rust meta.function.call.rust entity.name.type.rust",
+  "1904..1915 source.rust entity.name.type.rust -> source.rust meta.function.call.rust entity.name.namespace.rust",
   "1915..1917 source.rust keyword.operator.namespace.rust -> source.rust meta.function.call.rust keyword.operator.namespace.rust",
   "1917..1922 source.rust meta.function.call.rust entity.name.function.rust -> source.rust meta.function.call.rust meta.function.call.rust entity.name.function.rust",
   "1922..1923 source.rust meta.function.call.rust punctuation.brackets.round.rust -> source.rust meta.function.call.rust meta.function.call.rust punctuation.brackets.round.rust",
@@ -116,11 +52,6 @@ changes = [
 [[cases]]
 input = "upstream/syn/buffer.rs"
 changes = [
-  "1672..1677 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "1750..1755 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "1832..1837 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "1995..2000 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "2271..2276 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
   "2334..2335 source.rust meta.function.call.rust punctuation.comma.rust -> source.rust meta.function.call.rust meta.function.call.rust punctuation.comma.rust",
   "2336..2360 source.rust meta.function.call.rust -> source.rust meta.function.call.rust meta.function.call.rust",
   "2360..2361 source.rust meta.function.call.rust keyword.operator.math.rust -> source.rust meta.function.call.rust meta.function.call.rust keyword.operator.math.rust",
@@ -129,29 +60,22 @@ changes = [
   "2374..2375 source.rust meta.function.call.rust -> source.rust meta.function.call.rust meta.function.call.rust",
   "2375..2377 source.rust meta.function.call.rust keyword.other.rust -> source.rust meta.function.call.rust meta.function.call.rust keyword.other.rust",
   "2377..2378 source.rust meta.function.call.rust -> source.rust meta.function.call.rust meta.function.call.rust",
+  "2378..2383 source.rust meta.function.call.rust storage.type.numeric.rust -> source.rust meta.function.call.rust meta.function.call.rust storage.type.numeric.rust",
   "2383..2384 source.rust meta.function.call.rust punctuation.brackets.round.rust -> source.rust meta.function.call.rust meta.function.call.rust punctuation.brackets.round.rust",
   "2384..2385 source.rust punctuation.comma.rust -> source.rust meta.function.call.rust meta.function.call.rust punctuation.comma.rust",
   "2386..2406 source.rust -> source.rust meta.function.call.rust meta.function.call.rust",
   "2406..2407 source.rust punctuation.brackets.round.rust -> source.rust meta.function.call.rust meta.function.call.rust punctuation.brackets.round.rust",
   "2407..2408 source.rust punctuation.brackets.round.rust -> source.rust meta.function.call.rust punctuation.brackets.round.rust",
-  "3109..3114 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
   "3145..3146 source.rust meta.function.call.rust punctuation.comma.rust -> source.rust meta.function.call.rust meta.function.call.rust punctuation.comma.rust",
   "3146..3147 source.rust meta.function.call.rust -> source.rust meta.function.call.rust meta.function.call.rust",
   "3147..3148 source.rust meta.function.call.rust constant.numeric.decimal.rust -> source.rust meta.function.call.rust meta.function.call.rust constant.numeric.decimal.rust",
   "3148..3149 source.rust meta.function.call.rust punctuation.brackets.round.rust -> source.rust meta.function.call.rust meta.function.call.rust punctuation.brackets.round.rust",
   "3149..3150 source.rust punctuation.brackets.round.rust -> source.rust meta.function.call.rust punctuation.brackets.round.rust",
-  "3996..4001 source.rust storage.type.rust -> source.rust storage.modifier.rust",
-  "4002..4007 source.rust constant.other.caps.rust -> source.rust entity.name.type.rust",
-  "4176..4181 source.rust storage.type.rust -> source.rust storage.modifier.rust",
-  "4182..4187 source.rust constant.other.caps.rust -> source.rust entity.name.type.rust",
-  "5006..5011 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
 ]
 
 [[cases]]
 input = "upstream/syn/ty.rs"
 changes = [
-  "11314..11319 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "11613..11616 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
   "11740..11741 source.rust punctuation.comma.rust -> source.rust meta.function.call.rust punctuation.comma.rust",
   "11742..11770 source.rust -> source.rust meta.function.call.rust",
   "11770..11778 source.rust variable.other.rust -> source.rust meta.function.call.rust variable.other.rust",
@@ -197,7 +121,7 @@ changes = [
   "11996..12000 source.rust variable.other.rust -> source.rust meta.function.call.rust variable.other.rust",
   "12000..12001 source.rust keyword.operator.key-value.rust -> source.rust meta.function.call.rust keyword.operator.key-value.rust",
   "12001..12002 source.rust -> source.rust meta.function.call.rust",
-  "12002..12006 source.rust entity.name.type.rust -> source.rust meta.function.call.rust entity.name.type.rust",
+  "12002..12006 source.rust entity.name.type.rust -> source.rust meta.function.call.rust entity.name.namespace.rust",
   "12006..12008 source.rust keyword.operator.namespace.rust -> source.rust meta.function.call.rust keyword.operator.namespace.rust",
   "12008..12020 source.rust meta.function.call.rust entity.name.function.rust -> source.rust meta.function.call.rust meta.function.call.rust entity.name.function.rust",
   "12020..12021 source.rust meta.function.call.rust punctuation.brackets.round.rust -> source.rust meta.function.call.rust meta.function.call.rust punctuation.brackets.round.rust",
@@ -211,14 +135,6 @@ changes = [
   "12037..12057 source.rust -> source.rust meta.function.call.rust",
   "12057..12058 source.rust punctuation.brackets.curly.rust -> source.rust meta.function.call.rust punctuation.brackets.curly.rust",
   "12058..12059 source.rust punctuation.brackets.round.rust -> source.rust meta.function.call.rust punctuation.brackets.round.rust",
-  "13801..13804 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "13873..13883 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "14044..14047 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "14115..14118 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "14124..14128 source.rust meta.function.call.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust meta.function.call.rust entity.name.type.rust",
-  "14327..14330 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "14447..14457 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "14508..14522 source.rust meta.function.call.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust meta.function.call.rust entity.name.type.rust",
   "14601..14602 source.rust meta.function.call.rust meta.function.call.rust punctuation.comma.rust -> source.rust meta.function.call.rust meta.function.call.rust meta.function.call.rust punctuation.comma.rust",
   "14603..14631 source.rust meta.function.call.rust meta.function.call.rust -> source.rust meta.function.call.rust meta.function.call.rust meta.function.call.rust",
   "14631..14633 source.rust meta.function.call.rust meta.function.call.rust keyword.operator.range.rust -> source.rust meta.function.call.rust meta.function.call.rust meta.function.call.rust keyword.operator.range.rust",
@@ -284,7 +200,7 @@ changes = [
   "14961..14966 source.rust meta.function.call.rust constant.language.bool.rust -> source.rust meta.function.call.rust meta.function.call.rust constant.language.bool.rust",
   "14966..14967 source.rust meta.function.call.rust punctuation.semi.rust -> source.rust meta.function.call.rust meta.function.call.rust punctuation.semi.rust",
   "14968..15000 source.rust meta.function.call.rust -> source.rust meta.function.call.rust meta.function.call.rust",
-  "15000..15014 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust meta.function.call.rust entity.name.type.rust",
+  "15000..15014 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust meta.function.call.rust entity.name.namespace.rust",
   "15014..15016 source.rust meta.function.call.rust keyword.operator.namespace.rust -> source.rust meta.function.call.rust meta.function.call.rust keyword.operator.namespace.rust",
   "15016..15028 source.rust meta.function.call.rust meta.function.call.rust entity.name.function.rust -> source.rust meta.function.call.rust meta.function.call.rust meta.function.call.rust entity.name.function.rust",
   "15028..15029 source.rust meta.function.call.rust meta.function.call.rust punctuation.brackets.round.rust -> source.rust meta.function.call.rust meta.function.call.rust meta.function.call.rust punctuation.brackets.round.rust",
@@ -314,8 +230,6 @@ changes = [
   "15328..15344 source.rust -> source.rust meta.function.call.rust",
   "15344..15345 source.rust punctuation.brackets.curly.rust -> source.rust meta.function.call.rust punctuation.brackets.curly.rust",
   "15345..15346 source.rust punctuation.brackets.round.rust -> source.rust meta.function.call.rust punctuation.brackets.round.rust",
-  "15533..15536 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "15647..15657 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
   "16594..16595 source.rust punctuation.comma.rust -> source.rust meta.function.call.rust punctuation.comma.rust",
   "16596..16624 source.rust -> source.rust meta.function.call.rust",
   "16624..16633 source.rust variable.other.rust -> source.rust meta.function.call.rust variable.other.rust",
@@ -343,7 +257,6 @@ changes = [
   "16779..16803 source.rust -> source.rust meta.function.call.rust",
   "16803..16804 source.rust punctuation.brackets.curly.rust -> source.rust meta.function.call.rust punctuation.brackets.curly.rust",
   "16804..16805 source.rust punctuation.brackets.round.rust -> source.rust meta.function.call.rust punctuation.brackets.round.rust",
-  "17214..17217 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
   "17712..17713 source.rust punctuation.comma.rust -> source.rust meta.function.call.rust punctuation.comma.rust",
   "17714..17754 source.rust -> source.rust meta.function.call.rust",
   "17754..17756 source.rust keyword.operator.range.rust -> source.rust meta.function.call.rust keyword.operator.range.rust",
@@ -351,8 +264,6 @@ changes = [
   "17768..17804 source.rust -> source.rust meta.function.call.rust",
   "17804..17805 source.rust punctuation.brackets.curly.rust -> source.rust meta.function.call.rust punctuation.brackets.curly.rust",
   "17805..17806 source.rust punctuation.brackets.round.rust -> source.rust meta.function.call.rust punctuation.brackets.round.rust",
-  "18263..18266 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "18395..18405 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
   "18516..18517 source.rust -> source.rust meta.function.call.rust",
   "18517..18518 source.rust keyword.operator.assignment.equal.rust -> source.rust meta.function.call.rust keyword.operator.assignment.equal.rust",
   "18518..18519 source.rust -> source.rust meta.function.call.rust",
@@ -396,7 +307,7 @@ changes = [
   "18770..18775 source.rust meta.function.call.rust constant.language.bool.rust -> source.rust meta.function.call.rust meta.function.call.rust constant.language.bool.rust",
   "18775..18776 source.rust meta.function.call.rust punctuation.semi.rust -> source.rust meta.function.call.rust meta.function.call.rust punctuation.semi.rust",
   "18777..18813 source.rust meta.function.call.rust -> source.rust meta.function.call.rust meta.function.call.rust",
-  "18813..18827 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust meta.function.call.rust entity.name.type.rust",
+  "18813..18827 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust meta.function.call.rust entity.name.namespace.rust",
   "18827..18829 source.rust meta.function.call.rust keyword.operator.namespace.rust -> source.rust meta.function.call.rust meta.function.call.rust keyword.operator.namespace.rust",
   "18829..18841 source.rust meta.function.call.rust meta.function.call.rust entity.name.function.rust -> source.rust meta.function.call.rust meta.function.call.rust meta.function.call.rust entity.name.function.rust",
   "18841..18842 source.rust meta.function.call.rust meta.function.call.rust punctuation.brackets.round.rust -> source.rust meta.function.call.rust meta.function.call.rust meta.function.call.rust punctuation.brackets.round.rust",
@@ -426,14 +337,6 @@ changes = [
   "19173..19193 source.rust -> source.rust meta.function.call.rust",
   "19193..19194 source.rust punctuation.brackets.curly.rust -> source.rust meta.function.call.rust punctuation.brackets.curly.rust",
   "19194..19195 source.rust punctuation.brackets.round.rust -> source.rust meta.function.call.rust punctuation.brackets.round.rust",
-  "19292..19295 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "19355..19358 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "21435..21438 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "21843..21857 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "22273..22278 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "22781..22795 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "23011..23014 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "23669..23672 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
   "23727..23728 source.rust punctuation.comma.rust -> source.rust meta.function.call.rust punctuation.comma.rust",
   "23729..23749 source.rust -> source.rust meta.function.call.rust",
   "23749..23755 source.rust variable.other.rust -> source.rust meta.function.call.rust variable.other.rust",
@@ -441,24 +344,6 @@ changes = [
   "23757..23773 source.rust -> source.rust meta.function.call.rust",
   "23773..23774 source.rust punctuation.brackets.curly.rust -> source.rust meta.function.call.rust punctuation.brackets.curly.rust",
   "23774..23775 source.rust punctuation.brackets.round.rust -> source.rust meta.function.call.rust punctuation.brackets.round.rust",
-  "24087..24090 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "24160..24163 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "24380..24383 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "24453..24456 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "24579..24583 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "24666..24670 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "24785..24789 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "24903..24907 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "24996..25000 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "25084..25088 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "26308..26312 source.rust meta.function.call.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust meta.function.call.rust entity.name.type.rust",
-  "26835..26839 source.rust meta.function.call.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust meta.function.call.rust entity.name.type.rust",
-  "27551..27560 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "28601..28611 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "31611..31614 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "37503..37512 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "38056..38061 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
-  "39140..39145 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
   "42748..42749 source.rust -> source.rust meta.function.call.rust",
   "42749..42750 source.rust keyword.operator.assignment.equal.rust -> source.rust meta.function.call.rust keyword.operator.assignment.equal.rust",
   "42750..42751 source.rust -> source.rust meta.function.call.rust",
@@ -524,5 +409,4 @@ changes = [
   "43032..43044 source.rust -> source.rust meta.function.call.rust",
   "43044..43045 source.rust punctuation.brackets.curly.rust -> source.rust meta.function.call.rust punctuation.brackets.curly.rust",
   "43045..43046 source.rust punctuation.brackets.round.rust -> source.rust meta.function.call.rust punctuation.brackets.round.rust",
-  "44107..44116 source.rust meta.function.call.rust entity.name.namespace.rust -> source.rust meta.function.call.rust entity.name.type.rust",
 ]

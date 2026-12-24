@@ -1,11 +1,11 @@
-kind = "pending"
-reason = "Check why string escape captures move or disappear in ordinary literals and after a malformed escape."
+kind = "improvement"
+reason = "Highlight valid character and byte escapes consistently with string escapes. Keep invalid escapes in the surrounding literal style."
 
 [[cases]]
 input = "bindings/roles.rs"
 changes = [
-  "+754 3445..3447 string.escape",
-  "+760 3467..3471 string.escape",
+  "+871 3445..3447 string.escape",
+  "+877 3467..3471 string.escape",
   "-905 3609..3611 string.escape",
 ]
 
@@ -14,8 +14,8 @@ input = "expressions/literals.rs"
 changes = [
   "-28 352..354 string.escape",
   "-29 354..358 string.escape",
-  "+57 588..590 string.escape",
-  "+63 610..614 string.escape",
+  "+61 588..590 string.escape",
+  "+67 610..614 string.escape",
 ]
 
 [[cases]]
@@ -33,7 +33,7 @@ changes = [
 [[cases]]
 input = "upstream/syn/buffer.rs"
 changes = [
-  "+1005 8229..8231 string.escape",
-  "+1262 9654..9656 string.escape",
-  "+2180 15015..15017 string.escape",
+  "+1224 8229..8231 string.escape",
+  "+1529 9654..9656 string.escape",
+  "+2614 15015..15017 string.escape",
 ]
