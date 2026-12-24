@@ -1,10 +1,10 @@
-kind = "pending"
-reason = "Check why readonly loses its keyword capture on class and property declarations."
+kind = "upstream-issue"
+reason = "The query matches readonly twice. A single keyword capture covers the modifier."
 
 [[cases]]
 input = "examples/realistic.php"
 changes = [
-  "-62 362..370 keyword",
+  "-63 362..370 keyword",
   "-141 800..808 keyword",
   "-148 837..845 keyword",
 ]
@@ -12,5 +12,5 @@ changes = [
 [[cases]]
 input = "examples/representative.php"
 changes = [
-  "-111 619..627 keyword",
+  "-112 619..627 keyword",
 ]

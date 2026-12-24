@@ -1,0 +1,36 @@
+kind = "upstream-issue"
+reason = "The injected grammar highlights the final word of a PHPStan assertion tag as a boolean type. Lumink keeps the tag, asserted type and variable separate."
+
+[[cases]]
+input = "upstream/laravel/Str.php"
+changes = [
+  "-2099 16456..16460 type.builtin",
+  "-2141 16847..16851 type.builtin",
+  "+2157 16437..16460 keyword",
+  "+2158 16462..16478 type.builtin",
+  "+2159 16479..16485 variable",
+  "+2160 16479..16480 operator",
+  "+2202 16828..16851 keyword",
+  "+2203 16853..16869 type.builtin",
+  "+2204 16870..16876 variable",
+  "+2205 16870..16871 operator",
+  "-2224 23559..23563 type.builtin",
+  "+2292 23540..23563 keyword",
+  "-2377 24617..24621 type.builtin",
+  "+2445 24598..24621 keyword",
+  "+2446 24623..24639 type.builtin",
+  "+2447 24640..24646 variable",
+  "+2448 24640..24641 operator",
+  "-6650 53055..53059 type.builtin",
+  "-6652 53079..53087 type",
+  "-6653 53079..53087 type",
+  "-6744 53817..53822 type.builtin",
+  "-6746 53842..53850 type",
+  "-6747 53842..53850 type",
+  "+6789 53036..53059 keyword",
+  "+6791 53078..53087 variable",
+  "+6792 53078..53079 operator",
+  "+6889 53798..53822 keyword",
+  "+6891 53841..53850 variable",
+  "+6892 53841..53842 operator",
+]

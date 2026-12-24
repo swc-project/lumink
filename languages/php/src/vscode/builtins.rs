@@ -3575,6 +3575,38 @@ pub(super) fn function(name: &[u8]) -> Option<Scopes> {
 pub(super) fn class(name: &[u8]) -> Option<Scopes> {
     lookup(CLASSES, name)
 }
+pub(super) fn constant(name: &[u8]) -> Scopes {
+    match name {
+        b"PHP_VERSION"
+        | b"PHP_VERSION_ID"
+        | b"PHP_MAJOR_VERSION"
+        | b"PHP_MINOR_VERSION"
+        | b"PHP_RELEASE_VERSION"
+        | b"PHP_EXTRA_VERSION"
+        | b"PHP_EOL"
+        | b"PHP_OS"
+        | b"PHP_SAPI"
+        | b"PHP_INT_MAX"
+        | b"PHP_INT_SIZE"
+        | b"STDIN"
+        | b"STDOUT"
+        | b"STDERR" => {
+            scopes!("support.constant.core.php")
+        }
+        b"STR_PAD_BOTH" | b"STR_PAD_LEFT" | b"STR_PAD_RIGHT" => scopes!("support.constant.std.php"),
+        b"PREG_PATTERN_ORDER"
+        | b"PREG_SET_ORDER"
+        | b"PREG_OFFSET_CAPTURE"
+        | b"PREG_GREP_INVERT"
+        | b"PREG_SPLIT_NO_EMPTY"
+        | b"PREG_SPLIT_DELIM_CAPTURE"
+        | b"PREG_SPLIT_OFFSET_CAPTURE" => {
+            scopes!("support.constant.ext.php")
+        }
+        _ => scopes!("constant.other.php"),
+    }
+}
+
 fn lookup(table: &[(&[u8], u16)], name: &[u8]) -> Option<Scopes> {
     let index = table
         .binary_search_by(|(candidate, _)| {

@@ -7,7 +7,7 @@ pub(super) fn token(plan: &mut Plan<'_>, token: Token<'_>) {
     let text = token.value;
     let scopes: Scopes = match token.kind {
         K::InlineShebang => scopes!("comment.line.shebang.php"),
-        K::Variable | K::StringVariableName => {
+        K::Variable | K::StringVariableName | K::Dollar => {
             plan.variable(
                 r,
                 if text == b"$this" {
@@ -54,7 +54,8 @@ pub(super) fn token(plan: &mut Plan<'_>, token: Token<'_>) {
         K::RightBrace => scopes!("punctuation.definition.end.bracket.curly.php"),
         K::LeftBracket => scopes!("punctuation.section.array.begin.php"),
         K::RightBracket => scopes!("punctuation.section.array.end.php"),
-        K::Dot => scopes!("keyword.operator.string.php"),
+        K::Dot | K::DotEqual => scopes!("keyword.operator.string.php"),
+        K::DotDotDot => scopes!("keyword.operator.spread.php"),
         K::Colon => scopes!("punctuation.separator.colon.php"),
         K::Question => scopes!("keyword.operator.ternary.php"),
         K::QuestionQuestion => scopes!("keyword.operator.null-coalescing.php"),
@@ -69,7 +70,6 @@ pub(super) fn token(plan: &mut Plan<'_>, token: Token<'_>) {
         | K::AsteriskAsteriskEqual
         | K::SlashEqual
         | K::PercentEqual
-        | K::DotEqual
         | K::AmpersandEqual
         | K::PipeEqual
         | K::CaretEqual
@@ -117,6 +117,18 @@ pub(super) fn token(plan: &mut Plan<'_>, token: Token<'_>) {
             "storage.modifier.php",
             "storage.modifier.visibility.private.php"
         ),
+        K::PrivateSet => scopes!(
+            "storage.modifier.php",
+            "storage.modifier.visibility.set.private.php"
+        ),
+        K::ProtectedSet => scopes!(
+            "storage.modifier.php",
+            "storage.modifier.visibility.set.protected.php"
+        ),
+        K::PublicSet => scopes!(
+            "storage.modifier.php",
+            "storage.modifier.visibility.set.public.php"
+        ),
         K::Static => scopes!("storage.modifier.php", "storage.modifier.static.php"),
         K::Readonly => scopes!("storage.modifier.php", "storage.modifier.readonly.php"),
         K::Abstract => scopes!(
@@ -133,13 +145,20 @@ pub(super) fn token(plan: &mut Plan<'_>, token: Token<'_>) {
         K::Implements => scopes!("storage.modifier.implements.php"),
         K::As => scopes!("keyword.operator.as.php"),
         K::Instanceof => scopes!("keyword.operator.type.php"),
-        K::Self_ | K::Parent => scopes!("storage.type.php"),
+        K::Self_ | K::Parent | K::Var => scopes!("storage.type.php"),
+        K::Global => scopes!("storage.modifier.php", "storage.modifier.global.php"),
+        K::Include | K::IncludeOnce | K::Require | K::RequireOnce => {
+            scopes!("keyword.control.import.include.php")
+        }
         K::Echo | K::Print => scopes!("support.function.construct.output.php"),
+        K::Die => scopes!("keyword.control.die.php"),
+        K::Exit => scopes!("keyword.control.exit.php"),
         K::Try | K::Throw | K::Finally => scopes!("keyword.control.exception.php"),
         K::Catch => scopes!("keyword.control.exception.catch.php"),
         K::If => scopes!("keyword.control.if.php"),
         K::Else => scopes!("keyword.control.else.php"),
         K::ElseIf => scopes!("keyword.control.elseif.php"),
+        K::EndIf => scopes!("keyword.control.endif.php"),
         K::Return => scopes!("keyword.control.return.php"),
         K::For => scopes!("keyword.control.for.php"),
         K::Foreach => scopes!("keyword.control.foreach.php"),
@@ -189,9 +208,10 @@ pub(super) fn token(plan: &mut Plan<'_>, token: Token<'_>) {
             );
             return;
         }
-        K::Identifier | K::QualifiedIdentifier | K::FullyQualifiedIdentifier => {
-            scopes!("constant.other.php")
+        K::Identifier | K::FullyQualifiedIdentifier => {
+            super::builtins::constant(text.strip_prefix(b"\\").unwrap_or(text))
         }
+        K::QualifiedIdentifier => scopes!("constant.other.php"),
         _ => return,
     };
     plan.layer(r, scopes);

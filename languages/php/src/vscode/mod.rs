@@ -13,6 +13,7 @@ use std::{cmp::Reverse, collections::HashMap};
 
 mod builtins;
 mod lexical;
+mod regexp;
 mod strings;
 mod structure;
 
@@ -28,7 +29,7 @@ struct Collector<'source> {
     layers: Vec<Layer>,
     pending: Vec<Layer>,
     leaves: HashMap<(u32, u32), Scopes>,
-    quotes: Vec<strings::Quote>,
+    quotes: Vec<crate::strings::Quote>,
     exception_hint: Option<ByteRange>,
 }
 
@@ -133,8 +134,13 @@ impl Plan<'_> {
                 }
                 TokenKind::CloseTag => {
                     if let Some((region, body)) = open.take() {
+                        // The CST can span inline HTML. TextMate ends the active
+                        // contexts at the closing tag and starts fresh on reentry.
+                        self.contexts_before(r);
                         self.layers[region].0.end = r.end;
-                        self.layers[body].0.end = r.start;
+                        for (span, _) in &mut self.layers[body..] {
+                            span.end = span.end.min(r.start);
+                        }
                         self.layer(r, scopes!("punctuation.section.embedded.end.php"));
                         self.layer((r.start..r.start + 1).into(), scopes!("source.php"));
                     }
@@ -201,4 +207,45 @@ fn range(span: Span) -> ByteRange {
 
 fn token_range(token: Token<'_>) -> ByteRange {
     (token.start.offset..token.start.offset + token.value.len() as u32).into()
+}
+
+fn name_layers(
+    span: ByteRange,
+    text: &[u8],
+    terminal: Scopes,
+    namespace: bool,
+    mut layer: impl FnMut(ByteRange, Scopes),
+) {
+    let last = text
+        .iter()
+        .rposition(|&b| b == b'\\')
+        .filter(|&i| namespace && (i > 0 || terminal == scopes!("support.class.php")));
+    if let Some(index) = last {
+        layer(
+            (span.start..span.start + index as u32 + 1).into(),
+            scopes!("support.other.namespace.php"),
+        );
+        if crate::collect::namespace_relative(text) {
+            layer(
+                (span.start..span.start + 9).into(),
+                scopes!("variable.language.namespace.php"),
+            );
+        }
+    } else {
+        layer(span, terminal);
+    }
+    for (offset, &b) in text.iter().enumerate() {
+        if b == b'\\' {
+            let start = span.start + offset as u32;
+            layer(
+                (start..start + 1).into(),
+                scopes!("punctuation.separator.inheritance.php"),
+            );
+        }
+    }
+    if let Some(index) = last
+        && index + 1 < text.len()
+    {
+        layer((span.start + index as u32 + 1..span.end).into(), terminal);
+    }
 }

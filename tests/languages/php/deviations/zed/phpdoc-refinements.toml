@@ -1,0 +1,15 @@
+kind = "improvement"
+reason = "Lumink keeps refined integer names intact and follows bounded integer types through unions to the parameter and return type."
+
+[[cases]]
+input = "upstream/laravel/Str.php"
+changes = [
+  "+2287 23491..23495 type.builtin",
+  "+2288 23497..23505 variable",
+  "+2289 23497..23498 operator",
+  "+2291 23521..23525 type.builtin",
+  "-2447 25210..25213 type.builtin",
+  "+2519 25197..25213 type.builtin",
+  "-7461 59140..59143 type.builtin",
+  "+7626 59127..59143 type.builtin",
+]

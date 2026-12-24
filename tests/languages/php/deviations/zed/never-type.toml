@@ -1,5 +1,5 @@
-kind = "pending"
-reason = "Check whether never should receive a built-in type capture in return position."
+kind = "improvement"
+reason = "The query omits bottom types. Lumink highlights never like other built-in return types."
 
 [[cases]]
 input = "upstream/return_types/never_generator.php"

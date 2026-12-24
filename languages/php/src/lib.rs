@@ -3,6 +3,8 @@
 use lumink_core::{Language, LanguageMetadata, Legend, Mode, SemanticToken, TokenStreams};
 
 mod collect;
+mod phpdoc;
+mod strings;
 mod syntax;
 mod vscode;
 

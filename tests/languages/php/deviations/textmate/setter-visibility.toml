@@ -1,8 +1,0 @@
-kind = "pending"
-reason = "Check why private(set) loses both the modifier scope and the setter visibility scope."
-
-[[cases]]
-input = "upstream/asymmetric_visibility/bug003.php"
-changes = [
-  "28..40 text.html.php meta.embedded.block.php source.php meta.class.php meta.class.body.php storage.modifier.php storage.modifier.visibility.set.private.php -> text.html.php meta.embedded.block.php source.php meta.class.php meta.class.body.php",
-]

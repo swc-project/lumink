@@ -1,9 +1,10 @@
 //! Parse once and select one syntax projection; keep parser lifetimes local.
 
-use lumink_core::{SyntaxMode, TokenStreams};
+use lumink_core::{ByteRange, SyntaxMode, TokenStreams};
 use mago_allocator::LocalArena;
 use mago_database::file::FileId;
 use mago_syntax::{
+    cst::YieldFrom,
     lexer::Lexer,
     parser::parse_file_content_with_settings,
     settings::{LexerSettings, ParserSettings},
@@ -52,4 +53,20 @@ pub(super) fn tokens(file: FileId, source: &str) -> impl Iterator<Item = Token<'
         LexerSettings::default(),
     );
     std::iter::from_fn(move || lexer.advance()).filter_map(Result::ok)
+}
+
+pub(super) fn yield_from(source: &str, node: &YieldFrom<'_>) -> Option<ByteRange> {
+    let start = node.r#yield.span;
+    let end = node.from.span;
+    // Preserve any comment between the two words as a separate token.
+    source
+        .get(start.end.offset as usize..end.start.offset as usize)?
+        .bytes()
+        .all(|b| b.is_ascii_whitespace())
+        .then(|| (start.start.offset..end.end.offset).into())
+}
+
+pub(super) fn namespace_relative(name: &[u8]) -> bool {
+    name.get(..10)
+        .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"namespace\\"))
 }

@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "The query omits var. Lumink highlights it as a property modifier alongside public, protected and private."
+
+[[cases]]
+input = "upstream/bug47165.php"
+changes = [
+  "+4 22..25 keyword",
+]
