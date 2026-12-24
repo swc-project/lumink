@@ -14,10 +14,10 @@ mod annotations;
 
 #[derive(Clone, Copy)]
 enum Place {
-    Name(usize, Span),
+    Name(usize, usize),
     Member {
         base: ValueId,
-        key: Key,
+        access: Access,
         colon: Option<usize>,
         path: bool,
     },
@@ -29,20 +29,10 @@ enum Place {
 }
 
 #[derive(Clone, Copy)]
-enum Key {
-    Name(Span),
-    Literal(Span),
+enum Access {
+    Named { index: usize, slot: usize },
+    Computed(usize),
     Dynamic,
-}
-
-impl Key {
-    fn resolve(self, source: &str) -> Option<FieldKey> {
-        match self {
-            Self::Name(span) => Some(span_text(source, span).to_owned().into()),
-            Self::Literal(span) => keys::literal(span_text(source, span)),
-            Self::Dynamic => None,
-        }
-    }
 }
 
 #[derive(Clone, Copy)]
@@ -52,10 +42,11 @@ struct Operand {
 }
 
 impl Operand {
-    fn key(self) -> Key {
+    fn key<'a>(self, bindings: &[Binding], source: &'a str) -> Option<FieldKey<'a>> {
         match self.place {
-            Place::Literal(span) => Key::Literal(span),
-            _ => Key::Dynamic,
+            Place::Literal(span) => keys::literal(span_text(source, span)),
+            Place::Name(id, _) => Some(FieldKey::Binding(id, bindings[id].revision)),
+            _ => None,
         }
     }
 
@@ -68,6 +59,7 @@ impl Operand {
 }
 
 struct Closure<'a> {
+    first_binding: usize,
     function: ValueId,
     returns: ValueId,
     params: BTreeMap<&'a str, ValueId>,
@@ -171,7 +163,9 @@ impl<'a> Events<'a> {
                 } else {
                     None
                 };
-                let value = self.member(Key::Name(span), colon);
+                let field = span_text(self.source, span).into();
+                let slot = (role == R::Field).then_some(self.collector.occurrences.len());
+                let value = self.member(Some(field), slot, colon);
                 self.mark(
                     span,
                     Role::Field {
@@ -211,7 +205,17 @@ impl<'a> Events<'a> {
                     modifiers: DECLARATION,
                 }
             }
-            R::Variable | R::Callee | R::Function => {
+            R::Function => {
+                let (id, modifiers) = self.collector.lookup(span_text(self.source, span));
+                let returns = self.collector.values.unknown();
+                let function = self.collector.values.function(returns);
+                let original = &self.collector.bindings[id];
+                let binding =
+                    self.collector
+                        .binding(function, original.kind, false, original.attribute);
+                Role::Name { binding, modifiers }
+            }
+            R::Variable | R::Callee => {
                 self.reference(span);
                 return;
             }
@@ -232,10 +236,11 @@ impl<'a> Events<'a> {
         let span = event.span;
         match event.kind {
             E::Atom(T::Name) => {
+                let slot = self.collector.occurrences.len();
                 let binding = self.reference(span);
                 self.stack.push(Operand {
                     value: self.collector.bindings[binding].value,
-                    place: Place::Name(binding, span),
+                    place: Place::Name(binding, slot),
                 });
             }
             E::Atom(T::Dots) => {
@@ -259,8 +264,8 @@ impl<'a> Events<'a> {
                 self.stack.push(Operand { value, place });
             }
             E::Index => {
-                let key = self.pop().key();
-                self.member(key, None);
+                let key = self.pop().key(&self.collector.bindings, self.source);
+                self.member(key, None, None);
             }
             E::Call(count) => self.call(count as usize),
             E::Unary(_) => {
@@ -386,7 +391,11 @@ impl<'a> Events<'a> {
         match &mut last.role {
             Some(Role::Name { binding, .. }) => {
                 let original = &self.collector.bindings[*binding];
-                self.collector.bindings.push(Binding { value, ..*original });
+                self.collector.bindings.push(Binding {
+                    value,
+                    initial: None,
+                    ..*original
+                });
                 *binding = self.collector.bindings.len() - 1;
             }
             Some(Role::Field { value: field, .. }) => *field = value,
@@ -403,6 +412,13 @@ impl<'a> Events<'a> {
 
     fn reference(&mut self, span: Span) -> usize {
         let (binding, modifiers) = self.collector.lookup(span_text(self.source, span));
+        let local = &mut self.collector.bindings[binding];
+        if matches!(local.kind, BindingKind::Local)
+            && local.initial.is_none()
+            && local.depth as usize == self.collector.scopes.len()
+        {
+            local.first_use.get_or_insert(span.start);
+        }
         self.mark(span, Role::Name { binding, modifiers });
         binding
     }
@@ -418,20 +434,31 @@ impl<'a> Events<'a> {
         });
     }
 
-    fn member(&mut self, key: Key, colon: Option<usize>) -> ValueId {
+    fn member(
+        &mut self,
+        field: Option<FieldKey<'a>>,
+        slot: Option<usize>,
+        colon: Option<usize>,
+    ) -> ValueId {
         let base = self.pop();
         let values = &mut self.collector.values;
-        let field = key.resolve(self.source);
         let path = base.path() && field.is_some();
-        let value = match field {
-            Some(field) => values.read(base.value, field),
-            None => values.unknown(),
+        let (value, access) = if let Some(field) = field {
+            let (value, index) = values.read(base.value, field);
+            let access = if let Some(slot) = slot {
+                Access::Named { index, slot }
+            } else {
+                Access::Computed(index)
+            };
+            (value, access)
+        } else {
+            (values.unknown(), Access::Dynamic)
         };
         self.stack.push(Operand {
             value,
             place: Place::Member {
                 base: base.value,
-                key,
+                access,
                 colon,
                 path,
             },
@@ -441,21 +468,81 @@ impl<'a> Events<'a> {
 
     fn write(&mut self, target: Operand, value: ValueId) {
         match target.place {
-            Place::Name(_, _) => self.collector.values.copy(value, target.value),
-            Place::Member { base, key, .. } => {
-                if let Some(key) = key.resolve(self.source) {
-                    self.collector.values.write(base, key, value);
-                } else {
-                    self.collector.values.write_items(base, value);
-                }
+            Place::Name(id, slot) => self.write_name(id, slot, value),
+            Place::Member {
+                base,
+                access: Access::Named { index, slot },
+                ..
+            } => {
+                let signature = self.collector.values.assign(base, index, value, true);
+                self.collector.occurrences[slot].role =
+                    Some(Role::FieldAssignment { value, signature });
+            }
+            Place::Member {
+                base,
+                access: Access::Computed(index),
+                ..
+            } => {
+                self.collector.values.assign(base, index, value, false);
+            }
+            Place::Member {
+                base,
+                access: Access::Dynamic,
+                ..
+            } => {
+                self.collector.values.write_items(base, value);
             }
             _ => {}
+        }
+    }
+
+    fn write_name(&mut self, id: usize, slot: usize, value: ValueId) {
+        let collector = &mut self.collector;
+        let range = collector.occurrences[slot].range;
+        let name = span_text(self.source, range);
+        let binding = &mut collector.bindings[id];
+        // A write captured by an uncalled closure must not invalidate
+        // computed keys in the enclosing scope.
+        let upvalue = self.closures.last().is_some_and(|f| id < f.first_binding);
+        if !upvalue || !matches!(binding.kind, BindingKind::Local) {
+            binding.revision += 1;
+        }
+        match binding.kind {
+            BindingKind::Environment => {
+                collector.declare(name, value, BindingKind::Environment, false, 0);
+            }
+            BindingKind::Local => {
+                let binding = if upvalue {
+                    let (kind, class, attribute) = (binding.kind, binding.class, binding.attribute);
+                    let binding = collector.declare(name, value, kind, class, attribute);
+                    collector.bindings[binding].initial = Some(value);
+                    binding
+                } else {
+                    // A first write in the declaring block can initialize an
+                    // empty declaration, but cannot retype an earlier read.
+                    if binding.initial.is_none() && binding.first_use == Some(range.start) {
+                        collector.values.copy(value, binding.value);
+                    }
+                    binding.initial.get_or_insert(binding.value);
+                    binding.value = value;
+                    id
+                };
+                collector.occurrences[slot].role = Some(Role::Assignment { binding, value });
+            }
+            BindingKind::Global | BindingKind::Library => {
+                collector.values.copy(value, binding.value);
+                if let Some(env) = collector.environment {
+                    collector.values.write(env, name.into(), value);
+                }
+            }
+            _ => collector.values.copy(value, binding.value),
         }
     }
 
     fn call(&mut self, count: usize) {
         let base = self.stack.len() - count;
         let first = self.stack.get(base).copied();
+        let second = self.stack.get(base + 1).map(|arg| arg.value);
         self.stack.truncate(base);
         let callee = self.pop();
         let mut place = Place::Call(callee.value);
@@ -466,15 +553,27 @@ impl<'a> Events<'a> {
                 self.collector.occurrences[slot].role = Some(Role::ImplicitSelf);
                 None
             }
-            Place::Name(id, span)
+            Place::Name(id, slot)
                 if matches!(self.collector.bindings[id].kind, BindingKind::Library) =>
             {
-                Some(span_text(self.source, span))
+                Some(span_text(
+                    self.source,
+                    self.collector.occurrences[slot].range,
+                ))
             }
             _ => None,
         };
         let value = match (name, first) {
-            (Some("assert" | "setmetatable"), Some(arg)) => arg.value,
+            (Some("assert"), Some(arg)) => arg.value,
+            (Some("setmetatable"), Some(arg)) => {
+                if let Some(meta) = second {
+                    self.collector.values.inherit(arg.value, meta);
+                }
+                arg.value
+            }
+            (Some("require"), Some(arg)) => self
+                .module(arg)
+                .unwrap_or_else(|| self.collector.values.unknown()),
             _ => self.collector.values.call(callee.value, 0),
         };
         if matches!(name, Some("pairs" | "ipairs" | "next"))
@@ -486,12 +585,25 @@ impl<'a> Events<'a> {
         self.stack.push(Operand { value, place });
     }
 
+    fn module(&self, argument: Operand) -> Option<ValueId> {
+        let FieldKey::String(module) = argument.key(&self.collector.bindings, self.source)? else {
+            return None;
+        };
+        let module = std::str::from_utf8(&module).ok()?;
+        let &id = self.collector.globals.get(module)?;
+        let binding = &self.collector.bindings[id];
+        self.collector
+            .values
+            .is_library(binding.value)
+            .then_some(binding.value)
+    }
+
     fn field(&mut self, field: Field) {
         let value = self.pop().value;
         let table = self.tables.last_mut().unwrap();
         let key = match field {
-            Field::Named => Key::Name(table.name.take().unwrap()).resolve(self.source),
-            Field::Computed => self.pop().key().resolve(self.source),
+            Field::Named => Some(span_text(self.source, table.name.take().unwrap()).into()),
+            Field::Computed => self.pop().key(&self.collector.bindings, self.source),
             Field::Array => {
                 table.next += 1;
                 Some(FieldKey::Number(table.next.to_string()))
@@ -530,7 +642,15 @@ impl<'a> Events<'a> {
             .enumerate()
         {
             let class = annotation.as_ref().and_then(|a| a.class);
-            let source = adjusted(&self.stack[base..], index, &mut self.collector.values);
+            let mut source = adjusted(&self.stack[base..], index, &mut self.collector.values);
+            if let Some(&ty) = annotation.as_ref().and_then(|a| a.types.get(index)) {
+                let initial = self.collector.values.unknown();
+                if let Some(value) = source {
+                    self.collector.values.copy(value, initial);
+                }
+                self.collector.values.copy(ty, initial);
+                source = Some(initial);
+            }
             let value = self.collector.declare_at(
                 span_text(self.source, self.collector.occurrences[slot].range),
                 slot,
@@ -541,9 +661,6 @@ impl<'a> Events<'a> {
             );
             if let Some(class) = class {
                 self.collector.values.copy(class, value);
-            }
-            if let Some(&ty) = annotation.as_ref().and_then(|a| a.types.get(index)) {
-                self.collector.values.copy(ty, value);
             }
         }
         self.stack.truncate(base);
@@ -582,9 +699,9 @@ impl<'a> Events<'a> {
             {
                 self.assignments.push(binding);
             }
-            if let Some(value) = adjusted(&self.stack[rhs..], i, &mut self.collector.values) {
-                self.write(target, value);
-            }
+            let value = adjusted(&self.stack[rhs..], i, &mut self.collector.values)
+                .unwrap_or_else(|| self.collector.values.unknown());
+            self.write(target, value);
         }
         self.stack.truncate(base);
     }
@@ -621,6 +738,7 @@ impl<'a> Events<'a> {
             Function::Anonymous => {}
         }
         let mut closure = Closure {
+            first_binding: self.collector.bindings.len(),
             function,
             returns,
             params: BTreeMap::new(),

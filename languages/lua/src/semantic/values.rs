@@ -1,20 +1,23 @@
 //! Small monotone facts used only for highlighting callable values and members.
 
-use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
+use std::{
+    borrow::Cow,
+    collections::{BTreeMap, BTreeSet, HashMap, VecDeque},
+};
 
 pub(super) type ValueId = usize;
 type TableId = usize;
 
 /// Runtime string and numeric keys occupy different Lua table entries.
-#[derive(Clone, Eq, Ord, PartialEq, PartialOrd)]
-pub(super) enum FieldKey {
-    String(Vec<u8>),
+pub(super) enum FieldKey<'a> {
+    String(Cow<'a, [u8]>),
     Number(String),
+    Binding(usize, u32),
 }
 
-impl From<String> for FieldKey {
-    fn from(value: String) -> Self {
-        Self::String(value.into_bytes())
+impl<'a> From<&'a str> for FieldKey<'a> {
+    fn from(value: &'a str) -> Self {
+        Self::String(Cow::Borrowed(value.as_bytes()))
     }
 }
 
@@ -28,6 +31,8 @@ pub(super) enum Index {
 #[derive(Clone, Copy, Eq, Ord, PartialEq, PartialOrd)]
 enum TableSlot {
     Field(usize, Index),
+    Declaration(usize),
+    Binding(usize, u32),
     Items,
 }
 
@@ -46,6 +51,7 @@ enum Use {
     Write(TableSlot, ValueId),
     Call(usize, ValueId),
     ClassCast(ValueId),
+    Inherit(ValueId),
 }
 
 // Most values have zero or one fact and one consumer. Keep that first
@@ -92,18 +98,38 @@ struct AdditionalResults {
     variadic: Option<ValueId>,
 }
 
+struct Member {
+    value: ValueId,
+    read: bool,
+}
+
 #[derive(Default)]
-pub(super) struct Values {
+struct Table {
+    members: BTreeMap<TableSlot, Member>,
+    items: Option<ValueId>,
+    prototype: Option<ValueId>,
+}
+
+#[derive(Default)]
+struct Signature {
+    declared: bool,
+    assigned: bool,
+}
+
+#[derive(Default)]
+pub(super) struct Values<'a> {
     values: Vec<Value>,
-    tables: Vec<BTreeMap<TableSlot, ValueId>>,
-    strings: HashMap<Vec<u8>, usize>,
+    tables: Vec<Table>,
+    strings: HashMap<Cow<'a, [u8]>, usize>,
+    signatures: Vec<Signature>,
     numbers: BTreeMap<String, usize>,
     additional: BTreeMap<ValueId, AdditionalResults>,
     libraries: Vec<(ValueId, &'static str, ValueId)>,
     pending: VecDeque<(ValueId, Evidence)>,
+    inherited: Vec<(Evidence, TableSlot, ValueId)>,
 }
 
-impl Values {
+impl<'a> Values<'a> {
     pub fn unknown(&mut self) -> ValueId {
         let id = self.values.len();
         self.values.push(Value::default());
@@ -113,7 +139,7 @@ impl Values {
     pub fn table(&mut self) -> ValueId {
         let id = self.unknown();
         let table = self.tables.len();
-        self.tables.push(BTreeMap::new());
+        self.tables.push(Table::default());
         self.add(id, Evidence::Table(table));
         id
     }
@@ -130,6 +156,11 @@ impl Values {
 
     pub fn cast_class(&mut self, source: ValueId, object: ValueId) {
         self.values[source].uses.push(Use::ClassCast(object));
+    }
+
+    pub fn inherit(&mut self, object: ValueId, metatable: ValueId) {
+        let index = self.read(metatable, "__index".into()).0;
+        self.values[object].uses.push(Use::Inherit(index));
     }
 
     // Each signature owns its result node. A shared named first type must
@@ -175,9 +206,10 @@ impl Values {
         }
     }
 
-    pub fn read(&mut self, base: ValueId, key: FieldKey) -> ValueId {
+    pub fn read(&mut self, base: ValueId, key: FieldKey<'a>) -> (ValueId, usize) {
         let member = self.key(key);
-        self.read_member(base, member)
+        let index = self.values[base].uses.len();
+        (self.read_member(base, member), index)
     }
 
     pub fn read_items(&mut self, base: ValueId) -> ValueId {
@@ -190,9 +222,41 @@ impl Values {
         target
     }
 
-    pub fn write(&mut self, base: ValueId, key: FieldKey, value: ValueId) {
+    pub fn write(&mut self, base: ValueId, key: FieldKey<'a>, value: ValueId) {
         let member = self.key(key);
         self.write_member(base, member, value);
+    }
+
+    // A write target can use a declared method signature, but should not
+    // acquire callability from another assignment to the same member.
+    pub fn declare(&mut self, base: ValueId, key: FieldKey<'a>, value: ValueId) {
+        let member = self.key(key);
+        self.write_member(base, member, value);
+        if let TableSlot::Field(name, Index::String) = member {
+            self.signatures[name].declared = true;
+            self.write_member(base, TableSlot::Declaration(name), value);
+        }
+    }
+
+    // The parser identifies the left-hand side after reducing its operands.
+    // Replace the tentative read so a write never walks the prototype chain.
+    pub fn assign(
+        &mut self,
+        base: ValueId,
+        index: usize,
+        value: ValueId,
+        signature: bool,
+    ) -> ValueId {
+        let uses = &mut self.values[base].uses;
+        let Use::Read(key, target) = uses[index] else {
+            unreachable!("member assignment consumes its own read")
+        };
+        uses[index] = Use::Write(key, value);
+        if signature && let TableSlot::Field(name, Index::String) = key {
+            self.signatures[name].assigned = true;
+            uses.push(Use::Read(TableSlot::Declaration(name), target));
+        }
+        target
     }
 
     pub fn write_items(&mut self, base: ValueId, value: ValueId) {
@@ -209,13 +273,19 @@ impl Values {
         self.values[base].uses.push(Use::Write(key, value));
     }
 
-    fn key(&mut self, key: FieldKey) -> TableSlot {
-        let next = self.strings.len() + self.numbers.len();
+    fn key(&mut self, key: FieldKey<'a>) -> TableSlot {
         match key {
+            FieldKey::Binding(id, revision) => TableSlot::Binding(id, revision),
             FieldKey::String(text) => {
-                TableSlot::Field(*self.strings.entry(text).or_insert(next), Index::String)
+                let id = *self.strings.entry(text).or_insert_with(|| {
+                    let id = self.signatures.len();
+                    self.signatures.push(Signature::default());
+                    id
+                });
+                TableSlot::Field(id, Index::String)
             }
             FieldKey::Number(number) => {
+                let next = self.numbers.len();
                 TableSlot::Field(*self.numbers.entry(number).or_insert(next), Index::Number)
             }
         }
@@ -229,6 +299,10 @@ impl Values {
         self.write_items(table, function);
         self.libraries.push((table, names, function));
         table
+    }
+
+    pub fn is_library(&self, value: ValueId) -> bool {
+        self.libraries.iter().any(|&(table, _, _)| table == value)
     }
 
     pub fn call(&mut self, base: ValueId, index: usize) -> ValueId {
@@ -248,13 +322,73 @@ impl Values {
         self.values[value].add(value, fact, &mut self.pending);
     }
 
-    fn member(&mut self, table: TableId, key: TableSlot) -> ValueId {
-        if let Some(&id) = self.tables[table].get(&key) {
-            return id;
+    // __index delegates reads only. A prototype can be discovered before
+    // or after a read, and each (table, key) follows it at most once.
+    fn prototype(&mut self, table: TableId, index: ValueId) {
+        let prototype = if let Some(id) = self.tables[table].prototype {
+            id
+        } else {
+            let id = self.unknown();
+            self.tables[table].prototype = Some(id);
+            for (&key, member) in &self.tables[table].members {
+                if member.read {
+                    self.values[id].uses.push(Use::Read(key, member.value));
+                }
+            }
+            id
+        };
+        self.link(index, prototype);
+    }
+
+    fn member(&mut self, table: TableId, key: TableSlot, read: bool) -> ValueId {
+        if key == TableSlot::Items {
+            return self.items(table);
         }
-        let id = self.unknown();
-        self.tables[table].insert(key, id);
+        let Table {
+            members, prototype, ..
+        } = &mut self.tables[table];
+        let member = members.entry(key).or_insert_with(|| {
+            let value = self.values.len();
+            self.values.push(Value::default());
+            Member { value, read: false }
+        });
+        let id = member.value;
+        if read && !member.read {
+            member.read = true;
+            if let Some(prototype) = *prototype {
+                // Replay existing facts iteratively, even on a cyclic chain.
+                let receiver = &mut self.values[prototype];
+                receiver.uses.push(Use::Read(key, id));
+                for &fact in receiver.evidence.iter() {
+                    self.inherited.push((fact, key, id));
+                }
+            }
+        }
         id
+    }
+
+    fn items(&mut self, table: TableId) -> ValueId {
+        *self.tables[table].items.get_or_insert_with(|| {
+            let value = self.values.len();
+            self.values.push(Value::default());
+            value
+        })
+    }
+
+    fn resolve_read(&mut self, fact: Evidence, key: TableSlot, target: ValueId) {
+        match (fact, key) {
+            (Evidence::Table(table), _) => {
+                let member = self.member(table, key, true);
+                self.link(member, target);
+            }
+            (Evidence::Index(kind, value), TableSlot::Field(_, field))
+                if kind == Index::Any || kind == field =>
+            {
+                self.link(value, target);
+            }
+            (Evidence::Index(_, value), TableSlot::Binding(..)) => self.link(value, target),
+            _ => {}
+        }
     }
 
     // All static edges are registered. Replay each fact once per value
@@ -287,20 +421,28 @@ impl Values {
                         self.callable(target, result)
                     }
                     (_, Use::ClassCast(target)) => self.add(target, fact),
-                    (Evidence::Table(table), Use::Read(key, target)) => {
-                        let member = self.member(table, key);
-                        self.link(member, target);
-                    }
-                    (Evidence::Index(kind, value), Use::Read(TableSlot::Field(_, key), target))
-                        if kind == Index::Any || kind == key =>
-                    {
-                        self.link(value, target)
+                    (Evidence::Table(table), Use::Inherit(index)) => self.prototype(table, index),
+                    (_, Use::Read(key, target)) => {
+                        if let TableSlot::Declaration(name) = key
+                            && !self.signatures[name].declared
+                        {
+                            continue;
+                        }
+                        self.resolve_read(fact, key, target);
+                        while let Some((fact, key, target)) = self.inherited.pop() {
+                            self.resolve_read(fact, key, target);
+                        }
                     }
                     (Evidence::Table(table), Use::Write(key, source)) => {
-                        let member = self.member(table, key);
+                        if let TableSlot::Declaration(name) = key
+                            && !self.signatures[name].assigned
+                        {
+                            continue;
+                        }
+                        let member = self.member(table, key, false);
                         self.link(source, member);
-                        if key != TableSlot::Items {
-                            let items = self.member(table, TableSlot::Items);
+                        if matches!(key, TableSlot::Field(..) | TableSlot::Binding(..)) {
+                            let items = self.items(table);
                             self.link(source, items);
                         }
                     }

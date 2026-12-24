@@ -85,6 +85,67 @@ enum Tag {
     Version,
 }
 
+const WORD: [bool; 256] = {
+    let mut chars = [false; 256];
+    let mut i = 0;
+    while i < chars.len() {
+        let b = i as u8;
+        chars[i] = b.is_ascii_alphanumeric() || matches!(b, b'_' | b'.' | b'*' | b'-');
+        i += 1;
+    }
+    chars
+};
+
+#[inline(never)]
+fn ldoc(plan: &mut Builder, name: &str, tag: u32, end: u32) {
+    if matches!(
+        name,
+        "annotation"
+            | "author"
+            | "charset"
+            | "classmod"
+            | "comment"
+            | "constructor"
+            | "copyright"
+            | "description"
+            | "example"
+            | "export"
+            | "factory"
+            | "file"
+            | "fixme"
+            | "function"
+            | "include"
+            | "lfunction"
+            | "license"
+            | "local"
+            | "name"
+            | "pragma"
+            | "raise"
+            | "release"
+            | "script"
+            | "section"
+            | "set"
+            | "static"
+            | "submodule"
+            | "summary"
+            | "tfield"
+            | "thread"
+            | "tparam"
+            | "treturn"
+            | "todo"
+            | "topic"
+            | "usage"
+            | "warning"
+            | "within"
+    ) {
+        plan.push_layer(
+            (tag - 1..tag).into(),
+            scopes!("punctuation.definition.block.tag.ldoc"),
+        );
+        plan.push_layer((tag..end).into(), scopes!("storage.type.class.ldoc"));
+    }
+}
+
 fn documentation(plan: &mut Builder, source: &str, start: usize, end: usize) {
     // A line's remaining words are projected within that known tag, including
     // descriptive names which the editor grammar intentionally treats as types.
@@ -123,7 +184,7 @@ fn documentation(plan: &mut Builder, source: &str, start: usize, end: usize) {
         "deprecated" | "nodiscard" | "async" | "meta" | "private" | "protected" | "package" => {
             Tag::Marker
         }
-        _ => return,
+        name => return ldoc(plan, name, tag as u32, cursor as u32),
     };
     plan.push_layer(
         (start as u32..cursor as u32).into(),
@@ -146,8 +207,9 @@ fn documentation(plan: &mut Builder, source: &str, start: usize, end: usize) {
                     scopes!("keyword.operator.lua"),
                 );
             }
-            b'0'..=b'9' if kind != Tag::Version => cursor += 1,
-            b'[' if kind == Tag::Field && first => {
+            b'0'..=b'9' if !type_word && kind != Tag::Version => cursor += 1,
+            b'-' if !type_word => cursor += 1,
+            b'[' if function_type || kind == Tag::Field && first => {
                 cursor += 1;
                 plan.push_layer(
                     (begin as u32..cursor as u32).into(),
@@ -155,7 +217,7 @@ fn documentation(plan: &mut Builder, source: &str, start: usize, end: usize) {
                 );
                 first = false;
             }
-            b'a'..=b'z' | b'A'..=b'Z' | b'_' | b'*' | b'0'..=b'9' | b'.' | b'[' => {
+            b'a'..=b'z' | b'A'..=b'Z' | b'_' | b'*' | b'0'..=b'9' | b'.' | b'[' | b'-' => {
                 // The grammar has distinct name and type rules. Only the
                 // latter includes array brackets and generic arguments.
                 let typed = !matches!(kind, Tag::Class | Tag::Diagnostic | Tag::Version)
@@ -171,23 +233,24 @@ fn documentation(plan: &mut Builder, source: &str, start: usize, end: usize) {
                                 | Tag::Cast
                         ));
                 cursor += 1;
-                while cursor < end
-                    && (bytes[cursor].is_ascii_alphanumeric()
-                        || matches!(bytes[cursor], b'_' | b'.' | b'*' | b'-')
-                        || typed && matches!(bytes[cursor], b'[' | b']' | b'<' | b'>'))
-                {
-                    if bytes[cursor] == b'<' && &bytes[begin..cursor] == b"fun" {
-                        break;
+                while let Some(&byte) = bytes.get(cursor) {
+                    if !WORD[byte as usize] {
+                        match byte {
+                            b'[' | b']' | b'>' if typed => {}
+                            b'<' if typed && &bytes[begin..cursor] != b"fun" => {}
+                            b',' if typed
+                                && bytes.get(cursor + 1).is_some_and(|b| {
+                                    b.is_ascii_alphanumeric() || matches!(b, b'_' | b'[' | b'*')
+                                }) => {}
+                            _ => break,
+                        }
                     }
                     cursor += 1;
                 }
-                let word = &source[begin..cursor];
-                let is_function = word == "fun" && !type_word;
+                let word = &bytes[begin..cursor];
+                let is_function = word == b"fun" && !type_word;
                 let parameter = function_type
-                    && word
-                        .as_bytes()
-                        .first()
-                        .is_some_and(|byte| byte.is_ascii_alphabetic() || *byte == b'_')
+                    && (bytes[begin].is_ascii_alphabetic() || bytes[begin] == b'_')
                     && source[cursor..end]
                         .trim_start_matches([' ', '\t'])
                         .trim_start_matches('?')
@@ -207,7 +270,7 @@ fn documentation(plan: &mut Builder, source: &str, start: usize, end: usize) {
                     Tag::Operator if first => scopes!("support.function.library.lua"),
                     _ if is_function => scopes!("keyword.control.lua"),
                     _ if parameter => scopes!("entity.name.variable.lua"),
-                    _ if word == "async" => scopes!("entity.name.tag.lua"),
+                    _ if word == b"async" => scopes!("entity.name.tag.lua"),
                     _ => scopes!("support.type.lua"),
                 };
                 if scopes == scopes!("support.type.lua") {
@@ -240,15 +303,41 @@ fn documentation(plan: &mut Builder, source: &str, start: usize, end: usize) {
                 type_word = false;
                 first = false;
             }
+            b'<' if !function_type && !matches!(kind, Tag::Version | Tag::Class) => {
+                cursor += 1;
+                while cursor < end && WORD[bytes[cursor] as usize] {
+                    cursor += 1;
+                }
+                if cursor > begin + 1 && bytes.get(cursor) == Some(&b'>') {
+                    cursor += 1;
+                    plan.push_layer(
+                        (begin as u32..cursor as u32).into(),
+                        scopes!("storage.type.generic.lua"),
+                    );
+                } else {
+                    cursor = begin + 1;
+                }
+            }
             b'<' | b'>' if !function_type && kind != Tag::Version => cursor += 1,
             b'(' | b')' if !function_type => {
                 cursor += 1;
+                if kind == Tag::Operator {
+                    first = false;
+                }
                 if bytes[begin] == b')' {
                     type_word = false;
                 }
             }
             b':' | b',' | b'?' | b'|' | b'{' | b'}' | b'`' | b'(' | b')' | b'<' | b'>' | b']' => {
                 cursor += 1;
+                if (bytes[begin] == b']' && kind != Tag::Field && !function_type)
+                    || (bytes[begin] == b'{' && type_word)
+                {
+                    continue;
+                }
+                if kind == Tag::Generic && bytes[begin] == b',' {
+                    first = true;
+                }
                 let scopes: Scopes = if kind == Tag::Diagnostic && bytes[begin] == b':' {
                     scopes!("keyword.operator.unit")
                 } else {

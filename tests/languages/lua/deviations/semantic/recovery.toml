@@ -1,21 +1,8 @@
-kind = "pending"
-reason = "Check which names survive semantic recovery in malformed chunks."
+kind = "improvement"
+reason = "Keep the loop variable declaration visible while the for header is incomplete."
 
 [[cases]]
 input = "upstream/lua54/recovery/constructs-403.lua"
 changes = [
   "+0 4..5 variable.declaration",
-]
-
-[[cases]]
-input = "upstream/lua54/recovery/errors-61.lua"
-changes = [
-  "+0 9..10 variable.global",
-  "-0 9..10 function.global",
-]
-
-[[cases]]
-input = "upstream/lua54/recovery/errors-613.lua"
-changes = [
-  "+0 9..11 variable.global",
 ]

@@ -32,10 +32,10 @@ pub(super) fn collect(values: &mut Values, version: LuaVersion) -> Vec<(&'static
     ] {
         globals.push((name, function));
     }
-    // The loader declarations return an optional callable chunk.
-    let loader = values.function(function);
+    // A loader, coroutine wrapper or iterator factory returns a callable.
+    let factory = values.function(function);
     for name in ["load", "loadfile", "loadstring"] {
-        globals.push((name, loader));
+        globals.push((name, factory));
     }
     // LuaLS retains version-marked basic declarations as deprecated meta
     // definitions. They still classify as library functions in newer runtimes.
@@ -50,10 +50,6 @@ pub(super) fn collect(values: &mut Values, version: LuaVersion) -> Vec<(&'static
     let global_table = values.table();
     globals.push(("_G", global_table));
     for (name, members) in [
-        (
-            "coroutine",
-            "create isyieldable resume running status wrap yield close",
-        ),
         (
             "debug",
             "debug gethook getinfo getlocal getmetatable getregistry getupvalue getuservalue sethook setlocal setmetatable setupvalue setuservalue traceback upvalueid upvaluejoin getfenv setfenv",
@@ -70,7 +66,6 @@ pub(super) fn collect(values: &mut Values, version: LuaVersion) -> Vec<(&'static
             "os",
             "clock date difftime execute exit getenv remove rename setlocale time tmpname",
         ),
-        ("package", "loadlib searchpath seeall"),
         (
             "string",
             "byte char dump find format gmatch gsub len lower match pack packsize rep reverse sub unpack upper",
@@ -86,14 +81,25 @@ pub(super) fn collect(values: &mut Values, version: LuaVersion) -> Vec<(&'static
     ] {
         globals.push((name, values.library(members, function)));
     }
+    let coroutine = values.library(
+        "create isyieldable resume running status yield close",
+        function,
+    );
+    values.write(coroutine, "wrap".into(), factory);
+    globals.push(("coroutine", coroutine));
+    let package = values.library("loadlib searchpath seeall", function);
+    for key in ["preload", "loaded"] {
+        let table = values.table();
+        values.write(package, key.into(), table);
+    }
+    globals.push(("package", package));
     if !matches!(
         version,
         LuaVersion::Lua51 | LuaVersion::Lua52 | LuaVersion::LuaJit
     ) {
-        globals.push((
-            "utf8",
-            values.library("char codepoint codes len offset", function),
-        ));
+        let utf8 = values.library("char codepoint len offset", function);
+        values.write(utf8, "codes".into(), factory);
+        globals.push(("utf8", utf8));
     }
     let bit_members = match version {
         LuaVersion::Lua52 => Some((

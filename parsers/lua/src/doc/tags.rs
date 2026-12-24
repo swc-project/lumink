@@ -105,10 +105,20 @@ impl Parser<'_, '_> {
             "module" if matches!(self.byte(), b'"' | b'\'') => {
                 self.quoted(E::Module);
             }
+            "using" | "source" if matches!(self.byte(), b'"' | b'\'') => {
+                self.quoted(E::LiteralString);
+            }
+            "attribute" => {
+                self.name(N::Attribute);
+                self.parameters(N::Other);
+            }
             "operator" => {
+                let grouped = self.eat(b'(');
                 let call = self.word() == "call";
                 self.name(N::Operator);
-                if self.eat(b'(') {
+                if grouped {
+                    self.eat(b')');
+                } else if self.eat(b'(') {
                     self.list(To::Discard);
                     self.eat(b')');
                 }
@@ -141,7 +151,12 @@ impl Parser<'_, '_> {
             }
             "source" | "schema" => return,
             "cast" | "return_cast" => self.cast(tag == "cast"),
-            _ => return self.describe(),
+            _ => {
+                if !self.long && !self.rest.is_empty() {
+                    self.token(E::Documentation, self.rest.len());
+                }
+                return;
+            }
         }
         self.description();
     }
@@ -286,8 +301,7 @@ impl Parser<'_, '_> {
     }
 
     fn attributes(&mut self) {
-        while !self.word().is_empty() {
-            self.apply(To::Discard);
+        while self.name(N::Attribute).is_some() {
             if self.eat(b'(') {
                 loop {
                     self.eat(b'-');

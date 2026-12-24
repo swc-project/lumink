@@ -1,0 +1,20 @@
+kind = "improvement"
+reason = "Preserve the argument and result types in legacy operator annotations and the excluded literals in narrowing casts."
+
+[[cases]]
+input = "bindings/documentation.lua"
+changes = [
+  "+84 301..307 type",
+  "-86 309..316 comment",
+  "+87 310..316 variable",
+  "+88 310..316 type",
+]
+
+[[cases]]
+input = "upstream/lua55/neovim/languagetree.lua"
+changes = [
+  "-4069 22132..22137 comment",
+  "+4016 22134..22137 constant.builtin",
+  "-4071 22138..22145 comment",
+  "+4018 22140..22145 boolean",
+]

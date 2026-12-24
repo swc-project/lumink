@@ -1,8 +1,0 @@
-kind = "pending"
-reason = "Check which overlapping property and name captures should survive on a table field."
-
-[[cases]]
-input = "upstream/lua54/src/attrib.lua"
-changes = [
-  "-3522 10944..10945 property",
-]

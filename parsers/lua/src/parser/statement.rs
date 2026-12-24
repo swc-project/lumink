@@ -354,6 +354,12 @@ impl<const REDUCTIONS: bool> Parser<'_, REDUCTIONS> {
                 if self.lexer.version == LuaVersion::Lua55 && self.at(T::Name) {
                     self.bump_as(Role::Parameter);
                 }
+                // A vararg must come last. Keep any following parameters
+                // inside the header even when the declaration is invalid.
+                if self.at(T::Comma) {
+                    self.unexpected();
+                    continue;
+                }
                 break;
             }
             if !self.expect_as(T::Name, Role::Parameter) {

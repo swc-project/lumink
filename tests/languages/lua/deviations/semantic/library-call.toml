@@ -1,0 +1,9 @@
+kind = "upstream-issue"
+reason = "LuaLS reports the last print call as a library variable even though the builtin is never shadowed or reassigned."
+
+[[cases]]
+input = "upstream/lua54/src/goto.lua"
+changes = [
+  "+295 5746..5751 function.defaultLibrary",
+  "-295 5746..5751 variable.defaultLibrary",
+]

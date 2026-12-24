@@ -51,7 +51,12 @@ fn header_token(
         T::LeftParen => scopes!("punctuation.definition.parameters.begin.lua"),
         T::RightParen => scopes!("punctuation.definition.parameters.finish.lua"),
         T::Comma => scopes!("punctuation.separator.arguments.lua"),
-        T::Dots => scopes!(),
+        T::Dots
+            if !suffix(source, range.end)
+                .starts_with(|c: char| c == '_' || c.is_ascii_alphabetic()) =>
+        {
+            scopes!()
+        }
         _ => lexical::classify(kind),
     };
     plan.push_layer(range, scopes);
@@ -92,12 +97,8 @@ fn name_scopes(
     if role == Role::Goto {
         return scopes!("string.tag.lua");
     }
-    let member = matches!(
-        source
-            .as_bytes()
-            .get(range.start.saturating_sub(1) as usize),
-        Some(b'.' | b':')
-    );
+    let prefix = &source.as_bytes()[..range.start as usize];
+    let member = prefix.ends_with(b":") || prefix.ends_with(b".") && !prefix.ends_with(b"..");
     if !member && range.end - range.start > 1 {
         let text = &source.as_bytes()[range.start as usize..range.end as usize];
         if matches!(text, b"_G" | b"_ENV" | b"_VERSION") {
@@ -123,7 +124,11 @@ fn name_scopes(
     if called {
         return scopes!("support.function.any-method.lua");
     }
-    if matches!(following, T::Colon | T::DbColon) {
+    if matches!(following, T::Colon | T::DbColon)
+        && source[range.end as usize..]
+            .trim_start_matches([' ', '\t'])
+            .starts_with(':')
+    {
         return scopes!("entity.name.class.lua");
     }
     if assigned_function {

@@ -1,62 +1,11 @@
-kind = "pending"
-reason = "Check the boundaries of names, operators and descriptions inside LuaCATS type expressions."
+kind = "upstream-issue"
+reason = "The grammar skips the vararg marker in @param and gives its type the parameter name scope."
 
 [[cases]]
 input = "upstream/lua55/neovim/languagetree.lua"
 changes = [
-  "2610..2611 source.lua comment.line.double-dash.documentation.lua support.type.lua -> source.lua comment.line.double-dash.documentation.lua keyword.operator.lua",
-  "2905..2906 source.lua comment.line.double-dash.documentation.lua support.type.lua -> source.lua comment.line.double-dash.documentation.lua keyword.operator.lua",
-  "2989..2990 source.lua comment.line.double-dash.documentation.lua support.type.lua -> source.lua comment.line.double-dash.documentation.lua keyword.operator.lua",
-  "3072..3073 source.lua comment.line.double-dash.documentation.lua support.type.lua -> source.lua comment.line.double-dash.documentation.lua keyword.operator.lua",
-  "3725..3728 source.lua comment.line.double-dash.documentation.lua keyword.operator.lua -> source.lua comment.line.double-dash.documentation.lua support.type.lua",
-  "4618..4619 source.lua comment.line.double-dash.documentation.lua support.type.lua -> source.lua comment.line.double-dash.documentation.lua keyword.operator.lua",
-  "5053..5054 source.lua comment.line.double-dash.documentation.lua support.type.lua -> source.lua comment.line.double-dash.documentation.lua keyword.operator.lua",
-  "5063..5066 source.lua comment.line.double-dash.documentation.lua support.type.lua -> source.lua comment.line.double-dash.documentation.lua",
-  "5111..5112 source.lua comment.line.double-dash.documentation.lua support.type.lua -> source.lua comment.line.double-dash.documentation.lua keyword.operator.lua",
-  "7607..7609 source.lua comment.line.double-dash.documentation.lua storage.type.generic.lua -> source.lua comment.line.double-dash.documentation.lua support.type.lua",
-  "7611..7613 source.lua comment.line.double-dash.documentation.lua storage.type.generic.lua -> source.lua comment.line.double-dash.documentation.lua support.type.lua",
   "7957..7960 source.lua comment.line.double-dash.documentation.lua -> source.lua comment.line.double-dash.documentation.lua entity.name.variable.lua",
   "7961..7964 source.lua comment.line.double-dash.documentation.lua entity.name.variable.lua -> source.lua comment.line.double-dash.documentation.lua support.type.lua",
-  "12745..12746 source.lua comment.line.double-dash.documentation.lua support.type.lua -> source.lua comment.line.double-dash.documentation.lua keyword.operator.lua",
-  "15087..15088 source.lua comment.line.double-dash.documentation.lua support.type.lua -> source.lua comment.line.double-dash.documentation.lua keyword.operator.lua",
-  "30708..30709 source.lua comment.line.double-dash.documentation.lua support.type.lua -> source.lua comment.line.double-dash.documentation.lua keyword.operator.lua",
-  "30722..30723 source.lua comment.line.double-dash.documentation.lua support.type.lua -> source.lua comment.line.double-dash.documentation.lua keyword.operator.lua",
-  "30982..30983 source.lua comment.line.double-dash.documentation.lua support.type.lua -> source.lua comment.line.double-dash.documentation.lua keyword.operator.lua",
-  "33157..33158 source.lua comment.line.double-dash.documentation.lua support.type.lua -> source.lua comment.line.double-dash.documentation.lua keyword.operator.lua",
-  "35323..35324 source.lua comment.line.double-dash.documentation.lua support.type.lua -> source.lua comment.line.double-dash.documentation.lua keyword.operator.lua",
   "40793..40796 source.lua comment.line.double-dash.documentation.lua -> source.lua comment.line.double-dash.documentation.lua entity.name.variable.lua",
   "40797..40804 source.lua comment.line.double-dash.documentation.lua entity.name.variable.lua -> source.lua comment.line.double-dash.documentation.lua support.type.lua",
-  "41125..41126 source.lua comment.line.double-dash.documentation.lua support.type.lua -> source.lua comment.line.double-dash.documentation.lua keyword.operator.lua",
-  "41157..41158 source.lua comment.line.double-dash.documentation.lua -> source.lua comment.line.double-dash.documentation.lua keyword.operator.lua",
-  "42557..42558 source.lua comment.line.double-dash.documentation.lua support.type.lua -> source.lua comment.line.double-dash.documentation.lua keyword.operator.lua",
-  "45298..45299 source.lua comment.line.double-dash.documentation.lua -> source.lua comment.line.double-dash.documentation.lua keyword.operator.lua",
-]
-
-[[cases]]
-input = "upstream/lua55/neovim/tutor.lua"
-changes = [
-  "1162..1164 source.lua comment.line.double-dash.documentation.lua support.type.lua -> source.lua comment.line.double-dash.documentation.lua",
-]
-
-[[cases]]
-input = "upstream/emmyluadoc/alias-with-generics.lua"
-changes = [
-  "56..57 source.lua comment.line.double-dash.documentation.lua storage.type.generic.lua -> source.lua comment.line.double-dash.documentation.lua",
-  "57..59 source.lua comment.line.double-dash.documentation.lua storage.type.generic.lua -> source.lua comment.line.double-dash.documentation.lua support.type.lua",
-  "59..60 source.lua comment.line.double-dash.documentation.lua -> source.lua comment.line.double-dash.documentation.lua support.type.lua",
-]
-
-[[cases]]
-input = "upstream/emmyluadoc/operator-with-new-syntax.lua"
-changes = [
-  "13..16 source.lua comment.line.double-dash.documentation.lua support.type.lua -> source.lua comment.line.double-dash.documentation.lua support.function.library.lua",
-  "39..43 source.lua comment.line.double-dash.documentation.lua support.type.lua -> source.lua comment.line.double-dash.documentation.lua support.function.library.lua",
-]
-
-[[cases]]
-input = "bindings/topic.lua"
-changes = [
-  "15..16 source.lua comment.line.double-dash.documentation.lua storage.type.generic.lua -> source.lua comment.line.double-dash.documentation.lua",
-  "16..18 source.lua comment.line.double-dash.documentation.lua storage.type.generic.lua -> source.lua comment.line.double-dash.documentation.lua support.type.lua",
-  "18..19 source.lua comment.line.double-dash.documentation.lua -> source.lua comment.line.double-dash.documentation.lua support.type.lua",
 ]

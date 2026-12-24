@@ -200,7 +200,7 @@ impl<'a> Lexer<'a> {
                 T::Comment
             }
             b'[' => {
-                if self.long_bracket(unfinished) || *unfinished {
+                if self.long_bracket(unfinished) {
                     T::LongString
                 } else {
                     T::LeftBracket
@@ -420,6 +420,9 @@ impl<'a> Lexer<'a> {
         let equals = self.pos - start;
         if !self.eat(b'[') {
             *unfinished = equals != 0;
+            // No opening delimiter. Report the unfinished prefix on '['
+            // and leave the equals signs for the next token.
+            self.pos = start;
             return false;
         }
         let body = self.pos;

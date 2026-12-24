@@ -4,9 +4,9 @@ use super::values::FieldKey;
 
 /// Normalize only literal indices. Computed expressions never acquire a field
 /// identity just because their source text matches a string or a number.
-pub(super) fn literal(text: &str) -> Option<FieldKey> {
+pub(super) fn literal(text: &str) -> Option<FieldKey<'_>> {
     Some(match text.as_bytes()[0] {
-        b'\'' | b'"' => FieldKey::String(quoted(text)?),
+        b'\'' | b'"' => FieldKey::String(quoted(text)?.into()),
         b'[' => {
             let width = text.bytes().skip(1).take_while(|&b| b == b'=').count() + 2;
             let end = text.len().checked_sub(width)?;
@@ -32,7 +32,7 @@ pub(super) fn literal(text: &str) -> Option<FieldKey> {
                 }
                 first = false;
             }
-            FieldKey::String(key)
+            FieldKey::String(key.into())
         }
         _ => FieldKey::Number(number(text)),
     })

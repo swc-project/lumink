@@ -1,5 +1,5 @@
-kind = "pending"
-reason = "Check whether the numeric suffix adjacent to a dot receives its own floating-point literal scope."
+kind = "upstream-issue"
+reason = "The numeric pattern excludes a preceding dot, so it misses the number immediately after a concatenation operator."
 
 [[cases]]
 input = "upstream/lua54/src/events.lua"

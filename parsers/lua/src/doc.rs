@@ -30,6 +30,7 @@ pub enum Name {
     DiagnosticCode,
     Meta,
     Operator,
+    Attribute,
     Cast,
     Namespace,
     Other,
@@ -130,6 +131,8 @@ pub enum EventKind {
     CastBlock,
     VariantDescription,
     Description,
+    /// Unstructured text following an unrecognized tag.
+    Documentation,
     Type(Type),
     NestingLimit,
 }

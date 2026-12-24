@@ -1,0 +1,20 @@
+kind = "improvement"
+reason = "Keep bracketed table keys as variable references. The query adds a property capture even when the key is computed."
+
+[[cases]]
+input = "bindings/syntax-roles.lua"
+changes = [
+  "-54 299..311 property",
+]
+
+[[cases]]
+input = "examples/representative.lua"
+changes = [
+  "-91 478..483 property",
+]
+
+[[cases]]
+input = "upstream/lua54/src/attrib.lua"
+changes = [
+  "-3522 10944..10945 property",
+]

@@ -13,6 +13,7 @@ pub(super) struct Annotations<'a> {
     types: Vec<ValueId>,
     info: docs::Info<'a>,
     continuation: Option<Span>,
+    description: bool,
 }
 
 impl<'a> Events<'a> {
@@ -23,6 +24,7 @@ impl<'a> Events<'a> {
         let (kind, modifiers) = match event.kind {
             E::Comment { prefix } | E::LongComment { prefix } => {
                 self.finish_line();
+                self.docs.description = false;
                 let long = matches!(event.kind, E::LongComment { .. });
                 if !long && prefix == span.end {
                     self.docs.continuation = Some(span);
@@ -35,6 +37,7 @@ impl<'a> Events<'a> {
                 return self.docs.reduce(ty, span, self.source, &mut self.collector);
             }
             E::Tag => {
+                self.docs.description = name() != "@diagnostic";
                 if name() == "@meta" {
                     self.collector.docs.meta = true;
                 }
@@ -70,6 +73,7 @@ impl<'a> Events<'a> {
             E::Name(N::Cast) => (8, 0),
             E::Name(N::Meta) => (0, 0),
             E::Name(N::Operator) => (21, 0),
+            E::Name(N::Attribute) => (14, 0),
             E::Name(N::Diagnostic) | E::Function | E::Modifier => (15, 0),
             E::Async => (15, ASYNC),
             E::CastBlock => return self.fill_gaps(span, 15),
@@ -81,7 +85,7 @@ impl<'a> Events<'a> {
             }
             E::Module => (18, DEFAULT_LIBRARY),
             E::Version => (10, 0),
-            E::Description => (17, 0),
+            E::Description if self.docs.description => (17, 0),
             E::Flags => (22, 0),
             _ => return,
         };
@@ -167,6 +171,10 @@ impl<'a> Annotations<'a> {
         let values = &mut collector.values;
         let text = |s: Span| span_text(source, s);
         let value = match ty {
+            Type::Named if text(span) == "function" => {
+                let result = values.unknown();
+                values.function(result)
+            }
             Type::Named => *self
                 .names
                 .entry(text(span))
@@ -279,9 +287,15 @@ impl<'a> Collector<'a> {
     }
 }
 
-fn write(values: &mut Values, object: ValueId, key: DocKey, source: &str, value: ValueId) {
+fn write<'a>(
+    values: &mut Values<'a>,
+    object: ValueId,
+    key: DocKey,
+    source: &'a str,
+    value: ValueId,
+) {
     let field = match key {
-        DocKey::Name(span) => Some(span_text(source, span).to_owned().into()),
+        DocKey::Name(span) => Some(span_text(source, span).into()),
         DocKey::Literal(span) => keys::literal(span_text(source, span)),
         DocKey::Position(n) => Some(FieldKey::Number(n.to_string())),
         DocKey::StringIndex => return values.write_index(object, Index::String, value),
@@ -290,6 +304,6 @@ fn write(values: &mut Values, object: ValueId, key: DocKey, source: &str, value:
         DocKey::Missing => None,
     };
     if let Some(field) = field {
-        values.write(object, field, value);
+        values.declare(object, field, value);
     }
 }

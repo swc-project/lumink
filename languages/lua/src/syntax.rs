@@ -45,8 +45,8 @@ enum Kind {
     KeywordFunction,
     KeywordDirective,
     Module,
-    // Leave a slot for `function.macro` in the Zed vocabulary.
-    Namespace = 36,
+    Macro,
+    Namespace,
     Documentation,
 }
 
@@ -94,7 +94,8 @@ pub(super) const CAPTURE_NAMES: &[&str] = &[
 pub(super) struct Collector<'source> {
     source: &'source str,
     captures: Vec<Capture>,
-    comment_end: u32,
+    comment: usize,
+    tag: &'source [u8],
     prose: bool,
 }
 
@@ -103,7 +104,8 @@ impl<'source> Collector<'source> {
         Self {
             source,
             captures: Vec::with_capacity((source.len() / 3 + 64).min(16_384)),
-            comment_end: 0,
+            comment: 0,
+            tag: b"",
             prose: false,
         }
     }
@@ -149,37 +151,32 @@ impl<'source> Collector<'source> {
 
     pub fn annotation(&mut self, event: doc::Event) {
         let span = event.span;
-        if matches!(event.kind, D::Comment { .. } | D::LongComment { .. }) {
-            self.comment_end = span.end;
-            self.prose = false;
-        } else if self.prose && event.kind != D::TrailingSpace {
-            return;
-        }
-        let text = || span_text(self.source, span);
+        let text = || &self.source.as_bytes()[span.start as usize..span.end as usize];
         let mut add = |kind| push(&mut self.captures, span.start, span.end, kind);
         match event.kind {
-            D::Comment { .. } | D::LongComment { .. } => add(Kind::Comment),
-            D::TrailingSpace => {
-                if let Some(comment) = self
-                    .captures
-                    .iter_mut()
-                    .rev()
-                    .find(|c| c.kind.0 == Kind::Comment as u32)
-                {
-                    comment.range.end = span.start;
+            D::Comment { prefix } => {
+                self.comment = self.captures.len();
+                self.comment(span);
+                if prefix < span.end {
+                    self.comment((span.start..prefix).into());
                 }
+                self.tag = b"";
+                self.prose = false;
             }
+            D::LongComment { .. } => add(Kind::Comment),
+            D::TrailingSpace => self.captures[self.comment].range.end = span.start,
+            _ if self.prose => {}
             D::Tag => {
+                self.tag = text();
+                if matches!(self.tag, b"@[" | b"@source") {
+                    return;
+                }
                 add(Kind::Keyword);
                 // Zed treats the legacy vararg payload as documentation.
-                if text() == "@vararg" {
+                if self.tag == b"@vararg" {
                     self.prose = true;
-                    push(
-                        &mut self.captures,
-                        span.end,
-                        self.comment_end,
-                        Kind::Documentation,
-                    );
+                    let end = self.captures[self.comment].range.end;
+                    push(&mut self.captures, span.end, end, Kind::Documentation);
                 }
             }
             D::Continuation => {
@@ -192,8 +189,37 @@ impl<'source> Collector<'source> {
                     );
                 }
             }
-            D::Name(Word::Return) => {}
-            D::Name(Word::Type) if text() == "nil" => add(Kind::BuiltinConstant),
+            D::Version if matches!(text().first(), Some(b'>' | b'<')) => add(Kind::Constant),
+            D::Name(Word::Return) | D::Description | D::See | D::Version | D::Documentation => {
+                self.description(span, event.kind == D::Documentation);
+            }
+            D::VariantDescription => add(Kind::Comment),
+            D::Name(Word::Parameter) => add(Kind::DocParameter),
+            D::Name(Word::Field) => add(Kind::DocMember),
+            D::Name(Word::Operator)
+                if self.source[..span.start as usize].trim_end().ends_with('(') =>
+            {
+                add(Kind::Operator)
+            }
+            D::Name(Word::Type) => match text() {
+                b"nil" => add(Kind::BuiltinConstant),
+                b"table" => {
+                    add(Kind::KeywordType);
+                    add(Kind::BuiltinType);
+                }
+                name => doc_name(&mut self.captures, span, name, Word::Type),
+            },
+            D::Name(Word::Base)
+                if self.source[span.end as usize..]
+                    .trim_start()
+                    .starts_with('<') =>
+            {
+                doc_name(&mut self.captures, span, text(), Word::Type);
+            }
+            D::Name(Word::Other) if self.tag == b"@language" => {
+                add(Kind::Variable);
+                add(Kind::Constant);
+            }
             D::Name(role) => doc_name(&mut self.captures, span, text(), role),
             D::Optional(role) => {
                 let kind = if role == Word::Field {
@@ -201,26 +227,15 @@ impl<'source> Collector<'source> {
                 } else {
                     Kind::DocParameter
                 };
-                if let Some(name) = self.captures.last()
+                if let Some(name) = self.captures.last_mut()
                     && name.range.end == span.start
                     && name.kind.0 == kind as u32
                 {
-                    // Extend the fallback captures along with the most
-                    // specific role so all layers retain the same boundary.
-                    let range = name.range;
-                    for c in self
-                        .captures
-                        .iter_mut()
-                        .rev()
-                        .take_while(|c| c.range == range)
-                    {
-                        c.range.end = span.end;
-                    }
+                    name.range.end = span.end;
                 } else {
                     push(&mut self.captures, span.start, span.end, Kind::Delimiter);
                 }
             }
-            D::Version if text().starts_with(['>', '<']) => add(Kind::Constant),
             D::Modifier => add(Kind::KeywordModifier),
             D::TypeKeyword | D::Async => add(Kind::KeywordType),
             D::Function => {
@@ -230,7 +245,12 @@ impl<'source> Collector<'source> {
             D::Bracket => add(Kind::Bracket),
             D::Delimiter => add(Kind::Delimiter),
             D::Nil => add(Kind::BuiltinConstant),
-            D::String | D::LiteralString => add(Kind::String),
+            D::String | D::LiteralString => {
+                add(Kind::String);
+                if self.tag == b"@using" {
+                    add(Kind::String);
+                }
+            }
             D::Module => {
                 add(Kind::String);
                 add(Kind::Module);
@@ -241,15 +261,74 @@ impl<'source> Collector<'source> {
                 if literal.end > literal.start + 1
                     && span_text(self.source, literal).ends_with('`') =>
             {
-                push(
-                    &mut self.captures,
-                    literal.start + 1,
-                    literal.end - 1,
-                    Kind::String,
-                );
+                self.template((literal.start + 1..literal.end - 1).into());
             }
             _ => {}
         }
+    }
+
+    fn description(&mut self, span: ByteRange, documentation: bool) {
+        // Return names start the description unless another type follows.
+        let line_end = self.captures[self.comment].range.end;
+        let end = if span.end < line_end
+            && self.source[span.end as usize..line_end as usize]
+                .trim_start()
+                .starts_with(',')
+        {
+            span.end
+        } else {
+            line_end
+        };
+        let start = if span.start < span.end && self.source.as_bytes()[span.start as usize] == b':'
+        {
+            push(
+                &mut self.captures,
+                span.start,
+                span.start + 1,
+                Kind::Delimiter,
+            );
+            span.start + 1
+        } else {
+            self.source[..span.start as usize]
+                .trim_end_matches([' ', '\t'])
+                .len() as u32
+        };
+        self.comment((start..end).into());
+        if documentation {
+            push(&mut self.captures, start, end, Kind::Documentation);
+        }
+        self.prose = end == line_end;
+    }
+
+    fn template(&mut self, contents: ByteRange) {
+        let mut start = contents.start;
+        let mut text = span_text(self.source, contents);
+        while let Some((prefix, interpolation)) = text.split_once("${") {
+            let Some((name, tail)) = interpolation.split_once('}') else {
+                break;
+            };
+            if name.is_empty()
+                || !name
+                    .chars()
+                    .all(|ch| ch.is_alphanumeric() || matches!(ch, '_' | '.'))
+            {
+                break;
+            }
+            let end = start + prefix.len() as u32;
+            push(&mut self.captures, start, end, Kind::String);
+            let begin = end + 2;
+            let close = begin + name.len() as u32;
+            doc_name(
+                &mut self.captures,
+                (begin..close).into(),
+                name.as_bytes(),
+                Word::Type,
+            );
+            push(&mut self.captures, close, close + 1, Kind::Bracket);
+            start = close + 1;
+            text = tail;
+        }
+        push(&mut self.captures, start, contents.end, Kind::String);
     }
 
     #[inline(always)]
@@ -395,46 +474,46 @@ pub(super) fn is_builtin(name: &[u8]) -> bool {
     )
 }
 
-fn doc_name(captures: &mut Vec<Capture>, span: ByteRange, text: &str, word: Word) {
+fn doc_name(captures: &mut Vec<Capture>, span: ByteRange, text: &[u8], word: Word) {
     let ByteRange { start, end } = span;
+    match (word, text) {
+        (Word::Flag, b"exact" | b"partial" | b"constructor" | b"key") => {
+            return push(captures, start, end, Kind::KeywordModifier);
+        }
+        (Word::Diagnostic, b"disable" | b"enable" | b"disable-next-line" | b"disable-line") => {
+            return push(captures, start, end, Kind::KeywordDirective);
+        }
+        _ => {}
+    }
     push(captures, start, end, Kind::Variable);
     if matches!(word, Word::Type | Word::Base) {
         push(captures, start, end, Kind::Type);
     }
     if matches!(
         text,
-        "string"
-            | "number"
-            | "integer"
-            | "boolean"
-            | "table"
-            | "function"
-            | "thread"
-            | "userdata"
-            | "nil"
-            | "any"
-            | "unknown"
-            | "self"
+        b"string"
+            | b"number"
+            | b"integer"
+            | b"boolean"
+            | b"table"
+            | b"function"
+            | b"thread"
+            | b"userdata"
+            | b"nil"
+            | b"any"
+            | b"unknown"
+            | b"self"
     ) {
         push(captures, start, end, Kind::BuiltinType);
     }
     let role = match word {
         Word::Class | Word::Alias | Word::Enum => Some(Kind::TypeDefinition),
         Word::Generic => Some(Kind::TypeParameter),
-        Word::Parameter | Word::FunctionParameter => Some(Kind::DocParameter),
-        Word::Field => Some(Kind::DocMember),
+        Word::FunctionParameter => Some(Kind::DocParameter),
+        // Simple parents match both the basic-type and class-parent queries.
+        Word::Base => Some(Kind::Type),
+        Word::Attribute => Some(Kind::Macro),
         Word::ObjectField => Some(Kind::Property),
-        Word::Flag if matches!(text, "exact" | "partial" | "constructor" | "key") => {
-            Some(Kind::KeywordModifier)
-        }
-        Word::Diagnostic
-            if matches!(
-                text,
-                "disable" | "enable" | "disable-next-line" | "disable-line"
-            ) =>
-        {
-            Some(Kind::KeywordDirective)
-        }
         Word::DiagnosticCode => Some(Kind::Constant),
         Word::Namespace => Some(Kind::Namespace),
         _ => None,

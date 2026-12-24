@@ -1,5 +1,5 @@
-kind = "pending"
-reason = "Check whether the letter after a malformed escape belongs to the string or should receive the query's variable role."
+kind = "upstream-issue"
+reason = "The query treats the letter in an invalid string escape as an identifier, giving it variable styling inside the string."
 
 [[cases]]
 input = "expressions/literals.lua"

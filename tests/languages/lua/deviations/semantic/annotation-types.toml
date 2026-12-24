@@ -1,0 +1,27 @@
+kind = "improvement"
+reason = "Highlight alias parameters and the operands of keyof and conditional types so readers can follow the type expression."
+
+[[cases]]
+input = "bindings/topic.lua"
+changes = [
+  "+3 16..17 type.modification",
+  "+5 29..35 type",
+  "+6 40..53 string.abstract",
+  "+7 57..65 string.static",
+]
+
+[[cases]]
+input = "upstream/emmyluadoc/alias-with-generics.lua"
+changes = [
+  "+3 19..20 type.modification",
+  "+4 22..23 type.modification",
+  "+12 57..58 type.modification",
+]
+
+[[cases]]
+input = "upstream/emmyluadoc/keyof-type-operator.lua"
+changes = [
+  "-2 9..14 type",
+  "+2 15..22 type",
+  "-3 15..22 comment",
+]

@@ -266,12 +266,18 @@ impl Parser<'_, '_> {
         let start = self.pos();
         self.token(E::Function, 3);
         self.generics(true);
+        self.parameters(N::FunctionParameter);
+        let (returns, variadic) = self.function_returns();
+        self.reduce(Type::Function { returns, variadic }, start);
+    }
+
+    pub(super) fn parameters(&mut self, role: N) {
         if self.eat(b'(') {
             self.more();
             while !self.rest.is_empty() && !self.at(b')') {
                 if self.rest.starts_with("...") {
                     self.token(E::Vararg, 3);
-                } else if self.name(N::FunctionParameter).is_none() {
+                } else if self.name(role).is_none() {
                     break;
                 }
                 self.eat(b'?');
@@ -286,8 +292,6 @@ impl Parser<'_, '_> {
             self.more();
             self.eat(b')');
         }
-        let (returns, variadic) = self.function_returns();
-        self.reduce(Type::Function { returns, variadic }, start);
     }
 
     fn function_returns(&mut self) -> (u32, bool) {
