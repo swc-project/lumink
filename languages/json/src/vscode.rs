@@ -78,6 +78,28 @@ impl<'a> Collector<'a> {
         }
     }
 
+    #[cold]
+    fn invalid_number(&mut self, range: ByteRange) {
+        let c = self.comments;
+        let mut end = crate::number_end(self.source, range);
+        // TextMate also requires digits after the decimal point.
+        if self.source.as_bytes()[end as usize - 1] == b'.' {
+            end -= 1;
+        }
+        self.builder
+            .push_scoped_run((range.start..end).into(), scopes!(c, "constant.numeric"));
+        if end == range.end {
+            return;
+        }
+        let invalid = match self.stack.last() {
+            Some(Container::Array) => scopes!(c, "invalid.illegal.expected-array-separator"),
+            Some(_) => scopes!(c, "invalid.illegal.expected-dictionary-separator"),
+            None => &[],
+        };
+        self.builder
+            .push_scoped_run((end..range.end).into(), invalid);
+    }
+
     fn string(&mut self, range: ByteRange, key: bool, escapes: &[Escape], terminated: bool) {
         let c = self.comments;
         let (outer, open, close) = if key {
@@ -145,7 +167,7 @@ impl<'a> Collector<'a> {
 }
 
 impl Projection for Collector<'_> {
-    fn token(&mut self, kind: EventKind, range: ByteRange, escapes: &[Escape], terminated: bool) {
+    fn token(&mut self, kind: EventKind, range: ByteRange, escapes: &[Escape], complete: bool) {
         use EventKind::*;
 
         let c = self.comments;
@@ -202,11 +224,12 @@ impl Projection for Collector<'_> {
                 self.end_value();
                 return;
             }
-            Key | String => return self.string(range, kind == Key, escapes, terminated),
+            Key | String => return self.string(range, kind == Key, escapes, complete),
             LineComment | BlockComment => {
-                return self.comment(range, kind == BlockComment, terminated);
+                return self.comment(range, kind == BlockComment, complete);
             }
             True | False | Null => scopes!(c, "constant.language"),
+            Integer | Number if !complete => return self.invalid_number(range),
             Integer | Number => scopes!(c, "constant.numeric"),
             Invalid => return,
         };

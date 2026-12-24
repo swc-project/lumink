@@ -47,7 +47,7 @@ impl<'a> Collector<'a> {
 }
 
 impl Projection for Collector<'_> {
-    fn token(&mut self, kind: EventKind, mut range: ByteRange, escapes: &[Escape], _: bool) {
+    fn token(&mut self, kind: EventKind, mut range: ByteRange, escapes: &[Escape], complete: bool) {
         use EventKind::*;
 
         let capture = match kind {
@@ -57,6 +57,9 @@ impl Projection for Collector<'_> {
             True | False => Kind::Boolean,
             Null => Kind::Null,
             Integer | Number => {
+                if !complete {
+                    range.end = crate::number_end(self.source, range);
+                }
                 if self.source.as_bytes()[range.start as usize] == b'-' {
                     self.push((range.start..range.start + 1).into(), Kind::Operator);
                     range.start += 1;
