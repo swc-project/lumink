@@ -7,7 +7,7 @@ use ruff_text_size::{Ranged, TextRange, TextSize};
 impl Projection<'_> {
     pub(super) fn lexical(&mut self) {
         let mut generator = false;
-        for &token in self.index.tokens {
+        for (i, &token) in self.index.tokens.iter().enumerate() {
             if token.range().is_empty() {
                 continue;
             }
@@ -28,6 +28,23 @@ impl Projection<'_> {
                 TokenKind::Comment => self.comment(span),
                 TokenKind::Int | TokenKind::Float | TokenKind::Complex => self.number(token),
                 TokenKind::FStringStart | TokenKind::FStringMiddle | TokenKind::FStringEnd => {}
+                TokenKind::Yield => {
+                    let end = self
+                        .index
+                        .tokens
+                        .get(i + 1)
+                        .filter(|next| next.kind() == TokenKind::From)
+                        .filter(|next| {
+                            self.text(TextRange::new(span.end(), next.start()))
+                                .bytes()
+                                .all(|b| matches!(b, b' ' | b'\t'))
+                        })
+                        .map_or(span.end(), |next| next.start());
+                    self.layer(
+                        TextRange::new(span.start(), end),
+                        scopes!("keyword.control.flow.python"),
+                    );
+                }
                 TokenKind::Semi
                     if self.source[u32::from(token.end()) as usize..].starts_with(['\r', '\n'])
                         || token.end() == TextSize::of(self.source) =>

@@ -8,27 +8,24 @@ use ruff_text_size::{Ranged, TextRange, TextSize};
 
 impl Projection<'_> {
     pub(super) fn arguments(&mut self, span: TextRange, inheritance: bool) {
-        self.argument_group(span.start(), span, inheritance);
-    }
-
-    // Chained calls share one arguments scope from the first opening
-    // parenthesis through the last call's matching closing parenthesis.
-    fn argument_group(&mut self, start: TextSize, last: TextRange, inheritance: bool) {
-        let span = TextRange::new(start, last.end());
-        let Some(open) = self.index.top_level(span).next() else {
+        let Some(interior) = self.argument_tokens(span, inheritance) else {
             return;
         };
-        if open.kind() != TokenKind::Lpar {
-            return;
-        }
-        let close = self.index.closing(last, TokenKind::Rpar);
-        let end = close.map_or(span.end(), |token| token.start());
-        let interior = TextRange::new(open.end(), end.max(open.end()));
         if inheritance {
             self.layer(span, scopes!("meta.class.inheritance.python"));
         } else {
             self.layer(interior, scopes!("meta.function-call.arguments.python"));
         }
+    }
+
+    fn argument_tokens(&mut self, span: TextRange, inheritance: bool) -> Option<TextRange> {
+        let open = self.index.top_level(span).next()?;
+        if open.kind() != TokenKind::Lpar {
+            return None;
+        }
+        let close = self.index.closing(span, TokenKind::Rpar);
+        let end = close.map_or(span.end(), |token| token.start());
+        let interior = TextRange::new(open.end(), end.max(open.end()));
         self.leaf(
             open.range(),
             if inheritance {
@@ -47,10 +44,6 @@ impl Projection<'_> {
                 },
             );
         }
-        self.argument_separators(interior, inheritance);
-    }
-
-    pub(super) fn argument_separators(&mut self, interior: TextRange, inheritance: bool) {
         for token in self.index.top_level(interior) {
             let scopes = match token.kind() {
                 TokenKind::Comma => {
@@ -69,12 +62,11 @@ impl Projection<'_> {
                         continue;
                     }
                 }
-                TokenKind::Rpar => scopes!("punctuation.definition.arguments.end.python"),
-                TokenKind::Lpar => scopes!("punctuation.definition.arguments.begin.python"),
                 _ => continue,
             };
             self.leaves.entry(token.range()).or_insert(scopes);
         }
+        Some(interior)
     }
 
     pub(super) fn attribute(&mut self, attr: &ruff_python_ast::ExprAttribute, end: TextSize) {
@@ -172,18 +164,16 @@ impl Projection<'_> {
             inner = call;
         }
         self.call_target(&inner.func, outer.end());
-        self.argument_group(inner.arguments.start(), outer.arguments.range(), false);
+        // Chained calls share one context, but only the delimiters owned by
+        // the calls carry argument scopes. Nested tuples keep their own pair.
+        let interior = calls
+            .iter()
+            .filter_map(|call| self.argument_tokens(call.arguments.range(), false))
+            .reduce(TextRange::cover);
+        if let Some(interior) = interior {
+            self.layer(interior, scopes!("meta.function-call.arguments.python"));
+        }
         for call in calls.into_iter().rev() {
-            let span = call.arguments.range();
-            if span.len() >= TextSize::new(2) {
-                self.argument_separators(
-                    TextRange::new(
-                        span.start() + TextSize::new(1),
-                        span.end() - TextSize::new(1),
-                    ),
-                    false,
-                );
-            }
             self.call_arguments(call);
         }
     }

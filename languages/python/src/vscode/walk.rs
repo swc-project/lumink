@@ -4,7 +4,7 @@ use super::{Projection, lexical, scopes, strings};
 use ruff_python_ast::token::TokenKind;
 use ruff_python_ast::visitor::source_order::{self as visitor, SourceOrderVisitor};
 use ruff_python_ast::{
-    Decorator, Expr, FString, InterpolatedStringElement, Pattern, Stmt, TString,
+    Decorator, Expr, FString, InterpolatedStringElement, Pattern, PatternKeyword, Stmt, TString,
 };
 use ruff_text_size::{Ranged, TextRange, TextSize};
 
@@ -331,10 +331,25 @@ impl<'a> SourceOrderVisitor<'a> for Projection<'_> {
     }
 
     fn visit_pattern(&mut self, pattern: &'a Pattern) {
-        if let Pattern::MatchMapping(mapping) = pattern {
-            self.dict_colons(mapping.range());
+        match pattern {
+            Pattern::MatchMapping(mapping) => self.dict_colons(mapping.range()),
+            Pattern::MatchClass(class) => {
+                self.call_target(&class.cls, class.end());
+                self.arguments(class.arguments.range(), false);
+                self.visit_pattern_arguments(&class.arguments);
+                return;
+            }
+            _ => {}
         }
         visitor::walk_pattern(self, pattern);
+    }
+
+    fn visit_pattern_keyword(&mut self, keyword: &'a PatternKeyword) {
+        self.leaf(
+            keyword.attr.range(),
+            scopes!("variable.parameter.function-call.python"),
+        );
+        visitor::walk_pattern_keyword(self, keyword);
     }
 
     fn visit_f_string(&mut self, string: &'a FString) {

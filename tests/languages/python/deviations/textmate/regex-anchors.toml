@@ -1,8 +1,0 @@
-kind = "pending"
-reason = "Check whether anchors and match boundaries keep their distinct scopes in compiled regular expressions."
-
-[[cases]]
-input = "upstream/dataclasses.py"
-changes = [
-  "7325..7326 source.python meta.member.access.python meta.function-call.python meta.function-call.arguments.python string.regexp.quoted.single.python support.other.match.begin.regexp -> source.python meta.member.access.python meta.function-call.python meta.function-call.arguments.python string.regexp.quoted.single.python keyword.control.anchor.regexp",
-]

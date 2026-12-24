@@ -516,9 +516,13 @@ impl Projection<'_> {
                     cursor += 1;
                     scopes!("support.other.any.regexp")
                 }
-                [b'^' | b'$', ..] => {
+                [b'^', ..] => {
                     cursor += 1;
-                    scopes!("keyword.control.anchor.regexp")
+                    scopes!("support.other.match.begin.regexp")
+                }
+                [b'$', ..] => {
+                    cursor += 1;
+                    scopes!("support.other.match.end.regexp")
                 }
                 [b'|', ..] => {
                     cursor += 1;

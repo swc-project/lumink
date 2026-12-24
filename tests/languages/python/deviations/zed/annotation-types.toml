@@ -1,0 +1,44 @@
+kind = "improvement"
+reason = "Keep type scopes on defaulted and variadic type parameters, callable argument types and union members so themes can style them consistently."
+
+[[cases]]
+input = "bindings/callable.pyi"
+changes = [
+  "+28 68..72 type",
+  "+42 97..98 type",
+  "+61 130..134 type",
+  "+80 157..161 type",
+]
+
+[[cases]]
+input = "bindings/roles.py"
+changes = [
+  "+112 512..513 type",
+  "+463 1372..1373 type",
+]
+
+[[cases]]
+input = "bindings/roles.pyi"
+changes = [
+  "+42 212..213 type",
+]
+
+[[cases]]
+input = "examples/edges.py"
+changes = [
+  "+573 2352..2353 type",
+]
+
+[[cases]]
+input = "expressions/definitions.py"
+changes = [
+  "+202 585..588 type",
+  "+218 624..627 type",
+  "+219 624..627 type.builtin",
+]
+
+[[cases]]
+input = "identifiers/typing.pyi"
+changes = [
+  "+91 179..182 type",
+]

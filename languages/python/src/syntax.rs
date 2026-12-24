@@ -1,6 +1,6 @@
 //! Syntax captures from Ruff tokens and AST roles.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 
 use lumink_core::{Capture, CaptureId};
 use ruff_python_ast::{
@@ -58,6 +58,8 @@ captures! {
     SpecialAttribute => "attribute.special",
     BuiltinType => "type.builtin",
     BuiltinClass => "type.class.builtin",
+    Embedded => "embedded",
+    Constructor => "function.method.constructor",
 }
 
 /// Identifier roles share a range. Their capture IDs follow query precedence,
@@ -66,6 +68,10 @@ captures! {
 struct KindSet(u64);
 
 impl KindSet {
+    fn contains(self, kind: Kind) -> bool {
+        self.0 & (1 << kind as u32) != 0
+    }
+
     fn insert(&mut self, kind: Kind) {
         self.0 |= 1 << kind as u32;
     }
@@ -84,12 +90,17 @@ impl KindSet {
 
 const _: () = assert!(Kind::ALL.len() <= u64::BITS as usize);
 
+#[derive(Clone, Copy)]
+enum Override {
+    Roles(KindSet),
+    Suppressed,
+}
+
 pub(super) struct Projection<'a> {
     source: &'a str,
     tokens: &'a [Token],
-    overrides: HashMap<TextRange, KindSet>,
-    suppressed: HashSet<TextRange>,
-    string_ranges: HashMap<TextSize, TextRange>,
+    overrides: HashMap<TextRange, Override>,
+    enclosures: HashMap<TextSize, TextRange>,
 }
 
 impl Projection<'_> {
@@ -98,17 +109,23 @@ impl Projection<'_> {
             source,
             tokens,
             overrides,
-            suppressed,
-            string_ranges,
+            enclosures,
         } = self;
         let mut captures = Vec::new();
+        let mut string_end = TextSize::default();
         for (i, &token) in tokens.iter().enumerate() {
             let range = token.range();
             // Emit enclosing captures before the first token they cover.
             match token.kind() {
                 TokenKind::FStringStart | TokenKind::TStringStart => {
-                    if let Some(&string) = string_ranges.get(&range.start()) {
+                    if let Some(&string) = enclosures.get(&range.start()) {
                         push(&mut captures, string, Kind::String);
+                        string_end = string_end.max(string.end());
+                    }
+                }
+                TokenKind::Lbrace => {
+                    if let Some(&field) = enclosures.get(&range.start()) {
+                        push(&mut captures, field, Kind::Embedded);
                     }
                 }
                 TokenKind::Is | TokenKind::Not => {
@@ -132,23 +149,40 @@ impl Projection<'_> {
                 }
                 _ => {}
             }
-            if suppressed.contains(&range) {
-                continue;
-            }
-            let mut roles = overrides.get(&range).copied().unwrap_or_default();
+            let mut roles = match overrides.get(&range) {
+                Some(Override::Suppressed) => continue,
+                Some(Override::Roles(roles)) => *roles,
+                None => KindSet::default(),
+            };
             let lexical = lexical_kind(
                 token.kind(),
                 source.get(range_to_usize(range)).unwrap_or(""),
             );
             if let Some(kind) = lexical {
-                if token.kind() == TokenKind::Identifier {
-                    roles.insert(Kind::Variable);
-                    if matches!(kind, Kind::Constant | Kind::BuiltinClass) {
-                        roles.insert(Kind::Class);
+                match token.kind() {
+                    TokenKind::Identifier => {
+                        roles.insert(Kind::Variable);
+                        if matches!(kind, Kind::Constant | Kind::BuiltinClass) {
+                            roles.insert(Kind::Class);
+                        }
+                        roles.insert(kind);
                     }
-                    roles.insert(kind);
-                } else {
-                    push(&mut captures, range, kind);
+                    TokenKind::At if roles.contains(Kind::Decorator) => {}
+                    // Ruff splits interpolated strings into lexical fragments.
+                    // Keep them as a fallback only when recovery lost the AST.
+                    TokenKind::FStringStart
+                    | TokenKind::FStringMiddle
+                    | TokenKind::FStringEnd
+                    | TokenKind::TStringStart
+                    | TokenKind::TStringMiddle
+                    | TokenKind::TStringEnd
+                        if range.end() <= string_end => {}
+                    _ => {
+                        if kind == Kind::DefinitionKeyword {
+                            push(&mut captures, range, Kind::Keyword);
+                        }
+                        push(&mut captures, range, kind);
+                    }
                 }
             }
             for role in roles.iter() {
@@ -451,9 +485,8 @@ fn special_attribute(name: &str) -> bool {
 pub(super) struct Collector<'a> {
     source: &'a str,
     tokens: &'a [Token],
-    overrides: HashMap<TextRange, KindSet>,
-    suppressed: HashSet<TextRange>,
-    string_ranges: HashMap<TextSize, TextRange>,
+    overrides: HashMap<TextRange, Override>,
+    enclosures: HashMap<TextSize, TextRange>,
     annotation_depth: usize,
 }
 
@@ -465,8 +498,7 @@ impl<'a> Collector<'a> {
             source,
             tokens,
             overrides: HashMap::new(),
-            suppressed: HashSet::new(),
-            string_ranges: HashMap::new(),
+            enclosures: HashMap::new(),
             annotation_depth: 0,
         };
         if let Some(module) = module {
@@ -480,16 +512,14 @@ impl<'a> Collector<'a> {
             source,
             tokens,
             overrides,
-            suppressed,
-            string_ranges,
+            enclosures,
             ..
         } = self;
         Projection {
             source,
             tokens,
             overrides,
-            suppressed,
-            string_ranges,
+            enclosures,
         }
     }
 
@@ -497,7 +527,17 @@ impl<'a> Collector<'a> {
         if range.is_empty() {
             return;
         }
-        self.overrides.entry(range).or_default().insert(kind);
+        let entry = self
+            .overrides
+            .entry(range)
+            .or_insert(Override::Roles(KindSet::default()));
+        if let Override::Roles(roles) = entry {
+            roles.insert(kind);
+        }
+    }
+
+    fn suppress(&mut self, range: TextRange) {
+        self.overrides.insert(range, Override::Suppressed);
     }
 
     fn string_statement(&mut self, stmt: &Stmt) -> bool {
@@ -560,20 +600,29 @@ impl crate::walk::Pass for Collector<'_> {
                         && parameter.default().is_none()
                         && parameter.annotation().is_none()
                         && matches!(name.as_str(), "self" | "cls");
-                    self.set(
-                        name.range(),
-                        if special {
-                            Kind::SpecialVariable
-                        } else {
-                            Kind::Parameter
-                        },
-                    );
+                    self.set(name.range(), Kind::Parameter);
+                    if special {
+                        self.set(name.range(), Kind::SpecialVariable);
+                    }
                 }
                 self.first_docstrings(&function.body);
             }
             Stmt::ClassDef(class) => {
                 self.set(class.name.range(), Kind::ClassDefinition);
                 self.first_docstrings(&class.body);
+                // The constructor capture belongs to the attribute docstring
+                // query and only matches an initializer documenting a field.
+                for stmt in &class.body {
+                    if let Stmt::FunctionDef(method) = stmt
+                        && method.name.as_str() == "__init__"
+                        && method.body.windows(2).any(|pair| {
+                            matches!(&pair[0], Stmt::Assign(_))
+                                && matches!(&pair[1], Stmt::Expr(expr) if expr.value.is_string_literal_expr())
+                        })
+                    {
+                        self.set(method.name.range(), Kind::Constructor);
+                    }
+                }
                 if let Some(arguments) = &class.arguments {
                     for arg in &arguments.args {
                         if let Expr::Name(name) = arg {
@@ -582,7 +631,17 @@ impl crate::walk::Pass for Collector<'_> {
                     }
                 }
             }
-            Stmt::TypeAlias(alias) => crate::walk::syntax_annotation(self, &alias.value),
+            Stmt::TypeAlias(alias) => {
+                self.set(alias.name.range(), Kind::Type);
+                crate::walk::syntax_annotation(self, &alias.value);
+            }
+            Stmt::ImportFrom(import) if import.level == 0 => {
+                if let Some(module) = &import.module
+                    && module.as_str() == "__future__"
+                {
+                    self.suppress(module.range());
+                }
+            }
             _ => {}
         }
     }
@@ -631,22 +690,16 @@ impl crate::walk::Pass for Collector<'_> {
                 }
             }
             Expr::Name(name) if self.annotation_depth != 0 => {
-                self.set(
-                    name.range(),
-                    if builtin_type(name.id.as_str()) {
-                        Kind::BuiltinType
-                    } else {
-                        Kind::Type
-                    },
-                );
+                self.set(name.range(), Kind::Type);
+                if builtin_type(name.id.as_str()) {
+                    self.set(name.range(), Kind::BuiltinType);
+                }
             }
             Expr::Attribute(attr) => {
-                let kind = if special_attribute(attr.attr.as_str()) {
-                    Kind::SpecialAttribute
-                } else {
-                    Kind::Property
-                };
-                self.set(attr.attr.range(), kind);
+                self.set(attr.attr.range(), Kind::Property);
+                if special_attribute(attr.attr.as_str()) {
+                    self.set(attr.attr.range(), Kind::SpecialAttribute);
+                }
                 if let Expr::Name(name) = attr.value.as_ref()
                     && matches!(name.id.as_str(), "self" | "cls")
                 {
@@ -681,16 +734,15 @@ impl crate::walk::Pass for Collector<'_> {
                 match call.func.as_ref() {
                     Expr::Name(name) => {
                         let text = name.id.as_str();
-                        let kind = if builtin_type(text) {
-                            Kind::BuiltinType
-                        } else if builtin_function(text) {
-                            Kind::BuiltinFunction
-                        } else if matches!(identifier_kind(text), Kind::Class | Kind::Constant) {
-                            Kind::ClassCall
-                        } else {
-                            Kind::FunctionCall
-                        };
-                        self.set(name.range(), kind);
+                        self.set(name.range(), Kind::FunctionCall);
+                        if builtin_type(text) {
+                            self.set(name.range(), Kind::BuiltinType);
+                        }
+                        if builtin_function(text) {
+                            self.set(name.range(), Kind::BuiltinFunction);
+                        } else if identifier_kind(text) != Kind::Variable {
+                            self.set(name.range(), Kind::ClassCall);
+                        }
                     }
                     Expr::Attribute(attr) => self.set(attr.attr.range(), Kind::MethodCall),
                     _ => {}
@@ -702,28 +754,39 @@ impl crate::walk::Pass for Collector<'_> {
 
     fn type_param(&mut self, parameter: &TypeParam) {
         self.set(parameter.name().range(), Kind::Type);
+        if let Some(default) = parameter.default() {
+            crate::walk::syntax_annotation(self, default);
+        }
+        if let TypeParam::TypeVar(var) = parameter
+            && let Some(Expr::Tuple(constraints)) = var.bound.as_deref()
+        {
+            for item in &constraints.elts {
+                if let Expr::Name(name) = item {
+                    self.set(name.range(), Kind::Type);
+                }
+            }
+        }
     }
 
     fn pattern(&mut self, pattern: &Pattern) {
         match pattern {
             Pattern::MatchAs(node) if node.pattern.is_none() && node.name.is_none() => {
-                self.suppressed.insert(node.range);
+                self.suppress(node.range);
             }
             Pattern::MatchStar(node) if node.name.is_none() && !node.range.is_empty() => {
                 let end = node.range.end();
-                self.suppressed
-                    .insert(TextRange::new(end - TextSize::new(1), end));
+                self.suppress(TextRange::new(end - TextSize::new(1), end));
             }
             _ => {}
         }
     }
 
     fn f_string(&mut self, string: &FString) {
-        self.string_ranges.insert(string.start(), string.range());
+        self.enclosures.insert(string.start(), string.range());
     }
 
     fn t_string(&mut self, string: &TString) {
-        self.string_ranges.insert(string.start(), string.range());
+        self.enclosures.insert(string.start(), string.range());
     }
 
     fn interpolation(&mut self, element: &InterpolatedStringElement) {
@@ -744,14 +807,26 @@ impl crate::walk::Pass for Collector<'_> {
                     if pair[0].kind() == TokenKind::Exclamation
                         && pair[1].kind() == TokenKind::Identifier
                     {
-                        self.suppressed.insert(pair[1].range());
+                        self.suppress(pair[1].range());
                         break;
                     }
                 }
             }
+            // Nested fields in format specifiers use ordinary bracket captures.
+            if let Some(spec) = &interpolation.format_spec {
+                for nested in &spec.elements {
+                    if let InterpolatedStringElement::Interpolation(field) = nested {
+                        self.suppress(field.range);
+                    }
+                }
+            }
+            if matches!(self.overrides.get(&range), Some(Override::Suppressed)) {
+                return;
+            }
             let start = u32::from(range.start()) as usize;
             let end = u32::from(range.end()) as usize;
             if self.source.as_bytes().get(start) == Some(&b'{') {
+                self.enclosures.insert(range.start(), range);
                 self.set(
                     TextRange::new(range.start(), range.start() + TextSize::new(1)),
                     Kind::SpecialPunctuation,

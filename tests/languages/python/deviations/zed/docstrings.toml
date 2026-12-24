@@ -1,16 +1,16 @@
-kind = "pending"
-reason = "Check why documentation strings lose the dedicated string.doc capture and whether the public role should be restored."
+kind = "upstream-issue"
+reason = "Overlapping query patterns emit duplicate string.doc captures for the same literal. Keep a single documentation capture."
 
 [[cases]]
 input = "bindings/queue.py"
 changes = [
   "-2 0..45 string.doc",
   "-82 479..533 string.doc",
-  "-98 575..629 string.doc",
-  "-115 672..719 string.doc",
-  "-123 739..851 string.doc",
+  "-99 575..629 string.doc",
+  "-114 672..719 string.doc",
+  "-124 739..851 string.doc",
   "-1167 10192..10354 string.doc",
-  "-1267 10612..10684 string.doc",
+  "-1268 10612..10684 string.doc",
   "-1365 10934..11029 string.doc",
 ]
 
@@ -53,7 +53,7 @@ changes = [
 [[cases]]
 input = "expressions/definitions.py"
 changes = [
-  "-48 165..207 string.doc",
+  "-49 165..207 string.doc",
 ]
 
 [[cases]]
@@ -65,14 +65,14 @@ changes = [
 [[cases]]
 input = "identifiers/contexts.py"
 changes = [
-  "-27 101..129 string.doc",
-  "-34 150..180 string.doc",
-  "-66 270..296 string.doc",
+  "-28 101..129 string.doc",
+  "-33 150..180 string.doc",
+  "-65 270..296 string.doc",
 ]
 
 [[cases]]
 input = "identifiers/fixture.py"
 changes = [
   "-2 0..80 string.doc",
-  "-105 376..403 string.doc",
+  "-106 376..403 string.doc",
 ]

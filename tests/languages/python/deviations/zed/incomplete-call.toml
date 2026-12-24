@@ -1,0 +1,11 @@
+kind = "improvement"
+reason = "Preserve call and keyword argument roles while typing an unterminated string and keep the unfinished value styled as a string."
+
+[[cases]]
+input = "expressions/recovery-call.py"
+changes = [
+  "+4 62..69 function.call",
+  "+9 86..90 function.kwargs",
+  "+11 91..102 string",
+  "-9 92..102 variable",
+]
