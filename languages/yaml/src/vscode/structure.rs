@@ -27,8 +27,6 @@ pub(super) enum SyntaxEvent {
     BlockHeader,
     Scalar(Scalar),
     BlockBody(BlockBody),
-    LineBreak,
-    Whitespace,
     FlowEntry,
     Comment,
     KeyProperty,
@@ -83,6 +81,7 @@ pub(super) struct Structure {
     trailing_trivia: Option<ByteRange>,
     pending_indent: Option<usize>,
     pending_mapping: Option<usize>, // Frame index of a delayed block mapping.
+    sequence_margin: u32,
     builder: Builder,
     indent_columns: Vec<IndentColumn>,
     indent_stack: Vec<&'static str>,
@@ -125,6 +124,86 @@ impl Structure {
     fn close(&mut self, id: usize, end: u32) {
         let range = &mut self.layers[id].range;
         range.end = end.max(range.start);
+    }
+
+    pub(super) fn misplaced_entry(&mut self, source: &str, range: ByteRange) -> bool {
+        self.sequence_margin = 0;
+        let column = range.start.saturating_sub(self.line_start);
+        if self
+            .frames
+            .last()
+            .is_none_or(|frame| column >= frame.column)
+        {
+            return false;
+        }
+        self.settle_indent(source, range.start, false);
+        self.layer(
+            range.start,
+            range.end,
+            scopes!("invalid.illegal.expected-indentation.yaml"),
+        );
+        true
+    }
+
+    // The parser can merge subsequent, correctly aligned items into the
+    // same scalar. Hand their values back to the normal token projection.
+    #[cold]
+    pub(super) fn continuation(
+        &mut self,
+        source: &str,
+        start: u32,
+        end: u32,
+        mut emit: impl FnMut(ByteRange, Context),
+    ) {
+        let text = &source[start as usize..end as usize];
+        let column = self.frames.last().expect("open sequence").column;
+        let mut at = start;
+        for offset in line_breaks(text).chain([text.len()]) {
+            let stop = start + offset as u32;
+            if at != start {
+                self.line_start = at;
+                at = self.line_prefix(source, at, stop);
+            }
+            let line = &source[at as usize..stop as usize];
+            if at - self.line_start == column
+                && matches!(line.as_bytes(), [b'-'] | [b'-', b' ' | b'\t', ..])
+            {
+                self.layer(
+                    at,
+                    at + 1,
+                    scopes!("punctuation.definition.block.sequence.item.yaml"),
+                );
+                let value = line[1..].trim_start_matches([' ', '\t']);
+                let begin = stop - value.len() as u32;
+                self.whitespace(source, at + 1, begin);
+                if begin < stop {
+                    emit((begin..stop).into(), self.context());
+                }
+            } else if at < stop {
+                self.plain_line(line, at, stop);
+            }
+            at = stop.saturating_add(1);
+        }
+    }
+
+    fn plain_line(&mut self, line: &str, at: u32, stop: u32) {
+        self.layer(at, stop, scopes!("string.unquoted.plain.out.yaml"));
+        let content = line.trim_start_matches([' ', '\t']);
+        self.layer(
+            at,
+            stop - content.len() as u32,
+            scopes!("punctuation.whitespace.separator.yaml"),
+        );
+        for (i, _) in line.match_indices(':') {
+            if line[i + 1..].starts_with([' ', '\t']) || i + 1 == line.len() {
+                let colon = at + i as u32;
+                self.layer(
+                    colon,
+                    colon + 1,
+                    scopes!("invalid.illegal.multiline-key.yaml"),
+                );
+            }
+        }
     }
 
     // Properties at the block mapping's column can be emitted before the
@@ -245,6 +324,7 @@ impl Structure {
         }
     }
 
+    #[inline]
     fn whitespace(&mut self, source: &str, start: u32, end: u32) {
         let parent = self.frames.last();
         if start != self.line_start {
@@ -556,16 +636,47 @@ impl Structure {
         self.directives = Some(self.open(start, scopes));
     }
 
-    pub(super) fn visit(
-        &mut self,
-        source: &str,
-        kind: SyntaxEvent,
-        start: u32,
-        end: u32,
-        is_key: bool,
-    ) {
-        let before_mapping = self.before_mapping(start);
+    // Uncovered whitespace has no token; consume it before applying the next
+    // parser event so ownership remains with the currently open scopes.
+    pub(super) fn gap(&mut self, source: &str, mut cursor: u32, end: u32) {
+        let bytes = source.as_bytes();
+        while cursor < end {
+            let start = cursor;
+            cursor += 1;
+            match bytes[start as usize] {
+                byte @ (b'\r' | b'\n') => {
+                    if byte == b'\r' && cursor < end && bytes[cursor as usize] == b'\n' {
+                        cursor += 1;
+                    }
+                    self.before_transition(source, start, false);
+                    self.sequence_margin = 0;
+                    self.reserved_word = None;
+                    self.pending_indent = None;
+                    self.line_start = cursor;
+                }
+                b' ' | b'\t' => {
+                    while cursor < end && matches!(bytes[cursor as usize], b' ' | b'\t') {
+                        cursor += 1;
+                    }
+                    self.before_transition(source, start, false);
+                    self.whitespace(source, start, cursor);
+                }
+                _ => {}
+            }
+        }
+    }
 
+    #[inline]
+    fn before_transition(&mut self, source: &str, start: u32, is_key: bool) -> bool {
+        self.is_key = is_key;
+        if self.pending_mapping.is_none() && self.pending_indent.is_none() {
+            return false;
+        }
+        self.resolve_prefix(source, start)
+    }
+
+    fn resolve_prefix(&mut self, source: &str, start: u32) -> bool {
+        let before_mapping = self.before_mapping(start);
         // Token-only markers and node properties can pass without an
         // event. Resolve their prefix before the next transition when
         // it reaches the current block's column.
@@ -580,7 +691,19 @@ impl Structure {
                 self.settle_indent(source, indent.end, false);
             }
         }
-        self.is_key = is_key;
+        before_mapping
+    }
+
+    pub(super) fn visit(
+        &mut self,
+        source: &str,
+        kind: SyntaxEvent,
+        start: u32,
+        end: u32,
+        is_key: bool,
+    ) {
+        let before_mapping = self.before_transition(source, start, is_key);
+        let margin = std::mem::take(&mut self.sequence_margin);
         if is_key {
             // An empty explicit key has no scalar event. Once its value has
             // started, a key on the same frame begins a new pair.
@@ -686,6 +809,13 @@ impl Structure {
                 if !flow {
                     self.remember_indent(layer, mapping);
                 }
+                let mut column = start.saturating_sub(self.line_start);
+                // A dedent to an existing sequence resumes that frame. If
+                // the parser opens a new sequence instead, the dash fell
+                // between levels. TextMate keeps the previous margin.
+                if !flow && !mapping {
+                    column = column.max(margin);
+                }
                 self.frames.push(Frame {
                     layer,
                     value: None,
@@ -695,7 +825,7 @@ impl Structure {
                     explicit_block_value: false,
                     flow,
                     mapping,
-                    column: start.saturating_sub(self.line_start),
+                    column,
                 });
                 if let Some(prefix) = prefix {
                     self.write_block_columns(prefix, start - prefix, self.frames.len() - 1);
@@ -714,6 +844,9 @@ impl Structure {
                 };
                 self.end_pair(pair_end);
                 if let Some(frame) = self.frames.pop() {
+                    if !frame.flow && !frame.mapping {
+                        self.sequence_margin = frame.column;
+                    }
                     let scope_end = if frame.flow {
                         end
                     } else {
@@ -797,12 +930,6 @@ impl Structure {
                     }
                 }
             }
-            SyntaxEvent::LineBreak => {
-                self.reserved_word = None;
-                self.pending_indent = None;
-                self.line_start = end;
-            }
-            SyntaxEvent::Whitespace => self.whitespace(source, start, end),
             SyntaxEvent::FlowEntry => {
                 self.end_pair(start);
             }
@@ -810,12 +937,7 @@ impl Structure {
         }
         // Zero-width collection transitions at this offset belong to the
         // following token, whereas the whitespace was emitted before them.
-        if end > start
-            && !matches!(
-                kind,
-                SyntaxEvent::Whitespace | SyntaxEvent::LineBreak | SyntaxEvent::Comment
-            )
-        {
+        if end > start && !matches!(kind, SyntaxEvent::Comment) {
             self.settle_indent(
                 source,
                 start,

@@ -1,9 +1,0 @@
-kind = "pending"
-reason = "Check whether a misindented list marker should receive the invalid indentation scope and where the sequence scope ends."
-
-[[cases]]
-input = "recovery/indentation.yaml"
-changes = [
-  "18..19 source.yaml meta.stream.yaml meta.document.yaml meta.mapping.yaml meta.map.value.yaml meta.block.sequence.yaml invalid.illegal.expected-indentation.yaml -> source.yaml meta.stream.yaml meta.document.yaml meta.mapping.yaml meta.map.value.yaml meta.block.sequence.yaml punctuation.definition.block.sequence.item.yaml",
-  "19..20 source.yaml meta.stream.yaml meta.document.yaml meta.mapping.yaml meta.map.value.yaml meta.block.sequence.yaml string.unquoted.plain.out.yaml punctuation.whitespace.separator.yaml -> source.yaml meta.stream.yaml meta.document.yaml meta.mapping.yaml meta.map.value.yaml meta.block.sequence.yaml punctuation.whitespace.separator.yaml",
-]

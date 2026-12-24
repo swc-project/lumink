@@ -44,38 +44,11 @@ struct Writer<'a> {
     structure: Structure,
     cursor: u32,
     document: bool,
+    continuation_depth: Option<usize>,
     facts: Vec<(Kind, ByteRange, Context)>,
 }
 
 impl Writer<'_> {
-    // Uncovered whitespace has no token; consume it before applying the next
-    // parser event so ownership remains with the currently open scopes.
-    fn gap(&mut self, end: u32) {
-        let mut cursor = self.cursor;
-        let bytes = self.source.as_bytes();
-        while cursor < end {
-            let start = cursor;
-            cursor += 1;
-            let event = match bytes[start as usize] {
-                byte @ (b'\r' | b'\n') => {
-                    if byte == b'\r' && cursor < end && bytes[cursor as usize] == b'\n' {
-                        cursor += 1;
-                    }
-                    SyntaxEvent::LineBreak
-                }
-                b' ' | b'\t' => {
-                    while cursor < end && matches!(bytes[cursor as usize], b' ' | b'\t') {
-                        cursor += 1;
-                    }
-                    SyntaxEvent::Whitespace
-                }
-                _ => continue,
-            };
-            self.structure
-                .visit(self.source, event, start, cursor, false);
-        }
-    }
-
     fn begin(&mut self, at: u32) {
         if !self.document {
             self.structure
@@ -91,14 +64,57 @@ impl Writer<'_> {
             self.document = false;
         }
     }
+
+    // After a misplaced dash the grammar stays in a plain scalar, even
+    // when the parser opens a compact mapping or sequence on that line.
+    #[cold]
+    fn continuation(&mut self, event: &Event, mut depth: usize) -> bool {
+        match event.kind {
+            EventKind::CollectionStart { .. } => depth += 1,
+            EventKind::CollectionEnd if depth > 0 => depth -= 1,
+            EventKind::SequenceEntry | EventKind::CollectionEnd | EventKind::Comment
+                if depth == 0 =>
+            {
+                self.continuation_depth = None;
+                let text = &self.source[self.cursor as usize..event.span.start as usize];
+                let mut len = text.trim_end_matches([' ', '\t', '\r', '\n']).len();
+                if len == 0 && event.kind != EventKind::Comment {
+                    len = text.find(['\r', '\n']).unwrap_or(text.len());
+                }
+                let end = self.cursor + len as u32;
+                self.structure
+                    .continuation(self.source, self.cursor, end, |range, context| {
+                        let kind = token::plain_scalar(&self.source[indices(range)]);
+                        self.facts.push((kind, range, context));
+                    });
+                self.cursor = end;
+                return false;
+            }
+            _ => {}
+        }
+        self.continuation_depth = Some(depth);
+        true
+    }
 }
 
 impl Sink for Writer<'_> {
     fn event(&mut self, event: Event) {
         let start = event.span.start;
         let end = event.span.end;
-        self.gap(start);
+        if let Some(depth) = self.continuation_depth
+            && self.continuation(&event, depth)
+        {
+            return;
+        }
+        if self.cursor < start {
+            self.structure.gap(self.source, self.cursor, start);
+        }
+        self.cursor = end;
         match event.kind {
+            EventKind::SequenceEntry if self.structure.misplaced_entry(self.source, event.span) => {
+                self.continuation_depth = Some(0);
+                return;
+            }
             EventKind::DocumentStart => {
                 self.end(start);
                 self.begin(start);
@@ -124,7 +140,6 @@ impl Sink for Writer<'_> {
             }
             self.facts.push((kind, event.span, context));
         }
-        self.cursor = end;
     }
 }
 
@@ -167,7 +182,7 @@ pub(super) fn project(source: &str) -> Result<VscodeSyntax, InvalidOutput> {
         ..Writer::default()
     };
     parser::parse_with(source, &mut writer);
-    writer.gap(size);
+    writer.structure.gap(source, writer.cursor, size);
     writer.end(size);
     writer
         .structure
