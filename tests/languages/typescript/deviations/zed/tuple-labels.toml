@@ -1,0 +1,41 @@
+kind = "improvement"
+reason = "Use the label role for named tuple elements so themes can distinguish them from function parameters."
+
+[[cases]]
+input = "contexts/type-labels.ts"
+changes = [
+  "+4 14..17 label",
+  "-5 14..17 variable",
+  "-6 14..17 variable.parameter",
+  "+10 27..32 label",
+  "-12 27..32 variable",
+  "-13 27..32 variable.parameter",
+  "+19 46..50 label",
+  "-22 46..50 variable",
+  "-23 46..50 variable.parameter",
+]
+
+[[cases]]
+input = "declarations/syntax-roles.ts"
+changes = [
+  "+16 48..51 label",
+  "-17 48..51 variable",
+  "-18 48..51 variable.parameter",
+  "+22 61..66 label",
+  "-24 61..66 variable",
+  "-25 61..66 variable.parameter",
+  "+34 93..98 label",
+  "-38 93..98 variable",
+  "-39 93..98 variable.parameter",
+]
+
+[[cases]]
+input = "expressions/structure.ts"
+changes = [
+  "+72 154..158 label",
+  "-74 154..158 variable",
+  "-75 154..158 variable.parameter",
+  "+78 163..168 label",
+  "-81 163..168 variable",
+  "-82 163..168 variable.parameter",
+]

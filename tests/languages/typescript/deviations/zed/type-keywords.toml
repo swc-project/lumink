@@ -1,0 +1,20 @@
+kind = "improvement"
+reason = "Highlight asserts in type predicates, require in import aliases and this in type constraints so their keyword and receiver roles stay visible."
+
+[[cases]]
+input = "upstream/assertionFunctionsCanNarrowByDiscriminant.ts"
+changes = [
+  "+69 240..247 keyword",
+]
+
+[[cases]]
+input = "upstream/declFileImportedTypeUseInTypeArgPosition.ts"
+changes = [
+  "+29 155..162 keyword",
+]
+
+[[cases]]
+input = "upstream/thisTypeAsConstraint.ts"
+changes = [
+  "+12 50..54 variable.special",
+]

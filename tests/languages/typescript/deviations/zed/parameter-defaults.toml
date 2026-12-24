@@ -1,0 +1,15 @@
+kind = "upstream-issue"
+reason = "Zed marks names in default values as parameters, including callees and references to other bindings."
+
+[[cases]]
+input = "contexts/syntax-context.ts"
+changes = [
+  "-29 79..83 variable.parameter",
+  "-39 101..109 variable.parameter",
+]
+
+[[cases]]
+input = "resolution/highlight-evidence.ts"
+changes = [
+  "-117 349..362 variable.parameter",
+]

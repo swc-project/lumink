@@ -1,0 +1,14 @@
+kind = "upstream-issue"
+reason = "TextMate labels the assignment target or property as a function when a parenthesized value starts on the next line, even without an arrow."
+
+[[cases]]
+input = "upstream/material-ui/Autocomplete.jsx"
+changes = [
+  "23541..23553 source.js.jsx meta.var.expr.js.jsx meta.function.expression.js.jsx meta.block.js.jsx meta.tag.without-attributes.js.jsx meta.jsx.children.js.jsx meta.tag.js.jsx meta.jsx.children.js.jsx meta.embedded.expression.js.jsx meta.objectliteral.js.jsx meta.object.member.js.jsx meta.objectliteral.js.jsx meta.object.member.js.jsx meta.objectliteral.js.jsx meta.object.member.js.jsx meta.objectliteral.js.jsx meta.object.member.js.jsx meta.object-literal.key.js.jsx entity.name.function.js.jsx -> source.js.jsx meta.var.expr.js.jsx meta.function.expression.js.jsx meta.block.js.jsx meta.tag.without-attributes.js.jsx meta.jsx.children.js.jsx meta.tag.js.jsx meta.jsx.children.js.jsx meta.embedded.expression.js.jsx meta.objectliteral.js.jsx meta.object.member.js.jsx meta.objectliteral.js.jsx meta.object.member.js.jsx meta.objectliteral.js.jsx meta.object.member.js.jsx meta.objectliteral.js.jsx meta.object.member.js.jsx meta.object-literal.key.js.jsx",
+]
+
+[[cases]]
+input = "upstream/prettier/get-file-info.js"
+changes = [
+  "1888..1895 source.js meta.function.js meta.block.js entity.name.function.js -> source.js meta.function.js meta.block.js variable.other.readwrite.js",
+]

@@ -1,8 +1,0 @@
-kind = "pending"
-reason = "Check why debugger receives a modifier scope even when it starts a debugger statement."
-
-[[cases]]
-input = "variants/step.js"
-changes = [
-  "129..137 source.js meta.function.js meta.block.js meta.block.js keyword.other.debugger.js -> source.js meta.function.js meta.block.js meta.block.js storage.modifier.js",
-]

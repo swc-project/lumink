@@ -103,6 +103,12 @@ impl Plan {
             let start = source[..span.start as usize]
                 .rfind(['\n', '\r'])
                 .map_or(0, |index| index + 1);
+            if start == span.start as usize
+                && text.starts_with("///")
+                && self.directive(source, span).is_some()
+            {
+                return;
+            }
             if source[start..span.start as usize]
                 .bytes()
                 .all(|byte| matches!(byte, b' ' | b'\t'))
@@ -129,13 +135,25 @@ impl Plan {
             ),
             marker,
         );
+        if doc {
+            let body = &text[3..];
+            self.docblock(body.strip_suffix("*/").unwrap_or(body), span.start + 3);
+        }
         if block && text.ends_with("*/") {
             self.token(Span::new(span.end - 2, span.end), marker);
         }
     }
 
     pub(super) fn token(&mut self, span: Span, scopes: Scopes) {
-        let scopes = scopes.select(self.profile);
+        self.project(span, scopes.select(self.profile));
+    }
+
+    pub(super) fn embedded(&mut self, span: Span) {
+        self.project(span, scopes!("source.embedded.ts").typescript);
+    }
+
+    #[inline]
+    fn project(&mut self, span: Span, scopes: Sequence) {
         if scopes.is_empty() {
             return;
         }

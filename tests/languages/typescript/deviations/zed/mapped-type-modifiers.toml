@@ -4,19 +4,27 @@ reason = "Highlight the sign, optional marker and type separator separately so t
 [[cases]]
 input = "contexts/type-labels.ts"
 changes = [
-  "+34 99..100 punctuation.special",
-  "+35 100..101 punctuation.special",
-  "+57 147..148 operator",
-  "+58 148..149 punctuation.special",
-  "+59 149..150 punctuation.special",
-  "+79 193..194 operator",
-  "+80 194..195 punctuation.special",
-  "+81 195..196 punctuation.special",
+  "+43 99..100 punctuation.delimiter",
+  "+44 99..100 punctuation.special",
+  "+45 100..101 punctuation.delimiter",
+  "+46 100..101 punctuation.special",
+  "+70 147..148 operator",
+  "+71 148..149 punctuation.delimiter",
+  "+72 148..149 punctuation.special",
+  "+73 149..150 punctuation.delimiter",
+  "+74 149..150 punctuation.special",
+  "+96 193..194 operator",
+  "+97 194..195 punctuation.delimiter",
+  "+98 194..195 punctuation.special",
+  "+99 195..196 punctuation.delimiter",
+  "+100 195..196 punctuation.special",
 ]
 
 [[cases]]
 input = "library/library-sequences.ts"
 changes = [
-  "+596 1963..1964 punctuation.special",
-  "+597 1964..1965 punctuation.special",
+  "+756 1963..1964 punctuation.delimiter",
+  "+757 1963..1964 punctuation.special",
+  "+758 1964..1965 punctuation.delimiter",
+  "+759 1964..1965 punctuation.special",
 ]

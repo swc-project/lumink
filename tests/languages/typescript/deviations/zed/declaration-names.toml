@@ -1,0 +1,70 @@
+kind = "improvement"
+reason = "Keep function and class colors consistent across overloads, ambient declarations, generators, abstract classes and named class expressions."
+
+[[cases]]
+input = "library/library-projections.ts"
+changes = [
+  "+83 279..286 function",
+]
+
+[[cases]]
+input = "resolution/callables.ts"
+changes = [
+  "+43 129..136 type.class",
+]
+
+[[cases]]
+input = "resolution/generic-call-inference.ts"
+changes = [
+  "+23 83..91 function",
+]
+
+[[cases]]
+input = "resolution/highlight-evidence.ts"
+changes = [
+  "+317 1094..1102 function",
+  "+333 1140..1148 function",
+]
+
+[[cases]]
+input = "resolution/modifiers.ts"
+changes = [
+  "+3 15..27 type.class",
+]
+
+[[cases]]
+input = "resolution/remaining-evidence.ts"
+changes = [
+  "+282 781..786 function",
+  "+293 816..825 function",
+]
+
+[[cases]]
+input = "resolution/type-name-spaces.ts"
+changes = [
+  "+30 123..130 function",
+]
+
+[[cases]]
+input = "upstream/assertionFunctionsCanNarrowByDiscriminant.ts"
+changes = [
+  "+47 203..214 function",
+]
+
+[[cases]]
+input = "upstream/generatorTypeCheck31.ts"
+changes = [
+  "+5 45..47 function",
+]
+
+[[cases]]
+input = "upstream/jsxInExtendsClause.tsx"
+changes = [
+  "+48 229..249 function",
+]
+
+[[cases]]
+input = "variants/async-lines.js"
+changes = [
+  "+5 23..32 function",
+]

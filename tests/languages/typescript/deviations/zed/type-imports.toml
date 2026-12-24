@@ -1,0 +1,15 @@
+kind = "improvement"
+reason = "Highlight explicitly type-only imports in TSX as types, just as in TypeScript."
+
+[[cases]]
+input = "upstream/bun/bun-error/index.tsx"
+changes = [
+  "+4 14..17 type",
+  "+49 265..289 type",
+  "+53 298..309 type",
+  "+56 313..328 type",
+  "+60 337..345 type",
+  "+64 354..361 type",
+  "+68 370..380 type",
+  "+72 389..399 type",
+]

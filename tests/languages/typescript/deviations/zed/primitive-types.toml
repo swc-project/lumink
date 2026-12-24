@@ -1,0 +1,32 @@
+kind = "improvement"
+reason = "Highlight bigint as a built-in type and give null and undefined in TSX type positions the same type color as in TypeScript."
+
+[[cases]]
+input = "contexts/syntax-context.ts"
+changes = [
+  "+9 35..41 type.builtin",
+  "-11 35..41 type",
+  "-12 35..41 type",
+]
+
+[[cases]]
+input = "inference/semantic-styles.ts"
+changes = [
+  "+110 275..281 type.builtin",
+  "-110 275..281 type",
+]
+
+[[cases]]
+input = "upstream/bun/bun-error/index.tsx"
+changes = [
+  "+1975 8041..8045 type.builtin",
+  "+6488 27007..27011 type.builtin",
+]
+
+[[cases]]
+input = "upstream/bun/bun-framework-react/client.tsx"
+changes = [
+  "+85 837..841 type.builtin",
+  "+109 902..911 type.builtin",
+  "+264 2323..2332 type.builtin",
+]

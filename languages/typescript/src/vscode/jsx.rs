@@ -1,7 +1,6 @@
 //! Structural JSX tags, attributes and expression contexts.
 use super::{Collector, scopes};
-use swc_next_ecma_ast::{GetSpan, NodeKindData, Span};
-use swc_next_ecma_parser::TokenTag;
+use swc_next_ecma_ast::{GetSpan, JsxElementName, NodeKindData, Span};
 
 impl Collector<'_, '_> {
     pub(super) fn jsx(&mut self, node: NodeKindData) {
@@ -9,7 +8,13 @@ impl Collector<'_, '_> {
         let ast = self.ast;
         match node {
             N::JsxElement(node) => {
-                self.plan.add(node.span(ast), scopes!("meta.tag.ts"));
+                let opening = node.opening_element(ast);
+                let context = if opening.name(ast).span(ast).end + 1 == opening.span(ast).end {
+                    scopes!("meta.tag.without-attributes.ts")
+                } else {
+                    scopes!("meta.tag.ts")
+                };
+                self.plan.add(node.span(ast), context);
                 if let Some(closing) = node.closing_element(ast) {
                     self.plan.after_prefix(
                         Span::new(
@@ -35,23 +40,36 @@ impl Collector<'_, '_> {
             N::JsxOpeningElement(node) => {
                 self.jsx_tag(
                     node.span(ast),
-                    node.name(ast).span(ast),
+                    node.name(ast),
                     false,
                     node.self_closing(ast),
                 );
             }
             N::JsxClosingElement(node) => {
-                self.jsx_tag(node.span(ast), node.name(ast).span(ast), true, false);
+                self.jsx_tag(node.span(ast), node.name(ast), true, false);
             }
             N::JsxAttribute(node) => {
-                let name = node.name(ast).span(ast);
-                self.name(name, scopes!("entity.other.attribute-name.ts"));
-                if let Some(token) = self
-                    .index
-                    .after(name.end)
-                    .filter(|t| t.tag() == TokenTag::Assign)
+                let attribute = node.name(ast);
+                let name = attribute.span(ast);
+                if attribute.is_jsx_namespaced_name(ast)
+                    && let Some(offset) =
+                        ast.source()[name.start as usize..name.end as usize].find(':')
                 {
-                    self.name(token.span(), scopes!("keyword.operator.assignment.ts"));
+                    let colon = name.start + offset as u32;
+                    self.name(
+                        Span::new(name.start, colon),
+                        scopes!("entity.other.attribute-name.namespace.ts"),
+                    );
+                    self.name(
+                        Span::new(colon, colon + 1),
+                        scopes!("punctuation.separator.namespace.ts"),
+                    );
+                    self.name(
+                        Span::new(colon + 1, name.end),
+                        scopes!("entity.other.attribute-name.ts"),
+                    );
+                } else {
+                    self.name(name, scopes!("entity.other.attribute-name.ts"));
                 }
                 self.jsx_string = node.value(ast).map(|value| value.span(ast)).filter(|span| {
                     matches!(
@@ -111,11 +129,14 @@ impl Collector<'_, '_> {
         }
     }
 
-    fn jsx_tag(&mut self, span: Span, name: Span, closing: bool, self_closing: bool) {
+    fn jsx_tag(&mut self, span: Span, tag: JsxElementName, closing: bool, self_closing: bool) {
         self.jsx_delimiters(span, closing, self_closing);
         let ast = self.ast;
+        let name = tag.span(ast);
         let text = &ast.source()[name.start as usize..name.end as usize];
-        if let Some(colon) = text.find(':') {
+        if tag.is_jsx_namespaced_name(ast)
+            && let Some(colon) = text.find(':')
+        {
             let colon = name.start + colon as u32;
             self.plan.add(
                 Span::new(name.start, colon),
@@ -128,21 +149,16 @@ impl Collector<'_, '_> {
             self.name(Span::new(colon, colon + 1), scopes!());
             self.plan.add(
                 Span::new(colon + 1, name.end),
-                scopes!("entity.name.tag.ts"),
+                tag_name(&ast.source()[colon as usize + 1..name.end as usize]),
             );
         } else {
             // TextMate owns a dotted component name as one leaf, including dots.
-            self.plan.add(
-                name,
-                if text.as_bytes().first().is_some_and(u8::is_ascii_uppercase) {
-                    scopes!("entity.name.tag.ts", "support.class.component.ts")
-                } else {
-                    scopes!("entity.name.tag.ts")
-                },
-            );
-            for (offset, _) in text.match_indices('.') {
-                let start = name.start + offset as u32;
-                self.name(Span::new(start, start + 1), scopes!());
+            self.plan.add(name, tag_name(text));
+            if tag.is_jsx_member_expression(ast) {
+                for (offset, _) in text.match_indices('.') {
+                    let start = name.start + offset as u32;
+                    self.name(Span::new(start, start + 1), scopes!());
+                }
             }
         }
         let suffix = if self_closing { 2 } else { 1 };
@@ -152,6 +168,17 @@ impl Collector<'_, '_> {
                 scopes!("meta.tag.attributes.ts"),
             );
         }
+    }
+}
+
+fn tag_name(text: &str) -> super::Scopes {
+    if text
+        .bytes()
+        .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
+    {
+        scopes!("entity.name.tag.ts")
+    } else {
+        scopes!("entity.name.tag.ts", "support.class.component.ts")
     }
 }
 

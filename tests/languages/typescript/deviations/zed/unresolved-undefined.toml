@@ -1,0 +1,182 @@
+kind = "limitation"
+reason = "Syntax-only highlighting leaves undefined as a variable to avoid binding the whole program. Combined mode resolves the global."
+
+[[cases]]
+input = "inference/return-shapes.ts"
+changes = [
+  "syntax +95 254..263 variable",
+  "syntax -95 254..263 constant.builtin",
+]
+
+[[cases]]
+input = "resolution/generic-constraints.ts"
+changes = [
+  "syntax +173 631..640 variable",
+  "syntax -177 631..640 constant.builtin",
+  "syntax +237 873..882 variable",
+  "syntax -241 873..882 constant.builtin",
+]
+
+[[cases]]
+input = "resolution/remaining-evidence.ts"
+changes = [
+  "syntax +341 962..971 variable",
+  "syntax -344 962..971 constant.builtin",
+]
+
+[[cases]]
+input = "upstream/bun/_http_common.ts"
+changes = [
+  "syntax +793 3933..3942 variable",
+  "syntax -798 3933..3942 constant.builtin",
+  "syntax +1120 6381..6390 variable",
+  "syntax -1125 6381..6390 constant.builtin",
+  "syntax +1141 6470..6479 variable",
+  "syntax -1146 6470..6479 constant.builtin",
+  "syntax +1991 11482..11491 variable",
+  "syntax -1996 11482..11491 constant.builtin",
+]
+
+[[cases]]
+input = "upstream/bun/bun-error/index.tsx"
+changes = [
+  "syntax +7313 30446..30455 variable",
+  "syntax -7303 30446..30455 constant.builtin",
+]
+
+[[cases]]
+input = "upstream/bun/bun-framework-react/client.tsx"
+changes = [
+  "syntax +111 914..923 variable",
+  "syntax -109 914..923 constant.builtin",
+  "syntax +314 2641..2650 variable",
+  "syntax -311 2641..2650 constant.builtin",
+  "syntax +1737 11364..11373 variable",
+  "syntax -1735 11364..11373 constant.builtin",
+]
+
+[[cases]]
+input = "upstream/bun/dns.promises.ts"
+changes = [
+  "syntax +678 2946..2955 variable",
+  "syntax -680 2946..2955 constant.builtin",
+  "syntax +701 3056..3065 variable",
+  "syntax -703 3056..3065 constant.builtin",
+]
+
+[[cases]]
+input = "upstream/bun/fs.ts"
+changes = [
+  "syntax +376 2043..2052 variable",
+  "syntax -377 2043..2052 constant.builtin",
+  "syntax +447 2303..2312 variable",
+  "syntax -448 2303..2312 constant.builtin",
+  "syntax +531 2610..2619 variable",
+  "syntax -532 2610..2619 constant.builtin",
+  "syntax +601 2846..2855 variable",
+  "syntax -602 2846..2855 constant.builtin",
+  "syntax +669 3188..3197 variable",
+  "syntax -670 3188..3197 constant.builtin",
+  "syntax +1051 4628..4637 variable",
+  "syntax -1052 4628..4637 constant.builtin",
+  "syntax +1221 5257..5266 variable",
+  "syntax -1222 5257..5266 constant.builtin",
+  "syntax +1261 5426..5435 variable",
+  "syntax -1262 5426..5435 constant.builtin",
+  "syntax +1381 5899..5908 variable",
+  "syntax -1382 5899..5908 constant.builtin",
+  "syntax +1440 6138..6147 variable",
+  "syntax -1441 6138..6147 constant.builtin",
+  "syntax +1505 6445..6454 variable",
+  "syntax -1506 6445..6454 constant.builtin",
+  "syntax +1524 6528..6537 variable",
+  "syntax -1525 6528..6537 constant.builtin",
+  "syntax +1765 7853..7862 variable",
+  "syntax -1766 7853..7862 constant.builtin",
+  "syntax +2111 9652..9661 variable",
+  "syntax -2112 9652..9661 constant.builtin",
+  "syntax +2199 10120..10129 variable",
+  "syntax -2200 10120..10129 constant.builtin",
+  "syntax +2353 10728..10737 variable",
+  "syntax -2354 10728..10737 constant.builtin",
+  "syntax +2451 11113..11122 variable",
+  "syntax -2452 11113..11122 constant.builtin",
+  "syntax +2510 11344..11353 variable",
+  "syntax -2511 11344..11353 constant.builtin",
+  "syntax +2543 11508..11517 variable",
+  "syntax -2544 11508..11517 constant.builtin",
+  "syntax +2606 11742..11751 variable",
+  "syntax -2607 11742..11751 constant.builtin",
+  "syntax +2657 11932..11941 variable",
+  "syntax -2658 11932..11941 constant.builtin",
+  "syntax +2670 11997..12006 variable",
+  "syntax -2671 11997..12006 constant.builtin",
+  "syntax +2719 12331..12340 variable",
+  "syntax -2720 12331..12340 constant.builtin",
+  "syntax +2819 12719..12728 variable",
+  "syntax -2820 12719..12728 constant.builtin",
+  "syntax +3162 14119..14128 variable",
+  "syntax -3163 14119..14128 constant.builtin",
+  "syntax +3176 14156..14165 variable",
+  "syntax -3177 14156..14165 constant.builtin",
+  "syntax +3387 15114..15123 variable",
+  "syntax -3388 15114..15123 constant.builtin",
+  "syntax +4334 19889..19898 variable",
+  "syntax -4335 19889..19898 constant.builtin",
+  "syntax +5069 24304..24313 variable",
+  "syntax -5070 24304..24313 constant.builtin",
+  "syntax +5249 25356..25365 variable",
+  "syntax -5250 25356..25365 constant.builtin",
+  "syntax +5383 26111..26120 variable",
+  "syntax -5384 26111..26120 constant.builtin",
+  "syntax +5458 26464..26473 variable",
+  "syntax -5459 26464..26473 constant.builtin",
+  "syntax +5523 26757..26766 variable",
+  "syntax -5524 26757..26766 constant.builtin",
+  "syntax +6303 31240..31249 variable",
+  "syntax -6304 31240..31249 constant.builtin",
+  "syntax +6557 32563..32572 variable",
+  "syntax -6558 32563..32572 constant.builtin",
+  "syntax +7221 35971..35980 variable",
+  "syntax -7222 35971..35980 constant.builtin",
+  "syntax +8239 40517..40526 variable",
+  "syntax -8240 40517..40526 constant.builtin",
+]
+
+[[cases]]
+input = "upstream/material-ui/Autocomplete.jsx"
+changes = [
+  "syntax +2817 14903..14912 variable",
+  "syntax -2817 14903..14912 constant.builtin",
+  "syntax +3366 18792..18801 variable",
+  "syntax -3366 18792..18801 constant.builtin",
+  "syntax +4152 23082..23091 variable",
+  "syntax -4152 23082..23091 constant.builtin",
+  "syntax +4812 29436..29445 variable",
+  "syntax -4812 29436..29445 constant.builtin",
+  "syntax +5515 43060..43069 variable",
+  "syntax -5515 43060..43069 constant.builtin",
+]
+
+[[cases]]
+input = "upstream/material-ui/Modal.jsx"
+changes = [
+  "syntax +525 3435..3444 variable",
+  "syntax -525 3435..3444 constant.builtin",
+]
+
+[[cases]]
+input = "upstream/prettier/ast-path.js"
+changes = [
+  "syntax +942 5115..5124 variable",
+  "syntax -942 5115..5124 constant.builtin",
+]
+
+[[cases]]
+input = "upstream/prettier/handle-comments.js"
+changes = [
+  "syntax +1901 15505..15514 variable",
+  "syntax -1901 15505..15514 constant.builtin",
+  "syntax +4333 32167..32176 variable",
+  "syntax -4333 32167..32176 constant.builtin",
+]

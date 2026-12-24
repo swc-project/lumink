@@ -1,0 +1,10 @@
+kind = "improvement"
+reason = "Give a labeled statement and its break and continue targets the same label color."
+
+[[cases]]
+input = "contexts/syntax-context.ts"
+changes = [
+  "+50 154..159 label",
+  "+63 192..197 label",
+  "+66 212..217 label",
+]

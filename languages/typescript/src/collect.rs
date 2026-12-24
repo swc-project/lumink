@@ -111,23 +111,47 @@ fn analyze<S: SyntaxCollector>(
 fn project<P: TokenProjection>(
     mut syntax: P,
     tokens: &[Token],
-    mut comments: &[Comment],
-    mut emit_semantic: impl FnMut(Token) -> bool,
+    comments: &[Comment],
+    emit_semantic: impl FnMut(Token) -> bool,
 ) -> P::Output {
+    let mut cursor = TokenCursor {
+        tokens,
+        index: 0,
+        comments,
+        emit_semantic,
+    };
     syntax.begin_tokens();
-    for (index, &token) in tokens.iter().enumerate() {
-        while let Some((comment, rest)) = comments.split_first()
-            && comment.span.start <= token.start()
-        {
-            syntax.comment(comment.span);
-            comments = rest;
-        }
-        syntax.token(index, token, emit_semantic(token));
-    }
-    for comment in comments {
+    syntax.tokens(&mut cursor);
+    for comment in cursor.comments {
         syntax.comment(comment.span);
     }
     syntax.finish()
+}
+
+/// Both projections consume comments and semantic occurrences in parser order.
+pub(super) struct TokenCursor<'a, F> {
+    tokens: &'a [Token],
+    index: usize,
+    comments: &'a [Comment],
+    emit_semantic: F,
+}
+
+impl<F: FnMut(Token) -> bool> TokenCursor<'_, F> {
+    pub(super) fn next(
+        &mut self,
+        syntax: &mut impl TokenProjection,
+    ) -> Option<(usize, Token, bool)> {
+        let index = self.index;
+        let token = *self.tokens.get(index)?;
+        self.index += 1;
+        while let Some((comment, rest)) = self.comments.split_first()
+            && comment.span.start <= token.start()
+        {
+            syntax.comment(comment.span);
+            self.comments = rest;
+        }
+        Some((index, token, (self.emit_semantic)(token)))
+    }
 }
 
 /// End AST collection before semantic resolution and token projection, dropping
@@ -143,7 +167,7 @@ pub(super) trait TokenProjection {
 
     fn begin_tokens(&mut self);
     fn comment(&mut self, span: Span);
-    fn token(&mut self, index: usize, token: Token, builtin_undefined: bool);
+    fn tokens(&mut self, cursor: &mut TokenCursor<'_, impl FnMut(Token) -> bool>);
     fn finish(self) -> Self::Output;
 }
 

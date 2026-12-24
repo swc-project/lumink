@@ -1,0 +1,39 @@
+kind = "improvement"
+reason = "Treat a namespaced JSX tag or attribute as one name so its parts retain the JSX color across the namespace separator."
+
+[[cases]]
+input = "upstream/jsxNamespacePrefixIntrinsics.tsx"
+changes = [
+  "-43 300..302 variable",
+  "+42 300..310 tag.jsx",
+  "-45 303..310 variable",
+  "-46 311..313 variable",
+  "+44 311..323 property",
+  "+45 311..323 attribute.jsx",
+  "-48 314..323 variable",
+  "-59 357..359 variable",
+  "+57 357..389 tag.jsx",
+  "-61 360..389 variable",
+  "-69 417..419 variable",
+  "-70 417..419 constant",
+  "+66 417..449 tag.jsx",
+  "-72 420..449 variable",
+  "-91 506..508 variable",
+  "+86 506..516 tag.jsx",
+  "-93 509..516 variable",
+  "-106 557..559 variable",
+  "+100 557..567 tag.jsx",
+  "-108 560..567 variable",
+  "-109 568..570 variable",
+  "+102 568..578 property",
+  "+103 568..578 attribute.jsx",
+  "-111 571..578 variable",
+]
+
+[[cases]]
+input = "variants/jsx-structure.jsx"
+changes = [
+  "-17 33..36 variable",
+  "+17 33..41 tag.jsx",
+  "-19 37..41 variable",
+]

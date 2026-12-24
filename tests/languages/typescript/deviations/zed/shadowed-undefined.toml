@@ -1,0 +1,9 @@
+kind = "upstream-issue"
+reason = "Zed highlights references to a local binding named undefined as the global constant."
+
+[[cases]]
+input = "inference/lexical-witness.ts"
+changes = [
+  "+193 624..633 variable",
+  "-199 624..633 constant.builtin",
+]

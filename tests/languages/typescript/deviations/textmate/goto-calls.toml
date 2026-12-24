@@ -1,0 +1,10 @@
+kind = "upstream-issue"
+reason = "TextMate treats goto as a loop keyword even when it names the function being called."
+
+[[cases]]
+input = "upstream/bun/bun-framework-react/client.tsx"
+changes = [
+  "10991..10995 source.tsx meta.arrow.tsx meta.block.tsx meta.block.tsx meta.block.tsx keyword.control.loop.tsx -> source.tsx meta.arrow.tsx meta.block.tsx meta.block.tsx meta.block.tsx meta.function-call.tsx entity.name.function.tsx",
+  "11381..11385 source.tsx meta.arrow.tsx meta.block.tsx keyword.control.loop.tsx -> source.tsx meta.arrow.tsx meta.block.tsx meta.function-call.tsx entity.name.function.tsx",
+  "11666..11670 source.tsx meta.block.tsx meta.arrow.tsx meta.block.tsx keyword.control.loop.tsx -> source.tsx meta.block.tsx meta.arrow.tsx meta.block.tsx meta.function-call.tsx entity.name.function.tsx",
+]

@@ -1,0 +1,23 @@
+kind = "upstream-issue"
+reason = "TextMate gives a typed catch binding an arrow function scope even though no arrow is present."
+
+[[cases]]
+input = "upstream/bun/fs.ts"
+changes = [
+  "16456..16457 source.ts meta.function.ts meta.block.ts meta.arrow.ts -> source.ts meta.var.expr.ts meta.function.expression.ts meta.block.ts",
+  "16457..16458 source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts -> source.ts meta.var.expr.ts meta.function.expression.ts meta.block.ts meta.brace.round.ts",
+  "16458..16461 source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.parameters.ts variable.parameter.ts -> source.ts meta.var.expr.ts meta.function.expression.ts meta.block.ts variable.other.readwrite.ts",
+  "16461..16462 source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts -> source.ts meta.var.expr.ts meta.function.expression.ts meta.block.ts meta.type.annotation.ts keyword.operator.type.annotation.ts",
+  "16462..16463 source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.type.annotation.ts -> source.ts meta.var.expr.ts meta.function.expression.ts meta.block.ts meta.type.annotation.ts",
+  "16463..16466 source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.type.annotation.ts support.type.primitive.ts -> source.ts meta.var.expr.ts meta.function.expression.ts meta.block.ts meta.type.annotation.ts support.type.primitive.ts",
+  "16466..16467 source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts -> source.ts meta.var.expr.ts meta.function.expression.ts meta.block.ts meta.brace.round.ts",
+  "16467..16468 source.ts meta.function.ts meta.block.ts meta.arrow.ts -> source.ts meta.var.expr.ts meta.function.expression.ts meta.block.ts",
+  "36273..36274 source.ts meta.class.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.arrow.ts -> source.ts meta.class.ts meta.method.declaration.ts meta.block.ts meta.block.ts",
+  "36274..36275 source.ts meta.class.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts -> source.ts meta.class.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.brace.round.ts",
+  "36275..36278 source.ts meta.class.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts variable.parameter.ts -> source.ts meta.class.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.other.readwrite.ts",
+  "36278..36279 source.ts meta.class.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts -> source.ts meta.class.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.type.annotation.ts keyword.operator.type.annotation.ts",
+  "36279..36280 source.ts meta.class.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.type.annotation.ts -> source.ts meta.class.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.type.annotation.ts",
+  "36280..36283 source.ts meta.class.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.type.annotation.ts support.type.primitive.ts -> source.ts meta.class.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.type.annotation.ts support.type.primitive.ts",
+  "36283..36284 source.ts meta.class.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts -> source.ts meta.class.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.brace.round.ts",
+  "36284..36285 source.ts meta.class.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.arrow.ts -> source.ts meta.class.ts meta.method.declaration.ts meta.block.ts meta.block.ts",
+]

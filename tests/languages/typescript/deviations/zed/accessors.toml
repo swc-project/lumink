@@ -1,0 +1,17 @@
+kind = "upstream-issue"
+reason = "Zed misreads static accessor declarations as a property named accessor followed by a variable. The accessor modifier and field name need separate roles."
+
+[[cases]]
+input = "modern/accessors.ts"
+changes = [
+  "+6 84..92 keyword",
+  "+13 106..114 keyword",
+  "+19 134..142 keyword",
+  "-17 134..142 property",
+  "+20 143..144 property",
+  "-18 143..144 variable",
+  "+27 163..171 keyword",
+  "-25 163..171 property",
+  "+28 172..173 property",
+  "-26 172..173 variable",
+]

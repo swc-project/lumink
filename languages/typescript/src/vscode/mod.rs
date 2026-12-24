@@ -1,22 +1,27 @@
 //! AST nodes provide the enclosing TextMate scopes. Parser tokens preserve
 //! the original spelling and boundaries of the leaves.
 
+mod bindings;
+mod comments;
+mod expressions;
 mod jsx;
 mod lexical;
 mod plan;
+mod regexp;
+mod statements;
 mod structure;
+mod types;
 
 use std::collections::HashMap;
 
 use lumink_core::{InvalidOutput, VscodeSyntax};
 use swc_next_ecma_ast::{
-    Ast, BindingPatternData, Expr, ExprData, FormalParameterPatternData, FunctionType, GetSpan,
-    NodeKindData, Span, SubRange, TemplateElement, TsLiteralData, TsTypeName, TsTypeNameData,
-    VariableKind,
+    Ast, ExprData, FunctionType, GetSpan, NodeKindData, Span, SubRange, TemplateElement,
+    TsLiteralData,
 };
 use swc_next_ecma_parser::{Token, TokenTag};
 
-use crate::collect::{SyntaxCollector, TokenProjection};
+use crate::collect::{SyntaxCollector, TokenCursor, TokenProjection};
 use crate::input::Profile;
 use crate::token_index::{TokenFacts, TokenIndex};
 use crate::walk::Pass;
@@ -44,12 +49,15 @@ impl<'a, 'ast> Collector<'a, 'ast> {
         Self {
             ast,
             leaves: index.facts(),
+            last_name: None,
             index,
             plan,
             annotations: HashMap::new(),
             exports: HashMap::new(),
             jsx_string: None,
             this_params: Vec::new(),
+            patterns: Vec::new(),
+            default_class: None,
         }
     }
 }
@@ -104,15 +112,21 @@ impl TokenProjection for Projection<'_, '_> {
         self.plan.comment(self.ast.source(), span);
     }
 
-    fn token(&mut self, index: usize, token: Token, _: bool) {
-        let span = token.span();
-        let scopes = self.leaves[index].unwrap_or_else(|| {
-            lexical::classify(
-                token.tag(),
-                &self.ast.source()[span.start as usize..span.end as usize],
-            )
-        });
-        self.plan.token(span, scopes);
+    fn tokens(&mut self, cursor: &mut TokenCursor<'_, impl FnMut(Token) -> bool>) {
+        while let Some((index, token, _)) = cursor.next(self) {
+            match lexical::classify(token.tag()) {
+                lexical::Role::Plain(scopes) => {
+                    self.plan
+                        .token(token.span(), self.leaves[index].unwrap_or(scopes));
+                }
+                lexical::Role::LogicalAssignment => {
+                    lexical::logical_assignment(&mut self.plan, token.span())
+                }
+                lexical::Role::Number => {
+                    lexical::number(&mut self.plan, self.ast.source(), token, self.leaves[index]);
+                }
+            }
+        }
     }
 
     fn finish(self) -> Self::Output {
@@ -125,10 +139,13 @@ pub(super) struct Collector<'a, 'ast> {
     index: TokenIndex<'a>,
     plan: Plan,
     leaves: TokenFacts<'a, Scopes>,
+    last_name: Option<Span>,
     annotations: HashMap<Span, (Span, Scopes)>,
     exports: HashMap<Span, Span>,
     jsx_string: Option<Span>,
     this_params: Vec<Span>,
+    patterns: Vec<(Span, Scopes)>,
+    default_class: Option<Span>,
 }
 
 impl Collector<'_, '_> {
@@ -136,6 +153,7 @@ impl Collector<'_, '_> {
         // A containing construct can specialize a leaf before its node is
         // visited: a call target before a member, or a parameter before a name.
         self.leaves.or_insert(span, scopes);
+        self.last_name = Some(span);
     }
 
     fn brackets(&mut self, span: Span, scope: Scopes, open: Scopes, close: Scopes) {
@@ -147,122 +165,36 @@ impl Collector<'_, '_> {
     }
 
     fn tail(&self, end: u32, tags: &[TokenTag]) -> u32 {
+        // With no trivia before a delimiter, its start is already the end
+        // of the current span, regardless of whether the tag matches.
+        if matches!(self.index, TokenIndex::Ordered(_))
+            && matches!(
+                self.ast.source().as_bytes().get(end as usize),
+                Some(b',' | b';' | b')' | b'}' | b'=')
+            )
+        {
+            return end;
+        }
         self.index
             .after(end)
             .filter(|next| tags.contains(&next.tag()))
             .map_or(end, |next| next.span().start)
     }
 
-    fn annotation(&mut self, span: Span, context: Option<(Span, Scopes)>) {
-        let (context, scopes) = context.unwrap_or_else(|| {
-            let end = self.tail(
-                span.end,
-                &[
-                    TokenTag::Assign,
-                    TokenTag::Comma,
-                    TokenTag::Semicolon,
-                    TokenTag::RightParen,
-                    TokenTag::RightBrace,
-                ],
-            );
-            (
-                Span::new(span.start, end),
-                scopes!("meta.type.annotation.ts"),
-            )
-        });
-        self.plan.add(context, scopes);
-        if self.ast.source().as_bytes().get(span.start as usize) == Some(&b':') {
-            self.name(
-                Span::new(span.start, span.start + 1),
-                scopes!("keyword.operator.type.annotation.ts"),
-            );
-        }
-    }
-
-    fn variable_declaration(&mut self, declaration: swc_next_ecma_ast::VariableDeclaration) {
-        let ast = self.ast;
-        let constant = matches!(
-            declaration.kind(ast),
-            VariableKind::Const | VariableKind::Using | VariableKind::AwaitUsing
-        );
-        if matches!(
-            declaration.kind(ast),
-            VariableKind::Using | VariableKind::AwaitUsing
-        ) && let Some(first) = declaration.declarators(ast).iter().next()
-            && let Some(keyword) = self
-                .index
-                .before(ast.get_node_in_sub_range(first).span(ast).start)
+    fn inline_tail(&self, end: u32, tags: &[TokenTag]) -> u32 {
+        let next = self.tail(end, tags);
+        if next == end
+            || self
+                .ast
+                .source()
+                .as_bytes()
+                .get(end as usize..next as usize)
+                .is_some_and(|gap| !gap.iter().any(|byte| matches!(byte, b'\n' | b'\r')))
         {
-            self.name(keyword.span(), scopes!("storage.type.ts"));
+            next
+        } else {
+            end
         }
-        let mut span = self.exported(declaration.span(ast));
-        if ast
-            .source()
-            .as_bytes()
-            .get(span.end.saturating_sub(1) as usize)
-            == Some(&b';')
-        {
-            span.end -= 1;
-        }
-        self.plan.add(span, scopes!("meta.var.expr.ts"));
-        for index in declaration.declarators(ast).iter() {
-            let declarator = ast.get_node_in_sub_range(index);
-            let BindingPatternData::BindingIdentifier(name) =
-                ast.binding_pattern_data(declarator.id(ast))
-            else {
-                continue;
-            };
-            let function = declarator.init(ast).is_some_and(|init| {
-                matches!(
-                    ast.expr_data(init),
-                    ExprData::Function(_) | ExprData::ArrowFunctionExpression(_)
-                )
-            });
-            let scopes = if function && constant {
-                scopes!(
-                    "meta.definition.variable.ts",
-                    "variable.other.constant.ts",
-                    "entity.name.function.ts"
-                )
-            } else if function {
-                scopes!(
-                    "meta.definition.variable.ts",
-                    "variable.other.readwrite.ts",
-                    "entity.name.function.ts"
-                )
-            } else if constant {
-                scopes!("meta.definition.variable.ts", "variable.other.constant.ts")
-            } else {
-                scopes!("meta.definition.variable.ts", "variable.other.readwrite.ts")
-            };
-            self.name(name.span(ast), scopes);
-        }
-    }
-
-    fn declarator(&mut self, declarator: swc_next_ecma_ast::VariableDeclarator) {
-        let ast = self.ast;
-        let BindingPatternData::BindingIdentifier(name) =
-            ast.binding_pattern_data(declarator.id(ast))
-        else {
-            return;
-        };
-        let end = declarator
-            .init(ast)
-            .and_then(|init| self.index.before(init.span(ast).start))
-            .filter(|token| token.tag() == TokenTag::Assign)
-            .map_or_else(
-                || {
-                    self.tail(
-                        declarator.span(ast).end,
-                        &[TokenTag::Comma, TokenTag::Semicolon],
-                    )
-                },
-                |token| token.span().start,
-            );
-        self.plan.add(
-            Span::new(name.span(ast).start, end),
-            scopes!("meta.var-single-variable.expr.ts"),
-        );
     }
 
     fn function(&mut self, function: swc_next_ecma_ast::Function) {
@@ -276,6 +208,16 @@ impl Collector<'_, '_> {
                 FunctionType::FunctionExpression => scopes!("meta.function.expression.ts"),
             };
             self.plan.add(self.exported(span), scopes);
+            if function.generator(ast) {
+                let start = if function.r#async(ast) {
+                    self.index.after(span.start + 5).map(|token| token.end())
+                } else {
+                    Some(span.start + 8)
+                };
+                if let Some(end) = start {
+                    self.generator_star(end);
+                }
+            }
         }
         if let Some(name) = function.id(ast) {
             self.name(
@@ -337,125 +279,6 @@ impl Collector<'_, '_> {
         }
     }
 
-    fn object_property(&mut self, property: swc_next_ecma_ast::ObjectProperty) {
-        let ast = self.ast;
-        let span = property.span(ast);
-        let end = self.tail(span.end, &[TokenTag::Comma, TokenTag::RightBrace]);
-        self.plan
-            .add(Span::new(span.start, end), scopes!("meta.object.member.ts"));
-        let key = property.key(ast).span(ast);
-        if property.shorthand(ast) {
-            self.name(key, scopes!("variable.other.readwrite.ts"));
-            return;
-        }
-        if property.method(ast) {
-            self.name(key, scopes!("entity.name.function.ts"));
-            return;
-        }
-        let colon = self
-            .index
-            .before(property.value(ast).span(ast).start)
-            .filter(|token| token.tag() == TokenTag::Colon);
-        if let Some(colon) = colon {
-            self.plan.add(
-                Span::new(span.start, colon.span().end),
-                scopes!("meta.object-literal.key.ts"),
-            );
-            self.name(colon.span(), scopes!("punctuation.separator.key-value.ts"));
-            if property.computed(ast) {
-                let left = self.index.before(key.start);
-                let right = self.index.after(key.end);
-                if let (Some(left), Some(right)) = (left, right) {
-                    self.plan.add(
-                        Span::new(left.span().start, right.span().end),
-                        scopes!("meta.array.literal.ts"),
-                    );
-                }
-            } else if property.key(ast).as_identifier_name(ast).is_some() {
-                self.name(key, scopes!());
-            }
-        }
-    }
-
-    fn member(&mut self, member: swc_next_ecma_ast::MemberExpression) {
-        let ast = self.ast;
-        if member.computed(ast) {
-            let property = member.property(ast).span(ast);
-            if let (Some(left), Some(right)) = (
-                self.index.before(property.start),
-                self.index.after(property.end),
-            ) {
-                self.plan.after_prefix(
-                    Span::new(left.span().start, right.span().end),
-                    scopes!("meta.element.access.ts"),
-                );
-            }
-            return;
-        }
-        let property = member.property(ast).span(ast);
-        let constant = uppercase(&ast.source()[property.start as usize..property.end as usize]);
-        self.name(
-            property,
-            if constant {
-                scopes!("variable.other.constant.property.ts")
-            } else {
-                scopes!("variable.other.property.ts")
-            },
-        );
-        match ast.expr_data(member.object(ast)) {
-            ExprData::IdentifierReference(name) => {
-                let constant = uppercase(ast.get_utf8(name.name(ast)));
-                self.name(
-                    name.span(ast),
-                    if constant {
-                        scopes!("variable.other.constant.object.ts")
-                    } else {
-                        scopes!("variable.other.object.ts")
-                    },
-                );
-            }
-            ExprData::MemberExpression(object) if !object.computed(ast) => {
-                let span = object.property(ast).span(ast);
-                let constant = uppercase(&ast.source()[span.start as usize..span.end as usize]);
-                self.name(
-                    span,
-                    if constant {
-                        scopes!("variable.other.constant.object.property.ts")
-                    } else {
-                        scopes!("variable.other.object.property.ts")
-                    },
-                );
-            }
-            _ => {}
-        }
-    }
-
-    fn call(&mut self, call: swc_next_ecma_ast::CallExpression) {
-        let ast = self.ast;
-        let callee = call.callee(ast);
-        self.plan
-            .add(callee.span(ast), scopes!("meta.function-call.ts"));
-        self.expression_name(callee, scopes!("entity.name.function.ts"));
-    }
-
-    fn expression_name(&mut self, expression: Expr, scopes: Scopes) {
-        let ast = self.ast;
-        let span = match ast.expr_data(expression) {
-            ExprData::IdentifierReference(name) => name.span(ast),
-            ExprData::MemberExpression(member) if !member.computed(ast) => {
-                member.property(ast).span(ast)
-            }
-            _ => return,
-        };
-        self.name(span, scopes);
-    }
-
-    fn type_name(&mut self, name: TsTypeName) {
-        if let TsTypeNameData::IdentifierReference(name) = self.ast.ts_type_name_data(name) {
-            self.name(name.span(self.ast), scopes!("entity.name.type.ts"));
-        }
-    }
-
     fn template(&mut self, span: Span, quasis: SubRange<TemplateElement>) {
         let ast = self.ast;
         self.plan.add(span, scopes!("string.template.ts"));
@@ -501,18 +324,21 @@ impl Collector<'_, '_> {
     }
 }
 
-fn uppercase(text: &str) -> bool {
-    text.chars().next().is_some_and(char::is_uppercase)
-        && text
-            .chars()
-            .all(|ch| ch.is_uppercase() || ch.is_ascii_digit() || matches!(ch, '_' | '$'))
-}
-
 impl Pass for Collector<'_, '_> {
     fn enter(&mut self, node: NodeKindData) {
         use NodeKindData as N;
         let ast = self.ast;
         match node {
+            N::Program(program) => {
+                if let Some(node) = program.hashbang(ast) {
+                    let span = node.span(ast);
+                    self.plan.add(span, scopes!("comment.line.shebang.ts"));
+                    self.plan.add(
+                        Span::new(span.start, span.start + 2),
+                        scopes!("punctuation.definition.comment.ts"),
+                    );
+                }
+            }
             N::JsxElement(_)
             | N::JsxOpeningElement(_)
             | N::JsxClosingElement(_)
@@ -523,7 +349,99 @@ impl Pass for Collector<'_, '_> {
             | N::JsxSpreadAttribute(_)
             | N::JsxSpreadChild(_) => self.jsx(node),
             N::ExportNamedDeclaration(node) => self.export(node),
+            N::ExportDefaultDeclaration(node) => {
+                if let swc_next_ecma_ast::ExportDefaultDeclarationKindData::Class(_) =
+                    ast.export_default_declaration_kind_data(node.declaration(ast))
+                {
+                    self.default_class = Some(self.statement(node.span(ast)));
+                    if let Some(token) = self
+                        .index
+                        .after(node.span(ast).start + 6)
+                        .filter(|t| t.tag() == TokenTag::Default)
+                    {
+                        self.name(token.span(), scopes!("keyword.control.default.ts"));
+                    }
+                } else {
+                    self.default_export(node.span(ast));
+                }
+            }
+            N::TsExportAssignment(node) => self.default_export(node.span(ast)),
+            N::ExportAllDeclaration(node) => {
+                self.export_all(node.span(ast));
+                if let Some(name) = node.exported(ast) {
+                    self.name(name.span(ast), scopes!("variable.other.readwrite.alias.ts"));
+                }
+            }
             N::ImportDeclaration(node) => self.import(node),
+            N::ImportAttribute(node) => {
+                if let Some(key) = node.key(ast).as_identifier_name(ast) {
+                    self.name(key.span(ast), scopes!("meta.object-literal.key.ts"));
+                }
+            }
+            N::ImportExpression(node) => {
+                let start = node.span(ast).start;
+                self.name(
+                    Span::new(start, start + 6),
+                    scopes!("meta.function-call.ts", "entity.name.function.ts"),
+                );
+            }
+            N::MetaProperty(node) => {
+                let meta = node.meta(ast);
+                if ast.get_utf8(meta.name(ast)) == "import" {
+                    self.name(
+                        node.property(ast).span(ast),
+                        scopes!("support.variable.property.importmeta.ts"),
+                    );
+                }
+            }
+            N::LabelIdentifier(node) => self.name(node.span(ast), scopes!("entity.name.label.ts")),
+            N::LabeledStatement(node) => {
+                if let Some(colon) = self
+                    .index
+                    .after(node.label(ast).span(ast).end)
+                    .filter(|t| t.tag() == TokenTag::Colon)
+                {
+                    self.name(colon.span(), scopes!("punctuation.separator.label.ts"));
+                }
+            }
+            N::BinaryExpression(node)
+                if node.operator(ast) == swc_next_ecma_ast::BinaryOperator::Instanceof =>
+            {
+                if let ExprData::IdentifierReference(name) = ast.expr_data(node.right(ast)) {
+                    self.name(name.span(ast), scopes!("entity.name.type.ts"));
+                }
+            }
+            N::BinaryExpression(node)
+                if node.operator(ast) == swc_next_ecma_ast::BinaryOperator::In =>
+            {
+                if let ExprData::PrivateIdentifier(name) = ast.expr_data(node.left(ast)) {
+                    self.name(name.span(ast), scopes!("variable.other.property.ts"));
+                }
+            }
+            N::AssignmentExpression(node) => self.assignment(node),
+            N::TsImportEqualsDeclaration(node) => self.import_alias(node),
+            N::TsModuleDeclaration(node) => self.namespace(node),
+            N::TsModuleBlock(node) => self.plan.add(node.span(ast), scopes!("meta.block.ts")),
+            N::TsEnumDeclaration(node) => self.enumeration(node),
+            N::TsEnumMember(node) => self.name(
+                node.id(ast).span(ast),
+                scopes!("variable.other.enummember.ts"),
+            ),
+            N::SwitchStatement(node) => self.switch(node),
+            N::SwitchCase(node) => self.switch_case(node),
+            N::ConditionalExpression(node) => {
+                if let Some(colon) = self
+                    .index
+                    .before(node.alternate(ast).span(ast).start)
+                    .filter(|t| t.tag() == TokenTag::Colon)
+                {
+                    self.name(colon.span(), scopes!("keyword.operator.ternary.ts"));
+                }
+            }
+            N::ForOfStatement(node) => self.for_of(node),
+            N::YieldExpression(node) if node.delegate(ast) => {
+                self.generator_star(node.span(ast).start + 5)
+            }
             N::Function(node) => {
                 self.function(node);
                 if node.this_param(ast).is_some() {
@@ -538,6 +456,8 @@ impl Pass for Collector<'_, '_> {
             }
             N::ArrowFunctionExpression(node) => self.arrow(node),
             N::Class(node) => self.class(node),
+            N::TsInterfaceHeritage(node) => self.heritage(node.expression(ast)),
+            N::TsClassImplements(node) => self.heritage(node.expression(ast)),
             N::TsInterfaceDeclaration(node) => self.interface(node),
             N::TsTypeAliasDeclaration(node) => self.type_alias(node),
             N::MethodDefinition(node) => self.method(node),
@@ -549,17 +469,31 @@ impl Pass for Collector<'_, '_> {
                 }
             }
             N::TsCallSignatureDeclaration(node) => {
-                self.call_signature(node);
+                self.call_signature(node.span(ast), node.return_type(ast));
                 if node.this_param(ast).is_some() {
                     self.this_parameter(node.params(ast));
                 }
             }
+            N::TsConstructSignatureDeclaration(node) => {
+                self.call_signature(node.span(ast), node.return_type(ast))
+            }
+            N::TsIndexSignature(node) => self.index_signature(node),
+            N::TsMappedType(node) => self.mapped_type(node),
             N::PropertyDefinition(node) => {
+                if node.definite(ast)
+                    && let Some(mark) = self.index.after(node.key(ast).span(ast).end)
+                {
+                    self.name(
+                        mark.span(),
+                        scopes!("keyword.operator.definiteassignment.ts"),
+                    );
+                }
                 self.field(
                     node.span(ast),
                     node.key(ast),
                     node.readonly(ast),
                     node.optional(ast),
+                    node.type_annotation(ast),
                 );
                 self.field_modifiers(node);
             }
@@ -576,6 +510,7 @@ impl Pass for Collector<'_, '_> {
                 node.key(ast),
                 node.readonly(ast),
                 node.optional(ast),
+                node.type_annotation(ast),
             ),
             N::TsTypeParameterDeclaration(node) => self.type_parameters(node.span(ast)),
             N::TsTypeParameterInstantiation(node) => self.type_parameters(node.span(ast)),
@@ -586,6 +521,7 @@ impl Pass for Collector<'_, '_> {
                 .plan
                 .add(node.span(ast), scopes!("meta.object.type.ts")),
             N::TsTupleType(node) => self.plan.add(node.span(ast), scopes!("meta.type.tuple.ts")),
+            N::TsRestType(node) => self.rest(node.span(ast)),
             N::TsNamedTupleMember(node) => self.named_tuple(node),
             N::TsArrayType(node) => {
                 self.plan.after_prefix(
@@ -602,36 +538,85 @@ impl Pass for Collector<'_, '_> {
             N::TsParenthesizedType(node) => self
                 .plan
                 .add(node.span(ast), scopes!("meta.type.paren.cover.ts")),
+            N::TsTypePredicate(node) => self.predicate(node),
+            N::TsTypeQuery(node) => self.type_query(node),
+            N::TsImportType(node) => self.import_type(node),
+            N::TsConstructorType(node) => self.constructor_type(node),
+            N::TsTypeAssertion(node) => self.assertion(node),
+            N::TsInferType(node) => {
+                let span = node.span(ast);
+                self.plan.add(span, scopes!("meta.type.infer.ts"));
+                self.name(
+                    Span::new(span.start, span.start + 5),
+                    scopes!("keyword.operator.expression.infer.ts"),
+                );
+            }
+            N::TsConditionalType(node) => {
+                if let Some(colon) = self
+                    .index
+                    .before(node.false_type(ast).span(ast).start)
+                    .filter(|t| t.tag() == TokenTag::Colon)
+                {
+                    self.name(colon.span(), scopes!("keyword.operator.ternary.ts"));
+                }
+            }
+            N::StaticBlock(node) => {
+                let span = node.span(ast);
+                if let Some(open) = self
+                    .index
+                    .after(span.start + 6)
+                    .filter(|t| t.tag() == TokenTag::LeftBrace)
+                {
+                    self.plan
+                        .add(Span::new(open.start(), span.end), scopes!("meta.block.ts"));
+                }
+            }
             N::TsUnionType(node) => self.type_operators(node.types(ast)),
             N::TsIntersectionType(node) => self.type_operators(node.types(ast)),
             N::FunctionBody(node) => self.plan.add(node.span(ast), scopes!("meta.block.ts")),
             N::BlockStatement(node) => self.plan.add(node.span(ast), scopes!("meta.block.ts")),
             N::FormalParameters(node) => self.parameters(node),
-            N::FormalParameter(node) => {
-                if let FormalParameterPatternData::BindingIdentifier(name) =
-                    ast.formal_parameter_pattern_data(node.pattern(ast))
-                {
-                    self.name(name.span(ast), scopes!("variable.parameter.ts"));
-                }
-            }
+            N::FormalParameter(node) => self.parameter(node),
+            N::TsThisParameter(node) => self.this_name(node.span(ast)),
             N::FormalParameterRest(node) => {
-                if let FormalParameterPatternData::BindingIdentifier(name) =
-                    ast.formal_parameter_pattern_data(node.argument(ast))
-                {
-                    self.name(name.span(ast), scopes!("variable.parameter.ts"));
+                self.rest(node.span(ast));
+                self.parameter_pattern(
+                    node.argument(ast),
+                    node.span(ast).start,
+                    scopes!("variable.parameter.ts"),
+                );
+            }
+            N::ObjectPattern(node) => {
+                let span = node.span(ast);
+                if self.binding_scope(span).is_some() {
+                    self.pattern_delimiters(
+                        span,
+                        scopes!("punctuation.definition.binding-pattern.object.ts"),
+                    );
+                } else {
+                    self.plan.add(span, scopes!("meta.objectliteral.ts"));
                 }
             }
+            N::ArrayPattern(node) => self.pattern_delimiters(
+                node.span(ast),
+                scopes!("punctuation.definition.binding-pattern.array.ts"),
+            ),
+            N::BindingProperty(node) => self.binding_property(node),
+            N::BindingRestElement(node) => self.rest(node.span(ast)),
             N::VariableDeclaration(node) => self.variable_declaration(node),
             N::VariableDeclarator(node) => self.declarator(node),
-            N::ObjectExpression(node) => self
-                .plan
-                .add(node.span(ast), scopes!("meta.objectliteral.ts")),
+            N::ObjectExpression(node) => self.object(node),
             N::ObjectProperty(node) => self.object_property(node),
-            N::ArrayExpression(node) => self
-                .plan
-                .add(node.span(ast), scopes!("meta.array.literal.ts")),
+            N::ArrayExpression(node) => {
+                let span = node.span(ast);
+                self.plan.add(
+                    Span::new(self.indentation(span.start), span.end),
+                    scopes!("meta.array.literal.ts"),
+                );
+            }
             N::MemberExpression(node) => self.member(node),
             N::CallExpression(node) => self.call(node),
+            N::NewExpression(node) => self.constructor(node),
             N::StringLiteral(node) => {
                 let span = node.span(ast);
                 lexical::string(
@@ -641,6 +626,7 @@ impl Pass for Collector<'_, '_> {
                     self.jsx_string == Some(span),
                 );
             }
+            N::RegExpLiteral(node) => self.regexp(node.span(ast)),
             N::TemplateLiteral(node) => self.template(node.span(ast), node.quasis(ast)),
             N::TsTemplateLiteralType(node) => self.template(node.span(ast), node.quasis(ast)),
             N::TsIndexedAccessType(node) => self.plan.after_prefix(
@@ -653,15 +639,29 @@ impl Pass for Collector<'_, '_> {
             }
             N::TsTypeReference(node) => self.type_name(node.type_name(ast)),
             N::IdentifierReference(node) => {
-                let scopes = if uppercase(ast.get_utf8(node.name(ast))) {
-                    scopes!("variable.other.constant.ts")
-                } else {
-                    scopes!("variable.other.readwrite.ts")
+                let span = node.span(ast);
+                if self.last_name == Some(span) {
+                    return;
+                }
+                let scopes = match ast.get_utf8(node.name(ast)) {
+                    "undefined" => scopes!("constant.language.undefined.ts"),
+                    "arguments" => scopes!("variable.language.arguments.ts"),
+                    "Infinity" => scopes!("constant.language.infinity.ts"),
+                    "module" | "exports" => scopes!("support.type.object.module.ts"),
+                    name if expressions::uppercase(name) => scopes!("variable.other.constant.ts"),
+                    _ => scopes!("variable.other.readwrite.ts"),
                 };
-                self.name(node.span(ast), scopes);
+                self.name(span, scopes);
             }
             N::BindingIdentifier(node) => {
-                self.name(node.span(ast), scopes!("variable.other.readwrite.ts"))
+                let span = node.span(ast);
+                if self.last_name == Some(span) {
+                    return;
+                }
+                let scope = self
+                    .binding_scope(span)
+                    .unwrap_or(scopes!("variable.other.readwrite.ts"));
+                self.name(span, scope)
             }
             N::TsAnyKeyword(node) => {
                 self.name(node.span(ast), scopes!("support.type.primitive.ts"))

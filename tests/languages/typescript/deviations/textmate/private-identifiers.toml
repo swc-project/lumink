@@ -1,0 +1,23 @@
+kind = "improvement"
+reason = "Color the entire private name, including its leading hash, as a method or property. This also preserves the generator marker on private methods."
+
+[[cases]]
+input = "upstream/bun/fs.ts"
+changes = [
+  "36833..36834 source.ts meta.class.ts -> source.ts meta.class.ts meta.method.declaration.ts meta.definition.method.ts entity.name.function.ts",
+  "37009..37010 source.ts meta.class.ts -> source.ts meta.class.ts meta.method.declaration.ts meta.definition.method.ts entity.name.function.ts",
+  "38194..38195 source.ts meta.class.ts -> source.ts meta.class.ts meta.method.declaration.ts meta.definition.method.ts entity.name.function.ts",
+  "38273..38274 source.ts meta.class.ts -> source.ts meta.class.ts meta.method.declaration.ts meta.definition.method.ts entity.name.function.ts",
+  "38684..38685 source.ts meta.class.ts -> source.ts meta.class.ts meta.method.declaration.ts meta.definition.method.ts entity.name.function.ts",
+  "38851..38852 source.ts meta.class.ts -> source.ts meta.class.ts meta.method.declaration.ts meta.definition.method.ts entity.name.function.ts",
+  "39866..39867 source.ts meta.class.ts meta.method.declaration.ts meta.block.ts -> source.ts meta.class.ts meta.method.declaration.ts meta.block.ts variable.other.property.ts",
+  "39867..39871 source.ts meta.class.ts meta.method.declaration.ts meta.block.ts variable.other.readwrite.ts -> source.ts meta.class.ts meta.method.declaration.ts meta.block.ts variable.other.property.ts",
+]
+
+[[cases]]
+input = "upstream/prettier/ast-path.js"
+changes = [
+  "2398..2399 source.js meta.class.js -> source.js meta.class.js meta.method.declaration.js meta.definition.method.js entity.name.function.js",
+  "6565..6566 source.js meta.class.js keyword.operator.arithmetic.js -> source.js meta.class.js meta.method.declaration.js keyword.generator.asterisk.js",
+  "6566..6567 source.js meta.class.js -> source.js meta.class.js meta.method.declaration.js meta.definition.method.js entity.name.function.js",
+]

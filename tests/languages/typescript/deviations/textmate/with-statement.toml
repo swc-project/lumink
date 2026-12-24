@@ -1,8 +1,0 @@
-kind = "pending"
-reason = "Check why with receives a modifier scope when it introduces a statement."
-
-[[cases]]
-input = "upstream/test262/12.10-0-12.js"
-changes = [
-  "299..303 source.js meta.function.js meta.block.js meta.function.js meta.block.js keyword.control.with.js -> source.js meta.function.js meta.block.js meta.function.js meta.block.js storage.modifier.js",
-]

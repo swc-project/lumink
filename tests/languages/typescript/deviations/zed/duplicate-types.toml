@@ -1,0 +1,384 @@
+kind = "upstream-issue"
+reason = "Overlapping query patterns emit duplicate type captures for the same name. Keep one type capture alongside any distinct roles."
+
+[[cases]]
+input = "contexts/syntax-context.ts"
+changes = [
+  "-2 5..11 type",
+  "-8 25..32 type",
+]
+
+[[cases]]
+input = "contexts/type-labels.ts"
+changes = [
+  "-2 5..10 type",
+  "-33 69..77 type",
+  "-55 115..120 type",
+  "-80 164..171 type",
+]
+
+[[cases]]
+input = "declarations/control-and-type-query.ts"
+changes = [
+  "-22 85..90 type",
+  "-30 122..128 type",
+]
+
+[[cases]]
+input = "declarations/syntax-roles.ts"
+changes = [
+  "-14 40..44 type",
+  "-33 82..86 type",
+]
+
+[[cases]]
+input = "expressions/structure.ts"
+changes = [
+  "-15 63..69 type",
+  "-65 143..147 type",
+  "-92 180..188 type",
+]
+
+[[cases]]
+input = "inference/lexical-witness.ts"
+changes = [
+  "-110 389..393 type",
+  "-119 419..422 type",
+  "-137 447..451 type",
+  "-139 454..457 type",
+  "-179 553..560 type",
+  "-185 574..582 type",
+]
+
+[[cases]]
+input = "library/library-projections.ts"
+changes = [
+  "-6 16..24 type",
+]
+
+[[cases]]
+input = "library/library-sequences.ts"
+changes = [
+  "-222 537..543 type",
+  "-714 1812..1815 type",
+]
+
+[[cases]]
+input = "library/name-roles.ts"
+changes = [
+  "-41 172..181 type",
+  "-43 190..196 type",
+  "-51 222..228 type",
+]
+
+[[cases]]
+input = "library/shape-projections.ts"
+changes = [
+  "-83 259..264 type",
+  "-115 398..401 type",
+]
+
+[[cases]]
+input = "resolution/bindings.ts"
+changes = [
+  "-2 10..13 type",
+]
+
+[[cases]]
+input = "resolution/call-context.ts"
+changes = [
+  "-7 24..44 type",
+  "-25 87..93 type",
+]
+
+[[cases]]
+input = "resolution/call-results.ts"
+changes = [
+  "-2 10..16 type",
+  "-22 76..83 type",
+  "-86 246..249 type",
+]
+
+[[cases]]
+input = "resolution/callables.ts"
+changes = [
+  "-2 5..7 type",
+  "-49 146..151 type",
+  "-51 154..156 type",
+]
+
+[[cases]]
+input = "resolution/diamond-inheritance.ts"
+changes = [
+  "-2 10..14 type",
+  "-15 50..52 type",
+  "-18 61..65 type",
+  "-24 79..81 type",
+  "-26 90..94 type",
+  "-31 108..113 type",
+  "-35 122..124 type",
+  "-37 126..128 type",
+  "-42 142..144 type",
+  "-46 153..158 type",
+  "-50 172..174 type",
+  "-54 183..188 type",
+  "-58 202..207 type",
+  "-61 216..218 type",
+  "-65 220..222 type",
+  "-69 236..238 type",
+  "-72 247..252 type",
+  "-78 266..268 type",
+  "-80 277..282 type",
+  "-85 296..301 type",
+  "-89 310..312 type",
+  "-91 314..316 type",
+  "-97 330..332 type",
+  "-99 341..346 type",
+  "-104 360..362 type",
+  "-108 371..376 type",
+  "-112 390..395 type",
+  "-115 404..406 type",
+  "-119 408..410 type",
+  "-123 424..426 type",
+  "-126 435..440 type",
+  "-132 454..456 type",
+  "-134 465..470 type",
+  "-140 484..489 type",
+  "-142 498..500 type",
+  "-145 502..504 type",
+  "-151 518..520 type",
+  "-153 529..534 type",
+  "-159 548..550 type",
+  "-161 559..564 type",
+  "-166 578..583 type",
+  "-170 592..594 type",
+  "-172 596..598 type",
+]
+
+[[cases]]
+input = "resolution/export-aliases.ts"
+changes = [
+  "-14 40..45 type",
+]
+
+[[cases]]
+input = "resolution/generic-call-inference.ts"
+changes = [
+  "-2 10..16 type",
+]
+
+[[cases]]
+input = "resolution/generic-constraints.ts"
+changes = [
+  "-2 10..17 type",
+  "-69 284..288 type",
+  "-73 291..295 type",
+  "-76 298..303 type",
+]
+
+[[cases]]
+input = "resolution/generic-members.ts"
+changes = [
+  "-2 5..19 type",
+  "-14 60..63 type",
+  "-49 155..166 type",
+]
+
+[[cases]]
+input = "resolution/highlight-evidence.ts"
+changes = [
+  "-374 1268..1273 type",
+]
+
+[[cases]]
+input = "resolution/inheritance.ts"
+changes = [
+  "-62 205..211 type",
+  "-87 269..274 type",
+]
+
+[[cases]]
+input = "resolution/inherited-generic-instances.ts"
+changes = [
+  "-2 10..14 type",
+  "-17 45..53 type",
+  "-33 92..97 type",
+]
+
+[[cases]]
+input = "resolution/inherited-signatures.ts"
+changes = [
+  "-2 10..18 type",
+  "-14 46..51 type",
+  "-18 60..68 type",
+  "-37 127..133 type",
+  "-49 164..175 type",
+  "-51 184..192 type",
+  "-54 194..200 type",
+  "-79 280..287 type",
+  "-91 321..333 type",
+  "-94 342..349 type",
+  "-124 444..457 type",
+  "-126 466..474 type",
+  "-129 476..481 type",
+]
+
+[[cases]]
+input = "resolution/member-resolution.ts"
+changes = [
+  "-6 37..42 type",
+]
+
+[[cases]]
+input = "resolution/merged-facets.ts"
+changes = [
+  "-62 306..316 type",
+]
+
+[[cases]]
+input = "resolution/merged.ts"
+changes = [
+  "-2 10..16 type",
+]
+
+[[cases]]
+input = "resolution/object-spread.ts"
+changes = [
+  "-2 10..16 type",
+  "-132 487..498 type",
+]
+
+[[cases]]
+input = "resolution/recursive-generic.ts"
+changes = [
+  "-2 5..9 type",
+  "-4 12..16 type",
+  "-8 19..25 type",
+]
+
+[[cases]]
+input = "resolution/remaining-evidence.ts"
+changes = [
+  "-111 280..284 type",
+  "-126 313..321 type",
+  "-222 534..538 type",
+  "-257 660..667 type",
+  "-274 732..737 type",
+  "-349 986..993 type",
+  "-364 1036..1043 type",
+]
+
+[[cases]]
+input = "resolution/structural-composition.ts"
+changes = [
+  "-2 10..22 type",
+  "-19 81..92 type",
+  "-83 344..364 type",
+  "-123 496..509 type",
+]
+
+[[cases]]
+input = "resolution/type-name-spaces.ts"
+changes = [
+  "-61 247..254 type",
+  "-90 339..345 type",
+  "-98 365..371 type",
+  "-101 378..385 type",
+  "-104 388..399 type",
+]
+
+[[cases]]
+input = "upstream/aliasInstantiationExpressionGenericIntersectionNoCrash1.ts"
+changes = [
+  "-43 124..132 type",
+]
+
+[[cases]]
+input = "upstream/assertionFunctionsCanNarrowByDiscriminant.ts"
+changes = [
+  "-4 48..51 type",
+  "-21 108..111 type",
+  "-40 163..169 type",
+  "-42 172..175 type",
+  "-47 178..181 type",
+]
+
+[[cases]]
+input = "upstream/bun/_http_common.ts"
+changes = [
+  "-35 290..305 type",
+  "-37 314..319 type",
+  "combined -60 392..402 type",
+  "syntax -61 392..402 type",
+  "combined -388 1373..1394 type",
+  "syntax -387 1373..1394 type",
+  "combined -561 2303..2320 type",
+  "syntax -562 2303..2320 type",
+]
+
+[[cases]]
+input = "upstream/bun/bun-framework-react/client.tsx"
+changes = [
+  "-432 3358..3362 type",
+]
+
+[[cases]]
+input = "upstream/bun/dns.promises.ts"
+changes = [
+  "-62 554..561 type",
+  "-64 564..581 type",
+]
+
+[[cases]]
+input = "upstream/bun/fs.ts"
+changes = [
+  "-315 1842..1863 type",
+]
+
+[[cases]]
+input = "upstream/checkJsxGenericTagHasCorrectInferences.tsx"
+changes = [
+  "-14 173..182 type",
+]
+
+[[cases]]
+input = "upstream/curiousNestedConditionalEvaluationResult.ts"
+changes = [
+  "-4 56..59 type",
+]
+
+[[cases]]
+input = "upstream/jsxInExtendsClause.tsx"
+changes = [
+  "-9 132..146 type",
+]
+
+[[cases]]
+input = "upstream/jsxNamespacePrefixIntrinsics.tsx"
+changes = [
+  "-10 103..120 type",
+]
+
+[[cases]]
+input = "upstream/nondistributiveConditionalTypeInfer.ts"
+changes = [
+  "-3 25..27 type",
+  "-36 78..79 type",
+  "-43 95..97 type",
+  "-68 141..142 type",
+  "-75 158..160 type",
+  "-100 204..205 type",
+  "-106 228..232 type",
+  "-156 310..311 type",
+  "-158 314..316 type",
+  "-177 352..353 type",
+  "-181 356..358 type",
+  "-199 394..395 type",
+  "-202 398..400 type",
+]
+
+[[cases]]
+input = "variants/sample.tsx"
+changes = [
+  "-2 10..15 type",
+]

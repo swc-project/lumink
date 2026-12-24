@@ -1,0 +1,10 @@
+kind = "improvement"
+reason = "Keep the index in a typeof indexed access in type scope so its primitive type retains its type color instead of appearing as a variable."
+
+[[cases]]
+input = "resolution/type-name-spaces.ts"
+changes = [
+  "520..521 source.ts meta.class.ts meta.method.declaration.ts meta.return.type.ts meta.array.literal.ts meta.brace.square.ts -> source.ts meta.class.ts meta.method.declaration.ts meta.return.type.ts meta.type.tuple.ts meta.brace.square.ts",
+  "521..527 source.ts meta.class.ts meta.method.declaration.ts meta.return.type.ts meta.array.literal.ts variable.other.readwrite.ts -> source.ts meta.class.ts meta.method.declaration.ts meta.return.type.ts meta.type.tuple.ts support.type.primitive.ts",
+  "527..528 source.ts meta.class.ts meta.method.declaration.ts meta.return.type.ts meta.array.literal.ts meta.brace.square.ts -> source.ts meta.class.ts meta.method.declaration.ts meta.return.type.ts meta.type.tuple.ts meta.brace.square.ts",
+]
