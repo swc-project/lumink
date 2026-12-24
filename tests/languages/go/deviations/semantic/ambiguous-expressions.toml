@@ -1,0 +1,63 @@
+kind = "limitation"
+reason = "Conversions, arguments to new and generic arguments can also parse as ordinary expressions. Distinguishing them here requires external type declarations."
+
+[[cases]]
+input = "upstream/src/cmd/go/internal/web/http_test.go"
+changes = [
+  "+26 648..659 function",
+  "-37 648..659 type.signature",
+  "+124 1244..1255 function",
+  "-135 1244..1255 type.signature",
+  "+718 8412..8423 function",
+  "-725 8412..8423 type.signature",
+  "+946 10433..10444 function",
+  "-949 10433..10444 type.signature",
+]
+
+[[cases]]
+input = "upstream/src/go/parser/parser.go"
+changes = [
+  "+3589 31801..31811 variable",
+  "-3602 31801..31811 type.struct",
+  "+3641 32058..32067 variable",
+  "-3654 32058..32067 type.struct",
+]
+
+[[cases]]
+input = "upstream/src/internal/abi/uncommon_test.go"
+changes = [
+  "+433 4026..4035 variable",
+  "-436 4026..4035 type.struct",
+]
+
+[[cases]]
+input = "upstream/src/internal/fmtsort/sort_test.go"
+changes = [
+  "+592 3661..3668 variable",
+  "-599 3661..3668 type.struct",
+]
+
+[[cases]]
+input = "upstream/src/net/http/internal/http2/export_test.go"
+changes = [
+  "+484 4700..4705 variable",
+  "-489 4700..4705 type.struct",
+]
+
+[[cases]]
+input = "upstream/src/net/http/request_test.go"
+changes = [
+  "+2190 21158..21169 function",
+  "-1178 21158..21169 type.signature",
+]
+
+[[cases]]
+input = "upstream/test/fibo.go"
+changes = [
+  "+60 1218..1222 function",
+  "-66 1218..1222 type.number",
+  "+503 3564..3567 variable",
+  "-509 3564..3567 type.struct",
+  "+912 5934..5942 function",
+  "-918 5934..5942 type.number",
+]

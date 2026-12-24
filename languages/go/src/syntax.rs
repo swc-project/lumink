@@ -2,11 +2,11 @@
 
 use lumink_core::{ByteRange, Capture, CaptureId};
 use lumink_parser_go::token::{TokenGroup, TokenKind};
-use lumink_parser_go::{NameRole as Role, Token, span_text};
+use lumink_parser_go::{NameRole as Role, Token};
 
-use crate::semantic::Kind;
+use crate::collect::{builtin_function, builtin_type};
+use crate::semantic::{Facts, Kind};
 
-// A local declaration can shadow a built-in name, so spelling alone is insufficient.
 pub(super) const CAPTURE_NAMES: &[&str] = &[
     "variable",
     "type",
@@ -66,69 +66,39 @@ enum CaptureKind {
 }
 
 #[derive(Clone, Copy)]
-struct CapturePair {
-    base: Option<CaptureKind>,
-    overlay: Option<CaptureKind>,
+enum NameCaptures {
+    Skip,
+    One(CaptureKind),
+    Two(CaptureKind, CaptureKind),
+    Three(CaptureKind, CaptureKind, CaptureKind),
 }
 
-impl CapturePair {
-    const fn plain(base: CaptureKind) -> Self {
-        Self {
-            base: Some(base),
-            overlay: None,
-        }
-    }
-
-    const fn with(base: CaptureKind, overlay: CaptureKind) -> Self {
-        Self {
-            base: Some(base),
-            overlay: Some(overlay),
-        }
-    }
-}
-
-#[derive(Default)]
-pub(super) struct Projection {
-    captures: Vec<Capture>,
-}
-
-const fn name_captures(role: Role) -> CapturePair {
+const fn name_captures(role: Role) -> NameCaptures {
     use CaptureKind as C;
     match role {
-        Role::Package | Role::Import | Role::Qualifier => CapturePair::plain(C::Namespace),
-        Role::BlankImport => CapturePair {
-            base: None,
-            overlay: None,
-        },
-        Role::Type => CapturePair::plain(C::Type),
-        Role::TypeDefinition => CapturePair::with(C::Type, C::TypeDefinition),
-        Role::TypeParameter => CapturePair::with(C::Variable, C::Type),
-        Role::Constant => CapturePair::with(C::Variable, C::Constant),
-        Role::Label => CapturePair::plain(C::Label),
-        Role::Function => CapturePair::with(C::Variable, C::Function),
-        Role::Method | Role::InterfaceMethod => CapturePair::with(C::Property, C::Method),
-        Role::Property | Role::Field => CapturePair::plain(C::Property),
-        Role::Key => CapturePair::with(C::Variable, C::Property),
-        Role::Call => CapturePair::with(C::Variable, C::FunctionCall),
-        Role::MethodCall => CapturePair::with(C::Property, C::MethodCall),
+        Role::Package | Role::Import | Role::Qualifier => NameCaptures::One(C::Namespace),
+        Role::BlankImport => NameCaptures::Skip,
+        Role::Type => NameCaptures::One(C::Type),
+        Role::TypeDefinition => NameCaptures::Two(C::Type, C::TypeDefinition),
+        Role::TypeParameter => NameCaptures::Two(C::Variable, C::Type),
+        Role::Constant => NameCaptures::Two(C::Variable, C::Constant),
+        Role::Label => NameCaptures::One(C::Label),
+        Role::Function => NameCaptures::Two(C::Variable, C::Function),
+        Role::Method | Role::InterfaceMethod => NameCaptures::Two(C::Property, C::Method),
+        Role::Property | Role::Field => NameCaptures::One(C::Property),
+        Role::Key => NameCaptures::Two(C::Variable, C::Property),
+        Role::Call => NameCaptures::Two(C::Variable, C::FunctionCall),
+        Role::MethodCall => NameCaptures::Two(C::Property, C::MethodCall),
         Role::Variable | Role::Receiver | Role::Parameter | Role::Assignment => {
-            CapturePair::plain(C::Variable)
+            NameCaptures::One(C::Variable)
         }
     }
 }
 
-const fn lexical_captures(kind: TokenKind) -> CapturePair {
+const fn lexical_capture(kind: TokenKind) -> Option<CaptureKind> {
     use TokenKind::*;
-    let base = match kind {
-        Invalid => {
-            return CapturePair {
-                base: None,
-                overlay: None,
-            };
-        }
-        Comment => CaptureKind::Comment,
-        Ident => CaptureKind::Variable,
-        String | Rune => CaptureKind::String,
+    Some(match kind {
+        Ident | Invalid | Comment | Rune | String => return None,
         Integer | Float | Imag => CaptureKind::Number,
         Break | Case | Continue | Default | Defer | Else | Fallthrough | For | Go | Goto | If
         | Range | Return | Select | Switch => CaptureKind::Control,
@@ -141,88 +111,111 @@ const fn lexical_captures(kind: TokenKind) -> CapturePair {
             TokenGroup::Operator(_) => CaptureKind::Operator,
             _ => unreachable!(),
         },
-    };
-    CapturePair::plain(base)
+    })
 }
 
-// Terminals and name roles occupy disjoint regions of one lookup table.
-// The projection only needs a second pass over text for directives, escapes
-// and names whose builtin identity has been proven by the semantic pass.
-const TERMINALS: usize = TokenKind::ALL.len();
-const CAPTURES: [CapturePair; TERMINALS + Role::ALL.len()] = {
-    let mut table = [CapturePair::plain(CaptureKind::Variable); TERMINALS + Role::ALL.len()];
+// Only names, directives and escapes need to inspect the source.
+const LEXICAL: [Option<CaptureKind>; TokenKind::ALL.len()] = {
+    let mut table = [None; TokenKind::ALL.len()];
     let mut i = 0;
-    while i < TERMINALS {
-        table[i] = lexical_captures(TokenKind::ALL[i]);
-        i += 1;
-    }
-    i = 0;
-    while i < Role::ALL.len() {
-        table[TERMINALS + i] = name_captures(Role::ALL[i]);
+    while i < table.len() {
+        table[i] = lexical_capture(TokenKind::ALL[i]);
         i += 1;
     }
     table
 };
 
-impl Projection {
-    pub(super) fn begin_tokens(&mut self, token_count: usize) {
-        // Most tokens produce one capture. Leave room for name overlays and escapes.
-        self.captures.reserve_exact(token_count + token_count / 8);
+const NAMES: [NameCaptures; Role::ALL.len()] = {
+    let mut table = [NameCaptures::One(CaptureKind::Variable); Role::ALL.len()];
+    let mut i = 0;
+    while i < table.len() {
+        table[i] = name_captures(Role::ALL[i]);
+        i += 1;
     }
+    table
+};
 
-    #[inline(always)]
-    pub(super) fn token(&mut self, source: &str, token: &Token, builtin: Option<Kind>) {
+pub(super) fn project(source: &str, tokens: &[Token], facts: Option<&Facts>) -> Vec<Capture> {
+    use CaptureKind as C;
+    use NameCaptures::*;
+    const BUILTIN_CALL: NameCaptures = Three(C::Variable, C::FunctionCall, C::BuiltinFunction);
+    const BUILTIN_TYPE: NameCaptures = Two(C::Type, C::BuiltinType);
+
+    // A constant replaces both captures, including a key's property overlay.
+    // A builtin type or call retains its grammatical captures.
+    if let Some(facts) = facts {
+        project_with(source, tokens, |id, role, token| match facts.builtin(id) {
+            Some(Kind::Variable) if let Some(kind) = constant(source, token) => One(kind),
+            Some(Kind::Type) if role == Role::Type => BUILTIN_TYPE,
+            Some(Kind::Type) if role == Role::TypeDefinition => {
+                Three(C::Type, C::TypeDefinition, C::BuiltinType)
+            }
+            Some(Kind::Function) if role == Role::Call => BUILTIN_CALL,
+            _ => NAMES[role as usize],
+        })
+    } else {
+        // Without binding information, only the corresponding grammatical
+        // role permits a spelling match.
+        project_with(source, tokens, |_, role, token| {
+            let text = || &source.as_bytes()[token.span.start as usize..token.span.end as usize];
+            match role {
+                Role::Variable => One(constant(source, token).unwrap_or(C::Variable)),
+                Role::Key if let Some(kind) = constant(source, token) => One(kind),
+                Role::Type if builtin_type(text()).is_some() => BUILTIN_TYPE,
+                Role::Call if builtin_function(text()) => BUILTIN_CALL,
+                _ => NAMES[role as usize],
+            }
+        })
+    }
+}
+
+#[inline(never)]
+fn project_with(
+    source: &str,
+    tokens: &[Token],
+    name: impl Fn(usize, Role, &Token) -> NameCaptures,
+) -> Vec<Capture> {
+    // Most tokens produce one capture. Leave room for name overlays and escapes.
+    let mut captures = Vec::with_capacity(tokens.len() + tokens.len() / 4);
+    for (id, token) in tokens.iter().enumerate() {
         let (start, end) = (token.span.start, token.span.end);
-        let index = if token.kind == TokenKind::Ident {
-            TERMINALS + token.structural_role.unwrap_or(Role::Variable) as usize
-        } else {
-            token.kind as usize
-        };
-        let role = CAPTURES[index];
-        // A resolved builtin replaces both captures, including the property
-        // overlay that an unresolved composite literal key normally gets.
-        let role = if builtin == Some(Kind::Variable) {
-            match span_text(source, token.span) {
-                "true" | "false" => CapturePair::plain(CaptureKind::Boolean),
-                "nil" | "iota" => CapturePair::plain(CaptureKind::BuiltinConstant),
-                _ => role,
+        if token.kind == TokenKind::Ident {
+            let role = token.structural_role.unwrap_or(Role::Variable);
+            let capture = |kind: CaptureKind| Capture {
+                range: token.span,
+                kind: CaptureId(kind as u32),
+            };
+            match name(id, role, token) {
+                NameCaptures::Skip => {}
+                NameCaptures::One(a) => captures.push(capture(a)),
+                NameCaptures::Two(a, b) => captures.extend([a, b].map(capture)),
+                NameCaptures::Three(a, b, c) => captures.extend([a, b, c].map(capture)),
             }
-        } else {
-            role
-        };
-        let Some(base) = role.base else { return };
-        push(&mut self.captures, start, end, base);
-        if let Some(overlay) = role.overlay {
-            push(&mut self.captures, start, end, overlay);
+            continue;
         }
-        match base {
-            CaptureKind::Comment => {
-                let text = &source.as_bytes()[start as usize..end as usize];
+        if let Some(kind) = LEXICAL[token.kind as usize] {
+            push(&mut captures, start, end, kind);
+            continue;
+        }
+        let text = || &source.as_bytes()[start as usize..end as usize];
+        match token.kind {
+            TokenKind::Comment => {
+                push(&mut captures, start, end, CaptureKind::Comment);
+                let text = text();
                 if text.starts_with(b"//go:") || text.starts_with(b"// +build") {
-                    push(&mut self.captures, start, end, CaptureKind::Preprocessor);
+                    push(&mut captures, start, end, CaptureKind::Preprocessor);
                 }
             }
-            CaptureKind::String if !token.recovered => {
-                let text = &source.as_bytes()[start as usize..end as usize];
-                if !text.starts_with(b"`") {
-                    escapes(&mut self.captures, start, text);
+            TokenKind::String | TokenKind::Rune => {
+                push(&mut captures, start, end, CaptureKind::String);
+                if !token.recovered && !text().starts_with(b"`") {
+                    escapes(&mut captures, start, text());
                 }
-            }
-            CaptureKind::Type if builtin == Some(Kind::Type) => {
-                push(&mut self.captures, start, end, CaptureKind::BuiltinType);
-            }
-            _ if builtin == Some(Kind::Function)
-                && matches!(role.overlay, Some(CaptureKind::FunctionCall)) =>
-            {
-                push(&mut self.captures, start, end, CaptureKind::BuiltinFunction);
             }
             _ => {}
         }
     }
-
-    pub(super) fn finish(self) -> Vec<Capture> {
-        self.captures
-    }
+    captures
 }
 
 fn push(captures: &mut Vec<Capture>, start: u32, end: u32, kind: CaptureKind) {
@@ -233,6 +226,20 @@ fn push(captures: &mut Vec<Capture>, start: u32, end: u32, kind: CaptureKind) {
     });
 }
 
+#[inline]
+fn constant(source: &str, token: &Token) -> Option<CaptureKind> {
+    let (start, end) = (token.span.start, token.span.end);
+    if !(3..=5).contains(&(end - start)) {
+        return None;
+    }
+    match &source.as_bytes()[start as usize..end as usize] {
+        b"true" | b"false" => Some(CaptureKind::Boolean),
+        b"nil" | b"iota" => Some(CaptureKind::BuiltinConstant),
+        _ => None,
+    }
+}
+
+#[inline(never)]
 fn escapes(captures: &mut Vec<Capture>, start: u32, bytes: &[u8]) {
     let mut cursor = 0;
     while cursor < bytes.len() {
@@ -267,13 +274,11 @@ mod tests {
     #[test]
     fn missing_name_roles_preserve_lexical_defaults_and_unicode_ranges() {
         let source = "package 示例\nfunc 问候(value string) { _ = len(value) }\n";
-        let parsed = lumink_parser_go::collect(source, Default::default()).unwrap();
-        let mut projection = Projection::default();
-        for mut token in parsed.tokens {
+        let mut parsed = lumink_parser_go::collect(source, Default::default()).unwrap();
+        for token in &mut parsed.tokens {
             token.structural_role = None;
-            projection.token(source, &token, None);
         }
-        let captures = projection.finish();
+        let captures = project(source, &parsed.tokens, None);
         let function_start = source.find("问候").unwrap() as u32;
         assert!(captures.iter().any(|capture| {
             capture.range == (function_start..function_start + "问候".len() as u32).into()

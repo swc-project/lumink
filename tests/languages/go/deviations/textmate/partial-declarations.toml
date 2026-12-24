@@ -1,0 +1,24 @@
+kind = "improvement"
+reason = "Keep parameter names, array lengths and declared types readable when a constraint is missing or an array length has a stray comma."
+
+[[cases]]
+input = "upstream/src/go/parser/testdata/tparams.go2.go"
+changes = [
+  "178..179 source.go entity.name.type.go -> source.go variable.parameter.go",
+  "181..182 source.go entity.name.type.go -> source.go variable.parameter.go",
+  "248..249 source.go entity.name.type.go -> source.go variable.parameter.go",
+  "380..381 source.go entity.name.type.go -> source.go variable.other.go",
+  "427..428 source.go -> source.go punctuation.definition.end.bracket.square.go",
+  "630..631 source.go entity.name.type.go -> source.go variable.parameter.go",
+  "633..634 source.go entity.name.type.go -> source.go variable.parameter.go",
+  "695..696 source.go entity.name.type.go -> source.go variable.parameter.go",
+]
+
+[[cases]]
+input = "upstream/src/go/parser/testdata/typeset.go2.go"
+changes = [
+  "1509..1510 source.go entity.name.type.go -> source.go variable.parameter.go",
+  "1550..1551 source.go variable.other.go -> source.go entity.name.type.go",
+  "1565..1566 source.go entity.name.type.go -> source.go variable.parameter.go",
+  "1606..1607 source.go variable.other.go -> source.go entity.name.type.go",
+]

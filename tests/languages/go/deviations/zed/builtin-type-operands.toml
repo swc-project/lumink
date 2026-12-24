@@ -1,0 +1,207 @@
+kind = "limitation"
+reason = "Syntax-only highlighting skips name resolution. Distinguishing a type from a value in new or a shadowed make would require binding the file."
+
+[[cases]]
+input = "expressions/edges.go"
+changes = [
+  "syntax -25 90..97 type",
+  "syntax +25 90..97 variable",
+]
+
+[[cases]]
+input = "expressions/pointer-contexts.go"
+changes = [
+  "syntax -69 246..252 type",
+  "syntax +69 246..252 variable",
+  "syntax -78 272..278 type",
+  "syntax +78 272..278 variable",
+]
+
+[[cases]]
+input = "expressions/slices.go"
+changes = [
+  "syntax -717 4180..4181 type",
+  "syntax +717 4180..4181 variable",
+  "syntax -1284 7831..7832 type",
+  "syntax +1284 7831..7832 variable",
+  "syntax -2764 14857..14858 type",
+  "syntax +2764 14857..14858 variable",
+]
+
+[[cases]]
+input = "identifiers/roles.go"
+changes = [
+  "syntax -270 850..854 type",
+  "syntax +271 850..854 variable",
+  "syntax -272 855..858 type",
+  "syntax -273 855..858 type.builtin",
+  "syntax +273 855..858 variable",
+]
+
+[[cases]]
+input = "upstream/src/cmd/compile/internal/noder/noder.go"
+changes = [
+  "syntax -1121 5464..5471 type",
+  "syntax +1121 5464..5471 variable",
+]
+
+[[cases]]
+input = "upstream/src/cmd/internal/testwasm/module_test.go"
+changes = [
+  "syntax -749 3584..3590 type",
+  "syntax +749 3584..3590 variable",
+]
+
+[[cases]]
+input = "upstream/src/crypto/internal/cryptotest/key.go"
+changes = [
+  "syntax -457 2145..2146 type",
+  "syntax +457 2145..2146 variable",
+]
+
+[[cases]]
+input = "upstream/src/database/sql/convert_test.go"
+changes = [
+  "syntax -2374 7764..7775 type",
+  "syntax +2374 7764..7775 variable",
+  "syntax -2400 7821..7832 type",
+  "syntax +2400 7821..7832 variable",
+  "syntax -2422 7873..7884 type",
+  "syntax +2422 7873..7884 variable",
+  "syntax -2454 7935..7951 type",
+  "syntax +2454 7935..7951 variable",
+  "syntax -2476 8071..8088 type",
+  "syntax +2476 8071..8088 variable",
+]
+
+[[cases]]
+input = "upstream/src/go/types/stmt.go"
+changes = [
+  "syntax -3663 18187..18195 type",
+  "syntax +3665 18187..18195 variable",
+]
+
+[[cases]]
+input = "upstream/src/internal/reflectlite/all_test.go"
+changes = [
+  "syntax -737 3086..3089 type",
+  "syntax -738 3086..3089 type.builtin",
+  "syntax +737 3086..3089 variable",
+  "syntax -749 3106..3110 type",
+  "syntax -750 3106..3110 type.builtin",
+  "syntax +748 3106..3110 variable",
+  "syntax -761 3125..3130 type",
+  "syntax -762 3125..3130 type.builtin",
+  "syntax +759 3125..3130 variable",
+  "syntax -773 3146..3151 type",
+  "syntax -774 3146..3151 type.builtin",
+  "syntax +770 3146..3151 variable",
+  "syntax -785 3167..3172 type",
+  "syntax -786 3167..3172 type.builtin",
+  "syntax +781 3167..3172 variable",
+  "syntax -797 3188..3192 type",
+  "syntax -798 3188..3192 type.builtin",
+  "syntax +792 3188..3192 variable",
+  "syntax -809 3209..3214 type",
+  "syntax -810 3209..3214 type.builtin",
+  "syntax +803 3209..3214 variable",
+  "syntax -821 3229..3235 type",
+  "syntax -822 3229..3235 type.builtin",
+  "syntax +814 3229..3235 variable",
+  "syntax -833 3251..3257 type",
+  "syntax -834 3251..3257 type.builtin",
+  "syntax +825 3251..3257 variable",
+  "syntax -845 3273..3279 type",
+  "syntax -846 3273..3279 type.builtin",
+  "syntax +836 3273..3279 variable",
+  "syntax -857 3295..3302 type",
+  "syntax -858 3295..3302 type.builtin",
+  "syntax +847 3295..3302 variable",
+  "syntax -869 3322..3329 type",
+  "syntax -870 3322..3329 type.builtin",
+  "syntax +858 3322..3329 variable",
+  "syntax -881 3350..3359 type",
+  "syntax -882 3350..3359 type.builtin",
+  "syntax +869 3350..3359 variable",
+  "syntax -893 3384..3394 type",
+  "syntax -894 3384..3394 type.builtin",
+  "syntax +880 3384..3394 variable",
+  "syntax -905 3417..3423 type",
+  "syntax -906 3417..3423 type.builtin",
+  "syntax +891 3417..3423 variable",
+  "syntax -917 3451..3455 type",
+  "syntax -918 3451..3455 type.builtin",
+  "syntax +902 3451..3455 variable",
+  "syntax -930 3474..3478 type",
+  "syntax -931 3474..3478 type.builtin",
+  "syntax +914 3474..3478 variable",
+  "syntax -944 3502..3506 type",
+  "syntax -945 3502..3506 type.builtin",
+  "syntax +927 3502..3506 variable",
+  "syntax -973 3576..3583 type",
+  "syntax +955 3576..3583 variable",
+  "syntax -4861 14059..14062 type",
+  "syntax -4862 14059..14062 type.builtin",
+  "syntax +4843 14059..14062 variable",
+]
+
+[[cases]]
+input = "upstream/src/net/http/request_test.go"
+changes = [
+  "syntax -3621 16698..16701 namespace",
+  "syntax +3623 16698..16701 variable",
+  "syntax -3623 16702..16708 type",
+  "syntax +3625 16702..16708 property",
+]
+
+[[cases]]
+input = "upstream/src/os/signal/signal.go"
+changes = [
+  "syntax -536 3842..3849 type",
+  "syntax +537 3842..3849 variable",
+]
+
+[[cases]]
+input = "upstream/src/reflect/type_test.go"
+changes = [
+  "syntax -52 369..372 type",
+  "syntax -53 369..372 type.builtin",
+  "syntax +52 369..372 variable",
+  "syntax -71 407..412 type",
+  "syntax -72 407..412 type.builtin",
+  "syntax +70 407..412 variable",
+  "syntax -90 449..455 type",
+  "syntax -91 449..455 type.builtin",
+  "syntax +88 449..455 variable",
+  "syntax -109 493..501 type",
+  "syntax +106 493..501 variable",
+  "syntax -127 541..544 type",
+  "syntax -128 541..544 type.builtin",
+  "syntax +124 541..544 variable",
+  "syntax -146 579..586 type",
+  "syntax +142 579..586 variable",
+]
+
+[[cases]]
+input = "upstream/src/sync/pool_test.go"
+changes = [
+  "syntax -552 2949..2955 type",
+  "syntax -553 2949..2955 type.builtin",
+  "syntax +552 2949..2955 variable",
+]
+
+[[cases]]
+input = "upstream/test/fibo.go"
+changes = [
+  "syntax -163 1688..1691 type",
+  "syntax +163 1688..1691 variable",
+]
+
+[[cases]]
+input = "upstream/test/fixedbugs/issue83465.go"
+changes = [
+  "syntax -436 1809..1816 type",
+  "syntax +436 1809..1816 variable",
+  "syntax -742 2916..2923 type",
+  "syntax +742 2916..2923 variable",
+]

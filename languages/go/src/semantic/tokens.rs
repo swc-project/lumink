@@ -4,40 +4,38 @@ use lumink_core::{SemanticToken, TokenTypeId};
 use lumink_parser_go::Token;
 use lumink_parser_go::token::{LitKind, Operator, TokenGroup};
 
-use super::{Classification, FORMAT, Facts, Kind, StringRole, TokenFacts, docs};
+use super::{Classification, FORMAT, Facts, Kind, StringRole, docs};
 
 const DEFAULT_LIBRARY: u32 = 1 << 2;
 
-pub(crate) struct Projection<'a> {
+struct Projection<'a> {
     source: &'a str,
     doc_links: &'a [docs::Mark],
     output: Vec<SemanticToken>,
 }
 
-impl<'a> Projection<'a> {
-    pub(crate) fn new(source: &'a str, facts: &'a Facts) -> Self {
-        Self {
-            source,
-            doc_links: &facts.doc_links,
-            output: Vec::new(),
-        }
-    }
-
-    #[inline(always)]
-    pub(crate) fn token(&mut self, token: &Token, facts: TokenFacts<'_>) {
+pub(crate) fn project(source: &str, tokens: &[Token], facts: &Facts) -> Vec<SemanticToken> {
+    let mut projection = Projection {
+        source,
+        doc_links: &facts.doc_links,
+        output: Vec::new(),
+    };
+    for (id, token) in tokens.iter().enumerate() {
         let (start, end) = (token.span.start as usize, token.span.end as usize);
         match token.kind.group() {
             TokenGroup::Literal(LitKind::Ident) => {
-                if let Some(mark) = facts.name {
-                    push_classification(&mut self.output, start, end, mark);
+                if let Some(mark) = facts.marks[id].as_ref() {
+                    push_classification(&mut projection.output, start, end, mark);
                 } else if token.recovered {
-                    push(&mut self.output, start, end, Kind::Variable as u32, 0);
+                    push(&mut projection.output, start, end, Kind::Variable as u32, 0);
                 }
             }
-            TokenGroup::Keyword(_) => push(&mut self.output, start, end, 9, 0),
-            TokenGroup::Literal(LitKind::String) => self.string(start, end, facts.string),
-            TokenGroup::Literal(_) => push(&mut self.output, start, end, 12, 0),
-            TokenGroup::Comment => self.comment(start, end),
+            TokenGroup::Keyword(_) => push(&mut projection.output, start, end, 9, 0),
+            TokenGroup::Literal(LitKind::String) => {
+                projection.string(start, end, facts.strings.get(&id))
+            }
+            TokenGroup::Literal(_) => push(&mut projection.output, start, end, 12, 0),
+            TokenGroup::Comment => projection.comment(start, end),
             TokenGroup::Operator(op)
                 if !matches!(
                     op,
@@ -51,14 +49,20 @@ impl<'a> Projection<'a> {
                         | Operator::Colon
                         | Operator::Dot
                         | Operator::Semicolon
-                ) && (token.recovered || facts.operator) =>
+                ) && (token.recovered || facts.operators[id]) =>
             {
-                push(&mut self.output, start, end, 13, 0)
+                push(&mut projection.output, start, end, 13, 0)
             }
             _ => {}
         }
     }
 
+    debug_assert!(projection.doc_links.is_empty());
+    projection.output
+}
+
+impl Projection<'_> {
+    #[inline(never)]
     fn string(&mut self, start: usize, end: usize, role: Option<&StringRole>) {
         let kind = Kind::String as u32;
         match role {
@@ -85,6 +89,7 @@ impl<'a> Projection<'a> {
         }
     }
 
+    #[inline(never)]
     fn comment(&mut self, start: usize, end: usize) {
         let text = self.source[start..end].trim_end_matches('\r');
         if let Some((directive, args)) = docs::directive(text) {
@@ -112,11 +117,6 @@ impl<'a> Projection<'a> {
             self.doc_links = rest;
         }
         split_lines(&mut self.output, self.source, cursor, end, 10);
-    }
-
-    pub(crate) fn finish(self) -> Vec<SemanticToken> {
-        debug_assert!(self.doc_links.is_empty());
-        self.output
     }
 }
 

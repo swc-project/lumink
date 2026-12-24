@@ -1,0 +1,55 @@
+kind = "upstream-issue"
+reason = "During recovery gopls spans the space after an equals sign as part of an operator. Keep highlighting within the physical token and omit declaration separators."
+
+[[cases]]
+input = "upstream/src/cmd/go/internal/web/http_test.go"
+changes = [
+  "+1088 11621..11622 operator",
+  "-1077 11621..11623 operator",
+  "+1092 11638..11639 operator",
+  "-1081 11638..11640 operator",
+  "+1098 11676..11677 operator",
+  "-1087 11676..11678 operator",
+  "+1103 11697..11698 operator",
+  "-1092 11697..11699 operator",
+  "+1172 12038..12039 operator",
+  "-1120 12038..12040 operator",
+]
+
+[[cases]]
+input = "upstream/src/net/http/request_test.go"
+changes = [
+  "-683 6668..6670 operator",
+  "+1838 17740..17741 operator",
+  "-989 17740..17742 operator",
+  "+1843 17786..17787 operator",
+  "-994 17786..17788 operator",
+  "-1583 25624..25626 operator",
+  "-1744 27624..27626 operator",
+  "-2021 30118..30120 operator",
+  "-2160 31275..31277 operator",
+  "-2281 32362..32364 operator",
+  "+3705 35093..35094 operator",
+  "-2495 35093..35095 operator",
+  "+3710 35128..35129 operator",
+  "-2500 35128..35130 operator",
+  "+3852 36507..36508 operator",
+  "-2601 36507..36509 operator",
+  "+3901 36922..36923 operator",
+  "-2633 36922..36924 operator",
+  "+3905 36941..36942 operator",
+  "-2637 36941..36943 operator",
+  "+3994 37720..37721 operator",
+  "-2686 37720..37722 operator",
+  "+4089 38446..38447 operator",
+  "-2705 38446..38448 operator",
+  "-2747 39177..39179 operator",
+  "+4392 40798..40799 operator",
+  "-2922 40798..40800 operator",
+  "+4718 43662..43663 operator",
+  "-3083 43662..43664 operator",
+  "-3800 49269..49271 operator",
+  "-3803 49425..49427 operator",
+  "+5963 53646..53647 operator",
+  "-4024 53646..53648 operator",
+]

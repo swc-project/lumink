@@ -4,8 +4,8 @@ reason = "Treat nil in a type-switch case as the predeclared constant so it keep
 [[cases]]
 input = "examples/representative.go"
 changes = [
-  "combined +473 1742..1745 constant.builtin",
   "combined -473 1742..1745 type",
+  "combined +473 1742..1745 constant.builtin",
 ]
 
 [[cases]]
@@ -13,4 +13,46 @@ input = "identifiers/roles.go"
 changes = [
   "combined -346 1173..1176 type",
   "combined +347 1173..1176 constant.builtin",
+]
+
+[[cases]]
+input = "upstream/src/go/types/expr.go"
+changes = [
+  "combined -187 3334..3337 type",
+  "combined +187 3334..3337 constant.builtin",
+]
+
+[[cases]]
+input = "upstream/src/go/types/stmt.go"
+changes = [
+  "combined -3422 17133..17136 type",
+  "combined +3425 17133..17136 constant.builtin",
+  "combined -4484 22904..22907 type",
+  "combined +4487 22904..22907 constant.builtin",
+]
+
+[[cases]]
+input = "upstream/src/internal/types/testdata/check/stmt0.go"
+changes = [
+  "combined -2637 13801..13804 type",
+  "combined +2639 13801..13804 constant.builtin",
+  "combined -2841 15017..15020 type",
+  "combined +2838 15017..15020 constant.builtin",
+  "combined -2967 15532..15535 type",
+  "combined +2964 15532..15535 constant.builtin",
+  "combined -2974 15554..15557 type",
+  "combined +2971 15554..15557 constant.builtin",
+  "combined -2977 15589..15592 type",
+  "combined +2974 15589..15592 constant.builtin",
+  "combined -2997 15671..15674 type",
+  "combined +2994 15671..15674 constant.builtin",
+]
+
+[[cases]]
+input = "upstream/src/internal/types/testdata/fixedbugs/issue48008.go"
+changes = [
+  "combined -35 244..247 type",
+  "combined +35 244..247 constant.builtin",
+  "combined -221 1145..1148 type",
+  "combined +221 1145..1148 constant.builtin",
 ]

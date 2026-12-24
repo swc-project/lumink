@@ -1,0 +1,42 @@
+kind = "limitation"
+reason = "Matching the bindings retained after invalid assignments, ranges and instantiations would require type checking. Use the declarations and operands available in the file."
+
+[[cases]]
+input = "upstream/src/internal/types/testdata/check/stmt0.go"
+changes = [
+  "+160 1605..1607 variable.definition.number",
+  "-160 1605..1607 variable.definition",
+  "+161 1609..1611 variable.definition.number",
+  "-161 1609..1611 variable.definition",
+  "+162 1613..1615 variable.definition.number",
+  "-162 1613..1615 variable.definition",
+  "+173 1676..1678 variable.number",
+  "-173 1676..1678 variable",
+  "+174 1680..1682 variable.number",
+  "-174 1680..1682 variable",
+  "+175 1684..1686 variable.number",
+  "-175 1684..1686 variable",
+  "+478 3998..3999 variable.number",
+  "-478 3998..3999 variable.definition",
+  "+488 4066..4067 variable.number",
+  "-488 4066..4067 variable.definition",
+  "+498 4134..4135 variable.number",
+  "-498 4134..4135 variable.definition",
+  "+682 5336..5337 variable.chan.definition",
+  "-682 5336..5337 variable.definition",
+  "+685 5371..5373 variable.chan",
+  "-685 5371..5373 variable",
+  "+2223 18293..18294 variable.definition.number.shadowing",
+  "-2223 18293..18294 variable.definition.number",
+  "+2238 18368..18369 variable.definition.number.shadowing",
+  "-2238 18368..18369 variable.definition.number",
+  "+2275 18867..18868 variable.definition.number",
+  "-2275 18867..18868 variable.definition",
+]
+
+[[cases]]
+input = "upstream/src/internal/types/testdata/fixedbugs/issue48008.go"
+changes = [
+  "+69 634..635 property.definition.struct",
+  "-69 634..635 property.definition",
+]

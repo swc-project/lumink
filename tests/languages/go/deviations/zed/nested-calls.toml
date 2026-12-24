@@ -1,0 +1,10 @@
+kind = "improvement"
+reason = "Keep nested calls visible even when the surrounding parentheses could introduce a type."
+
+[[cases]]
+input = "upstream/src/go/parser/testdata/set.go2.go"
+changes = [
+  "+41 156..159 function.call",
+  "-42 160..164 type",
+  "+43 160..164 variable",
+]

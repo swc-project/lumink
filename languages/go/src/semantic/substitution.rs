@@ -135,7 +135,7 @@ mod tests {
     fn unchanged_shared_constructor_graphs_reuse_the_original_identity() {
         let mut types = vec![
             Type::Unknown,
-            Type::Parameter,
+            Type::Parameter(0),
             Type::Basic(NUMBER),
             Type::Slice(2),
         ];
@@ -152,7 +152,7 @@ mod tests {
 
     #[test]
     fn deep_shared_branches_are_substituted_once_without_recursion() {
-        let mut types = vec![Type::Unknown, Type::Parameter, Type::Basic(NUMBER)];
+        let mut types = vec![Type::Unknown, Type::Parameter(0), Type::Basic(NUMBER)];
         let mut branch = 1;
         for _ in 0..1024 {
             let next = types.len();
@@ -189,7 +189,7 @@ mod tests {
     fn changed_cycles_preserve_shared_edges_and_the_new_cycle() {
         let mut types = vec![
             Type::Unknown,
-            Type::Parameter,
+            Type::Parameter(0),
             Type::Basic(NUMBER),
             Type::Pointer(4),
         ];

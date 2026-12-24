@@ -1,9 +1,40 @@
 kind = "improvement"
-reason = "Use a parameter scope for true and nil when the function explicitly declares parameters with those names."
+reason = "Keep parameter, assignment and field scopes when a declared name or field key has a predeclared spelling."
 
 [[cases]]
 input = "identifiers/precision.go"
 changes = [
   "101..105 source.go constant.language.boolean.go -> source.go variable.parameter.go",
   "112..115 source.go constant.language.null.go -> source.go variable.parameter.go",
+]
+
+[[cases]]
+input = "upstream/src/go/parser/parser.go"
+changes = [
+  "62944..62948 source.go constant.language.iota.go -> source.go variable.parameter.go",
+  "63897..63901 source.go constant.language.iota.go -> source.go variable.parameter.go",
+  "70453..70457 source.go constant.language.iota.go -> source.go variable.other.assignment.go",
+]
+
+[[cases]]
+input = "upstream/src/go/types/stmt.go"
+changes = [
+  "430..434 source.go constant.language.iota.go -> source.go variable.parameter.go",
+  "combined 1017..1021 source.go constant.language.iota.go -> source.go variable.other.property.go",
+]
+
+[[cases]]
+input = "upstream/src/internal/reflectlite/all_test.go"
+changes = [
+  "24524..24528 source.go storage.type.byte.go -> source.go variable.other.property.go",
+  "24533..24538 source.go storage.type.numeric.go -> source.go variable.other.property.go",
+  "24543..24546 source.go storage.type.numeric.go -> source.go variable.other.property.go",
+  "24551..24556 source.go storage.type.numeric.go -> source.go variable.other.property.go",
+  "24561..24565 source.go storage.type.rune.go -> source.go variable.other.property.go",
+]
+
+[[cases]]
+input = "upstream/src/internal/types/testdata/check/stmt0.go"
+changes = [
+  "8417..8421 source.go constant.language.boolean.go -> source.go variable.other.assignment.go",
 ]

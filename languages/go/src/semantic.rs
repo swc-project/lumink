@@ -18,7 +18,7 @@ mod tokens;
 
 use bindings::Bindings;
 use events::analyze_events;
-pub(super) use tokens::Projection;
+pub(super) use tokens::project;
 
 pub(super) const LEGEND: Legend = Legend {
     token_types: &[
@@ -123,7 +123,7 @@ enum Type<'a> {
     Unknown,
     Basic(u32),
     Untyped(u32),
-    Parameter,
+    Parameter(TypeId),
     Symbol(SymbolId),
     Named {
         underlying: TypeId,
@@ -162,6 +162,7 @@ struct Symbol {
     typ: TypeId,
     modifiers: u32,
     builtin: bool,
+    embedded_builtin: bool,
 }
 
 #[derive(Clone, Copy)]
@@ -214,26 +215,13 @@ struct Classification {
     kind: Kind,
     modifiers: u32,
     builtin: bool,
+    embedded_builtin: bool,
 }
 
 /// Byte ranges are relative to the opening quote of the original literal.
 enum StringRole {
     Import(Option<Range<usize>>),
     Format(Vec<Range<usize>>),
-}
-
-/// Binding facts for one lexer token, shared by the semantic and syntax projections.
-#[derive(Clone, Copy, Default)]
-pub(super) struct TokenFacts<'a> {
-    name: Option<&'a Classification>,
-    string: Option<&'a StringRole>,
-    operator: bool,
-}
-
-impl TokenFacts<'_> {
-    pub(super) fn builtin(self) -> Option<Kind> {
-        self.name.filter(|mark| mark.builtin).map(|mark| mark.kind)
-    }
 }
 
 // Consume the parser output so section storage is released before either
@@ -260,15 +248,13 @@ pub(super) struct Facts {
 }
 
 impl Facts {
-    #[inline(always)]
-    pub(super) fn for_token(&self, id: usize, kind: TokenKind) -> TokenFacts<'_> {
-        let mut facts = TokenFacts::default();
-        match kind {
-            TokenKind::Ident => facts.name = self.marks[id].as_ref(),
-            TokenKind::String => facts.string = self.strings.get(&id),
-            _ => facts.operator = self.operators[id],
+    pub(super) fn builtin(&self, id: usize) -> Option<Kind> {
+        let mark = self.marks[id]?;
+        if mark.embedded_builtin && mark.modifiers & DEFINITION != 0 {
+            // The declaration spells a builtin type and defines a local field.
+            return Some(Kind::Type);
         }
-        facts
+        mark.builtin.then_some(mark.kind)
     }
 
     fn is_builtin(&self, id: usize) -> bool {
@@ -304,9 +290,12 @@ struct Analysis<'a> {
     bindings: Bindings<'a>,
     symbols: Vec<Symbol>,
     types: Vec<Type<'a>>,
+    resolved: Vec<TypeId>,
+    type_path: Vec<TypeId>,
     occurrences: Occurrences,
     fallback: Vec<Option<Classification>>,
     member_path: members::MemberPath,
+    external_types: HashMap<&'a str, TypeId>,
     methods: HashMap<TypeId, Scope<'a>>,
     embedded: HashMap<TypeId, Vec<TypeId>>,
     strings: HashMap<usize, StringRole>,
@@ -326,9 +315,12 @@ impl<'a> Analysis<'a> {
             bindings: Bindings::new(INITIAL_CAPACITY),
             symbols: Vec::with_capacity(INITIAL_CAPACITY),
             types,
+            resolved: Vec::new(),
+            type_path: Vec::new(),
             fallback: vec![None; token_count],
             occurrences: Occurrences::new(token_count),
             member_path: members::MemberPath::default(),
+            external_types: HashMap::new(),
             methods: HashMap::new(),
             embedded: HashMap::new(),
             strings: HashMap::new(),
@@ -414,6 +406,7 @@ impl<'a> Analysis<'a> {
             typ,
             modifiers,
             builtin: false,
+            embedded_builtin: false,
         });
         id
     }
@@ -467,23 +460,41 @@ impl<'a> Analysis<'a> {
             kind,
             modifiers,
             builtin: false,
+            embedded_builtin: false,
         });
     }
 
-    fn use_ident(&mut self, name: Name<'a>, fallback: Kind) -> TypeId {
+    fn use_ident(&mut self, name: Name<'a>, fallback: Kind) -> (TypeId, bool) {
         let Some(id) = self.bindings.lookup(name.name) else {
             self.mark_fallback(name.id, fallback, 0);
-            return 0;
+            let typ = if fallback == Kind::Type {
+                self.external_type(name.name)
+            } else {
+                0
+            };
+            return (typ, false);
         };
         self.mark(name, id, 0);
-        // All uses share one indirection so forward references follow the
-        // final binding even when the declaration has no type yet.
-        if let Some(reference) = self.symbols[id].reference {
-            return reference;
-        }
-        let reference = self.add_type(Type::Symbol(id));
-        self.symbols[id].reference = Some(reference);
-        reference
+        let symbol = &mut self.symbols[id];
+        let is_type = matches!(symbol.kind, Kind::Type | Kind::TypeParameter);
+        // Keep the identity of the first reference for forward declarations
+        // and for the traversal order of promoted methods.
+        let reference = *symbol.reference.get_or_insert_with(|| {
+            let reference = self.types.len();
+            self.types.push(Type::Symbol(id));
+            reference
+        });
+        (reference, is_type)
+    }
+
+    // A receiver may be declared in another file. Its methods must not
+    // become visible on every other unresolved expression.
+    fn external_type(&mut self, name: &'a str) -> TypeId {
+        *self.external_types.entry(name).or_insert_with(|| {
+            let typ = self.types.len();
+            self.types.push(Type::Unknown);
+            typ
+        })
     }
 
     fn import(
@@ -519,44 +530,85 @@ impl<'a> Analysis<'a> {
     }
 
     fn standard_package(&mut self, path: &str) -> Option<(&'static str, TypeId)> {
-        // An import path alone cannot tell us the declared package name.
-        if path != "fmt" {
-            return None;
-        }
+        // Bind formatting APIs by package and receiver. A suffix such as
+        // Errorf on an arbitrary value does not establish a format string.
+        let package = match path {
+            "fmt" => "fmt",
+            "log" => "log",
+            "testing" => "testing",
+            _ => return None,
+        };
+        let string = self.string.default;
+        let interface = self.add_type(Type::Basic(INTERFACE));
+        let any_slice = self.add_type(Type::Slice(interface));
+        let members = match package {
+            "fmt" => self.fmt_members(interface, any_slice),
+            "log" => {
+                let formatted = self.variadic(vec![string, any_slice], vec![]);
+                let mut members = Scope::new();
+                let mut methods = Scope::new();
+                for name in ["Printf", "Fatalf", "Panicf"] {
+                    members.insert(name, self.add_symbol(Kind::Function, formatted, 0));
+                    methods.insert(name, self.add_symbol(Kind::Method, formatted, 0));
+                }
+                let logger = self.add_type(Type::Struct(methods));
+                members.insert("Logger", self.add_symbol(Kind::Type, logger, 0));
+                members
+            }
+            _ => {
+                let formatted = self.variadic(vec![string, any_slice], vec![]);
+                let methods = ["Logf", "Errorf", "Fatalf", "Skipf"]
+                    .into_iter()
+                    .map(|name| (name, self.add_symbol(Kind::Method, formatted, 0)))
+                    .collect::<Scope>();
+                let common = self.add_type(Type::Struct(methods.clone()));
+                let tb = self.add_type(Type::Interface(methods));
+                let mut members = Scope::new();
+                for name in ["T", "B", "F"] {
+                    members.insert(name, self.add_symbol(Kind::Type, common, 0));
+                }
+                members.insert("TB", self.add_symbol(Kind::Type, tb, 0));
+                members
+            }
+        };
+        Some((package, self.add_type(Type::Namespace(members))))
+    }
+
+    fn variadic(&mut self, params: Vec<TypeId>, results: Vec<TypeId>) -> TypeId {
+        self.add_type(Type::Signature {
+            params,
+            results,
+            generics: Vec::new(),
+            variadic: true,
+        })
+    }
+
+    fn fmt_members(&mut self, interface: TypeId, any_slice: TypeId) -> Scope<'a> {
         let string = self.string.default;
         let number = self.number.default;
-        let interface = self.add_type(Type::Basic(INTERFACE));
         let error = self
             .bindings
             .lookup("error")
             .map_or(interface, |id| self.symbols[id].typ);
-        let any_slice = self.add_type(Type::Slice(interface));
         let mut members = HashMap::new();
         for name in [
-            "Print", "Println", "Printf", "Sprint", "Sprintln", "Sprintf", "Errorf",
+            "Print", "Println", "Printf", "Sprint", "Sprintln", "Sprintf", "Errorf", "Fprintf",
         ] {
-            let formatted = matches!(name, "Printf" | "Sprintf" | "Errorf");
-            let params = if formatted {
-                vec![string, any_slice]
-            } else {
-                vec![any_slice]
+            let params = match name {
+                "Fprintf" => vec![interface, string, any_slice],
+                "Printf" | "Sprintf" | "Errorf" => vec![string, any_slice],
+                _ => vec![any_slice],
             };
             let results = match name {
                 "Sprint" | "Sprintln" | "Sprintf" => vec![string],
                 "Errorf" => vec![error],
                 _ => vec![number, error],
             };
-            let typ = self.add_type(Type::Signature {
-                params,
-                results,
-                generics: Vec::new(),
-                variadic: true,
-            });
+            let typ = self.variadic(params, results);
             let id = self.add_symbol(Kind::Function, typ, 0);
             members.insert(name, id);
         }
-        let typ = self.add_type(Type::Namespace(members));
-        Some(("fmt", typ))
+        members
     }
 
     fn complete_signature(
@@ -607,10 +659,12 @@ impl<'a> Analysis<'a> {
         self.symbols[symbol].typ = typ;
         if let Some(receiver) = receiver {
             let receiver = self.receiver_owner(receiver);
-            self.methods
-                .entry(receiver)
-                .or_default()
-                .insert(name.name, symbol);
+            if receiver != 0 {
+                self.methods
+                    .entry(receiver)
+                    .or_default()
+                    .insert(name.name, symbol);
+            }
         }
     }
 
@@ -645,14 +699,50 @@ impl<'a> Analysis<'a> {
         }
     }
 
-    fn underlying(&self, mut typ: TypeId) -> TypeId {
-        for _ in 0..self.types.len() {
-            let Some(next) = self.underlying_step(typ) else {
-                return typ;
-            };
-            typ = next;
+    const UNRESOLVED: TypeId = usize::MAX;
+
+    fn underlying(&mut self, typ: TypeId) -> TypeId {
+        let Some(next) = self.underlying_step(typ) else {
+            return typ;
+        };
+        if self.underlying_step(next).is_none() {
+            return next;
         }
-        0
+        if self.resolved.len() < self.types.len() {
+            self.resolved.resize(self.types.len(), Self::UNRESOLVED);
+        }
+        let base = self.resolved[typ];
+        if base == Self::UNRESOLVED {
+            self.resolve_type(typ, false)
+        } else {
+            base
+        }
+    }
+
+    // Operators, selectors and the final projection share the same paths.
+    // A forward declaration can still acquire a type during reduction.
+    fn resolve_type(&mut self, mut current: TypeId, complete: bool) -> TypeId {
+        while self.resolved[current] == Self::UNRESOLVED {
+            let Some(next) = self.underlying_step(current) else {
+                self.resolved[current] = current;
+                break;
+            };
+            if next == 0 && !complete {
+                for id in self.type_path.drain(..) {
+                    self.resolved[id] = Self::UNRESOLVED;
+                }
+                return 0;
+            }
+            // Revisiting an unfinished path resolves a cycle to unknown.
+            self.resolved[current] = 0;
+            self.type_path.push(current);
+            current = next;
+        }
+        let base = self.resolved[current];
+        for id in self.type_path.drain(..) {
+            self.resolved[id] = base;
+        }
+        base
     }
 
     fn receiver_owner(&self, typ: TypeId) -> TypeId {
@@ -672,8 +762,36 @@ impl<'a> Analysis<'a> {
             | Operator::Greater
             | Operator::LessEqual
             | Operator::GreaterEqual => self.boolean.untyped,
+            Operator::Not | Operator::AndAnd | Operator::OrOr
+                if left == 0 && right.unwrap_or(0) == 0 =>
+            {
+                self.boolean.untyped
+            }
             Operator::And if right.is_none() => self.add_type(Type::Pointer(left)),
             Operator::Arrow if right.is_none() => self.element_type(left),
+            Operator::Star
+            | Operator::Sub
+            | Operator::Quo
+            | Operator::Rem
+            | Operator::And
+            | Operator::Or
+            | Operator::Xor
+            | Operator::AndNot
+                if let Some(right) = right =>
+            {
+                // An untyped constant cannot make a non-numeric operand numeric.
+                for operand in [left, right] {
+                    let base = self.underlying(operand);
+                    match self.types[base] {
+                        Type::Basic(NUMBER)
+                        | Type::Untyped(NUMBER)
+                        | Type::Parameter(_)
+                        | Type::Unknown => {}
+                        _ => return 0,
+                    }
+                }
+                if left == 0 { right } else { left }
+            }
             _ => {
                 if left == 0 {
                     right.unwrap_or(0)
@@ -701,7 +819,13 @@ impl<'a> Analysis<'a> {
                 "new" => self.add_type(Type::Pointer(first)),
                 "make" | "append" => first,
                 "len" | "cap" | "copy" => self.number.default,
-                "complex" | "real" | "imag" | "min" | "max" => self.default_type(first),
+                "min" | "max" => {
+                    if args.into_iter().any(|t| self.base(t) == 0) {
+                        return 0;
+                    }
+                    self.default_type(first)
+                }
+                "complex" | "real" | "imag" => self.default_type(first),
                 "recover" => self.add_type(Type::Basic(INTERFACE)),
                 _ => 0,
             };
@@ -765,8 +889,9 @@ impl<'a> Analysis<'a> {
         }
     }
 
-    fn element_type(&self, typ: TypeId) -> TypeId {
-        match self.types[self.underlying(typ)] {
+    fn element_type(&mut self, typ: TypeId) -> TypeId {
+        let base = self.underlying(typ);
+        match self.types[base] {
             Type::Array(t) | Type::Slice(t) | Type::Channel(t) | Type::Map(_, t) => t,
             _ => 0,
         }
@@ -776,45 +901,48 @@ impl<'a> Analysis<'a> {
         substitution::apply(&mut self.types, &self.symbols, typ, substitutions)
     }
 
-    fn range_types(&mut self, typ: TypeId) -> (TypeId, TypeId) {
-        let base = self.underlying(typ);
+    fn range_types(&mut self, typ: TypeId, base: TypeId) -> (TypeId, TypeId) {
         let numeric = self.number.default;
         match self.types[base] {
             Type::Map(k, v) => (k, v),
             Type::Channel(t) => (t, 0),
             Type::Array(t) | Type::Slice(t) => (numeric, t),
             Type::Basic(STRING) | Type::Untyped(STRING) => (numeric, numeric),
-            _ => (self.default_type(typ), 0),
+            Type::Basic(NUMBER) | Type::Untyped(NUMBER) => (self.default_type(typ), 0),
+            _ => (0, 0),
         }
     }
 
-    // Once bindings are final, modifiers and documentation links can share
-    // the same underlying type for every path through named types and aliases.
-    fn underlying_types(&self) -> Vec<TypeId> {
-        const UNRESOLVED: TypeId = usize::MAX;
-        let mut resolved = vec![UNRESOLVED; self.types.len()];
-        let mut path = Vec::new();
+    // Keep the instance for type substitution, and expose its underlying
+    // container only for operations that permit an implicit dereference.
+    fn container(&mut self, mut typ: TypeId) -> (TypeId, TypeId) {
+        let mut base = self.underlying(typ);
+        if let Type::Parameter(bound) = self.types[base] {
+            typ = bound;
+            base = self.underlying(typ);
+        }
+        if let Type::Pointer(array) = self.types[base] {
+            let element = self.underlying(array);
+            if matches!(self.types[element], Type::Array(_)) {
+                return (array, element);
+            }
+        }
+        (typ, base)
+    }
+
+    fn finish(mut self, source: &str, tokens: &[Token]) -> Facts {
+        self.resolved.resize(self.types.len(), Self::UNRESOLVED);
         for id in 0..self.types.len() {
-            let mut current = id;
-            while resolved[current] == UNRESOLVED {
-                let Some(next) = self.underlying_step(current) else {
-                    resolved[current] = current;
-                    break;
-                };
-                // Revisiting a pending path resolves a cycle to the unknown type.
-                resolved[current] = 0;
-                path.push(current);
-                current = next;
+            if self.resolved[id] != Self::UNRESOLVED {
+                continue;
             }
-            for id in path.drain(..) {
-                resolved[id] = resolved[current];
-            }
+            self.resolved[id] = match self.underlying_step(id) {
+                None => id,
+                Some(next) if self.resolved[next] != Self::UNRESOLVED => self.resolved[next],
+                Some(_) => self.resolve_type(id, true),
+            };
         }
-        resolved
-    }
-
-    fn finish(self, source: &str, tokens: &[Token]) -> Facts {
-        let underlying = self.underlying_types();
+        let underlying = &self.resolved;
         let flags = |typ: TypeId| match self.types[underlying[typ]] {
             Type::Basic(flags) => flags,
             Type::Untyped(NUMBER) => NUMBER,
@@ -835,9 +963,10 @@ impl<'a> Analysis<'a> {
                 kind: symbol.kind,
                 modifiers: symbol.modifiers | flags(symbol.typ),
                 builtin: symbol.builtin,
+                embedded_builtin: symbol.embedded_builtin,
             })
             .collect();
-        let doc_links = self.doc_links(source, tokens, &underlying, &classifications);
+        let doc_links = self.doc_links(source, tokens, underlying, &classifications);
         let mut marks = self.fallback;
         // A syntax-specific fallback takes precedence over the binding.
         for occurrence in self.occurrences.entries {
@@ -897,6 +1026,30 @@ mod tests {
         };
         let items = r#"1, "text", 1 < 2, "#;
         assert_eq!(node_count(items), node_count(&items.repeat(512)));
+    }
+
+    #[test]
+    fn arithmetic_compresses_named_paths_without_freezing_forward_references() {
+        let mut analysis = Analysis::new(0);
+        let symbol = analysis.add_symbol(Kind::Variable, 0, 0);
+        let value = analysis.add_type(Type::Symbol(symbol));
+        assert_eq!(analysis.underlying(value), 0);
+
+        let mut typ = analysis.number.default;
+        let start = analysis.types.len();
+        for _ in 0..1024 {
+            typ = analysis.add_type(Type::Named {
+                underlying: typ,
+                params: Vec::new(),
+            });
+        }
+        analysis.symbols[symbol].typ = typ;
+        assert_eq!(analysis.operation(Operator::Sub, value, Some(value)), value);
+        assert!(
+            analysis.resolved[start..]
+                .iter()
+                .all(|&id| id == analysis.number.default)
+        );
     }
 
     #[test]
@@ -1070,6 +1223,83 @@ func f(xs []int) {
             .map(|(_, token)| lumink_parser_go::span_text(source, token.span))
             .collect();
         assert_eq!(operators, ["+=", "="]);
+    }
+
+    #[test]
+    fn ranges_keep_named_integers_and_follow_shared_container_constraints() {
+        let source = r#"package p
+type N int
+func (N) F() {}
+func f[A, B ~[]string, M ~map[string]int](n N, a A, b B, k string) M {
+    for i := range n { i.F() }
+    for x := range a { _ = x }
+    for _, y := range b { _ = y }
+    return M{k: 1}
+}"#;
+        let output = parsed(source);
+        let facts = analyze_events(source, &output);
+        for (text, kind, modifiers) in [
+            ("F() }", Kind::Method, SIGNATURE),
+            ("x :=", Kind::Variable, DEFINITION | NUMBER),
+            ("y :=", Kind::Variable, DEFINITION | STRING),
+            ("k:", Kind::Parameter, STRING),
+        ] {
+            let mark = facts.marks[token_id(&output, source.find(text).unwrap())].unwrap();
+            assert_eq!((mark.kind, mark.modifiers), (kind, modifiers), "{text}");
+        }
+    }
+
+    #[test]
+    fn array_lengths_containing_types_remain_expressions() {
+        let source = r#"package p
+type A [len([3]int{})]byte
+type B [len([...]int{1, 2})]byte
+type C [len([]byte("x"))]byte
+type D [P(*[3]int)]byte
+type E [P *struct{}] byte
+type F [P *T|[]int] byte"#;
+        let output = parsed(source);
+        let facts = analyze_events(source, &output);
+        for (i, name) in ["A", "B", "C", "D", "E", "F"].iter().enumerate() {
+            let mark = facts.marks[token_id(&output, source.find(name).unwrap())].unwrap();
+            assert_eq!(mark.modifiers & ARRAY != 0, i < 4, "{name}");
+        }
+    }
+
+    #[test]
+    fn methods_of_an_external_receiver_do_not_leak_to_other_unknowns() {
+        let source = r#"package p
+func (*A) Run() {}
+func f(a *A, b *B) { a.Run(); b.Run() }"#;
+        let output = parsed(source);
+        let facts = analyze_events(source, &output);
+        let kinds: Vec<_> = source
+            .match_indices("Run")
+            .map(|(pos, _)| facts.marks[token_id(&output, pos)].unwrap().kind)
+            .collect();
+        assert_eq!(kinds, [Kind::Method, Kind::Method, Kind::Function]);
+    }
+
+    #[test]
+    fn formatting_methods_follow_import_aliases_and_shadowing() {
+        let source = r#"package p
+import test "testing"
+func f(t *test.T) {
+    t.Logf("%d", 1)
+    { t := unknown(); t.Logf("%d", 1) }
+}"#;
+        let output = parsed(source);
+        let facts = analyze_events(source, &output);
+        let formatted: Vec<_> = source
+            .match_indices("\"%d\"")
+            .map(|(pos, _)| {
+                matches!(
+                    facts.strings.get(&token_id(&output, pos)),
+                    Some(StringRole::Format(_))
+                )
+            })
+            .collect();
+        assert_eq!(formatted, [true, false]);
     }
 
     #[test]

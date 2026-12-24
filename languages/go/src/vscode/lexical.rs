@@ -2,43 +2,35 @@ use lumink_core::ByteRange;
 use lumink_parser_go::token::{Keyword, Operator};
 
 use super::{Builder, LinePrefix, Scopes, scopes};
+use crate::collect::{BuiltinType, builtin_function, builtin_type};
 
 pub(super) fn identifier(name: &str) -> Scopes {
     match name {
         "true" | "false" => scopes!("constant.language.boolean.go"),
         "nil" => scopes!("constant.language.null.go"),
         "iota" => scopes!("constant.language.iota.go"),
-        "bool" => scopes!("storage.type.boolean.go"),
-        "byte" => scopes!("storage.type.byte.go"),
-        "error" => scopes!("storage.type.error.go"),
-        "rune" => scopes!("storage.type.rune.go"),
-        "string" => scopes!("storage.type.string.go"),
-        "uintptr" => scopes!("storage.type.uintptr.go"),
-        "any" => scopes!("entity.name.type.any.go"),
-        "comparable" => scopes!("entity.name.type.comparable.go"),
-        "complex64" | "complex128" | "float32" | "float64" | "int" | "int8" | "int16" | "int32"
-        | "int64" | "uint" | "uint8" | "uint16" | "uint32" | "uint64" => {
-            scopes!("storage.type.numeric.go")
-        }
-        _ => scopes!("variable.other.go"),
+        _ => match builtin_type(name.as_bytes()) {
+            Some(BuiltinType::Bool) => scopes!("storage.type.boolean.go"),
+            Some(BuiltinType::Byte) => scopes!("storage.type.byte.go"),
+            Some(BuiltinType::Error) => scopes!("storage.type.error.go"),
+            Some(BuiltinType::Rune) => scopes!("storage.type.rune.go"),
+            Some(BuiltinType::String) => scopes!("storage.type.string.go"),
+            Some(BuiltinType::Uintptr) => scopes!("storage.type.uintptr.go"),
+            Some(BuiltinType::Any) => scopes!("entity.name.type.any.go"),
+            Some(BuiltinType::Comparable) => scopes!("entity.name.type.comparable.go"),
+            Some(BuiltinType::Numeric) => scopes!("storage.type.numeric.go"),
+            None => scopes!("variable.other.go"),
+        },
     }
 }
 
-pub(super) fn callee(name: &str, before: &str) -> Scopes {
-    if before.ends_with('.') {
-        return scopes!("entity.name.function.support.go");
+pub(super) fn callee(name: &str) -> Scopes {
+    if builtin_function(name.as_bytes()) {
+        return scopes!("entity.name.function.support.builtin.go");
     }
-    match name {
-        "append" | "cap" | "clear" | "close" | "complex" | "copy" | "delete" | "imag" | "len"
-        | "make" | "max" | "min" | "new" | "panic" | "print" | "println" | "real" | "recover" => {
-            scopes!("entity.name.function.support.builtin.go")
-        }
-        _ => match identifier(name) {
-            id if id == scopes!("variable.other.go") => {
-                scopes!("entity.name.function.support.go")
-            }
-            scopes => scopes,
-        },
+    match identifier(name) {
+        id if id == scopes!("variable.other.go") => scopes!("entity.name.function.support.go"),
+        scopes => scopes,
     }
 }
 
@@ -129,7 +121,10 @@ fn address(source: &str, start: usize, end: usize) -> bool {
     let before = source[..start].chars().next_back();
     let after = &source[end..];
     !before.is_some_and(word)
-        && (after.chars().next().is_some_and(word)
+        && (after
+            .chars()
+            .next()
+            .is_some_and(|ch| ch.is_alphabetic() || ch == '_')
             || after.starts_with(['[', ']'])
             || after.starts_with("<-"))
 }

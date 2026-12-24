@@ -1,0 +1,19 @@
+kind = "upstream-issue"
+reason = "The query grammar treats the first names in long parameter lists as types even when a shared type follows them."
+
+[[cases]]
+input = "upstream/src/runtime/traceback_test.go"
+changes = [
+  "-2759 13749..13750 type",
+  "+2759 13749..13750 variable",
+  "-2761 13752..13753 type",
+  "+2761 13752..13753 variable",
+  "-2763 13755..13756 type",
+  "+2763 13755..13756 variable",
+  "-2825 13955..13956 type",
+  "+2825 13955..13956 variable",
+  "-2900 14201..14202 type",
+  "+2900 14201..14202 variable",
+  "-2902 14204..14205 type",
+  "+2902 14204..14205 variable",
+]

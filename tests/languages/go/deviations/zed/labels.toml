@@ -1,0 +1,13 @@
+kind = "upstream-issue"
+reason = "The query misses labels immediately before a closing brace, so their definitions lose label styling."
+
+[[cases]]
+input = "upstream/src/internal/types/testdata/check/stmt0.go"
+changes = [
+  "-3769 19137..19139 variable",
+  "syntax +3764 19137..19139 label",
+  "combined +3766 19137..19139 label",
+  "-3789 19234..19236 variable",
+  "syntax +3784 19234..19236 label",
+  "combined +3786 19234..19236 label",
+]

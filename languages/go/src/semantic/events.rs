@@ -129,6 +129,24 @@ impl<'a> Reducer<'a> {
                 self.analysis.bindings.leave();
             }
         }
+        // Unlike new, the builtin make always takes a type. It also
+        // disambiguates qualified names missing from the local symbol table.
+        for candidate in &output.type_candidates {
+            if let Some(id) = candidate.builtin
+                && self.input.name(id).name == "make"
+                && self
+                    .analysis
+                    .occurrences
+                    .get(id as usize)
+                    .is_some_and(|o| self.analysis.symbols[o.symbol].builtin)
+                && let Some(mark) = &mut self.analysis.fallback[candidate.id as usize]
+            {
+                mark.kind = match candidate.role {
+                    lumink_parser_go::NameRole::Qualifier => Kind::Namespace,
+                    _ => Kind::Type,
+                };
+            }
+        }
     }
 
     fn predeclare(&mut self, section: Section) {
@@ -140,11 +158,15 @@ impl<'a> Reducer<'a> {
                 self.named_type(input.name(id));
             }
             Section::Signature { name, method } => {
-                if method {
-                    let symbol = analysis.add_symbol(Kind::Method, 0, 0);
-                    analysis.mark(input.name(name), symbol, DEFINITION);
+                let name = input.name(name);
+                // An init function has no package binding, even when another
+                // init in the same file precedes it.
+                if method || name.name == "init" {
+                    let kind = if method { Kind::Method } else { Kind::Function };
+                    let symbol = analysis.add_symbol(kind, 0, 0);
+                    analysis.mark(name, symbol, DEFINITION);
                 } else {
-                    analysis.define(input.name(name), Kind::Function, 0, 0, true);
+                    analysis.define(name, Kind::Function, 0, 0, true);
                 }
             }
             Section::Var(names) | Section::Const(names) => {
@@ -227,7 +249,7 @@ impl<'a> Reducer<'a> {
                 self.analysis.bindings.leave();
             }
             Reduction::TypeParameter(id) | Reduction::ReceiverParameter(id) => {
-                let typ = analysis.add_type(Type::Parameter);
+                let typ = analysis.add_type(Type::Parameter(0));
                 analysis.define(input.name(id), Kind::TypeParameter, typ, 0, true);
                 if matches!(event, Reduction::TypeParameter(_)) {
                     self.frames
@@ -235,6 +257,14 @@ impl<'a> Reducer<'a> {
                         .expect("type or signature")
                         .generics
                         .push(typ);
+                }
+            }
+            Reduction::Constraint(names) => {
+                let bound = self.pop().typ;
+                let analysis = &mut self.analysis;
+                for name in input.names(names) {
+                    let symbol = analysis.declared_symbol(name);
+                    analysis.types[analysis.symbols[symbol].typ] = Type::Parameter(bound);
                 }
             }
             Reduction::Signature => {
@@ -303,8 +333,9 @@ impl<'a> Reducer<'a> {
             }
             Reduction::Range(names) => {
                 let typ = self.pop().typ;
-                let (key, item) = self.analysis.range_types(typ);
-                let elements = self.specialize(typ, [key, item]);
+                let (instance, base) = self.analysis.container(typ);
+                let (key, item) = self.analysis.range_types(typ, base);
+                let elements = self.specialize(instance, [key, item]);
                 for (name, typ) in input.names(names).zip(elements) {
                     self.analysis.define(name, Kind::Variable, typ, 0, true);
                 }
@@ -469,6 +500,11 @@ impl<'a> Reducer<'a> {
                     // type use, just as it does for a locally declared type.
                     if field == Field::Embedded {
                         self.analysis.fallback[name.id] = None;
+                        self.analysis.symbols[symbol].embedded_builtin =
+                            self.analysis.occurrences.get(name.id).is_some_and(|o| {
+                                let original = &self.analysis.symbols[o.symbol];
+                                original.builtin && original.kind == Kind::Type
+                            });
                     }
                     self.analysis.mark(name, symbol, DEFINITION);
                     members.insert(name.name, symbol);
@@ -494,13 +530,7 @@ impl<'a> Reducer<'a> {
                 } else {
                     Kind::Variable
                 };
-                let typ = self.analysis.use_ident(name, fallback);
-                let is_type = self.analysis.occurrences.get(name.id).is_some_and(|o| {
-                    matches!(
-                        self.analysis.symbols[o.symbol].kind,
-                        Kind::Type | Kind::TypeParameter
-                    )
-                });
+                let (typ, is_type) = self.analysis.use_ident(name, fallback);
                 Value {
                     typ,
                     direct: Some(id),
@@ -520,11 +550,31 @@ impl<'a> Reducer<'a> {
                     ..Value::default()
                 }
             }
-            Reduction::Selector(id)
-            | Reduction::Key(id)
-            | Reduction::QualifiedType { name: id, .. } => {
+            Reduction::Key(id) => {
+                let receiver = self.pop();
+                let name = input.name(id);
+                let (_, base) = self.analysis.container(receiver.typ);
+                // Array indices and map keys are expressions in the outer
+                // scope. A field key never refers to a same-named local.
+                if matches!(
+                    self.analysis.types[base],
+                    Type::Array(_) | Type::Slice(_) | Type::Map(_, _)
+                ) {
+                    self.analysis.use_ident(name, Kind::Variable);
+                } else if let Some((symbol, typ)) = self.analysis.member(receiver.typ, name.name)
+                    && self.analysis.symbols[symbol].kind == Kind::Property
+                {
+                    self.analysis
+                        .occurrences
+                        .record(name.id, symbol, Some(typ), 0);
+                } else {
+                    self.analysis.mark_fallback(name.id, Kind::Variable, 0);
+                }
+                receiver
+            }
+            Reduction::Selector(id) | Reduction::QualifiedType { name: id, .. } => {
                 let (receiver, fallback) = if let Reduction::QualifiedType { package, .. } = event {
-                    let typ = self
+                    let (typ, _) = self
                         .analysis
                         .use_ident(input.name(package), Kind::Namespace);
                     (Value::plain(typ), Kind::Type)
@@ -532,7 +582,6 @@ impl<'a> Reducer<'a> {
                     (self.pop(), Kind::Variable)
                 };
                 let name = input.name(id);
-                let key = matches!(event, Reduction::Key(_));
                 let mut value = Value {
                     direct: Some(id),
                     ..Value::default()
@@ -546,13 +595,11 @@ impl<'a> Reducer<'a> {
                         self.analysis.symbols[symbol].kind,
                         Kind::Type | Kind::TypeParameter
                     );
-                } else if key {
-                    self.analysis.use_ident(name, Kind::Variable);
                 } else {
                     self.analysis.mark_fallback(name.id, fallback, 0);
                     value.is_type = fallback == Kind::Type;
                 }
-                if key { receiver } else { value }
+                value
             }
             Reduction::Unary(id) | Reduction::Binary(id) => {
                 let token = input.spans[id as usize];
@@ -623,8 +670,12 @@ impl<'a> Reducer<'a> {
             }
             Reduction::Reslice => {
                 let left = self.pop().typ;
-                Value::plain(match self.analysis.types[self.analysis.underlying(left)] {
-                    Type::Array(element) => self.analysis.add_type(Type::Slice(element)),
+                let (typ, base) = self.analysis.container(left);
+                Value::plain(match self.analysis.types[base] {
+                    Type::Array(element) => {
+                        let element = self.specialize(typ, [element])[0];
+                        self.analysis.add_type(Type::Slice(element))
+                    }
                     _ => left,
                 })
             }
@@ -641,6 +692,7 @@ impl<'a> Reducer<'a> {
             Reduction::Composite(name) => {
                 // The opening brace establishes a type even when the name
                 // is declared in another file and has no local binding.
+                let mut typ = self.pop().typ;
                 if let Some(name) = name {
                     if let Some(id) = name.qualifier
                         && let Some(mark) = &mut self.analysis.fallback[id as usize]
@@ -649,9 +701,12 @@ impl<'a> Reducer<'a> {
                     }
                     if let Some(mark) = &mut self.analysis.fallback[name.name as usize] {
                         mark.kind = Kind::Type;
+                        if name.qualifier.is_none() {
+                            typ = self.analysis.external_type(input.name(name.name).name);
+                        }
                     }
                 }
-                Value::plain(self.pop().typ)
+                Value::plain(typ)
             }
             Reduction::ImplicitComposite => Value::default(),
             Reduction::Nested => {
@@ -666,16 +721,14 @@ impl<'a> Reducer<'a> {
         }
     }
 
-    fn indexed_element(&mut self, mut typ: TypeId) -> TypeId {
+    fn indexed_element(&mut self, typ: TypeId) -> TypeId {
         let analysis = &mut self.analysis;
-        match analysis.types[analysis.underlying(typ)] {
-            Type::Basic(STRING) | Type::Untyped(STRING) => {
-                return analysis.number.default;
-            }
-            Type::Pointer(array) => typ = array,
-            _ => {}
-        }
-        let element = analysis.element_type(typ);
+        let (typ, base) = analysis.container(typ);
+        let element = match analysis.types[base] {
+            Type::Basic(STRING) | Type::Untyped(STRING) => return analysis.number.default,
+            Type::Array(t) | Type::Slice(t) | Type::Map(_, t) => t,
+            _ => return 0,
+        };
         self.specialize(typ, [element])[0]
     }
 

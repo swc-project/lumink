@@ -10,7 +10,7 @@ pub(super) enum Form {
     Ident,
     Selector,
     Index,
-    Multi,
+    Instantiation,
     Paren,
     CompositeType,
     Structural,
@@ -101,7 +101,7 @@ impl<const REDUCTIONS: bool> Parser<'_, REDUCTIONS> {
                         || (!header
                             && matches!(
                                 value.form,
-                                Form::Ident | Form::Selector | Form::Index | Form::Multi
+                                Form::Ident | Form::Selector | Form::Index | Form::Instantiation
                             )) =>
                 {
                     self.as_type(value, Target::Both);
@@ -234,7 +234,7 @@ impl<const REDUCTIONS: bool> Parser<'_, REDUCTIONS> {
 
     // Only a named type or qualifier can still need a role. Structural
     // types have already classified their own fields and array lengths.
-    fn index_argument(&mut self) -> Parsed<bool> {
+    fn index_argument(&mut self) -> Parsed<Option<Form>> {
         let start = self.candidates.len();
         let arg = self.expression(false, 1)?;
         if !arg.type_candidate || arg.arguments.is_none() {
@@ -248,14 +248,29 @@ impl<const REDUCTIONS: bool> Parser<'_, REDUCTIONS> {
                 self.candidates.push((id, NameRole::Type));
             }
         }
-        Ok(arg.type_candidate)
+        Ok(arg.type_candidate.then_some(arg.form))
     }
 
     fn index(&mut self, mut base: Operand) -> Parsed<Operand> {
         self.bump()?;
+        if self.at(BracketRight) {
+            // Empty brackets still delimit the index. Keep its base and
+            // recover before parsing the rest of the expression.
+            self.note_error();
+            self.bump()?;
+            self.emit(Reduction::Index {
+                count: 0,
+                instance: false,
+            });
+            return Ok(Operand::new(Form::Other));
+        }
         let start = self.candidates.len();
         let has_first = !self.at(Colon);
-        let mut candidate = has_first && self.index_argument()?;
+        let first = if has_first {
+            self.index_argument()?
+        } else {
+            None
+        };
         if self.eat(Colon) {
             self.candidates.truncate(start);
             if has_first {
@@ -272,17 +287,29 @@ impl<const REDUCTIONS: bool> Parser<'_, REDUCTIONS> {
             return Ok(Operand::new(Form::Other));
         }
         let mut count = 1;
-        while self.eat(Comma) && !self.at(BracketRight) {
-            candidate &= self.index_argument()?;
+        let mut candidate = first.is_some();
+        // A structural type or a comma rules out indexing. A lone name
+        // in f[i]() may still be an ordinary subscript.
+        let mut instance = matches!(
+            first,
+            Some(Form::Structural | Form::CompositeType | Form::Instantiation)
+        );
+        while self.eat(Comma) {
+            instance = true;
+            if self.at(BracketRight) {
+                break;
+            }
+            candidate &= self.index_argument()?.is_some();
             count += 1;
         }
         self.expect(BracketRight)?;
-        self.emit(Reduction::Index {
-            count,
-            instance: count > 1,
-        });
+        self.emit(Reduction::Index { count, instance });
         base.type_candidate &= candidate && matches!(base.form, Form::Ident | Form::Selector);
-        base.form = if count > 1 { Form::Multi } else { Form::Index };
+        base.form = if instance {
+            Form::Instantiation
+        } else {
+            Form::Index
+        };
         base.arguments = Some((start..self.candidates.len()).into());
         if count > 1 {
             self.as_type(base, Target::Structural);
@@ -347,7 +374,10 @@ impl<const REDUCTIONS: bool> Parser<'_, REDUCTIONS> {
         // With multiple arguments an indexed value may be the callee.
         if callee.arguments.is_some() && callee.type_candidate && count == 1 && !dots {
             self.as_type(callee, Target::Structural);
-        } else if matches!(callee.form, Form::Ident | Form::Selector | Form::Multi) {
+        } else if matches!(
+            callee.form,
+            Form::Ident | Form::Selector | Form::Instantiation
+        ) {
             self.mark(head, role, Target::Structural);
         }
         Ok(())
@@ -391,6 +421,12 @@ impl<const REDUCTIONS: bool> Parser<'_, REDUCTIONS> {
             if !self.eat(Comma) {
                 break;
             }
+        }
+        // A missing trailing comma leaves a semicolon before the closing
+        // brace. All elements have already been parsed.
+        if self.at(Semicolon) && self.kind(1) == BraceRight {
+            self.note_error();
+            self.bump()?;
         }
         self.expect(BraceRight)?;
         self.depth -= 1;

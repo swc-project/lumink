@@ -64,6 +64,8 @@ pub enum Reduction {
     BeginType(TokenId),
     EndType,
     TypeParameter(TokenId),
+    /// Apply the preceding constraint to all names in one parameter declaration.
+    Constraint(Names),
     ReceiverParameter(TokenId),
     Signature,
     EndSignature {

@@ -4,77 +4,57 @@ reason = "Give bit-clear operations the same operator styling as other bitwise e
 [[cases]]
 input = "identifiers/precision.go"
 changes = [
-  "syntax +57 228..231 operator",
+  "syntax +65 228..231 operator",
   "combined +60 228..231 operator",
-  "syntax +62 248..250 operator",
+  "syntax +70 248..250 operator",
   "combined +65 248..250 operator",
 ]
 
 [[cases]]
 input = "upstream/src/archive/tar/format.go"
 changes = [
-  "syntax +190 4505..4508 operator",
-  "combined +192 4505..4508 operator",
+  "+192 4505..4508 operator",
 ]
 
 [[cases]]
 input = "upstream/src/go/types/stmt.go"
 changes = [
-  "syntax +583 2946..2948 operator",
+  "syntax +590 2946..2948 operator",
   "combined +591 2946..2948 operator",
-  "syntax +2143 11643..11645 operator",
+  "syntax +2168 11643..11645 operator",
   "combined +2169 11643..11645 operator",
 ]
 
 [[cases]]
 input = "upstream/src/os/signal/signal.go"
 changes = [
-  "syntax +170 1100..1103 operator",
-  "combined +176 1100..1103 operator",
+  "+176 1100..1103 operator",
 ]
 
 [[cases]]
 input = "upstream/test/fibo.go"
 changes = [
-  "syntax +599 3097..3099 operator",
-  "combined +608 3097..3099 operator",
-  "syntax +639 3186..3188 operator",
-  "combined +648 3186..3188 operator",
+  "+608 3097..3099 operator",
+  "+648 3186..3188 operator",
 ]
 
 [[cases]]
 input = "upstream/test/typeparam/issue48191.go"
 changes = [
-  "syntax +377 1179..1181 operator",
-  "combined +411 1179..1181 operator",
-  "syntax +1417 4047..4049 operator",
-  "combined +1536 4047..4049 operator",
-  "syntax +1445 4093..4095 operator",
-  "combined +1564 4093..4095 operator",
-  "syntax +1599 4466..4468 operator",
-  "combined +1725 4466..4468 operator",
-  "syntax +1699 4716..4718 operator",
-  "combined +1832 4716..4718 operator",
-  "syntax +1765 4872..4874 operator",
-  "combined +1901 4872..4874 operator",
-  "syntax +1880 5184..5186 operator",
-  "combined +2019 5184..5186 operator",
-  "syntax +1946 5353..5355 operator",
-  "combined +2087 5353..5355 operator",
-  "syntax +2413 6486..6488 operator",
-  "combined +2579 6486..6488 operator",
-  "syntax +2426 6512..6514 operator",
-  "combined +2592 6512..6514 operator",
-  "syntax +2534 6771..6773 operator",
-  "combined +2705 6771..6773 operator",
-  "syntax +2994 7876..7878 operator",
-  "combined +3183 7876..7878 operator",
-  "syntax +3051 8008..8010 operator",
-  "combined +3243 8008..8010 operator",
-  "syntax +3433 9183..9185 operator",
-  "combined +3656 9183..9185 operator",
-  "syntax +3592 9580..9582 operator",
-  "combined +3822 9580..9582 operator",
-  "syntax +3594 9586..9588 operator",
-  "combined +3824 9586..9588 operator",
+  "+411 1179..1181 operator",
+  "+1536 4047..4049 operator",
+  "+1564 4093..4095 operator",
+  "+1725 4466..4468 operator",
+  "+1832 4716..4718 operator",
+  "+1901 4872..4874 operator",
+  "+2019 5184..5186 operator",
+  "+2087 5353..5355 operator",
+  "+2579 6486..6488 operator",
+  "+2592 6512..6514 operator",
+  "+2705 6771..6773 operator",
+  "+3183 7876..7878 operator",
+  "+3243 8008..8010 operator",
+  "+3656 9183..9185 operator",
+  "+3822 9580..9582 operator",
+  "+3824 9586..9588 operator",
 ]

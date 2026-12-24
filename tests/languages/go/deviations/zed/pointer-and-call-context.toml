@@ -1,14 +1,122 @@
 kind = "improvement"
-reason = "Use local declarations to distinguish pointer types in conversions and method expressions from dereferenced variables."
+reason = "Use bindings to distinguish pointer types in conversions, method expressions and type arguments from dereferenced values."
 
 [[cases]]
 input = "expressions/pointer-contexts.go"
 changes = [
-  "combined +57 213..219 type",
   "combined -57 213..219 variable",
-  "combined +84 293..299 type",
+  "combined +57 213..219 type",
   "combined -84 293..299 variable",
-  "syntax +107 389..390 variable",
-  "combined +114 389..390 variable",
+  "combined +84 293..299 type",
   "-114 389..390 type",
+  "+114 389..390 variable",
+]
+
+[[cases]]
+input = "upstream/src/archive/tar/format.go"
+changes = [
+  "combined -448 6118..6126 variable",
+  "combined +449 6118..6126 type",
+  "combined -470 6183..6192 variable",
+  "combined +471 6183..6192 type",
+  "combined -492 6249..6259 variable",
+  "combined +493 6249..6259 type",
+  "combined -514 6316..6327 variable",
+  "combined +515 6316..6327 type",
+  "combined -1336 9588..9596 variable",
+  "combined +1337 9588..9596 type",
+  "combined -1631 10352..10360 variable",
+  "combined +1632 10352..10360 type",
+  "combined -1921 11100..11108 variable",
+  "combined +1922 11100..11108 type",
+]
+
+[[cases]]
+input = "upstream/src/internal/abi/uncommon_test.go"
+changes = [
+  "combined -448 2080..2087 variable",
+  "combined +448 2080..2087 type",
+  "combined -597 2548..2551 variable",
+  "combined +597 2548..2551 type",
+  "combined -635 2648..2651 variable",
+  "combined +635 2648..2651 type",
+  "combined -774 3108..3111 variable",
+  "combined +774 3108..3111 type",
+  "combined +775 3108..3111 type.builtin",
+  "combined -924 3771..3780 variable",
+  "combined +925 3771..3780 type",
+  "combined -968 3897..3900 variable",
+  "combined +969 3897..3900 type",
+  "combined -1032 4077..4080 variable",
+  "combined +1032 4077..4080 type",
+  "combined -1053 4129..4139 variable",
+  "combined +1053 4129..4139 type",
+  "combined -1130 4358..4361 variable",
+  "combined +1130 4358..4361 type",
+  "combined -1446 5360..5363 variable",
+  "combined +1446 5360..5363 type",
+]
+
+[[cases]]
+input = "upstream/src/internal/reflectlite/all_test.go"
+changes = [
+  "combined -2698 8464..8468 variable",
+  "combined +2698 8464..8468 type",
+  "combined +2699 8464..8468 type.builtin",
+  "combined -5650 16322..16325 variable",
+  "combined +5651 16322..16325 type",
+  "combined +5652 16322..16325 type.builtin",
+  "combined -5671 16358..16362 variable",
+  "combined +5673 16358..16362 type",
+  "combined +5674 16358..16362 type.builtin",
+  "combined -5687 16388..16392 variable",
+  "combined +5690 16388..16392 type",
+  "combined +5691 16388..16392 type.builtin",
+  "combined -5703 16418..16423 variable",
+  "combined +5707 16418..16423 type",
+  "combined +5708 16418..16423 type.builtin",
+  "combined -5737 16483..16488 variable",
+  "combined +5742 16483..16488 type",
+  "combined +5743 16483..16488 type.builtin",
+  "combined -5758 16521..16526 variable",
+  "combined +5764 16521..16526 type",
+  "combined -5774 16552..16557 variable",
+  "combined +5780 16552..16557 type",
+  "combined -7910 22629..22634 variable",
+  "combined +7866 22629..22634 type",
+  "combined +7867 22629..22634 type.builtin",
+  "combined -7922 22656..22658 variable",
+  "combined +7879 22656..22658 type",
+  "combined -8004 22800..22803 variable",
+  "combined +7961 22800..22803 type",
+  "combined +7962 22800..22803 type.builtin",
+  "combined -8034 22857..23099 variable",
+  "combined +7992 22857..23099 type",
+]
+
+[[cases]]
+input = "upstream/src/internal/types/testdata/check/stmt0.go"
+changes = [
+  "combined -1897 9834..9837 variable",
+  "combined +1897 9834..9837 type",
+  "combined +1898 9834..9837 type.builtin",
+  "combined -1906 9853..9856 variable",
+  "combined +1907 9853..9856 type",
+  "combined +1908 9853..9856 type.builtin",
+]
+
+[[cases]]
+input = "upstream/src/runtime/traceback_test.go"
+changes = [
+  "combined -561 3107..3117 variable",
+  "combined +561 3107..3117 type",
+]
+
+[[cases]]
+input = "upstream/test/typeparam/chans.go"
+changes = [
+  "combined -822 4579..4588 variable",
+  "combined +822 4579..4588 type",
+  "combined -824 4589..4593 variable",
+  "combined +824 4589..4593 type",
 ]

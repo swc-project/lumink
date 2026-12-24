@@ -1,0 +1,41 @@
+kind = "improvement"
+reason = "Keep assignment targets highlighted across intervening comments, including short declarations and range clauses."
+
+[[cases]]
+input = "upstream/src/internal/types/testdata/check/stmt0.go"
+changes = [
+  "2032..2041 source.go variable.other.go -> source.go variable.other.assignment.go",
+  "3525..3528 source.go storage.type.numeric.go -> source.go variable.other.assignment.go",
+  "3995..3996 source.go variable.other.go -> source.go variable.other.assignment.go",
+  "3998..3999 source.go variable.other.go -> source.go variable.other.assignment.go",
+  "4060..4061 source.go variable.other.go -> source.go variable.other.assignment.go",
+  "4063..4064 source.go variable.other.go -> source.go variable.other.assignment.go",
+  "4066..4067 source.go variable.other.go -> source.go variable.other.assignment.go",
+  "4131..4132 source.go variable.other.go -> source.go variable.other.assignment.go",
+  "4134..4135 source.go variable.other.go -> source.go variable.other.assignment.go",
+  "4299..4300 source.go variable.other.go -> source.go variable.other.assignment.go",
+  "4302..4303 source.go variable.other.go -> source.go variable.other.assignment.go",
+  "4305..4306 source.go variable.other.go -> source.go variable.other.assignment.go",
+  "4337..4338 source.go variable.other.go -> source.go variable.other.assignment.go",
+  "5336..5337 source.go variable.other.go -> source.go variable.other.assignment.go",
+  "13484..13485 source.go variable.other.go -> source.go variable.other.assignment.go",
+  "13545..13546 source.go variable.other.go -> source.go variable.other.assignment.go",
+  "13683..13684 source.go variable.other.go -> source.go variable.other.assignment.go",
+  "15864..15865 source.go variable.other.go -> source.go variable.other.assignment.go",
+  "17248..17249 source.go variable.other.go -> source.go variable.other.assignment.go",
+  "17251..17252 source.go variable.other.go -> source.go variable.other.assignment.go",
+  "17724..17725 source.go variable.other.go -> source.go variable.other.assignment.go",
+  "17787..17788 source.go variable.other.go -> source.go variable.other.assignment.go",
+  "17851..17852 source.go variable.other.go -> source.go variable.other.assignment.go",
+  "17948..17949 source.go variable.other.go -> source.go variable.other.assignment.go",
+  "18011..18012 source.go variable.other.go -> source.go variable.other.assignment.go",
+  "18078..18079 source.go variable.other.go -> source.go variable.other.assignment.go",
+  "18081..18082 source.go variable.other.go -> source.go variable.other.assignment.go",
+  "18144..18145 source.go variable.other.go -> source.go variable.other.assignment.go",
+  "18147..18148 source.go variable.other.go -> source.go variable.other.assignment.go",
+  "18290..18291 source.go variable.other.go -> source.go variable.other.assignment.go",
+  "18293..18294 source.go variable.other.go -> source.go variable.other.assignment.go",
+  "18365..18366 source.go variable.other.go -> source.go variable.other.assignment.go",
+  "18368..18369 source.go variable.other.go -> source.go variable.other.assignment.go",
+  "18576..18577 source.go variable.other.go -> source.go variable.other.assignment.go",
+]

@@ -1,0 +1,10 @@
+kind = "upstream-issue"
+reason = "The grammar marks the space after an empty index as an illegal slice and drops both bracket scopes."
+
+[[cases]]
+input = "upstream/src/go/parser/testdata/issue44504.src.go"
+changes = [
+  "375..376 source.go -> source.go punctuation.definition.begin.bracket.square.go",
+  "376..377 source.go -> source.go punctuation.definition.end.bracket.square.go",
+  "377..378 source.go invalid.illegal.slice.go -> source.go",
+]

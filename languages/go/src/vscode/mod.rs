@@ -4,6 +4,7 @@
 mod lexical;
 mod roles;
 
+use crate::semantic::{Facts, Kind};
 use lumink_core::{InvalidOutput, VscodeSyntax};
 use lumink_parser_go::token::{Keyword, LitKind, Operator, TokenGroup};
 use lumink_parser_go::{NameRole as Role, Token};
@@ -13,23 +14,11 @@ use scope_ids::{Builder, Scopes, scopes};
 
 lumink_scope_macros::scope_catalog!(crate::vscode);
 
-#[derive(Clone, Copy, Default, PartialEq)]
+#[derive(Clone, Copy, PartialEq)]
 enum LinePrefix {
-    #[default]
     Empty,
     Branch,
     Other,
-}
-
-#[derive(Default)]
-pub(super) struct Projection {
-    builder: Builder,
-    import_group: bool,
-    paren_depth: usize,
-    after_import: bool,
-    line_prefix: LinePrefix,
-    line_cursor: usize,
-    address_chain_end: usize,
 }
 
 fn event_role(role: Role) -> Option<NameRole> {
@@ -49,20 +38,37 @@ fn event_role(role: Role) -> Option<NameRole> {
     })
 }
 
-impl Projection {
-    pub(super) fn begin_tokens(&mut self, source: &str) {
-        self.builder
-            .push_layer((0..source.len() as u32).into(), scopes!("source.go"));
+fn constant_key(facts: Option<&Facts>, id: usize, token: &Token, text: &str) -> bool {
+    if let Some(facts) = facts {
+        return facts.builtin(id) == Some(Kind::Variable);
     }
+    matches!(
+        token.structural_role,
+        None | Some(Role::Variable | Role::Key)
+    ) && matches!(text, "true" | "false" | "nil" | "iota")
+}
 
-    pub(super) fn token(&mut self, source: &str, token: &Token) {
+pub(super) fn project(
+    source: &str,
+    tokens: Vec<Token>,
+    facts: Option<Facts>,
+) -> Result<VscodeSyntax, InvalidOutput> {
+    let mut builder = Builder::default();
+    builder.push_layer((0..source.len() as u32).into(), scopes!("source.go"));
+    let mut import_group = false;
+    let mut paren_depth = 0usize;
+    let mut after_import = false;
+    let mut line_prefix = LinePrefix::Empty;
+    let mut line_cursor = 0;
+    let mut address_chain_end = 0;
+    for (id, token) in tokens.into_iter().enumerate() {
         let (start, end) = (token.span.start as usize, token.span.end as usize);
-        if source[self.line_cursor..start].contains(['\r', '\n']) {
-            self.line_prefix = LinePrefix::Empty;
+        if source[line_cursor..start].contains(['\r', '\n']) {
+            line_prefix = LinePrefix::Empty;
         }
-        self.line_cursor = end;
-        let prefix = self.line_prefix;
-        self.line_prefix = if prefix == LinePrefix::Empty
+        line_cursor = end;
+        let prefix = line_prefix;
+        line_prefix = if prefix == LinePrefix::Empty
             && matches!(
                 token.kind.group(),
                 TokenGroup::Keyword(Keyword::Break | Keyword::Goto | Keyword::Continue)
@@ -75,11 +81,11 @@ impl Projection {
         let mut range = token.span;
         match token.kind.group() {
             TokenGroup::Invalid => {}
-            TokenGroup::Comment => lexical::comment(&mut self.builder, range.start, text),
+            TokenGroup::Comment => lexical::comment(&mut builder, range.start, text),
             TokenGroup::Literal(LitKind::String | LitKind::Rune) => {
                 let import_string = token.role == Some(Role::Import);
                 lexical::string(
-                    &mut self.builder,
+                    &mut builder,
                     range.start,
                     text,
                     import_string,
@@ -87,14 +93,23 @@ impl Projection {
                 );
             }
             TokenGroup::Literal(LitKind::Integer | LitKind::Float | LitKind::Imag) => {
-                lexical::number(&mut self.builder, range.start, text);
+                lexical::number(&mut builder, range.start, text);
             }
             TokenGroup::Literal(LitKind::Ident) => {
                 let role = token.role.and_then(event_role);
                 let scopes = match role {
+                    Some(NameRole::Property)
+                        if token.role == Some(Role::Key)
+                            && constant_key(facts.as_ref(), id, &token, text) =>
+                    {
+                        lexical::identifier(text)
+                    }
                     Some(NameRole::Label) => lexical::label(source, start, end, prefix),
+                    Some(NameRole::Call) if token.role != Some(Role::Call) => {
+                        NameRole::Call.scopes(text)
+                    }
                     Some(NameRole::Call) if source[end..].starts_with(['(', '[']) => {
-                        lexical::callee(text, &source[..start])
+                        lexical::callee(text)
                     }
                     Some(NameRole::Call) | None => lexical::identifier(text),
                     Some(role) => role.scopes(text),
@@ -105,48 +120,47 @@ impl Projection {
                         .take_while(u8::is_ascii_whitespace)
                         .count() as u32;
                 }
-                self.builder.push_layer(range, scopes);
+                builder.push_layer(range, scopes);
             }
             TokenGroup::Keyword(keyword) => {
-                self.builder.push_layer(range, lexical::keyword(keyword));
-                self.after_import = keyword == Keyword::Import;
-                return;
+                builder.push_layer(range, lexical::keyword(keyword));
+                after_import = keyword == Keyword::Import;
+                continue;
             }
-            TokenGroup::Operator(Operator::ParenRight) if self.paren_depth == 0 => {}
+            TokenGroup::Operator(Operator::ParenRight) if paren_depth == 0 => {}
             TokenGroup::Operator(operator) => {
                 match operator {
-                    Operator::ParenLeft => self.paren_depth += 1,
-                    Operator::ParenRight => self.paren_depth -= 1,
+                    Operator::ParenLeft => paren_depth += 1,
+                    Operator::ParenRight => paren_depth -= 1,
                     _ => {}
                 }
-                let scopes = if self.after_import && operator == Operator::ParenLeft {
-                    self.import_group = true;
+                let scopes = if after_import && operator == Operator::ParenLeft {
+                    import_group = true;
                     scopes!("punctuation.definition.imports.begin.bracket.round.go")
-                } else if self.import_group && operator == Operator::ParenRight {
-                    self.import_group = false;
+                } else if import_group && operator == Operator::ParenRight {
+                    import_group = false;
                     scopes!("punctuation.definition.imports.end.bracket.round.go")
                 } else {
                     let operator_end = if matches!(operator, Operator::Star | Operator::And) {
-                        if start >= self.address_chain_end {
+                        if start >= address_chain_end {
                             let remaining = source[end..]
                                 .bytes()
                                 .take_while(|byte| matches!(byte, b'*' | b'&'))
                                 .count();
-                            self.address_chain_end = end + remaining;
+                            address_chain_end = end + remaining;
                         }
-                        self.address_chain_end
+                        address_chain_end
                     } else {
                         end
                     };
                     lexical::operator(operator, source, start, operator_end)
                 };
-                self.builder.push_layer(range, scopes);
+                builder.push_layer(range, scopes);
             }
         }
-        self.after_import = false;
+        after_import = false;
     }
 
-    pub(super) fn finish(self, source: &str) -> Result<VscodeSyntax, InvalidOutput> {
-        self.builder.finish(source)
-    }
+    drop(facts);
+    builder.finish(source)
 }

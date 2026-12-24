@@ -1,115 +1,96 @@
 //! Project each source token into the selected streams using shared declaration facts.
 
-use lumink_core::{Mode, SemanticToken, SyntaxMode, TokenStreams};
-use lumink_parser_go::{self as parser, ParseOptions, Token};
+use lumink_core::{Mode, SyntaxMode, TokenStreams};
+use lumink_parser_go::{self as parser, ParseOptions};
 
-use crate::semantic::{self, Kind};
-use crate::{GoError, syntax, vscode};
+use crate::{GoError, semantic, syntax, vscode};
+
+pub(super) enum BuiltinType {
+    Bool,
+    Byte,
+    Error,
+    Rune,
+    String,
+    Uintptr,
+    Any,
+    Comparable,
+    Numeric,
+}
+
+pub(super) fn builtin_type(name: &[u8]) -> Option<BuiltinType> {
+    use BuiltinType::*;
+    Some(match name {
+        b"bool" => Bool,
+        b"byte" => Byte,
+        b"error" => Error,
+        b"rune" => Rune,
+        b"string" => String,
+        b"uintptr" => Uintptr,
+        b"any" => Any,
+        b"comparable" => Comparable,
+        b"complex64" | b"complex128" | b"float32" | b"float64" | b"int" | b"int8" | b"int16"
+        | b"int32" | b"int64" | b"uint" | b"uint8" | b"uint16" | b"uint32" | b"uint64" => Numeric,
+        _ => return None,
+    })
+}
+
+pub(super) fn builtin_function(name: &[u8]) -> bool {
+    matches!(
+        name,
+        b"append"
+            | b"cap"
+            | b"clear"
+            | b"close"
+            | b"complex"
+            | b"copy"
+            | b"delete"
+            | b"imag"
+            | b"len"
+            | b"make"
+            | b"max"
+            | b"min"
+            | b"new"
+            | b"panic"
+            | b"print"
+            | b"println"
+            | b"real"
+            | b"recover"
+    )
+}
 
 pub(super) fn collect(
     source: &str,
     mode: Mode,
     syntax: SyntaxMode,
 ) -> Result<TokenStreams, GoError> {
-    match (mode, syntax) {
-        (Mode::SemanticOnly, _) => collect_selected::<(), true>(source),
-        (Mode::SyntaxOnly, SyntaxMode::Zed) => {
-            collect_selected::<syntax::Projection, false>(source)
-        }
-        (Mode::SyntaxOnly, SyntaxMode::Vscode) => {
-            collect_selected::<vscode::Projection, false>(source)
-        }
-        (Mode::Combined, SyntaxMode::Zed) => collect_selected::<syntax::Projection, true>(source),
-        (Mode::Combined, SyntaxMode::Vscode) => {
-            collect_selected::<vscode::Projection, true>(source)
-        }
-    }
-}
-
-fn collect_selected<S: SyntaxProjection, const SEMANTIC: bool>(
-    source: &str,
-) -> Result<TokenStreams, GoError> {
     let parsed = parser::collect(
         source,
         ParseOptions {
-            reductions: SEMANTIC,
+            reductions: mode != Mode::SyntaxOnly,
         },
     )
     .map_err(|parser::ParseError::SourceTooLarge| GoError::SourceTooLarge)?;
-    let (tokens, facts) = if SEMANTIC {
+    let (tokens, facts, semantic) = if mode == Mode::SyntaxOnly {
+        (parsed.tokens, None, Vec::new())
+    } else {
         let (tokens, facts) = semantic::resolve(source, parsed);
-        (tokens, Some(facts))
-    } else {
-        (parsed.tokens, None)
-    };
-    let mut syntax = S::default();
-    syntax.begin_tokens(source, tokens.len());
-    let semantic = if let Some(facts) = facts {
-        let mut semantic = semantic::Projection::new(source, &facts);
-        for (id, token) in tokens.iter().enumerate() {
-            let info = facts.for_token(id, token.kind);
-            semantic.token(token, info);
-            syntax.token(source, token, info.builtin());
+        let semantic = semantic::project(source, &tokens, &facts);
+        if mode == Mode::SemanticOnly {
+            return Ok(TokenStreams::SemanticOnly { semantic });
         }
-        semantic.finish()
-    } else {
-        for token in &tokens {
-            syntax.token(source, token, None);
-        }
-        Vec::new()
+        (tokens, Some(facts), semantic)
     };
-    drop(tokens);
-    syntax.finish(source, semantic)
-}
 
-/// Only the selected vocabulary allocates syntax output.
-trait SyntaxProjection: Default {
-    fn begin_tokens(&mut self, _source: &str, _token_count: usize) {}
-    fn token(&mut self, source: &str, token: &Token, builtin: Option<Kind>);
-    fn finish(self, source: &str, semantic: Vec<SemanticToken>) -> Result<TokenStreams, GoError>;
-}
-
-impl SyntaxProjection for () {
-    fn token(&mut self, _: &str, _: &Token, _: Option<Kind>) {}
-
-    fn finish(self, _: &str, semantic: Vec<SemanticToken>) -> Result<TokenStreams, GoError> {
-        Ok(TokenStreams::SemanticOnly { semantic })
-    }
-}
-
-impl SyntaxProjection for syntax::Projection {
-    fn begin_tokens(&mut self, _: &str, token_count: usize) {
-        self.begin_tokens(token_count);
-    }
-
-    #[inline(always)]
-    fn token(&mut self, source: &str, token: &Token, builtin: Option<Kind>) {
-        self.token(source, token, builtin);
-    }
-
-    fn finish(self, _: &str, semantic: Vec<SemanticToken>) -> Result<TokenStreams, GoError> {
-        Ok(TokenStreams::Zed {
-            captures: self.finish(),
+    Ok(match syntax {
+        SyntaxMode::Zed => TokenStreams::Zed {
+            captures: syntax::project(source, &tokens, facts.as_ref()),
             semantic,
-        })
-    }
-}
-
-impl SyntaxProjection for vscode::Projection {
-    fn begin_tokens(&mut self, source: &str, _: usize) {
-        self.begin_tokens(source);
-    }
-
-    fn token(&mut self, source: &str, token: &Token, _: Option<Kind>) {
-        self.token(source, token);
-    }
-
-    fn finish(self, source: &str, semantic: Vec<SemanticToken>) -> Result<TokenStreams, GoError> {
-        Ok(TokenStreams::Vscode {
-            syntax: self.finish(source).map_err(GoError::Syntax)?,
+        },
+        SyntaxMode::Vscode => TokenStreams::Vscode {
+            syntax: vscode::project(source, tokens, facts).map_err(GoError::Syntax)?,
             semantic,
-        })
-    }
+        },
+    })
 }
 
 #[cfg(test)]
@@ -149,15 +130,8 @@ func shadow(len func(string) int) int { return len("fmt") }
 "#;
         let parsed = parser::collect(source, ParseOptions { reductions: true }).unwrap();
         let (tokens, facts) = semantic::resolve(source, parsed);
-        let mut zed = syntax::Projection::default();
-        let mut textmate = vscode::Projection::default();
-        zed.begin_tokens(tokens.len());
-        textmate.begin_tokens(source);
-        for (id, token) in tokens.iter().enumerate() {
-            let info = facts.for_token(id, token.kind);
-            zed.token(source, token, info.builtin());
-            textmate.token(source, token);
-        }
+        let zed = syntax::project(source, &tokens, Some(&facts));
+        let textmate = vscode::project(source, tokens, Some(facts)).unwrap();
 
         let first_range = |name: &str| {
             let start = source.find(name).unwrap() as u32;
@@ -167,7 +141,6 @@ func shadow(len func(string) int) int { return len("fmt") }
             }
         };
         let builtins: Vec<_> = zed
-            .finish()
             .into_iter()
             .filter(|capture| syntax::CAPTURE_NAMES[capture.kind.0 as usize] == "function.builtin")
             .map(|capture| capture.range)
@@ -175,13 +148,61 @@ func shadow(len func(string) int) int { return len("fmt") }
         assert_eq!(builtins, [first_range("len")]);
 
         let imports: Vec<_> = textmate
-            .finish(source)
-            .unwrap()
             .runs()
             .filter(|(_, scopes)| scopes.contains("entity.name.import.go"))
             .map(|(range, _)| range)
             .collect();
         assert_eq!(imports, [first_range("fmt")]);
+    }
+
+    #[test]
+    fn boolean_keys_respect_local_bindings() {
+        let source = r#"package p
+var _ = map[bool]int{true: 1}
+func f(true bool) { _ = map[bool]int{true: 2} }"#;
+        let keys: Vec<_> = source
+            .match_indices("true:")
+            .map(|(at, _)| at as u32)
+            .collect();
+        for (mode, expected) in [(Mode::SyntaxOnly, &keys[..]), (Mode::Combined, &keys[..1])] {
+            let TokenStreams::Zed { captures, .. } =
+                collect(source, mode, SyntaxMode::Zed).unwrap()
+            else {
+                unreachable!()
+            };
+            let booleans = captures
+                .iter()
+                .filter(|c| syntax::CAPTURE_NAMES[c.kind.0 as usize] == "boolean")
+                .map(|c| c.range.start);
+            assert_eq!(booleans.collect::<Vec<_>>(), expected);
+
+            let TokenStreams::Vscode { syntax, .. } =
+                collect(source, mode, SyntaxMode::Vscode).unwrap()
+            else {
+                unreachable!()
+            };
+            let booleans = syntax
+                .runs()
+                .filter(|(_, scopes)| scopes.contains("constant.language.boolean.go"))
+                .map(|(range, _)| range.start);
+            assert_eq!(booleans.collect::<Vec<_>>(), expected);
+        }
+    }
+
+    #[test]
+    fn type_arguments_distinguish_generic_calls_from_indexed_values() {
+        let source = "package p\nfunc f() { t.handlers[i](); t.Build[[]int](); t.Build[T,]() }";
+        let TokenStreams::Zed { captures, .. } =
+            collect(source, Mode::SyntaxOnly, SyntaxMode::Zed).unwrap()
+        else {
+            unreachable!()
+        };
+        let calls: Vec<_> = captures
+            .iter()
+            .filter(|c| syntax::CAPTURE_NAMES[c.kind.0 as usize] == "function.method.call")
+            .map(|c| &source[c.range.start as usize..c.range.end as usize])
+            .collect();
+        assert_eq!(calls, ["Build", "Build"]);
     }
 
     #[test]

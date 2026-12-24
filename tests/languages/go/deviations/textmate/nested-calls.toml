@@ -1,0 +1,14 @@
+kind = "improvement"
+reason = "Keep nested calls visible even when the surrounding parentheses could introduce a type."
+
+[[cases]]
+input = "upstream/src/go/parser/testdata/set.go2.go"
+changes = [
+  "156..159 source.go entity.name.type.go -> source.go entity.name.function.support.go",
+]
+
+[[cases]]
+input = "upstream/test/fixedbugs/issue50672.go"
+changes = [
+  "361..362 source.go entity.name.type.go -> source.go entity.name.function.support.go",
+]

@@ -13,14 +13,69 @@ changes = [
 ]
 
 [[cases]]
+input = "upstream/src/go/parser/parser.go"
+changes = [
+  "+6 293..359 comment",
+  "-6 293..324 comment",
+  "-7 324..327 namespace",
+  "-8 327..328 comment",
+  "-9 328..332 type.struct",
+  "-10 332..359 comment",
+  "+10 475..536 comment",
+  "-14 475..491 comment",
+  "-15 491..494 namespace",
+  "-16 494..495 comment",
+  "-17 495..499 type.interface",
+  "-18 499..536 comment",
+]
+
+[[cases]]
+input = "upstream/src/log/slog/record.go"
+changes = [
+  "+37 882..949 comment",
+  "-40 882..886 comment",
+  "-41 886..893 namespace",
+  "-42 893..894 comment",
+  "-43 894..907 function.signature",
+  "-44 907..949 comment",
+  "+38 951..974 comment",
+  "-45 951..955 comment",
+  "-46 955..962 namespace",
+  "-47 962..963 comment",
+  "-48 963..972 function.signature",
+  "-49 972..974 comment",
+]
+
+[[cases]]
+input = "upstream/src/os/signal/signal.go"
+changes = [
+  "+575 6935..7007 comment",
+  "-579 6935..6974 comment",
+  "-580 6974..6976 namespace",
+  "-581 6976..6977 comment",
+  "-582 6977..6986 variable.interface.static",
+  "-583 6986..7007 comment",
+  "+581 7296..7364 comment",
+  "-589 7296..7300 comment",
+  "-590 7300..7307 namespace",
+  "-591 7307..7308 comment",
+  "-592 7308..7313 function.signature",
+  "-593 7313..7364 comment",
+]
+
+[[cases]]
 input = "upstream/src/strings/strings.go"
 changes = [
   "+271 2741..2806 comment",
   "-276 2741..2753 comment",
+  "-277 2753..2757 namespace",
   "-278 2757..2758 comment",
+  "-279 2758..2767 variable.number.readonly",
   "-280 2767..2806 comment",
   "+1007 9122..9212 comment",
   "-1016 9122..9152 comment",
+  "-1017 9152..9159 namespace",
   "-1018 9159..9160 comment",
+  "-1019 9160..9167 function.signature",
   "-1020 9167..9212 comment",
 ]

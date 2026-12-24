@@ -1,5 +1,44 @@
-kind = "pending"
-reason = "Check why the grammar gives len a generic function scope in switch expressions and case clauses."
+kind = "upstream-issue"
+reason = "The grammar misses builtin calls in switch clauses and treats methods named after builtins as predeclared functions."
+
+[[cases]]
+input = "upstream/src/archive/tar/format.go"
+changes = [
+  "4818..4821 source.go entity.name.function.support.go -> source.go entity.name.function.support.builtin.go",
+]
+
+[[cases]]
+input = "upstream/src/cmd/compile/internal/noder/noder.go"
+changes = [
+  "13552..13555 source.go entity.name.function.support.go -> source.go entity.name.function.support.builtin.go",
+]
+
+[[cases]]
+input = "upstream/src/go/parser/parser.go"
+changes = [
+  "60193..60196 source.go entity.name.function.support.go -> source.go entity.name.function.support.builtin.go",
+  "74346..74349 source.go entity.name.function.support.go -> source.go entity.name.function.support.builtin.go",
+]
+
+[[cases]]
+input = "upstream/src/net/http/internal/http2/databuffer.go"
+changes = [
+  "1548..1551 source.go entity.name.function.support.go -> source.go entity.name.function.support.builtin.go",
+]
+
+[[cases]]
+input = "upstream/src/net/interface_plan9.go"
+changes = [
+  "1215..1220 source.go entity.name.function.support.builtin.go -> source.go entity.name.function.support.go",
+  "2232..2237 source.go entity.name.function.support.builtin.go -> source.go entity.name.function.support.go",
+  "3825..3830 source.go entity.name.function.support.builtin.go -> source.go entity.name.function.support.go",
+]
+
+[[cases]]
+input = "upstream/src/os/signal/signal.go"
+changes = [
+  "1603..1608 source.go entity.name.function.support.builtin.go -> source.go entity.name.function.support.go",
+]
 
 [[cases]]
 input = "upstream/src/strings/strings.go"
@@ -12,4 +51,15 @@ changes = [
   "16492..16495 source.go entity.name.function.support.go -> source.go entity.name.function.support.builtin.go",
   "16586..16589 source.go entity.name.function.support.go -> source.go entity.name.function.support.builtin.go",
   "16680..16683 source.go entity.name.function.support.go -> source.go entity.name.function.support.builtin.go",
+]
+
+[[cases]]
+input = "upstream/test/fibo.go"
+changes = [
+  "1750..1754 source.go entity.name.function.support.builtin.go -> source.go entity.name.function.support.go",
+  "1755..1758 source.go entity.name.type.go -> source.go entity.name.function.support.builtin.go",
+  "2028..2032 source.go entity.name.function.support.builtin.go -> source.go entity.name.function.support.go",
+  "2216..2220 source.go entity.name.function.support.builtin.go -> source.go entity.name.function.support.go",
+  "2819..2823 source.go entity.name.function.support.builtin.go -> source.go entity.name.function.support.go",
+  "2902..2906 source.go entity.name.function.support.builtin.go -> source.go entity.name.function.support.go",
 ]

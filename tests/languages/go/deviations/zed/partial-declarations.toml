@@ -1,0 +1,25 @@
+kind = "improvement"
+reason = "Keep parameter names, array lengths and declared types readable when a constraint is missing or an array length has a stray comma."
+
+[[cases]]
+input = "upstream/src/go/parser/testdata/tparams.go2.go"
+changes = [
+  "-14 182..182 type",
+  "+32 248..249 type",
+  "-77 377..378 type",
+  "+77 377..378 property",
+  "-79 380..381 type",
+  "+79 380..381 variable",
+  "-83 428..432 variable",
+  "+83 428..432 type",
+  "+84 428..432 type.builtin",
+  "-141 634..634 type",
+  "+158 695..696 type",
+]
+
+[[cases]]
+input = "upstream/src/go/parser/testdata/typeset.go2.go"
+changes = [
+  "+503 1509..1510 type",
+  "+517 1565..1566 type",
+]

@@ -45,7 +45,8 @@ impl Analysis<'_> {
         add_children(&mut level, children, 1);
         // Interface embedding combines method sets. Repeating the same method
         // through compatible interfaces does not introduce struct promotion ambiguity.
-        let is_interface = matches!(self.types[self.underlying(typ)], Type::Interface(_));
+        let base = self.underlying(typ);
+        let is_interface = matches!(self.types[base], Type::Interface(_));
         let mut visited = HashSet::from([typ]);
         while !level.is_empty() {
             let mut next = BTreeMap::<TypeId, u8>::new();

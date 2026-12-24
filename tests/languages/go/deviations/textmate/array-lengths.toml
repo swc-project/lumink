@@ -1,0 +1,58 @@
+kind = "improvement"
+reason = "Follow Go's distinction between type parameters and array lengths so calls and operators in a length expression keep their operand roles."
+
+[[cases]]
+input = "upstream/src/go/parser/testdata/issue49482.go2.go"
+changes = [
+  "292..293 source.go entity.name.type.go -> source.go variable.parameter.go",
+  "320..321 source.go entity.name.type.go -> source.go variable.parameter.go",
+  "354..355 source.go entity.name.type.go -> source.go variable.parameter.go",
+  "381..382 source.go entity.name.type.go -> source.go variable.parameter.go",
+  "495..496 source.go entity.name.type.go -> source.go variable.other.go",
+  "529..530 source.go entity.name.type.go -> source.go variable.parameter.go",
+  "591..592 source.go entity.name.type.go -> source.go entity.name.function.support.go",
+  "593..594 source.go entity.name.type.go -> source.go variable.other.go",
+  "616..617 source.go entity.name.type.go -> source.go entity.name.function.support.go",
+  "619..620 source.go entity.name.type.go -> source.go variable.other.go",
+  "643..644 source.go variable.parameter.go -> source.go variable.other.go",
+  "648..649 source.go entity.name.type.go -> source.go variable.other.go",
+  "670..671 source.go variable.parameter.go -> source.go variable.other.go",
+  "674..675 source.go entity.name.type.go -> source.go variable.other.go",
+  "696..697 source.go entity.name.type.go -> source.go entity.name.function.support.go",
+  "699..700 source.go entity.name.type.go -> source.go variable.other.go",
+  "722..723 source.go entity.name.type.go -> source.go entity.name.function.support.go",
+  "726..727 source.go entity.name.type.go -> source.go variable.other.go",
+  "749..750 source.go variable.parameter.go -> source.go variable.other.go",
+  "753..754 source.go entity.name.type.go -> source.go variable.other.go",
+  "757..758 source.go entity.name.type.go -> source.go variable.other.go",
+  "779..780 source.go entity.name.type.go -> source.go variable.other.go",
+  "781..782 source.go entity.name.type.go -> source.go variable.other.go",
+  "783..784 source.go entity.name.type.go -> source.go variable.other.go",
+]
+
+[[cases]]
+input = "upstream/src/go/parser/testdata/tparams.go2.go"
+changes = [
+  "319..320 source.go entity.name.type.go -> source.go variable.other.go",
+  "1149..1150 source.go variable.parameter.go -> source.go entity.name.type.go",
+  "1169..1170 source.go variable.parameter.go -> source.go variable.other.go",
+  "1172..1173 source.go entity.name.type.go -> source.go variable.other.go",
+  "1174..1175 source.go entity.name.type.go -> source.go variable.other.go",
+  "1211..1212 source.go entity.name.type.go -> source.go variable.parameter.go",
+  "1232..1233 source.go entity.name.type.go -> source.go variable.parameter.go",
+]
+
+[[cases]]
+input = "upstream/src/go/parser/testdata/typeset.go2.go"
+changes = [
+  "1335..1336 source.go entity.name.type.go -> source.go variable.other.go",
+  "1350..1351 source.go entity.name.type.go -> source.go variable.other.go",
+  "1352..1353 source.go entity.name.type.go -> source.go variable.other.go",
+  "1434..1435 source.go entity.name.type.go -> source.go variable.other.go",
+  "1450..1451 source.go entity.name.type.go -> source.go variable.other.go",
+  "1452..1453 source.go entity.name.type.go -> source.go variable.other.go",
+  "1467..1468 source.go entity.name.type.go -> source.go variable.other.go",
+  "1470..1471 source.go entity.name.type.go -> source.go variable.other.go",
+  "1486..1487 source.go entity.name.type.go -> source.go variable.other.go",
+  "1489..1490 source.go entity.name.type.go -> source.go variable.other.go",
+]

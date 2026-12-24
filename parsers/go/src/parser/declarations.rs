@@ -129,7 +129,7 @@ impl<const REDUCTIONS: bool> Parser<'_, REDUCTIONS> {
     }
 
     // A single [P *C] or [P (C)] can be an array length. A top-level
-    // comma forces a parameter list. Ignore commas inside calls or types.
+    // comma or an unambiguous type term forces a parameter list.
     fn has_type_parameters(&self) -> bool {
         if !self.at(BracketLeft) || self.kind(1) != Ident {
             return false;
@@ -138,15 +138,46 @@ impl<const REDUCTIONS: bool> Parser<'_, REDUCTIONS> {
             Comma | Tilde => true,
             BracketLeft => self.is_array_type(2),
             Star | ParenLeft => {
-                let mut depth = 0;
-                for item in &self.input[self.cursor + 2..] {
+                let mut depth = i32::from(self.kind(2) == ParenLeft);
+                let mut term_start = true;
+                let mut structural = None;
+                let mut previous = self.kind(2);
+                for item in &self.input[self.cursor + 3..] {
+                    if term_start {
+                        match item.kind {
+                            Tilde | BracketLeft | Struct | Interface | Map | Func | Chan => {
+                                structural = Some(depth);
+                                term_start = false;
+                            }
+                            ParenLeft | Arrow => {}
+                            _ => term_start = false,
+                        }
+                    }
                     match item.kind {
                         Comma if depth == 0 => return true,
-                        BracketRight if depth == 0 => break,
+                        BracketRight if depth == 0 => return structural.is_some(),
+                        // A literal or conversion in len([3]int{}) or
+                        // len([]byte("x")) starts just like a constraint.
+                        BraceLeft
+                            if structural == Some(depth)
+                                && !matches!(previous, Struct | Interface) =>
+                        {
+                            return false;
+                        }
+                        ParenLeft
+                            if structural == Some(depth)
+                                && matches!(previous, Ident | BracketRight | BraceRight) =>
+                        {
+                            return false;
+                        }
                         BracketLeft | ParenLeft | BraceLeft => depth += 1,
                         BracketRight | ParenRight | BraceRight => depth -= 1,
+                        Or if depth == 0 => term_start = true,
+                        Star | Or => {}
+                        op if depth == 0 && op.precedence() > 0 => return false,
                         _ => {}
                     }
+                    previous = item.kind;
                 }
                 false
             }
@@ -156,21 +187,32 @@ impl<const REDUCTIONS: bool> Parser<'_, REDUCTIONS> {
 
     fn type_parameters(&mut self) -> Parsed {
         self.expect(BracketLeft)?;
+        if self.at(BracketRight) {
+            self.note_error();
+            self.bump()?;
+            return Ok(());
+        }
         // Constraints may refer to later parameters in the same list.
         // Defer just these reductions until every parameter has a binding.
         let mut constraints = Vec::new();
         loop {
+            let first = self.expect(Ident)?;
+            let mut last = first;
             loop {
-                let id = self.expect(Ident)?;
-                self.role(id, NameRole::TypeParameter);
-                self.emit(Reduction::TypeParameter(id));
+                self.role(last, NameRole::TypeParameter);
+                self.emit(Reduction::TypeParameter(last));
                 if !self.eat(Comma) {
                     break;
                 }
+                last = self.expect(Ident)?;
+            }
+            if self.at(BracketRight) {
+                self.note_error();
+                break;
             }
             let start = self.output.reductions.len();
             self.constraint()?;
-            self.emit(Reduction::Discard);
+            self.emit(Reduction::Constraint(Names { first, last }));
             if REDUCTIONS {
                 constraints.extend(self.output.reductions.drain(start..));
             }
@@ -392,6 +434,10 @@ impl<const REDUCTIONS: bool> Parser<'_, REDUCTIONS> {
                         self.emit(Reduction::Operator(op));
                     } else {
                         self.discard_expression(false)?;
+                    }
+                    if self.at(Comma) && self.kind(1) == BracketRight {
+                        self.note_error();
+                        self.bump()?;
                     }
                     self.expect(BracketRight)?;
                 }

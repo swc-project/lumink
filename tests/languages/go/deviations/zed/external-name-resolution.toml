@@ -1,0 +1,100 @@
+kind = "limitation"
+reason = "A name in new or an index can denote a type or a value. Loading other files and imported packages just to disambiguate these expressions is outside single-file highlighting."
+
+[[cases]]
+input = "upstream/src/cmd/asm/main.go"
+changes = [
+  "-520 2606..2609 namespace",
+  "+520 2606..2609 variable",
+  "-522 2610..2615 type",
+  "+522 2610..2615 property",
+]
+
+[[cases]]
+input = "upstream/src/cmd/compile/internal/midway/deepcopy.go"
+changes = [
+  "-5122 18742..18748 namespace",
+  "+5122 18742..18748 variable",
+  "-5124 18749..18753 type",
+  "+5124 18749..18753 property",
+  "-5134 18770..18778 type",
+  "+5134 18770..18778 variable",
+]
+
+[[cases]]
+input = "upstream/src/go/parser/parser.go"
+changes = [
+  "-6361 31797..31800 namespace",
+  "+6362 31797..31800 variable",
+  "-6363 31801..31811 type",
+  "+6364 31801..31811 property",
+  "-6454 32054..32057 namespace",
+  "+6455 32054..32057 variable",
+  "-6456 32058..32067 type",
+  "+6457 32058..32067 property",
+]
+
+[[cases]]
+input = "upstream/src/internal/abi/uncommon_test.go"
+changes = [
+  "-1006 4013..4020 function.method.call",
+  "-1009 4022..4025 namespace",
+  "syntax +1008 4022..4025 variable",
+  "combined +1009 4022..4025 variable",
+  "-1011 4026..4035 type",
+  "syntax +1010 4026..4035 property",
+  "combined +1011 4026..4035 property",
+]
+
+[[cases]]
+input = "upstream/src/internal/fmtsort/sort_test.go"
+changes = [
+  "-1340 3653..3660 namespace",
+  "+1340 3653..3660 variable",
+  "-1342 3661..3668 type",
+  "+1342 3661..3668 property",
+]
+
+[[cases]]
+input = "upstream/src/math/big/bits_test.go"
+changes = [
+  "-908 3842..3847 type",
+  "+908 3842..3847 variable",
+  "-1005 4229..4234 type",
+  "+1005 4229..4234 variable",
+]
+
+[[cases]]
+input = "upstream/src/net/http/internal/http2/export_test.go"
+changes = [
+  "-926 4695..4699 namespace",
+  "+926 4695..4699 variable",
+  "-928 4700..4705 type",
+  "+928 4700..4705 property",
+]
+
+[[cases]]
+input = "upstream/src/net/http/request_test.go"
+changes = [
+  "-3459 15559..15564 namespace",
+  "+3461 15559..15564 variable",
+  "-3461 15565..15571 type",
+  "+3463 15565..15571 property",
+  "-3857 17608..17613 namespace",
+  "+3859 17608..17613 variable",
+  "-3859 17614..17620 type",
+  "+3861 17614..17620 property",
+  "-4312 20363..20368 namespace",
+  "+4314 20363..20368 variable",
+  "-4314 20369..20375 type",
+  "+4316 20369..20375 property",
+]
+
+[[cases]]
+input = "upstream/test/fibo.go"
+changes = [
+  "-807 3560..3563 namespace",
+  "+809 3560..3563 variable",
+  "-809 3564..3567 type",
+  "+811 3564..3567 property",
+]
