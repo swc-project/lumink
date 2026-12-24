@@ -9,7 +9,7 @@ use mago_syntax::{
     walker::Walker,
 };
 use scope_ids::{Builder, Scopes, scopes};
-use std::{cmp::Reverse, collections::HashMap};
+use std::cmp::Reverse;
 
 mod builtins;
 mod lexical;
@@ -28,7 +28,7 @@ struct Collector<'source> {
     source: &'source str,
     layers: Vec<Layer>,
     pending: Vec<Layer>,
-    leaves: HashMap<(u32, u32), Scopes>,
+    leaves: Vec<Layer>,
     quotes: Vec<crate::strings::Quote>,
     exception_hint: Option<ByteRange>,
 }
@@ -42,7 +42,7 @@ pub(super) fn collect<'source>(
         source,
         layers: Vec::new(),
         pending: Vec::new(),
-        leaves: HashMap::new(),
+        leaves: Vec::new(),
         quotes: Vec::new(),
         exception_hint: None,
     };
@@ -57,6 +57,9 @@ pub(super) fn collect<'source>(
     output
         .layers
         .push(((0..source.len() as u32).into(), scopes!("text.html.php")));
+    // Parent and child can label the same token. Keep walk order for ties
+    // so that the last matching scope wins.
+    plan.leaves.sort_by_key(|leaf| leaf.range.start);
     output.project_tokens(file, &plan.leaves);
     output
 }
@@ -87,8 +90,10 @@ impl Collector<'_> {
         self.layer(range(node.span()), scopes);
     }
     fn name(&mut self, node: &impl HasSpan, scopes: Scopes) {
-        let r = range(node.span());
-        self.leaves.insert((r.start, r.end), scopes);
+        self.leaves.push(Layer {
+            range: range(node.span()),
+            scopes,
+        });
     }
 }
 
@@ -123,7 +128,7 @@ impl Plan<'_> {
         }
     }
 
-    fn project_tokens(&mut self, file: FileId, leaves: &HashMap<(u32, u32), Scopes>) {
+    fn project_tokens(&mut self, file: FileId, mut leaves: &[Layer]) {
         let mut open = None;
         for token in crate::collect::tokens(file, self.source) {
             let r = token_range(token);
@@ -146,10 +151,19 @@ impl Plan<'_> {
                     }
                     continue;
                 }
-                TokenKind::InlineText => continue,
+                TokenKind::InlineText | TokenKind::Whitespace => continue,
                 _ => {}
             }
-            if let Some(&scopes) = leaves.get(&(r.start, r.end)) {
+            let mut binding = None;
+            while let Some((leaf, rest)) = leaves.split_first()
+                && leaf.range.start <= r.start
+            {
+                if leaf.range == r {
+                    binding = Some(leaf.scopes);
+                }
+                leaves = rest;
+            }
+            if let Some(scopes) = binding {
                 if matches!(
                     token.kind,
                     TokenKind::Variable | TokenKind::StringVariableName
