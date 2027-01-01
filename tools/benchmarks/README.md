@@ -10,6 +10,17 @@ cargo bench -p lumink-benchmarks --bench wall_time -- rust/large/
 cargo bench -p lumink-benchmarks --no-default-features --features go --bench wall_time -- go/
 ```
 
+Choose representative checked-in inputs in `corpus.tsv`. A scanner needs
+a snippet. Dedicated adapters use small, medium and large samples. Keep
+one-off files and generated stress inputs out of the correctness corpus.
+Paths are relative to the workspace root. The stress case repeats the
+shortest registered sample before timing.
+
+```sh
+mise run bench --input css target/large.css collect/syntax_only/zed
+mise run bench --stress css --list
+```
+
 ## Choosing a measurement
 
 - `collect` measures raw language output before ordering and styling.
@@ -24,13 +35,13 @@ loop. It reports the median time per call and source throughput in MB/s.
 ## Comparing revisions
 
 Use the same inputs, architecture, toolchain, and profiler settings for
-both revisions. The paired wall time workflow alternates the run order on
-one machine and compares only cases with identical input bytes.
+both revisions. The paired workflow matches identical input bytes before
+sharding. Each pair alternates run order on the same machine.
 
 Run a CodSpeed target locally with Criterion.
 
 ```sh
-cargo bench -p lumink-benchmarks --features codspeed --bench rust
+cargo bench -p lumink-benchmarks --no-default-features --features codspeed,rust --bench rust
 ```
 
 On Linux, use Valgrind and `gungraun-runner` to measure instructions and

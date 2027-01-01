@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { TARGETS, benchmarkInputs } from './codspeed-changes.mjs'
-import { compare, measurePairs, parseRounds, parseTargets, planCases, render } from './paired-walltime.mjs'
+import { TARGETS, benchmarkInputs, buildFeatures } from './codspeed-changes.mjs'
+import { compare, measurePairs, parseRounds, parseTargets, planCases, render, shardPlan } from './paired-walltime.mjs'
 
 test('variants and scanners share targets but keep distinct input identities', () => {
   const languages = ['typescript', 'tsx', 'javascript', 'jsx', 'json', 'jsonc', 'markdown', 'css', 'angular-html']
@@ -33,6 +33,31 @@ test('only common cases with identical input bytes get paired', () => {
   assert.deepEqual(plan.changed_inputs, ['large'])
   assert.deepEqual(plan.base_only, ['removed'])
   assert.deepEqual(plan.head_only, ['added'])
+})
+
+test('a shard contains complete pairs and each difference appears once', () => {
+  const plan = {
+    benchmarks: Array.from({ length: 11 }, (_, id) => ({ target: 'go', id, base: [], head: [] })),
+    base_only: ['old'], head_only: ['new', 'also-new'], changed_inputs: ['edited'],
+  }
+  const shards = [1, 2, 3].map(i => shardPlan(plan, i, 3))
+  assert.deepEqual(shards.map(s => s.benchmarks.length), [4, 4, 3])
+  for (const group of Object.keys(plan)) {
+    const joined = shards.flatMap(s => s[group])
+    assert.equal(joined.length, plan[group].length)
+    assert.deepEqual(new Set(joined), new Set(plan[group]))
+  }
+  assert.deepEqual(shardPlan(plan, 1, 1), plan)
+  assert.throws(() => shardPlan(plan, 0, 3))
+  assert.throws(() => shardPlan(plan, 4, 3))
+})
+
+test('each build selects the features declared in its own revision', () => {
+  const pkg = { targets: ['go', 'scanners'].map(name => ({ name, kind: ['bench'], 'required-features': ['codspeed', name] })) }
+  assert.equal(buildFeatures(pkg, ['go']), 'codspeed,go')
+  assert.equal(buildFeatures(pkg, ['go', 'scanners']), 'codspeed,go,scanners')
+  pkg.targets[0]['required-features'] = ['codspeed']
+  assert.equal(buildFeatures(pkg, ['go']), 'codspeed')
 })
 
 test('each pair runs back to back and both binaries go first equally often', () => {

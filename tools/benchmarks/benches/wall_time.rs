@@ -40,7 +40,7 @@ struct Report<'a> {
 }
 
 impl Report<'_> {
-    fn run<L: Language + Default>(&mut self, sample: Sample, semantic: bool)
+    fn run<L: Language + Default>(&mut self, sample: Sample<'_>, semantic: bool)
     where
         L::Error: Debug,
     {
@@ -87,15 +87,67 @@ impl Report<'_> {
     }
 }
 
+// Local experiments are prepared once, before timing. They never enter the
+// paired inventory, which requires identical checked-in bytes on both sides.
+struct Input {
+    language: String,
+    size: &'static str,
+    source: String,
+}
+
+impl Input {
+    fn stress(language: String) -> Self {
+        let seed = samples()
+            .filter(|s| s.language == language)
+            .min_by_key(|s| s.source.len())
+            .unwrap_or_else(|| panic!("no seed for {language}"));
+        let line = format!("{}\n", seed.source);
+        Self {
+            language,
+            size: "stress",
+            source: line.repeat((1024_usize * 1024).div_ceil(line.len())),
+        }
+    }
+
+    fn sample(&self) -> Sample<'_> {
+        Sample {
+            language: &self.language,
+            size: self.size,
+            source: &self.source,
+        }
+    }
+}
+
 fn main() {
     let mut list = false;
     let mut filter = String::new();
-    for arg in std::env::args().skip(1) {
+    let mut input = None;
+    let mut args = std::env::args().skip(1);
+    while let Some(arg) = args.next() {
         match arg.as_str() {
             "--bench" => (),
             "--list" | "--test" => list = true,
-            _ if filter.is_empty() => filter = arg,
-            _ => panic!("expected a single benchmark name filter"),
+            "--input" if input.is_none() => {
+                let language = args.next().expect("--input requires a language and a file");
+                let file = args.next().expect("--input requires a file");
+                // Cargo runs benches in the package directory. Resolve paths
+                // from the same workspace root as the committed corpus.
+                let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                    .join("../..")
+                    .join(&file);
+                input = Some(Input {
+                    language,
+                    size: "local",
+                    source: std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{file}: {e}")),
+                });
+            }
+            "--stress" if input.is_none() => {
+                input = Some(Input::stress(
+                    args.next().expect("--stress requires a language"),
+                ));
+            }
+            _ if filter.is_empty() && !arg.starts_with("--") => filter = arg,
+            _ => panic!("expected [--list] [--input LANGUAGE FILE | --stress LANGUAGE] [FILTER]"),
         }
     }
     let mut report = Report {
@@ -106,13 +158,17 @@ fn main() {
     if !list {
         println!("benchmark\tbytes\tms\tMB/s");
     }
+    let selected = match &input {
+        Some(input) => vec![input.sample()],
+        None => samples().collect(),
+    };
     macro_rules! register {
         ($($(#[$attr:meta])* $id:ident: $adapter:ty, $profile:ident;)*) => {
             $(
                 $(#[$attr])*
                 {
                     let language = stringify!($id).replace('_', "-");
-                    for sample in samples().filter(|s| s.language == language) {
+                    for sample in selected.iter().copied().filter(|s| s.language == language) {
                         report.run::<$adapter>(sample, stringify!($profile) == "semantic");
                     }
                 }

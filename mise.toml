@@ -13,6 +13,11 @@ raw_args = true
 description = "Verify reviewed differences and summarize each channel"
 run = "node tools/reference/conformance.cjs"
 
+[tasks.bench]
+description = "Measure local wall time or list cases"
+raw_args = true
+run = "cargo bench --locked -p lumink-benchmarks --bench wall_time --"
+
 [tasks."deps:reference"]
 sources = ["tools/reference/package.json", "tools/reference/package-lock.json"]
 outputs = ["tools/reference/node_modules/.package-lock.json"]

@@ -10,7 +10,7 @@ import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 import { readChanges, workspacePackages } from './cargo-changes.mjs'
-import { TARGETS, benchmarkInputs, benchmarkTargets, selectBenchmarks } from './codspeed-changes.mjs'
+import { TARGETS, benchmarkInputs, benchmarkTargets, buildFeatures, selectBenchmarks } from './codspeed-changes.mjs'
 
 const PACKAGE = 'lumink-benchmarks'
 const THRESHOLD = 0.02
@@ -60,7 +60,7 @@ function build(binDir, targets) {
 
   // Plain cargo bench runs the embedded cases with ordinary Criterion.
   const messages = read('cargo', [
-    'bench', '--locked', '-p', PACKAGE, '--features', 'codspeed', '--no-run', '--message-format=json',
+    'bench', '--locked', '-p', PACKAGE, '--no-default-features', '--features', buildFeatures(pkg, names), '--no-run', '--message-format=json',
     ...names.flatMap((name) => ['--bench', name]),
   ]).trim().split('\n').map((line) => JSON.parse(line))
 
@@ -108,6 +108,14 @@ export function planCases(base, head) {
   return plan
 }
 
+// Split after matching both inventories so a pair always stays on one machine.
+export function shardPlan(plan, index, count) {
+  assert(Number.isSafeInteger(count) && Number.isSafeInteger(index) && index > 0 && index <= count, 'Invalid shard')
+  return Object.fromEntries(Object.entries(plan).map(([group, entries]) => [
+    group, entries.filter((_, i) => i % count === index - 1),
+  ]))
+}
+
 // Each exact run gets an empty Criterion home. Reading only its new estimate
 // avoids both stale results and scanning all previous measurements.
 function measure(binary, id) {
@@ -147,7 +155,10 @@ function run(base, head, output) {
   const before = inventory(base, targets, filter)
   const after = inventory(head, targets, filter)
   assert(!targets.length || before.size || after.size, 'No benchmark matches the selected targets and filter')
+  const shard = Number(process.env.PAIRED_WALLTIME_SHARD ?? 1)
+  const shards = Number(process.env.PAIRED_WALLTIME_SHARDS ?? 1)
   const results = {
+    shard, shards,
     schema_version: 1,
     base_sha: process.env.BASE_SHA,
     head_sha: process.env.HEAD_SHA,
@@ -163,7 +174,7 @@ function run(base, head, output) {
     warm_up_seconds: WARM_UP,
     measurement_seconds: MEASUREMENT,
     threshold: THRESHOLD,
-    ...planCases(before, after),
+    ...shardPlan(planCases(before, after), shard, shards),
   }
   const sample = (side, target, id) => measure(join(dirs[side], target), id)
   measurePairs(results.benchmarks, rounds, sample, console.log)
@@ -213,6 +224,7 @@ export function render(results) {
     results.targets.length ? `Selected targets — ${results.targets.map(code).join(', ')}` : 'No targets were affected.',
     '',
   ]
+  if (results.shards > 1) lines.push(`Shard ${results.shard} of ${results.shards}`, '')
   if (results.filter) lines.push(`Case filter — ${code(results.filter)}`, '')
   if (rows.length) lines.push(
     '| Case | Base median | Head median | Paired change | Range | Result |',

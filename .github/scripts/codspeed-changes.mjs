@@ -11,6 +11,17 @@ import { ROOT, changedPackages, readChanges, workspacePackages } from './cargo-c
 const PACKAGE = 'lumink-benchmarks'
 export const TARGETS = ['dart', 'go', 'graphql', 'lua', 'markdown', 'php', 'python', 'rust', 'scanners', 'toml', 'typescript', 'yaml']
 
+// Read each revision's requirements, including the former single all-language feature.
+export function buildFeatures(pkg, names) {
+  const features = new Set()
+  for (const name of names) {
+    const bench = pkg.targets.find(t => t.name === name && t.kind.includes('bench'))
+    if (!bench || !TARGETS.includes(name)) throw new Error('Unknown benchmark target ' + name)
+    for (const feature of bench['required-features'] ?? []) features.add(feature)
+  }
+  return [...features].sort().join(',')
+}
+
 export function benchmarkInputs(manifest) {
   const [header, ...rows] = manifest.trimEnd().split(/\r?\n/)
   if (header !== 'language\tsize\tpath') throw new Error('Expected a revision with a checked-in benchmark corpus')
@@ -229,8 +240,13 @@ function parseArgs(argv) {
 }
 
 function main() {
-  const options = parseArgs(process.argv.slice(2))
   const packages = workspacePackages()
+  if (process.argv[2] === '--features') {
+    const names = process.argv.slice(3).filter(arg => arg !== '--bench')
+    console.log(buildFeatures(packages.find(pkg => pkg.name === PACKAGE), names))
+    return
+  }
+  const options = parseArgs(process.argv.slice(2))
   const targets = benchmarkTargets(packages, (path) => readFileSync(path, 'utf8'))
   let changes = { files: [] }
   if (!options.all) {

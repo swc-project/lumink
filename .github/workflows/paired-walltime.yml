@@ -30,19 +30,18 @@ permissions:
 
 jobs:
   paired-walltime:
-    name: Measure paired wall time (${{ matrix.arch }})
-    runs-on: ${{ matrix.runner }}
+    name: Measure paired wall time (${{ matrix.arch }}, shard ${{ matrix.shard }})
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     # Allow for both builds and repeated measurements of the full corpus.
     timeout-minutes: 360
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - arch: x86_64
-            runner: ubuntu-24.04
-          - arch: arm64
-            runner: ubuntu-24.04-arm
+        arch: [x86_64, arm64]
+        shard: [1, 2, 3]
     env:
+      PAIRED_WALLTIME_SHARD: ${{ matrix.shard }}
+      PAIRED_WALLTIME_SHARDS: 3
       PAIRED_WALLTIME_ROUNDS: ${{ inputs.rounds }}
       PAIRED_WALLTIME_FILTER: ${{ inputs.filter }}
     steps:
@@ -111,7 +110,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: paired-walltime-${{ matrix.arch }}
+          name: paired-walltime-${{ matrix.arch }}-${{ matrix.shard }}
           path: |
             ${{ runner.temp }}/paired-walltime/results.json
             ${{ runner.temp }}/paired-walltime/summary.md

@@ -9,8 +9,8 @@ publish = false
 # Run every pipeline test with `cargo test`.
 default = ["all-languages"]
 all-languages = ["dart", "go", "graphql", "lua", "php", "python", "rust", "scanners", "toml", "typescript", "yaml"]
-# Build all CodSpeed targets.
-codspeed = ["all-languages"]
+# Criterion targets opt in independently of the language adapters.
+codspeed = []
 profile = ["dep:gungraun", "all-languages"]
 dart = ["dep:lumink-language-dart"]
 typescript = ["dep:lumink-language-typescript"]
@@ -82,25 +82,25 @@ required-features = ["profile"]
 name = "dart"
 path = "benches/codspeed/dart.rs"
 harness = false
-required-features = ["codspeed"]
+required-features = ["codspeed", "dart"]
 
 [[bench]]
 name = "go"
 path = "benches/codspeed/go.rs"
 harness = false
-required-features = ["codspeed"]
+required-features = ["codspeed", "go"]
 
 [[bench]]
 name = "graphql"
 path = "benches/codspeed/graphql.rs"
 harness = false
-required-features = ["codspeed"]
+required-features = ["codspeed", "graphql"]
 
 [[bench]]
 name = "lua"
 path = "benches/codspeed/lua.rs"
 harness = false
-required-features = ["codspeed"]
+required-features = ["codspeed", "lua"]
 
 [[bench]]
 name = "markdown"
@@ -112,43 +112,43 @@ required-features = ["codspeed"]
 name = "php"
 path = "benches/codspeed/php.rs"
 harness = false
-required-features = ["codspeed"]
+required-features = ["codspeed", "php"]
 
 [[bench]]
 name = "python"
 path = "benches/codspeed/python.rs"
 harness = false
-required-features = ["codspeed"]
+required-features = ["codspeed", "python"]
 
 [[bench]]
 name = "rust"
 path = "benches/codspeed/rust.rs"
 harness = false
-required-features = ["codspeed"]
+required-features = ["codspeed", "rust"]
 
 [[bench]]
 name = "scanners"
 path = "benches/codspeed/scanners.rs"
 harness = false
-required-features = ["codspeed"]
+required-features = ["codspeed", "scanners"]
 
 [[bench]]
 name = "toml"
 path = "benches/codspeed/toml.rs"
 harness = false
-required-features = ["codspeed"]
+required-features = ["codspeed", "toml"]
 
 [[bench]]
 name = "typescript"
 path = "benches/codspeed/typescript.rs"
 harness = false
-required-features = ["codspeed"]
+required-features = ["codspeed", "typescript"]
 
 [[bench]]
 name = "yaml"
 path = "benches/codspeed/yaml.rs"
 harness = false
-required-features = ["codspeed"]
+required-features = ["codspeed", "yaml"]
 
 [lints]
 workspace = true
