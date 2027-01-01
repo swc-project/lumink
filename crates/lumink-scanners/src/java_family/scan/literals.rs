@@ -5,12 +5,20 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
         let at = self.at;
         let b = self.b;
         let (part, end, open, close) = match self.byte(at + 1) {
-            b'/' => (
-                Part::LineComment,
-                at + 2 + ascii::line_end(&b[at + 2..]),
-                2,
-                0,
-            ),
+            b'/' => {
+                if S::SCOPES
+                    && self.lang == JavaFamily::Apex
+                    && let Some(start) = code::indent_start(b, at)
+                {
+                    self.sink.token(Part::CommentIndent, start..at);
+                }
+                (
+                    Part::LineComment,
+                    at + 2 + ascii::line_end(&b[at + 2..]),
+                    2,
+                    0,
+                )
+            }
             b'*' => {
                 let end = code::block_comment_end(b, at, false);
                 let doc = self.byte(at + 2) == b'*' && self.byte(at + 3) != b'/';

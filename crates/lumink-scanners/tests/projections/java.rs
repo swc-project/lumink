@@ -242,6 +242,26 @@ fn apex_trigger_phrases_and_dml_have_distinct_boundaries() {
 }
 
 #[test]
+fn apex_scopes_only_indentation_before_line_comments() {
+    let source = " \t// first\r\n  /* block */  // inline\r\n\t// last";
+    let indent = "punctuation.whitespace.comment.leading.apex";
+    let spaces: Vec<_> = stacks(Apex, source)
+        .into_iter()
+        .filter_map(|(text, scopes)| (scopes == ["source.apex", indent]).then_some(text))
+        .collect();
+    assert_eq!(spaces, [" \t", "\t"]);
+    assert_eq!(
+        captures(Apex, source),
+        [
+            ("// first", "comment"),
+            ("/* block */", "comment"),
+            ("// inline", "comment"),
+            ("// last", "comment"),
+        ]
+    );
+}
+
+#[test]
 fn apex_folds_keywords_and_limits_soql_to_the_query_body() {
     let source = "PuBlIc with sharing class Demo { @AuraEnabled public static List<Account> load(String name) { \
         List<Account> rows = [select Id from Account WHERE Name = :name ORDER BY Id DESC LIMIT 2]; \
@@ -366,4 +386,25 @@ fn partial_headers_open_calls_and_malformed_strings_close_in_source_order() {
     );
     let source = "\"unterminated\\\r\nint n = 2;";
     assert!(captures(Java, source).contains(&("2", "number")));
+}
+
+#[test]
+fn compact_constructors_match_the_innermost_record() {
+    let source = "record Track(int n) { record Cue(int t) { Cue {} } public Track { if (n < 0) throw new Error(); } static {} }";
+    let tm = stacks(Java, source);
+    for name in ["Track", "Cue"] {
+        assert!(captures(Java, source).contains(&(name, "constructor")));
+        assert!(tm.iter().any(|(word, scopes)| *word == name
+            && scopes.ends_with(&[
+                "meta.method.java",
+                "meta.method.identifier.java",
+                "entity.name.function.java"
+            ])));
+    }
+    assert!(
+        tm.iter()
+            .any(|(word, scopes)| *word == "if" && scopes.contains(&"meta.method.body.java"))
+    );
+    assert!(!captures(Java, "record R(int i) { Other {} }").contains(&("Other", "constructor")));
+    super::check_prefixes(Java, source);
 }

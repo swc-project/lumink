@@ -101,6 +101,7 @@ pub(super) fn vscode(_: Scala, part: Part) -> Scopes {
         Symbol => &["constant.other.symbol.scala"],
         Shebang => &["comment.block.shebang.scala"],
         ShebangBody => &["string.unquoted.shebang.scala"],
+        CommentIndent => &["punctuation.whitespace.comment.leading.scala"],
         LineComment => &["comment.line.double-slash.scala"],
         BlockComment { doc: false, .. } => &["comment.block.scala"],
         BlockComment { doc: true, .. } => &["comment.block.documentation.scala"],

@@ -168,6 +168,53 @@ fn class_fields_type_parameters_and_contextual_words_use_their_positions() {
 }
 
 #[test]
+fn enum_case_fields_and_typed_match_patterns_keep_distinct_roles() {
+    for source in [
+        "enum Wire:\r\n  case Tick\r\n  // bytes\r\n  case Data(size: Int)\r\nend Wire",
+        "enum Wire extends Serializable { case Tick; case Data(size: Int) }",
+        "enum Wire derives CanEqual:\n  case Tick\n  case Data(size: Int)",
+    ] {
+        let roles: Vec<_> = captures(Scala, source)
+            .into_iter()
+            .filter(|(text, _)| matches!(*text, "case" | "Data" | "size"))
+            .collect();
+        assert_eq!(
+            roles,
+            [
+                ("case", "keyword"),
+                ("case", "keyword"),
+                ("Data", "type"),
+                ("Data", "type"),
+                ("size", "property"),
+            ]
+        );
+        let runs = local_scopes(source);
+        assert!(runs.contains(&("size", vec!["variable.parameter.scala"])));
+    }
+
+    let source = "enum Tree[A]:\n  case Leaf[B](value: B) extends Tree[B]\n  \
+        case Empty extends Tree[Unit]\n  def size = this match\n    case Leaf(n: Int) => n";
+    let roles: Vec<_> = captures(Scala, source)
+        .into_iter()
+        .filter(|(text, _)| matches!(*text, "case" | "Leaf" | "value" | "n"))
+        .collect();
+    assert_eq!(
+        roles,
+        [
+            ("case", "keyword"),
+            ("Leaf", "type"),
+            ("Leaf", "type"),
+            ("value", "property"),
+            ("case", "keyword"),
+            ("case", "keyword"),
+            ("case", "keyword"),
+            ("Leaf", "type"),
+            ("n", "parameter"),
+        ]
+    );
+}
+
+#[test]
 fn scala_three_end_markers_keep_the_enclosed_name_out_of_comments() {
     let source = "object Main:\n  val n = 2\nend Main";
     assert_eq!(
@@ -177,6 +224,10 @@ fn scala_three_end_markers_keep_the_enclosed_name_out_of_comments() {
     assert_eq!(
         local_scopes(source).last(),
         Some(&("Main", vec!["entity.name.type.declaration"]))
+    );
+    assert_eq!(
+        captures(Scala, "enum Pin:\n  case Port(id: Int)\nend Pin").last(),
+        Some(&("end Pin", "keyword"))
     );
 }
 
@@ -244,6 +295,16 @@ fn comments_nest_while_script_directives_expose_their_key_and_value() {
             "variable.parameter.scala",
         ]
     )));
+}
+
+#[test]
+fn comment_indentation_stops_at_the_line_boundary() {
+    let indent = "punctuation.whitespace.comment.leading.scala";
+    let spaces: Vec<_> = local_scopes("\t// one\r\n  /* two */ // three\n \t// four")
+        .into_iter()
+        .filter_map(|(text, scopes)| (scopes == [indent]).then_some(text))
+        .collect();
+    assert_eq!(spaces, ["\t", " \t"]);
 }
 
 #[test]

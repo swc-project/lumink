@@ -18,6 +18,7 @@ pub(super) enum Position {
     Access,
     ParameterColon,
     Pattern,
+    EnumStart,
     EnumCases,
 }
 
@@ -109,7 +110,7 @@ impl<S: Sink<Part>> Scanner<'_, S> {
             self.path(path, end);
             return Start;
         }
-        if word == "end" && matches!(position, Start) && self.starts_name(next) {
+        if word == "end" && matches!(position, Start | EnumStart) && self.starts_name(next) {
             let marker_end = self.name_end(next);
             let name = &self.source[next..marker_end];
             if matches!(name, "if" | "match" | "for" | "while") {
@@ -155,8 +156,10 @@ impl<S: Sink<Part>> Scanner<'_, S> {
                 (if upper { Part::Type } else { Part::TypeName }, Value)
             }
             EnumCases => {
-                self.sink.token(Part::TypeName, at..end);
-                (Part::Type, EnumCases)
+                if upper {
+                    self.sink.token(Part::Type, at..end);
+                }
+                (Part::TypeName, EnumCases)
             }
             Pattern => {
                 if upper {
@@ -236,6 +239,7 @@ impl<S: Sink<Part>> Scanner<'_, S> {
             "case" if matches!(self.next_word(next), "class" | "object") => {
                 (Part::DeclarationWord, Start)
             }
+            "case" if matches!(position, EnumStart) => (Part::Control, EnumCases),
             "case" => {
                 // Comma-separated enum cases have no pattern arrow. Only
                 // inspect the next name so a malformed line stays linear.

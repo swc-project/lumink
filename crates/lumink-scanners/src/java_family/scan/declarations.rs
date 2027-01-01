@@ -53,7 +53,10 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
         }
 
         let group = self.group();
-        let constructor = group.member() && self.byte(next) == b'(';
+        let compact = group == Group::Body(Item::Record)
+            && self.byte(next) == b'{'
+            && self.records.last().copied() == Some(&self.src[start..end]);
+        let constructor = compact || group.member() && self.byte(next) == b'(';
         let type_end = if constructor {
             start
         } else {
@@ -70,7 +73,7 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
         }
         let name_end = self.name_end(name);
         let tail = self.space(name_end);
-        if !group.parameters() && self.byte(tail) == b'(' {
+        if compact || !group.parameters() && self.byte(tail) == b'(' {
             self.sink.open(Part::Item(Item::Method), self.at);
             self.groups.push(Group::Header(Item::Method));
             self.modifiers(modifiers_end);
@@ -85,7 +88,11 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
             self.sink.open(Part::Params(Params::Method), name);
             self.at = name;
             self.name(role, name_end);
-            self.params(Params::Method, tail);
+            if compact {
+                self.sink.close(name_end);
+            } else {
+                self.params(Params::Method, tail);
+            }
         } else {
             self.modifiers(modifiers_end);
             self.ty(start, None);
@@ -178,7 +185,10 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
             Item::Class | Item::Interface | Item::AnnotationType => {
                 self.sink.token(Part::ClassIdentifier, self.at..name_end)
             }
-            Item::Record => self.sink.open(Part::RecordHeader, self.at),
+            Item::Record => {
+                self.records.push(&self.src[name..name_end]);
+                self.sink.open(Part::RecordHeader, self.at);
+            }
             _ => {}
         }
         self.emit(Part::ItemKeyword(item), keyword_end);

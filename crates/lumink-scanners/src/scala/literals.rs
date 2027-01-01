@@ -210,6 +210,11 @@ impl<S: Sink<Part>> Scanner<'_, S> {
                 return;
             }
         }
+        if S::SCOPES
+            && let Some(start) = code::indent_start(self.bytes, at)
+        {
+            self.sink.token(Part::CommentIndent, start..at);
+        }
         self.consume(Part::LineComment, end);
         self.sink.token(Part::CommentMarker, at..at + 2);
     }

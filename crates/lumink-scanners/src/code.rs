@@ -28,6 +28,15 @@ pub(crate) fn ident_end(source: &str, mut at: usize, extra: &[u8]) -> usize {
     }
 }
 
+/// Return the start of nonempty indentation immediately before a token.
+pub(crate) fn indent_start(bytes: &[u8], at: usize) -> Option<usize> {
+    let mut start = at;
+    while start > 0 && matches!(bytes[start - 1], b' ' | b'\t') {
+        start -= 1;
+    }
+    (start < at && (start == 0 || matches!(bytes[start - 1], b'\r' | b'\n'))).then_some(start)
+}
+
 /// Start at the opening slash. An unfinished block consumes the rest of the file.
 pub(crate) fn block_comment_end(bytes: &[u8], start: usize, nested: bool) -> usize {
     let mut at = start + 2;

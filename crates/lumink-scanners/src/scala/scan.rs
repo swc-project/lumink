@@ -24,6 +24,7 @@ pub(super) fn scan(_: Scala, source: &str, sink: &mut impl Sink<Part>) {
 pub(super) enum Group {
     Root,
     Block,
+    EnumBody,
     Staged,
     Parens,
     ClassParameters,
@@ -38,11 +39,18 @@ impl<S: Sink<Part>> Scanner<'_, S> {
         use Position::*;
         let close = match group {
             Group::Root => None,
-            Group::Splice | Group::Block | Group::Staged => Some(b'}'),
+            Group::Splice | Group::Block | Group::EnumBody | Group::Staged => Some(b'}'),
             Group::Parens | Group::Parameters | Group::ClassParameters => Some(b')'),
             Group::Types | Group::Access => Some(b']'),
         };
-        let mut position = Start;
+        // A case can have typed arguments in both a declaration and a pattern.
+        // Keep the header through extends/derives and the body across case lines.
+        let mut statement = if group == Group::EnumBody {
+            EnumStart
+        } else {
+            Start
+        };
+        let mut position = statement;
         while let Some(&byte) = self.bytes.get(self.cursor) {
             let at = self.cursor;
             if Some(byte) == close {
@@ -55,7 +63,7 @@ impl<S: Sink<Part>> Scanner<'_, S> {
                 }
                 b'\n' | b'\r' | b';' => {
                     self.cursor += 1;
-                    Start
+                    statement
                 }
                 b'/' if matches!(self.bytes.get(at + 1), Some(b'/' | b'*')) => {
                     self.comment();
@@ -99,6 +107,10 @@ impl<S: Sink<Part>> Scanner<'_, S> {
                         Start
                     }
                 }
+                b':' if matches!(statement, Header(D::Enum)) => {
+                    statement = EnumStart;
+                    self.operator(position, group)
+                }
                 b'$' if self.bytes.get(at + 1) == Some(&b'{') => {
                     self.consume(Part::Staging, at + 1);
                     self.group(Group::Staged, depth);
@@ -108,14 +120,18 @@ impl<S: Sink<Part>> Scanner<'_, S> {
                     let inner = match (byte, position) {
                         (b'[', Access) => Group::Access,
                         (b'[', _) => Group::Types,
+                        (b'{', _) if matches!(statement, Header(D::Enum)) => {
+                            statement = Start;
+                            Group::EnumBody
+                        }
                         (b'{', _) => Group::Block,
-                        (_, Header(D::Class | D::Enum)) => Group::ClassParameters,
+                        (_, Header(D::Class | D::Enum) | EnumCases) => Group::ClassParameters,
                         (_, Header(D::Function | D::Given)) => Group::Parameters,
                         _ => Group::Parens,
                     };
                     self.group(inner, depth);
                     match (byte, position) {
-                        (b'[' | b'(', Header(_)) | (b'[', Type) => position,
+                        (b'[' | b'(', Header(_) | EnumCases) | (b'[', Type) => position,
                         _ => Value,
                     }
                 }
@@ -135,7 +151,16 @@ impl<S: Sink<Part>> Scanner<'_, S> {
                     self.annotation(depth);
                     Start
                 }
-                _ if self.starts_name(at) => self.word(group, position, depth),
+                _ if self.starts_name(at) => {
+                    let next = self.word(group, position, depth);
+                    statement = match (position, next) {
+                        (_, Header(D::Enum)) => next,
+                        (EnumStart, EnumCases) => EnumStart,
+                        (EnumStart, _) | (_, Name(_)) => Start,
+                        _ => statement,
+                    };
+                    next
+                }
                 _ => self.operator(position, group),
             };
         }
@@ -150,7 +175,7 @@ impl<S: Sink<Part>> Scanner<'_, S> {
             return;
         }
         let (open, close) = match group {
-            Group::Block => (Part::BraceOpen, Part::BraceClose),
+            Group::Block | Group::EnumBody => (Part::BraceOpen, Part::BraceClose),
             Group::Staged => (Part::StagedBrace, Part::BraceClose),
             _ => (Part::Bracket, Part::Bracket),
         };

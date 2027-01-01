@@ -236,6 +236,7 @@ enum Part {
     Escape,
     CharacterEscape,
     Comment,
+    CommentIndent,
     LineComment,
     BlockComment,
     Documentation,

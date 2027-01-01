@@ -168,6 +168,7 @@ enum Part {
     SymbolOpen,
     Shebang,
     ShebangBody,
+    CommentIndent,
     LineComment,
     BlockComment { nested: bool, doc: bool },
     EmptyComment,

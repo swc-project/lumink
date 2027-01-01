@@ -278,6 +278,7 @@ fn apex(part: Part) -> Scopes {
         Part::QuoteOpen => &["punctuation.definition.string.begin.apex"],
         Part::QuoteClose => &["punctuation.definition.string.end.apex"],
         Part::Escape | Part::CharacterEscape => &["constant.character.escape.apex"],
+        Part::CommentIndent => &["punctuation.whitespace.comment.leading.apex"],
         Part::LineComment => &["comment.line.double-slash.apex"],
         Part::BlockComment => &["comment.block.apex"],
         Part::Documentation => &["comment.block.javadoc.apex"],

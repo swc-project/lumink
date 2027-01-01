@@ -46,6 +46,7 @@ struct Scanner<'s, 'out, S> {
     statement: bool,
     pattern: bool,
     groups: Vec<Group>,
+    records: Vec<&'s str>,
     sink: &'out mut S,
 }
 
@@ -58,6 +59,7 @@ pub(super) fn scan(lang: JavaFamily, src: &str, sink: &mut impl Sink<Part>) {
         statement: true,
         pattern: false,
         groups: Vec::new(),
+        records: Vec::new(),
         sink,
     };
     while scanner.at < src.len() {
@@ -292,7 +294,14 @@ impl<'s, S: Sink<Part>> Scanner<'s, '_, S> {
     }
 
     fn leave(&mut self, matched: bool) {
-        match self.groups.pop().unwrap() {
+        let group = self.groups.pop().unwrap();
+        if matches!(
+            group,
+            Group::Header(Item::Record) | Group::Body(Item::Record)
+        ) {
+            self.records.pop();
+        }
+        match group {
             Group::Header(item) => {
                 if item == Item::Record {
                     self.sink.close(self.at);
