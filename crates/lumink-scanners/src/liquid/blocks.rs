@@ -43,6 +43,19 @@ impl<'s> Tag<'s> {
     }
 }
 
+impl<'s, S: Sink<Part<'s>>> stylesheet::Host<'s> for Scanner<'s, '_, S> {
+    type Token = Part<'s>;
+    type Output = S;
+
+    fn output(&mut self) -> &mut S {
+        self.sink
+    }
+
+    fn wrap(fragment: stylesheet::CssFragment<'s>) -> Part<'s> {
+        Part::Html(fragment.into())
+    }
+}
+
 impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
     pub(super) fn template(&mut self, at: usize) -> usize {
         let Some(tag) = Tag::read(self.source, at) else {
@@ -150,34 +163,33 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
         end
     }
 
-    // Only the style tag renders Liquid. Keep CSS rule scopes open across
-    // interpolations and consume their contents before looking for endstyle.
-    fn style(&mut self, mut piece: usize) -> Option<Tag<'s>> {
-        let mut blocks = stylesheet::Blocks::default();
-        let mut at = piece;
-        while let Some(n) = memchr(b'{', &self.bytes[at..]) {
-            at += n;
-            if !matches!(self.bytes.get(at + 1), Some(b'{' | b'%')) {
-                at += 1;
-                continue;
-            }
-            blocks.css(self.source, piece..at, self.sink, |f| Part::Html(f.into()));
-            let tag = Tag::read(self.source, at);
-            at = match tag {
-                Some(tag) if tag.name == "endstyle" => {
-                    blocks.finish(self.sink, at);
-                    return Some(tag);
+    // Only the style tag renders Liquid. Consume entire objects before
+    // looking for the next tag, including any quoted endstyle marker.
+    fn style(&mut self, start: usize) -> Option<Tag<'s>> {
+        let bytes = self.bytes;
+        let boundary = |mut at: usize| {
+            while let Some(n) = memchr(b'{', &bytes[at..]) {
+                at += n;
+                if matches!(bytes.get(at + 1), Some(b'{' | b'%')) {
+                    return at;
                 }
-                Some(tag) if tag.name == "comment" => self.comment(tag),
-                Some(tag) if tag.name == "raw" => self.block(tag, Block::Raw, "endraw"),
-                _ => self.ordinary(at),
-            };
-            piece = at;
-        }
-        let end = self.bytes.len();
-        blocks.css(self.source, piece..end, self.sink, |f| Part::Html(f.into()));
-        blocks.finish(self.sink, end);
-        None
+                at += 1;
+            }
+            bytes.len()
+        };
+        let mut close = None;
+        stylesheet::embedded(self.source, start, self, boundary, |host, at| {
+            Some(match Tag::read(host.source, at) {
+                Some(tag) if tag.name == "endstyle" => {
+                    close = Some(tag);
+                    return None;
+                }
+                Some(tag) if tag.name == "comment" => host.comment(tag),
+                Some(tag) if tag.name == "raw" => host.block(tag, Block::Raw, "endraw"),
+                _ => host.ordinary(at),
+            })
+        });
+        close
     }
 
     fn documentation(&mut self, mut at: usize, end: usize) {

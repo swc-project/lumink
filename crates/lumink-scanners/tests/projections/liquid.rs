@@ -212,9 +212,55 @@ fn style_keeps_rule_context_across_liquid_expressions() {
         ROOT,
         "meta.block.style.liquid",
         "meta.embedded.block.css",
-        "meta.property-list.css"
+        "meta.property-list.css",
+        "meta.property-value.css",
     ]));
     assert!(rule.1.ends_with(&[OBJECT, "variable.language.liquid"]));
+}
+
+#[test]
+fn style_resumes_values_and_nested_calls_after_interpolation() {
+    let source = "{% style %}p { border: {{ width }} solid red; width: calc(100% - var(--gap, {{ gap }})); color: blue }{% endstyle %}";
+    let caps = captures(Liquid, source);
+    for word in ["solid", "red", "blue"] {
+        assert!(caps.contains(&(word, "constant.builtin")));
+    }
+    assert_eq!(
+        caps.iter()
+            .filter(|c| **c == (")", "punctuation.bracket"))
+            .count(),
+        2
+    );
+    let runs = stacks(Liquid, source);
+    let value = "meta.property-value.css";
+    let calc = "meta.function.calc.css";
+    let var = "meta.function.variable.css";
+    assert!(runs.iter().any(|(text, scopes)| *text == "gap"
+        && scopes.ends_with(&[value, calc, var, OBJECT, "variable.other.liquid"])));
+    assert!(runs.iter().any(|(text, scopes)| *text == "red"
+        && scopes.ends_with(&[value, "support.constant.color.w3c-standard-color-name.css"])));
+    assert!(
+        runs.iter()
+            .any(|(text, scopes)| *text == "color" && !scopes.contains(&value))
+    );
+    super::check_prefixes(Liquid, source);
+}
+
+#[test]
+fn style_interpolations_preserve_strings_urls_and_comments() {
+    let source = r#"{% style %}p { content: "a{{ x }}{{ y }}b"; background: url({{ base }}/a.png); /* {{ note }} */ color: red }{% endstyle %}"#;
+    let runs = stacks(Liquid, source);
+    for (name, parent) in [
+        ("x", "string.quoted.double.css"),
+        ("y", "string.quoted.double.css"),
+        ("base", "meta.function.url.css"),
+        ("note", "comment.block.css"),
+    ] {
+        assert!(runs.iter().any(|(text, scopes)| *text == name
+            && scopes.ends_with(&[parent, OBJECT, "variable.other.liquid"])));
+    }
+    assert!(captures(Liquid, source).contains(&("color", "property")));
+    super::check_prefixes(Liquid, source);
 }
 
 #[test]

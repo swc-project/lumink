@@ -3,7 +3,9 @@
 //! shikijs/textmate-grammars-themes. Shared CSS scopes also occur in SCSS and
 //! Stylus. Keep their exceptions here, separate from the scanner.
 
-use super::{Entity as E, Group as G, Part as P, Stylesheet, Stylesheet::*};
+mod keywords;
+
+use super::{Entity as E, Function as F, Group as G, Part as P, Stylesheet, Stylesheet::*};
 use crate::{ascii, projection::Scopes};
 
 pub(crate) fn root(lang: Stylesheet) -> Scopes {
@@ -21,6 +23,7 @@ pub(super) fn vscode(lang: Stylesheet, part: P<'_>) -> Scopes {
         P::Directive(rule) => at_rule(lang, rule, false),
         P::Header(rule) => at_rule(lang, rule, true),
         P::Block(rule) | P::BlockStart(rule) | P::BlockEnd(rule) => block(lang, rule, part),
+        P::Literal("true" | "false" | "null") if lang == Stylus => &["constant.language.stylus"],
         P::Literal(word) => literal(lang, word),
         _ => match lang {
             Css => css(part),
@@ -35,10 +38,18 @@ pub(super) fn vscode(lang: Stylesheet, part: P<'_>) -> Scopes {
 fn css(part: P<'_>) -> Scopes {
     match part {
         P::Selector => &["meta.selector.css"],
-        P::Entity(E::Id) => &["entity.other.attribute-name.id.css"],
-        P::Entity(E::Class) => &["entity.other.attribute-name.class.css"],
-        P::Entity(E::Pseudo) => &["entity.other.attribute-name.pseudo-class.css"],
-        P::Entity(E::Element) => &["entity.other.attribute-name.pseudo-element.css"],
+        P::Entity(E::Id, _) => &["entity.other.attribute-name.id.css"],
+        P::Entity(E::Class, _) => &["entity.other.attribute-name.class.css"],
+        P::Entity(E::Element, _) => &["entity.other.attribute-name.pseudo-element.css"],
+        P::Entity(E::Pseudo, name)
+            if matches!(
+                ascii::lowercase(name, &mut [0; 12]),
+                Some("before" | "after" | "first-line" | "first-letter")
+            ) =>
+        {
+            &["entity.other.attribute-name.pseudo-element.css"]
+        }
+        P::Entity(E::Pseudo, _) => &["entity.other.attribute-name.pseudo-class.css"],
         P::Marker => &["punctuation.definition.entity.css"],
         P::Tag => &["entity.name.tag.css"],
         P::Universal => &["entity.name.tag.wildcard.css"],
@@ -60,12 +71,18 @@ fn css(part: P<'_>) -> Scopes {
         P::Logic("only") => &["keyword.operator.logical.only.media.css"],
         P::Open(G::Media) => &["punctuation.definition.parameters.begin.bracket.round.css"],
         P::Close(G::Media) => &["punctuation.definition.parameters.end.bracket.round.css"],
-        P::Property => &["meta.property-name.css", "support.type.property-name.css"],
+        P::Property(name) if keywords::vendored(name) => &[
+            "meta.property-name.css",
+            "support.type.vendored.property-name.css",
+        ],
+        P::Property(_) => &["meta.property-name.css", "support.type.property-name.css"],
         P::CustomProperty => &["variable.css"],
         P::CustomReference => &["variable.argument.css"],
         P::Separator => &["punctuation.separator.key-value.css"],
         P::Comma => &["punctuation.separator.list.comma.css"],
         P::Terminator | P::RuleEnd => &["punctuation.terminator.rule.css"],
+        P::GradientOperator => &["keyword.operator.gradient.css"],
+        P::ColorMixIn => &["variable.parameter.misc.css"],
         P::Operator => &["keyword.operator.arithmetic.css"],
         P::Value => &["meta.property-value.css"],
         P::Flag("important") => &["keyword.other.important.css"],
@@ -73,23 +90,9 @@ fn css(part: P<'_>) -> Scopes {
         P::Hash => &["punctuation.definition.constant.css"],
         P::Number => &["constant.numeric.css"],
         P::Unit(unit) => unit_scope(unit),
-        P::Call("var" | "env") => &["meta.function.variable.css"],
-        P::Call("url") => &["meta.function.url.css"],
-        P::Call("calc" | "min" | "max" | "clamp") => &["meta.function.calc.css"],
-        P::Call(
-            "rgb" | "rgba" | "hsl" | "hsla" | "color" | "hwb" | "lab" | "lch" | "oklab" | "oklch",
-        ) => &["meta.function.color.css"],
-        P::Call("linear-gradient" | "radial-gradient" | "conic-gradient") => {
-            &["meta.function.gradient.css"]
-        }
-        P::Call(_) => &["meta.function.misc.css"],
-        P::Function("url") => &["support.function.url.css"],
-        P::Function("calc" | "min" | "max" | "clamp") => &["support.function.calc.css"],
-        P::Function("linear-gradient" | "radial-gradient" | "conic-gradient") => {
-            &["support.function.gradient.css"]
-        }
-        P::Function(_) => &["support.function.misc.css"],
-        P::Url => &["variable.parameter.url.css"],
+        P::Call(name) => css_function(name).0,
+        P::Function(name) => css_function(name).1,
+        P::RawArgument => &["variable.parameter.url.css"],
         P::Open(G::Function) => &["punctuation.section.function.begin.bracket.round.css"],
         P::Close(G::Function) => &["punctuation.section.function.end.bracket.round.css"],
         P::String(b'"') => &["string.quoted.double.css"],
@@ -105,16 +108,43 @@ fn css(part: P<'_>) -> Scopes {
     }
 }
 
+// The call and its name have independent scopes. In particular, transforms
+// highlight the name without wrapping their arguments in a function scope.
+fn css_function(function: F<'_>) -> (Scopes, Scopes) {
+    const MISC: Scopes = &["support.function.misc.css"];
+    match function {
+        F::Variable => (&["meta.function.variable.css"], MISC),
+        F::Url => (&["meta.function.url.css"], &["support.function.url.css"]),
+        F::Calc => (&["meta.function.calc.css"], &["support.function.calc.css"]),
+        F::Color => (&["meta.function.color.css"], MISC),
+        F::Gradient => (
+            &["meta.function.gradient.css"],
+            &["support.function.gradient.css"],
+        ),
+        F::Timing => (
+            &["meta.function.timing-function.css"],
+            &["support.function.timing-function.css"],
+        ),
+        F::Transform => (&[], &["support.function.transform.css"]),
+        F::ColorMix | F::Other(_) => (&["meta.function.misc.css"], MISC),
+    }
+}
+
 fn scss(part: P<'_>) -> Scopes {
     match part {
         P::Selector | P::Call(_) => &[],
         P::Parent => &["entity.name.tag.reference.scss"],
         P::Universal => &["entity.name.tag.wildcard.scss"],
-        P::Entity(E::Placeholder) => &["entity.other.attribute-name.placeholder.css"],
+        P::Entity(E::Placeholder, _) => &["entity.other.attribute-name.placeholder.css"],
         P::At => &["punctuation.definition.keyword.scss"],
+        P::Logic("in" | "from" | "to" | "through") => &["keyword.control.operator"],
         P::Logic(_) => &["keyword.operator.logical.scss"],
         P::Mixin(_) => &["entity.name.function.scss"],
-        P::Module => &["entity.other.attribute-name.module.scss"],
+        P::Dot => &["punctuation.access.module.scss"],
+        P::Group(G::Map) => &["meta.definition.variable.map.scss"],
+        P::Open(G::Map) => &["punctuation.definition.map.begin.bracket.round.scss"],
+        P::Close(G::Map) => &["punctuation.definition.map.end.bracket.round.scss"],
+        P::MapKey => &["support.type.map.key.scss"],
         P::Group(G::Media) => &["meta.property-list.media-query.scss"],
         P::Feature => &[
             "meta.property-name.media-query.scss",
@@ -126,24 +156,28 @@ fn scss(part: P<'_>) -> Scopes {
         P::Open(G::Parameters) => &["punctuation.definition.parameters.begin.bracket.round.scss"],
         P::Close(G::Parameters) => &["punctuation.definition.parameters.end.bracket.round.scss"],
         P::Definition => &["meta.definition.variable.scss"],
-        P::Property => &[
+        P::Property(_) => &[
             "meta.property-name.scss",
             "meta.property-name.css",
             "support.type.property-name.css",
         ],
-        P::CustomProperty | P::CustomReference | P::Variable | P::Binding | P::Parameter => {
-            &["variable.scss"]
-        }
+        P::Module
+        | P::CustomProperty
+        | P::CustomReference
+        | P::Variable
+        | P::Binding
+        | P::Parameter => &["variable.scss"],
         P::Separator => &["punctuation.separator.key-value.scss"],
         P::Terminator => &["punctuation.terminator.rule.scss"],
         P::Comma => &["punctuation.separator.delimiter.scss"],
+        P::Comparison => &["keyword.operator.comparison.scss"],
         P::Operator => &["keyword.operator.scss"],
         P::Value => &["meta.property-value.scss"],
         P::Flag("important") => &["keyword.other.important.scss"],
         P::Flag("default") => &["keyword.other.default.scss"],
         P::Flag("optional") => &["keyword.other.optional.scss"],
         P::Function(_) => &["support.function.misc.scss"],
-        P::Url => &["variable.parameter.url.scss"],
+        P::RawArgument => &["variable.parameter.url.scss"],
         P::Open(G::Function) | P::Close(G::Function) => &["punctuation.section.function.scss"],
         P::Interpolation => &["variable.interpolation.scss"],
         P::InterpolationStart => &["punctuation.definition.interpolation.begin.bracket.curly.scss"],
@@ -163,11 +197,11 @@ fn scss(part: P<'_>) -> Scopes {
 fn less(part: P<'_>) -> Scopes {
     match part {
         P::Selector => &["meta.selector.less"],
-        P::Entity(E::Id) => &["entity.other.attribute-name.id.less"],
-        P::Entity(E::Class) => &["entity.other.attribute-name.class.less"],
-        P::Entity(E::Pseudo) | P::Call(_) => &["meta.function-call.less"],
+        P::Entity(E::Id, _) => &["entity.other.attribute-name.id.less"],
+        P::Entity(E::Class, _) => &["entity.other.attribute-name.class.less"],
+        P::Entity(E::Pseudo, _) | P::Call(_) => &["meta.function-call.less"],
         P::Name(E::Pseudo) => &["entity.other.attribute-name.pseudo-class.less"],
-        P::Entity(E::Element) => &["entity.other.attribute-name.pseudo-element.less"],
+        P::Entity(E::Element, _) => &["entity.other.attribute-name.pseudo-element.less"],
         P::Marker => &["punctuation.definition.entity.less"],
         P::Tag => &["entity.name.tag.less"],
         P::Universal => &["entity.name.tag.wildcard.less"],
@@ -184,10 +218,14 @@ fn less(part: P<'_>) -> Scopes {
         P::MediaType => &["support.constant.media.less"],
         P::Feature => &["support.type.property-name.media.less"],
         P::Logic(_) => &["keyword.operator.logic.media.less"],
-        P::Group(G::Parameters | G::Media) => &["meta.group.less"],
+        P::Guard => &["meta.conditional.guarded-namespace.less"],
+        P::When => &["keyword.control.conditional.less"],
+        P::Comparison => &["keyword.operator.logical.less"],
+        P::Group(G::Function) => &[],
+        P::Group(_) => &["meta.group.less"],
         P::Open(_) => &["punctuation.definition.group.begin.less"],
         P::Close(_) => &["punctuation.definition.group.end.less"],
-        P::Property => &["support.type.property-name.less"],
+        P::Property(_) => &["support.type.property-name.less"],
         P::CustomProperty | P::CustomReference => &["support.type.custom-property.less"],
         P::CustomPrefix => &["punctuation.definition.custom-property.less"],
         P::CustomName => &["support.type.custom-property.name.less"],
@@ -200,16 +238,20 @@ fn less(part: P<'_>) -> Scopes {
         P::Comma | P::Bang => &["punctuation.separator.less"],
         P::Operator => &["keyword.operator.arithmetic.less"],
         P::Definition | P::Value => &["meta.property-value.less"],
+        P::Unquoted(word) => match literal(Less, word) {
+            [] => &["string.unquoted.less"],
+            scopes => scopes,
+        },
         P::Flag("important") => &["keyword.other.important.less"],
         P::Color => &["constant.other.color.rgb-value.less"],
         P::Hash => &["punctuation.definition.constant.less"],
         P::Number => &["constant.numeric.less"],
         P::Unit(_) => &["keyword.other.unit.less"],
-        P::Function("var") => &["support.function.var.less"],
-        P::Function("url") => &["support.function.url.less"],
-        P::Function("calc") => &["support.function.calc.less"],
-        P::Function("rgb" | "rgba" | "hsl" | "hsla") => &["support.function.color.less"],
-        P::Function("lighten" | "darken" | "fade" | "mix" | "saturate") => {
+        P::Function(F::Other("var")) => &["support.function.var.less"],
+        P::Function(F::Other("url")) => &["support.function.url.less"],
+        P::Function(F::Other("calc")) => &["support.function.calc.less"],
+        P::Function(F::Other("rgb" | "rgba" | "hsl" | "hsla")) => &["support.function.color.less"],
+        P::Function(F::Other("lighten" | "darken" | "fade" | "mix" | "saturate")) => {
             &["support.function.color-operation.less"]
         }
         P::String(b'"') => &["string.quoted.double.less"],
@@ -226,23 +268,24 @@ fn less(part: P<'_>) -> Scopes {
 
 fn sass(part: P<'_>) -> Scopes {
     match part {
-        P::Entity(E::Class) => &["entity.other.attribute-name.class.css.sass"],
-        P::Entity(E::Id) => &["entity.other.attribute-name.id.css.sass"],
-        P::Entity(E::Placeholder) => {
+        P::Entity(E::Class, _) => &["entity.other.attribute-name.class.css.sass"],
+        P::Entity(E::Id, _) => &["entity.other.attribute-name.id.css.sass"],
+        P::Entity(E::Placeholder, _) => {
             &["entity.other.inherited-class.placeholder-selector.css.sass"]
         }
-        P::Entity(_) => &["entity.other.attribute-name.pseudo-class.css.sass"],
+        P::Entity(_, _) => &["entity.other.attribute-name.pseudo-class.css.sass"],
         P::Tag | P::Parent => &["entity.name.tag.css.sass.symbol"],
         P::Group(G::Attribute) => &["entity.other.attribute-selector.sass"],
         P::Mixin("+" | "include") => &["support.function.name.sass.library"],
         P::Mixin(_) => &["support.function.name.sass", "entity.name.function"],
         P::Module => &["constant.character.module.name"],
         P::Dot => &["constant.numeric.module.dot"],
-        P::Property => &["support.type.property-name.css.sass.prop.name"],
+        P::Property(_) => &["support.type.property-name.css.sass.prop.name"],
         P::Value => &["meta.property-list.css.sass.prop"],
         P::Definition => &["sass.script.maps"],
         P::Binding => &["variable.other.name"],
-        P::Variable | P::Parameter => &["variable.other.value"],
+        P::Variable => &["variable.other.value"],
+        P::Parameter => &["variable.other.root"],
         P::CustomProperty | P::CustomReference => &["variable.css"],
         P::Comma => &["comment.punctuation.comma.sass"],
         P::Operator | P::Combinator | P::Universal => &["keyword.operator.sass"],
@@ -253,7 +296,7 @@ fn sass(part: P<'_>) -> Scopes {
         P::Close(G::Function | G::Parameters) => &["entity.name.function.close"],
         P::Interpolation => &["support.function.interpolation.sass"],
         P::Flag(_) => &["keyword.other.important.css.sass"],
-        P::String(b'"') => &["string.quoted.double.css.sass"],
+        P::String(b'"') | P::RawArgument => &["string.quoted.double.css.sass"],
         P::String(_) => &["string.quoted.single.css.sass"],
         P::Comment { line: true } => &["comment.line.sass"],
         P::Comment { line: false } => &["comment.block.sass"],
@@ -265,24 +308,64 @@ fn stylus(part: P<'_>) -> Scopes {
     match part {
         P::Selector => &[],
         P::Variable | P::Binding => &["variable.stylus"],
+        P::Control("in" | "is" | "defined") => &["keyword.other.stylus"],
+        P::Control("and" | "or" | "not") => &["keyword.operator.stylus"],
+        P::Control(_) => &["keyword.control.stylus"],
+        P::Keyframe => &["entity.name.function.keyframe.stylus"],
+        P::At => &["punctuation.definition.keyword.stylus"],
         P::Parent | P::Universal => &["meta.selector.stylus"],
         P::Operator | P::Combinator => &["keyword.operator.stylus"],
         P::Open(G::Attribute) | P::Close(G::Attribute) => &["punctuation.definition.entity.css"],
         P::Attribute => &["entity.other.attribute-name.attribute.css"],
         P::AttributeOperator => &["punctuation.separator.operator.css"],
         P::Declaration => &["meta.property-list.css"],
-        P::Property => &["support.type.property-name.css"],
+        P::Property(_) => &["support.type.property-name.css"],
         P::ImplicitSeparator => &["punctuation.separator.key-value.css"],
         P::Unit(_) => &["keyword.other.unit.css"],
         P::Color => &["constant.other.color.rgb-value.css"],
         P::Interpolation => &["meta.interpolation.stylus"],
         P::InterpolationStart | P::InterpolationEnd => &["meta.brace.curly"],
-        P::Call("calc") => &["meta.function.misc.calc.css"],
-        P::Function("calc") => &["support.function.misc.calc.css"],
+        P::Call(F::Other(name)) => stylus_function(name).0,
+        P::Function(F::Other(name)) => stylus_function(name).1,
+        P::ParameterSeparator => &["punctuation.separator.parameter.css"],
+        P::RawArgument => &["string.css"],
         P::Open(G::Function) | P::Close(G::Function) => &["punctuation.section.function.css"],
         P::Comment { line: true } => &["comment.line.double-slash.stylus"],
         P::CommentStart { line: true } => &["punctuation.definition.comment.stylus"],
         _ => css(part),
+    }
+}
+
+fn stylus_function(name: &str) -> (Scopes, Scopes) {
+    macro_rules! css {
+        ($kind:literal) => {
+            (
+                &[concat!("meta.function.", $kind, ".css")],
+                &[concat!("support.function.", $kind, ".css")],
+            )
+        };
+    }
+    match name {
+        "format" | "url" | "local" => css!("misc"),
+        "counter" => css!("misc.counter"),
+        "counters" => css!("misc.counters"),
+        "attr" => css!("misc.attr"),
+        "calc" => css!("misc.calc"),
+        "cubic-bezier" => css!("timing.cubic-bezier"),
+        "steps" => css!("timing.steps"),
+        "linear-gradient"
+        | "radial-gradient"
+        | "repeating-linear-gradient"
+        | "repeating-radial-gradient" => css!("gradient"),
+        "blur" | "brightness" | "contrast" | "grayscale" | "hue-rotate" | "invert" | "opacity"
+        | "saturate" | "sepia" => css!("filter"),
+        "drop-shadow" => css!("filter.drop-shadow"),
+        "matrix" | "matrix3d" | "perspective" | "rotate" | "rotate3d" | "rotateX" | "rotateY"
+        | "rotateZ" | "rotatex" | "rotatey" | "rotatez" | "scale" | "scale3d" | "scaleX"
+        | "scaleY" | "scaleZ" | "scalex" | "scaley" | "scalez" | "skew" | "skewX" | "skewY"
+        | "skewx" | "skewy" | "translate" | "translate3d" | "translateX" | "translateY"
+        | "translateZ" | "translatex" | "translatey" | "translatez" => css!("transform"),
+        _ => (&["meta.function.stylus"], &["entity.name.function.stylus"]),
     }
 }
 
@@ -430,7 +513,11 @@ fn block(lang: Stylesheet, rule: &str, part: P<'_>) -> Scopes {
             &["punctuation.section.property-list.end.bracket.curly.css"],
         ),
         (Scss, _) => (
-            &["meta.property-list.scss"],
+            match rule {
+                "each" => &["meta.at-rule.each.scss", "meta.property-list.scss"],
+                "while" => &["meta.at-rule.while.scss", "meta.property-list.scss"],
+                _ => &["meta.property-list.scss"],
+            },
             &["punctuation.section.property-list.begin.bracket.curly.scss"],
             &["punctuation.section.property-list.end.bracket.curly.scss"],
         ),
@@ -480,7 +567,7 @@ fn literal(lang: Stylesheet, word: &str) -> Scopes {
             "support.constant.property-value.css.sass",
         ];
     }
-    let mut scratch = [0; 24];
+    let mut scratch = [0; 26];
     let Some(lower) = ascii::lowercase(word, &mut scratch) else {
         return &[];
     };
@@ -503,6 +590,7 @@ fn literal(lang: Stylesheet, word: &str) -> Scopes {
             }
         }
         "currentcolor" if lang != Less => &["support.constant.color.current.css"],
+        _ if lang == Css => keywords::value(lower),
         "auto" | "none" | "normal" | "inherit" | "initial" | "unset" | "revert" | "transparent"
         | "block" | "flex" | "grid" | "inline" | "inline-block" | "inline-flex" | "inline-grid"
         | "center" | "left" | "right" | "top" | "bottom" | "middle" | "row" | "column" | "wrap"
@@ -520,7 +608,6 @@ fn literal(lang: Stylesheet, word: &str) -> Scopes {
                 &["support.constant.property-value.css"]
             }
         }
-        _ if lang == Stylus => &["variable.stylus"],
         _ => &[],
     }
 }

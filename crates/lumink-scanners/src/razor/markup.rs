@@ -25,6 +25,19 @@ pub(super) fn normalized_tag<'a>(name: &'a str, buffer: &'a mut [u8; 12]) -> &'a
     ascii::lowercase(name, buffer).unwrap_or(name)
 }
 
+impl<'src, S: Sink<Part<'src>>> stylesheet::Host<'src> for Scanner<'src, '_, S> {
+    type Token = Part<'src>;
+    type Output = S;
+
+    fn output(&mut self) -> &mut S {
+        self.sink
+    }
+
+    fn wrap(fragment: stylesheet::CssFragment<'src>) -> Part<'src> {
+        Part::Css(fragment)
+    }
+}
+
 impl<'src, S: Sink<Part<'src>>> Scanner<'src, '_, S> {
     pub(super) fn markup(&mut self, mut at: usize, mode: Markup, depth: usize) -> usize {
         let mut elements = 0usize;
@@ -159,40 +172,38 @@ impl<'src, S: Sink<Part<'src>>> Scanner<'src, '_, S> {
     // a matching end tag returns to the enclosing section or statement.
     fn raw_text(&mut self, start: usize, name: &'src str, depth: usize) -> usize {
         self.sink.open(Part::RawText(name), start);
-        let mut style = name
-            .eq_ignore_ascii_case("style")
-            .then(stylesheet::Blocks::default);
-        let mut piece = start;
-        let mut at = start;
-        let end = loop {
-            let Some(delta) = memchr2(b'<', b'@', &self.bytes[at..]) else {
-                break self.bytes.len();
-            };
-            at += delta;
-            if self.bytes[at] == b'@' {
-                if let Some(blocks) = &mut style {
-                    blocks.css(self.source, piece..at, self.sink, Part::Css);
+        let bytes = self.bytes;
+        let boundary = |mut at: usize| {
+            while let Some(delta) = memchr2(b'<', b'@', &bytes[at..]) {
+                at += delta;
+                if bytes[at] == b'@' {
+                    return at;
                 }
-                at = self.transition(at, true, depth);
-                piece = at;
-                continue;
+                if let Some(tail) = bytes[at..].strip_prefix(b"</")
+                    && tail
+                        .get(..name.len())
+                        .is_some_and(|tag| tag.eq_ignore_ascii_case(name.as_bytes()))
+                    && tail
+                        .get(name.len())
+                        .is_none_or(|c| *c == b'>' || c.is_ascii_whitespace())
+                {
+                    return at;
+                }
+                at += 1;
             }
-            if let Some(tail) = self.bytes[at..].strip_prefix(b"</")
-                && tail
-                    .get(..name.len())
-                    .is_some_and(|tag| tag.eq_ignore_ascii_case(name.as_bytes()))
-                && tail
-                    .get(name.len())
-                    .is_none_or(|c| *c == b'>' || c.is_ascii_whitespace())
-            {
-                break at;
-            }
-            at += 1;
+            bytes.len()
         };
-        if let Some(mut blocks) = style {
-            blocks.css(self.source, piece..end, self.sink, Part::Css);
-            blocks.finish(self.sink, end);
-        }
+        let end = if name.eq_ignore_ascii_case("style") {
+            stylesheet::embedded(self.source, start, self, boundary, |host, at| {
+                (bytes.get(at) == Some(&b'@')).then(|| host.transition(at, true, depth))
+            })
+        } else {
+            let mut at = boundary(start);
+            while bytes.get(at) == Some(&b'@') {
+                at = boundary(self.transition(at, true, depth));
+            }
+            at
+        };
         self.sink.close(end);
         if end == self.bytes.len() {
             end

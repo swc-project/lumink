@@ -1,11 +1,16 @@
 //! A statement scanner shared by braced and indentation-sensitive stylesheets.
 //! Only the projections translate lexical roles into editor-specific names.
 
+#[cfg(any(feature = "razor", feature = "liquid"))]
+mod embedded;
 mod scan;
 mod vscode;
 mod zed;
 
+#[cfg(any(feature = "razor", feature = "html"))]
 use crate::projection::Sink;
+#[cfg(any(feature = "razor", feature = "liquid"))]
+pub(crate) use embedded::{Host, embedded};
 use scan::scan;
 pub(crate) use vscode::root;
 use vscode::vscode;
@@ -47,6 +52,7 @@ crate::captures! {
     Id => "selector.id",
     Pseudo => "selector.pseudo",
     Function => "function",
+    BuiltinFunction => "function.builtin",
     Module => "module",
     Variable => "variable",
     Member => "variable.other.member",
@@ -57,6 +63,7 @@ crate::captures! {
     Builtin => "constant.builtin",
     Type => "type",
     Unit => "type.unit",
+    Label => "label",
     BuiltinType => "type.builtin",
     String => "string",
     SpecialString => "string.special",
@@ -77,30 +84,6 @@ pub(crate) fn fragment<'s, P>(
 ) {
     let mut child = sink.region(range.start, |part| wrap(CssFragment(lang, part)));
     scan(lang, &source[range], &mut child);
-}
-
-/// Keep rule blocks open when a host interrupts CSS with an expression.
-#[derive(Default)]
-pub(super) struct Blocks<'src>(Vec<&'src str>);
-
-impl<'src> Blocks<'src> {
-    #[cfg(any(feature = "razor", feature = "liquid"))]
-    pub(super) fn css<P>(
-        &mut self,
-        source: &'src str,
-        range: std::ops::Range<usize>,
-        sink: &mut impl Sink<P>,
-        wrap: impl Fn(CssFragment<'src>) -> P,
-    ) {
-        let mut child = sink.region(range.start, |part| wrap(CssFragment(Stylesheet::Css, part)));
-        scan::piece(Stylesheet::Css, &source[range], &mut child, self);
-    }
-
-    pub(super) fn finish<P>(self, sink: &mut impl Sink<P>, end: usize) {
-        for _ in self.0 {
-            sink.close(end);
-        }
-    }
 }
 
 #[cfg(any(feature = "razor", feature = "html"))]
@@ -133,6 +116,23 @@ enum Group {
     Attribute,
     Media,
     Parameters,
+    Map,
+    Arguments,
+    Expression,
+    Guard,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Function<'a> {
+    Variable,
+    Url,
+    Calc,
+    Color,
+    ColorMix,
+    Gradient,
+    Timing,
+    Transform,
+    Other(&'a str),
 }
 
 #[derive(Clone, Copy)]
@@ -141,7 +141,7 @@ enum Part<'a> {
     CommentStart { line: bool },
     CommentEnd,
     Selector,
-    Entity(Entity),
+    Entity(Entity, &'a str),
     Marker,
     Name(Entity),
     Pseudo(Entity),
@@ -158,6 +158,10 @@ enum Part<'a> {
     Feature,
     MediaType,
     Logic(&'a str),
+    Control(&'a str),
+    Guard,
+    When,
+    Comparison,
     Keyframe,
     KeyframeOffset,
     Mixin(&'a str),
@@ -168,7 +172,7 @@ enum Part<'a> {
     BlockEnd(&'a str),
     Definition,
     Declaration,
-    Property,
+    Property(&'a str),
     CustomProperty,
     CustomReference,
     CustomVariable,
@@ -179,15 +183,23 @@ enum Part<'a> {
     VariablePrefix,
     VariableName,
     Parameter,
+    ParameterComma,
+    MapKey,
+    MapSeparator,
     Separator,
     ImplicitSeparator,
     Terminator,
     RuleEnd,
     Comma,
+    ParameterSeparator,
     Operator,
     Value,
     MediaValue,
     Literal(&'a str),
+    Unquoted(&'a str),
+    GradientOperator,
+    ColorMixIn,
+    ValueSlash,
     Flag(&'a str),
     Bang,
     Integer,
@@ -198,9 +210,10 @@ enum Part<'a> {
     Color,
     Hash,
     Hex,
-    Call(&'a str),
-    Function(&'a str),
-    Url,
+    Call(Function<'a>),
+    Function(Function<'a>),
+    RawArgument,
+    FunctionName(&'a str),
     Group(Group),
     Open(Group),
     Close(Group),

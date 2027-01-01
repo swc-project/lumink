@@ -348,6 +348,7 @@ fn style_blocks_resume_after_razor_expressions() {
             embedded,
             "source.css",
             list,
+            "meta.property-value.css",
             "meta.expression.implicit.cshtml",
             "source.cs",
             "variable.other.object.property.cs"
@@ -368,6 +369,26 @@ fn style_blocks_resume_after_razor_expressions() {
     for (at, _) in text.char_indices() {
         stacks(Razor, &text[..at]);
     }
+}
+
+#[test]
+fn css_values_continue_past_implicit_and_explicit_expressions() {
+    let source = "<style>p { border: @Model.Width solid red; width: calc(@(gap) + 2px); }</style>";
+    let tokens = captures(Razor, source);
+    assert!(tokens.contains(&("solid", "constant.builtin")));
+    assert!(tokens.contains(&("red", "constant.builtin")));
+    let runs = stacks(Razor, source);
+    let value = "meta.property-value.css";
+    assert!(runs.iter().any(|(text, scopes)| *text == "solid"
+        && scopes.ends_with(&[value, "support.constant.property-value.css"])));
+    assert!(runs.iter().any(|(text, scopes)| *text == "px"
+        && scopes.ends_with(&[
+            value,
+            "meta.function.calc.css",
+            "constant.numeric.css",
+            "keyword.other.unit.px.css"
+        ])));
+    super::check_prefixes(Razor, source);
 }
 
 #[test]
