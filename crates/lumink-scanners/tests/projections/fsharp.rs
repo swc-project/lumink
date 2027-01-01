@@ -35,6 +35,74 @@ fn curried_parameters_have_distinct_captures_and_a_shared_textmate_run() {
 }
 
 #[test]
+fn lambda_parameters_repeat_the_first_capture_in_each_run() {
+    for (text, expected) in [
+        (
+            "fun (a: int) b c _ d e -> a",
+            &["a", "a", "a", "b", "c", "d", "d", "e"][..],
+        ),
+        (
+            "fun (a,b) c d () e f -> a",
+            &["a", "b", "c", "c", "d", "e", "e", "f"],
+        ),
+        (
+            "fun a b (* gap *) c d -> c",
+            &["a", "a", "b", "c", "c", "d"],
+        ),
+    ] {
+        let names: Vec<_> = captures(FSharp, text)
+            .into_iter()
+            .filter_map(|(name, kind)| (kind == "variable.parameter").then_some(name))
+            .collect();
+        assert_eq!(names, expected);
+        super::check_prefixes(FSharp, text);
+    }
+    assert_eq!(
+        captures(FSharp, "fun x -> x"),
+        [
+            ("fun", "keyword"),
+            ("x", "variable.parameter"),
+            ("->", "keyword"),
+        ]
+    );
+    assert!(stacks(FSharp, "fun a b c -> a").contains(&(
+        " a b c ",
+        vec![
+            "source.fsharp",
+            "function.anonymous",
+            "variable.parameter.fsharp"
+        ]
+    )));
+}
+
+#[test]
+fn documentation_paragraphs_exclude_markers_and_blank_lines() {
+    let text = "/// 漢字\r\n/// \t\r\n//// banner\r\n// note";
+    let root = "source.fsharp";
+    let doc = "comment.line.markdown.fsharp";
+    let line = "comment.line.double-slash.fsharp";
+    assert_eq!(
+        stacks(FSharp, text),
+        [
+            ("///", vec![root, doc]),
+            (" 漢字", vec![root, doc, "meta.paragraph.markdown"]),
+            ("/// \t", vec![root, doc]),
+            ("//// banner", vec![root, line]),
+            ("// note", vec![root, line]),
+        ]
+    );
+    assert_eq!(
+        captures(FSharp, text),
+        [
+            ("/// 漢字", "comment.doc"),
+            ("/// \t", "comment.doc"),
+            ("//// banner", "comment.doc"),
+            ("// note", "comment"),
+        ]
+    );
+}
+
+#[test]
 fn dotted_imports_retain_namespaces_and_overlapping_type_captures() {
     let text = "open System.IO";
     assert_eq!(

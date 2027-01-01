@@ -53,7 +53,9 @@ pub(super) fn vscode(_: FSharp, part: Part) -> Scopes {
             "entity.name.type.format.specifier.fsharp",
             "keyword.format.specifier.fsharp",
         ],
-        LineComment(_) => &["comment.line.double-slash.fsharp"],
+        LineComment(false) => &["comment.line.double-slash.fsharp"],
+        LineComment(true) => &["comment.line.markdown.fsharp"],
+        DocParagraph => &["meta.paragraph.markdown"],
         BlockComment(_) | NestedComment | CommentMark => &["comment.block.fsharp"],
         _ => &[],
     }

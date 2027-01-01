@@ -19,6 +19,7 @@ pub(super) struct Scanner<'source, 'out, S> {
 #[derive(Clone, Copy, Eq, PartialEq)]
 enum Region<'s> {
     Block,
+    SwitchArms,
     Type(&'s str),
     Enum,
     Accessors,
@@ -35,6 +36,7 @@ enum Region<'s> {
 #[derive(Clone, Copy, Eq, PartialEq)]
 enum Next {
     Head,
+    Switch,
     Value,
     Operand,
     Argument,
@@ -75,7 +77,7 @@ impl<'s> Context<'s> {
             generics: false,
             bases: false,
             query: false,
-            pattern: false,
+            pattern: region == Region::SwitchArms,
             expression_accessor: false,
         }
     }
@@ -128,6 +130,7 @@ impl<'s> Context<'s> {
             Var | Dynamic => return None,
             New | As | Stackalloc => Next::Type,
             Return | Throw | Await => Next::Operand,
+            Switch => Next::Switch,
             Is | Case => {
                 self.pattern = true;
                 Next::Type
@@ -251,6 +254,7 @@ impl<'s> Context<'s> {
                     _ => Name::Member,
                 };
             }
+            _ if self.pattern && text == "_" => return Name::Discard,
             Next::Typed => {
                 if call {
                     self.next = Next::Parameters;
@@ -321,7 +325,8 @@ impl<'s> Context<'s> {
                 Name::Function
             };
         }
-        if rest.starts_with(b"=>") {
+        // A switch arm can itself return a lambda.
+        if rest.starts_with(b"=>") && !(self.pattern && self.region == Region::SwitchArms) {
             return Name::Lambda;
         }
         if rest.starts_with(b"[") || rest.starts_with(b"?[") {
@@ -330,15 +335,16 @@ impl<'s> Context<'s> {
         if rest.starts_with(b".") && !rest.starts_with(b"..") || rest.starts_with(b"?.") {
             return Name::Object;
         }
-        match text {
-            "value" => Name::Value,
-            "_" => Name::Discard,
-            _ => Name::Variable,
+        if text == "value" {
+            Name::Value
+        } else {
+            Name::Variable
         }
     }
 
     fn open(&mut self, byte: u8, rest: &[u8]) -> Self {
         let region = match byte {
+            b'{' if self.next == Next::Switch => Region::SwitchArms,
             b'{' => self.body.take().unwrap_or(Region::Block),
             b'(' if matches!(self.next, Next::Parameters | Next::Declared) => Region::Parameters,
             b'(' if matches!(self.next, Next::Operand | Next::Argument) && lambda_follows(rest) => {
@@ -381,6 +387,10 @@ impl<'s> Context<'s> {
 
     fn comma(&mut self) {
         self.next = match self.region {
+            Region::SwitchArms => {
+                self.pattern = true;
+                Next::Head
+            }
             Region::Arguments => Next::Argument,
             Region::Parameters
             | Region::Enum
@@ -419,9 +429,10 @@ fn typed_name_follows(mut bytes: &[u8], nullable: bool) -> bool {
         }
         bytes = trim(rest);
     }
-    if bytes.starts_with(b"[]") || bytes.starts_with(b"[,") {
-        return true;
-    }
+    bytes.starts_with(b"[]") || bytes.starts_with(b"[,") || non_operator_identifier(bytes)
+}
+
+fn non_operator_identifier(bytes: &[u8]) -> bool {
     if !starts_identifier(bytes) {
         return false;
     }
@@ -431,6 +442,7 @@ fn typed_name_follows(mut bytes: &[u8], nullable: bool) -> bool {
         b"in"
             | b"is"
             | b"as"
+            | b"switch"
             | b"where"
             | b"when"
             | b"and"
@@ -462,7 +474,7 @@ fn cast_follows(bytes: &[u8]) -> bool {
     name_end > 0
         && trim(&bytes[name_end..])
             .strip_prefix(b")")
-            .is_some_and(|rest| starts_identifier(trim(rest)))
+            .is_some_and(|rest| non_operator_identifier(trim(rest)))
 }
 
 // Limit speculative work on '<'. Failed probes on a chain of comparisons
@@ -655,7 +667,7 @@ impl<'s, S: Sink<Part>> Scanner<'s, '_, S> {
         }
 
         let name = ctx.name(text, rest);
-        if !matches!(name, Name::Lambda | Name::AttributeTarget) {
+        if !matches!(name, Name::Lambda | Name::AttributeTarget | Name::Discard) {
             self.out.token(Part::Identifier, at..end);
         }
         // Zed matches member access and invocation independently. The
@@ -696,6 +708,7 @@ impl<'s, S: Sink<Part>> Scanner<'s, '_, S> {
             Operator::Pointer | Operator::Namespace => ctx.next = Next::Member,
             Operator::Arrow => {
                 ctx.bases = false;
+                ctx.pattern = false;
                 ctx.next = Next::Operand;
             }
             _ => ctx.next = Next::Operand,

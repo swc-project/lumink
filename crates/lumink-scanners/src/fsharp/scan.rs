@@ -140,11 +140,13 @@ impl<S: Sink<Part>> Scanner<'_, S> {
                 }
                 b'/' if rest.starts_with(b"//") => {
                     let end = at + line_end(rest);
-                    self.token(
-                        Role::LineComment(rest.starts_with(b"///") && !rest.starts_with(b"////")),
-                        at,
-                        end,
-                    );
+                    // Zed accepts extra slashes. Ionide reserves Markdown for exactly three.
+                    let doc =
+                        rest.starts_with(b"///") && (!S::SCOPES || rest.get(3) != Some(&b'/'));
+                    self.token(Role::LineComment(doc), at, end);
+                    if S::SCOPES && doc && self.space(at + 3) < end {
+                        self.token(Role::DocParagraph, at + 3, end);
+                    }
                     at = end;
                 }
                 b'(' if rest.starts_with(b"(*") && !rest.starts_with(b"(*)") => {

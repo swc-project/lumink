@@ -199,17 +199,29 @@ impl<S: Sink<Part>> Scanner<'_, S> {
         at
     }
 
-    // The Zed query binds the declaration name once per simple parameter.
-    // Count the parameter groups before emitting the first child so equal
-    // captures remain together and no later sort or insertion is required.
+    // Zed repeats a named function once per simple parameter. In a lambda
+    // it repeats the first name of each consecutive run of simple parameters.
     fn function_name(&mut self, start: usize, end: usize) {
-        let mut at = self.space(end);
+        if S::SCOPES {
+            return;
+        }
+        let (count, _) = self.parameter_count(self.space(end), false);
+        for _ in 0..count.max(1) {
+            self.token(Role::Function, start, end);
+        }
+    }
+
+    fn parameter_count(&self, mut at: usize, contiguous: bool) -> (usize, usize) {
         let mut count = 0;
         while let Some(&c) = self.bytes.get(at) {
+            let name = if c == b'(' { self.space(at + 1) } else { at };
+            at = self.ident(name);
+            if at == name && (c != b'(' || contiguous) {
+                break;
+            }
+            let mut simple = at > name && &self.src[name..at] != "_";
             if c == b'(' {
                 let mut depth = 1;
-                let mut simple = self.ident(at + 1) > at + 1;
-                at += 1;
                 while let Some(&b) = self.bytes.get(at) {
                     match b {
                         b'\n' | b'\r' | b'=' | b'}' => break,
@@ -224,20 +236,14 @@ impl<S: Sink<Part>> Scanner<'_, S> {
                         break;
                     }
                 }
-                count += usize::from(simple);
-            } else {
-                let id = self.ident(at);
-                if id == at {
-                    break;
-                }
-                at = id;
-                count += 1;
             }
+            if contiguous && !simple {
+                break;
+            }
+            count += usize::from(simple);
             at = self.space(at);
         }
-        for _ in 0..count.max(1) {
-            self.token(Role::Function, start, end);
-        }
+        (count, at)
     }
 
     fn operator_name(&mut self, start: usize) -> Option<usize> {
@@ -292,7 +298,12 @@ impl<S: Sink<Part>> Scanner<'_, S> {
         let mut generics = 0usize;
         let mut first = true;
         let mut tuple = false;
+        let mut copies = 0;
+        let mut run_end = 0;
         while let Some(&c) = self.bytes.get(at) {
+            if !S::SCOPES && kind == Header::Lambda && parens == 0 && at >= run_end {
+                (copies, run_end) = self.parameter_count(self.space(at), true);
+            }
             match c {
                 b'\n' | b'\r' | b'}' => break,
                 b'/' if self.bytes.get(at + 1) == Some(&b'/') => break,
@@ -356,7 +367,9 @@ impl<S: Sink<Part>> Scanner<'_, S> {
                     at = self.type_words(next, false);
                     self.out.close(at);
                 }
-                b' ' | b'\t' if typed || generics > 0 || !first => at = self.space(at),
+                b' ' | b'\t' if !S::SCOPES || typed || generics > 0 || !first => {
+                    at = self.space(at)
+                }
                 _ if typed || generics > 0 => {
                     let end = self.type_words(at, true);
                     if end > at {
@@ -367,14 +380,24 @@ impl<S: Sink<Part>> Scanner<'_, S> {
                         at = next;
                     }
                 }
-                _ => at = self.parameter_names(at, kind, first, tuple),
+                _ => {
+                    at = self.parameter_names(at, kind, first, tuple, copies);
+                    copies = 0;
+                }
             }
             first = false;
         }
         at
     }
 
-    fn parameter_names(&mut self, at: usize, kind: Header, first: bool, tuple: bool) -> usize {
+    fn parameter_names(
+        &mut self,
+        at: usize,
+        kind: Header,
+        first: bool,
+        tuple: bool,
+        copies: usize,
+    ) -> usize {
         let mut pos = self.space(at);
         let mut id = self.ident(pos);
         if id == pos && at == pos {
@@ -388,21 +411,28 @@ impl<S: Sink<Part>> Scanner<'_, S> {
             }
             return pos;
         }
-        let role = if kind == Header::Destructure {
-            Role::Function
-        } else {
-            Role::Parameter
-        };
-        self.open(Role::Parameters, at);
-        while id > pos {
+        if !S::SCOPES {
+            if &self.src[pos..id] == "_" {
+                return id;
+            }
             if tuple {
                 self.token(Role::Variable, pos, id);
             }
-            self.token(role, pos, id);
+            let role = if kind == Header::Destructure {
+                Role::Function
+            } else {
+                Role::Parameter
+            };
+            for _ in 0..copies.max(1) {
+                self.token(role, pos, id);
+            }
+            return id;
+        }
+        while id > pos {
             pos = self.space(id);
             id = self.ident(pos);
         }
-        self.out.close(pos);
+        self.token(Role::Parameters, at, pos);
         pos
     }
 

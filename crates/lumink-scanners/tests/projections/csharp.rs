@@ -261,6 +261,54 @@ fn contextual_words_and_nullable_operators_are_position_sensitive() {
 }
 
 #[test]
+fn switch_patterns_end_at_the_arm_arrow() {
+    let code = "return key switch { int _ => _ => 0, _ when ready => n => n, _ => fallback };";
+    let zed = captures(CSharp, code);
+    assert!(zed.contains(&("switch", "keyword")));
+    assert!(zed.contains(&("when", "keyword")));
+    assert!(zed.contains(&("ready", "variable")));
+    assert!(!zed.contains(&("key", "type")));
+    assert!(!zed.contains(&("_", "variable")));
+    let discard = vec!["source.cs", "variable.language.discard.cs"];
+    let param = vec!["source.cs", "entity.name.variable.parameter.cs"];
+    let names: Vec<_> = stacks(CSharp, code)
+        .into_iter()
+        .filter(|(name, _)| matches!(*name, "_" | "n"))
+        .collect();
+    assert_eq!(
+        names,
+        [
+            ("_", discard.clone()),
+            ("_", param.clone()),
+            ("_", discard.clone()),
+            ("n", param),
+            ("n", vec!["source.cs", "variable.other.readwrite.cs"]),
+            ("_", discard),
+        ]
+    );
+}
+
+#[test]
+fn switch_statements_and_parenthesized_inputs_keep_expression_roles() {
+    let code = "switch (x) { default: _ = (x) switch /* arms */ { _ => 1 }; break; }";
+    let names: Vec<_> = captures(CSharp, code)
+        .into_iter()
+        .filter(|(name, _)| matches!(*name, "switch" | "x" | "_"))
+        .collect();
+    assert_eq!(
+        names,
+        [
+            ("switch", "keyword"),
+            ("x", "variable"),
+            ("_", "variable"),
+            ("x", "variable"),
+            ("switch", "keyword"),
+        ]
+    );
+    super::check_prefixes(CSharp, code);
+}
+
+#[test]
 fn documentation_xml_is_nested_in_one_comment() {
     let code = "  /// <param name=\"x\">你好</param>\r\n";
     assert_eq!(

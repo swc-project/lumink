@@ -94,6 +94,7 @@ enum Role {
     Printf,
     Format,
     LineComment(bool),
+    DocParagraph,
     BlockComment(bool),
     NestedComment,
     CommentMark,
