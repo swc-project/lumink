@@ -4,7 +4,7 @@
 
 use super::{Fragment, Kind, Role};
 use crate::{
-    ascii, code,
+    ascii, code, escape,
     projection::{Scopes, Sink},
 };
 use std::ops::Range;
@@ -184,6 +184,27 @@ fn quote_end(source: &str, start: usize, level: usize) -> usize {
         }
     }
     bytes.len()
+}
+
+fn escape_end(syntax: Syntax, src: &str, start: usize) -> usize {
+    let b = src.as_bytes();
+    let js = syntax != Syntax::Json;
+    match b.get(start + 1) {
+        Some(b'u') if js && b.get(start + 2) == Some(&b'{') => {
+            let end = escape::hex(b, start + 3, usize::MAX);
+            if end > start + 3 && b.get(end) == Some(&b'}') {
+                end + 1
+            } else {
+                start + 2
+            }
+        }
+        Some(b'u') => escape::hex(b, start + 2, 4),
+        Some(b'x') if js => escape::hex(b, start + 2, 2),
+        Some(b'0'..=b'7') if js => {
+            escape::octal(b, start + 1, if b[start + 1] <= b'3' { 3 } else { 2 })
+        }
+        _ => ascii::next_char(src, start + 1),
+    }
 }
 
 fn comment(bytes: &[u8], at: usize) -> Option<usize> {
@@ -568,7 +589,7 @@ fn emit<'s, P>(
                 let mut cursor = start + 1;
                 while let Some(i) = memchr::memchr(b'\\', &b[cursor..end]) {
                     let begin = cursor + i;
-                    cursor = code::escaped_end(&src[..end], begin);
+                    cursor = escape_end(syntax, &src[..end], begin);
                     sink.token(role(Escape), begin..cursor);
                 }
                 if closed {
@@ -653,7 +674,7 @@ fn template<'s, P>(
                 break;
             }
             b'\\' => {
-                let end = code::escaped_end(src, at);
+                let end = escape_end(syntax, src, at);
                 sink.token(role(Escape), at..end);
                 at = end;
             }
@@ -682,6 +703,25 @@ fn template<'s, P>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn escapes_stop_before_incomplete_digits_and_keep_json_rules_separate() {
+        for (source, length) in [
+            (r"\x4!", 3),
+            (r"\u12?", 4),
+            (r"\u{bad", 2),
+            (r"\u{1F600}x", 9),
+            (r"\3777", 4),
+            (r"\407", 3),
+            (r"\💡", 5),
+        ] {
+            assert_eq!(escape_end(Syntax::Ts, source, 0), length, "{source}");
+        }
+        assert_eq!(escape_end(Syntax::Json, r"\x41", 0), 2);
+        assert_eq!(escape_end(Syntax::Json, r"\u{41}", 0), 2);
+        assert_eq!(escape_end(Syntax::Json, r"\u0041", 0), 6);
+    }
+
     #[test]
     fn matching_closer_respects_binding_syntax() {
         for input in [

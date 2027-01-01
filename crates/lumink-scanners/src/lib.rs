@@ -31,6 +31,9 @@ mod ascii;
 #[cfg_attr(not(feature = "all"), allow(dead_code))]
 #[cfg(feature = "code")]
 mod code;
+#[cfg(any(feature = "code", feature = "shell"))]
+#[cfg_attr(not(feature = "all"), allow(dead_code))]
+mod escape;
 #[cfg_attr(not(feature = "all"), allow(dead_code, unused_macros, unused_imports))]
 mod language;
 #[cfg_attr(not(feature = "all"), allow(dead_code))]

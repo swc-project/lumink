@@ -28,6 +28,26 @@ fn unterminated_regex_class_stops_at_the_line_break() {
 }
 
 #[test]
+fn script_escapes_include_their_digits_in_strings_and_templates() {
+    let source =
+        r#"<script>const x = "\x41! \u0042a \u{1F600}"; use(`\u{41} ${x} \x42`);</script>"#;
+    let expected = [r"\x41", r"\u0042", r"\u{1F600}", r"\u{41}", r"\x42"];
+    let zed: Vec<_> = captures(Html, source)
+        .into_iter()
+        .filter_map(|(text, kind)| (kind == "string.escape").then_some(text))
+        .collect();
+    assert_eq!(zed, expected);
+    let vs: Vec<_> = stacks(Html, source)
+        .into_iter()
+        .filter_map(|(text, names)| {
+            (names.last() == Some(&"constant.character.escape.js")).then_some(text)
+        })
+        .collect();
+    assert_eq!(vs, expected);
+    super::check_prefixes(Html, source);
+}
+
+#[test]
 fn html_captures_keep_the_doctype_and_attribute_values_whole() {
     let source = "<!doctype html>\r\n<p title='A&amp;B'>☀&#x2600;</p>";
     assert_eq!(

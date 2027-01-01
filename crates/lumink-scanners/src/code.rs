@@ -132,11 +132,7 @@ pub(crate) fn escaped_end(source: &str, start: usize) -> usize {
     while bytes.get(at) == Some(&b'u') {
         at += 1;
     }
-    at + bytes[at..]
-        .iter()
-        .take(4)
-        .take_while(|b| b.is_ascii_hexdigit())
-        .count()
+    crate::escape::hex(bytes, at, 4)
 }
 
 /// Simple single-line literals. Only a quote or line break can end the

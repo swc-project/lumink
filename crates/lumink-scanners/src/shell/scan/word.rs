@@ -251,7 +251,13 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
                     if self.starts(b"'") {
                         break;
                     }
-                    let end = ascii::next_char(self.source, self.pos + 1);
+                    let end = match self.rest() {
+                        [b'\\', b'c', next, ..] if !matches!(next, b'\'' | b'\n' | b'\r') => {
+                            ascii::next_char(self.source, self.pos + 2)
+                        }
+                        _ if S::SCOPES => crate::escape::c_style(self.source, self.pos),
+                        _ => ascii::next_char(self.source, self.pos + 1),
+                    };
                     self.take(Part::AnsiEscape, end - self.pos);
                 }
                 if !self.starts(b"'") {

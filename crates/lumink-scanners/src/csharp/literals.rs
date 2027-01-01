@@ -168,13 +168,7 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
             Some(b'U') => 8,
             _ => return code::escaped_end(self.text, start),
         };
-        start
-            + 2
-            + self.bytes[start + 2..]
-                .iter()
-                .take(count)
-                .take_while(|b| b.is_ascii_hexdigit())
-                .count()
+        crate::escape::hex(self.bytes, start + 2, count)
     }
 
     pub(super) fn number(&mut self, start: usize) -> usize {

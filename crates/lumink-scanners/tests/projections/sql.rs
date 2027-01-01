@@ -7,6 +7,39 @@ use lumink_scanners::{
 
 const ROOT: &str = "source.sql";
 
+#[test]
+fn escape_boundaries_follow_the_literal_prefix_and_dialect() {
+    fn escapes(lang: impl Language<Error = InvalidOutput> + Copy, source: &str) -> Vec<&str> {
+        super::check_prefixes(lang, source);
+        stacks(lang, source)
+            .into_iter()
+            .filter_map(|(text, names)| {
+                (names.last() == Some(&"constant.character.escape.sql")).then_some(text)
+            })
+            .collect()
+    }
+    let pg = r#"SELECT U&'soft\00ADhyphen \+01F600f \\', U&"d\0061t", E'\x41b \1234 \u0042 \U0001F600', '\x41';"#;
+    assert_eq!(
+        escapes(PostgreSql, pg),
+        [
+            r"\00AD",
+            r"\+01F600",
+            r"\\",
+            r"\0061",
+            r"\x41",
+            r"\123",
+            r"\u0042",
+            r"\U0001F600"
+        ]
+    );
+    assert_eq!(selected(PostgreSql, pg, "string").len(), 3);
+    let bq = r#"SELECT "\x41 \u00AD \U0001F600 \123", r'\x41', br"\123";"#;
+    assert_eq!(
+        escapes(BigQuery, bq),
+        [r"\x41", r"\u00AD", r"\U0001F600", r"\123"]
+    );
+}
+
 fn selected<'s>(
     lang: impl Language<Error = InvalidOutput>,
     source: &'s str,

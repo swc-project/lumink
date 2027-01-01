@@ -5,6 +5,33 @@ use lumink_scanners::{
 };
 
 #[test]
+fn only_ansi_quotes_group_numeric_and_control_escapes() {
+    let source = r#"printf $'\x41a \1012 \u00AD \U0001F600 \cA \\ \é' '\x41' "\101""#;
+    let escapes: Vec<_> = stacks(Bash, source)
+        .into_iter()
+        .filter_map(|(text, names)| {
+            (names.last() == Some(&"constant.character.escape.ansi-c.shell")).then_some(text)
+        })
+        .collect();
+    assert_eq!(
+        escapes,
+        [
+            r"\x41",
+            r"\101",
+            r"\u00AD",
+            r"\U0001F600",
+            r"\cA",
+            r"\\",
+            r"\é"
+        ]
+    );
+    assert!(
+        captures(Bash, source).contains(&(r"$'\x41a \1012 \u00AD \U0001F600 \cA \\ \é'", "string"))
+    );
+    super::check_prefixes(Bash, source);
+}
+
+#[test]
 fn command_positions_and_expansion_delimiters_follow_the_zed_query() {
     let source = "#!/bin/sh\nA=1 echo -n \"${A:-$(date)}\" \"$?\" # end\n";
     assert_eq!(

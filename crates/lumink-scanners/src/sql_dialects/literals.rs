@@ -4,7 +4,7 @@
 use super::scan::{Next, Scanner, name_start};
 use super::{Part, Quote, SqlDialect};
 use crate::projection::Sink;
-use crate::{ascii, code};
+use crate::{ascii, code, escape};
 use memchr::{memchr, memchr2, memmem};
 
 impl<'s, S: Sink<Part>> Scanner<'s, '_, S> {
@@ -65,8 +65,12 @@ impl<'s, S: Sink<Part>> Scanner<'s, '_, S> {
         let triple =
             lang == BigQuery && string && self.bytes.get(start..start + 3) == Some(&[byte; 3]);
         let len = if triple { 3 } else { 1 };
-        let escaped = (lang == BigQuery || string && matches!(lang, MySql | Snowflake))
-            || (self.at < start && matches!(self.bytes[self.at], b'e' | b'E' | b'u' | b'U'));
+        let prefix = &self.bytes[self.at..start];
+        let unicode = matches!(prefix, b"u&" | b"U&");
+        let escaped = unicode
+            || matches!(prefix, b"e" | b"E")
+            || lang == BigQuery
+            || string && matches!(lang, MySql | Snowflake);
         let doubled = lang != BigQuery && !(lang == Sqlite && quote == Quote::Bracket);
 
         self.sink.open(Part::Quoted(quote, !string), self.at);
@@ -84,7 +88,7 @@ impl<'s, S: Sink<Part>> Scanner<'s, '_, S> {
             self.at += offset;
             let at = self.at;
             if self.bytes[at] == b'\\' {
-                let end = code::escaped_end(self.source, at);
+                let end = self.escape_end(unicode, raw);
                 if !raw {
                     self.sink.token(Part::Escape(quote), at..end);
                 }
@@ -101,6 +105,25 @@ impl<'s, S: Sink<Part>> Scanner<'s, '_, S> {
         }
         self.at = self.bytes.len();
         self.finish_quote(role.is_some());
+    }
+
+    fn escape_end(&self, unicode: bool, raw: bool) -> usize {
+        let at = self.at;
+        if unicode {
+            return match self.bytes.get(at + 1) {
+                Some(b'+') => escape::hex(self.bytes, at + 2, 6),
+                Some(b'\\') => at + 2,
+                _ => escape::hex(self.bytes, at + 1, 4),
+            };
+        }
+        match self.lang {
+            SqlDialect::MySql => ascii::next_char(self.source, at + 1),
+            SqlDialect::BigQuery if raw => ascii::next_char(self.source, at + 1),
+            SqlDialect::BigQuery if self.bytes.get(at + 1) == Some(&b'X') => {
+                escape::hex(self.bytes, at + 2, 2)
+            }
+            _ => escape::c_style(self.source, at),
+        }
     }
 
     fn finish_quote(&mut self, role: bool) {
