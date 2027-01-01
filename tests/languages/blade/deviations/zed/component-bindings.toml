@@ -1,0 +1,13 @@
+kind = "improvement"
+reason = "A leading colon on a component attribute makes its value a PHP expression. Show the variable and member access inside the quotes."
+
+[[cases]]
+input = "overview.php"
+changes = [
+  "+52 183..189 variable",
+  "+57 199..204 variable",
+  "+58 204..206 operator",
+  "+59 206..211 variable.member",
+  "-27 183..189 string",
+  "-32 199..211 string",
+]

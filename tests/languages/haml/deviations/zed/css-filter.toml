@@ -1,0 +1,15 @@
+kind = "improvement"
+reason = "Highlight the selector, declaration and punctuation inside the CSS filter body."
+
+[[cases]]
+input = "overview.haml"
+changes = [
+  "+14 83..84 punctuation.delimiter",
+  "+15 84..88 selector.class",
+  "+16 89..90 punctuation.bracket",
+  "+17 91..96 property",
+  "+18 96..97 punctuation.delimiter",
+  "+19 98..104 constant.builtin",
+  "+20 104..105 punctuation.delimiter",
+  "+21 106..107 punctuation.bracket",
+]

@@ -1,0 +1,24 @@
+kind = "improvement"
+reason = "Show Ruby assignment, symbol lookup and the conditional spanning several ERB tags. The host query captures only the delimiters of these statements."
+
+[[cases]]
+input = "overview.erb"
+changes = [
+  "+10 80..85 string.special.symbol",
+  "+11 85..86 punctuation.bracket",
+  "+12 86..87 punctuation.delimiter",
+  "+13 87..95 function.method",
+  "+14 96..98 operator",
+  "+15 99..107 string",
+  "+4 61..65 variable",
+  "+5 66..67 operator",
+  "+59 268..270 keyword.control.conditional",
+  "+6 68..74 variable.special.instance",
+  "+60 271..277 variable.special.instance",
+  "+61 277..278 punctuation.delimiter",
+  "+62 278..284 function.method",
+  "+7 74..75 punctuation.delimiter",
+  "+71 330..333 keyword",
+  "+8 75..79 function.method",
+  "+9 79..80 punctuation.bracket",
+]

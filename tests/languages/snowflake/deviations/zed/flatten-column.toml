@@ -1,0 +1,13 @@
+kind = "improvement"
+reason = "In cone.value the table alias qualifies the VALUE column returned by FLATTEN. Mark the qualifier as an object and the column as a property."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+25 215..219 type",
+  "+28 220..225 property",
+  "+38 254..258 type",
+  "+41 259..264 property",
+  "-26 215..219 property",
+  "-35 254..258 property",
+]

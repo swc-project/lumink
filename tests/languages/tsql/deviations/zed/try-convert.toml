@@ -1,0 +1,10 @@
+kind = "improvement"
+reason = "The first argument of TRY_CONVERT names a type. Highlight int as a built-in type in that position."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+16 109..112 type.builtin",
+  "-11 109..112 variable",
+  "-12 109..112 property",
+]

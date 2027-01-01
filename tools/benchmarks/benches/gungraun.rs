@@ -9,31 +9,29 @@ use gungraun::{
 use lumink_core::{HighlightedDocument, Mode, StyledDocument, TokenStreams};
 use support::{Pipeline, corpus::samples};
 
+include!(concat!(env!("OUT_DIR"), "/cases.rs"));
+
 macro_rules! measure {
-    ($name:ident, $method:ident($($mode:ident)?) -> $out:ty) => {
-        #[library_benchmark]
-        #[bench::small(input("small"))]
-        #[bench::medium(input("medium"))]
-        #[bench::large(input("large"))]
-        fn $name(pipeline: &mut Pipeline<'static, Adapter>) -> $out {
+    ($id:ident, $name:ident, $method:ident($($mode:ident)?) -> $out:ty) => {
+        cases!($id, fn $name(pipeline: &mut Pipeline<'static, Adapter>) -> $out {
             pipeline.$method($(Mode::$mode)?)
-        }
+        });
     };
 }
 
 macro_rules! profile {
     ($id:ident, semantic) => {
-        measure!(collect_combined_zed, collect(Combined) -> TokenStreams);
-        measure!(collect_semantic_only, collect(SemanticOnly) -> TokenStreams);
+        measure!($id, collect_combined_zed, collect(Combined) -> TokenStreams);
+        measure!($id, collect_semantic_only, collect(SemanticOnly) -> TokenStreams);
         profile!($id, syntax, collect_combined_zed, collect_semantic_only);
     };
     ($id:ident, syntax $(, $extra:ident)*) => {
-        measure!(collect_syntax_only_zed, collect(SyntaxOnly) -> TokenStreams);
-        measure!(collect_syntax_only_vscode, collect_vscode() -> TokenStreams);
-        measure!(compose, compose() -> StyledDocument<'static>);
-        measure!(highlight, highlight() -> HighlightedDocument<'static>);
-        measure!(e2e, e2e() -> String);
-        measure!(highlight_html, highlight_html() -> String);
+        measure!($id, collect_syntax_only_zed, collect(SyntaxOnly) -> TokenStreams);
+        measure!($id, collect_syntax_only_vscode, collect_vscode() -> TokenStreams);
+        measure!($id, compose, compose() -> StyledDocument<'static>);
+        measure!($id, highlight, highlight() -> HighlightedDocument<'static>);
+        measure!($id, e2e, e2e() -> String);
+        measure!($id, highlight_html, highlight_html() -> String);
 
         library_benchmark_group!(
             name = $id,
@@ -53,8 +51,9 @@ macro_rules! register {
                     use super::super::*;
                     type Adapter = $adapter;
                     fn input(size: &str) -> &'static mut Pipeline<'static, Adapter> {
+                        let language = stringify!($id).replace('_', "-");
                         let sample = samples()
-                            .find(|s| s.language == stringify!($id) && s.size == size)
+                            .find(|s| s.language == language && s.size == size)
                             .unwrap();
                         // A case runs in its own process. Setup and drop stay outside the profile.
                         Box::leak(Box::new(Pipeline::new(sample.source)))

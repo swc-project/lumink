@@ -1,0 +1,13 @@
+kind = "limitation"
+reason = "The scanner keeps a sentence and its final period in one text range. Splitting off punctuation would duplicate both literal captures without changing the highlighting."
+
+[[cases]]
+input = "overview.templ"
+changes = [
+  "+70 260..290 string.special",
+  "+71 260..290 text.literal",
+  "-78 260..289 string.special",
+  "-79 260..289 text.literal",
+  "-80 289..290 string.special",
+  "-81 289..290 text.literal",
+]

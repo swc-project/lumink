@@ -1,0 +1,16 @@
+kind = "improvement"
+reason = "Highlight the x components of CUDA index and dimension variables. Treating the variables as primitive types leaves the member access unscoped."
+
+[[cases]]
+input = "overview.cu"
+changes = [
+  "108..116 source.cuda-cpp meta.function.definition.cuda-cpp meta.body.function.definition.cuda-cpp storage.type.primitive.cuda-cpp storage.type.built-in.primitive.cuda-cpp -> source.cuda-cpp meta.function.definition.cuda-cpp meta.body.function.definition.cuda-cpp variable.other.object.access.cuda-cpp",
+  "116..117 source.cuda-cpp meta.function.definition.cuda-cpp meta.body.function.definition.cuda-cpp -> source.cuda-cpp meta.function.definition.cuda-cpp meta.body.function.definition.cuda-cpp punctuation.separator.dot-access.cuda-cpp",
+  "117..118 source.cuda-cpp meta.function.definition.cuda-cpp meta.body.function.definition.cuda-cpp -> source.cuda-cpp meta.function.definition.cuda-cpp meta.body.function.definition.cuda-cpp variable.other.property.cuda-cpp",
+  "121..129 source.cuda-cpp meta.function.definition.cuda-cpp meta.body.function.definition.cuda-cpp storage.type.primitive.cuda-cpp storage.type.built-in.primitive.cuda-cpp -> source.cuda-cpp meta.function.definition.cuda-cpp meta.body.function.definition.cuda-cpp variable.other.object.access.cuda-cpp",
+  "129..130 source.cuda-cpp meta.function.definition.cuda-cpp meta.body.function.definition.cuda-cpp -> source.cuda-cpp meta.function.definition.cuda-cpp meta.body.function.definition.cuda-cpp punctuation.separator.dot-access.cuda-cpp",
+  "130..131 source.cuda-cpp meta.function.definition.cuda-cpp meta.body.function.definition.cuda-cpp -> source.cuda-cpp meta.function.definition.cuda-cpp meta.body.function.definition.cuda-cpp variable.other.property.cuda-cpp",
+  "134..143 source.cuda-cpp meta.function.definition.cuda-cpp meta.body.function.definition.cuda-cpp storage.type.primitive.cuda-cpp storage.type.built-in.primitive.cuda-cpp -> source.cuda-cpp meta.function.definition.cuda-cpp meta.body.function.definition.cuda-cpp variable.other.object.access.cuda-cpp",
+  "143..144 source.cuda-cpp meta.function.definition.cuda-cpp meta.body.function.definition.cuda-cpp -> source.cuda-cpp meta.function.definition.cuda-cpp meta.body.function.definition.cuda-cpp punctuation.separator.dot-access.cuda-cpp",
+  "144..145 source.cuda-cpp meta.function.definition.cuda-cpp meta.body.function.definition.cuda-cpp -> source.cuda-cpp meta.function.definition.cuda-cpp meta.body.function.definition.cuda-cpp variable.other.property.cuda-cpp",
+]

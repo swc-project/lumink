@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Highlight the access dot and property in self.title inside a message argument. The grammar leaves both in the enclosing call scope."
+
+[[cases]]
+input = "overview.m"
+changes = [
+  "297..298 source.objc meta.implementation.objc meta.scope.implementation.objc meta.function-with-body.objc meta.block.objc meta.bracketed.objc meta.function-call.objc -> source.objc meta.implementation.objc meta.scope.implementation.objc meta.function-with-body.objc meta.block.objc meta.bracketed.objc meta.function-call.objc punctuation.separator.dot-access.objc",
+  "298..303 source.objc meta.implementation.objc meta.scope.implementation.objc meta.function-with-body.objc meta.block.objc meta.bracketed.objc meta.function-call.objc -> source.objc meta.implementation.objc meta.scope.implementation.objc meta.function-with-body.objc meta.block.objc meta.bracketed.objc meta.function-call.objc variable.other.member.objc",
+]

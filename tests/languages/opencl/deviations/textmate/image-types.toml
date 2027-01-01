@@ -1,0 +1,10 @@
+kind = "improvement"
+reason = "Use OpenCL type scopes for sampler_t and image2d_t. The inherited suffix rule assigns both POSIX scopes."
+
+[[cases]]
+input = "overview.cl"
+changes = [
+  "160..169 source.opencl support.type.posix-reserved.cpp support.type.built-in.posix-reserved.cpp -> source.opencl meta.function.definition.cpp meta.head.function.definition.cpp meta.function.definition.parameters meta.parameter.cpp storage.type.opencl storage.type.built-in.opencl",
+  "186..195 source.opencl support.type.posix-reserved.cpp support.type.built-in.posix-reserved.cpp -> source.opencl meta.function.definition.cpp meta.head.function.definition.cpp meta.function.definition.parameters meta.parameter.cpp storage.type.opencl storage.type.built-in.opencl",
+  "9..18 source.opencl support.type.posix-reserved.cpp support.type.built-in.posix-reserved.cpp -> source.opencl storage.type.opencl storage.type.built-in.opencl",
+]

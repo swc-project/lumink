@@ -1,0 +1,112 @@
+# {"rootScope":"source.sql-bigquery","source":{"sha256":"de7ca4d336c8a821011376ba7a70177ca5aeda8462a6fc9e531c78a299cda993","byteLength":380}}
+0	1	source.sql-bigquery	comment.line.number-sign.sql	punctuation.definition.comment.sql
+1	51	source.sql-bigquery	comment.line.number-sign.sql
+52	56	source.sql-bigquery	keyword.other.select.sql
+56	66	source.sql-bigquery
+66	68	source.sql-bigquery	keyword.other.alias.sql
+68	69	source.sql-bigquery
+69	70	source.sql-bigquery	punctuation.definition.section.bracket.round.begin.sql
+71	73	source.sql-bigquery
+73	79	source.sql-bigquery	keyword.other.select.sql
+80	84	source.sql-bigquery
+84	89	source.sql-bigquery	support.function.string.sql
+89	90	source.sql-bigquery	punctuation.definition.section.bracket.round.begin.sql
+90	94	source.sql-bigquery
+94	95	source.sql-bigquery	punctuation.separator.comma.sql
+95	96	source.sql-bigquery
+96	97	source.sql-bigquery	string.quoted.single.sql	punctuation.definition.string.begin.sql
+97	98	source.sql-bigquery	string.quoted.single.sql
+98	99	source.sql-bigquery	string.quoted.single.sql	punctuation.definition.string.end.sql
+99	100	source.sql-bigquery	punctuation.definition.section.bracket.round.end.sql
+100	101	source.sql-bigquery
+101	112	source.sql-bigquery	support.function.aggregate.sql.array
+112	113	source.sql-bigquery	punctuation.definition.section.bracket.round.begin.sql
+113	114	source.sql-bigquery	constant.numeric.sql
+114	115	source.sql-bigquery	punctuation.definition.section.bracket.round.end.sql
+115	117	source.sql-bigquery
+117	119	source.sql-bigquery	keyword.other.alias.sql
+119	125	source.sql-bigquery
+125	126	source.sql-bigquery	punctuation.separator.comma.sql
+127	131	source.sql-bigquery
+131	140	source.sql-bigquery	support.function.cast.sql
+140	141	source.sql-bigquery	punctuation.definition.section.bracket.round.begin.sql
+141	155	source.sql-bigquery	support.function.string.sql
+155	156	source.sql-bigquery	punctuation.definition.section.bracket.round.begin.sql
+156	160	source.sql-bigquery
+160	161	source.sql-bigquery	punctuation.separator.comma.sql
+161	162	source.sql-bigquery
+162	164	source.sql-bigquery	meta.regex.sql	storage.type.string.regex.begin.sql
+164	168	source.sql-bigquery	meta.regex.sql	string.regexp.sql
+168	170	source.sql-bigquery	meta.regex.sql	string.regexp.sql	constant.character.escape.sql
+170	171	source.sql-bigquery	meta.regex.sql	string.regexp.sql
+171	173	source.sql-bigquery	meta.regex.sql	string.regexp.sql	constant.character.escape.sql
+173	175	source.sql-bigquery	meta.regex.sql	string.regexp.sql	constant.character.escape.sql
+175	178	source.sql-bigquery	meta.regex.sql	string.regexp.sql
+178	179	source.sql-bigquery	meta.regex.sql	storage.type.string.regex.end.sql
+179	180	source.sql-bigquery	punctuation.definition.section.bracket.round.end.sql
+180	181	source.sql-bigquery
+181	183	source.sql-bigquery	keyword.other.alias.sql
+183	184	source.sql-bigquery
+184	191	source.sql-bigquery	storage.type.sql
+191	192	source.sql-bigquery	punctuation.definition.section.bracket.round.end.sql
+192	193	source.sql-bigquery
+193	195	source.sql-bigquery	keyword.other.alias.sql
+195	203	source.sql-bigquery
+204	206	source.sql-bigquery
+206	210	source.sql-bigquery	meta.create.from.sql	keyword.other.select.sql
+210	211	source.sql-bigquery	meta.create.from.sql
+211	217	source.sql-bigquery	meta.create.from.sql	entity.name.function.table.standard.sql
+217	218	source.sql-bigquery	punctuation.definition.section.bracket.round.begin.sql
+218	223	source.sql-bigquery	support.function.string.sql
+223	224	source.sql-bigquery	punctuation.definition.section.bracket.round.begin.sql
+224	225	source.sql-bigquery	string.quoted.double.sql	punctuation.definition.string.begin.sql
+225	226	source.sql-bigquery	string.quoted.double.sql	punctuation.definition.string.end.sql
+226	227	source.sql-bigquery	string.quoted.double.sql	punctuation.definition.string.begin.sql
+227	234	source.sql-bigquery	string.quoted.double.sql
+235	246	source.sql-bigquery	string.quoted.double.sql
+247	255	source.sql-bigquery	string.quoted.double.sql
+255	256	source.sql-bigquery	string.quoted.double.sql	punctuation.definition.string.end.sql
+256	257	source.sql-bigquery	string.quoted.double.sql	punctuation.definition.string.begin.sql
+257	258	source.sql-bigquery	string.quoted.double.sql	punctuation.definition.string.end.sql
+258	259	source.sql-bigquery	punctuation.separator.comma.sql
+259	260	source.sql-bigquery
+260	261	source.sql-bigquery	string.quoted.single.sql	punctuation.definition.string.begin.sql
+261	263	source.sql-bigquery	string.quoted.single.sql	constant.character.escape.sql
+263	264	source.sql-bigquery	string.quoted.single.sql	punctuation.definition.string.end.sql
+264	265	source.sql-bigquery	punctuation.definition.section.bracket.round.end.sql
+265	266	source.sql-bigquery	punctuation.definition.section.bracket.round.end.sql
+266	267	source.sql-bigquery
+267	269	source.sql-bigquery	keyword.other.alias.sql
+269	274	source.sql-bigquery
+275	276	source.sql-bigquery	punctuation.definition.section.bracket.round.end.sql
+277	283	source.sql-bigquery	keyword.other.select.sql
+283	289	source.sql-bigquery
+289	290	source.sql-bigquery	punctuation.separator.comma.sql
+290	291	source.sql-bigquery
+291	298	source.sql-bigquery	support.function.aggregate.sql
+298	299	source.sql-bigquery	punctuation.definition.section.bracket.round.begin.sql
+299	307	source.sql-bigquery
+307	309	source.sql-bigquery	keyword.other.select.sql
+309	310	source.sql-bigquery
+310	314	source.sql-bigquery	keyword.other.select.sql
+314	315	source.sql-bigquery	punctuation.definition.section.bracket.round.end.sql
+315	316	source.sql-bigquery
+316	318	source.sql-bigquery	keyword.other.alias.sql
+318	325	source.sql-bigquery
+325	326	source.sql-bigquery	punctuation.separator.comma.sql
+326	327	source.sql-bigquery
+327	330	source.sql-bigquery	support.function.aggregate.sql
+330	331	source.sql-bigquery	punctuation.definition.section.bracket.round.begin.sql
+331	338	source.sql-bigquery
+338	339	source.sql-bigquery	punctuation.definition.section.bracket.round.end.sql
+339	340	source.sql-bigquery
+340	342	source.sql-bigquery	keyword.other.alias.sql
+342	349	source.sql-bigquery
+350	354	source.sql-bigquery	meta.create.from.sql	keyword.other.select.sql
+354	355	source.sql-bigquery	meta.create.from.sql
+355	363	source.sql-bigquery	meta.create.from.sql	entity.name.function.table.standard.sql
+364	369	source.sql-bigquery	keyword.other.select.sql
+369	370	source.sql-bigquery
+370	372	source.sql-bigquery	keyword.other.select.sql
+372	378	source.sql-bigquery
+378	379	source.sql-bigquery	punctuation.terminator.statement.semicolon.sql

@@ -1,0 +1,171 @@
+# {"rootScope":"text.html.derivative","source":{"sha256":"d0d305aa099676f765a10a288695e2cd7f427e4e657f41b3a3102941b3c5b1dc","byteLength":402}}
+0	4	text.html.derivative	meta.definition.variable.ng	storage.type.ng
+4	5	text.html.derivative	meta.definition.variable.ng
+5	9	text.html.derivative	meta.definition.variable.ng	variable.other.constant.ng
+9	10	text.html.derivative	meta.definition.variable.ng
+10	11	text.html.derivative	meta.definition.variable.ng	keyword.operator.assignment.ng
+11	12	text.html.derivative	meta.definition.variable.ng	keyword.operator.assignment.ng
+12	21	text.html.derivative	meta.definition.variable.ng	meta.definition.variable.initializer.ng	variable.other.readwrite.ts
+21	22	text.html.derivative	meta.definition.variable.ng	meta.definition.variable.initializer.ng
+22	23	text.html.derivative	meta.definition.variable.ng	meta.definition.variable.initializer.ng	keyword.operator.logical.ts
+23	24	text.html.derivative	meta.definition.variable.ng	meta.definition.variable.initializer.ng
+24	29	text.html.derivative	meta.definition.variable.ng	meta.definition.variable.initializer.ng	entity.name.function.pipe.ng
+29	30	text.html.derivative	meta.definition.variable.ng	punctuation.terminator.statement.ng
+31	32	text.html.derivative	control.block.ng	keyword.control.block.transition.ng
+32	34	text.html.derivative	control.block.ng	keyword.control.block.kind.ng
+34	35	text.html.derivative	control.block.ng
+35	36	text.html.derivative	control.block.ng	meta.brace.round.ts
+36	40	text.html.derivative	control.block.ng	control.block.expression.ng	variable.other.readwrite.ts
+40	41	text.html.derivative	control.block.ng	meta.brace.round.ts
+41	42	text.html.derivative	control.block.ng
+42	43	text.html.derivative	control.block.ng	punctuation.definition.block.ts
+44	46	text.html.derivative	control.block.ng	control.block.body.ng
+46	47	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.section.start.html	punctuation.definition.tag.begin.html
+47	54	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.section.start.html	entity.name.tag.html
+54	55	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.section.start.html
+55	56	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.section.start.html	meta.ng-binding.property.html	entity.other.attribute-name.html	entity.other.ng-binding-name.property.html	punctuation.definition.ng-binding-name.begin.html
+56	61	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.section.start.html	meta.ng-binding.property.html	entity.other.attribute-name.html	entity.other.ng-binding-name.property.html	entity.other.ng-binding-name.class.high.html
+61	62	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.section.start.html	meta.ng-binding.property.html	entity.other.attribute-name.html	entity.other.ng-binding-name.property.html	entity.other.ng-binding-name.class.high.html	punctuation.accessor.html
+62	66	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.section.start.html	meta.ng-binding.property.html	entity.other.attribute-name.html	entity.other.ng-binding-name.property.html	entity.other.ng-binding-name.class.high.html
+66	67	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.section.start.html	meta.ng-binding.property.html	entity.other.attribute-name.html	entity.other.ng-binding-name.property.html	punctuation.definition.ng-binding-name.end.html
+67	68	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.section.start.html	meta.ng-binding.property.html	punctuation.separator.key-value.html
+68	69	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.section.start.html	meta.ng-binding.property.html	string.quoted.html	punctuation.definition.string.begin.html
+69	73	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.section.start.html	meta.ng-binding.property.html	expression.ng	variable.other.object.ts
+73	74	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.section.start.html	meta.ng-binding.property.html	expression.ng	punctuation.accessor.ts
+74	80	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.section.start.html	meta.ng-binding.property.html	expression.ng	variable.other.property.ts
+80	81	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.section.start.html	meta.ng-binding.property.html	expression.ng
+81	82	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.section.start.html	meta.ng-binding.property.html	expression.ng	keyword.operator.relational.ts
+82	83	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.section.start.html	meta.ng-binding.property.html	expression.ng
+83	88	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.section.start.html	meta.ng-binding.property.html	expression.ng	variable.other.readwrite.ts
+88	89	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.section.start.html	meta.ng-binding.property.html	string.quoted.html	punctuation.definition.string.end.html
+89	90	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.section.start.html	punctuation.definition.tag.end.html
+91	95	text.html.derivative	control.block.ng	control.block.body.ng
+95	96	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.h2.start.html	punctuation.definition.tag.begin.html
+96	98	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.h2.start.html	entity.name.tag.html
+98	99	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.h2.start.html	punctuation.definition.tag.end.html
+99	101	text.html.derivative	control.block.ng	control.block.body.ng	punctuation.definition.block.ts
+101	102	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng
+102	106	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng	variable.other.object.ts
+106	107	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng	punctuation.accessor.ts
+107	114	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng	variable.other.property.ts
+114	116	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng	punctuation.accessor.ts
+116	121	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng	variable.other.property.ts
+121	122	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng
+122	124	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng	keyword.operator.logical.ts
+124	125	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng
+125	126	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng	string.quoted.single.ts	punctuation.definition.string.begin.ts
+126	133	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng	string.quoted.single.ts
+133	134	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng	string.quoted.single.ts	punctuation.definition.string.end.ts
+134	135	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng
+135	137	text.html.derivative	control.block.ng	control.block.body.ng	punctuation.definition.block.ts
+137	139	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.h2.end.html	punctuation.definition.tag.begin.html
+139	141	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.h2.end.html	entity.name.tag.html
+141	142	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.h2.end.html	punctuation.definition.tag.end.html
+143	147	text.html.derivative	control.block.ng	control.block.body.ng
+147	148	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.inline.time.start.html	punctuation.definition.tag.begin.html
+148	152	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.inline.time.start.html	entity.name.tag.html
+152	153	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.inline.time.start.html
+153	154	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.inline.time.start.html	meta.ng-binding.property.html	entity.other.attribute-name.html	entity.other.ng-binding-name.property.html	punctuation.definition.ng-binding-name.begin.html
+154	158	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.inline.time.start.html	meta.ng-binding.property.html	entity.other.attribute-name.html	entity.other.ng-binding-name.property.html	entity.other.ng-binding-name.attr.datetime.html
+158	159	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.inline.time.start.html	meta.ng-binding.property.html	entity.other.attribute-name.html	entity.other.ng-binding-name.property.html	entity.other.ng-binding-name.attr.datetime.html	punctuation.accessor.html
+159	167	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.inline.time.start.html	meta.ng-binding.property.html	entity.other.attribute-name.html	entity.other.ng-binding-name.property.html	entity.other.ng-binding-name.attr.datetime.html
+167	168	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.inline.time.start.html	meta.ng-binding.property.html	entity.other.attribute-name.html	entity.other.ng-binding-name.property.html	punctuation.definition.ng-binding-name.end.html
+168	169	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.inline.time.start.html	meta.ng-binding.property.html	punctuation.separator.key-value.html
+169	170	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.inline.time.start.html	meta.ng-binding.property.html	string.quoted.html	punctuation.definition.string.begin.html
+170	174	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.inline.time.start.html	meta.ng-binding.property.html	expression.ng	variable.other.object.ts
+174	175	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.inline.time.start.html	meta.ng-binding.property.html	expression.ng	punctuation.accessor.ts
+175	177	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.inline.time.start.html	meta.ng-binding.property.html	expression.ng	variable.other.property.ts
+177	178	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.inline.time.start.html	meta.ng-binding.property.html	string.quoted.html	punctuation.definition.string.end.html
+178	179	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.inline.time.start.html	punctuation.definition.tag.end.html
+179	181	text.html.derivative	control.block.ng	control.block.body.ng	punctuation.definition.block.ts
+181	182	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng
+182	186	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng	variable.other.object.ts
+186	187	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng	punctuation.accessor.ts
+187	189	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng	variable.other.property.ts
+189	190	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng
+190	191	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng	keyword.operator.logical.ts
+191	192	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng
+192	196	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng	entity.name.function.pipe.ng
+196	197	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng
+197	198	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng	string.quoted.single.ts	punctuation.definition.string.begin.ts
+198	203	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng	string.quoted.single.ts
+203	204	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng	string.quoted.single.ts	punctuation.definition.string.end.ts
+204	205	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng
+205	207	text.html.derivative	control.block.ng	control.block.body.ng	punctuation.definition.block.ts
+207	209	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.inline.time.end.html	punctuation.definition.tag.begin.html
+209	213	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.inline.time.end.html	entity.name.tag.html
+213	214	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.inline.time.end.html	punctuation.definition.tag.end.html
+215	219	text.html.derivative	control.block.ng	control.block.body.ng
+219	220	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.button.start.html	punctuation.definition.tag.begin.html
+220	226	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.button.start.html	entity.name.tag.html
+226	227	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.button.start.html
+227	231	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.button.start.html	meta.attribute.type.html	entity.other.attribute-name.html
+231	232	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.button.start.html	meta.attribute.type.html	punctuation.separator.key-value.html
+232	233	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.button.start.html	meta.attribute.type.html	string.quoted.double.html	punctuation.definition.string.begin.html
+233	239	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.button.start.html	meta.attribute.type.html	string.quoted.double.html
+239	240	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.button.start.html	meta.attribute.type.html	string.quoted.double.html	punctuation.definition.string.end.html
+240	241	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.button.start.html
+241	242	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.button.start.html	meta.ng-binding.property.html	entity.other.attribute-name.html	entity.other.ng-binding-name.property.html	punctuation.definition.ng-binding-name.begin.html
+242	250	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.button.start.html	meta.ng-binding.property.html	entity.other.attribute-name.html	entity.other.ng-binding-name.property.html	entity.other.ng-binding-name.disabled.html
+250	251	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.button.start.html	meta.ng-binding.property.html	entity.other.attribute-name.html	entity.other.ng-binding-name.property.html	punctuation.definition.ng-binding-name.end.html
+251	252	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.button.start.html	meta.ng-binding.property.html	punctuation.separator.key-value.html
+252	253	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.button.start.html	meta.ng-binding.property.html	string.quoted.html	punctuation.definition.string.begin.html
+253	257	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.button.start.html	meta.ng-binding.property.html	expression.ng	variable.other.object.ts
+257	258	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.button.start.html	meta.ng-binding.property.html	expression.ng	punctuation.accessor.ts
+258	263	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.button.start.html	meta.ng-binding.property.html	expression.ng	variable.other.property.ts
+263	264	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.button.start.html	meta.ng-binding.property.html	string.quoted.html	punctuation.definition.string.end.html
+264	265	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.button.start.html
+265	266	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.button.start.html	meta.ng-binding.event.html	entity.other.attribute-name.html	entity.other.ng-binding-name.event.html	punctuation.definition.ng-binding-name.begin.html
+266	271	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.button.start.html	meta.ng-binding.event.html	entity.other.attribute-name.html	entity.other.ng-binding-name.event.html	entity.other.ng-binding-name.click.html
+271	272	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.button.start.html	meta.ng-binding.event.html	entity.other.attribute-name.html	entity.other.ng-binding-name.event.html	punctuation.definition.ng-binding-name.end.html
+272	273	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.button.start.html	meta.ng-binding.event.html	punctuation.separator.key-value.html
+273	274	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.button.start.html	meta.ng-binding.event.html	string.quoted.html	punctuation.definition.string.begin.html
+274	277	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.button.start.html	meta.ng-binding.event.html	expression.ng	entity.name.function.ts
+277	278	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.button.start.html	meta.ng-binding.event.html	expression.ng	meta.brace.round.ts
+278	282	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.button.start.html	meta.ng-binding.event.html	expression.ng	variable.other.readwrite.ts
+282	283	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.button.start.html	meta.ng-binding.event.html	expression.ng	meta.brace.round.ts
+283	284	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.button.start.html	meta.ng-binding.event.html	string.quoted.html	punctuation.definition.string.end.html
+284	285	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.button.start.html	punctuation.definition.tag.end.html
+286	292	text.html.derivative	control.block.ng	control.block.body.ng
+292	294	text.html.derivative	control.block.ng	control.block.body.ng	punctuation.definition.block.ts
+294	295	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng
+295	299	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng	variable.other.object.ts
+299	300	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng	punctuation.accessor.ts
+300	305	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng	variable.other.property.ts
+305	306	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng
+306	307	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng	keyword.operator.ternary.ts
+307	308	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng
+308	309	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng	string.quoted.single.ts	punctuation.definition.string.begin.ts
+309	315	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng	string.quoted.single.ts
+315	316	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng	string.quoted.single.ts	punctuation.definition.string.end.ts
+316	317	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng
+317	318	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng	keyword.operator.ternary.ts
+318	319	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng
+319	320	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng	string.quoted.single.ts	punctuation.definition.string.begin.ts
+320	328	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng	string.quoted.single.ts
+328	329	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng	string.quoted.single.ts	punctuation.definition.string.end.ts
+329	330	text.html.derivative	control.block.ng	control.block.body.ng	expression.ng
+330	332	text.html.derivative	control.block.ng	control.block.body.ng	punctuation.definition.block.ts
+333	337	text.html.derivative	control.block.ng	control.block.body.ng
+337	339	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.button.end.html	punctuation.definition.tag.begin.html
+339	345	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.button.end.html	entity.name.tag.html
+345	346	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.button.end.html	punctuation.definition.tag.end.html
+347	349	text.html.derivative	control.block.ng	control.block.body.ng
+349	351	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.section.end.html	punctuation.definition.tag.begin.html
+351	358	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.section.end.html	entity.name.tag.html
+358	359	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.section.end.html	punctuation.definition.tag.end.html
+360	361	text.html.derivative	control.block.ng	punctuation.definition.block.ts
+361	362	text.html.derivative
+362	363	text.html.derivative	control.block.ng	keyword.control.block.transition.ng
+363	367	text.html.derivative	control.block.ng	keyword.control.block.kind.ng
+367	368	text.html.derivative	control.block.ng
+368	369	text.html.derivative	control.block.ng	punctuation.definition.block.ts
+370	372	text.html.derivative	control.block.ng	control.block.body.ng
+372	373	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.p.start.html	punctuation.definition.tag.begin.html
+373	374	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.p.start.html	entity.name.tag.html
+374	375	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.p.start.html	punctuation.definition.tag.end.html
+375	395	text.html.derivative	control.block.ng	control.block.body.ng
+395	397	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.p.end.html	punctuation.definition.tag.begin.html
+397	398	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.p.end.html	entity.name.tag.html
+398	399	text.html.derivative	control.block.ng	control.block.body.ng	meta.tag.structure.p.end.html	punctuation.definition.tag.end.html
+400	401	text.html.derivative	control.block.ng	punctuation.definition.block.ts

@@ -1,0 +1,19 @@
+kind = "improvement"
+reason = "Treat a dotted name as a single KornShell member in assignments and braced expansions, including the dot in the variable scope."
+
+[[cases]]
+input = "overview.ksh"
+changes = [
+  "+38 210..220 variable",
+  "+39 220..221 operator",
+  "+40 221..237 embedded",
+  "+41 221..237 embedded",
+  "+42 221..223 punctuation.special",
+  "+43 223..236 variable",
+  "+45 236..237 punctuation.special",
+  "+56 257..267 variable",
+  "-29 223..227 variable",
+  "-30 227..236 string",
+  "-39 257..261 variable",
+  "-40 261..267 string",
+]

@@ -1,0 +1,10 @@
+kind = "improvement"
+reason = "Keep the method marker and selector colons in their method roles so they do not receive arithmetic operator styling."
+
+[[cases]]
+input = "overview.m"
+changes = [
+  "-30 134..135 operator",
+  "-39 161..162 operator",
+  "-50 182..183 operator",
+]

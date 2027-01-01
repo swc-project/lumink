@@ -1,0 +1,16 @@
+kind = "improvement"
+reason = "Distinguish the zero-argument messages indexSet and copy from array subscripts so both selectors receive method scopes."
+
+[[cases]]
+input = "overview.mm"
+changes = [
+  "227..228 source.objcpp meta.block.objcpp meta.bracket.square.access.objcpp punctuation.definition.begin.bracket.square.objcpp -> source.objcpp meta.block.objcpp meta.bracketed.objcpp punctuation.section.scope.begin.objcpp",
+  "228..245 source.objcpp meta.block.objcpp meta.bracket.square.access.objcpp support.class.cocoa.objcpp -> source.objcpp meta.block.objcpp meta.bracketed.objcpp support.class.cocoa.objcpp",
+  "245..246 source.objcpp meta.block.objcpp meta.bracket.square.access.objcpp -> source.objcpp meta.block.objcpp meta.bracketed.objcpp",
+  "246..254 source.objcpp meta.block.objcpp meta.bracket.square.access.objcpp -> source.objcpp meta.block.objcpp meta.bracketed.objcpp meta.function-call.objcpp support.function.any-method.objcpp",
+  "254..255 source.objcpp meta.block.objcpp meta.bracket.square.access.objcpp punctuation.definition.end.bracket.square.objcpp -> source.objcpp meta.block.objcpp meta.bracketed.objcpp punctuation.section.scope.end.objcpp",
+  "460..461 source.objcpp meta.block.objcpp meta.bracket.square.access.objcpp punctuation.definition.begin.bracket.square.objcpp -> source.objcpp meta.block.objcpp meta.bracketed.objcpp punctuation.section.scope.begin.objcpp",
+  "461..466 source.objcpp meta.block.objcpp meta.bracket.square.access.objcpp -> source.objcpp meta.block.objcpp meta.bracketed.objcpp",
+  "466..470 source.objcpp meta.block.objcpp meta.bracket.square.access.objcpp -> source.objcpp meta.block.objcpp meta.bracketed.objcpp meta.function-call.objcpp support.function.any-method.objcpp",
+  "470..471 source.objcpp meta.block.objcpp meta.bracket.square.access.objcpp punctuation.definition.end.bracket.square.objcpp -> source.objcpp meta.block.objcpp meta.bracketed.objcpp punctuation.section.scope.end.objcpp",
+]

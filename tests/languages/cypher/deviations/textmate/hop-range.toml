@@ -1,0 +1,8 @@
+kind = "upstream-issue"
+reason = "The property access rule consumes the first dot and leaves the second unstyled. Both dots form the hop range operator."
+
+[[cases]]
+input = "overview.cypher"
+changes = [
+  "129..130 source.cypher -> source.cypher keyword.operator",
+]

@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Keep the same include role on #include and #import. The query adds a generic keyword capture only to #include."
+
+[[cases]]
+input = "overview.mm"
+changes = [
+  "-2 34..42 keyword",
+  "-5 51..59 keyword",
+]

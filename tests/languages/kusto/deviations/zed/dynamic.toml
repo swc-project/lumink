@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Highlight dynamic as the type introducing the literal so its role is visible alongside the JSON payload."
+
+[[cases]]
+input = "overview.kql"
+changes = [
+  "+27 147..154 type",
+]

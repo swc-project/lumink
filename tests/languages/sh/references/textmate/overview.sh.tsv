@@ -1,0 +1,135 @@
+# {"rootScope":"source.shell","source":{"sha256":"8c02c70d2484cccd18d01de390b8f510da3f43dc9d5a3928ec29915f0baaf85a","byteLength":392}}
+0	2	source.shell	comment.line.number-sign.shell	meta.shebang.shell	punctuation.definition.comment.shebang.shell
+2	9	source.shell	comment.line.number-sign.shell	meta.shebang.shell
+11	12	source.shell	comment.line.number-sign.shell	punctuation.definition.comment.shell
+12	67	source.shell	comment.line.number-sign.shell
+68	74	source.shell	meta.function.shell	entity.name.function.shell
+74	75	source.shell	meta.function.shell	punctuation.definition.arguments.shell
+75	76	source.shell	meta.function.shell	punctuation.definition.arguments.shell
+76	77	source.shell	meta.function.shell
+77	78	source.shell	meta.function.shell	meta.function.body.shell	punctuation.definition.group.shell	punctuation.section.function.definition.shell
+79	83	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell
+83	86	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.for.in.shell	keyword.control.for.shell
+86	87	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.for.in.shell
+87	90	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.for.in.shell	variable.other.for.shell
+90	91	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.for.in.shell
+91	93	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.for.in.shell	keyword.control.in.shell
+93	94	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.for.in.shell
+94	95	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.for.in.shell	string.quoted.double.shell	punctuation.definition.string.begin.shell
+95	96	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.for.in.shell	string.quoted.double.shell	punctuation.definition.variable.shell	variable.parameter.positional.all.shell
+96	97	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.for.in.shell	string.quoted.double.shell	variable.parameter.positional.all.shell
+97	98	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.for.in.shell	string.quoted.double.shell	punctuation.definition.string.end.shell
+98	99	source.shell	meta.function.shell	meta.function.body.shell	punctuation.terminator.statement.semicolon.shell
+99	100	source.shell	meta.function.shell	meta.function.body.shell
+100	102	source.shell	meta.function.shell	meta.function.body.shell	keyword.control.do.shell
+103	111	source.shell	meta.function.shell	meta.function.body.shell
+111	115	source.shell	meta.function.shell	meta.function.body.shell	meta.case.shell	keyword.control.case.shell
+115	116	source.shell	meta.function.shell	meta.function.body.shell	meta.case.shell
+116	117	source.shell	meta.function.shell	meta.function.body.shell	meta.case.shell	punctuation.definition.variable.shell	variable.other.normal.shell
+117	120	source.shell	meta.function.shell	meta.function.body.shell	meta.case.shell	variable.other.normal.shell
+120	121	source.shell	meta.function.shell	meta.function.body.shell	meta.case.shell
+121	123	source.shell	meta.function.shell	meta.function.body.shell	meta.case.shell	keyword.control.in.shell
+124	136	source.shell	meta.function.shell	meta.function.body.shell	meta.case.shell	meta.case.entry.pattern.shell
+136	137	source.shell	meta.function.shell	meta.function.body.shell	meta.case.shell	meta.case.entry.pattern.shell	variable.language.special.quantifier.star.shell	keyword.operator.quantifier.star.shell	punctuation.definition.arbitrary-repetition.shell	punctuation.definition.regex.arbitrary-repetition.shell
+137	138	source.shell	meta.function.shell	meta.function.body.shell	meta.case.shell	meta.case.entry.pattern.shell	string.unquoted.pattern.shell	string.regexp.unquoted.shell
+138	139	source.shell	meta.function.shell	meta.function.body.shell	meta.case.shell	meta.case.entry.pattern.shell	string.unquoted.pattern.shell	string.regexp.unquoted.shell
+139	140	source.shell	meta.function.shell	meta.function.body.shell	meta.case.shell	meta.case.entry.pattern.shell	string.unquoted.pattern.shell	string.regexp.unquoted.shell
+140	141	source.shell	meta.function.shell	meta.function.body.shell	meta.case.shell	meta.case.entry.pattern.shell	string.unquoted.pattern.shell	string.regexp.unquoted.shell
+141	142	source.shell	meta.function.shell	meta.function.body.shell	meta.case.shell	meta.case.entry.pattern.shell	string.unquoted.pattern.shell	string.regexp.unquoted.shell
+142	143	source.shell	meta.function.shell	meta.function.body.shell	meta.case.shell	meta.case.entry.pattern.shell	keyword.operator.orvariable.language.special.or.shell	keyword.operator.alternation.ruby.shell	punctuation.definition.regex.alternation.shell	punctuation.separator.regex.alternation.shell
+143	144	source.shell	meta.function.shell	meta.function.body.shell	meta.case.shell	meta.case.entry.pattern.shell	variable.language.special.quantifier.star.shell	keyword.operator.quantifier.star.shell	punctuation.definition.arbitrary-repetition.shell	punctuation.definition.regex.arbitrary-repetition.shell
+144	145	source.shell	meta.function.shell	meta.function.body.shell	meta.case.shell	meta.case.entry.pattern.shell	string.unquoted.pattern.shell	string.regexp.unquoted.shell
+145	146	source.shell	meta.function.shell	meta.function.body.shell	meta.case.shell	meta.case.entry.pattern.shell	keyword.operator.pattern.case.shell
+146	147	source.shell	meta.function.shell	meta.function.body.shell	meta.case.shell	meta.case.entry.body.shell	meta.statement.command.shell
+147	155	source.shell	meta.function.shell	meta.function.body.shell	meta.case.shell	meta.case.entry.body.shell	meta.statement.command.shell	meta.statement.command.name.shell	entity.name.function.call.shell	entity.name.command.shell	keyword.control.continue.shell
+155	156	source.shell	meta.function.shell	meta.function.body.shell	meta.case.shell	meta.case.entry.body.shell	meta.statement.command.shell
+156	158	source.shell	meta.function.shell	meta.function.body.shell	meta.case.shell	meta.case.entry.body.shell	punctuation.terminator.statement.case.shell
+159	167	source.shell	meta.function.shell	meta.function.body.shell	meta.case.shell
+167	171	source.shell	meta.function.shell	meta.function.body.shell	meta.case.shell	keyword.control.esac.shell
+172	180	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell
+180	181	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.scope.logical-expression.shell	punctuation.definition.logical-expression.shell
+181	182	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.scope.logical-expression.shell
+182	184	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.scope.logical-expression.shell	keyword.operator.logical.shell
+184	185	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.scope.logical-expression.shell
+185	186	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.scope.logical-expression.shell	string.quoted.double.shell	punctuation.definition.string.begin.shell
+186	187	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.scope.logical-expression.shell	string.quoted.double.shell	punctuation.definition.variable.shell	variable.other.normal.shell
+187	190	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.scope.logical-expression.shell	string.quoted.double.shell	variable.other.normal.shell
+190	191	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.scope.logical-expression.shell	string.quoted.double.shell	punctuation.definition.string.end.shell
+191	192	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.scope.logical-expression.shell
+192	193	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.scope.logical-expression.shell	punctuation.definition.logical-expression.shell
+193	194	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell
+194	195	source.shell	meta.function.shell	meta.function.body.shell	keyword.operator.pipe.shell
+195	196	source.shell	meta.function.shell	meta.function.body.shell	keyword.operator.pipe.shell
+196	197	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell
+197	205	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.statement.command.shell	meta.statement.command.name.shell	entity.name.function.call.shell	entity.name.command.shell	keyword.control.continue.shell
+206	214	source.shell	meta.function.shell	meta.function.body.shell	meta.expression.assignment.shell
+214	219	source.shell	meta.function.shell	meta.function.body.shell	meta.expression.assignment.shell	variable.other.assignment.shell
+219	220	source.shell	meta.function.shell	meta.function.body.shell	meta.expression.assignment.shell	keyword.operator.assignment.shell
+220	222	source.shell	meta.function.shell	meta.function.body.shell	meta.expression.assignment.shell	meta.scope.subshell	punctuation.definition.subshell.single.shell
+222	226	source.shell	meta.function.shell	meta.function.body.shell	meta.expression.assignment.shell	meta.scope.subshell	meta.statement.shell	meta.statement.command.shell	meta.statement.command.name.shell	entity.name.function.call.shell	entity.name.command.shell
+226	227	source.shell	meta.function.shell	meta.function.body.shell	meta.expression.assignment.shell	meta.scope.subshell	meta.statement.shell	meta.statement.command.shell
+227	228	source.shell	meta.function.shell	meta.function.body.shell	meta.expression.assignment.shell	meta.scope.subshell	meta.statement.shell	meta.statement.command.shell	string.unquoted.argument.shell	constant.other.option.dash.shell
+228	229	source.shell	meta.function.shell	meta.function.body.shell	meta.expression.assignment.shell	meta.scope.subshell	meta.statement.shell	meta.statement.command.shell	string.unquoted.argument	constant.other.option
+229	230	source.shell	meta.function.shell	meta.function.body.shell	meta.expression.assignment.shell	meta.scope.subshell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell
+230	231	source.shell	meta.function.shell	meta.function.body.shell	meta.expression.assignment.shell	meta.scope.subshell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.quoted.single.shell	punctuation.definition.string.begin.shell
+231	237	source.shell	meta.function.shell	meta.function.body.shell	meta.expression.assignment.shell	meta.scope.subshell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.quoted.single.shell
+237	238	source.shell	meta.function.shell	meta.function.body.shell	meta.expression.assignment.shell	meta.scope.subshell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.quoted.single.shell	punctuation.definition.string.end.shell
+238	239	source.shell	meta.function.shell	meta.function.body.shell	meta.expression.assignment.shell	meta.scope.subshell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell
+239	240	source.shell	meta.function.shell	meta.function.body.shell	meta.expression.assignment.shell	meta.scope.subshell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	keyword.operator.redirect.shell
+240	241	source.shell	meta.function.shell	meta.function.body.shell	meta.expression.assignment.shell	meta.scope.subshell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell
+241	242	source.shell	meta.function.shell	meta.function.body.shell	meta.expression.assignment.shell	meta.scope.subshell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.quoted.double.shell	punctuation.definition.string.begin.shell
+242	243	source.shell	meta.function.shell	meta.function.body.shell	meta.expression.assignment.shell	meta.scope.subshell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.quoted.double.shell	punctuation.definition.variable.shell	variable.other.normal.shell
+243	246	source.shell	meta.function.shell	meta.function.body.shell	meta.expression.assignment.shell	meta.scope.subshell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.quoted.double.shell	variable.other.normal.shell
+246	247	source.shell	meta.function.shell	meta.function.body.shell	meta.expression.assignment.shell	meta.scope.subshell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.quoted.double.shell	punctuation.definition.string.end.shell
+247	248	source.shell	meta.function.shell	meta.function.body.shell	meta.expression.assignment.shell	meta.scope.subshell	punctuation.definition.subshell.single.shell
+249	257	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell
+257	263	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.statement.command.shell	meta.statement.command.name.shell	entity.name.function.call.shell	entity.name.command.shell	support.function.builtin.shell
+263	264	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell
+264	265	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.quoted.single.shell	punctuation.definition.string.begin.shell
+265	273	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.quoted.single.shell
+273	274	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.quoted.single.shell	punctuation.definition.string.end.shell
+274	275	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell
+275	276	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.quoted.double.shell	punctuation.definition.string.begin.shell
+276	277	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.quoted.double.shell	punctuation.definition.variable.shell
+277	278	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.quoted.double.shell	punctuation.section.bracket.curly.variable.begin.shell	punctuation.definition.variable.shell
+278	281	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.quoted.double.shell	meta.parameter-expansion	variable.other.normal.shell
+281	283	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.quoted.double.shell	meta.parameter-expansion	keyword.operator.expansion.shell
+283	284	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.quoted.double.shell	meta.parameter-expansion	keyword.operator.expansion.shell
+284	285	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.quoted.double.shell	meta.parameter-expansion	keyword.operator.expansion.shell
+285	286	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.quoted.double.shell	punctuation.section.bracket.curly.variable.end.shell	punctuation.definition.variable.shell
+286	287	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.quoted.double.shell	punctuation.definition.string.end.shell
+287	288	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell
+288	289	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.quoted.double.shell	punctuation.definition.string.begin.shell
+289	290	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.quoted.double.shell	punctuation.definition.variable.shell	variable.other.normal.shell
+290	295	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.quoted.double.shell	variable.other.normal.shell
+295	296	source.shell	meta.function.shell	meta.function.body.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.quoted.double.shell	punctuation.definition.string.end.shell
+297	301	source.shell	meta.function.shell	meta.function.body.shell
+301	305	source.shell	meta.function.shell	meta.function.body.shell	keyword.control.done.shell
+306	307	source.shell	meta.function.shell	meta.function.body.shell	punctuation.definition.group.shell	punctuation.section.function.definition.shell
+309	312	source.shell	meta.statement.shell	meta.statement.command.shell	meta.statement.command.name.shell	entity.name.function.call.shell	entity.name.command.shell
+312	313	source.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell
+313	315	source.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	keyword.operator.heredoc.shell
+315	318	source.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	punctuation.definition.string.heredoc.delimiter.shell
+319	338	source.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.unquoted.heredoc.no-indent.END
+338	339	source.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.unquoted.heredoc.no-indent.END	punctuation.definition.variable.shell
+339	340	source.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.unquoted.heredoc.no-indent.END	punctuation.section.bracket.curly.variable.begin.shell	punctuation.definition.variable.shell
+340	344	source.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.unquoted.heredoc.no-indent.END	meta.parameter-expansion	variable.other.normal.shell
+344	346	source.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.unquoted.heredoc.no-indent.END	meta.parameter-expansion	keyword.operator.expansion.shell
+346	353	source.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.unquoted.heredoc.no-indent.END	meta.parameter-expansion	variable.other.normal.shell
+353	354	source.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.unquoted.heredoc.no-indent.END	punctuation.section.bracket.curly.variable.end.shell	punctuation.definition.variable.shell
+355	358	source.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	punctuation.definition.string.heredoc.delimiter.shell
+359	365	source.shell	meta.statement.shell	meta.statement.command.shell	meta.statement.command.name.shell	entity.name.function.call.shell	entity.name.command.shell
+365	366	source.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell
+366	367	source.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.quoted.double.shell	punctuation.definition.string.begin.shell
+367	368	source.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.quoted.double.shell	punctuation.definition.variable.shell
+368	369	source.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.quoted.double.shell	punctuation.section.bracket.curly.variable.begin.shell	punctuation.definition.variable.shell
+369	376	source.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.quoted.double.shell	meta.parameter-expansion	variable.other.normal.shell
+376	378	source.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.quoted.double.shell	meta.parameter-expansion	keyword.operator.expansion.shell
+378	379	source.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.quoted.double.shell	meta.parameter-expansion	keyword.operator.expansion.shell
+379	382	source.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.quoted.double.shell	meta.parameter-expansion	variable.other.normal.shell
+382	383	source.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.quoted.double.shell	meta.parameter-expansion	keyword.operator.expansion.shell
+383	387	source.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.quoted.double.shell	meta.parameter-expansion	variable.other.normal.shell
+387	388	source.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.quoted.double.shell	punctuation.section.bracket.curly.variable.end.shell	punctuation.definition.variable.shell
+388	389	source.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.quoted.double.shell	punctuation.definition.string.end.shell
+389	390	source.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.unquoted.argument.shell
+390	391	source.shell	meta.statement.shell	meta.statement.command.shell	meta.argument.shell	string.unquoted.argument.shell	variable.language.special.wildcard.shell

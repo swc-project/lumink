@@ -1,0 +1,24 @@
+kind = "improvement"
+reason = "A shell-form RUN command accepts parameter expansions. Preserve the shell command, quotes and variable boundaries inside the instruction."
+
+[[cases]]
+input = "overview.dockerfile"
+changes = [
+  "+13 143..149 string",
+  "+14 143..149 function",
+  "+15 150..163 string",
+  "+16 164..173 string",
+  "+17 165..166 operator",
+  "+18 165..166 punctuation.special",
+  "+19 166..172 variable",
+  "+20 174..175 operator",
+  "+21 176..186 string",
+  "+22 187..189 operator",
+  "+23 196..200 string",
+  "+24 196..200 function",
+  "+25 201..203 string",
+  "+26 201..203 constant",
+  "+27 204..214 string",
+  "+28 215..216 operator",
+  "+29 217..230 string",
+]

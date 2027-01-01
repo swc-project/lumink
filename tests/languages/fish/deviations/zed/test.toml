@@ -1,0 +1,11 @@
+kind = "limitation"
+reason = "The query matches test and its option in two command contexts. The scanner emits their function and constant roles once each."
+
+[[cases]]
+input = "overview.fish"
+changes = [
+  "-10 109..111 constant",
+  "-44 247..251 function",
+  "-48 252..254 constant",
+  "-8 104..108 function",
+]

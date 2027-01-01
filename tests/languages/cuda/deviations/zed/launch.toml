@@ -1,0 +1,22 @@
+kind = "improvement"
+reason = "Keep each triple bracket intact and bind the call to the kernel name. C++ recovery inserts an empty callee and treats the launch arguments as types."
+
+[[cases]]
+input = "overview.cu"
+changes = [
+  "+131 554..564 function",
+  "+132 564..567 punctuation.bracket",
+  "+133 567..573 variable",
+  "+135 575..580 variable",
+  "+139 585..591 variable",
+  "+140 591..594 punctuation.bracket",
+  "-133 564..566 operator",
+  "-134 566..566 variable",
+  "-135 566..566 function",
+  "-136 566..567 operator",
+  "-137 567..573 type",
+  "-139 575..580 type",
+  "-143 585..591 type",
+  "-144 591..592 operator",
+  "-145 592..594 operator",
+]

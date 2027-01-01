@@ -1,0 +1,21 @@
+kind = "improvement"
+reason = "A backslash escapes the apostrophe in the tap name. The shared grammar ends the string early, reads Or as an operator and misses the following CALL."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+87 380..393 string",
+  "+88 393..394 punctuation.delimiter",
+  "+89 395..399 keyword",
+  "+90 400..406 variable",
+  "+91 400..406 type",
+  "+92 400..406 function.call",
+  "+93 406..407 punctuation.bracket",
+  "+95 411..412 punctuation.delimiter",
+  "+96 413..416 string",
+  "+97 413..416 number",
+  "+98 416..417 punctuation.bracket",
+  "+99 417..418 punctuation.delimiter",
+  "-90 380..390 string",
+  "-91 390..392 keyword.operator",
+]

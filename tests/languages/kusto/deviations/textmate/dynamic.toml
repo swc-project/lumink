@@ -1,0 +1,28 @@
+kind = "upstream-issue"
+reason = "The client parameter rule treats the entire JSON object as a variable, hiding string keys, array entries and the numeric threshold."
+
+[[cases]]
+input = "overview.kql"
+changes = [
+  "155..156 source.kusto string.variable -> source.kusto",
+  "156..164 source.kusto string.variable -> source.kusto string.quoted.double",
+  "164..166 source.kusto string.variable -> source.kusto",
+  "166..173 source.kusto string.variable -> source.kusto string.quoted.double",
+  "173..174 source.kusto string.variable -> source.kusto",
+  "174..181 source.kusto string.variable -> source.kusto string.quoted.double",
+  "181..183 source.kusto string.variable -> source.kusto",
+  "183..192 source.kusto string.variable -> source.kusto string.quoted.double",
+  "192..193 source.kusto string.variable -> source.kusto",
+  "193..194 source.kusto string.variable -> source.kusto constant.numeric",
+  "194..195 source.kusto string.variable -> source.kusto",
+  "195..203 source.kusto string.variable -> source.kusto string.quoted.double",
+  "203..205 source.kusto string.variable -> source.kusto",
+  "205..210 source.kusto string.variable -> source.kusto string.quoted.double",
+  "210..211 source.kusto string.variable -> source.kusto",
+  "211..215 source.kusto string.variable -> source.kusto constant.language",
+  "215..216 source.kusto string.variable -> source.kusto",
+  "216..223 source.kusto string.variable -> source.kusto string.quoted.double",
+  "223..224 source.kusto string.variable -> source.kusto",
+  "224..228 source.kusto string.variable -> source.kusto constant.language",
+  "228..229 source.kusto string.variable -> source.kusto",
+]

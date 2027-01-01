@@ -1,0 +1,35 @@
+kind = "improvement"
+reason = "Expose the formatter and its export inside the embedded WXS range so themes can distinguish code from template text."
+
+[[cases]]
+input = "overview.wxml"
+changes = [
+  "+11 21..29 keyword",
+  "+12 30..33 function",
+  "+13 33..34 punctuation.bracket",
+  "+14 34..35 variable",
+  "+15 35..36 punctuation.bracket",
+  "+16 37..38 punctuation.bracket",
+  "+17 41..47 keyword.control",
+  "+18 48..49 variable",
+  "+19 50..51 operator",
+  "+20 52..54 number",
+  "+21 55..56 operator",
+  "+22 57..60 string",
+  "+23 61..62 operator",
+  "+24 63..64 variable",
+  "+25 65..66 operator",
+  "+26 67..69 string",
+  "+27 70..71 operator",
+  "+28 72..73 variable",
+  "+29 73..74 punctuation.delimiter",
+  "+30 75..76 punctuation.bracket",
+  "+31 77..83 variable",
+  "+32 83..84 punctuation.delimiter",
+  "+33 84..91 property",
+  "+34 91..92 punctuation.delimiter",
+  "+35 92..95 property",
+  "+36 96..97 operator",
+  "+37 98..101 variable",
+  "+38 101..102 punctuation.delimiter",
+]

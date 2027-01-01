@@ -1,0 +1,18 @@
+kind = "improvement"
+reason = "Recognize the DECLARE statement, including its type and initializer. The same at-sign marks the local variable at each use."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+0 0..7 keyword",
+  "+1 8..20 parameter",
+  "+2 21..24 type.builtin",
+  "+4 27..29 string",
+  "+5 27..29 number",
+  "+56 267..279 parameter",
+  "+65 325..337 parameter",
+  "-55 267..279 variable",
+  "-56 267..279 property",
+  "-73 325..337 variable",
+  "-74 325..337 property",
+]

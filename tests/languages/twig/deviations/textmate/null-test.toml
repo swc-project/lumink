@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Distinguish the 'is not null' test from the null literal used as the fallback fare."
+
+[[cases]]
+input = "overview.twig"
+changes = [
+  "235..239 text.html.twig meta.tag.template.block.twig constant.language.twig -> text.html.twig meta.tag.template.block.twig support.function.twig",
+]

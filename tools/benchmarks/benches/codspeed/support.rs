@@ -56,8 +56,5 @@ where
         measure!("e2e/syntax_only/zed", p => p.e2e());
         measure!("highlight_html/syntax_only/zed", p => p.highlight_html());
     }
-    assert_eq!(
-        matched, 3,
-        "{language} needs a small, medium and large sample"
-    );
+    assert!(matched > 0, "no samples for {language}");
 }

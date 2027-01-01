@@ -1,0 +1,10 @@
+kind = "improvement"
+reason = "Distinguish the built-in BLOB storage class from a user-defined type."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+14 110..114 type.builtin",
+  "-14 110..114 variable",
+  "-15 110..114 type",
+]

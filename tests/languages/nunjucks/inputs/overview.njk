@@ -1,0 +1,12 @@
+{# The excerpt filter fetches each chapter from the archive. #}
+{% asyncEach chapter in book.chapters %}
+  {% set file = chapter.file %}
+  <article id="{{ file | replace(r/\.md$/i, '') | escape }}">
+    <h2>{{ loop.index }} · {{ chapter.title | title }}</h2>
+    {% if chapter.public and not chapter.draft %}
+      {{- file | excerpt(120) | escape -}}
+    {% else %}
+      Preview unavailable
+    {% endif %}
+  </article>
+{% endeach %}

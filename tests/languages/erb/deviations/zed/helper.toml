@@ -1,0 +1,17 @@
+kind = "improvement"
+reason = "Distinguish the image helper, its Ruby arguments and the alt keyword inside the output tag."
+
+[[cases]]
+input = "overview.erb"
+changes = [
+  "+31 159..168 function.method",
+  "+32 169..175 variable.special.instance",
+  "+33 175..176 punctuation.delimiter",
+  "+34 176..179 function.method",
+  "+35 179..180 punctuation.delimiter",
+  "+36 181..184 string.special.symbol",
+  "+37 184..185 string.special.symbol",
+  "+38 186..192 variable.special.instance",
+  "+39 192..193 punctuation.delimiter",
+  "+40 193..200 function.method",
+]

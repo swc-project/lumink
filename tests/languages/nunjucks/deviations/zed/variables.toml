@@ -1,0 +1,23 @@
+kind = "improvement"
+reason = "The query marks identifiers in imports. Also highlight loop bindings, assignments and the path components used in expressions."
+
+[[cases]]
+input = "overview.njk"
+changes = [
+  "+12 114..118 variable",
+  "+14 121..128 variable",
+  "+16 129..133 variable",
+  "+24 155..159 variable",
+  "+4 77..84 variable",
+  "+41 210..214 variable",
+  "+43 215..220 variable",
+  "+46 230..237 variable",
+  "+48 238..243 variable",
+  "+57 270..277 variable",
+  "+59 278..284 variable",
+  "+6 88..92 variable",
+  "+62 293..300 variable",
+  "+64 301..306 variable",
+  "+67 320..324 variable",
+  "+8 93..101 variable",
+]

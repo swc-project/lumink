@@ -1,0 +1,136 @@
+# {"rootScope":"source.sparql","source":{"sha256":"5bdf800b9e1ee8c62ad36b4ec28ae679b6269cc78679571a6d9cfa76d3cca8e2","byteLength":604}}
+0	6	source.sparql	keyword.control.directive.sparql
+6	7	source.sparql
+7	12	source.sparql	storage.modifier	storage.modifier.prefix.sparql
+12	13	source.sparql
+13	42	source.sparql	variable.other.constant.sparql
+43	49	source.sparql	keyword.control.directive.sparql
+49	50	source.sparql
+50	54	source.sparql	storage.modifier	storage.modifier.prefix.sparql
+54	55	source.sparql
+55	90	source.sparql	variable.other.constant.sparql
+92	153	source.sparql	comment.line.number-sign.sparql
+154	160	source.sparql	keyword.control.sparql
+160	161	source.sparql
+161	166	source.sparql	variable.parameter.sparql
+166	167	source.sparql
+167	173	source.sparql	variable.parameter.sparql
+173	175	source.sparql
+175	178	source.sparql	support.function.sparql
+178	179	source.sparql
+179	187	source.sparql	variable.parameter.sparql
+187	189	source.sparql
+189	191	source.sparql	keyword.control.sparql
+191	192	source.sparql
+192	201	source.sparql	variable.parameter.sparql
+201	202	source.sparql
+203	208	source.sparql	keyword.control.sparql
+208	210	source.sparql
+211	213	source.sparql
+213	218	source.sparql	variable.parameter.sparql
+218	219	source.sparql
+219	220	source.sparql	keyword.control.sparql
+220	221	source.sparql
+221	226	source.sparql	storage.modifier	storage.modifier.prefix.sparql
+226	230	source.sparql
+230	231	source.sparql
+231	232	source.sparql	punctuation.separator.predicate-object-list.sparql
+233	241	source.sparql
+241	246	source.sparql	storage.modifier	storage.modifier.prefix.sparql
+246	254	source.sparql
+254	255	source.sparql
+255	259	source.sparql	constant.numeric.sparql
+259	260	source.sparql
+260	261	source.sparql	punctuation.separator.predicate-object-list.sparql
+262	270	source.sparql
+270	275	source.sparql	storage.modifier	storage.modifier.prefix.sparql
+275	280	source.sparql
+280	281	source.sparql
+281	287	source.sparql	variable.parameter.sparql
+287	288	source.sparql
+288	289	source.sparql	punctuation.separator.predicate-object-list.sparql
+290	298	source.sparql
+298	303	source.sparql	storage.modifier	storage.modifier.prefix.sparql
+303	311	source.sparql
+311	312	source.sparql
+312	316	source.sparql	variable.parameter.sparql
+316	317	source.sparql
+317	318	source.sparql	punctuation.separator.predicate-object-list.sparql
+319	327	source.sparql
+327	332	source.sparql	storage.modifier	storage.modifier.prefix.sparql
+332	337	source.sparql
+337	338	source.sparql	keyword.operator.logical.sparql
+338	343	source.sparql	storage.modifier	storage.modifier.prefix.sparql
+343	350	source.sparql
+350	351	source.sparql
+351	359	source.sparql	variable.parameter.sparql
+359	360	source.sparql
+360	361	source.sparql	keyword.operator.logical.sparql
+362	364	source.sparql
+364	370	source.sparql	keyword.control.sparql
+370	371	source.sparql
+371	374	source.sparql	keyword.control.sparql
+374	375	source.sparql
+375	381	source.sparql	keyword.control.sparql
+381	384	source.sparql
+384	389	source.sparql	variable.parameter.sparql
+389	390	source.sparql
+390	427	source.sparql	variable.other.constant.sparql
+427	428	source.sparql
+428	436	source.sparql	variable.parameter.sparql
+436	438	source.sparql
+439	441	source.sparql
+441	447	source.sparql	keyword.control.sparql
+447	449	source.sparql
+449	453	source.sparql	support.function.sparql
+453	454	source.sparql
+454	460	source.sparql	variable.parameter.sparql
+460	462	source.sparql
+462	463	source.sparql	keyword.operator.logical.sparql
+463	464	source.sparql
+464	465	source.sparql	string.quoted.double.sparql
+465	467	source.sparql	string.quoted.double.sparql
+467	468	source.sparql	string.quoted.double.sparql
+468	469	source.sparql
+469	471	source.sparql	keyword.operator.logical.sparql
+471	472	source.sparql
+472	476	source.sparql	variable.parameter.sparql
+476	477	source.sparql
+477	478	source.sparql	keyword.operator.logical.sparql
+478	479	source.sparql
+479	480	source.sparql	string.quoted.double.sparql
+480	500	source.sparql	string.quoted.double.sparql
+500	501	source.sparql	string.quoted.double.sparql
+501	503	source.sparql	entity.name.function.sparql	entity.name.function.sparql
+503	515	source.sparql	entity.name.function.sparql
+515	516	source.sparql
+517	518	source.sparql
+519	524	source.sparql	keyword.control.sparql
+524	525	source.sparql
+525	527	source.sparql	keyword.control.sparql
+527	528	source.sparql
+528	533	source.sparql	variable.parameter.sparql
+533	534	source.sparql
+534	540	source.sparql	variable.parameter.sparql
+541	547	source.sparql	keyword.control.sparql
+547	549	source.sparql
+549	552	source.sparql	support.function.sparql
+552	553	source.sparql
+553	561	source.sparql	variable.parameter.sparql
+561	563	source.sparql
+563	564	source.sparql	keyword.operator.logical.sparql
+564	565	source.sparql	keyword.operator.logical.sparql
+565	566	source.sparql
+566	568	source.sparql	constant.numeric.sparql
+568	569	source.sparql
+570	575	source.sparql	keyword.control.sparql
+575	576	source.sparql
+576	578	source.sparql	keyword.control.sparql
+578	579	source.sparql
+579	583	source.sparql	keyword.control.sparql
+583	584	source.sparql
+584	593	source.sparql	variable.parameter.sparql
+593	594	source.sparql
+595	600	source.sparql	keyword.control.sparql
+600	601	source.sparql
+601	603	source.sparql	constant.numeric.sparql

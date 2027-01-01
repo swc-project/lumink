@@ -1,0 +1,40 @@
+kind = "limitation"
+reason = "The scanner highlights the binding expression and its call brackets but omits the whole angular-binding range, html-tag names and repeated variable captures."
+
+[[cases]]
+input = "overview.html"
+changes = [
+  "+80 277..278 punctuation.bracket",
+  "+83 282..283 punctuation.bracket",
+  "-105 300..305 variable",
+  "-110 339..345 html-tag",
+  "-114 351..358 html-tag",
+  "-120 373..374 html-tag",
+  "-124 397..398 html-tag",
+  "-17 47..54 html-tag",
+  "-19 55..89 angular-binding",
+  "-21 56..61 variable",
+  "-24 74..80 variable",
+  "-27 83..88 variable",
+  "-28 83..88 variable",
+  "-32 96..98 html-tag",
+  "-37 107..114 variable",
+  "-39 116..121 variable",
+  "-43 139..141 html-tag",
+  "-47 148..152 html-tag",
+  "-49 153..178 angular-binding",
+  "-52 154..158 variable",
+  "-54 159..167 variable",
+  "-59 175..177 variable",
+  "-64 187..189 variable",
+  "-67 192..196 variable",
+  "-71 209..213 html-tag",
+  "-75 220..226 html-tag",
+  "-81 241..264 angular-binding",
+  "-84 242..250 variable",
+  "-89 258..263 variable",
+  "-9 24..29 variable",
+  "-91 265..284 angular-binding",
+  "-94 266..271 variable",
+  "-98 274..277 variable",
+]

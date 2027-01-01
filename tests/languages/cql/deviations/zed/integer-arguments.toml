@@ -1,0 +1,14 @@
+kind = "improvement"
+reason = "USING TTL and LIMIT take integer arguments. Highlight the lifetime and row count as numbers and keep LIMIT visible as a clause."
+
+[[cases]]
+input = "overview.cql"
+changes = [
+  "+67 345..350 number",
+  "+89 462..467 keyword",
+  "+90 468..469 number",
+  "-134 462..467 variable",
+  "-135 462..467 variable",
+  "-88 345..350 variable",
+  "-89 345..350 variable",
+]

@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Zsh accepts $#name as a length expression. Highlight # as the length operator and keep a standalone $# as the argument count."
+
+[[cases]]
+input = "overview.zsh"
+changes = [
+  "+30 144..145 operator",
+  "-24 144..145 variable.special",
+]

@@ -1,0 +1,8 @@
+kind = "limitation"
+reason = "Opening statements at their first token avoids buffering indentation that already belongs to the function body."
+
+[[cases]]
+input = "overview.bats"
+changes = [
+  "138..140 source.shell.bats meta.function.shell meta.function.body.shell meta.statement.shell meta.statement.command.shell -> source.shell.bats meta.function.shell meta.function.body.shell",
+]

@@ -9,14 +9,15 @@ import { pathToFileURL } from 'node:url'
 import { ROOT, changedPackages, readChanges, workspacePackages } from './cargo-changes.mjs'
 
 const PACKAGE = 'lumink-benchmarks'
-export const TARGETS = ['dart', 'go', 'graphql', 'lua', 'markdown', 'php', 'python', 'rust', 'toml', 'typescript', 'yaml']
+export const TARGETS = ['dart', 'go', 'graphql', 'lua', 'markdown', 'php', 'python', 'rust', 'scanners', 'toml', 'typescript', 'yaml']
 
 export function benchmarkInputs(manifest) {
   const [header, ...rows] = manifest.trimEnd().split(/\r?\n/)
   if (header !== 'language\tsize\tpath') throw new Error('Expected a revision with a checked-in benchmark corpus')
   return rows.map((row) => {
     const [language, size, path] = row.split('\t')
-    const target = ['javascript', 'jsx', 'tsx', 'json', 'jsonc'].includes(language) ? 'typescript' : language
+    const family = ['javascript', 'jsx', 'tsx', 'json', 'jsonc'].includes(language) ? 'typescript' : language
+    const target = TARGETS.includes(family) ? family : 'scanners'
     return { language, size, path, target }
   })
 }

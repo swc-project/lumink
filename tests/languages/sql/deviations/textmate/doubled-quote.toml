@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Two apostrophes inside a title escape a single apostrophe. Keep the title in one string and highlight the escape."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "246..247 source.sql string.quoted.single.sql punctuation.definition.string.end.sql -> source.sql string.quoted.single.sql constant.character.escape.sql",
+  "247..248 source.sql string.quoted.single.sql punctuation.definition.string.begin.sql -> source.sql string.quoted.single.sql constant.character.escape.sql",
+]

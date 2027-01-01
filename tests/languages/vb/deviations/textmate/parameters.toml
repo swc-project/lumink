@@ -1,0 +1,12 @@
+kind = "improvement"
+reason = "Highlight ByVal and Optional as modifiers and reserve variable scopes for the parameter names. The extension marks ByVal and the line continuation as variables."
+
+[[cases]]
+input = "overview.vb"
+changes = [
+  "58..63 source.asp.vb.net meta.round-brackets variable.other.asp -> source.asp.vb.net meta.round-brackets storage.modifier.asp",
+  "64..71 source.asp.vb.net meta.round-brackets -> source.asp.vb.net meta.round-brackets variable.other.asp",
+  "80..82 source.asp.vb.net meta.round-brackets variable.other.asp -> source.asp.vb.net meta.round-brackets",
+  "110..118 source.asp.vb.net meta.round-brackets -> source.asp.vb.net meta.round-brackets storage.modifier.asp",
+  "119..123 source.asp.vb.net meta.round-brackets -> source.asp.vb.net meta.round-brackets variable.other.asp",
+]

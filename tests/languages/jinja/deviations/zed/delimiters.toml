@@ -1,0 +1,25 @@
+kind = "improvement"
+reason = "Include whitespace control dashes in the delimiters while keeping the preceding indentation and line endings outside."
+
+[[cases]]
+input = "overview.jinja"
+changes = [
+  "+13 100..103 punctuation.special",
+  "+27 137..139 punctuation.special",
+  "+3 66..68 punctuation.special",
+  "+53 240..242 punctuation.special",
+  "+66 292..294 punctuation.special",
+  "+75 330..332 punctuation.special",
+  "+78 342..345 punctuation.special",
+  "+84 366..368 punctuation.special",
+  "+92 396..398 punctuation.special",
+  "-15 101..103 punctuation.special",
+  "-24 134..139 punctuation.special",
+  "-3 65..68 punctuation.special",
+  "-33 233..242 punctuation.special",
+  "-42 289..294 punctuation.special",
+  "-48 327..332 punctuation.special",
+  "-50 341..344 punctuation.special",
+  "-55 363..368 punctuation.special",
+  "-63 393..398 punctuation.special",
+]

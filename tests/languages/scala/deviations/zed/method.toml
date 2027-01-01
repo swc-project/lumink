@@ -1,0 +1,8 @@
+kind = "limitation"
+reason = "The query adds two identical function captures on the method name. The scanner keeps one alongside the method capture."
+
+[[cases]]
+input = "overview.scala"
+changes = [
+  "-41 237..243 function",
+]

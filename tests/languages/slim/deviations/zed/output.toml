@@ -1,0 +1,16 @@
+kind = "improvement"
+reason = "Highlight the Ruby variable after the output marker and exclude the preceding space from the literal text."
+
+[[cases]]
+input = "overview.slim"
+changes = [
+  "+42 224..231 string",
+  "+6 33..37 variable",
+  "+66 387..394 string",
+  "+7 37..38 punctuation.delimiter",
+  "+71 419..427 string",
+  "+8 38..43 function.method",
+  "-21 223..231 string",
+  "-42 386..394 string",
+  "-46 418..427 string",
+]

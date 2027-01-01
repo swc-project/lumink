@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Highlight the target columns in INSERT with the same property captures as their declarations."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+54 269..277 property",
+  "+57 279..281 property",
+]

@@ -1,0 +1,33 @@
+kind = "improvement"
+reason = "Include the HTML tag and Ruby instance variable and call in addition to the ERB delimiters from the host query."
+
+[[cases]]
+input = "overview.erb"
+changes = [
+  "+17 112..113 punctuation.bracket.html",
+  "+18 113..119 tag",
+  "+19 120..122 attribute",
+  "+20 122..123 punctuation.delimiter.html",
+  "+21 123..124 string",
+  "+22 124..130 string",
+  "+24 134..140 variable.special.instance",
+  "+25 140..141 punctuation.delimiter",
+  "+26 141..147 function.method",
+  "+28 150..151 string",
+  "+29 151..152 punctuation.bracket.html",
+  "+42 206..207 punctuation.bracket.html",
+  "+43 207..217 tag",
+  "+44 217..218 punctuation.bracket.html",
+  "+64 294..295 punctuation.bracket.html",
+  "+65 295..301 tag",
+  "+66 301..302 punctuation.bracket.html",
+  "+67 313..315 punctuation.bracket.html",
+  "+68 315..321 tag",
+  "+69 321..322 punctuation.bracket.html",
+  "+73 339..341 punctuation.bracket.html",
+  "+74 341..351 tag",
+  "+75 351..352 punctuation.bracket.html",
+  "+76 353..355 punctuation.bracket.html",
+  "+77 355..361 tag",
+  "+78 361..362 punctuation.bracket.html",
+]

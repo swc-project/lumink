@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Give unnest a rowset function scope to show where each list expands into rows."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "163..169 source.sql -> source.sql support.function.rowset.sql",
+  "93..99 source.sql -> source.sql support.function.rowset.sql",
+]

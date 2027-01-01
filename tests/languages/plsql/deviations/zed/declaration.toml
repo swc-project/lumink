@@ -1,0 +1,12 @@
+kind = "improvement"
+reason = "Highlight the DECLARE section, the local procedure name and the PL/SQL data types that the shared SQL query skips."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+0 0..7 keyword",
+  "+11 69..75 type.builtin",
+  "+2 20..33 variable",
+  "+3 20..33 type",
+  "+7 45..56 type.builtin",
+]

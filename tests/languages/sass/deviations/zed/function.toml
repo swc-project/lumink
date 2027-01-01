@@ -1,0 +1,8 @@
+kind = "limitation"
+reason = "The function_name and call_expression patterns both capture attr as a function. Repeating that capture adds no highlighting."
+
+[[cases]]
+input = "overview.sass"
+changes = [
+  "-42 253..257 function",
+]

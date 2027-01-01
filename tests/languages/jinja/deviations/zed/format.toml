@@ -1,0 +1,10 @@
+kind = "upstream-issue"
+reason = "After the pipe the grammar highlights the first three letters of 'format' as the 'for' keyword and misses the filter call."
+
+[[cases]]
+input = "overview.jinja"
+changes = [
+  "+55 256..257 operator",
+  "+56 257..263 function",
+  "-35 257..260 keyword",
+]

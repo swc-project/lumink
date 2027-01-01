@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Keep the negation and the in keyword together as one membership operator."
+
+[[cases]]
+input = "overview.kql"
+changes = [
+  "+91 417..420 operator",
+]

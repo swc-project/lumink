@@ -1,0 +1,11 @@
+kind = "improvement"
+reason = "Inside a tag the equals sign separates an attribute from its value. Suppress the extra Go operator capture on that separator."
+
+[[cases]]
+input = "overview.templ"
+changes = [
+  "-32 130..131 operator",
+  "-36 138..139 operator",
+  "-40 150..151 operator",
+  "-89 316..317 operator",
+]

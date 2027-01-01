@@ -1,0 +1,134 @@
+# {"rootScope":"source.turtle","source":{"sha256":"137e8d1e52f5804af5d3fd9dafb401b6f506253a7b3730c6c3ec595a04b40e70","byteLength":587}}
+0	5	source.turtle	keyword.control.directive.turtle
+5	6	source.turtle
+6	38	source.turtle	variable.other.constant.turtle
+38	39	source.turtle
+39	40	source.turtle	punctuation.terminator.statement.turtle
+41	48	source.turtle	keyword.control.directive.turtle
+48	49	source.turtle
+49	54	source.turtle	storage.modifier	storage.modifier.prefix.turtle
+54	55	source.turtle
+55	84	source.turtle	variable.other.constant.turtle
+84	85	source.turtle
+85	86	source.turtle	punctuation.terminator.statement.turtle
+87	94	source.turtle	keyword.control.directive.turtle
+94	95	source.turtle
+95	99	source.turtle	storage.modifier	storage.modifier.prefix.turtle
+99	100	source.turtle
+100	135	source.turtle	variable.other.constant.turtle
+135	136	source.turtle
+136	137	source.turtle	punctuation.terminator.statement.turtle
+139	149	source.turtle	variable.other.constant.turtle
+149	150	source.turtle
+150	151	source.turtle	keyword.control.turtle
+151	152	source.turtle
+152	157	source.turtle	storage.modifier	storage.modifier.prefix.turtle
+157	161	source.turtle
+161	162	source.turtle
+162	163	source.turtle	punctuation.separator.predicate-object-list.turtle
+164	168	source.turtle
+168	173	source.turtle	storage.modifier	storage.modifier.prefix.turtle
+173	178	source.turtle
+178	179	source.turtle
+179	180	source.turtle	string.quoted.double.turtle
+180	192	source.turtle	string.quoted.double.turtle
+192	193	source.turtle	string.quoted.double.turtle
+193	196	source.turtle	entity.name.function.turtle
+196	197	source.turtle	punctuation.separator.object-list.turtle
+197	198	source.turtle
+198	199	source.turtle	string.quoted.double.turtle
+199	208	source.turtle	string.quoted.double.turtle
+208	209	source.turtle	string.quoted.double.turtle
+209	212	source.turtle	entity.name.function.turtle
+212	213	source.turtle
+213	214	source.turtle	punctuation.separator.predicate-object-list.turtle
+215	219	source.turtle
+219	224	source.turtle	storage.modifier	storage.modifier.prefix.turtle
+224	232	source.turtle
+232	233	source.turtle
+233	234	source.turtle	string.quoted.double.turtle
+234	254	source.turtle	string.quoted.double.turtle
+254	255	source.turtle	string.quoted.double.turtle
+255	257	source.turtle	entity.name.function.turtle	entity.name.function.turtle
+257	269	source.turtle	entity.name.function.turtle	entity.name.function.turtle
+269	270	source.turtle
+270	271	source.turtle	punctuation.separator.predicate-object-list.turtle
+272	276	source.turtle
+276	281	source.turtle	storage.modifier	storage.modifier.prefix.turtle
+281	286	source.turtle
+286	287	source.turtle
+287	294	source.turtle	variable.other.blank-node.labeled.turtle
+294	295	source.turtle	punctuation.separator.object-list.turtle
+295	298	source.turtle
+298	303	source.turtle	storage.modifier	storage.modifier.prefix.turtle
+303	307	source.turtle
+307	308	source.turtle
+308	319	source.turtle	variable.other.constant.turtle
+319	320	source.turtle
+320	321	source.turtle	punctuation.separator.predicate-object-list.turtle
+321	322	source.turtle
+322	327	source.turtle	storage.modifier	storage.modifier.prefix.turtle
+327	334	source.turtle
+334	335	source.turtle
+335	339	source.turtle	constant.numeric.turtle
+339	342	source.turtle
+342	343	source.turtle	punctuation.separator.predicate-object-list.turtle
+344	348	source.turtle
+348	353	source.turtle	storage.modifier	storage.modifier.prefix.turtle
+353	361	source.turtle
+361	364	source.turtle
+364	369	source.turtle	storage.modifier	storage.modifier.prefix.turtle
+369	373	source.turtle
+373	374	source.turtle
+374	379	source.turtle	storage.modifier	storage.modifier.prefix.turtle
+379	384	source.turtle
+384	387	source.turtle
+387	388	source.turtle	punctuation.separator.predicate-object-list.turtle
+389	393	source.turtle
+393	398	source.turtle	storage.modifier	storage.modifier.prefix.turtle
+398	406	source.turtle
+406	407	source.turtle
+407	411	source.turtle	constant.language.boolean.turtle
+411	412	source.turtle
+412	413	source.turtle	punctuation.separator.predicate-object-list.turtle
+414	418	source.turtle
+418	423	source.turtle	storage.modifier	storage.modifier.prefix.turtle
+423	427	source.turtle
+427	428	source.turtle
+428	431	source.turtle	string.quoted.triple.double.turtle
+431	447	source.turtle	string.quoted.triple.double.turtle
+447	449	source.turtle	string.quoted.triple.double.turtle	constant.character.escape.turtle
+449	457	source.turtle	string.quoted.triple.double.turtle
+457	459	source.turtle	string.quoted.triple.double.turtle	constant.character.escape.turtle
+459	460	source.turtle	string.quoted.triple.double.turtle
+461	495	source.turtle	string.quoted.triple.double.turtle
+495	498	source.turtle	string.quoted.triple.double.turtle
+498	499	source.turtle
+499	500	source.turtle	punctuation.terminator.statement.turtle
+502	509	source.turtle	variable.other.blank-node.labeled.turtle
+509	510	source.turtle
+510	515	source.turtle	storage.modifier	storage.modifier.prefix.turtle
+515	519	source.turtle
+519	520	source.turtle
+520	531	source.turtle	variable.other.constant.turtle
+531	532	source.turtle
+532	533	source.turtle	punctuation.separator.predicate-object-list.turtle
+533	534	source.turtle
+534	539	source.turtle	storage.modifier	storage.modifier.prefix.turtle
+539	546	source.turtle
+546	547	source.turtle
+547	549	source.turtle	constant.numeric.turtle
+549	550	source.turtle
+550	551	source.turtle	punctuation.terminator.statement.turtle
+552	557	source.turtle	storage.modifier	storage.modifier.prefix.turtle
+557	561	source.turtle
+561	562	source.turtle
+562	567	source.turtle	storage.modifier	storage.modifier.prefix.turtle
+567	572	source.turtle
+572	573	source.turtle
+573	574	source.turtle	string.quoted.double.turtle
+574	580	source.turtle	string.quoted.double.turtle
+580	581	source.turtle	string.quoted.double.turtle
+581	584	source.turtle	entity.name.function.turtle
+584	585	source.turtle
+585	586	source.turtle	punctuation.terminator.statement.turtle

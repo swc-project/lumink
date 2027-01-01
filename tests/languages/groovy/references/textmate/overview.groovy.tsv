@@ -1,0 +1,135 @@
+# {"rootScope":"source.groovy","source":{"sha256":"1dcc58f849a72af040ed5f07b13f67b31ab65c6770d0b04ae7b3d68c3441da5c","byteLength":410}}
+0	3	source.groovy	meta.definition.variable.groovy	storage.type.def.groovy
+3	4	source.groovy	meta.definition.variable.groovy
+4	12	source.groovy	meta.definition.variable.groovy	meta.definition.variable.name.groovy
+12	13	source.groovy	meta.definition.variable.groovy
+13	14	source.groovy	meta.definition.variable.groovy	keyword.operator.assignment.groovy
+14	15	source.groovy	meta.definition.variable.groovy
+15	17	source.groovy	meta.definition.variable.groovy	constant.numeric.groovy
+18	21	source.groovy	meta.definition.variable.groovy	storage.type.def.groovy
+21	22	source.groovy	meta.definition.variable.groovy
+22	27	source.groovy	meta.definition.variable.groovy	meta.definition.variable.name.groovy
+27	28	source.groovy	meta.definition.variable.groovy
+28	29	source.groovy	meta.definition.variable.groovy	keyword.operator.assignment.groovy
+29	30	source.groovy	meta.definition.variable.groovy
+30	31	source.groovy	meta.definition.variable.groovy	meta.structure.groovy	punctuation.definition.structure.begin.groovy
+31	35	source.groovy	meta.definition.variable.groovy	meta.structure.groovy	constant.other.key.groovy
+35	36	source.groovy	meta.definition.variable.groovy	meta.structure.groovy	punctuation.definition.seperator.key-value.groovy
+36	37	source.groovy	meta.definition.variable.groovy	meta.structure.groovy
+37	39	source.groovy	meta.definition.variable.groovy	meta.structure.groovy	constant.numeric.groovy
+39	40	source.groovy	meta.definition.variable.groovy	meta.structure.groovy	punctuation.definition.separator.groovy
+40	41	source.groovy	meta.definition.variable.groovy	meta.structure.groovy
+41	46	source.groovy	meta.definition.variable.groovy	meta.structure.groovy	constant.other.key.groovy
+46	47	source.groovy	meta.definition.variable.groovy	meta.structure.groovy	punctuation.definition.seperator.key-value.groovy
+47	48	source.groovy	meta.definition.variable.groovy	meta.structure.groovy
+48	49	source.groovy	meta.definition.variable.groovy	meta.structure.groovy	constant.numeric.groovy
+49	50	source.groovy	meta.definition.variable.groovy	meta.structure.groovy	punctuation.definition.structure.end.groovy
+51	54	source.groovy	meta.definition.variable.groovy	storage.type.def.groovy
+54	55	source.groovy	meta.definition.variable.groovy
+55	60	source.groovy	meta.definition.variable.groovy	meta.definition.variable.name.groovy
+60	61	source.groovy	meta.definition.variable.groovy
+61	62	source.groovy	meta.definition.variable.groovy	keyword.operator.assignment.groovy
+62	63	source.groovy	meta.definition.variable.groovy
+63	66	source.groovy	meta.definition.variable.groovy	string.quoted.single.multiline.groovy	punctuation.definition.string.begin.groovy
+66	74	source.groovy	meta.definition.variable.groovy	string.quoted.single.multiline.groovy
+75	84	source.groovy	meta.definition.variable.groovy	string.quoted.single.multiline.groovy
+85	93	source.groovy	meta.definition.variable.groovy	string.quoted.single.multiline.groovy
+93	96	source.groovy	meta.definition.variable.groovy	string.quoted.single.multiline.groovy	punctuation.definition.string.end.groovy
+98	100	source.groovy	comment.line.double-slash.groovy	punctuation.definition.comment.groovy
+100	151	source.groovy	comment.line.double-slash.groovy
+152	153	source.groovy
+153	159	source.groovy
+159	161	source.groovy	keyword.operator.find.groovy
+161	162	source.groovy
+162	163	source.groovy	string.regexp.groovy	punctuation.definition.string.regexp.begin.groovy
+163	164	source.groovy	string.regexp.groovy
+164	166	source.groovy	string.regexp.groovy	constant.character.escape.groovy
+166	172	source.groovy	string.regexp.groovy
+172	174	source.groovy	string.regexp.groovy	constant.character.escape.groovy
+174	176	source.groovy	string.regexp.groovy
+176	177	source.groovy	string.regexp.groovy	punctuation.definition.string.regexp.end.groovy
+177	178	source.groovy
+178	179	source.groovy	keyword.operator.navigation.groovy
+179	184	source.groovy
+184	185	source.groovy
+185	186	source.groovy	meta.closure.parameters.groovy	meta.closure.parameter.groovy
+186	193	source.groovy	meta.closure.parameters.groovy	meta.closure.parameter.groovy	variable.parameter.method.groovy
+193	194	source.groovy	meta.closure.parameters.groovy
+194	195	source.groovy	meta.closure.parameters.groovy	meta.closure.parameter.groovy
+195	203	source.groovy	meta.closure.parameters.groovy	meta.closure.parameter.groovy	variable.parameter.method.groovy
+203	204	source.groovy	meta.closure.parameters.groovy
+204	205	source.groovy	meta.closure.parameters.groovy	meta.closure.parameter.groovy
+205	210	source.groovy	meta.closure.parameters.groovy	meta.closure.parameter.groovy	variable.parameter.method.groovy
+210	211	source.groovy	meta.closure.parameters.groovy	meta.closure.parameter.groovy
+211	213	source.groovy	keyword.operator.groovy
+214	223	source.groovy
+223	224	source.groovy	meta.structure.groovy	punctuation.definition.structure.begin.groovy
+224	232	source.groovy	meta.structure.groovy
+232	233	source.groovy	meta.structure.groovy	punctuation.definition.structure.end.groovy
+233	234	source.groovy
+234	235	source.groovy	keyword.operator.arithmetic.groovy
+235	236	source.groovy	keyword.operator.assignment.groovy
+236	242	source.groovy
+242	243	source.groovy	keyword.operator.navigation.groovy
+243	252	source.groovy	meta.method-call.groovy	meta.method.groovy
+252	253	source.groovy	meta.method-call.groovy	punctuation.definition.method-parameters.begin.groovy
+253	254	source.groovy	meta.method-call.groovy	punctuation.definition.method-parameters.end.groovy
+255	256	source.groovy
+258	260	source.groovy	keyword.control.groovy
+260	261	source.groovy
+261	262	source.groovy
+262	267	source.groovy
+267	268	source.groovy	keyword.operator.navigation.groovy
+268	273	source.groovy
+273	274	source.groovy	keyword.operator.comparison.groovy
+274	275	source.groovy
+275	276	source.groovy	constant.numeric.groovy
+276	277	source.groovy
+277	278	source.groovy
+278	285	source.groovy	support.function.print.groovy
+285	286	source.groovy
+286	287	source.groovy	string.quoted.double.groovy	punctuation.definition.string.begin.groovy
+287	301	source.groovy	string.quoted.double.groovy
+301	303	source.groovy	string.quoted.double.groovy	variable.other.interpolated.groovy
+303	304	source.groovy	string.quoted.double.groovy	variable.other.interpolated.groovy	variable.other.interpolated.groovy
+304	305	source.groovy	string.quoted.double.groovy	variable.other.interpolated.groovy	variable.other.interpolated.groovy
+305	306	source.groovy	string.quoted.double.groovy	variable.other.interpolated.groovy	variable.other.interpolated.groovy
+306	307	source.groovy	string.quoted.double.groovy	variable.other.interpolated.groovy	variable.other.interpolated.groovy
+307	308	source.groovy	string.quoted.double.groovy	variable.other.interpolated.groovy	keyword.other.dereference.groovy
+308	309	source.groovy	string.quoted.double.groovy	variable.other.interpolated.groovy	variable.other.interpolated.groovy
+309	310	source.groovy	string.quoted.double.groovy	variable.other.interpolated.groovy	variable.other.interpolated.groovy
+310	311	source.groovy	string.quoted.double.groovy	variable.other.interpolated.groovy	variable.other.interpolated.groovy
+311	312	source.groovy	string.quoted.double.groovy	variable.other.interpolated.groovy	variable.other.interpolated.groovy
+312	322	source.groovy	string.quoted.double.groovy
+322	323	source.groovy	string.quoted.double.groovy	punctuation.definition.string.end.groovy
+323	324	source.groovy
+325	330	source.groovy
+330	331	source.groovy	keyword.operator.navigation.groovy
+331	336	source.groovy
+336	337	source.groovy
+337	338	source.groovy	meta.closure.parameters.groovy	meta.closure.parameter.groovy
+338	346	source.groovy	meta.closure.parameters.groovy	meta.closure.parameter.groovy	variable.parameter.method.groovy
+346	347	source.groovy	meta.closure.parameters.groovy
+347	348	source.groovy	meta.closure.parameters.groovy	meta.closure.parameter.groovy
+348	352	source.groovy	meta.closure.parameters.groovy	meta.closure.parameter.groovy	variable.parameter.method.groovy
+352	353	source.groovy	meta.closure.parameters.groovy	meta.closure.parameter.groovy
+353	355	source.groovy	keyword.operator.groovy
+356	360	source.groovy
+360	367	source.groovy	support.function.print.groovy
+367	368	source.groovy
+368	369	source.groovy	string.quoted.double.groovy	punctuation.definition.string.begin.groovy
+369	371	source.groovy	string.quoted.double.groovy	variable.other.interpolated.groovy
+371	372	source.groovy	string.quoted.double.groovy	variable.other.interpolated.groovy	variable.other.interpolated.groovy
+372	373	source.groovy	string.quoted.double.groovy	variable.other.interpolated.groovy	variable.other.interpolated.groovy
+373	374	source.groovy	string.quoted.double.groovy	variable.other.interpolated.groovy	variable.other.interpolated.groovy
+374	375	source.groovy	string.quoted.double.groovy	variable.other.interpolated.groovy	variable.other.interpolated.groovy
+375	376	source.groovy	string.quoted.double.groovy	variable.other.interpolated.groovy	variable.other.interpolated.groovy
+376	377	source.groovy	string.quoted.double.groovy	variable.other.interpolated.groovy	variable.other.interpolated.groovy
+377	378	source.groovy	string.quoted.double.groovy	variable.other.interpolated.groovy	variable.other.interpolated.groovy
+378	380	source.groovy	string.quoted.double.groovy
+380	382	source.groovy	string.quoted.double.groovy	source.groovy.embedded.source	punctuation.section.embedded.groovy
+382	397	source.groovy	string.quoted.double.groovy	source.groovy.embedded.source
+397	398	source.groovy	string.quoted.double.groovy	source.groovy.embedded.source	punctuation.section.embedded.groovy
+398	406	source.groovy	string.quoted.double.groovy
+406	407	source.groovy	string.quoted.double.groovy	punctuation.definition.string.end.groovy
+408	409	source.groovy

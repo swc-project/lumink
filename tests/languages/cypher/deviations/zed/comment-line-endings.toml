@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "End a line comment before the newline so the comment style stays on its own line."
+
+[[cases]]
+input = "overview.cypher"
+changes = [
+  "+0 0..54 comment",
+  "-0 0..55 comment",
+]

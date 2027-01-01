@@ -1,0 +1,12 @@
+kind = "limitation"
+reason = "Omit none captures on literal text to avoid storing unstyled ranges between tags and interpolations."
+
+[[cases]]
+input = "overview.pug"
+changes = [
+  "-14 170..175 none",
+  "-18 194..205 none",
+  "-29 338..342 none",
+  "-30 349..354 none",
+  "-34 368..395 none",
+]

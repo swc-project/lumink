@@ -1,0 +1,9 @@
+kind = "upstream-issue"
+reason = "The grammar marks backslash sequences as Kotlin escapes inside triple-quoted strings, where backslashes are literal."
+
+[[cases]]
+input = "overview.kt"
+changes = [
+  "49..51 source.kotlin string.quoted.double.kotlin constant.character.escape.kotlin -> source.kotlin string.quoted.double.kotlin",
+  "64..66 source.kotlin string.quoted.double.kotlin constant.character.escape.kotlin -> source.kotlin string.quoted.double.kotlin",
+]

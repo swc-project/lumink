@@ -1,0 +1,11 @@
+kind = "improvement"
+reason = "Mark the embedded Ruby variable and its braces inside the temperature text."
+
+[[cases]]
+input = "overview.haml"
+changes = [
+  "+64 339..346 embedded",
+  "+65 340..341 punctuation.bracket",
+  "+66 341..345 variable",
+  "+67 345..346 punctuation.bracket",
+]

@@ -1,0 +1,9 @@
+kind = "limitation"
+reason = "The query uses clean to detect patterns in targets and prerequisites. Emitting it would expose a predicate helper alongside each string.regex capture."
+
+[[cases]]
+input = "overview.mk"
+changes = [
+  "-47 270..299 clean",
+  "-50 301..308 clean",
+]

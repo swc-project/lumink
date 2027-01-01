@@ -1,0 +1,10 @@
+kind = "improvement"
+reason = "Keep the space and brackets in the alias capture. The shared grammar captures only CSS and drops the second word."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+74 296..307 variable",
+  "-71 297..300 variable",
+  "-72 297..300 variable",
+]

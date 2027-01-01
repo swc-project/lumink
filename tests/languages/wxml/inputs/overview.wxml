@@ -1,0 +1,12 @@
+<wxs module="clock">
+function pad(n) {
+  return n < 10 ? "0" + n : "" + n;
+}
+module.exports.pad = pad;
+</wxs>
+
+<view id="timer" class="dial {{running ? 'on' : 'off'}}">
+  <text>{{clock.pad(minutes)}}:{{clock.pad(seconds)}}</text>
+  <button wx:if="{{running}}" bindtap="pause">暂停</button>
+  <button wx:else bindtap="start">开始</button>
+</view>

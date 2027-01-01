@@ -1,0 +1,41 @@
+kind = "improvement"
+reason = "Nest SQL inside the dollar-quoted function body so the positional arguments, JSON operators and escape string retain their own scopes."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "102..104 source.sql -> source.sql string.quoted.single.sql source.sql",
+  "104..105 source.sql -> source.sql string.quoted.single.sql source.sql text.variable",
+  "105..106 source.sql constant.numeric.sql -> source.sql string.quoted.single.sql source.sql text.variable",
+  "106..107 source.sql -> source.sql string.quoted.single.sql source.sql",
+  "107..108 source.sql keyword.operator.math.sql -> source.sql string.quoted.single.sql source.sql keyword.operator.sql",
+  "108..110 source.sql keyword.operator.comparison.sql -> source.sql string.quoted.single.sql source.sql keyword.operator.sql",
+  "110..111 source.sql -> source.sql string.quoted.single.sql source.sql",
+  "111..112 source.sql string.quoted.single.sql punctuation.definition.string.begin.sql -> source.sql string.quoted.single.sql source.sql string.quoted.single.sql punctuation.definition.string.begin.sql",
+  "112..121 source.sql string.quoted.single.sql -> source.sql string.quoted.single.sql source.sql string.quoted.single.sql",
+  "121..122 source.sql string.quoted.single.sql punctuation.definition.string.end.sql -> source.sql string.quoted.single.sql source.sql string.quoted.single.sql punctuation.definition.string.end.sql",
+  "122..124 source.sql -> source.sql string.quoted.single.sql source.sql",
+  "124..126 source.sql keyword.operator.concatenator.sql -> source.sql string.quoted.single.sql source.sql keyword.operator.concatenator.sql",
+  "126..127 source.sql -> source.sql string.quoted.single.sql source.sql",
+  "127..128 source.sql -> source.sql string.quoted.single.sql source.sql string.quoted.single.sql",
+  "128..129 source.sql string.quoted.single.sql punctuation.definition.string.begin.sql -> source.sql string.quoted.single.sql source.sql string.quoted.single.sql punctuation.definition.string.begin.sql",
+  "129..131 source.sql string.quoted.single.sql -> source.sql string.quoted.single.sql source.sql string.quoted.single.sql constant.character.escape.sql",
+  "131..132 source.sql string.quoted.single.sql punctuation.definition.string.end.sql -> source.sql string.quoted.single.sql source.sql string.quoted.single.sql punctuation.definition.string.end.sql",
+  "132..133 source.sql -> source.sql string.quoted.single.sql source.sql",
+  "133..135 source.sql keyword.operator.concatenator.sql -> source.sql string.quoted.single.sql source.sql keyword.operator.concatenator.sql",
+  "136..148 source.sql -> source.sql string.quoted.single.sql source.sql",
+  "148..149 source.sql -> source.sql string.quoted.single.sql source.sql text.variable",
+  "149..150 source.sql constant.numeric.sql -> source.sql string.quoted.single.sql source.sql text.variable",
+  "150..151 source.sql -> source.sql string.quoted.single.sql source.sql",
+  "151..152 source.sql -> source.sql string.quoted.single.sql source.sql keyword.operator.sql",
+  "152..154 source.sql keyword.operator.comparison.sql -> source.sql string.quoted.single.sql source.sql keyword.operator.sql",
+  "154..155 source.sql -> source.sql string.quoted.single.sql source.sql",
+  "155..156 source.sql string.quoted.single.sql punctuation.definition.string.begin.sql -> source.sql string.quoted.single.sql source.sql string.quoted.single.sql punctuation.definition.string.begin.sql",
+  "156..170 source.sql string.quoted.single.sql -> source.sql string.quoted.single.sql source.sql string.quoted.single.sql",
+  "170..171 source.sql string.quoted.single.sql punctuation.definition.string.end.sql -> source.sql string.quoted.single.sql source.sql string.quoted.single.sql punctuation.definition.string.end.sql",
+  "171..173 source.sql -> source.sql string.quoted.single.sql source.sql",
+  "174..181 source.sql -> source.sql string.quoted.single.sql punctuation.definition.string.end.sql",
+  "84..91 source.sql -> source.sql string.quoted.single.sql punctuation.definition.string.begin.sql",
+  "92..96 source.sql -> source.sql string.quoted.single.sql source.sql",
+  "96..102 source.sql keyword.other.DML.sql -> source.sql string.quoted.single.sql source.sql keyword.other.DML.sql",
+]

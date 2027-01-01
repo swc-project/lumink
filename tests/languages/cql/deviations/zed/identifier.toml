@@ -1,0 +1,22 @@
+kind = "limitation"
+reason = "The CQL query repeats the variable capture on each table and column name. One capture at the same range gives the same identifier highlighting."
+
+[[cases]]
+input = "overview.cql"
+changes = [
+  "-11 93..100 variable",
+  "-127 427..435 variable",
+  "-129 442..446 variable",
+  "-14 115..123 variable",
+  "-19 133..138 variable",
+  "-30 167..171 variable",
+  "-34 173..180 variable",
+  "-4 63..71 variable",
+  "-42 210..217 variable",
+  "-49 238..246 variable",
+  "-53 248..252 variable",
+  "-55 254..261 variable",
+  "-59 263..271 variable",
+  "-6 78..82 variable",
+  "-61 273..278 variable",
+]

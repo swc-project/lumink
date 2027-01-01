@@ -1,0 +1,8 @@
+kind = "limitation"
+reason = "The scanner keeps the table namespace at the head of a pipeline and omits the overlapping generic variable capture."
+
+[[cases]]
+input = "overview.kql"
+changes = [
+  "-59 233..246 variable",
+]

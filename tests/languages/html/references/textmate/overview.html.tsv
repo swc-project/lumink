@@ -1,0 +1,289 @@
+# {"rootScope":"text.html.basic","source":{"sha256":"56abfbd792c097acf6f6b93537f25f6dda360ac66c7278e786c3ead7a2f179f7","byteLength":909}}
+0	2	text.html.basic	meta.tag.metadata.doctype.html	punctuation.definition.tag.begin.html
+2	9	text.html.basic	meta.tag.metadata.doctype.html	entity.name.tag.html
+9	10	text.html.basic	meta.tag.metadata.doctype.html
+10	14	text.html.basic	meta.tag.metadata.doctype.html	entity.other.attribute-name.html
+14	15	text.html.basic	meta.tag.metadata.doctype.html	punctuation.definition.tag.end.html
+16	17	text.html.basic	meta.tag.structure.html.start.html	punctuation.definition.tag.begin.html
+17	21	text.html.basic	meta.tag.structure.html.start.html	entity.name.tag.html
+21	22	text.html.basic	meta.tag.structure.html.start.html
+22	26	text.html.basic	meta.tag.structure.html.start.html	meta.attribute.lang.html	entity.other.attribute-name.html
+26	27	text.html.basic	meta.tag.structure.html.start.html	meta.attribute.lang.html	punctuation.separator.key-value.html
+27	28	text.html.basic	meta.tag.structure.html.start.html	meta.attribute.lang.html	string.quoted.double.html	punctuation.definition.string.begin.html
+28	30	text.html.basic	meta.tag.structure.html.start.html	meta.attribute.lang.html	string.quoted.double.html
+30	31	text.html.basic	meta.tag.structure.html.start.html	meta.attribute.lang.html	string.quoted.double.html	punctuation.definition.string.end.html
+31	32	text.html.basic	meta.tag.structure.html.start.html	punctuation.definition.tag.end.html
+33	35	text.html.basic
+35	36	text.html.basic	meta.tag.structure.head.start.html	punctuation.definition.tag.begin.html
+36	40	text.html.basic	meta.tag.structure.head.start.html	entity.name.tag.html
+40	41	text.html.basic	meta.tag.structure.head.start.html	punctuation.definition.tag.end.html
+42	46	text.html.basic
+46	47	text.html.basic	meta.tag.metadata.meta.void.html	punctuation.definition.tag.begin.html
+47	51	text.html.basic	meta.tag.metadata.meta.void.html	entity.name.tag.html
+51	52	text.html.basic	meta.tag.metadata.meta.void.html
+52	59	text.html.basic	meta.tag.metadata.meta.void.html	meta.attribute.charset.html	entity.other.attribute-name.html
+59	60	text.html.basic	meta.tag.metadata.meta.void.html	meta.attribute.charset.html	punctuation.separator.key-value.html
+60	65	text.html.basic	meta.tag.metadata.meta.void.html	meta.attribute.charset.html	string.unquoted.html
+65	66	text.html.basic	meta.tag.metadata.meta.void.html	punctuation.definition.tag.end.html
+67	71	text.html.basic
+71	72	text.html.basic	meta.tag.metadata.title.start.html	punctuation.definition.tag.begin.html
+72	77	text.html.basic	meta.tag.metadata.title.start.html	entity.name.tag.html
+77	78	text.html.basic	meta.tag.metadata.title.start.html	punctuation.definition.tag.end.html
+78	86	text.html.basic
+86	87	text.html.basic	constant.character.entity.named.amp.html	punctuation.definition.entity.html
+87	90	text.html.basic	constant.character.entity.named.amp.html
+90	91	text.html.basic	constant.character.entity.named.amp.html	punctuation.definition.entity.html
+91	99	text.html.basic
+99	101	text.html.basic	meta.tag.metadata.title.end.html	punctuation.definition.tag.begin.html
+101	106	text.html.basic	meta.tag.metadata.title.end.html	entity.name.tag.html
+106	107	text.html.basic	meta.tag.metadata.title.end.html	punctuation.definition.tag.end.html
+108	112	text.html.basic	punctuation.whitespace.embedded.leading.html
+112	113	text.html.basic	meta.embedded.block.html	meta.tag.metadata.style.start.html	punctuation.definition.tag.begin.html
+113	118	text.html.basic	meta.embedded.block.html	meta.tag.metadata.style.start.html	entity.name.tag.html
+118	119	text.html.basic	meta.embedded.block.html	meta.tag.metadata.style.start.html	punctuation.definition.tag.end.html
+120	126	text.html.basic	meta.embedded.block.html	source.css
+126	132	text.html.basic	meta.embedded.block.html	source.css	meta.selector.css	entity.name.tag.css
+132	133	text.html.basic	meta.embedded.block.html	source.css
+133	134	text.html.basic	meta.embedded.block.html	source.css	meta.property-list.css	punctuation.section.property-list.begin.bracket.curly.css
+134	135	text.html.basic	meta.embedded.block.html	source.css	meta.property-list.css
+135	140	text.html.basic	meta.embedded.block.html	source.css	meta.property-list.css	meta.property-name.css	support.type.property-name.css
+140	141	text.html.basic	meta.embedded.block.html	source.css	meta.property-list.css	punctuation.separator.key-value.css
+141	142	text.html.basic	meta.embedded.block.html	source.css	meta.property-list.css
+142	146	text.html.basic	meta.embedded.block.html	source.css	meta.property-list.css	meta.property-value.css	support.constant.color.w3c-standard-color-name.css
+146	147	text.html.basic	meta.embedded.block.html	source.css	meta.property-list.css	punctuation.terminator.rule.css
+147	148	text.html.basic	meta.embedded.block.html	source.css	meta.property-list.css
+148	149	text.html.basic	meta.embedded.block.html	source.css	meta.property-list.css	punctuation.section.property-list.end.bracket.curly.css
+150	154	text.html.basic	meta.embedded.block.html	source.css
+154	155	text.html.basic	meta.embedded.block.html	meta.tag.metadata.style.end.html	punctuation.definition.tag.begin.html	source.css-ignored-vscode
+155	156	text.html.basic	meta.embedded.block.html	meta.tag.metadata.style.end.html	punctuation.definition.tag.begin.html
+156	161	text.html.basic	meta.embedded.block.html	meta.tag.metadata.style.end.html	entity.name.tag.html
+161	162	text.html.basic	meta.embedded.block.html	meta.tag.metadata.style.end.html	punctuation.definition.tag.end.html
+163	165	text.html.basic
+165	167	text.html.basic	meta.tag.structure.head.end.html	punctuation.definition.tag.begin.html
+167	171	text.html.basic	meta.tag.structure.head.end.html	entity.name.tag.html
+171	172	text.html.basic	meta.tag.structure.head.end.html	punctuation.definition.tag.end.html
+173	175	text.html.basic
+175	176	text.html.basic	meta.tag.structure.body.start.html	punctuation.definition.tag.begin.html
+176	180	text.html.basic	meta.tag.structure.body.start.html	entity.name.tag.html
+180	181	text.html.basic	meta.tag.structure.body.start.html	punctuation.definition.tag.end.html
+182	186	text.html.basic
+186	187	text.html.basic	meta.tag.structure.form.start.html	punctuation.definition.tag.begin.html
+187	191	text.html.basic	meta.tag.structure.form.start.html	entity.name.tag.html
+191	192	text.html.basic	meta.tag.structure.form.start.html
+192	204	text.html.basic	meta.tag.structure.form.start.html	meta.attribute.autocomplete.html	entity.other.attribute-name.html
+204	205	text.html.basic	meta.tag.structure.form.start.html	meta.attribute.autocomplete.html	punctuation.separator.key-value.html
+205	206	text.html.basic	meta.tag.structure.form.start.html	meta.attribute.autocomplete.html	string.quoted.double.html	punctuation.definition.string.begin.html
+206	209	text.html.basic	meta.tag.structure.form.start.html	meta.attribute.autocomplete.html	string.quoted.double.html
+209	210	text.html.basic	meta.tag.structure.form.start.html	meta.attribute.autocomplete.html	string.quoted.double.html	punctuation.definition.string.end.html
+210	211	text.html.basic	meta.tag.structure.form.start.html	punctuation.definition.tag.end.html
+212	218	text.html.basic
+218	219	text.html.basic	meta.tag.structure.label.start.html	punctuation.definition.tag.begin.html
+219	224	text.html.basic	meta.tag.structure.label.start.html	entity.name.tag.html
+224	225	text.html.basic	meta.tag.structure.label.start.html
+225	228	text.html.basic	meta.tag.structure.label.start.html	meta.attribute.for.html	entity.other.attribute-name.html
+228	229	text.html.basic	meta.tag.structure.label.start.html	meta.attribute.for.html	punctuation.separator.key-value.html
+229	230	text.html.basic	meta.tag.structure.label.start.html	meta.attribute.for.html	string.quoted.double.html	punctuation.definition.string.begin.html
+230	236	text.html.basic	meta.tag.structure.label.start.html	meta.attribute.for.html	string.quoted.double.html
+236	237	text.html.basic	meta.tag.structure.label.start.html	meta.attribute.for.html	string.quoted.double.html	punctuation.definition.string.end.html
+237	238	text.html.basic	meta.tag.structure.label.start.html	punctuation.definition.tag.end.html
+238	259	text.html.basic
+259	261	text.html.basic	meta.tag.structure.label.end.html	punctuation.definition.tag.begin.html
+261	266	text.html.basic	meta.tag.structure.label.end.html	entity.name.tag.html
+266	267	text.html.basic	meta.tag.structure.label.end.html	punctuation.definition.tag.end.html
+268	274	text.html.basic
+274	275	text.html.basic	meta.tag.structure.input.void.html	punctuation.definition.tag.begin.html
+275	280	text.html.basic	meta.tag.structure.input.void.html	entity.name.tag.html
+280	281	text.html.basic	meta.tag.structure.input.void.html
+281	285	text.html.basic	meta.tag.structure.input.void.html	meta.attribute.type.html	entity.other.attribute-name.html
+285	286	text.html.basic	meta.tag.structure.input.void.html	meta.attribute.type.html	punctuation.separator.key-value.html
+286	291	text.html.basic	meta.tag.structure.input.void.html	meta.attribute.type.html	string.unquoted.html
+291	292	text.html.basic	meta.tag.structure.input.void.html
+292	294	text.html.basic	meta.tag.structure.input.void.html	meta.attribute.id.html	entity.other.attribute-name.html
+294	295	text.html.basic	meta.tag.structure.input.void.html	meta.attribute.id.html	punctuation.separator.key-value.html
+295	296	text.html.basic	meta.tag.structure.input.void.html	meta.attribute.id.html	string.quoted.double.html	punctuation.definition.string.begin.html
+296	302	text.html.basic	meta.tag.structure.input.void.html	meta.attribute.id.html	string.quoted.double.html
+302	303	text.html.basic	meta.tag.structure.input.void.html	meta.attribute.id.html	string.quoted.double.html	punctuation.definition.string.end.html
+303	304	text.html.basic	meta.tag.structure.input.void.html
+304	307	text.html.basic	meta.tag.structure.input.void.html	meta.attribute.min.html	entity.other.attribute-name.html
+307	308	text.html.basic	meta.tag.structure.input.void.html	meta.attribute.min.html	punctuation.separator.key-value.html
+308	309	text.html.basic	meta.tag.structure.input.void.html	meta.attribute.min.html	string.quoted.double.html	punctuation.definition.string.begin.html
+309	310	text.html.basic	meta.tag.structure.input.void.html	meta.attribute.min.html	string.quoted.double.html
+310	311	text.html.basic	meta.tag.structure.input.void.html	meta.attribute.min.html	string.quoted.double.html	punctuation.definition.string.end.html
+311	312	text.html.basic	meta.tag.structure.input.void.html
+312	315	text.html.basic	meta.tag.structure.input.void.html	meta.attribute.max.html	entity.other.attribute-name.html
+315	316	text.html.basic	meta.tag.structure.input.void.html	meta.attribute.max.html	punctuation.separator.key-value.html
+316	317	text.html.basic	meta.tag.structure.input.void.html	meta.attribute.max.html	string.quoted.double.html	punctuation.definition.string.begin.html
+317	318	text.html.basic	meta.tag.structure.input.void.html	meta.attribute.max.html	string.quoted.double.html
+318	319	text.html.basic	meta.tag.structure.input.void.html	meta.attribute.max.html	string.quoted.double.html	punctuation.definition.string.end.html
+319	320	text.html.basic	meta.tag.structure.input.void.html
+320	324	text.html.basic	meta.tag.structure.input.void.html	meta.attribute.step.html	entity.other.attribute-name.html
+324	325	text.html.basic	meta.tag.structure.input.void.html	meta.attribute.step.html	punctuation.separator.key-value.html
+325	326	text.html.basic	meta.tag.structure.input.void.html	meta.attribute.step.html	string.quoted.double.html	punctuation.definition.string.begin.html
+326	329	text.html.basic	meta.tag.structure.input.void.html	meta.attribute.step.html	string.quoted.double.html
+329	330	text.html.basic	meta.tag.structure.input.void.html	meta.attribute.step.html	string.quoted.double.html	punctuation.definition.string.end.html
+330	331	text.html.basic	meta.tag.structure.input.void.html
+331	336	text.html.basic	meta.tag.structure.input.void.html	meta.attribute.value.html	entity.other.attribute-name.html
+336	337	text.html.basic	meta.tag.structure.input.void.html	meta.attribute.value.html	punctuation.separator.key-value.html
+337	338	text.html.basic	meta.tag.structure.input.void.html	meta.attribute.value.html	string.quoted.double.html	punctuation.definition.string.begin.html
+338	341	text.html.basic	meta.tag.structure.input.void.html	meta.attribute.value.html	string.quoted.double.html
+341	342	text.html.basic	meta.tag.structure.input.void.html	meta.attribute.value.html	string.quoted.double.html	punctuation.definition.string.end.html
+342	343	text.html.basic	meta.tag.structure.input.void.html	punctuation.definition.tag.end.html
+344	350	text.html.basic
+350	351	text.html.basic	meta.tag.structure.output.start.html	punctuation.definition.tag.begin.html
+351	357	text.html.basic	meta.tag.structure.output.start.html	entity.name.tag.html
+357	358	text.html.basic	meta.tag.structure.output.start.html
+358	361	text.html.basic	meta.tag.structure.output.start.html	meta.attribute.for.html	entity.other.attribute-name.html
+361	362	text.html.basic	meta.tag.structure.output.start.html	meta.attribute.for.html	punctuation.separator.key-value.html
+362	363	text.html.basic	meta.tag.structure.output.start.html	meta.attribute.for.html	string.quoted.double.html	punctuation.definition.string.begin.html
+363	369	text.html.basic	meta.tag.structure.output.start.html	meta.attribute.for.html	string.quoted.double.html
+369	370	text.html.basic	meta.tag.structure.output.start.html	meta.attribute.for.html	string.quoted.double.html	punctuation.definition.string.end.html
+370	371	text.html.basic	meta.tag.structure.output.start.html	punctuation.definition.tag.end.html
+371	374	text.html.basic
+374	376	text.html.basic	meta.tag.structure.output.end.html	punctuation.definition.tag.begin.html
+376	382	text.html.basic	meta.tag.structure.output.end.html	entity.name.tag.html
+382	383	text.html.basic	meta.tag.structure.output.end.html	punctuation.definition.tag.end.html
+383	384	text.html.basic	constant.character.entity.named.nbsp.html	punctuation.definition.entity.html
+384	388	text.html.basic	constant.character.entity.named.nbsp.html
+388	389	text.html.basic	constant.character.entity.named.nbsp.html	punctuation.definition.entity.html
+389	390	text.html.basic
+391	397	text.html.basic
+397	398	text.html.basic	meta.tag.structure.button.start.html	punctuation.definition.tag.begin.html
+398	404	text.html.basic	meta.tag.structure.button.start.html	entity.name.tag.html
+404	405	text.html.basic	meta.tag.structure.button.start.html
+405	409	text.html.basic	meta.tag.structure.button.start.html	meta.attribute.type.html	entity.other.attribute-name.html
+409	410	text.html.basic	meta.tag.structure.button.start.html	meta.attribute.type.html	punctuation.separator.key-value.html
+410	411	text.html.basic	meta.tag.structure.button.start.html	meta.attribute.type.html	string.quoted.double.html	punctuation.definition.string.begin.html
+411	416	text.html.basic	meta.tag.structure.button.start.html	meta.attribute.type.html	string.quoted.double.html
+416	417	text.html.basic	meta.tag.structure.button.start.html	meta.attribute.type.html	string.quoted.double.html	punctuation.definition.string.end.html
+417	418	text.html.basic	meta.tag.structure.button.start.html	punctuation.definition.tag.end.html
+418	432	text.html.basic
+432	434	text.html.basic	meta.tag.structure.button.end.html	punctuation.definition.tag.begin.html
+434	440	text.html.basic	meta.tag.structure.button.end.html	entity.name.tag.html
+440	441	text.html.basic	meta.tag.structure.button.end.html	punctuation.definition.tag.end.html
+442	446	text.html.basic
+446	448	text.html.basic	meta.tag.structure.form.end.html	punctuation.definition.tag.begin.html
+448	452	text.html.basic	meta.tag.structure.form.end.html	entity.name.tag.html
+452	453	text.html.basic	meta.tag.structure.form.end.html	punctuation.definition.tag.end.html
+454	458	text.html.basic
+458	462	text.html.basic	comment.block.html	punctuation.definition.comment.html
+462	519	text.html.basic	comment.block.html
+519	522	text.html.basic	comment.block.html	punctuation.definition.comment.html
+523	527	text.html.basic	punctuation.whitespace.embedded.leading.html
+527	528	text.html.basic	meta.embedded.block.html	meta.tag.metadata.script.start.html	punctuation.definition.tag.begin.html
+528	534	text.html.basic	meta.embedded.block.html	meta.tag.metadata.script.start.html	entity.name.tag.html
+534	535	text.html.basic	meta.embedded.block.html	meta.tag.metadata.script.start.html	punctuation.definition.tag.end.html
+536	542	text.html.basic	meta.embedded.block.html	source.js
+542	547	text.html.basic	meta.embedded.block.html	source.js	meta.var.expr.js	storage.type.js
+547	548	text.html.basic	meta.embedded.block.html	source.js	meta.var.expr.js
+548	554	text.html.basic	meta.embedded.block.html	source.js	meta.var.expr.js	meta.var-single-variable.expr.js	meta.definition.variable.js	variable.other.constant.js
+554	555	text.html.basic	meta.embedded.block.html	source.js	meta.var.expr.js	meta.var-single-variable.expr.js
+555	556	text.html.basic	meta.embedded.block.html	source.js	meta.var.expr.js	keyword.operator.assignment.js
+556	557	text.html.basic	meta.embedded.block.html	source.js	meta.var.expr.js
+557	565	text.html.basic	meta.embedded.block.html	source.js	meta.var.expr.js	meta.function-call.js	variable.other.object.js
+565	566	text.html.basic	meta.embedded.block.html	source.js	meta.var.expr.js	meta.function-call.js	punctuation.accessor.js
+566	579	text.html.basic	meta.embedded.block.html	source.js	meta.var.expr.js	meta.function-call.js	entity.name.function.js
+579	580	text.html.basic	meta.embedded.block.html	source.js	meta.var.expr.js	meta.brace.round.js
+580	581	text.html.basic	meta.embedded.block.html	source.js	meta.var.expr.js	string.quoted.single.js	punctuation.definition.string.begin.js
+581	588	text.html.basic	meta.embedded.block.html	source.js	meta.var.expr.js	string.quoted.single.js
+588	589	text.html.basic	meta.embedded.block.html	source.js	meta.var.expr.js	string.quoted.single.js	punctuation.definition.string.end.js
+589	590	text.html.basic	meta.embedded.block.html	source.js	meta.var.expr.js	meta.brace.round.js
+590	591	text.html.basic	meta.embedded.block.html	source.js	punctuation.terminator.statement.js
+592	598	text.html.basic	meta.embedded.block.html	source.js
+598	604	text.html.basic	meta.embedded.block.html	source.js	variable.other.object.js
+604	605	text.html.basic	meta.embedded.block.html	source.js	punctuation.accessor.js
+605	612	text.html.basic	meta.embedded.block.html	source.js	entity.name.function.js
+612	613	text.html.basic	meta.embedded.block.html	source.js
+613	614	text.html.basic	meta.embedded.block.html	source.js	keyword.operator.assignment.js
+614	615	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js
+615	616	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.parameters.js	punctuation.definition.parameters.begin.js
+616	617	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.parameters.js	punctuation.definition.parameters.end.js
+617	618	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js
+618	620	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	storage.type.function.arrow.js
+620	621	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js
+621	622	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	punctuation.definition.block.js
+623	631	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js
+631	637	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	meta.function-call.js	variable.other.object.js
+637	638	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	meta.function-call.js	punctuation.accessor.js
+638	650	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	meta.function-call.js	entity.name.function.js
+650	651	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	meta.brace.round.js
+651	652	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	string.quoted.single.js	punctuation.definition.string.begin.js
+652	666	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	string.quoted.single.js
+666	667	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	string.quoted.single.js	punctuation.definition.string.end.js
+667	668	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	punctuation.separator.comma.js
+668	669	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js
+669	670	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	string.template.js	punctuation.definition.string.template.begin.js
+670	672	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	string.template.js	meta.template.expression.js	punctuation.definition.template-expression.begin.js
+672	678	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	string.template.js	meta.template.expression.js	meta.embedded.line.js	variable.other.object.js
+678	679	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	string.template.js	meta.template.expression.js	meta.embedded.line.js	punctuation.accessor.js
+679	684	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	string.template.js	meta.template.expression.js	meta.embedded.line.js	variable.other.property.js
+684	685	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	string.template.js	meta.template.expression.js	punctuation.definition.template-expression.end.js
+685	687	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	string.template.js
+687	688	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	string.template.js	punctuation.definition.string.template.end.js
+688	689	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	meta.brace.round.js
+689	690	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	punctuation.terminator.statement.js
+691	699	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js
+699	707	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	meta.function-call.js	variable.other.object.js
+707	708	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	meta.function-call.js	punctuation.accessor.js
+708	721	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	meta.function-call.js	entity.name.function.js
+721	722	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	meta.brace.round.js
+722	723	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	string.quoted.single.js	punctuation.definition.string.begin.js
+723	729	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	string.quoted.single.js
+729	730	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	string.quoted.single.js	punctuation.definition.string.end.js
+730	731	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	meta.brace.round.js
+731	732	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	punctuation.accessor.js
+732	737	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	variable.other.property.js
+737	738	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js
+738	739	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	keyword.operator.assignment.js
+739	740	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js
+740	746	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	variable.other.object.js
+746	747	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	punctuation.accessor.js
+747	752	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	variable.other.property.js
+752	753	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	punctuation.terminator.statement.js
+754	760	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js
+760	761	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	punctuation.definition.block.js
+761	762	text.html.basic	meta.embedded.block.html	source.js	punctuation.terminator.statement.js
+763	769	text.html.basic	meta.embedded.block.html	source.js
+769	777	text.html.basic	meta.embedded.block.html	source.js	meta.function-call.js	variable.other.object.js
+777	778	text.html.basic	meta.embedded.block.html	source.js	meta.function-call.js	punctuation.accessor.js
+778	791	text.html.basic	meta.embedded.block.html	source.js	meta.function-call.js	entity.name.function.js
+791	792	text.html.basic	meta.embedded.block.html	source.js	meta.brace.round.js
+792	793	text.html.basic	meta.embedded.block.html	source.js	string.quoted.single.js	punctuation.definition.string.begin.js
+793	797	text.html.basic	meta.embedded.block.html	source.js	string.quoted.single.js
+797	798	text.html.basic	meta.embedded.block.html	source.js	string.quoted.single.js	punctuation.definition.string.end.js
+798	799	text.html.basic	meta.embedded.block.html	source.js	meta.brace.round.js
+799	800	text.html.basic	meta.embedded.block.html	source.js	punctuation.accessor.js
+800	807	text.html.basic	meta.embedded.block.html	source.js	entity.name.function.js
+807	808	text.html.basic	meta.embedded.block.html	source.js
+808	809	text.html.basic	meta.embedded.block.html	source.js	keyword.operator.assignment.js
+809	810	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js
+810	811	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.parameters.js	punctuation.definition.parameters.begin.js
+811	812	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.parameters.js	punctuation.definition.parameters.end.js
+812	813	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js
+813	815	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	storage.type.function.arrow.js
+815	816	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js
+816	817	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	punctuation.definition.block.js
+818	826	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js
+826	832	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	meta.function-call.js	variable.other.object.js
+832	833	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	meta.function-call.js	punctuation.accessor.js
+833	848	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	meta.function-call.js	entity.name.function.js
+848	849	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	meta.brace.round.js
+849	850	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	string.quoted.single.js	punctuation.definition.string.begin.js
+850	864	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	string.quoted.single.js
+864	865	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	string.quoted.single.js	punctuation.definition.string.end.js
+865	866	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	meta.brace.round.js
+866	867	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	punctuation.terminator.statement.js
+868	874	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js
+874	875	text.html.basic	meta.embedded.block.html	source.js	meta.arrow.js	meta.block.js	punctuation.definition.block.js
+875	876	text.html.basic	meta.embedded.block.html	source.js	punctuation.terminator.statement.js
+877	881	text.html.basic	meta.embedded.block.html	source.js
+881	882	text.html.basic	meta.embedded.block.html	meta.tag.metadata.script.end.html	punctuation.definition.tag.begin.html	source.js-ignored-vscode
+882	883	text.html.basic	meta.embedded.block.html	meta.tag.metadata.script.end.html	punctuation.definition.tag.begin.html
+883	889	text.html.basic	meta.embedded.block.html	meta.tag.metadata.script.end.html	entity.name.tag.html
+889	890	text.html.basic	meta.embedded.block.html	meta.tag.metadata.script.end.html	punctuation.definition.tag.end.html
+891	893	text.html.basic
+893	895	text.html.basic	meta.tag.structure.body.end.html	punctuation.definition.tag.begin.html
+895	899	text.html.basic	meta.tag.structure.body.end.html	entity.name.tag.html
+899	900	text.html.basic	meta.tag.structure.body.end.html	punctuation.definition.tag.end.html
+901	903	text.html.basic	meta.tag.structure.html.end.html	punctuation.definition.tag.begin.html
+903	907	text.html.basic	meta.tag.structure.html.end.html	entity.name.tag.html
+907	908	text.html.basic	meta.tag.structure.html.end.html	punctuation.definition.tag.end.html

@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Highlight texture as a sampling builtin alongside the legacy texture2D family listed by the grammar."
+
+[[cases]]
+input = "overview.glsl"
+changes = [
+  "259..266 source.glsl -> source.glsl support.function.glsl",
+]

@@ -1,0 +1,10 @@
+kind = "limitation"
+reason = "The query matches both the enclosing type or operator and its child. Repeating the same role at identical offsets adds no styling."
+
+[[cases]]
+input = "overview.surql"
+changes = [
+  "-18 140..148 type",
+  "-23 169..170 operator",
+  "-77 420..421 operator",
+]

@@ -10,6 +10,7 @@ autotests = false
 doctest = false
 
 [dev-dependencies]
+lumink-test-support.workspace = true
 lumink-core = { workspace = true, features = ["serde"] }
 lumink-language-dart.workspace = true
 lumink-language-go.workspace = true
@@ -23,7 +24,7 @@ lumink-language-toml.workspace = true
 lumink-language-json.workspace = true
 lumink-language-typescript.workspace = true
 lumink-language-yaml.workspace = true
-lumink-scanners = { workspace = true, features = ["stylesheet"] }
+lumink-scanners = { workspace = true, features = ["all"] }
 lumink-theme-compiler = { workspace = true, features = ["source"] }
 serde_json = { workspace = true, features = ["preserve_order"] }
 lumink-themes.workspace = true

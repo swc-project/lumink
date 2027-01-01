@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Limit the variable capture to the collection name so it does not cover the brackets and the separate variable used as the index."
+
+[[cases]]
+input = "overview.twig"
+changes = [
+  "+23 99..104 variable",
+  "-23 99..115 variable",
+]

@@ -1,0 +1,9 @@
+kind = "limitation"
+reason = "The option scanner uses shell-qualified scope names throughout a command to avoid a separate rule for unqualified option text."
+
+[[cases]]
+input = "overview.ksh"
+changes = [
+  "249..250 source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.statement.command.shell string.unquoted.argument constant.other.option -> source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.statement.command.shell string.unquoted.argument.shell constant.other.option.shell",
+  "252..253 source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.statement.command.shell string.unquoted.argument constant.other.option -> source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.statement.command.shell string.unquoted.argument.shell constant.other.option.shell",
+]

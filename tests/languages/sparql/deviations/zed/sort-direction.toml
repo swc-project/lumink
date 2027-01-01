@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Highlight DESC alongside ORDER BY to make the sort direction visible."
+
+[[cases]]
+input = "overview.rq"
+changes = [
+  "+78 579..583 keyword",
+]

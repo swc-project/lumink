@@ -1,0 +1,12 @@
+kind = "improvement"
+reason = "The raw prefix belongs to the pattern. Triple quotes enclose a single multiline value, including the lines that the SQL query treats as an identifier."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+53 224..258 string",
+  "-43 162..163 variable",
+  "-61 224..226 string",
+  "-62 226..256 variable",
+  "-63 226..256 variable",
+]

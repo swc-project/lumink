@@ -1,0 +1,16 @@
+{# A disconnected probe reports null. Zero is a valid reading. #}
+{% macro gauge(probe, limit=28.5) -%}
+  <dt>{{ probe.label|e }}</dt>
+  {% if probe.value is number %}
+    <dd class="{{ 'hot' if probe.value > limit else 'normal' }}">
+      {{ "%.1f\u00b0C"|format(probe.value) }}
+    </dd>
+  {% else %}
+    <dd>— Offline</dd>
+  {% endif %}
+{%- endmacro %}
+
+<dl>
+  {{ gauge(greenhouse.air) }}
+  {{ gauge(greenhouse.soil, limit=23) }}
+</dl>

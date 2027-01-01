@@ -1,0 +1,8 @@
+kind = "upstream-issue"
+reason = "The query matches constexpr both by spelling and as a type qualifier, producing two identical keyword captures."
+
+[[cases]]
+input = "overview.cpp"
+changes = [
+  "-10 127..136 keyword",
+]

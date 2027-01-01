@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Keep the function capture on Regex without exposing the private _function predicate used to recognize the pattern string."
+
+[[cases]]
+input = "overview.kt"
+changes = [
+  "-9 39..44 _function",
+]

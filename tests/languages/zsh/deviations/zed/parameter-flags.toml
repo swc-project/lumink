@@ -1,0 +1,23 @@
+kind = "improvement"
+reason = "Recognize Zsh flag lists so the split, sort and join expansions keep their delimiters and parameter captures."
+
+[[cases]]
+input = "overview.zsh"
+changes = [
+  "+18 125..136 embedded",
+  "+19 125..136 embedded",
+  "+20 125..127 punctuation.special",
+  "+21 127..128 operator",
+  "+22 133..134 operator",
+  "+23 134..135 variable",
+  "+25 135..136 punctuation.special",
+  "+44 180..196 embedded",
+  "+45 180..196 embedded",
+  "+46 180..182 punctuation.special",
+  "+47 182..183 operator",
+  "+48 190..191 operator",
+  "+49 191..195 variable",
+  "+51 195..196 punctuation.special",
+  "-18 127..135 string",
+  "-38 182..195 string",
+]

@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Mark IMMUTABLE and STRICT as PostgreSQL function attributes so they stand out from the language name."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "64..73 source.sql -> source.sql keyword.other.sql",
+  "74..80 source.sql -> source.sql keyword.other.sql",
+]

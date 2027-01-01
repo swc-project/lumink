@@ -1,0 +1,10 @@
+kind = "improvement"
+reason = "Mark LATERAL and the FLATTEN table function, and distinguish the named argument arrow from a comparison."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "357..364 source.sql -> source.sql keyword.other.sql",
+  "365..372 source.sql -> source.sql support.function.rowset.sql",
+  "379..381 source.sql keyword.operator.comparison.sql -> source.sql keyword.operator.sql",
+]

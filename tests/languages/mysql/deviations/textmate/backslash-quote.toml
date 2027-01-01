@@ -1,0 +1,18 @@
+kind = "improvement"
+reason = "Mark the backslash and apostrophe as an escape. This keeps Or in the tap name and the following CALL outside the string."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "388..389 source.sql string.quoted.single.sql -> source.sql string.quoted.single.sql constant.character.escape.sql",
+  "389..390 source.sql string.quoted.single.sql punctuation.definition.string.end.sql -> source.sql string.quoted.single.sql constant.character.escape.sql",
+  "390..392 source.sql keyword.other.DML.sql -> source.sql string.quoted.single.sql",
+  "392..393 source.sql string.quoted.single.sql punctuation.definition.string.begin.sql -> source.sql string.quoted.single.sql punctuation.definition.string.end.sql",
+  "393..394 source.sql string.quoted.single.sql -> source.sql",
+  "395..399 source.sql string.quoted.single.sql -> source.sql keyword.other.sql",
+  "399..407 source.sql string.quoted.single.sql -> source.sql",
+  "407..411 source.sql string.quoted.single.sql -> source.sql text.variable",
+  "411..413 source.sql string.quoted.single.sql -> source.sql",
+  "413..416 source.sql string.quoted.single.sql -> source.sql constant.numeric.sql",
+  "416..418 source.sql string.quoted.single.sql -> source.sql",
+]

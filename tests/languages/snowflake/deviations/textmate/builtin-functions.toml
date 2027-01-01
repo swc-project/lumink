@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Give PARSE_JSON and IFF their JSON and logical function scopes so they stand out as Snowflake built-ins."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "291..294 source.sql -> source.sql support.function.logical.sql",
+  "96..106 source.sql -> source.sql support.function.json.sql",
+]

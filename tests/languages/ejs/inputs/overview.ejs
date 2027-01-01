@@ -1,0 +1,13 @@
+<%# Skip the tuning tone at the start of each tape. %>
+<%
+  const start = tape.cue ?? 3;
+  const end = Math.min(start + 20, tape.duration);
+-%>
+<figure>
+  <figcaption><%= tape.title || 'Étude' %></figcaption>
+  <% if (end > start) { %>
+    <audio controls src="<%= tape.url %>#t=<%= start %>,<%= end %>"></audio>
+  <% } else { %>
+    <em>No preview</em>
+  <% } %>
+</figure>

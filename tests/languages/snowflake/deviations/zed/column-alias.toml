@@ -1,0 +1,11 @@
+kind = "limitation"
+reason = "Zed captures the same column alias twice as a variable. Emitting it once preserves its range and avoids a redundant capture."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "-22 195..203 variable",
+  "-31 243..250 variable",
+  "-41 281..287 variable",
+  "-60 338..345 variable",
+]

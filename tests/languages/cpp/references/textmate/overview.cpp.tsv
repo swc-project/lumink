@@ -1,0 +1,226 @@
+# {"rootScope":"source.cpp","source":{"sha256":"200774680d4e990e6e2193a3fb1b55973b9e1d756f3e2dde2ce46be5bd675302","byteLength":740}}
+0	1	source.cpp	meta.preprocessor.include.cpp	keyword.control.directive.include.cpp	punctuation.definition.directive.cpp
+1	8	source.cpp	meta.preprocessor.include.cpp	keyword.control.directive.include.cpp
+8	9	source.cpp	meta.preprocessor.include.cpp
+9	10	source.cpp	meta.preprocessor.include.cpp	string.quoted.other.lt-gt.include.cpp	punctuation.definition.string.begin.cpp
+10	21	source.cpp	meta.preprocessor.include.cpp	string.quoted.other.lt-gt.include.cpp
+21	22	source.cpp	meta.preprocessor.include.cpp	string.quoted.other.lt-gt.include.cpp	punctuation.definition.string.end.cpp
+24	33	source.cpp	meta.block.namespace.cpp	meta.head.namespace.cpp	keyword.other.namespace.definition.cpp	storage.type.namespace.definition.cpp
+33	34	source.cpp	meta.block.namespace.cpp	meta.head.namespace.cpp
+34	41	source.cpp	meta.block.namespace.cpp	meta.head.namespace.cpp	entity.name.namespace.cpp
+41	42	source.cpp	meta.block.namespace.cpp	meta.head.namespace.cpp
+42	43	source.cpp	meta.block.namespace.cpp	meta.head.namespace.cpp	punctuation.section.block.begin.bracket.curly.namespace.cpp
+44	46	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	comment.line.double-slash.cpp	punctuation.definition.comment.cpp
+46	112	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	comment.line.double-slash.cpp
+113	115	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	support.other.attribute.cpp	punctuation.section.attribute.begin.cpp
+115	124	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	support.other.attribute.cpp	entity.other.attribute.nodiscard.cpp
+124	126	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	support.other.attribute.cpp	punctuation.section.attribute.end.cpp
+127	136	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	storage.modifier.constexpr.cpp
+136	137	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp
+137	141	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.qualified-type.cpp	storage.type.primitive.cpp	storage.type.built-in.primitive.cpp
+141	142	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp
+142	150	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp	entity.name.function.definition.cpp
+150	151	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp	punctuation.section.parameters.begin.bracket.round.cpp
+151	154	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp	meta.function.definition.parameters	meta.parameter.cpp	entity.name.scope-resolution.parameter.cpp
+154	156	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp	meta.function.definition.parameters	meta.parameter.cpp	punctuation.separator.namespace.access.cpp	punctuation.separator.scope-resolution.parameter.cpp
+156	167	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp	meta.function.definition.parameters	meta.parameter.cpp	entity.name.type.parameter.cpp
+167	168	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp	meta.function.definition.parameters	meta.parameter.cpp
+168	172	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp	meta.function.definition.parameters	meta.parameter.cpp	variable.parameter.cpp
+172	173	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp	punctuation.section.parameters.end.bracket.round.cpp
+173	174	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp
+174	182	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp	storage.modifier.specifier.functional.post-parameters.noexcept.cpp
+182	183	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp
+183	184	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp	punctuation.section.block.begin.bracket.curly.function.definition.cpp
+185	189	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.assignment.cpp
+189	194	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.assignment.cpp	storage.modifier.specifier.const.cpp
+194	195	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.assignment.cpp
+195	199	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.assignment.cpp	meta.qualified-type.cpp	storage.type.primitive.cpp	storage.type.built-in.primitive.cpp
+199	200	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.assignment.cpp
+200	203	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.assignment.cpp	meta.assignment.cpp	variable.lower-case.cpp	variable.other.assignment.cpp
+203	204	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.assignment.cpp
+204	205	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.assignment.cpp	meta.assignment.cpp	keyword.operator.assignment.cpp
+205	206	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.assignment.cpp
+206	210	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.assignment.cpp	variable.lower-case.cpp	variable.other.object.access.path.cpp
+210	211	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.assignment.cpp	punctuation.separator.dot-access.cpp
+211	223	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.assignment.cpp	entity.name.function.member.cpp
+223	224	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.assignment.cpp	punctuation.section.arguments.begin.bracket.round.function.member.cpp
+224	225	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.assignment.cpp	string.quoted.double.raw.cpp	punctuation.definition.string.begin.cpp	meta.encoding.cpp
+225	227	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.assignment.cpp	string.quoted.double.raw.cpp	punctuation.definition.string.begin.cpp
+227	229	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.assignment.cpp	string.quoted.double.raw.cpp
+229	231	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.assignment.cpp	string.quoted.double.raw.cpp	punctuation.definition.string.end.cpp
+231	232	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.assignment.cpp	punctuation.section.arguments.end.bracket.round.function.member.cpp
+232	233	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	punctuation.terminator.statement.cpp
+234	238	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp
+238	244	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	keyword.control.return.cpp
+244	245	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp
+245	248	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	variable.lower-case.cpp	variable.other.unknown.pos.cpp
+248	249	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp
+249	251	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	keyword.operator.comparison.cpp
+251	252	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp
+252	255	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	entity.name.scope-resolution.cpp
+255	257	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	punctuation.separator.namespace.access.cpp	punctuation.separator.scope-resolution.cpp
+257	268	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	entity.name.scope-resolution.cpp
+268	270	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	punctuation.separator.namespace.access.cpp	punctuation.separator.scope-resolution.cpp
+270	274	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	variable.lower-case.cpp	variable.other.unknown.npos.cpp
+274	275	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp
+275	276	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	keyword.operator.ternary.cpp
+276	277	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp
+277	281	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	variable.lower-case.cpp	variable.other.unknown.path.cpp
+281	282	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp
+282	283	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	keyword.operator.ternary.cpp
+283	284	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp
+284	288	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	variable.lower-case.cpp	variable.other.object.access.path.cpp
+288	289	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	punctuation.separator.dot-access.cpp
+289	295	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	entity.name.function.member.cpp
+295	296	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	punctuation.section.arguments.begin.bracket.round.function.member.cpp
+296	299	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	variable.lower-case.cpp	variable.other.unknown.pos.cpp
+299	300	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp
+300	301	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	keyword.operator.arithmetic.cpp
+301	302	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp
+302	303	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	constant.numeric.decimal.cpp
+303	304	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	punctuation.section.arguments.end.bracket.round.function.member.cpp
+304	305	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	punctuation.terminator.statement.cpp
+306	307	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	punctuation.section.block.end.bracket.curly.function.definition.cpp
+309	313	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.qualified-type.cpp	storage.type.primitive.cpp	storage.type.built-in.primitive.cpp
+313	314	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp
+314	319	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp	entity.name.function.definition.cpp
+319	320	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp	punctuation.section.parameters.begin.bracket.round.cpp
+320	323	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp	meta.function.definition.parameters	meta.parameter.cpp	entity.name.scope-resolution.parameter.cpp
+323	325	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp	meta.function.definition.parameters	meta.parameter.cpp	punctuation.separator.namespace.access.cpp	punctuation.separator.scope-resolution.parameter.cpp
+325	336	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp	meta.function.definition.parameters	meta.parameter.cpp	entity.name.type.parameter.cpp
+336	337	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp	meta.function.definition.parameters	meta.parameter.cpp
+337	341	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp	meta.function.definition.parameters	meta.parameter.cpp	variable.parameter.cpp
+341	342	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp	punctuation.section.parameters.end.bracket.round.cpp
+342	343	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp
+343	345	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp	punctuation.definition.function.return-type.cpp
+345	346	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp
+346	349	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp	meta.qualified-type.cpp	entity.name.scope-resolution.cpp
+349	351	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp	meta.qualified-type.cpp	punctuation.separator.namespace.access.cpp	punctuation.separator.scope-resolution.cpp
+351	362	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp	meta.qualified-type.cpp	entity.name.type.cpp
+362	363	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp
+363	364	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp	punctuation.section.block.begin.bracket.curly.function.definition.cpp
+365	369	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.assignment.cpp
+369	374	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.assignment.cpp	storage.modifier.specifier.const.cpp
+374	375	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.assignment.cpp
+375	379	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.assignment.cpp	meta.qualified-type.cpp	storage.type.primitive.cpp	storage.type.built-in.primitive.cpp
+379	380	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.assignment.cpp
+380	384	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.assignment.cpp	meta.assignment.cpp	variable.lower-case.cpp	variable.other.assignment.cpp
+384	385	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.assignment.cpp
+385	386	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.assignment.cpp	meta.assignment.cpp	keyword.operator.assignment.cpp
+386	387	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.assignment.cpp
+387	395	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.assignment.cpp	entity.name.function.call.cpp
+395	396	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.assignment.cpp	punctuation.section.arguments.begin.bracket.round.function.call.cpp
+396	400	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.assignment.cpp	variable.lower-case.cpp	variable.other.unknown.path.cpp
+400	401	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.assignment.cpp	punctuation.section.arguments.end.bracket.round.function.call.cpp
+401	402	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	punctuation.terminator.statement.cpp
+403	407	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp
+407	413	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	keyword.control.return.cpp
+413	414	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp
+414	418	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	variable.lower-case.cpp	variable.other.object.access.name.cpp
+418	419	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	punctuation.separator.dot-access.cpp
+419	425	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	entity.name.function.member.cpp
+425	426	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	punctuation.section.arguments.begin.bracket.round.function.member.cpp
+426	427	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	constant.numeric.decimal.cpp
+427	428	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	punctuation.separator.delimiter.comma.cpp
+428	429	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp
+429	433	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	variable.lower-case.cpp	variable.other.object.access.name.cpp
+433	434	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	punctuation.separator.dot-access.cpp
+434	439	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	entity.name.function.member.cpp
+439	440	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	punctuation.section.arguments.begin.bracket.round.function.member.cpp
+440	441	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	string.quoted.single.cpp	punctuation.definition.string.begin.cpp
+441	442	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	string.quoted.single.cpp
+442	443	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	string.quoted.single.cpp	punctuation.definition.string.end.cpp
+443	444	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	punctuation.section.arguments.end.bracket.round.function.member.cpp
+444	445	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	punctuation.section.arguments.end.bracket.round.function.member.cpp
+445	446	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	punctuation.terminator.statement.cpp
+447	448	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	punctuation.section.block.end.bracket.curly.function.definition.cpp
+450	458	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	storage.type.template.cpp
+458	459	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	punctuation.section.angle-brackets.begin.template.definition.cpp
+459	467	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.template.definition.cpp	storage.type.template.argument.typename.cpp
+467	468	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.template.definition.cpp
+468	472	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.template.definition.cpp	entity.name.type.template.cpp
+472	473	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	punctuation.section.angle-brackets.end.template.definition.cpp
+474	478	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.qualified-type.cpp	storage.type.primitive.cpp	storage.type.built-in.primitive.cpp
+478	479	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp
+479	484	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp	entity.name.function.definition.cpp
+484	485	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp	punctuation.section.parameters.begin.bracket.round.cpp
+485	488	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp	meta.function.definition.parameters	meta.parameter.cpp	entity.name.scope-resolution.parameter.cpp
+488	490	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp	meta.function.definition.parameters	meta.parameter.cpp	punctuation.separator.namespace.access.cpp	punctuation.separator.scope-resolution.parameter.cpp
+490	501	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp	meta.function.definition.parameters	meta.parameter.cpp	entity.name.type.parameter.cpp
+501	502	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp	meta.function.definition.parameters	meta.parameter.cpp
+502	506	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp	meta.function.definition.parameters	meta.parameter.cpp	variable.parameter.cpp
+506	507	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp	meta.function.definition.parameters	meta.parameter.cpp	punctuation.separator.delimiter.comma.cpp
+507	508	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp	meta.function.definition.parameters	meta.parameter.cpp
+508	512	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp	meta.function.definition.parameters	meta.parameter.cpp	entity.name.type.parameter.cpp
+512	513	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp	meta.function.definition.parameters	meta.parameter.cpp
+513	517	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp	meta.function.definition.parameters	meta.parameter.cpp	variable.parameter.cpp
+517	518	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp	punctuation.section.parameters.end.bracket.round.cpp
+518	519	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp
+519	520	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.head.function.definition.cpp	punctuation.section.block.begin.bracket.curly.function.definition.cpp
+521	525	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp
+525	527	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	keyword.control.if.cpp
+527	528	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp
+528	529	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.parens.cpp	punctuation.section.parens.begin.bracket.round.cpp
+529	534	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.parens.cpp	storage.modifier.specifier.const.cpp
+534	535	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.parens.cpp
+535	539	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.parens.cpp	storage.type.primitive.cpp	storage.type.built-in.primitive.cpp
+539	540	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.parens.cpp
+540	544	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.parens.cpp	variable.lower-case.cpp	variable.other.unknown.name.cpp
+544	545	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.parens.cpp
+545	546	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.parens.cpp	keyword.operator.assignment.cpp
+546	547	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.parens.cpp
+547	555	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.parens.cpp	entity.name.function.call.cpp
+555	556	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.parens.cpp	punctuation.section.arguments.begin.bracket.round.function.call.cpp
+556	560	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.parens.cpp	variable.lower-case.cpp	variable.other.unknown.path.cpp
+560	561	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.parens.cpp	punctuation.section.arguments.end.bracket.round.function.call.cpp
+561	562	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.parens.cpp	punctuation.terminator.statement.cpp
+562	563	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.parens.cpp
+563	564	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.parens.cpp	keyword.operator.logical.cpp
+564	568	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.parens.cpp	variable.lower-case.cpp	variable.other.object.access.name.cpp
+568	569	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.parens.cpp	punctuation.separator.dot-access.cpp
+569	574	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.parens.cpp	entity.name.function.member.cpp
+574	575	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.parens.cpp	punctuation.section.arguments.begin.bracket.round.function.member.cpp
+575	576	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.parens.cpp	punctuation.section.arguments.end.bracket.round.function.member.cpp
+576	577	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	meta.parens.cpp	punctuation.section.parens.end.bracket.round.cpp
+578	586	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp
+586	590	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	entity.name.function.call.cpp
+590	591	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	punctuation.section.arguments.begin.bracket.round.function.call.cpp
+591	595	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	variable.lower-case.cpp	variable.other.unknown.name.cpp
+595	596	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	punctuation.section.arguments.end.bracket.round.function.call.cpp
+596	597	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	punctuation.terminator.statement.cpp
+598	599	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	meta.function.definition.cpp	meta.body.function.definition.cpp	punctuation.section.block.end.bracket.curly.function.definition.cpp
+601	614	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	keyword.other.static-assert.cpp
+614	615	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	punctuation.section.arguments.begin.bracket.round.static-assert.cpp
+615	623	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	entity.name.function.call.cpp
+623	624	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	punctuation.section.arguments.begin.bracket.round.function.call.cpp
+624	625	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	string.quoted.double.raw.cpp	punctuation.definition.string.begin.cpp	meta.encoding.cpp
+625	627	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	string.quoted.double.raw.cpp	punctuation.definition.string.begin.cpp
+627	643	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	string.quoted.double.raw.cpp
+643	645	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	string.quoted.double.raw.cpp	punctuation.definition.string.end.cpp
+645	646	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	punctuation.section.arguments.end.bracket.round.function.call.cpp
+646	647	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp
+647	649	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	keyword.operator.comparison.cpp
+649	650	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp
+650	651	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	string.quoted.double.cpp	punctuation.definition.string.begin.cpp
+651	660	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	string.quoted.double.cpp
+660	661	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	string.quoted.double.cpp	punctuation.definition.string.end.cpp
+661	662	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	punctuation.section.arguments.end.bracket.round.static-assert.cpp
+662	663	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	punctuation.terminator.statement.cpp
+664	677	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	keyword.other.static-assert.cpp
+677	678	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	punctuation.section.arguments.begin.bracket.round.static-assert.cpp
+678	686	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	entity.name.function.call.cpp
+686	687	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	punctuation.section.arguments.begin.bracket.round.function.call.cpp
+687	688	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	string.quoted.double.raw.path	punctuation.definition.string.path.begin	meta.encoding
+688	694	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	string.quoted.double.raw.path	punctuation.definition.string.path.begin
+694	710	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	string.quoted.double.raw.path
+710	716	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	string.quoted.double.raw.path	punctuation.definition.string.path.end
+716	717	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	punctuation.section.arguments.end.bracket.round.function.call.cpp
+717	718	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp
+718	720	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	keyword.operator.comparison.cpp
+720	721	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp
+721	722	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	string.quoted.double.cpp	punctuation.definition.string.begin.cpp
+722	734	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	string.quoted.double.cpp
+734	735	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	string.quoted.double.cpp	punctuation.definition.string.end.cpp
+735	736	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	punctuation.section.arguments.end.bracket.round.static-assert.cpp
+736	737	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	punctuation.terminator.statement.cpp
+738	739	source.cpp	meta.block.namespace.cpp	meta.body.namespace.cpp	punctuation.section.block.end.bracket.curly.namespace.cpp

@@ -1,0 +1,27 @@
+kind = "limitation"
+reason = "Reproducing the nested CQL selector captures would require tracking entire expressions through their aliases and commas. The scanner highlights the function names and identifiers individually."
+
+[[cases]]
+input = "overview.cql"
+changes = [
+  "-100 372..379 constant",
+  "-101 372..379 property",
+  "-104 382..391 variable.special",
+  "-105 382..390 constant",
+  "-106 382..390 variable",
+  "-108 382..390 constant",
+  "-110 392..421 variable.special",
+  "-111 392..405 function",
+  "-112 392..395 variable",
+  "-113 392..395 variable",
+  "-117 396..404 variable",
+  "-118 396..404 constant",
+  "-119 396..404 property",
+  "-122 409..421 constant",
+  "-123 409..421 variable",
+  "-92 360..381 variable.special",
+  "-93 360..380 function",
+  "-94 360..371 variable",
+  "-95 360..371 variable",
+  "-98 372..379 variable",
+]

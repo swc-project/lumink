@@ -1,0 +1,24 @@
+kind = "improvement"
+reason = "Highlight the conditional expression inside class and keep both HTML quotes visible. The query captures the entire value as one string."
+
+[[cases]]
+input = "overview.jinja"
+changes = [
+  "+37 176..181 attribute",
+  "+38 181..182 punctuation.delimiter.html",
+  "+39 182..183 string",
+  "+40 183..185 punctuation.special",
+  "+41 186..191 string",
+  "+42 192..194 keyword",
+  "+43 195..200 variable",
+  "+44 200..201 punctuation.delimiter",
+  "+45 201..206 variable",
+  "+46 207..208 operator",
+  "+47 209..214 variable",
+  "+48 215..219 keyword",
+  "+49 220..228 string",
+  "+50 229..231 punctuation.special",
+  "+51 231..232 string",
+  "-31 181..182 punctuation.delimiter",
+  "-32 182..232 string",
+]

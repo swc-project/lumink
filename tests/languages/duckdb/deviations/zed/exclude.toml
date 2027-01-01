@@ -1,0 +1,10 @@
+kind = "improvement"
+reason = "EXCLUDE modifies the projected columns in DuckDB. The shared SQL query treats it as an identifier."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+54 208..215 keyword",
+  "-37 208..215 variable",
+  "-38 208..215 variable",
+]

@@ -1,0 +1,26 @@
+kind = "improvement"
+reason = "Highlight Ruby keys, nested braces and the conditional value in the attribute hash."
+
+[[cases]]
+input = "overview.haml"
+changes = [
+  "+44 273..274 punctuation.bracket",
+  "+45 274..279 string.special.symbol",
+  "+46 279..280 string.special.symbol",
+  "+47 281..282 punctuation.bracket",
+  "+48 282..288 string",
+  "+49 289..291 keyword.control.conditional",
+  "+50 292..296 variable",
+  "+51 297..298 operator",
+  "+52 299..302 number",
+  "+53 302..303 punctuation.bracket",
+  "+54 303..304 punctuation.delimiter",
+  "+55 305..309 string.special.symbol",
+  "+56 309..310 string.special.symbol",
+  "+57 311..312 punctuation.bracket",
+  "+58 312..316 string.special.symbol",
+  "+59 316..317 string.special.symbol",
+  "+60 318..322 variable",
+  "+61 322..323 punctuation.bracket",
+  "+62 323..324 punctuation.bracket",
+]

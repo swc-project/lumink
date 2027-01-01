@@ -1,0 +1,11 @@
+kind = "improvement"
+reason = "Mark the DELIMITER directives and stop treating the custom terminator // as division."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "159..168 source.sql -> source.sql keyword.other.sql",
+  "169..171 source.sql keyword.operator.math.sql -> source.sql",
+  "353..355 source.sql keyword.operator.math.sql -> source.sql",
+  "356..365 source.sql -> source.sql keyword.other.sql",
+]

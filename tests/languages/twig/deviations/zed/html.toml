@@ -1,0 +1,25 @@
+kind = "improvement"
+reason = "Keep the heading and paragraph tags visible around Twig output directives."
+
+[[cases]]
+input = "overview.twig"
+changes = [
+  "+31 127..128 punctuation.bracket.html",
+  "+32 128..130 tag",
+  "+33 130..131 punctuation.bracket.html",
+  "+45 181..183 punctuation.bracket.html",
+  "+46 183..185 tag",
+  "+47 185..186 punctuation.bracket.html",
+  "+74 296..297 punctuation.bracket.html",
+  "+75 297..298 tag",
+  "+76 298..299 punctuation.bracket.html",
+  "+88 352..354 punctuation.bracket.html",
+  "+89 354..355 tag",
+  "+90 355..356 punctuation.bracket.html",
+  "+94 370..371 punctuation.bracket.html",
+  "+95 371..372 tag",
+  "+96 372..373 punctuation.bracket.html",
+  "+97 398..400 punctuation.bracket.html",
+  "+98 400..401 tag",
+  "+99 401..402 punctuation.bracket.html",
+]

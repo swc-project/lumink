@@ -1,0 +1,13 @@
+kind = "upstream-issue"
+reason = "The Objective-C grammar reads the lambda variable clips as a type and its parameter type float as an identifier. Preserve the deduced type and the lambda binding."
+
+[[cases]]
+input = "overview.mm"
+changes = [
+  "+36 261..265 type",
+  "+37 266..271 variable",
+  "+43 282..287 type.builtin",
+  "-52 266..271 type",
+  "-59 282..287 variable",
+  "-60 282..287 property",
+]

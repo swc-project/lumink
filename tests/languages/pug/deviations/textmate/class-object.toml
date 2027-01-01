@@ -1,0 +1,17 @@
+kind = "upstream-issue"
+reason = "Pug's brace rule parses the contents as standalone JavaScript. It marks hot as a label even though the class attribute contains an object literal."
+
+[[cases]]
+input = "overview.pug"
+changes = [
+  "42..43 text.pug meta.tag.other attribute_value -> text.pug meta.tag.other attribute_value meta.objectliteral.js punctuation.definition.block.js",
+  "43..46 text.pug meta.tag.other attribute_value entity.name.label.js -> text.pug meta.tag.other attribute_value meta.objectliteral.js meta.object.member.js meta.object-literal.key.js",
+  "46..47 text.pug meta.tag.other attribute_value punctuation.separator.label.js -> text.pug meta.tag.other attribute_value meta.objectliteral.js meta.object.member.js meta.object-literal.key.js punctuation.separator.key-value.js",
+  "47..48 text.pug meta.tag.other attribute_value -> text.pug meta.tag.other attribute_value meta.objectliteral.js meta.object.member.js",
+  "48..52 text.pug meta.tag.other attribute_value variable.other.readwrite.js -> text.pug meta.tag.other attribute_value meta.objectliteral.js meta.object.member.js variable.other.readwrite.js",
+  "52..53 text.pug meta.tag.other attribute_value -> text.pug meta.tag.other attribute_value meta.objectliteral.js meta.object.member.js",
+  "53..55 text.pug meta.tag.other attribute_value keyword.operator.relational.js -> text.pug meta.tag.other attribute_value meta.objectliteral.js meta.object.member.js keyword.operator.relational.js",
+  "55..56 text.pug meta.tag.other attribute_value -> text.pug meta.tag.other attribute_value meta.objectliteral.js meta.object.member.js",
+  "56..57 text.pug meta.tag.other attribute_value constant.numeric.decimal.js -> text.pug meta.tag.other attribute_value meta.objectliteral.js meta.object.member.js constant.numeric.decimal.js",
+  "57..58 text.pug meta.tag.other attribute_value -> text.pug meta.tag.other attribute_value meta.objectliteral.js punctuation.definition.block.js",
+]

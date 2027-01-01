@@ -1,0 +1,8 @@
+kind = "upstream-issue"
+reason = "The command_name query misses the dedicated foreach_command node, leaving ForEach-Object unhighlighted in a pipeline."
+
+[[cases]]
+input = "overview.ps1"
+changes = [
+  "+47 546..560 function",
+]

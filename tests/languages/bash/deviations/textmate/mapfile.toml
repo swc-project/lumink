@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Mark mapfile as a Bash builtin so themes can distinguish it from external commands."
+
+[[cases]]
+input = "overview.bash"
+changes = [
+  "197..204 source.shell meta.statement.shell meta.statement.command.shell meta.statement.command.name.shell entity.name.function.call.shell entity.name.command.shell -> source.shell meta.statement.shell meta.statement.command.shell meta.statement.command.name.shell entity.name.function.call.shell entity.name.command.shell support.function.builtin.shell",
+]

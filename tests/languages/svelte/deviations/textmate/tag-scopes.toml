@@ -1,0 +1,19 @@
+kind = "limitation"
+reason = "Static tag scopes keep the common parent for fieldset and legend. Spelling out every tag would expand the scope table without changing the tag names or delimiters."
+
+[[cases]]
+input = "overview.svelte"
+changes = [
+  "107..108 source.svelte meta.scope.tag.fieldset.svelte meta.tag.start.svelte punctuation.definition.tag.begin.svelte -> source.svelte meta.scope.tag.svelte meta.tag.start.svelte punctuation.definition.tag.begin.svelte",
+  "108..116 source.svelte meta.scope.tag.fieldset.svelte meta.tag.start.svelte entity.name.tag.svelte -> source.svelte meta.scope.tag.svelte meta.tag.start.svelte entity.name.tag.svelte",
+  "116..117 source.svelte meta.scope.tag.fieldset.svelte meta.tag.start.svelte punctuation.definition.tag.end.svelte -> source.svelte meta.scope.tag.svelte meta.tag.start.svelte punctuation.definition.tag.end.svelte",
+  "120..121 source.svelte meta.scope.tag.legend.svelte meta.tag.start.svelte punctuation.definition.tag.begin.svelte -> source.svelte meta.scope.tag.svelte meta.tag.start.svelte punctuation.definition.tag.begin.svelte",
+  "121..127 source.svelte meta.scope.tag.legend.svelte meta.tag.start.svelte entity.name.tag.svelte -> source.svelte meta.scope.tag.svelte meta.tag.start.svelte entity.name.tag.svelte",
+  "127..128 source.svelte meta.scope.tag.legend.svelte meta.tag.start.svelte punctuation.definition.tag.end.svelte -> source.svelte meta.scope.tag.svelte meta.tag.start.svelte punctuation.definition.tag.end.svelte",
+  "143..145 source.svelte meta.scope.tag.legend.svelte meta.tag.end.svelte punctuation.definition.tag.begin.svelte -> source.svelte meta.scope.tag.svelte meta.tag.end.svelte punctuation.definition.tag.begin.svelte",
+  "145..151 source.svelte meta.scope.tag.legend.svelte meta.tag.end.svelte entity.name.tag.svelte -> source.svelte meta.scope.tag.svelte meta.tag.end.svelte entity.name.tag.svelte",
+  "151..152 source.svelte meta.scope.tag.legend.svelte meta.tag.end.svelte punctuation.definition.tag.end.svelte -> source.svelte meta.scope.tag.svelte meta.tag.end.svelte punctuation.definition.tag.end.svelte",
+  "356..358 source.svelte meta.scope.tag.fieldset.svelte meta.tag.end.svelte punctuation.definition.tag.begin.svelte -> source.svelte meta.scope.tag.svelte meta.tag.end.svelte punctuation.definition.tag.begin.svelte",
+  "358..366 source.svelte meta.scope.tag.fieldset.svelte meta.tag.end.svelte entity.name.tag.svelte -> source.svelte meta.scope.tag.svelte meta.tag.end.svelte entity.name.tag.svelte",
+  "366..367 source.svelte meta.scope.tag.fieldset.svelte meta.tag.end.svelte punctuation.definition.tag.end.svelte -> source.svelte meta.scope.tag.svelte meta.tag.end.svelte punctuation.definition.tag.end.svelte",
+]

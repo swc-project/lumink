@@ -1,0 +1,30 @@
+kind = "limitation"
+reason = "Omit the document, element and attribute layers marked none. Their nested captures already identify each highlighted range."
+
+[[cases]]
+input = "overview.wxml"
+changes = [
+  "-0 0..350 none",
+  "-1 0..109 none",
+  "-15 103..109 none",
+  "-2 0..20 none",
+  "-20 111..349 none",
+  "-21 111..168 none",
+  "-24 117..127 none",
+  "-30 128..167 none",
+  "-39 171..229 none",
+  "-40 171..177 none",
+  "-49 222..229 none",
+  "-53 232..291 none",
+  "-54 232..276 none",
+  "-57 240..259 none",
+  "-6 5..19 none",
+  "-66 260..275 none",
+  "-75 282..291 none",
+  "-79 294..341 none",
+  "-80 294..326 none",
+  "-83 302..309 none",
+  "-86 310..325 none",
+  "-95 332..341 none",
+  "-99 342..349 none",
+]

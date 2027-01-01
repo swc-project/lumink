@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Use the property capture for the column removed by project-away so it has the same role as a selected column."
+
+[[cases]]
+input = "overview.kql"
+changes = [
+  "+99 452..456 property",
+  "-102 452..456 variable",
+]

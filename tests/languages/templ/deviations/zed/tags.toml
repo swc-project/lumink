@@ -1,0 +1,16 @@
+kind = "improvement"
+reason = "Inside a component body the angle brackets delimit HTML tags. Leave out the additional operator captures on those delimiters."
+
+[[cases]]
+input = "overview.templ"
+changes = [
+  "-101 353..354 operator",
+  "-29 120..121 operator",
+  "-46 160..161 operator",
+  "-55 183..184 operator",
+  "-76 257..258 operator",
+  "-77 259..260 operator",
+  "-83 293..294 operator",
+  "-86 299..300 operator",
+  "-97 336..337 operator",
+]

@@ -1,0 +1,15 @@
+kind = "improvement"
+reason = "Begin each Liquid delimiter at the opening brace so indentation and line endings stay outside its punctuation capture."
+
+[[cases]]
+input = "overview.liquid"
+changes = [
+  "+108 596..598 punctuation.special",
+  "+30 229..231 punctuation.special",
+  "+36 263..265 punctuation.special",
+  "+53 348..350 punctuation.special",
+  "-30 228..231 punctuation.special",
+  "-36 260..265 punctuation.special",
+  "-47 345..350 punctuation.special",
+  "-71 595..598 punctuation.special",
+]

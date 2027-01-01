@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Mark the dots before prevent and number as modifier separators. Only a leading dot introduces a shorthand binding."
+
+[[cases]]
+input = "overview.vue"
+changes = [
+  "468..469 text.html.vue text.html.derivative meta.tag.structure.form.start.html meta.attribute.directive.vue punctuation.attribute-shorthand.bind.html.vue -> text.html.vue text.html.derivative meta.tag.structure.form.start.html meta.attribute.directive.vue punctuation.separator.key-value.html.vue",
+  "563..564 text.html.vue text.html.derivative meta.tag.structure.input.void.html meta.attribute.directive.vue punctuation.attribute-shorthand.bind.html.vue -> text.html.vue text.html.derivative meta.tag.structure.input.void.html meta.attribute.directive.vue punctuation.separator.key-value.html.vue",
+]

@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Mark the remainder operator as arithmetic so it stands out between the elapsed time and the divisor."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "265..266 source.sql -> source.sql keyword.operator.math.sql",
+]

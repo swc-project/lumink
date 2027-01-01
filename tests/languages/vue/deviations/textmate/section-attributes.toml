@@ -1,0 +1,9 @@
+kind = "limitation"
+reason = "The HTML scanner keeps a static parent for unrecognized attributes. Adding setup and scoped to that table would only specialize the parent of an unchanged attribute name."
+
+[[cases]]
+input = "overview.vue"
+changes = [
+  "8..13 text.html.vue meta.tag-stuff meta.attribute.unrecognized.setup.html entity.other.attribute-name.html -> text.html.vue meta.tag-stuff meta.attribute.unrecognized entity.other.attribute-name.html",
+  "867..873 text.html.vue meta.tag-stuff meta.attribute.unrecognized.scoped.html entity.other.attribute-name.html -> text.html.vue meta.tag-stuff meta.attribute.unrecognized entity.other.attribute-name.html",
+]

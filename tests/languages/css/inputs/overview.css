@@ -1,0 +1,22 @@
+/* Pulse the beacon without fading its label. */
+#harbor > .buoy::before {
+  --lamp: #19a8cc;
+  content: "●\a0";
+  color: var(--lamp);
+  text-shadow: 0 0 .4em color-mix(in srgb, var(--lamp) 60%, transparent);
+}
+
+#harbor > .buoy:hover::before {
+  text-shadow: 0 0 calc(.4em + 2px) var(--lamp);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #harbor > .buoy[data-state="live"]::before {
+    animation: ping 1.8s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes ping {
+  from { opacity: .35; }
+  to { opacity: 1; }
+}

@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Mark the INSERT target columns as properties to match their declarations in CREATE TABLE."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+42 199..204 property",
+  "+45 206..209 property",
+]

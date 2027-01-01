@@ -1,0 +1,9 @@
+kind = "upstream-issue"
+reason = "The grammar ends the attribute list at the nested hash's closing brace, leaving the outer brace outside the list."
+
+[[cases]]
+input = "overview.haml"
+changes = [
+  "322..323 text.haml meta.section.attributes.haml -> text.haml meta.section.attributes.haml punctuation.section.scope.end.ruby",
+  "323..324 text.haml -> text.haml meta.section.attributes.haml",
+]

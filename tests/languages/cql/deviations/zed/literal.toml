@@ -1,0 +1,12 @@
+kind = "limitation"
+reason = "CQL literals already carry string or number captures. The scanner omits a second constant capture covering exactly the same bytes."
+
+[[cases]]
+input = "overview.cql"
+changes = [
+  "-132 449..461 constant",
+  "-66 288..300 constant",
+  "-75 309..312 constant",
+  "-79 315..320 constant",
+  "-82 322..332 constant",
+]

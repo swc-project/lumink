@@ -2,6 +2,8 @@
 mod benchmark;
 #[path = "../benches/support/catalog.rs"]
 mod catalog;
+#[path = "../corpus.rs"]
+mod corpus;
 #[cfg(all(feature = "rust", feature = "toml"))]
 #[path = "../benches/support/fences.rs"]
 mod fences;
@@ -111,7 +113,12 @@ fn input(language: &str) -> &'static str {
         "markdown" => fixture!("markdown", "blocks/fenced-code-info.md"),
         "json" => fixture!("json", "examples/sample.json"),
         "jsonc" => fixture!("json", "examples/sample.jsonc"),
-        _ => panic!("missing offline input for {language}"),
+        _ => {
+            corpus::samples()
+                .find(|s| s.language == language && s.size == "snippet")
+                .unwrap_or_else(|| panic!("missing offline input for {language}"))
+                .source
+        }
     }
 }
 
@@ -122,8 +129,9 @@ macro_rules! register {
             #[test]
             fn $id() {
                 let semantic = stringify!($profile) == "semantic";
-                check_profile::<$adapter>(stringify!($id), semantic);
-                check::<$adapter>(input(stringify!($id)), semantic);
+                let language = stringify!($id).replace('_', "-");
+                check_profile::<$adapter>(&language, semantic);
+                check::<$adapter>(input(&language), semantic);
             }
         )*
     };

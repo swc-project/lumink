@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Keep the constant capture for @csrf and the attribute capture for @disabled so a generic function call does not mask either role."
+
+[[cases]]
+input = "overview.php"
+changes = [
+  "-20 152..157 function.call",
+  "-55 305..314 function.call",
+]

@@ -1,0 +1,10 @@
+kind = "improvement"
+reason = "Keep each Decimal literal in one numeric scope. The extension leaves the final digits and the D suffix plain."
+
+[[cases]]
+input = "overview.vb"
+changes = [
+  "274..277 source.asp.vb.net meta.round-brackets -> source.asp.vb.net meta.round-brackets constant.numeric.asp",
+  "279..281 source.asp.vb.net meta.round-brackets -> source.asp.vb.net meta.round-brackets constant.numeric.asp",
+  "314..317 source.asp.vb.net -> source.asp.vb.net constant.numeric.asp",
+]

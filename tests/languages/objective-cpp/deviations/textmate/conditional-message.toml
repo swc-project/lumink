@@ -1,0 +1,13 @@
+kind = "improvement"
+reason = "Highlight addIndex and its colon as a selector after the if condition. The grammar reads the message statement as an array subscript."
+
+[[cases]]
+input = "overview.mm"
+changes = [
+  "424..425 source.objcpp meta.block.objcpp meta.bracket.square.access.objcpp punctuation.definition.begin.bracket.square.objcpp -> source.objcpp meta.block.objcpp meta.bracketed.objcpp punctuation.section.scope.begin.objcpp",
+  "425..430 source.objcpp meta.block.objcpp meta.bracket.square.access.objcpp -> source.objcpp meta.block.objcpp meta.bracketed.objcpp",
+  "430..438 source.objcpp meta.block.objcpp meta.bracket.square.access.objcpp -> source.objcpp meta.block.objcpp meta.bracketed.objcpp meta.function-call.objcpp support.function.any-method.objcpp",
+  "438..439 source.objcpp meta.block.objcpp meta.bracket.square.access.objcpp -> source.objcpp meta.block.objcpp meta.bracketed.objcpp meta.function-call.objcpp support.function.any-method.objcpp punctuation.separator.arguments.objcpp",
+  "439..440 source.objcpp meta.block.objcpp meta.bracket.square.access.objcpp -> source.objcpp meta.block.objcpp meta.bracketed.objcpp meta.function-call.objcpp",
+  "440..441 source.objcpp meta.block.objcpp meta.bracket.square.access.objcpp punctuation.definition.end.bracket.square.objcpp -> source.objcpp meta.block.objcpp meta.bracketed.objcpp punctuation.section.scope.end.objcpp",
+]

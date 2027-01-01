@@ -1,0 +1,26 @@
+kind = "improvement"
+reason = "Highlight SOQL clauses, fields, object names, operators and punctuation inside bracketed queries. The reference runs only the Apex query."
+
+[[cases]]
+input = "overview.cls"
+changes = [
+  "+40 232..238 keyword",
+  "+41 239..241 property",
+  "+43 241..242 punctuation",
+  "+44 243..255 property",
+  "+45 256..260 keyword",
+  "+46 261..265 type",
+  "+47 278..283 keyword",
+  "+48 284..291 property",
+  "+51 294..295 punctuation",
+  "+53 303..306 operator",
+  "+54 307..315 property",
+  "+57 324..327 operator",
+  "+58 328..340 property",
+  "+59 341..342 operator",
+  "+61 343..344 punctuation",
+  "+63 362..370 keyword",
+  "+64 371..383 property",
+  "+65 384..387 keyword",
+  "+66 388..393 keyword",
+]

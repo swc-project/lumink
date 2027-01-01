@@ -1,0 +1,18 @@
+kind = "improvement"
+reason = "Expose CSS selectors, declarations and values inside the style element so themes can highlight the rule."
+
+[[cases]]
+input = "overview.astro"
+changes = [
+  "+82 269..270 punctuation.delimiter",
+  "+83 270..275 selector.class",
+  "+84 276..277 punctuation.bracket",
+  "+85 278..289 property",
+  "+86 289..290 punctuation.delimiter",
+  "+87 291..294 number",
+  "+88 292..294 type.unit",
+  "+89 295..300 constant.builtin",
+  "+90 301..308 string.special",
+  "+91 308..309 punctuation.delimiter",
+  "+92 310..311 punctuation.bracket",
+]

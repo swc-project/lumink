@@ -1,0 +1,10 @@
+kind = "upstream-issue"
+reason = "The grammar matches from the first opening brace to the last closing brace. It includes the path separator and both inner delimiters in one variable name."
+
+[[cases]]
+input = "overview.env"
+changes = [
+  "116..117 source.dotenv property.value.dotenv variable.interpolation.dotenv -> source.dotenv property.value.dotenv keyword.interpolation.end.dotenv",
+  "117..118 source.dotenv property.value.dotenv variable.interpolation.dotenv -> source.dotenv property.value.dotenv",
+  "118..120 source.dotenv property.value.dotenv variable.interpolation.dotenv -> source.dotenv property.value.dotenv keyword.interpolation.begin.dotenv",
+]

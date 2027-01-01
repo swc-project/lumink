@@ -1,0 +1,209 @@
+# {"rootScope":"source.cs","source":{"sha256":"59e1d2f2a58fbbb4746ec847c467322080195d7389b74cfef4064c1e976e777e","byteLength":689}}
+0	5	source.cs	keyword.other.directive.using.cs
+5	6	source.cs
+6	12	source.cs	entity.name.type.namespace.cs
+12	13	source.cs	punctuation.accessor.cs
+13	17	source.cs	entity.name.type.namespace.cs
+17	18	source.cs	punctuation.terminator.statement.cs
+20	29	source.cs	storage.type.namespace.cs
+29	30	source.cs
+30	41	source.cs	entity.name.type.namespace.cs
+41	42	source.cs	punctuation.terminator.statement.cs
+44	50	source.cs	storage.modifier.public.cs
+50	51	source.cs
+51	57	source.cs	storage.modifier.sealed.cs
+57	58	source.cs
+58	64	source.cs	storage.type.record.cs
+64	65	source.cs
+65	73	source.cs	entity.name.type.class.cs
+73	74	source.cs	punctuation.parenthesis.open.cs
+74	80	source.cs	keyword.type.string.cs
+80	81	source.cs
+81	87	source.cs	entity.name.variable.parameter.cs
+87	88	source.cs	punctuation.separator.comma.cs
+88	89	source.cs
+89	95	source.cs	keyword.type.double.cs
+95	96	source.cs
+96	103	source.cs	entity.name.variable.parameter.cs
+103	104	source.cs	punctuation.parenthesis.close.cs
+105	106	source.cs	punctuation.curlybrace.open.cs
+107	111	source.cs
+111	117	source.cs	storage.modifier.public.cs
+117	118	source.cs
+118	124	source.cs	keyword.type.string.cs
+124	125	source.cs	punctuation.separator.question-mark.cs
+125	126	source.cs
+126	134	source.cs	entity.name.variable.property.cs
+134	135	source.cs
+135	136	source.cs	punctuation.curlybrace.open.cs
+136	137	source.cs
+137	140	source.cs	storage.type.accessor.get.cs
+140	141	source.cs	punctuation.terminator.statement.cs
+141	142	source.cs
+142	146	source.cs	storage.type.accessor.init.cs
+146	147	source.cs	punctuation.terminator.statement.cs
+147	148	source.cs
+148	149	source.cs	punctuation.curlybrace.close.cs
+150	154	source.cs
+154	160	source.cs	storage.modifier.public.cs
+160	161	source.cs
+161	165	source.cs	keyword.type.bool.cs
+165	166	source.cs
+166	175	source.cs	entity.name.variable.property.cs
+175	176	source.cs
+176	178	source.cs	keyword.operator.arrow.cs
+178	179	source.cs	meta.accessor.getter.cs
+179	186	source.cs	meta.accessor.getter.cs	variable.other.readwrite.cs
+186	187	source.cs	meta.accessor.getter.cs
+187	188	source.cs	meta.accessor.getter.cs	keyword.operator.relational.cs
+188	189	source.cs	meta.accessor.getter.cs
+189	190	source.cs	meta.accessor.getter.cs	constant.numeric.decimal.cs
+190	191	source.cs	punctuation.terminator.statement.cs
+192	193	source.cs	punctuation.curlybrace.close.cs
+195	201	source.cs	storage.modifier.public.cs
+201	202	source.cs
+202	208	source.cs	storage.modifier.static.cs
+208	209	source.cs
+209	214	source.cs	storage.type.class.cs
+214	215	source.cs
+215	229	source.cs	entity.name.type.class.cs
+230	231	source.cs	punctuation.curlybrace.open.cs
+232	236	source.cs	comment.block.documentation.cs	punctuation.whitespace.comment.leading.cs
+236	239	source.cs	comment.block.documentation.cs	punctuation.definition.comment.cs
+239	240	source.cs	comment.block.documentation.cs
+240	241	source.cs	comment.block.documentation.cs	meta.tag.cs	punctuation.definition.tag.cs
+241	248	source.cs	comment.block.documentation.cs	meta.tag.cs	entity.name.tag.cs	entity.name.tag.localname.cs
+248	249	source.cs	comment.block.documentation.cs	meta.tag.cs	punctuation.definition.tag.cs
+249	300	source.cs	comment.block.documentation.cs
+300	302	source.cs	comment.block.documentation.cs	meta.tag.cs	punctuation.definition.tag.cs
+302	309	source.cs	comment.block.documentation.cs	meta.tag.cs	entity.name.tag.cs	entity.name.tag.localname.cs
+309	310	source.cs	comment.block.documentation.cs	meta.tag.cs	punctuation.definition.tag.cs
+311	315	source.cs
+315	321	source.cs	storage.modifier.public.cs
+321	322	source.cs
+322	328	source.cs	storage.modifier.static.cs
+328	329	source.cs
+329	335	source.cs	keyword.type.string.cs
+335	336	source.cs
+336	341	source.cs	entity.name.function.cs
+341	342	source.cs	punctuation.parenthesis.open.cs
+342	350	source.cs	entity.name.type.cs
+350	351	source.cs	punctuation.squarebracket.open.cs
+351	352	source.cs	punctuation.squarebracket.close.cs
+352	353	source.cs
+353	359	source.cs	entity.name.variable.parameter.cs
+359	360	source.cs	punctuation.separator.comma.cs
+360	361	source.cs
+361	367	source.cs	keyword.type.string.cs
+367	368	source.cs
+368	374	source.cs	entity.name.variable.parameter.cs
+374	375	source.cs	punctuation.parenthesis.close.cs
+376	380	source.cs
+380	381	source.cs	punctuation.curlybrace.open.cs
+382	390	source.cs
+390	393	source.cs	storage.type.var.cs
+393	394	source.cs
+394	401	source.cs	entity.name.variable.local.cs
+401	402	source.cs
+402	403	source.cs	keyword.operator.assignment.cs
+403	404	source.cs
+404	410	source.cs	variable.other.readwrite.cs
+411	423	source.cs
+423	424	source.cs	punctuation.accessor.cs
+424	429	source.cs	entity.name.function.cs
+429	430	source.cs	punctuation.parenthesis.open.cs
+430	431	source.cs	entity.name.variable.parameter.cs
+431	432	source.cs
+432	434	source.cs	keyword.operator.arrow.cs
+434	435	source.cs
+435	436	source.cs	variable.other.object.cs
+436	437	source.cs	punctuation.accessor.cs
+437	443	source.cs	variable.other.object.property.cs
+443	444	source.cs
+444	446	source.cs	keyword.operator.comparison.cs
+446	447	source.cs
+447	453	source.cs	variable.other.readwrite.cs
+453	454	source.cs
+454	456	source.cs	keyword.operator.logical.cs
+456	457	source.cs
+457	458	source.cs	variable.other.object.cs
+458	459	source.cs	punctuation.accessor.cs
+459	468	source.cs	variable.other.object.property.cs
+468	469	source.cs	punctuation.parenthesis.close.cs
+470	482	source.cs
+482	483	source.cs	punctuation.accessor.cs
+483	486	source.cs	entity.name.function.cs
+486	487	source.cs	punctuation.parenthesis.open.cs
+487	488	source.cs	entity.name.variable.parameter.cs
+488	489	source.cs
+489	491	source.cs	keyword.operator.arrow.cs
+491	492	source.cs
+492	493	source.cs	variable.other.object.cs
+493	494	source.cs	punctuation.accessor.cs
+494	501	source.cs	variable.other.object.property.cs
+501	502	source.cs	punctuation.parenthesis.close.cs
+502	503	source.cs	punctuation.terminator.statement.cs
+505	513	source.cs
+513	519	source.cs	keyword.control.flow.return.cs
+519	520	source.cs
+520	527	source.cs	variable.other.readwrite.cs
+527	528	source.cs
+528	534	source.cs	keyword.control.conditional.switch.cs
+535	543	source.cs
+543	544	source.cs	punctuation.curlybrace.open.cs
+545	557	source.cs
+557	558	source.cs	constant.numeric.decimal.cs
+558	559	source.cs
+559	561	source.cs	keyword.operator.arrow.cs
+561	562	source.cs
+562	563	source.cs	string.quoted.double.cs	punctuation.definition.string.begin.cs
+563	566	source.cs	string.quoted.double.cs
+566	567	source.cs	string.quoted.double.cs	punctuation.definition.string.end.cs
+567	568	source.cs	punctuation.separator.comma.cs
+569	581	source.cs
+581	582	source.cs	keyword.operator.relational.cs
+582	583	source.cs
+583	585	source.cs	constant.numeric.decimal.cs
+585	586	source.cs
+586	588	source.cs	keyword.operator.arrow.cs
+588	589	source.cs
+589	591	source.cs	string.quoted.double.cs	punctuation.definition.string.begin.cs
+591	592	source.cs	string.quoted.double.cs	meta.embedded.interpolation.cs	punctuation.definition.interpolation.begin.cs
+592	598	source.cs	string.quoted.double.cs	meta.embedded.interpolation.cs	variable.other.readwrite.cs
+598	599	source.cs	string.quoted.double.cs	meta.embedded.interpolation.cs	punctuation.definition.interpolation.end.cs
+599	601	source.cs	string.quoted.double.cs	constant.character.escape.cs
+601	602	source.cs	string.quoted.double.cs	meta.embedded.interpolation.cs	punctuation.definition.interpolation.begin.cs
+602	609	source.cs	string.quoted.double.cs	meta.embedded.interpolation.cs	variable.other.readwrite.cs
+609	610	source.cs	string.quoted.double.cs	meta.embedded.interpolation.cs	keyword.operator.conditional.colon.cs
+610	612	source.cs	string.quoted.double.cs	meta.embedded.interpolation.cs	variable.other.readwrite.cs
+612	613	source.cs	string.quoted.double.cs	meta.embedded.interpolation.cs	punctuation.definition.interpolation.end.cs
+613	615	source.cs	string.quoted.double.cs
+615	616	source.cs	string.quoted.double.cs	punctuation.definition.string.end.cs
+616	617	source.cs	punctuation.separator.comma.cs
+618	630	source.cs
+630	631	source.cs	variable.language.discard.cs
+631	632	source.cs
+632	634	source.cs	keyword.operator.arrow.cs
+634	635	source.cs
+635	637	source.cs	string.quoted.double.cs	punctuation.definition.string.begin.cs
+637	638	source.cs	string.quoted.double.cs	meta.embedded.interpolation.cs	punctuation.definition.interpolation.begin.cs
+638	644	source.cs	string.quoted.double.cs	meta.embedded.interpolation.cs	variable.other.readwrite.cs
+644	645	source.cs	string.quoted.double.cs	meta.embedded.interpolation.cs	punctuation.definition.interpolation.end.cs
+645	647	source.cs	string.quoted.double.cs	constant.character.escape.cs
+647	648	source.cs	string.quoted.double.cs	meta.embedded.interpolation.cs	punctuation.definition.interpolation.begin.cs
+648	655	source.cs	string.quoted.double.cs	meta.embedded.interpolation.cs	variable.other.readwrite.cs
+655	656	source.cs	string.quoted.double.cs	meta.embedded.interpolation.cs
+656	657	source.cs	string.quoted.double.cs	meta.embedded.interpolation.cs	keyword.operator.arithmetic.cs
+657	658	source.cs	string.quoted.double.cs	meta.embedded.interpolation.cs
+658	660	source.cs	string.quoted.double.cs	meta.embedded.interpolation.cs	constant.numeric.decimal.cs
+660	661	source.cs	string.quoted.double.cs	meta.embedded.interpolation.cs	keyword.operator.conditional.colon.cs
+661	663	source.cs	string.quoted.double.cs	meta.embedded.interpolation.cs	variable.other.readwrite.cs
+663	664	source.cs	string.quoted.double.cs	meta.embedded.interpolation.cs	punctuation.definition.interpolation.end.cs
+664	668	source.cs	string.quoted.double.cs
+668	669	source.cs	string.quoted.double.cs	punctuation.definition.string.end.cs
+670	678	source.cs
+678	679	source.cs	punctuation.curlybrace.close.cs
+679	680	source.cs	punctuation.terminator.statement.cs
+681	685	source.cs
+685	686	source.cs	punctuation.curlybrace.close.cs
+687	688	source.cs	punctuation.curlybrace.close.cs

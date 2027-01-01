@@ -1,0 +1,11 @@
+<%# Manual lenses may leave the EXIF lens field blank. %>
+<% lens = @frame.exif[:lens].presence || "Manual" -%>
+<figure id="frame-<%= @frame.number %>">
+  <%= image_tag @frame.url, alt: @frame.caption %>
+  <figcaption>
+    <%= "#{lens} · ISO #{@frame.iso}" %>
+    <% if @frame.flash? %>
+      <strong>Flash fired</strong>
+    <% end %>
+  </figcaption>
+</figure>

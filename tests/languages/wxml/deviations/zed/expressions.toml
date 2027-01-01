@@ -1,0 +1,25 @@
+kind = "improvement"
+reason = "Show the conditional expression and formatter calls inside interpolation ranges so references remain visible in both attributes and text."
+
+[[cases]]
+input = "overview.wxml"
+changes = [
+  "+56 142..149 variable",
+  "+57 150..151 operator",
+  "+58 152..156 string",
+  "+59 157..158 operator",
+  "+60 159..164 string",
+  "+68 179..184 variable",
+  "+69 184..185 punctuation.delimiter",
+  "+70 185..188 function.method",
+  "+71 188..189 punctuation.bracket",
+  "+72 189..196 variable",
+  "+73 196..197 punctuation.bracket",
+  "+77 202..207 variable",
+  "+78 207..208 punctuation.delimiter",
+  "+79 208..211 function.method",
+  "+80 211..212 punctuation.bracket",
+  "+81 212..219 variable",
+  "+82 219..220 punctuation.bracket",
+  "+95 249..256 variable",
+]

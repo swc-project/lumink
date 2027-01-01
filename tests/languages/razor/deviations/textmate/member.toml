@@ -1,0 +1,10 @@
+kind = "improvement"
+reason = "Distinguish the C# member access dot from the surrounding markup and identifier scopes."
+
+[[cases]]
+input = "overview.cshtml"
+changes = [
+  "161..162 text.html.cshtml meta.expression.implicit.cshtml source.cs -> text.html.cshtml meta.expression.implicit.cshtml source.cs punctuation.accessor.cs",
+  "179..180 text.html.cshtml meta.expression.implicit.cshtml source.cs -> text.html.cshtml meta.expression.implicit.cshtml source.cs punctuation.accessor.cs",
+  "277..278 text.html.cshtml meta.expression.implicit.cshtml source.cs -> text.html.cshtml meta.expression.implicit.cshtml source.cs punctuation.accessor.cs",
+]

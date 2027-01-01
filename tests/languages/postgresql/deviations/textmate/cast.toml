@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Give the PostgreSQL cast operator its own scope between the dollar-quoted literal and the target type."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "295..297 source.sql -> source.sql keyword.operator.sql",
+]

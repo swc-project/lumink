@@ -1,0 +1,11 @@
+kind = "improvement"
+reason = "Highlight the JavaScript attribute value and buffered expression as variable references within the Pug tag."
+
+[[cases]]
+input = "overview.pug"
+changes = [
+  "+16 74..81 variable",
+  "+17 84..91 variable",
+  "+20 112..119 variable",
+  "+27 152..156 variable",
+]

@@ -1,0 +1,36 @@
+kind = "improvement"
+reason = "A shell-form RUN command accepts parameter expansions. Preserve the shell command, quotes and variable boundaries inside the instruction."
+
+[[cases]]
+input = "overview.dockerfile"
+changes = [
+  "143..149 source.dockerfile -> source.dockerfile source.shell meta.statement.shell meta.statement.command.shell meta.statement.command.name.shell entity.name.function.call.shell entity.name.command.shell support.function.builtin.shell",
+  "149..150 source.dockerfile -> source.dockerfile source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell",
+  "150..151 source.dockerfile string.quoted.single.dockerfile -> source.dockerfile source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.single.shell punctuation.definition.string.begin.shell",
+  "151..160 source.dockerfile string.quoted.single.dockerfile -> source.dockerfile source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.single.shell",
+  "160..162 source.dockerfile string.quoted.single.dockerfile constant.character.escaped.dockerfile -> source.dockerfile source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.single.shell",
+  "162..163 source.dockerfile string.quoted.single.dockerfile -> source.dockerfile source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.single.shell punctuation.definition.string.end.shell",
+  "163..164 source.dockerfile -> source.dockerfile source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell",
+  "164..165 source.dockerfile string.quoted.double.dockerfile -> source.dockerfile source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.double.shell punctuation.definition.string.begin.shell",
+  "165..166 source.dockerfile string.quoted.double.dockerfile -> source.dockerfile source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.double.shell punctuation.definition.variable.shell variable.other.normal.shell",
+  "166..172 source.dockerfile string.quoted.double.dockerfile -> source.dockerfile source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.double.shell variable.other.normal.shell",
+  "172..173 source.dockerfile string.quoted.double.dockerfile -> source.dockerfile source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.double.shell punctuation.definition.string.end.shell",
+  "173..174 source.dockerfile -> source.dockerfile source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell",
+  "174..175 source.dockerfile -> source.dockerfile source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell keyword.operator.redirect.shell",
+  "175..176 source.dockerfile -> source.dockerfile source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell",
+  "176..186 source.dockerfile -> source.dockerfile source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.unquoted.argument.shell",
+  "186..187 source.dockerfile -> source.dockerfile source.shell meta.statement.shell meta.statement.command.shell",
+  "187..189 source.dockerfile -> source.dockerfile source.shell punctuation.separator.statement.and.shell",
+  "189..191 source.dockerfile -> source.dockerfile source.shell meta.statement.shell",
+  "192..196 source.dockerfile -> source.dockerfile source.shell meta.statement.shell",
+  "196..200 source.dockerfile -> source.dockerfile source.shell meta.statement.shell meta.statement.command.shell meta.statement.command.name.shell entity.name.function.call.shell entity.name.command.shell",
+  "200..201 source.dockerfile -> source.dockerfile source.shell meta.statement.shell meta.statement.command.shell",
+  "201..202 source.dockerfile -> source.dockerfile source.shell meta.statement.shell meta.statement.command.shell string.unquoted.argument.shell constant.other.option.dash.shell",
+  "202..203 source.dockerfile -> source.dockerfile source.shell meta.statement.shell meta.statement.command.shell string.unquoted.argument.shell constant.other.option.shell",
+  "203..204 source.dockerfile -> source.dockerfile source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell",
+  "204..214 source.dockerfile -> source.dockerfile source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.unquoted.argument.shell",
+  "214..215 source.dockerfile -> source.dockerfile source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell",
+  "215..216 source.dockerfile -> source.dockerfile source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell keyword.operator.redirect.shell",
+  "216..217 source.dockerfile -> source.dockerfile source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell",
+  "217..230 source.dockerfile -> source.dockerfile source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.unquoted.argument.shell",
+]

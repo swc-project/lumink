@@ -1,0 +1,12 @@
+{# Only local trains accept a zone ticket. #}
+{% set fares = {A: 2.5, B: 3, C: 4} %}
+{% set fare = fares[trip.zone] ?? null %}
+<h1>
+  {{ "#{trip.origin} → #{trip.destination}" }}
+</h1>
+{% if trip.code starts with 'L' and fare is not null %}
+  {% set price = trip.child ? (fare / 2) : fare %}
+  <p>Zone {{ trip.zone }} · {{ '€%.2f'|format(price) }}</p>
+{% else %}
+  <p>Ask at the ticket office.</p>
+{% endif %}

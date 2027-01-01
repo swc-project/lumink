@@ -1,0 +1,12 @@
+kind = "improvement"
+reason = "Keep escaped quotes inside the string so the text between them retains its quoted scope."
+
+[[cases]]
+input = "overview.ini"
+changes = [
+  "68..69 source.ini string.quoted.double.ini -> source.ini string.quoted.double.ini constant.character.escape.ini",
+  "69..70 source.ini string.quoted.double.ini punctuation.definition.string.end.ini -> source.ini string.quoted.double.ini constant.character.escape.ini",
+  "70..74 source.ini -> source.ini string.quoted.double.ini",
+  "74..75 source.ini -> source.ini string.quoted.double.ini constant.character.escape.ini",
+  "75..76 source.ini string.quoted.double.ini punctuation.definition.string.begin.ini -> source.ini string.quoted.double.ini constant.character.escape.ini",
+]

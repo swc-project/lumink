@@ -1,0 +1,27 @@
+@model TrainArrival
+@{
+    var platform = Model.Platform;
+    var delay = Model.DelayMinutes;
+    var expected = Model.Scheduled.AddMinutes(delay);
+}
+
+<h2>@Model.Origin → @Model.Destination · @PlatformLabel @platform</h2>
+<time datetime="@(expected.ToString("o"))">@expected.ToString("HH:mm")</time>
+@if (delay > 0)
+{
+    <strong>@($"+{delay} min")</strong>
+}
+else
+{
+    <span>On time</span>
+}
+
+@functions {
+    private string PlatformLabel { get; set; } = "Platform";
+}
+
+@section Scripts {
+    <script>
+        window.print();
+    </script>
+}

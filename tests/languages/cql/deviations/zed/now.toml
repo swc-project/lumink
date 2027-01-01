@@ -1,0 +1,11 @@
+kind = "improvement"
+reason = "Highlight now as the function generating the timeuuid. The query only supplies constant and variable captures for this call."
+
+[[cases]]
+input = "overview.cql"
+changes = [
+  "+53 302..305 function",
+  "-69 302..305 constant",
+  "-70 302..305 variable",
+  "-71 302..305 variable",
+]

@@ -1,0 +1,14 @@
+kind = "improvement"
+reason = "Highlight the date and its enclosing number signs as one literal. The extension highlights the month, day and year as separate numbers."
+
+[[cases]]
+input = "overview.vb"
+changes = [
+  "260..261 source.asp.vb.net meta.round-brackets -> source.asp.vb.net meta.round-brackets constant.language.asp",
+  "261..262 source.asp.vb.net meta.round-brackets constant.numeric.asp -> source.asp.vb.net meta.round-brackets constant.language.asp",
+  "262..263 source.asp.vb.net meta.round-brackets -> source.asp.vb.net meta.round-brackets constant.language.asp",
+  "263..264 source.asp.vb.net meta.round-brackets constant.numeric.asp -> source.asp.vb.net meta.round-brackets constant.language.asp",
+  "264..265 source.asp.vb.net meta.round-brackets -> source.asp.vb.net meta.round-brackets constant.language.asp",
+  "265..269 source.asp.vb.net meta.round-brackets constant.numeric.asp -> source.asp.vb.net meta.round-brackets constant.language.asp",
+  "269..270 source.asp.vb.net meta.round-brackets -> source.asp.vb.net meta.round-brackets constant.language.asp",
+]

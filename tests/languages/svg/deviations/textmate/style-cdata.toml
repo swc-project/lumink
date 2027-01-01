@@ -1,0 +1,28 @@
+kind = "improvement"
+reason = "Nest CSS scopes inside the SVG style element so the selector and paint declarations remain visible within CDATA."
+
+[[cases]]
+input = "overview.svg"
+changes = [
+  "231..235 text.xml string.unquoted.cdata.xml -> text.xml string.unquoted.cdata.xml source.css",
+  "235..236 text.xml string.unquoted.cdata.xml -> text.xml string.unquoted.cdata.xml source.css meta.selector.css entity.other.attribute-name.class.css punctuation.definition.entity.css",
+  "236..240 text.xml string.unquoted.cdata.xml -> text.xml string.unquoted.cdata.xml source.css meta.selector.css entity.other.attribute-name.class.css",
+  "240..241 text.xml string.unquoted.cdata.xml -> text.xml string.unquoted.cdata.xml source.css",
+  "241..242 text.xml string.unquoted.cdata.xml -> text.xml string.unquoted.cdata.xml source.css meta.property-list.css punctuation.section.property-list.begin.bracket.curly.css",
+  "242..243 text.xml string.unquoted.cdata.xml -> text.xml string.unquoted.cdata.xml source.css meta.property-list.css",
+  "243..247 text.xml string.unquoted.cdata.xml -> text.xml string.unquoted.cdata.xml source.css meta.property-list.css meta.property-name.css support.type.property-name.css",
+  "247..248 text.xml string.unquoted.cdata.xml -> text.xml string.unquoted.cdata.xml source.css meta.property-list.css punctuation.separator.key-value.css",
+  "248..249 text.xml string.unquoted.cdata.xml -> text.xml string.unquoted.cdata.xml source.css meta.property-list.css",
+  "249..253 text.xml string.unquoted.cdata.xml -> text.xml string.unquoted.cdata.xml source.css meta.property-list.css meta.property-value.css support.constant.property-value.css",
+  "253..254 text.xml string.unquoted.cdata.xml -> text.xml string.unquoted.cdata.xml source.css meta.property-list.css punctuation.terminator.rule.css",
+  "254..255 text.xml string.unquoted.cdata.xml -> text.xml string.unquoted.cdata.xml source.css meta.property-list.css",
+  "255..261 text.xml string.unquoted.cdata.xml -> text.xml string.unquoted.cdata.xml source.css meta.property-list.css meta.property-name.css support.type.property-name.css",
+  "261..262 text.xml string.unquoted.cdata.xml -> text.xml string.unquoted.cdata.xml source.css meta.property-list.css punctuation.separator.key-value.css",
+  "262..263 text.xml string.unquoted.cdata.xml -> text.xml string.unquoted.cdata.xml source.css meta.property-list.css",
+  "263..264 text.xml string.unquoted.cdata.xml -> text.xml string.unquoted.cdata.xml source.css meta.property-list.css meta.property-value.css constant.other.color.rgb-value.hex.css punctuation.definition.constant.css",
+  "264..267 text.xml string.unquoted.cdata.xml -> text.xml string.unquoted.cdata.xml source.css meta.property-list.css meta.property-value.css constant.other.color.rgb-value.hex.css",
+  "267..268 text.xml string.unquoted.cdata.xml -> text.xml string.unquoted.cdata.xml source.css meta.property-list.css punctuation.terminator.rule.css",
+  "268..269 text.xml string.unquoted.cdata.xml -> text.xml string.unquoted.cdata.xml source.css meta.property-list.css",
+  "269..270 text.xml string.unquoted.cdata.xml -> text.xml string.unquoted.cdata.xml source.css meta.property-list.css punctuation.section.property-list.end.bracket.curly.css",
+  "271..273 text.xml string.unquoted.cdata.xml -> text.xml string.unquoted.cdata.xml source.css",
+]

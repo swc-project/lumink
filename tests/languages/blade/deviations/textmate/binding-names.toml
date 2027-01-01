@@ -1,0 +1,13 @@
+kind = "limitation"
+reason = "Blade uses a shared attribute scope to avoid creating a new scope string for every user-defined component binding. TextMate includes the binding name in the parent scope."
+
+[[cases]]
+input = "overview.php"
+changes = [
+  "177..181 text.html.php.blade meta.tag.custom.start.html meta.attribute.unrecognized.:max.html entity.other.attribute-name.html -> text.html.php.blade meta.tag.custom.start.html meta.attribute.unrecognized.html entity.other.attribute-name.html",
+  "181..182 text.html.php.blade meta.tag.custom.start.html meta.attribute.unrecognized.:max.html punctuation.separator.key-value.html -> text.html.php.blade meta.tag.custom.start.html meta.attribute.unrecognized.html punctuation.separator.key-value.html",
+  "182..183 text.html.php.blade meta.tag.custom.start.html meta.attribute.unrecognized.:max.html string.quoted.double.html -> text.html.php.blade meta.tag.custom.start.html meta.attribute.unrecognized.html string.quoted.double.html",
+  "191..197 text.html.php.blade meta.tag.custom.start.html meta.attribute.unrecognized.:price.html entity.other.attribute-name.html -> text.html.php.blade meta.tag.custom.start.html meta.attribute.unrecognized.html entity.other.attribute-name.html",
+  "197..198 text.html.php.blade meta.tag.custom.start.html meta.attribute.unrecognized.:price.html punctuation.separator.key-value.html -> text.html.php.blade meta.tag.custom.start.html meta.attribute.unrecognized.html punctuation.separator.key-value.html",
+  "198..199 text.html.php.blade meta.tag.custom.start.html meta.attribute.unrecognized.:price.html string.quoted.double.html -> text.html.php.blade meta.tag.custom.start.html meta.attribute.unrecognized.html string.quoted.double.html",
+]

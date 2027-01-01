@@ -1,0 +1,19 @@
+kind = "improvement"
+reason = "Recognize LATERAL and the FLATTEN call. Keeping the named argument arrow intact also leaves the input expression and table alias visible during SQL recovery."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+69 357..364 keyword",
+  "+72 365..372 function.call",
+  "+75 379..381 operator",
+  "+76 382..390 variable",
+  "+77 382..390 property",
+  "+79 392..394 keyword",
+  "+80 395..399 variable",
+  "+81 395..399 type",
+  "-65 357..364 variable",
+  "-66 357..364 type",
+  "-71 379..380 operator",
+  "-72 380..381 operator",
+]

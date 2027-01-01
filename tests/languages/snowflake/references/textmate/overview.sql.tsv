@@ -1,0 +1,70 @@
+# {"rootScope":"source.sql","source":{"sha256":"1f2fdd9d8f69fd6fe8e9e5526d1b38039269d9e7c4a3ae0ace646b7a5fd4cc55","byteLength":422}}
+0	3	source.sql	keyword.other.DML.sql
+3	13	source.sql
+13	14	source.sql	keyword.operator.comparison.sql
+14	15	source.sql
+15	19	source.sql	constant.numeric.sql
+19	20	source.sql
+22	24	source.sql	comment.line.double-dash.sql	punctuation.definition.comment.sql
+24	71	source.sql	comment.line.double-dash.sql
+72	76	source.sql	keyword.other.sql
+76	82	source.sql
+82	84	source.sql	keyword.other.alias.sql
+84	86	source.sql
+87	89	source.sql
+89	95	source.sql	keyword.other.DML.sql
+95	109	source.sql
+109	110	source.sql	text.bracketed	punctuation.definition.bracket.begin.sql
+111	149	source.sql	text.bracketed
+150	184	source.sql	text.bracketed
+185	187	source.sql	text.bracketed
+187	188	source.sql	text.bracketed	punctuation.definition.bracket.end.sql
+188	192	source.sql
+192	194	source.sql	keyword.other.alias.sql
+194	203	source.sql
+204	205	source.sql
+206	212	source.sql	keyword.other.DML.sql
+213	215	source.sql
+215	219	source.sql	constant.other.database-name.sql
+219	220	source.sql
+220	225	source.sql	constant.other.table-name.sql
+225	240	source.sql
+240	242	source.sql	keyword.other.alias.sql
+242	243	source.sql
+243	244	source.sql	string.quoted.double.sql	punctuation.definition.string.begin.sql
+244	249	source.sql	string.quoted.double.sql
+249	250	source.sql	string.quoted.double.sql	punctuation.definition.string.end.sql
+250	251	source.sql
+252	254	source.sql
+254	258	source.sql	constant.other.database-name.sql
+258	259	source.sql
+259	264	source.sql	constant.other.table-name.sql
+264	271	source.sql
+271	277	source.sql	storage.type.sql
+277	278	source.sql
+278	280	source.sql	keyword.other.alias.sql
+280	288	source.sql
+289	302	source.sql
+302	304	source.sql	keyword.operator.comparison.sql
+304	316	source.sql
+316	317	source.sql	string.quoted.single.sql	punctuation.definition.string.begin.sql
+317	322	source.sql	string.quoted.single.sql
+322	323	source.sql	string.quoted.single.sql	punctuation.definition.string.end.sql
+323	325	source.sql
+325	326	source.sql	string.quoted.single.sql	punctuation.definition.string.begin.sql
+326	332	source.sql	string.quoted.single.sql
+332	333	source.sql	string.quoted.single.sql	punctuation.definition.string.end.sql
+333	335	source.sql
+335	337	source.sql	keyword.other.alias.sql
+337	345	source.sql
+346	350	source.sql	keyword.other.DML.sql
+350	379	source.sql
+379	380	source.sql	keyword.operator.comparison.sql
+380	381	source.sql	keyword.operator.comparison.sql
+381	392	source.sql
+392	394	source.sql	keyword.other.alias.sql
+394	399	source.sql
+400	408	source.sql	keyword.other.DML.sql
+408	416	source.sql
+416	420	source.sql	keyword.other.order.sql
+420	421	source.sql

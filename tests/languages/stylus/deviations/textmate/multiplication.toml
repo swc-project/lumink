@@ -1,0 +1,8 @@
+kind = "upstream-issue"
+reason = "A star between operands of a return expression multiplies them. The selector rule treats it as a wildcard."
+
+[[cases]]
+input = "overview.styl"
+changes = [
+  "67..68 source.stylus meta.property-list.css meta.selector.stylus -> source.stylus meta.property-list.css keyword.operator.stylus",
+]

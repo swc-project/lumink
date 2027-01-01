@@ -1,0 +1,8 @@
+kind = "limitation"
+reason = "The scanner consumes a decimal literal as one token. Matching the punctuation scope on its decimal point would require splitting the number for TextMate alone."
+
+[[cases]]
+input = "overview.jinja"
+changes = [
+  "96..97 text.html.jinja meta.scope.jinja.tag punctuation.other.jinja -> text.html.jinja meta.scope.jinja.tag",
+]

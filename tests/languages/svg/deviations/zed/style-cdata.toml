@@ -1,0 +1,19 @@
+kind = "improvement"
+reason = "Highlight the CSS selector, paint properties and color within the XML raw text capture for the SVG style element."
+
+[[cases]]
+input = "overview.svg"
+changes = [
+  "+48 235..236 punctuation.delimiter",
+  "+49 236..240 selector.class",
+  "+50 241..242 punctuation.bracket",
+  "+51 243..247 property",
+  "+52 247..248 punctuation.delimiter",
+  "+53 249..253 constant.builtin",
+  "+54 253..254 punctuation.delimiter",
+  "+55 255..261 property",
+  "+56 261..262 punctuation.delimiter",
+  "+57 263..267 string.special",
+  "+58 267..268 punctuation.delimiter",
+  "+59 269..270 punctuation.bracket",
+]

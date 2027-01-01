@@ -1,0 +1,84 @@
+# {"rootScope":"source.kusto","source":{"sha256":"673430d7b28b6ba26bf057a32da64da33ce39be29a142382b74d2d45c8d8d4a5","byteLength":688}}
+0	66	source.kusto	comment.line
+67	70	source.kusto	keyword.control.kusto
+70	87	source.kusto
+87	91	source.kusto	storage.type
+91	93	source.kusto
+93	109	source.kusto	string.variable
+109	110	source.kusto
+111	114	source.kusto	keyword.control.kusto
+114	124	source.kusto
+124	127	source.kusto	support.function
+127	128	source.kusto
+128	130	source.kusto	constant.numeric
+130	131	source.kusto	variable.language
+131	133	source.kusto
+134	137	source.kusto	keyword.control.kusto
+137	147	source.kusto
+147	154	source.kusto	storage.type
+154	155	source.kusto
+155	229	source.kusto	string.variable
+229	232	source.kusto
+233	246	source.kusto
+247	249	source.kusto
+249	254	source.kusto	keyword.operator.special.kusto
+254	271	source.kusto
+271	274	source.kusto	keyword.operator.kusto
+274	283	source.kusto
+283	294	source.kusto	string.quoted.double
+295	297	source.kusto
+297	303	source.kusto	keyword.operator.special.kusto
+303	312	source.kusto
+312	320	source.kusto	support.function
+320	342	source.kusto
+342	350	source.kusto	support.function
+350	357	source.kusto
+358	360	source.kusto
+360	365	source.kusto	keyword.operator.special.kusto
+365	372	source.kusto
+372	379	source.kusto	keyword.operator.kusto
+379	380	source.kusto
+380	385	source.kusto	keyword.operator.kusto
+385	387	source.kusto
+387	402	source.kusto	string.quoted.double
+403	405	source.kusto
+405	410	source.kusto	keyword.operator.special.kusto
+410	418	source.kusto
+418	420	source.kusto	keyword.operator.kusto
+420	436	source.kusto
+437	439	source.kusto
+439	451	source.kusto	keyword.operator.special.kusto
+451	456	source.kusto
+457	459	source.kusto
+459	468	source.kusto	keyword.operator.special.kusto
+468	480	source.kusto
+480	487	source.kusto	support.function
+487	511	source.kusto
+511	514	source.kusto	support.function
+514	520	source.kusto
+521	525	source.kusto
+525	527	source.kusto	keyword.operator.word
+527	535	source.kusto
+535	538	source.kusto	support.function
+538	546	source.kusto
+546	548	source.kusto	constant.numeric
+548	549	source.kusto	variable.language
+549	550	source.kusto
+551	553	source.kusto
+553	558	source.kusto	keyword.operator.special.kusto
+558	571	source.kusto
+571	577	source.kusto	support.function
+577	593	source.kusto
+594	596	source.kusto
+596	603	source.kusto	keyword.operator.special.kusto
+603	656	source.kusto
+657	659	source.kusto
+659	664	source.kusto	keyword.operator.special.kusto
+664	665	source.kusto
+665	667	source.kusto	keyword.operator.word
+667	673	source.kusto
+673	677	source.kusto	keyword.other.kusto
+678	680	source.kusto
+680	684	source.kusto	keyword.operator.special.kusto
+684	685	source.kusto
+685	687	source.kusto	constant.numeric

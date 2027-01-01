@@ -1,0 +1,172 @@
+# {"rootScope":"source.css.scss","source":{"sha256":"ffcd8e27de68b9c43cc734637c90b00774eb26615f6dcfa3d38a2a0244ddb02a","byteLength":446}}
+0	1	source.css.scss	meta.at-rule.use.scss	keyword.control.at-rule.use.scss	punctuation.definition.keyword.scss
+1	4	source.css.scss	meta.at-rule.use.scss	keyword.control.at-rule.use.scss
+4	5	source.css.scss	meta.at-rule.use.scss
+5	6	source.css.scss	meta.at-rule.use.scss	string.quoted.double.scss	punctuation.definition.string.begin.scss
+6	16	source.css.scss	meta.at-rule.use.scss	string.quoted.double.scss
+16	17	source.css.scss	meta.at-rule.use.scss	string.quoted.double.scss	punctuation.definition.string.end.scss
+17	18	source.css.scss	punctuation.terminator.rule.css
+20	26	source.css.scss	meta.definition.variable.scss	variable.scss
+26	27	source.css.scss	meta.definition.variable.scss	punctuation.separator.key-value.scss
+27	28	source.css.scss	meta.definition.variable.scss
+28	29	source.css.scss	meta.definition.variable.scss	meta.definition.variable.map.scss	punctuation.definition.map.begin.bracket.round.scss
+29	30	source.css.scss	meta.definition.variable.scss	meta.definition.variable.map.scss	string.quoted.double.scss	punctuation.definition.string.begin.scss
+30	36	source.css.scss	meta.definition.variable.scss	meta.definition.variable.map.scss	string.quoted.double.scss
+36	37	source.css.scss	meta.definition.variable.scss	meta.definition.variable.map.scss	string.quoted.double.scss	punctuation.definition.string.end.scss
+37	39	source.css.scss	meta.definition.variable.scss	meta.definition.variable.map.scss
+39	40	source.css.scss	meta.definition.variable.scss	meta.definition.variable.map.scss	constant.other.color.rgb-value.hex.css	punctuation.definition.constant.css
+40	46	source.css.scss	meta.definition.variable.scss	meta.definition.variable.map.scss	constant.other.color.rgb-value.hex.css
+46	47	source.css.scss	meta.definition.variable.scss	meta.definition.variable.map.scss	punctuation.separator.delimiter.scss
+47	48	source.css.scss	meta.definition.variable.scss	meta.definition.variable.map.scss
+48	49	source.css.scss	meta.definition.variable.scss	meta.definition.variable.map.scss	string.quoted.double.scss	punctuation.definition.string.begin.scss
+49	55	source.css.scss	meta.definition.variable.scss	meta.definition.variable.map.scss	string.quoted.double.scss
+55	56	source.css.scss	meta.definition.variable.scss	meta.definition.variable.map.scss	string.quoted.double.scss	punctuation.definition.string.end.scss
+56	58	source.css.scss	meta.definition.variable.scss	meta.definition.variable.map.scss
+58	59	source.css.scss	meta.definition.variable.scss	meta.definition.variable.map.scss	constant.other.color.rgb-value.hex.css	punctuation.definition.constant.css
+59	65	source.css.scss	meta.definition.variable.scss	meta.definition.variable.map.scss	constant.other.color.rgb-value.hex.css
+65	66	source.css.scss	meta.definition.variable.scss	meta.definition.variable.map.scss	punctuation.definition.map.end.bracket.round.scss
+66	67	source.css.scss	meta.definition.variable.scss
+67	75	source.css.scss	meta.definition.variable.scss	keyword.other.default.scss
+75	76	source.css.scss	punctuation.terminator.rule.scss
+78	79	source.css.scss	meta.at-rule.mixin.scss	keyword.control.at-rule.mixin.scss	punctuation.definition.keyword.scss
+79	84	source.css.scss	meta.at-rule.mixin.scss	keyword.control.at-rule.mixin.scss
+84	85	source.css.scss	meta.at-rule.mixin.scss
+85	90	source.css.scss	meta.at-rule.mixin.scss	entity.name.function.scss
+90	91	source.css.scss	meta.at-rule.mixin.scss	punctuation.definition.parameters.begin.bracket.round.scss
+91	96	source.css.scss	meta.at-rule.mixin.scss	variable.scss
+96	98	source.css.scss	meta.at-rule.mixin.scss
+98	102	source.css.scss	meta.at-rule.mixin.scss	variable.scss
+102	103	source.css.scss	meta.at-rule.mixin.scss	punctuation.definition.parameters.end.bracket.round.scss
+103	104	source.css.scss
+104	105	source.css.scss	meta.property-list.scss	punctuation.section.property-list.begin.bracket.curly.scss
+106	108	source.css.scss	meta.property-list.scss
+108	109	source.css.scss	meta.property-list.scss	entity.other.attribute-name.class.css	punctuation.definition.entity.css
+109	115	source.css.scss	meta.property-list.scss	entity.other.attribute-name.class.css
+115	117	source.css.scss	meta.property-list.scss	entity.other.attribute-name.class.css	variable.interpolation.scss	punctuation.definition.interpolation.begin.bracket.curly.scss
+117	122	source.css.scss	meta.property-list.scss	entity.other.attribute-name.class.css	variable.interpolation.scss	variable.scss
+122	123	source.css.scss	meta.property-list.scss	entity.other.attribute-name.class.css	variable.interpolation.scss	punctuation.definition.interpolation.end.bracket.curly.scss
+123	124	source.css.scss	meta.property-list.scss
+124	125	source.css.scss	meta.property-list.scss	meta.property-list.scss	punctuation.section.property-list.begin.bracket.curly.scss
+126	130	source.css.scss	meta.property-list.scss	meta.property-list.scss
+130	141	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-name.scss	meta.property-name.css	support.type.property-name.css
+141	142	source.css.scss	meta.property-list.scss	meta.property-list.scss	punctuation.separator.key-value.scss
+142	143	source.css.scss	meta.property-list.scss	meta.property-list.scss
+143	145	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-value.scss	constant.numeric.css
+145	148	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-value.scss	constant.numeric.css	keyword.other.unit.rem.css
+148	149	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-value.scss
+149	154	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-value.scss	support.constant.property-value.css
+154	155	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-value.scss
+155	159	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-value.scss	variable.scss
+159	160	source.css.scss	meta.property-list.scss	meta.property-list.scss	punctuation.terminator.rule.scss
+161	165	source.css.scss	meta.property-list.scss	meta.property-list.scss
+165	175	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-name.scss	meta.property-name.css	support.type.property-name.css
+175	176	source.css.scss	meta.property-list.scss	meta.property-list.scss	punctuation.separator.key-value.scss
+176	177	source.css.scss	meta.property-list.scss	meta.property-list.scss
+177	182	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-value.scss	variable.scss
+182	183	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-value.scss	punctuation.access.module.scss
+183	186	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-value.scss	support.function.misc.scss
+186	187	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-value.scss	punctuation.section.function.scss
+187	192	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-value.scss	support.constant.color.w3c-standard-color-name.css
+192	193	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-value.scss	punctuation.separator.delimiter.scss
+193	194	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-value.scss
+194	198	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-value.scss	variable.scss
+198	199	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-value.scss	punctuation.separator.delimiter.scss
+199	200	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-value.scss
+200	202	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-value.scss	constant.numeric.css
+202	203	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-value.scss	constant.numeric.css	keyword.other.unit.percentage.css
+203	204	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-value.scss	punctuation.section.function.scss
+204	205	source.css.scss	meta.property-list.scss	meta.property-list.scss	punctuation.terminator.rule.scss
+207	211	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.at-rule.media.scss
+211	212	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.at-rule.media.scss	keyword.control.at-rule.media.scss	punctuation.definition.keyword.scss
+212	217	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.at-rule.media.scss	keyword.control.at-rule.media.scss
+217	218	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.at-rule.media.scss
+218	223	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.at-rule.media.scss	support.constant.media.css
+223	224	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.at-rule.media.scss
+224	225	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	punctuation.section.property-list.begin.bracket.curly.scss
+226	232	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	meta.at-rule.if.scss
+232	233	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	meta.at-rule.if.scss	keyword.control.if.scss	punctuation.definition.keyword.scss
+233	235	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	meta.at-rule.if.scss	keyword.control.if.scss
+235	236	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	meta.at-rule.if.scss
+236	240	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	meta.at-rule.if.scss	variable.scss
+240	241	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	meta.at-rule.if.scss
+241	243	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	meta.at-rule.if.scss	keyword.operator.comparison.scss
+243	244	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	meta.at-rule.if.scss
+244	249	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	meta.at-rule.if.scss	support.constant.color.w3c-standard-color-name.css
+249	250	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	meta.at-rule.if.scss
+250	251	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	punctuation.section.property-list.begin.bracket.curly.scss
+251	252	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss
+252	257	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	meta.property-name.scss	meta.property-name.css	support.type.property-name.css
+257	258	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	punctuation.separator.key-value.scss
+258	259	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss
+259	264	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	meta.property-value.scss	support.constant.color.w3c-standard-color-name.css
+264	265	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	punctuation.terminator.rule.scss
+265	266	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss
+266	267	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	punctuation.section.property-list.end.bracket.curly.scss
+268	272	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss
+272	273	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	punctuation.section.property-list.end.bracket.curly.scss
+275	279	source.css.scss	meta.property-list.scss	meta.property-list.scss
+279	280	source.css.scss	meta.property-list.scss	meta.property-list.scss	entity.name.tag.reference.scss
+280	281	source.css.scss	meta.property-list.scss	meta.property-list.scss	entity.other.attribute-name.pseudo-class.css	punctuation.definition.entity.css
+281	286	source.css.scss	meta.property-list.scss	meta.property-list.scss	entity.other.attribute-name.pseudo-class.css
+286	287	source.css.scss	meta.property-list.scss	meta.property-list.scss
+287	288	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	punctuation.section.property-list.begin.bracket.curly.scss
+288	289	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss
+289	294	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	meta.property-name.scss	meta.property-name.css	support.type.property-name.css
+294	295	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	punctuation.separator.key-value.scss
+295	296	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss
+296	300	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	meta.property-value.scss	variable.scss
+300	301	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	punctuation.terminator.rule.scss
+301	302	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss
+302	303	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	punctuation.section.property-list.end.bracket.curly.scss
+305	309	source.css.scss	meta.property-list.scss	meta.property-list.scss
+309	310	source.css.scss	meta.property-list.scss	meta.property-list.scss	entity.name.tag.reference.scss
+310	312	source.css.scss	meta.property-list.scss	meta.property-list.scss	entity.other.attribute-name.pseudo-element.css	punctuation.definition.entity.css
+312	318	source.css.scss	meta.property-list.scss	meta.property-list.scss	entity.other.attribute-name.pseudo-element.css
+318	319	source.css.scss	meta.property-list.scss	meta.property-list.scss
+319	320	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	punctuation.section.property-list.begin.bracket.curly.scss
+321	327	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss
+327	334	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	entity.name.tag.css
+334	335	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	punctuation.separator.key-value.scss
+335	336	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss
+336	337	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	meta.property-value.scss	string.quoted.double.scss	punctuation.definition.string.begin.scss
+337	339	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	meta.property-value.scss	string.quoted.double.scss	variable.interpolation.scss	punctuation.definition.interpolation.begin.bracket.curly.scss
+339	344	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	meta.property-value.scss	string.quoted.double.scss	variable.interpolation.scss	variable.scss
+344	345	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	meta.property-value.scss	string.quoted.double.scss	variable.interpolation.scss	punctuation.definition.interpolation.end.bracket.curly.scss
+345	348	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	meta.property-value.scss	string.quoted.double.scss
+348	349	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	meta.property-value.scss	string.quoted.double.scss	punctuation.definition.string.end.scss
+349	350	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	punctuation.terminator.rule.scss
+351	357	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss
+357	362	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	meta.property-name.scss	meta.property-name.css	support.type.property-name.css
+362	363	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	punctuation.separator.key-value.scss
+363	364	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss
+364	368	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	meta.property-value.scss	variable.scss
+368	369	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	punctuation.terminator.rule.scss
+370	374	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss
+374	375	source.css.scss	meta.property-list.scss	meta.property-list.scss	meta.property-list.scss	punctuation.section.property-list.end.bracket.curly.scss
+376	378	source.css.scss	meta.property-list.scss	meta.property-list.scss
+378	379	source.css.scss	meta.property-list.scss	meta.property-list.scss	punctuation.section.property-list.end.bracket.curly.scss
+380	381	source.css.scss	meta.property-list.scss	punctuation.section.property-list.end.bracket.curly.scss
+383	384	source.css.scss	meta.at-rule.each.scss	keyword.control.each.scss	punctuation.definition.keyword.scss
+384	388	source.css.scss	meta.at-rule.each.scss	keyword.control.each.scss
+388	389	source.css.scss	meta.at-rule.each.scss
+389	394	source.css.scss	meta.at-rule.each.scss	variable.scss
+394	396	source.css.scss	meta.at-rule.each.scss
+396	400	source.css.scss	meta.at-rule.each.scss	variable.scss
+400	401	source.css.scss	meta.at-rule.each.scss
+401	403	source.css.scss	meta.at-rule.each.scss	keyword.control.operator
+403	404	source.css.scss	meta.at-rule.each.scss
+404	410	source.css.scss	meta.at-rule.each.scss	variable.scss
+410	411	source.css.scss	meta.at-rule.each.scss
+411	412	source.css.scss	meta.at-rule.each.scss	meta.property-list.scss	punctuation.section.property-list.begin.bracket.curly.scss
+413	415	source.css.scss	meta.at-rule.each.scss	meta.property-list.scss
+415	416	source.css.scss	meta.at-rule.each.scss	meta.property-list.scss	meta.at-rule.include.scss	keyword.control.at-rule.include.scss	punctuation.definition.keyword.scss
+416	423	source.css.scss	meta.at-rule.each.scss	meta.property-list.scss	meta.at-rule.include.scss	keyword.control.at-rule.include.scss
+423	424	source.css.scss	meta.at-rule.each.scss	meta.property-list.scss	meta.at-rule.include.scss
+424	429	source.css.scss	meta.at-rule.each.scss	meta.property-list.scss	meta.at-rule.include.scss	entity.name.function.scss
+429	430	source.css.scss	meta.at-rule.each.scss	meta.property-list.scss	meta.at-rule.include.scss	punctuation.definition.parameters.begin.bracket.round.scss
+430	435	source.css.scss	meta.at-rule.each.scss	meta.property-list.scss	meta.at-rule.include.scss	variable.scss
+435	437	source.css.scss	meta.at-rule.each.scss	meta.property-list.scss	meta.at-rule.include.scss
+437	441	source.css.scss	meta.at-rule.each.scss	meta.property-list.scss	meta.at-rule.include.scss	variable.scss
+441	442	source.css.scss	meta.at-rule.each.scss	meta.property-list.scss	meta.at-rule.include.scss	punctuation.definition.parameters.end.bracket.round.scss
+442	443	source.css.scss	meta.at-rule.each.scss	meta.property-list.scss	punctuation.terminator.rule.css
+444	445	source.css.scss	meta.at-rule.each.scss	meta.property-list.scss	punctuation.section.property-list.end.bracket.curly.scss

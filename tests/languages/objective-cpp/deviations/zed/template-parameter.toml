@@ -1,0 +1,21 @@
+kind = "upstream-issue"
+reason = "The Objective-C grammar recovers in the C++ signature. It reads NSIndexSet, vector and both uses of float there as ordinary identifiers."
+
+[[cases]]
+input = "overview.mm"
+changes = [
+  "+15 158..164 type",
+  "+17 165..170 type.builtin",
+  "+22 182..187 type.builtin",
+  "+7 121..131 type",
+  "-10 121..131 property",
+  "-21 158..164 variable",
+  "-22 158..164 property",
+  "-24 164..165 punctuation.bracket",
+  "-25 165..170 variable",
+  "-26 165..170 property",
+  "-28 170..171 punctuation.bracket",
+  "-33 182..187 variable",
+  "-34 182..187 property",
+  "-9 121..131 variable",
+]

@@ -1,0 +1,11 @@
+kind = "improvement"
+reason = "Distinguish a signed decimal and an unquoted boolean from plain text when each occupies the whole value."
+
+[[cases]]
+input = "overview.env"
+changes = [
+  "+51 254..258 number",
+  "+57 285..290 boolean",
+  "-49 254..258 string",
+  "-55 285..290 string",
+]

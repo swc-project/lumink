@@ -1,0 +1,8 @@
+kind = "upstream-issue"
+reason = "The bracket query also matches the less-than comparison in the edge filter. Keep its operator role without a type bracket capture."
+
+[[cases]]
+input = "overview.surql"
+changes = [
+  "-89 460..461 punctuation.bracket",
+]

@@ -1,0 +1,34 @@
+kind = "improvement"
+reason = "Keep tag names and punctuation visible in the HTML enclosed by a Mustache section."
+
+[[cases]]
+input = "overview.mustache"
+changes = [
+  "+15 105..107 punctuation.bracket.html",
+  "+16 107..109 tag",
+  "+17 109..110 punctuation.bracket.html",
+  "+18 113..114 punctuation.bracket.html",
+  "+19 114..115 tag",
+  "+20 115..116 punctuation.bracket.html",
+  "+24 132..134 punctuation.bracket.html",
+  "+25 134..135 tag",
+  "+26 135..136 punctuation.bracket.html",
+  "+34 161..162 punctuation.bracket.html",
+  "+35 162..164 tag",
+  "+36 164..165 punctuation.bracket.html",
+  "+5 72..73 punctuation.bracket.html",
+  "+59 284..285 punctuation.bracket.html",
+  "+6 73..75 tag",
+  "+60 285..289 tag",
+  "+61 289..290 punctuation.bracket.html",
+  "+65 316..318 punctuation.bracket.html",
+  "+66 318..322 tag",
+  "+67 322..323 punctuation.bracket.html",
+  "+7 75..76 punctuation.bracket.html",
+  "+74 358..359 punctuation.bracket.html",
+  "+75 359..365 tag",
+  "+76 365..366 punctuation.bracket.html",
+  "+80 377..379 punctuation.bracket.html",
+  "+81 379..385 tag",
+  "+82 385..386 punctuation.bracket.html",
+]

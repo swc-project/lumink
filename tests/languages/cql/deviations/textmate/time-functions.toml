@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Mark now and toTimestamp as built-in calls so the creation and conversion of a timeuuid have distinct function scopes."
+
+[[cases]]
+input = "overview.cql"
+changes = [
+  "302..305 source.sql keyword.other.sql -> source.sql support.function.datetime.sql",
+  "360..371 source.sql -> source.sql support.function.conversion.sql",
+]

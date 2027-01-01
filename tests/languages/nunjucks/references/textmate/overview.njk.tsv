@@ -1,0 +1,148 @@
+# {"rootScope":"text.html.nunjucks","source":{"sha256":"4617857dea2c049da6d55f9e3d3af28c6ca608ebc73e067d51fdd37320b2a39b","byteLength":437}}
+0	2	text.html.nunjucks	comment.block.nunjucks	punctuation.definition.comment.begin.nunjucks
+2	61	text.html.nunjucks	comment.block.nunjucks
+61	63	text.html.nunjucks	comment.block.nunjucks	punctuation.definition.comment.end.nunjucks
+64	66	text.html.nunjucks	meta.embedded.tag.nunjucks	punctuation.definition.tag.begin.nunjucks
+66	67	text.html.nunjucks	meta.embedded.tag.nunjucks
+67	76	text.html.nunjucks	meta.embedded.tag.nunjucks	keyword.control.loop.nunjucks
+76	77	text.html.nunjucks	meta.embedded.tag.nunjucks
+77	84	text.html.nunjucks	meta.embedded.tag.nunjucks	variable.other.nunjucks
+84	85	text.html.nunjucks	meta.embedded.tag.nunjucks
+85	87	text.html.nunjucks	meta.embedded.tag.nunjucks	keyword.operator.logical.nunjucks
+87	88	text.html.nunjucks	meta.embedded.tag.nunjucks
+88	92	text.html.nunjucks	meta.embedded.tag.nunjucks	variable.other.nunjucks
+92	93	text.html.nunjucks	meta.embedded.tag.nunjucks	punctuation.accessor.nunjucks
+93	101	text.html.nunjucks	meta.embedded.tag.nunjucks	variable.other.property.nunjucks
+101	102	text.html.nunjucks	meta.embedded.tag.nunjucks
+102	104	text.html.nunjucks	meta.embedded.tag.nunjucks	punctuation.definition.tag.end.nunjucks
+105	107	text.html.nunjucks
+107	109	text.html.nunjucks	meta.embedded.tag.nunjucks	punctuation.definition.tag.begin.nunjucks
+109	110	text.html.nunjucks	meta.embedded.tag.nunjucks
+110	113	text.html.nunjucks	meta.embedded.tag.nunjucks	keyword.control.nunjucks
+113	114	text.html.nunjucks	meta.embedded.tag.nunjucks
+114	118	text.html.nunjucks	meta.embedded.tag.nunjucks	variable.other.nunjucks
+118	119	text.html.nunjucks	meta.embedded.tag.nunjucks
+119	120	text.html.nunjucks	meta.embedded.tag.nunjucks	keyword.operator.assignment.nunjucks
+120	121	text.html.nunjucks	meta.embedded.tag.nunjucks
+121	128	text.html.nunjucks	meta.embedded.tag.nunjucks	variable.other.nunjucks
+128	129	text.html.nunjucks	meta.embedded.tag.nunjucks	punctuation.accessor.nunjucks
+129	133	text.html.nunjucks	meta.embedded.tag.nunjucks	variable.other.property.nunjucks
+133	134	text.html.nunjucks	meta.embedded.tag.nunjucks
+134	136	text.html.nunjucks	meta.embedded.tag.nunjucks	punctuation.definition.tag.end.nunjucks
+137	139	text.html.nunjucks
+139	140	text.html.nunjucks	meta.tag.structure.article.start.html	punctuation.definition.tag.begin.html
+140	147	text.html.nunjucks	meta.tag.structure.article.start.html	entity.name.tag.html
+147	148	text.html.nunjucks	meta.tag.structure.article.start.html
+148	150	text.html.nunjucks	meta.tag.structure.article.start.html	meta.attribute.id.html	entity.other.attribute-name.html
+150	151	text.html.nunjucks	meta.tag.structure.article.start.html	meta.attribute.id.html	punctuation.separator.key-value.html
+151	152	text.html.nunjucks	meta.tag.structure.article.start.html	meta.attribute.id.html	string.quoted.double.html	punctuation.definition.string.begin.html
+152	154	text.html.nunjucks	meta.tag.structure.article.start.html	meta.attribute.id.html	string.quoted.double.html	meta.embedded.expression.nunjucks	punctuation.definition.expression.begin.nunjucks
+154	155	text.html.nunjucks	meta.tag.structure.article.start.html	meta.attribute.id.html	string.quoted.double.html	meta.embedded.expression.nunjucks
+155	159	text.html.nunjucks	meta.tag.structure.article.start.html	meta.attribute.id.html	string.quoted.double.html	meta.embedded.expression.nunjucks	variable.other.nunjucks
+159	160	text.html.nunjucks	meta.tag.structure.article.start.html	meta.attribute.id.html	string.quoted.double.html	meta.embedded.expression.nunjucks
+160	161	text.html.nunjucks	meta.tag.structure.article.start.html	meta.attribute.id.html	string.quoted.double.html	meta.embedded.expression.nunjucks	keyword.operator.pipe.nunjucks
+161	162	text.html.nunjucks	meta.tag.structure.article.start.html	meta.attribute.id.html	string.quoted.double.html	meta.embedded.expression.nunjucks
+162	169	text.html.nunjucks	meta.tag.structure.article.start.html	meta.attribute.id.html	string.quoted.double.html	meta.embedded.expression.nunjucks	support.function.filter.nunjucks
+169	170	text.html.nunjucks	meta.tag.structure.article.start.html	meta.attribute.id.html	string.quoted.double.html	meta.embedded.expression.nunjucks	punctuation.section.parens.begin.nunjucks
+170	172	text.html.nunjucks	meta.tag.structure.article.start.html	meta.attribute.id.html	string.quoted.double.html	meta.embedded.expression.nunjucks	string.regexp.nunjucks	punctuation.definition.string.begin.nunjucks
+172	174	text.html.nunjucks	meta.tag.structure.article.start.html	meta.attribute.id.html	string.quoted.double.html	meta.embedded.expression.nunjucks	string.regexp.nunjucks	constant.character.escape.nunjucks
+174	177	text.html.nunjucks	meta.tag.structure.article.start.html	meta.attribute.id.html	string.quoted.double.html	meta.embedded.expression.nunjucks	string.regexp.nunjucks
+177	179	text.html.nunjucks	meta.tag.structure.article.start.html	meta.attribute.id.html	string.quoted.double.html	meta.embedded.expression.nunjucks	string.regexp.nunjucks	punctuation.definition.string.end.nunjucks
+179	180	text.html.nunjucks	meta.tag.structure.article.start.html	meta.attribute.id.html	string.quoted.double.html	meta.embedded.expression.nunjucks	punctuation.separator.comma.nunjucks
+180	181	text.html.nunjucks	meta.tag.structure.article.start.html	meta.attribute.id.html	string.quoted.double.html	meta.embedded.expression.nunjucks
+181	182	text.html.nunjucks	meta.tag.structure.article.start.html	meta.attribute.id.html	string.quoted.double.html	meta.embedded.expression.nunjucks	string.quoted.single.nunjucks	punctuation.definition.string.begin.nunjucks
+182	183	text.html.nunjucks	meta.tag.structure.article.start.html	meta.attribute.id.html	string.quoted.double.html	meta.embedded.expression.nunjucks	string.quoted.single.nunjucks	punctuation.definition.string.end.nunjucks
+183	184	text.html.nunjucks	meta.tag.structure.article.start.html	meta.attribute.id.html	string.quoted.double.html	meta.embedded.expression.nunjucks	punctuation.section.parens.end.nunjucks
+184	185	text.html.nunjucks	meta.tag.structure.article.start.html	meta.attribute.id.html	string.quoted.double.html	meta.embedded.expression.nunjucks
+185	186	text.html.nunjucks	meta.tag.structure.article.start.html	meta.attribute.id.html	string.quoted.double.html	meta.embedded.expression.nunjucks	keyword.operator.pipe.nunjucks
+186	187	text.html.nunjucks	meta.tag.structure.article.start.html	meta.attribute.id.html	string.quoted.double.html	meta.embedded.expression.nunjucks
+187	193	text.html.nunjucks	meta.tag.structure.article.start.html	meta.attribute.id.html	string.quoted.double.html	meta.embedded.expression.nunjucks	support.function.filter.nunjucks
+193	194	text.html.nunjucks	meta.tag.structure.article.start.html	meta.attribute.id.html	string.quoted.double.html	meta.embedded.expression.nunjucks
+194	196	text.html.nunjucks	meta.tag.structure.article.start.html	meta.attribute.id.html	string.quoted.double.html	meta.embedded.expression.nunjucks	punctuation.definition.expression.end.nunjucks
+196	197	text.html.nunjucks	meta.tag.structure.article.start.html	meta.attribute.id.html	string.quoted.double.html	punctuation.definition.string.end.html
+197	198	text.html.nunjucks	meta.tag.structure.article.start.html	punctuation.definition.tag.end.html
+199	203	text.html.nunjucks
+203	204	text.html.nunjucks	meta.tag.structure.h2.start.html	punctuation.definition.tag.begin.html
+204	206	text.html.nunjucks	meta.tag.structure.h2.start.html	entity.name.tag.html
+206	207	text.html.nunjucks	meta.tag.structure.h2.start.html	punctuation.definition.tag.end.html
+207	209	text.html.nunjucks	meta.embedded.expression.nunjucks	punctuation.definition.expression.begin.nunjucks
+209	210	text.html.nunjucks	meta.embedded.expression.nunjucks
+210	214	text.html.nunjucks	meta.embedded.expression.nunjucks	variable.language.nunjucks
+214	215	text.html.nunjucks	meta.embedded.expression.nunjucks	punctuation.accessor.nunjucks
+215	220	text.html.nunjucks	meta.embedded.expression.nunjucks	variable.other.property.nunjucks
+220	221	text.html.nunjucks	meta.embedded.expression.nunjucks
+221	223	text.html.nunjucks	meta.embedded.expression.nunjucks	punctuation.definition.expression.end.nunjucks
+223	227	text.html.nunjucks
+227	229	text.html.nunjucks	meta.embedded.expression.nunjucks	punctuation.definition.expression.begin.nunjucks
+229	230	text.html.nunjucks	meta.embedded.expression.nunjucks
+230	237	text.html.nunjucks	meta.embedded.expression.nunjucks	variable.other.nunjucks
+237	238	text.html.nunjucks	meta.embedded.expression.nunjucks	punctuation.accessor.nunjucks
+238	243	text.html.nunjucks	meta.embedded.expression.nunjucks	variable.other.property.nunjucks
+243	244	text.html.nunjucks	meta.embedded.expression.nunjucks
+244	245	text.html.nunjucks	meta.embedded.expression.nunjucks	keyword.operator.pipe.nunjucks
+245	246	text.html.nunjucks	meta.embedded.expression.nunjucks
+246	251	text.html.nunjucks	meta.embedded.expression.nunjucks	support.function.filter.nunjucks
+251	252	text.html.nunjucks	meta.embedded.expression.nunjucks
+252	254	text.html.nunjucks	meta.embedded.expression.nunjucks	punctuation.definition.expression.end.nunjucks
+254	256	text.html.nunjucks	meta.tag.structure.h2.end.html	punctuation.definition.tag.begin.html
+256	258	text.html.nunjucks	meta.tag.structure.h2.end.html	entity.name.tag.html
+258	259	text.html.nunjucks	meta.tag.structure.h2.end.html	punctuation.definition.tag.end.html
+260	264	text.html.nunjucks
+264	266	text.html.nunjucks	meta.embedded.tag.nunjucks	punctuation.definition.tag.begin.nunjucks
+266	267	text.html.nunjucks	meta.embedded.tag.nunjucks
+267	269	text.html.nunjucks	meta.embedded.tag.nunjucks	keyword.control.conditional.nunjucks
+269	270	text.html.nunjucks	meta.embedded.tag.nunjucks
+270	277	text.html.nunjucks	meta.embedded.tag.nunjucks	variable.other.nunjucks
+277	278	text.html.nunjucks	meta.embedded.tag.nunjucks	punctuation.accessor.nunjucks
+278	284	text.html.nunjucks	meta.embedded.tag.nunjucks	variable.other.property.nunjucks
+284	285	text.html.nunjucks	meta.embedded.tag.nunjucks
+285	288	text.html.nunjucks	meta.embedded.tag.nunjucks	keyword.operator.logical.nunjucks
+288	289	text.html.nunjucks	meta.embedded.tag.nunjucks
+289	292	text.html.nunjucks	meta.embedded.tag.nunjucks	keyword.operator.logical.nunjucks
+292	293	text.html.nunjucks	meta.embedded.tag.nunjucks
+293	300	text.html.nunjucks	meta.embedded.tag.nunjucks	variable.other.nunjucks
+300	301	text.html.nunjucks	meta.embedded.tag.nunjucks	punctuation.accessor.nunjucks
+301	306	text.html.nunjucks	meta.embedded.tag.nunjucks	variable.other.property.nunjucks
+306	307	text.html.nunjucks	meta.embedded.tag.nunjucks
+307	309	text.html.nunjucks	meta.embedded.tag.nunjucks	punctuation.definition.tag.end.nunjucks
+310	316	text.html.nunjucks
+316	318	text.html.nunjucks	meta.embedded.expression.nunjucks	punctuation.definition.expression.begin.nunjucks
+318	319	text.html.nunjucks	meta.embedded.expression.nunjucks	keyword.operator.whitespace.nunjucks
+319	320	text.html.nunjucks	meta.embedded.expression.nunjucks
+320	324	text.html.nunjucks	meta.embedded.expression.nunjucks	variable.other.nunjucks
+324	325	text.html.nunjucks	meta.embedded.expression.nunjucks
+325	326	text.html.nunjucks	meta.embedded.expression.nunjucks	keyword.operator.pipe.nunjucks
+326	327	text.html.nunjucks	meta.embedded.expression.nunjucks
+327	334	text.html.nunjucks	meta.embedded.expression.nunjucks	entity.name.function.filter.nunjucks
+334	335	text.html.nunjucks	meta.embedded.expression.nunjucks	punctuation.section.parens.begin.nunjucks
+335	338	text.html.nunjucks	meta.embedded.expression.nunjucks	constant.numeric.nunjucks
+338	339	text.html.nunjucks	meta.embedded.expression.nunjucks	punctuation.section.parens.end.nunjucks
+339	340	text.html.nunjucks	meta.embedded.expression.nunjucks
+340	341	text.html.nunjucks	meta.embedded.expression.nunjucks	keyword.operator.pipe.nunjucks
+341	342	text.html.nunjucks	meta.embedded.expression.nunjucks
+342	348	text.html.nunjucks	meta.embedded.expression.nunjucks	support.function.filter.nunjucks
+348	349	text.html.nunjucks	meta.embedded.expression.nunjucks
+349	350	text.html.nunjucks	meta.embedded.expression.nunjucks	keyword.operator.whitespace.nunjucks
+350	352	text.html.nunjucks	meta.embedded.expression.nunjucks	punctuation.definition.expression.end.nunjucks
+353	357	text.html.nunjucks
+357	359	text.html.nunjucks	meta.embedded.tag.nunjucks	punctuation.definition.tag.begin.nunjucks
+359	360	text.html.nunjucks	meta.embedded.tag.nunjucks
+360	364	text.html.nunjucks	meta.embedded.tag.nunjucks	keyword.control.conditional.nunjucks
+364	365	text.html.nunjucks	meta.embedded.tag.nunjucks
+365	367	text.html.nunjucks	meta.embedded.tag.nunjucks	punctuation.definition.tag.end.nunjucks
+368	393	text.html.nunjucks
+394	398	text.html.nunjucks
+398	400	text.html.nunjucks	meta.embedded.tag.nunjucks	punctuation.definition.tag.begin.nunjucks
+400	401	text.html.nunjucks	meta.embedded.tag.nunjucks
+401	406	text.html.nunjucks	meta.embedded.tag.nunjucks	keyword.control.conditional.nunjucks
+406	407	text.html.nunjucks	meta.embedded.tag.nunjucks
+407	409	text.html.nunjucks	meta.embedded.tag.nunjucks	punctuation.definition.tag.end.nunjucks
+410	412	text.html.nunjucks
+412	414	text.html.nunjucks	meta.tag.structure.article.end.html	punctuation.definition.tag.begin.html
+414	421	text.html.nunjucks	meta.tag.structure.article.end.html	entity.name.tag.html
+421	422	text.html.nunjucks	meta.tag.structure.article.end.html	punctuation.definition.tag.end.html
+423	425	text.html.nunjucks	meta.embedded.tag.nunjucks	punctuation.definition.tag.begin.nunjucks
+425	426	text.html.nunjucks	meta.embedded.tag.nunjucks
+426	433	text.html.nunjucks	meta.embedded.tag.nunjucks	keyword.control.loop.nunjucks
+433	434	text.html.nunjucks	meta.embedded.tag.nunjucks
+434	436	text.html.nunjucks	meta.embedded.tag.nunjucks	punctuation.definition.tag.end.nunjucks

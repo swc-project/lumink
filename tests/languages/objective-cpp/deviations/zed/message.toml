@@ -1,0 +1,30 @@
+kind = "limitation"
+reason = "The scanner distinguishes the selector separator from an operator and avoids generic property captures on each identifier. It does not reproduce every overlapping type and message capture."
+
+[[cases]]
+input = "overview.mm"
+changes = [
+  "+31 228..245 type",
+  "+65 340..346 type.builtin",
+  "-100 358..365 property",
+  "-109 376..377 property",
+  "-116 393..398 property",
+  "-119 399..406 property",
+  "-122 407..408 property",
+  "-14 133..146 property",
+  "-141 461..465 property",
+  "-144 466..470 property",
+  "-31 173..180 property",
+  "-36 188..193 property",
+  "-42 220..224 property",
+  "-45 228..245 variable",
+  "-46 228..245 property",
+  "-49 246..254 property",
+  "-56 275..280 property",
+  "-62 288..289 property",
+  "-75 309..310 property",
+  "-79 315..320 property",
+  "-89 340..346 type",
+  "-91 347..348 property",
+  "-96 354..355 property",
+]

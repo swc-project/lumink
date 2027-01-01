@@ -1,0 +1,9 @@
+kind = "upstream-issue"
+reason = "The C-based query captures discard as a variable, losing the keyword highlight on the fragment shader jump statement."
+
+[[cases]]
+input = "overview.glsl"
+changes = [
+  "+84 488..495 keyword",
+  "-84 488..495 variable",
+]

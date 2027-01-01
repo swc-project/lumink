@@ -1,0 +1,20 @@
+package garden
+
+import "strconv"
+
+const reserve = 10
+
+templ Level(percent int) {
+	{{ value := strconv.Itoa(percent) }}
+	<meter min="0" max="100" value={ value }>
+		{ value }%
+	</meter>
+}
+
+templ Irrigation(level int) {
+	@Level(level)
+	if level < reserve {
+		<p>Low water — refill the tank.</p>
+	}
+	<button disabled?={ level < reserve }>Run pump</button>
+}

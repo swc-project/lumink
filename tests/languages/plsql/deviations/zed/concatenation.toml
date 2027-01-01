@@ -1,0 +1,12 @@
+kind = "improvement"
+reason = "The paired quote delimiter ends before the first concatenation. Resume highlighting the operators, currency suffix and closing punctuation of PUT_LINE."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+48 209..211 operator",
+  "+50 216..218 operator",
+  "+51 219..225 string",
+  "+52 225..226 punctuation.bracket",
+  "+53 226..227 punctuation.delimiter",
+]

@@ -1,0 +1,19 @@
+kind = "improvement"
+reason = "Separate sampler and image types from their address space and access qualifiers. The C query treats the qualifiers as types and the types as variables."
+
+[[cases]]
+input = "overview.cl"
+changes = [
+  "+0 0..8 keyword",
+  "+1 9..18 type",
+  "+18 150..159 keyword",
+  "+19 160..169 type",
+  "+22 175..185 keyword",
+  "+23 186..195 type",
+  "-0 0..8 type",
+  "-1 9..18 variable",
+  "-18 150..159 type",
+  "-19 160..169 variable",
+  "-22 175..185 type",
+  "-23 186..195 variable",
+]

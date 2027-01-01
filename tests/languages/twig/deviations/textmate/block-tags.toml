@@ -1,0 +1,25 @@
+kind = "limitation"
+reason = "The Twig extension groups h1 and p under a shared block scope. Reusing the HTML scanner preserves separate start and end scopes for each element."
+
+[[cases]]
+input = "overview.twig"
+changes = [
+  "127..128 text.html.twig meta.tag.block.any.html punctuation.definition.tag.begin.html -> text.html.twig meta.tag.structure.h1.start.html punctuation.definition.tag.begin.html",
+  "128..130 text.html.twig meta.tag.block.any.html entity.name.tag.block.any.html -> text.html.twig meta.tag.structure.h1.start.html entity.name.tag.html",
+  "130..131 text.html.twig meta.tag.block.any.html punctuation.definition.tag.end.html -> text.html.twig meta.tag.structure.h1.start.html punctuation.definition.tag.end.html",
+  "181..183 text.html.twig meta.tag.block.any.html punctuation.definition.tag.begin.html -> text.html.twig meta.tag.structure.h1.end.html punctuation.definition.tag.begin.html",
+  "183..185 text.html.twig meta.tag.block.any.html entity.name.tag.block.any.html -> text.html.twig meta.tag.structure.h1.end.html entity.name.tag.html",
+  "185..186 text.html.twig meta.tag.block.any.html punctuation.definition.tag.end.html -> text.html.twig meta.tag.structure.h1.end.html punctuation.definition.tag.end.html",
+  "296..297 text.html.twig meta.tag.block.any.html punctuation.definition.tag.begin.html -> text.html.twig meta.tag.structure.p.start.html punctuation.definition.tag.begin.html",
+  "297..298 text.html.twig meta.tag.block.any.html entity.name.tag.block.any.html -> text.html.twig meta.tag.structure.p.start.html entity.name.tag.html",
+  "298..299 text.html.twig meta.tag.block.any.html punctuation.definition.tag.end.html -> text.html.twig meta.tag.structure.p.start.html punctuation.definition.tag.end.html",
+  "352..354 text.html.twig meta.tag.block.any.html punctuation.definition.tag.begin.html -> text.html.twig meta.tag.structure.p.end.html punctuation.definition.tag.begin.html",
+  "354..355 text.html.twig meta.tag.block.any.html entity.name.tag.block.any.html -> text.html.twig meta.tag.structure.p.end.html entity.name.tag.html",
+  "355..356 text.html.twig meta.tag.block.any.html punctuation.definition.tag.end.html -> text.html.twig meta.tag.structure.p.end.html punctuation.definition.tag.end.html",
+  "370..371 text.html.twig meta.tag.block.any.html punctuation.definition.tag.begin.html -> text.html.twig meta.tag.structure.p.start.html punctuation.definition.tag.begin.html",
+  "371..372 text.html.twig meta.tag.block.any.html entity.name.tag.block.any.html -> text.html.twig meta.tag.structure.p.start.html entity.name.tag.html",
+  "372..373 text.html.twig meta.tag.block.any.html punctuation.definition.tag.end.html -> text.html.twig meta.tag.structure.p.start.html punctuation.definition.tag.end.html",
+  "398..400 text.html.twig meta.tag.block.any.html punctuation.definition.tag.begin.html -> text.html.twig meta.tag.structure.p.end.html punctuation.definition.tag.begin.html",
+  "400..401 text.html.twig meta.tag.block.any.html entity.name.tag.block.any.html -> text.html.twig meta.tag.structure.p.end.html entity.name.tag.html",
+  "401..402 text.html.twig meta.tag.block.any.html punctuation.definition.tag.end.html -> text.html.twig meta.tag.structure.p.end.html punctuation.definition.tag.end.html",
+]

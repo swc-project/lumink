@@ -1,0 +1,20 @@
+kind = "limitation"
+reason = "A single logical expression covers both pairs of brackets. Mirroring a statement around two nested tests would duplicate the same test boundaries."
+
+[[cases]]
+input = "overview.bash"
+changes = [
+  "271..273 source.shell meta.statement.shell -> source.shell",
+  "273..274 source.shell meta.statement.shell meta.scope.logical-expression.shell punctuation.definition.logical-expression.shell -> source.shell meta.scope.logical-expression.shell punctuation.definition.logical-expression.shell",
+  "274..275 source.shell meta.statement.shell meta.scope.logical-expression.shell meta.scope.logical-expression.shell punctuation.definition.logical-expression.shell -> source.shell meta.scope.logical-expression.shell punctuation.definition.logical-expression.shell",
+  "275..276 source.shell meta.statement.shell meta.scope.logical-expression.shell meta.scope.logical-expression.shell -> source.shell meta.scope.logical-expression.shell",
+  "276..277 source.shell meta.statement.shell meta.scope.logical-expression.shell meta.scope.logical-expression.shell punctuation.definition.variable.shell variable.other.normal.shell -> source.shell meta.scope.logical-expression.shell punctuation.definition.variable.shell variable.other.normal.shell",
+  "277..280 source.shell meta.statement.shell meta.scope.logical-expression.shell meta.scope.logical-expression.shell variable.other.normal.shell -> source.shell meta.scope.logical-expression.shell variable.other.normal.shell",
+  "280..281 source.shell meta.statement.shell meta.scope.logical-expression.shell meta.scope.logical-expression.shell -> source.shell meta.scope.logical-expression.shell",
+  "281..283 source.shell meta.statement.shell meta.scope.logical-expression.shell meta.scope.logical-expression.shell keyword.operator.logical.regex.shell -> source.shell meta.scope.logical-expression.shell keyword.operator.logical.regex.shell",
+  "283..284 source.shell meta.statement.shell meta.scope.logical-expression.shell meta.scope.logical-expression.shell -> source.shell meta.scope.logical-expression.shell",
+  "310..311 source.shell meta.statement.shell meta.scope.logical-expression.shell meta.scope.logical-expression.shell -> source.shell meta.scope.logical-expression.shell",
+  "311..312 source.shell meta.statement.shell meta.scope.logical-expression.shell meta.scope.logical-expression.shell punctuation.definition.logical-expression.shell -> source.shell meta.scope.logical-expression.shell punctuation.definition.logical-expression.shell",
+  "312..313 source.shell meta.statement.shell meta.scope.logical-expression.shell punctuation.definition.logical-expression.shell -> source.shell meta.scope.logical-expression.shell punctuation.definition.logical-expression.shell",
+  "313..314 source.shell meta.statement.shell -> source.shell",
+]

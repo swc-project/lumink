@@ -1,0 +1,10 @@
+kind = "upstream-issue"
+reason = "The client parameter rule matches the entire braced function body, hiding the numeric threshold inside a string scope."
+
+[[cases]]
+input = "overview.kql"
+changes = [
+  "103..107 source.kusto string.variable -> source.kusto constant.numeric",
+  "107..109 source.kusto string.variable -> source.kusto",
+  "93..103 source.kusto string.variable -> source.kusto",
+]

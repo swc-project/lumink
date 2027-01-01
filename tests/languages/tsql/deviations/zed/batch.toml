@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Recognize GO on its own line as a batch separator so it stands out from the preceding DROP statement."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+79 399..401 keyword",
+]

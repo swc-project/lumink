@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Highlight escaped quotes within the value so they stand out from the surrounding text."
+
+[[cases]]
+input = "overview.ini"
+changes = [
+  "+7 68..70 string.escape",
+  "+8 74..76 string.escape",
+]

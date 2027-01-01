@@ -1,0 +1,18 @@
+$ink: #624a39
+
+=perforate($gap: 1rem)
+  border-top: 2px dashed $ink
+  padding-top: $gap
+
+.ticket
+  background: #fff8e6
+  color: $ink
+
+  // Keep the seat number on the tear-off stub.
+  &__stub
+    +perforate(.5rem)
+    &::before
+      content: "座席 " attr(data-seat)
+
+  @media print
+    +perforate

@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Use a CUDA type scope for cudaStream_t. The inherited suffix rule misidentifies the stream handle as a POSIX type."
+
+[[cases]]
+input = "overview.cu"
+changes = [
+  "434..446 source.cuda-cpp meta.function.definition.cuda-cpp meta.head.function.definition.cuda-cpp meta.function.definition.parameters meta.parameter.cuda-cpp support.type.posix-reserved.cuda-cpp support.type.built-in.posix-reserved.cuda-cpp -> source.cuda-cpp meta.function.definition.cuda-cpp meta.head.function.definition.cuda-cpp meta.function.definition.parameters meta.parameter.cuda-cpp storage.type.built-in.cuda-cpp",
+]

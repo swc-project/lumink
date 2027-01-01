@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Give film in REFERENCES the same column capture as in the primary key declaration."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+47 173..177 property",
+]

@@ -1,0 +1,31 @@
+kind = "improvement"
+reason = "Keep HTML element and punctuation scopes around an output tag where the EJS grammar supplies just the document scope."
+
+[[cases]]
+input = "overview.ejs"
+changes = [
+  "144..145 text.html.ejs -> text.html.ejs meta.tag.structure.figure.start.html punctuation.definition.tag.begin.html",
+  "145..151 text.html.ejs -> text.html.ejs meta.tag.structure.figure.start.html entity.name.tag.html",
+  "151..152 text.html.ejs -> text.html.ejs meta.tag.structure.figure.start.html punctuation.definition.tag.end.html",
+  "155..156 text.html.ejs -> text.html.ejs meta.tag.structure.figcaption.start.html punctuation.definition.tag.begin.html",
+  "156..166 text.html.ejs -> text.html.ejs meta.tag.structure.figcaption.start.html entity.name.tag.html",
+  "166..167 text.html.ejs -> text.html.ejs meta.tag.structure.figcaption.start.html punctuation.definition.tag.end.html",
+  "196..198 text.html.ejs -> text.html.ejs meta.tag.structure.figcaption.end.html punctuation.definition.tag.begin.html",
+  "198..208 text.html.ejs -> text.html.ejs meta.tag.structure.figcaption.end.html entity.name.tag.html",
+  "208..209 text.html.ejs -> text.html.ejs meta.tag.structure.figcaption.end.html punctuation.definition.tag.end.html",
+  "241..242 text.html.ejs -> text.html.ejs meta.tag.object.audio.start.html punctuation.definition.tag.begin.html",
+  "242..247 text.html.ejs -> text.html.ejs meta.tag.object.audio.start.html entity.name.tag.html",
+  "304..305 text.html.ejs -> text.html.ejs meta.tag.object.audio.start.html punctuation.definition.tag.end.html",
+  "305..307 text.html.ejs -> text.html.ejs meta.tag.object.audio.end.html punctuation.definition.tag.begin.html",
+  "307..312 text.html.ejs -> text.html.ejs meta.tag.object.audio.end.html entity.name.tag.html",
+  "312..313 text.html.ejs -> text.html.ejs meta.tag.object.audio.end.html punctuation.definition.tag.end.html",
+  "335..336 text.html.ejs -> text.html.ejs meta.tag.inline.em.start.html punctuation.definition.tag.begin.html",
+  "336..338 text.html.ejs -> text.html.ejs meta.tag.inline.em.start.html entity.name.tag.html",
+  "338..339 text.html.ejs -> text.html.ejs meta.tag.inline.em.start.html punctuation.definition.tag.end.html",
+  "349..351 text.html.ejs -> text.html.ejs meta.tag.inline.em.end.html punctuation.definition.tag.begin.html",
+  "351..353 text.html.ejs -> text.html.ejs meta.tag.inline.em.end.html entity.name.tag.html",
+  "353..354 text.html.ejs -> text.html.ejs meta.tag.inline.em.end.html punctuation.definition.tag.end.html",
+  "365..367 text.html.ejs -> text.html.ejs meta.tag.structure.figure.end.html punctuation.definition.tag.begin.html",
+  "367..373 text.html.ejs -> text.html.ejs meta.tag.structure.figure.end.html entity.name.tag.html",
+  "373..374 text.html.ejs -> text.html.ejs meta.tag.structure.figure.end.html punctuation.definition.tag.end.html",
+]

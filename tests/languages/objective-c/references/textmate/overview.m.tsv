@@ -1,0 +1,124 @@
+# {"rootScope":"source.objc","source":{"sha256":"c71bf25fed0df5825d33495112cbbf6ca098e65cb6b01add98255dccb8c20475","byteLength":404}}
+0	1	source.objc	meta.preprocessor.include.objc	keyword.control.directive.import.objc	punctuation.definition.directive.objc
+1	7	source.objc	meta.preprocessor.include.objc	keyword.control.directive.import.objc
+7	8	source.objc	meta.preprocessor.include.objc
+8	9	source.objc	meta.preprocessor.include.objc	string.quoted.other.lt-gt.include.objc	punctuation.definition.string.begin.objc
+9	32	source.objc	meta.preprocessor.include.objc	string.quoted.other.lt-gt.include.objc
+32	33	source.objc	meta.preprocessor.include.objc	string.quoted.other.lt-gt.include.objc	punctuation.definition.string.end.objc
+35	36	source.objc	meta.interface-or-protocol.objc	storage.type.objc	punctuation.definition.storage.type.objc
+36	45	source.objc	meta.interface-or-protocol.objc	storage.type.objc
+45	46	source.objc	meta.interface-or-protocol.objc
+46	50	source.objc	meta.interface-or-protocol.objc	entity.name.type.objc
+50	51	source.objc	meta.interface-or-protocol.objc
+51	52	source.objc	meta.interface-or-protocol.objc	punctuation.definition.entity.other.inherited-class.objc
+52	53	source.objc	meta.interface-or-protocol.objc
+53	61	source.objc	meta.interface-or-protocol.objc	entity.other.inherited-class.objc
+62	63	source.objc	meta.interface-or-protocol.objc	meta.scope.interface.objc	meta.property-with-attributes.objc	keyword.other.property.objc	punctuation.definition.keyword.objc
+63	71	source.objc	meta.interface-or-protocol.objc	meta.scope.interface.objc	meta.property-with-attributes.objc	keyword.other.property.objc
+71	72	source.objc	meta.interface-or-protocol.objc	meta.scope.interface.objc	meta.property-with-attributes.objc
+72	73	source.objc	meta.interface-or-protocol.objc	meta.scope.interface.objc	meta.property-with-attributes.objc	punctuation.section.scope.begin.objc
+73	82	source.objc	meta.interface-or-protocol.objc	meta.scope.interface.objc	meta.property-with-attributes.objc	keyword.other.property.attribute.objc
+82	84	source.objc	meta.interface-or-protocol.objc	meta.scope.interface.objc	meta.property-with-attributes.objc
+84	88	source.objc	meta.interface-or-protocol.objc	meta.scope.interface.objc	meta.property-with-attributes.objc	keyword.other.property.attribute.objc
+88	89	source.objc	meta.interface-or-protocol.objc	meta.scope.interface.objc	meta.property-with-attributes.objc	punctuation.section.scope.end.objc
+89	90	source.objc	meta.interface-or-protocol.objc	meta.scope.interface.objc
+90	98	source.objc	meta.interface-or-protocol.objc	meta.scope.interface.objc	support.class.cocoa.objc
+98	99	source.objc	meta.interface-or-protocol.objc	meta.scope.interface.objc
+99	100	source.objc	meta.interface-or-protocol.objc	meta.scope.interface.objc	keyword.operator.objc
+100	105	source.objc	meta.interface-or-protocol.objc	meta.scope.interface.objc
+105	106	source.objc	meta.interface-or-protocol.objc	meta.scope.interface.objc	punctuation.terminator.statement.objc
+107	108	source.objc	meta.interface-or-protocol.objc	storage.type.objc	punctuation.definition.storage.type.objc
+108	111	source.objc	meta.interface-or-protocol.objc	storage.type.objc
+113	114	source.objc	meta.implementation.objc	storage.type.objc	punctuation.definition.storage.type.objc
+114	128	source.objc	meta.implementation.objc	storage.type.objc
+128	129	source.objc	meta.implementation.objc
+129	133	source.objc	meta.implementation.objc	entity.name.type.objc
+134	136	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.function.objc
+136	137	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.function.objc	meta.return-type.objc	punctuation.definition.type.begin.objc
+137	149	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.function.objc	meta.return-type.objc	support.class.cocoa.objc
+149	150	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.function.objc	meta.return-type.objc
+150	151	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.function.objc	meta.return-type.objc	keyword.operator.objc
+151	152	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.function.objc	meta.return-type.objc	punctuation.definition.type.end.objc
+152	161	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.function.objc	meta.return-type.objc	entity.name.function.objc
+161	162	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.function.objc	meta.argument-type.objc	entity.name.function.name-of-parameter.objc	punctuation.separator.arguments.objc
+162	163	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.function.objc	meta.argument-type.objc	punctuation.definition.type.begin.objc
+163	172	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.function.objc	meta.argument-type.objc	support.type.cocoa.leopard.objc
+172	173	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.function.objc	meta.argument-type.objc	punctuation.definition.type.end.objc
+173	176	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.function.objc	meta.argument-type.objc	variable.parameter.function.objc
+176	177	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.function.objc
+177	182	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.function.objc	entity.name.function.name-of-parameter.objc
+182	183	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.function.objc	meta.argument-type.objc	entity.name.function.name-of-parameter.objc	punctuation.separator.arguments.objc
+183	184	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.function.objc	meta.argument-type.objc	punctuation.definition.type.begin.objc
+184	193	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.function.objc	meta.argument-type.objc	support.type.cocoa.leopard.objc
+193	194	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.function.objc	meta.argument-type.objc	punctuation.definition.type.end.objc
+194	199	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.function.objc	meta.argument-type.objc	variable.parameter.function.objc
+199	200	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.function.objc
+200	201	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	punctuation.section.block.begin.bracket.curly.objc
+202	206	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc
+206	214	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	support.class.cocoa.objc
+214	215	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc
+215	216	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	keyword.operator.objc
+216	222	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc
+222	223	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	keyword.operator.assignment.objc
+223	224	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc
+224	225	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	meta.bracketed.objc	punctuation.section.scope.begin.objc
+225	233	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	meta.bracketed.objc	support.class.cocoa.objc
+233	234	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	meta.bracketed.objc
+234	250	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	meta.bracketed.objc	meta.function-call.objc	support.function.any-method.objc
+250	251	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	meta.bracketed.objc	meta.function-call.objc	support.function.any-method.objc	punctuation.separator.arguments.objc
+251	253	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	meta.bracketed.objc	meta.function-call.objc	string.quoted.double.objc	punctuation.definition.string.begin.objc
+253	255	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	meta.bracketed.objc	meta.function-call.objc	string.quoted.double.objc	constant.other.placeholder.objc
+255	260	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	meta.bracketed.objc	meta.function-call.objc	string.quoted.double.objc
+260	263	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	meta.bracketed.objc	meta.function-call.objc	string.quoted.double.objc	constant.other.placeholder.objc
+263	264	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	meta.bracketed.objc	meta.function-call.objc	string.quoted.double.objc
+264	267	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	meta.bracketed.objc	meta.function-call.objc	string.quoted.double.objc	constant.other.placeholder.objc
+267	268	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	meta.bracketed.objc	meta.function-call.objc	string.quoted.double.objc	punctuation.definition.string.end.objc
+268	269	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	meta.bracketed.objc	meta.function-call.objc	punctuation.separator.delimiter.objc
+270	293	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	meta.bracketed.objc	meta.function-call.objc
+293	297	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	meta.bracketed.objc	meta.function-call.objc	variable.language.objc
+297	303	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	meta.bracketed.objc	meta.function-call.objc
+303	304	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	meta.bracketed.objc	meta.function-call.objc	punctuation.separator.delimiter.objc
+304	305	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	meta.bracketed.objc	meta.function-call.objc
+305	306	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	meta.bracketed.objc	meta.function-call.objc	meta.parens.objc	punctuation.section.parens.begin.bracket.round.objc
+306	310	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	meta.bracketed.objc	meta.function-call.objc	meta.parens.objc	storage.type.built-in.primitive.objc
+310	311	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	meta.bracketed.objc	meta.function-call.objc	meta.parens.objc	punctuation.section.parens.end.bracket.round.objc
+311	314	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	meta.bracketed.objc	meta.function-call.objc
+314	315	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	meta.bracketed.objc	meta.function-call.objc	punctuation.separator.delimiter.objc
+315	316	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	meta.bracketed.objc	meta.function-call.objc
+316	317	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	meta.bracketed.objc	meta.function-call.objc	meta.parens.objc	punctuation.section.parens.begin.bracket.round.objc
+317	321	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	meta.bracketed.objc	meta.function-call.objc	meta.parens.objc	storage.type.built-in.primitive.objc
+321	322	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	meta.bracketed.objc	meta.function-call.objc	meta.parens.objc	punctuation.section.parens.end.bracket.round.objc
+322	327	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	meta.bracketed.objc	meta.function-call.objc
+327	328	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	meta.bracketed.objc	punctuation.section.scope.end.objc
+328	329	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	punctuation.terminator.statement.objc
+330	334	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc
+334	340	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	keyword.control.objc
+340	342	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc
+342	343	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	punctuation.section.block.begin.bracket.curly.objc
+343	345	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	string.quoted.double.objc	punctuation.definition.string.begin.objc
+345	350	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	string.quoted.double.objc
+350	351	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	string.quoted.double.objc	punctuation.definition.string.end.objc
+351	358	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc
+358	359	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	punctuation.separator.delimiter.objc
+359	360	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc
+360	362	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	string.quoted.double.objc	punctuation.definition.string.begin.objc
+362	365	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	string.quoted.double.objc
+365	366	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	string.quoted.double.objc	punctuation.definition.string.end.objc
+366	369	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc
+369	370	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	meta.parens.block.objc	punctuation.section.parens.begin.bracket.round.objc
+370	373	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	meta.parens.block.objc
+373	374	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	meta.parens.block.objc	punctuation.section.parens.end.bracket.round.objc
+374	375	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	punctuation.separator.delimiter.objc
+375	376	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc
+376	378	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	string.quoted.double.objc	punctuation.definition.string.begin.objc
+378	383	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	string.quoted.double.objc
+383	384	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	string.quoted.double.objc	punctuation.definition.string.end.objc
+384	387	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc
+387	388	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	meta.parens.block.objc	punctuation.section.parens.begin.bracket.round.objc
+388	393	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	meta.parens.block.objc
+393	394	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	meta.parens.block.objc	punctuation.section.parens.end.bracket.round.objc
+394	395	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	punctuation.section.block.end.bracket.curly.objc
+395	396	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	punctuation.terminator.statement.objc
+397	398	source.objc	meta.implementation.objc	meta.scope.implementation.objc	meta.function-with-body.objc	meta.block.objc	punctuation.section.block.end.bracket.curly.objc
+399	400	source.objc	meta.implementation.objc	storage.type.objc	punctuation.definition.storage.type.objc
+400	403	source.objc	meta.implementation.objc	storage.type.objc

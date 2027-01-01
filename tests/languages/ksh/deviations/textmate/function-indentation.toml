@@ -1,0 +1,11 @@
+kind = "limitation"
+reason = "Opening statements at their first token avoids buffering indentation that already belongs to the function body."
+
+[[cases]]
+input = "overview.ksh"
+changes = [
+  "121..125 source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.statement.command.shell -> source.shell meta.function.shell meta.function.body.shell",
+  "141..145 source.shell meta.function.shell meta.function.body.shell meta.statement.shell -> source.shell meta.function.shell meta.function.body.shell",
+  "206..210 source.shell meta.function.shell meta.function.body.shell meta.statement.shell -> source.shell meta.function.shell meta.function.body.shell",
+  "238..242 source.shell meta.function.shell meta.function.body.shell meta.statement.shell -> source.shell meta.function.shell meta.function.body.shell",
+]

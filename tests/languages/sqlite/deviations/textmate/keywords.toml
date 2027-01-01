@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Mark ROWID in the table option and GLOB in the pattern test as SQLite keywords."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "158..163 source.sql -> source.sql keyword.other.sql",
+  "334..338 source.sql -> source.sql keyword.other.sql",
+]

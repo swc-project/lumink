@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Include the @ prefix in the string scope to show where verbatim quoting starts."
+
+[[cases]]
+input = "overview.kql"
+changes = [
+  "386..387 source.kusto -> source.kusto string.quoted.double",
+]

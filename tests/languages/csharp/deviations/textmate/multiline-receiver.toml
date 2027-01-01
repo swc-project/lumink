@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Keep the receiver scope on `frames` when the chained `.Where` call starts on the next line."
+
+[[cases]]
+input = "overview.cs"
+changes = [
+  "404..410 source.cs variable.other.readwrite.cs -> source.cs variable.other.object.cs",
+]

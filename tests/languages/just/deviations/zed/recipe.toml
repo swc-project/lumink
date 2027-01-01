@@ -1,0 +1,36 @@
+kind = "improvement"
+reason = "Highlight the shell command around Just interpolations without losing the recipe boundaries, quoted argument or interpolation delimiters."
+
+[[cases]]
+input = "overview.just"
+changes = [
+  "+53 268..276 string",
+  "+54 268..276 function",
+  "+55 277..281 string",
+  "+56 277..281 constant",
+  "+57 282..293 string",
+  "+58 282..293 constant",
+  "+59 294..296 string",
+  "+60 294..296 constant",
+  "+61 297..304 string",
+  "+62 298..299 operator",
+  "+63 298..299 punctuation.special",
+  "+64 299..303 variable",
+  "+65 305..307 string",
+  "+66 305..307 constant",
+  "+76 346..363 string",
+  "+77 347..348 operator",
+  "+78 347..348 punctuation.special",
+  "+79 348..351 variable",
+  "+80 357..358 operator",
+  "+81 357..358 punctuation.special",
+  "+82 358..362 variable",
+  "+89 389..394 string",
+  "+90 389..394 function",
+  "+91 395..397 string",
+  "+92 395..397 constant",
+  "+93 398..404 string",
+  "+94 399..400 operator",
+  "+95 399..400 punctuation.special",
+  "+96 400..403 variable",
+]

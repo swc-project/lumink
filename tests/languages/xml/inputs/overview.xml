@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!DOCTYPE tide [
+  <!ELEMENT tide (port, mark+, note?)>
+  <!ATTLIST tide date CDATA #REQUIRED>
+  <!ELEMENT port (#PCDATA)>
+  <!ELEMENT mark EMPTY>
+  <!ATTLIST mark at CDATA #REQUIRED kind (low|high) #REQUIRED height CDATA #REQUIRED>
+  <!ELEMENT note (#PCDATA)>
+  <!ENTITY island "Île d&apos;Yeu">
+]>
+<tide date="2026-07-14">
+  <port>&island;</port>
+  <!-- Local time and heights in metres. -->
+  <mark at="06:15" kind="low" height="0.9"/>
+  <mark at="12:32" kind="high" height="4.8"/>
+  <note><![CDATA[Flag marks with height < 1.2 m.]]></note>
+</tide>

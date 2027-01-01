@@ -1,0 +1,198 @@
+# {"rootScope":"source.c","source":{"sha256":"9c28c230402725c4ea8abe41b22441ba177d855e4ef3b6911911722218673cf5","byteLength":612}}
+0	1	source.c	meta.preprocessor.include.c	keyword.control.directive.include.c	punctuation.definition.directive.c
+1	8	source.c	meta.preprocessor.include.c	keyword.control.directive.include.c
+8	9	source.c	meta.preprocessor.include.c
+9	10	source.c	meta.preprocessor.include.c	string.quoted.other.lt-gt.include.c	punctuation.definition.string.begin.c
+10	18	source.c	meta.preprocessor.include.c	string.quoted.other.lt-gt.include.c
+18	19	source.c	meta.preprocessor.include.c	string.quoted.other.lt-gt.include.c	punctuation.definition.string.end.c
+20	21	source.c	meta.preprocessor.include.c	keyword.control.directive.include.c	punctuation.definition.directive.c
+21	28	source.c	meta.preprocessor.include.c	keyword.control.directive.include.c
+28	29	source.c	meta.preprocessor.include.c
+29	30	source.c	meta.preprocessor.include.c	string.quoted.other.lt-gt.include.c	punctuation.definition.string.begin.c
+30	37	source.c	meta.preprocessor.include.c	string.quoted.other.lt-gt.include.c
+37	38	source.c	meta.preprocessor.include.c	string.quoted.other.lt-gt.include.c	punctuation.definition.string.end.c
+40	41	source.c	meta.preprocessor.macro.c	keyword.control.directive.define.c	punctuation.definition.directive.c
+41	47	source.c	meta.preprocessor.macro.c	keyword.control.directive.define.c
+47	48	source.c	meta.preprocessor.macro.c
+48	53	source.c	meta.preprocessor.macro.c	entity.name.function.preprocessor.c
+53	54	source.c	meta.preprocessor.macro.c
+54	56	source.c	meta.preprocessor.macro.c	keyword.other.unit.hexadecimal.c
+56	60	source.c	meta.preprocessor.macro.c	constant.numeric.hexadecimal.c
+60	61	source.c	meta.preprocessor.macro.c	keyword.other.unit.suffix.integer.c
+62	63	source.c	meta.preprocessor.macro.c	keyword.control.directive.define.c	punctuation.definition.directive.c
+63	69	source.c	meta.preprocessor.macro.c	keyword.control.directive.define.c
+69	70	source.c	meta.preprocessor.macro.c
+70	76	source.c	meta.preprocessor.macro.c	entity.name.function.preprocessor.c
+76	77	source.c	meta.preprocessor.macro.c	punctuation.definition.parameters.begin.c
+77	80	source.c	meta.preprocessor.macro.c	variable.parameter.preprocessor.c
+80	81	source.c	meta.preprocessor.macro.c	punctuation.definition.parameters.end.c
+81	82	source.c	meta.preprocessor.macro.c
+82	83	source.c	meta.preprocessor.macro.c	punctuation.section.parens.begin.bracket.round.c
+83	84	source.c	meta.preprocessor.macro.c	punctuation.section.parens.begin.bracket.round.c
+84	87	source.c	meta.preprocessor.macro.c
+87	88	source.c	meta.preprocessor.macro.c	punctuation.section.parens.end.bracket.round.c
+88	89	source.c	meta.preprocessor.macro.c
+89	90	source.c	meta.preprocessor.macro.c	keyword.operator.c
+90	91	source.c	meta.preprocessor.macro.c
+91	92	source.c	meta.preprocessor.macro.c	punctuation.section.parens.begin.bracket.round.c
+92	98	source.c	meta.preprocessor.macro.c
+98	99	source.c	meta.preprocessor.macro.c	keyword.operator.c
+99	100	source.c	meta.preprocessor.macro.c
+100	101	source.c	meta.preprocessor.macro.c	constant.numeric.decimal.c
+101	102	source.c	meta.preprocessor.macro.c	keyword.other.unit.suffix.integer.c
+102	103	source.c	meta.preprocessor.macro.c	punctuation.section.parens.end.bracket.round.c
+103	104	source.c	meta.preprocessor.macro.c	punctuation.section.parens.end.bracket.round.c
+106	112	source.c	storage.type.struct.c
+112	119	source.c
+119	120	source.c	meta.block.c	punctuation.section.block.begin.bracket.curly.c
+121	125	source.c	meta.block.c
+125	130	source.c	meta.block.c	storage.modifier.c
+130	131	source.c	meta.block.c
+131	135	source.c	meta.block.c	storage.type.built-in.primitive.c
+135	136	source.c	meta.block.c
+136	137	source.c	meta.block.c	keyword.operator.c
+137	142	source.c	meta.block.c
+142	143	source.c	meta.block.c	punctuation.terminator.statement.c
+144	148	source.c	meta.block.c
+148	156	source.c	meta.block.c	storage.type.built-in.c
+156	163	source.c	meta.block.c
+163	164	source.c	meta.block.c	punctuation.terminator.statement.c
+165	166	source.c	meta.block.c	punctuation.section.block.end.bracket.curly.c
+166	167	source.c	punctuation.terminator.statement.c
+169	171	source.c	comment.block.c	punctuation.definition.comment.begin.c
+171	223	source.c	comment.block.c
+223	225	source.c	comment.block.c	punctuation.definition.comment.end.c
+226	230	source.c	storage.type.built-in.primitive.c
+230	231	source.c
+231	237	source.c	meta.function.c	meta.function.definition.parameters.c	entity.name.function.c
+237	238	source.c	meta.function.c	meta.function.definition.parameters.c	punctuation.section.parameters.begin.bracket.round.c
+238	244	source.c	meta.function.c	meta.function.definition.parameters.c	storage.type.struct.c
+244	251	source.c	meta.function.c	meta.function.definition.parameters.c
+251	252	source.c	meta.function.c	meta.function.definition.parameters.c	keyword.operator.c
+252	258	source.c	meta.function.c	meta.function.definition.parameters.c	variable.parameter.probably.c
+258	259	source.c	meta.function.c	meta.function.definition.parameters.c	punctuation.section.parameters.end.bracket.round.c
+259	260	source.c
+260	261	source.c	meta.block.c	punctuation.section.block.begin.bracket.curly.c
+262	266	source.c	meta.block.c
+266	268	source.c	meta.block.c	keyword.control.c
+268	269	source.c	meta.block.c
+269	270	source.c	meta.block.c	meta.parens.block.c	punctuation.section.parens.begin.bracket.round.c
+270	271	source.c	meta.block.c	meta.parens.block.c	keyword.operator.logical.c
+271	272	source.c	meta.block.c	meta.parens.block.c	meta.parens.block.c	punctuation.section.parens.begin.bracket.round.c
+272	278	source.c	meta.block.c	meta.parens.block.c	meta.parens.block.c	variable.other.object.access.c
+278	280	source.c	meta.block.c	meta.parens.block.c	meta.parens.block.c	punctuation.separator.pointer-access.c
+280	286	source.c	meta.block.c	meta.parens.block.c	meta.parens.block.c	variable.other.member.c
+286	287	source.c	meta.block.c	meta.parens.block.c	meta.parens.block.c
+287	288	source.c	meta.block.c	meta.parens.block.c	meta.parens.block.c	keyword.operator.c
+288	294	source.c	meta.block.c	meta.parens.block.c	meta.parens.block.c
+294	295	source.c	meta.block.c	meta.parens.block.c	meta.parens.block.c	punctuation.section.parens.end.bracket.round.c
+295	296	source.c	meta.block.c	meta.parens.block.c	punctuation.section.parens.end.bracket.round.c
+297	305	source.c	meta.block.c
+305	311	source.c	meta.block.c	keyword.control.c
+311	312	source.c	meta.block.c	punctuation.terminator.statement.c
+314	318	source.c	meta.block.c
+318	324	source.c	meta.block.c	storage.type.built-in.primitive.c
+324	333	source.c	meta.block.c
+333	334	source.c	meta.block.c	keyword.operator.assignment.c
+334	335	source.c	meta.block.c
+335	341	source.c	meta.block.c	meta.function-call.c	entity.name.function.c
+341	342	source.c	meta.block.c	meta.function-call.c	punctuation.section.arguments.begin.bracket.round.c
+342	348	source.c	meta.block.c	meta.function-call.c	variable.other.object.access.c
+348	350	source.c	meta.block.c	meta.function-call.c	punctuation.separator.pointer-access.c
+350	356	source.c	meta.block.c	meta.function-call.c	variable.other.member.c
+356	357	source.c	meta.block.c	meta.function-call.c	punctuation.section.arguments.end.bracket.round.c
+357	358	source.c	meta.block.c
+358	359	source.c	meta.block.c	keyword.operator.c
+359	360	source.c	meta.block.c
+360	362	source.c	meta.block.c	constant.numeric.decimal.c
+362	363	source.c	meta.block.c	constant.numeric.decimal.point.c
+363	364	source.c	meta.block.c	constant.numeric.decimal.c
+364	365	source.c	meta.block.c	punctuation.terminator.statement.c
+366	370	source.c	meta.block.c
+370	372	source.c	meta.block.c	keyword.control.c
+372	373	source.c	meta.block.c
+373	374	source.c	meta.block.c	meta.parens.block.c	punctuation.section.parens.begin.bracket.round.c
+374	380	source.c	meta.block.c	meta.parens.block.c	meta.function-call.c	entity.name.function.c
+380	381	source.c	meta.block.c	meta.parens.block.c	meta.function-call.c	punctuation.section.arguments.begin.bracket.round.c
+381	382	source.c	meta.block.c	meta.parens.block.c	meta.function-call.c	string.quoted.double.c	punctuation.definition.string.begin.c
+382	384	source.c	meta.block.c	meta.parens.block.c	meta.function-call.c	string.quoted.double.c	constant.other.placeholder.c
+384	386	source.c	meta.block.c	meta.parens.block.c	meta.function-call.c	string.quoted.double.c
+386	390	source.c	meta.block.c	meta.parens.block.c	meta.function-call.c	string.quoted.double.c	constant.other.placeholder.c
+390	394	source.c	meta.block.c	meta.parens.block.c	meta.function-call.c	string.quoted.double.c
+394	396	source.c	meta.block.c	meta.parens.block.c	meta.function-call.c	string.quoted.double.c	constant.character.escape.c
+396	397	source.c	meta.block.c	meta.parens.block.c	meta.function-call.c	string.quoted.double.c	punctuation.definition.string.end.c
+397	398	source.c	meta.block.c	meta.parens.block.c	meta.function-call.c	punctuation.separator.delimiter.c
+398	399	source.c	meta.block.c	meta.parens.block.c	meta.function-call.c
+399	405	source.c	meta.block.c	meta.parens.block.c	meta.function-call.c	variable.other.object.access.c
+405	407	source.c	meta.block.c	meta.parens.block.c	meta.function-call.c	punctuation.separator.pointer-access.c
+407	412	source.c	meta.block.c	meta.parens.block.c	meta.function-call.c	variable.other.member.c
+412	413	source.c	meta.block.c	meta.parens.block.c	meta.function-call.c	punctuation.separator.delimiter.c
+413	421	source.c	meta.block.c	meta.parens.block.c	meta.function-call.c
+421	422	source.c	meta.block.c	meta.parens.block.c	meta.function-call.c	punctuation.section.arguments.end.bracket.round.c
+422	423	source.c	meta.block.c	meta.parens.block.c
+423	425	source.c	meta.block.c	meta.parens.block.c	keyword.operator.comparison.c
+425	426	source.c	meta.block.c	meta.parens.block.c
+426	427	source.c	meta.block.c	meta.parens.block.c	constant.numeric.decimal.c
+427	428	source.c	meta.block.c	meta.parens.block.c	punctuation.section.parens.end.bracket.round.c
+429	437	source.c	meta.block.c
+437	443	source.c	meta.block.c	variable.other.object.access.c
+443	445	source.c	meta.block.c	punctuation.separator.pointer-access.c
+445	451	source.c	meta.block.c	variable.other.member.c
+451	452	source.c	meta.block.c
+452	454	source.c	meta.block.c	keyword.operator.assignment.compound.bitwise.c
+454	455	source.c	meta.block.c
+455	456	source.c	meta.block.c	keyword.operator.c
+456	461	source.c	meta.block.c
+461	462	source.c	meta.block.c	punctuation.terminator.statement.c
+463	464	source.c	meta.block.c	punctuation.section.block.end.bracket.curly.c
+466	469	source.c	storage.type.built-in.primitive.c
+469	470	source.c
+470	474	source.c	meta.function.c	meta.function.definition.parameters.c	entity.name.function.c
+474	475	source.c	meta.function.c	meta.function.definition.parameters.c	punctuation.section.parameters.begin.bracket.round.c
+475	479	source.c	meta.function.c	meta.function.definition.parameters.c	storage.type.built-in.primitive.c
+479	480	source.c	meta.function.c	meta.function.definition.parameters.c	punctuation.section.parameters.end.bracket.round.c
+480	481	source.c
+481	482	source.c	meta.block.c	punctuation.section.block.begin.bracket.curly.c
+483	487	source.c	meta.block.c
+487	493	source.c	meta.block.c	storage.type.struct.c
+493	504	source.c	meta.block.c
+504	505	source.c	meta.block.c	punctuation.terminator.statement.c
+506	510	source.c	meta.block.c
+510	514	source.c	meta.block.c	variable.other.object.access.c
+514	515	source.c	meta.block.c	punctuation.separator.dot-access.c
+515	520	source.c	meta.block.c	variable.other.member.c
+520	521	source.c	meta.block.c
+521	522	source.c	meta.block.c	keyword.operator.assignment.c
+522	523	source.c	meta.block.c
+523	524	source.c	meta.block.c	string.quoted.double.c	punctuation.definition.string.begin.c
+524	529	source.c	meta.block.c	string.quoted.double.c
+529	530	source.c	meta.block.c	string.quoted.double.c	punctuation.definition.string.end.c
+530	531	source.c	meta.block.c	punctuation.terminator.statement.c
+532	536	source.c	meta.block.c
+536	540	source.c	meta.block.c	variable.other.object.access.c
+540	541	source.c	meta.block.c	punctuation.separator.dot-access.c
+541	547	source.c	meta.block.c	variable.other.member.c
+547	548	source.c	meta.block.c
+548	549	source.c	meta.block.c	keyword.operator.assignment.c
+549	556	source.c	meta.block.c
+556	557	source.c	meta.block.c	keyword.operator.c
+557	558	source.c	meta.block.c
+558	561	source.c	meta.block.c	constant.numeric.decimal.c
+561	562	source.c	meta.block.c	keyword.other.unit.suffix.integer.c
+562	563	source.c	meta.block.c	punctuation.terminator.statement.c
+564	568	source.c	meta.block.c
+568	574	source.c	meta.block.c	meta.function-call.c	entity.name.function.c
+574	575	source.c	meta.block.c	meta.function-call.c	punctuation.section.arguments.begin.bracket.round.c
+575	576	source.c	meta.block.c	meta.function-call.c	keyword.operator.c
+576	580	source.c	meta.block.c	meta.function-call.c
+580	581	source.c	meta.block.c	meta.function-call.c	punctuation.section.arguments.end.bracket.round.c
+581	582	source.c	meta.block.c	punctuation.terminator.statement.c
+583	587	source.c	meta.block.c
+587	593	source.c	meta.block.c	keyword.control.c
+593	594	source.c	meta.block.c
+594	600	source.c	meta.block.c	meta.function-call.c	entity.name.function.c
+600	601	source.c	meta.block.c	meta.function-call.c	punctuation.section.arguments.begin.bracket.round.c
+601	607	source.c	meta.block.c	meta.function-call.c
+607	608	source.c	meta.block.c	meta.function-call.c	punctuation.section.arguments.end.bracket.round.c
+608	609	source.c	meta.block.c	punctuation.terminator.statement.c
+610	611	source.c	meta.block.c	punctuation.section.block.end.bracket.curly.c

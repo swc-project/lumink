@@ -1,0 +1,15 @@
+kind = "improvement"
+reason = "Expose CSS selectors, declarations and values inside the style element so themes can highlight the rule."
+
+[[cases]]
+input = "overview.svelte"
+changes = [
+  "+123 438..439 punctuation.delimiter",
+  "+124 439..447 selector.class",
+  "+125 448..449 punctuation.bracket",
+  "+126 450..461 property",
+  "+127 461..462 punctuation.delimiter",
+  "+128 463..467 constant.builtin",
+  "+129 467..468 punctuation.delimiter",
+  "+130 469..470 punctuation.bracket",
+]

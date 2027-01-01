@@ -1,0 +1,22 @@
+kind = "improvement"
+reason = "After the quoted message, resume at the procedure terminator and highlight the outer block, including the call, its named argument arrow and the SQL*Plus slash."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+54 230..233 keyword",
+  "+57 247..248 punctuation.delimiter",
+  "+58 249..254 keyword",
+  "+59 257..270 variable",
+  "+60 257..270 type",
+  "+61 257..270 function.call",
+  "+62 270..271 punctuation.bracket",
+  "+64 279..281 operator",
+  "+65 282..285 string",
+  "+66 282..285 number",
+  "+67 285..286 punctuation.bracket",
+  "+68 286..287 punctuation.delimiter",
+  "+69 288..291 keyword",
+  "+70 291..292 punctuation.delimiter",
+  "+71 293..294 operator",
+]

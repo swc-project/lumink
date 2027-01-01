@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Highlight both variables bound by @each so their declarations match their uses in @include."
+
+[[cases]]
+input = "overview.scss"
+changes = [
+  "+101 389..394 variable.other.member",
+  "+103 396..400 variable.other.member",
+]

@@ -1,0 +1,8 @@
+kind = "upstream-issue"
+reason = "Zed captures every identifier as a variable, including the fixed radar- prefix of the interpolated class name."
+
+[[cases]]
+input = "overview.less"
+changes = [
+  "-32 192..198 variable",
+]

@@ -1,0 +1,13 @@
+kind = "limitation"
+reason = "The HTML scanner skips plain text between tags. This leaves prose and indentation at the component root without extra text runs."
+
+[[cases]]
+input = "overview.astro"
+changes = [
+  "111..113 source.astro text.astro -> source.astro",
+  "130..132 source.astro text.astro -> source.astro",
+  "143..144 source.astro text.astro -> source.astro",
+  "187..189 source.astro text.astro -> source.astro",
+  "198..200 source.astro text.astro -> source.astro",
+  "229..242 source.astro text.astro -> source.astro",
+]

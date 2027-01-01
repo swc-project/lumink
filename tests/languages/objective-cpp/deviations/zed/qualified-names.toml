@@ -1,0 +1,27 @@
+kind = "improvement"
+reason = "Recognize std as a namespace, each :: as one delimiter and abs as a qualified call. The Objective-C grammar splits :: into two operators."
+
+[[cases]]
+input = "overview.mm"
+changes = [
+  "+13 153..156 namespace",
+  "+14 156..158 punctuation.delimiter",
+  "+48 300..303 namespace",
+  "+49 303..305 punctuation.delimiter",
+  "+52 305..308 function.call",
+  "+63 335..338 namespace",
+  "+64 338..340 punctuation.delimiter",
+  "-17 153..156 variable",
+  "-18 153..156 property",
+  "-19 156..157 operator",
+  "-20 157..158 operator",
+  "-66 300..303 variable",
+  "-67 300..303 property",
+  "-68 303..304 operator",
+  "-69 304..305 operator",
+  "-72 305..308 property",
+  "-85 335..338 variable",
+  "-86 335..338 property",
+  "-87 338..339 operator",
+  "-88 339..340 operator",
+]

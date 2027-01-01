@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Highlight ROWID in WITHOUT ROWID and the GLOB operator where the shared SQL grammar drops both words."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+32 158..163 keyword",
+  "+81 334..338 keyword",
+]

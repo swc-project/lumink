@@ -1,0 +1,15 @@
+kind = "improvement"
+reason = "Expose CSS selectors, declarations and values inside the style element so themes can highlight the rule."
+
+[[cases]]
+input = "overview.vue"
+changes = [
+  "+232 875..876 punctuation.delimiter",
+  "+233 876..881 selector.class",
+  "+234 882..883 punctuation.bracket",
+  "+235 884..889 property",
+  "+236 889..890 punctuation.delimiter",
+  "+237 891..900 constant.builtin",
+  "+238 900..901 punctuation.delimiter",
+  "+239 902..903 punctuation.bracket",
+]

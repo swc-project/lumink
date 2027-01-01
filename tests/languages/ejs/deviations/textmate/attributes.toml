@@ -1,0 +1,33 @@
+kind = "improvement"
+reason = "Keep the audio attributes and quoted src value visible around each output tag. This also distinguishes the literal media fragment from the JavaScript expressions."
+
+[[cases]]
+input = "overview.ejs"
+changes = [
+  "247..248 text.html.ejs -> text.html.ejs meta.tag.object.audio.start.html",
+  "248..256 text.html.ejs -> text.html.ejs meta.tag.object.audio.start.html meta.attribute.controls.html entity.other.attribute-name.html",
+  "256..257 text.html.ejs -> text.html.ejs meta.tag.object.audio.start.html",
+  "257..260 text.html.ejs -> text.html.ejs meta.tag.object.audio.start.html meta.attribute.src.html entity.other.attribute-name.html",
+  "260..261 text.html.ejs -> text.html.ejs meta.tag.object.audio.start.html meta.attribute.src.html punctuation.separator.key-value.html",
+  "261..262 text.html.ejs -> text.html.ejs meta.tag.object.audio.start.html meta.attribute.src.html string.quoted.double.html punctuation.definition.string.begin.html",
+  "262..265 text.html.ejs meta.tag.metadata.script.ejs meta.embedded.* keyword.operator.relational.js -> text.html.ejs meta.tag.object.audio.start.html meta.attribute.src.html string.quoted.double.html meta.tag.metadata.script.ejs meta.embedded.* keyword.operator.relational.js",
+  "265..266 text.html.ejs meta.tag.metadata.script.ejs meta.embedded.ejs source.js -> text.html.ejs meta.tag.object.audio.start.html meta.attribute.src.html string.quoted.double.html meta.tag.metadata.script.ejs meta.embedded.ejs source.js",
+  "266..270 text.html.ejs meta.tag.metadata.script.ejs meta.embedded.ejs source.js variable.other.object.js -> text.html.ejs meta.tag.object.audio.start.html meta.attribute.src.html string.quoted.double.html meta.tag.metadata.script.ejs meta.embedded.ejs source.js variable.other.object.js",
+  "270..271 text.html.ejs meta.tag.metadata.script.ejs meta.embedded.ejs source.js punctuation.accessor.js -> text.html.ejs meta.tag.object.audio.start.html meta.attribute.src.html string.quoted.double.html meta.tag.metadata.script.ejs meta.embedded.ejs source.js punctuation.accessor.js",
+  "271..274 text.html.ejs meta.tag.metadata.script.ejs meta.embedded.ejs source.js variable.other.property.js -> text.html.ejs meta.tag.object.audio.start.html meta.attribute.src.html string.quoted.double.html meta.tag.metadata.script.ejs meta.embedded.ejs source.js variable.other.property.js",
+  "274..275 text.html.ejs meta.tag.metadata.script.ejs meta.embedded.ejs source.js -> text.html.ejs meta.tag.object.audio.start.html meta.attribute.src.html string.quoted.double.html meta.tag.metadata.script.ejs meta.embedded.ejs source.js",
+  "275..277 text.html.ejs meta.tag.metadata.script.ejs keyword.operator.relational.js -> text.html.ejs meta.tag.object.audio.start.html meta.attribute.src.html string.quoted.double.html meta.tag.metadata.script.ejs keyword.operator.relational.js",
+  "277..280 text.html.ejs -> text.html.ejs meta.tag.object.audio.start.html meta.attribute.src.html string.quoted.double.html",
+  "280..283 text.html.ejs meta.tag.metadata.script.ejs meta.embedded.* keyword.operator.relational.js -> text.html.ejs meta.tag.object.audio.start.html meta.attribute.src.html string.quoted.double.html meta.tag.metadata.script.ejs meta.embedded.* keyword.operator.relational.js",
+  "283..284 text.html.ejs meta.tag.metadata.script.ejs meta.embedded.ejs source.js -> text.html.ejs meta.tag.object.audio.start.html meta.attribute.src.html string.quoted.double.html meta.tag.metadata.script.ejs meta.embedded.ejs source.js",
+  "284..289 text.html.ejs meta.tag.metadata.script.ejs meta.embedded.ejs source.js variable.other.readwrite.js -> text.html.ejs meta.tag.object.audio.start.html meta.attribute.src.html string.quoted.double.html meta.tag.metadata.script.ejs meta.embedded.ejs source.js variable.other.readwrite.js",
+  "289..290 text.html.ejs meta.tag.metadata.script.ejs meta.embedded.ejs source.js -> text.html.ejs meta.tag.object.audio.start.html meta.attribute.src.html string.quoted.double.html meta.tag.metadata.script.ejs meta.embedded.ejs source.js",
+  "290..292 text.html.ejs meta.tag.metadata.script.ejs keyword.operator.relational.js -> text.html.ejs meta.tag.object.audio.start.html meta.attribute.src.html string.quoted.double.html meta.tag.metadata.script.ejs keyword.operator.relational.js",
+  "292..293 text.html.ejs -> text.html.ejs meta.tag.object.audio.start.html meta.attribute.src.html string.quoted.double.html",
+  "293..296 text.html.ejs meta.tag.metadata.script.ejs meta.embedded.* keyword.operator.relational.js -> text.html.ejs meta.tag.object.audio.start.html meta.attribute.src.html string.quoted.double.html meta.tag.metadata.script.ejs meta.embedded.* keyword.operator.relational.js",
+  "296..297 text.html.ejs meta.tag.metadata.script.ejs meta.embedded.ejs source.js -> text.html.ejs meta.tag.object.audio.start.html meta.attribute.src.html string.quoted.double.html meta.tag.metadata.script.ejs meta.embedded.ejs source.js",
+  "297..300 text.html.ejs meta.tag.metadata.script.ejs meta.embedded.ejs source.js variable.other.readwrite.js -> text.html.ejs meta.tag.object.audio.start.html meta.attribute.src.html string.quoted.double.html meta.tag.metadata.script.ejs meta.embedded.ejs source.js variable.other.readwrite.js",
+  "300..301 text.html.ejs meta.tag.metadata.script.ejs meta.embedded.ejs source.js -> text.html.ejs meta.tag.object.audio.start.html meta.attribute.src.html string.quoted.double.html meta.tag.metadata.script.ejs meta.embedded.ejs source.js",
+  "301..303 text.html.ejs meta.tag.metadata.script.ejs keyword.operator.relational.js -> text.html.ejs meta.tag.object.audio.start.html meta.attribute.src.html string.quoted.double.html meta.tag.metadata.script.ejs keyword.operator.relational.js",
+  "303..304 text.html.ejs -> text.html.ejs meta.tag.object.audio.start.html meta.attribute.src.html string.quoted.double.html punctuation.definition.string.end.html",
+]

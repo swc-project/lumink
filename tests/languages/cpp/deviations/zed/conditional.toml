@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Give both halves of the conditional operator the same role. The query also marks the colon as a generic delimiter."
+
+[[cases]]
+input = "overview.cpp"
+changes = [
+  "-46 282..283 punctuation.delimiter",
+]

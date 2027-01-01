@@ -1,0 +1,12 @@
+kind = "improvement"
+reason = "Expose the iterable, loop binding and parenthesized key alongside the each block markers."
+
+[[cases]]
+input = "overview.svelte"
+changes = [
+  "+47 162..168 variable",
+  "+49 172..177 variable",
+  "+50 178..179 punctuation.bracket",
+  "+51 179..184 variable",
+  "+52 184..185 punctuation.bracket",
+]

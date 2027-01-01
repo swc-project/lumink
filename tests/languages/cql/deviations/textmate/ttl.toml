@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Distinguish TTL in the write option USING TTL from the function that reads a column's remaining lifetime."
+
+[[cases]]
+input = "overview.cql"
+changes = [
+  "341..344 source.sql -> source.sql keyword.other.sql",
+  "392..395 source.sql -> source.sql support.function.sql",
+]

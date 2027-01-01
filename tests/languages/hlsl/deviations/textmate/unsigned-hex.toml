@@ -1,0 +1,8 @@
+kind = "upstream-issue"
+reason = "The hex rule requires a word boundary after the last digit, so an unsigned suffix leaves the entire literal unhighlighted."
+
+[[cases]]
+input = "overview.hlsl"
+changes = [
+  "15..20 source.hlsl -> source.hlsl constant.numeric.hex.hlsl",
+]

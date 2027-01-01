@@ -1,0 +1,71 @@
+# {"rootScope":"source.sql","source":{"sha256":"ca555ea25739eddd0dc010e7275cb85943738dcd000586fc7affd3df53a1d1b4","byteLength":361}}
+0	2	source.sql	comment.line.double-dash.sql	punctuation.definition.comment.sql
+2	45	source.sql	comment.line.double-dash.sql
+46	50	source.sql	keyword.other.sql
+50	58	source.sql
+58	60	source.sql	keyword.other.alias.sql
+60	62	source.sql
+63	67	source.sql
+67	73	source.sql	keyword.other.DML.sql
+73	74	source.sql
+74	75	source.sql	string.quoted.single.sql	punctuation.definition.string.begin.sql
+75	81	source.sql	string.quoted.single.sql
+81	82	source.sql	string.quoted.single.sql	punctuation.definition.string.end.sql
+82	83	source.sql
+83	85	source.sql	keyword.other.alias.sql
+85	100	source.sql
+100	101	source.sql	text.bracketed	punctuation.definition.bracket.begin.sql
+101	114	source.sql	text.bracketed
+114	115	source.sql	text.bracketed	punctuation.definition.bracket.end.sql
+115	117	source.sql
+117	119	source.sql	keyword.other.alias.sql
+119	127	source.sql
+128	132	source.sql
+132	141	source.sql	keyword.other.DML.sql
+142	146	source.sql
+146	152	source.sql	keyword.other.DML.sql
+152	153	source.sql
+153	154	source.sql	string.quoted.single.sql	punctuation.definition.string.begin.sql
+154	160	source.sql	string.quoted.single.sql
+160	161	source.sql	string.quoted.single.sql	punctuation.definition.string.end.sql
+161	170	source.sql
+170	171	source.sql	text.bracketed	punctuation.definition.bracket.begin.sql
+171	182	source.sql	text.bracketed
+182	183	source.sql	text.bracketed	punctuation.definition.bracket.end.sql
+183	184	source.sql
+185	186	source.sql
+187	191	source.sql	keyword.other.DML.sql
+191	198	source.sql
+199	205	source.sql	keyword.other.DML.sql
+205	206	source.sql
+206	207	source.sql	keyword.operator.star.sql
+207	226	source.sql
+227	242	source.sql
+242	243	source.sql	keyword.operator.math.sql
+243	244	source.sql	keyword.operator.math.sql
+244	245	source.sql
+245	247	source.sql	constant.numeric.sql
+247	248	source.sql
+248	250	source.sql	keyword.other.alias.sql
+250	267	source.sql
+267	269	source.sql	constant.numeric.sql
+269	270	source.sql
+270	272	source.sql	keyword.other.alias.sql
+272	277	source.sql
+278	286	source.sql
+286	296	source.sql	support.function.ranking.sql
+296	297	source.sql
+297	299	source.sql
+299	303	source.sql	keyword.other.sql
+303	305	source.sql
+305	314	source.sql	keyword.other.sql
+314	315	source.sql
+315	317	source.sql	keyword.other.sql
+317	324	source.sql
+324	332	source.sql	keyword.other.DML.sql
+332	342	source.sql
+342	344	source.sql	keyword.operator.comparison.sql
+344	345	source.sql
+345	346	source.sql	constant.numeric.sql
+347	355	source.sql	keyword.other.DML.sql
+355	360	source.sql

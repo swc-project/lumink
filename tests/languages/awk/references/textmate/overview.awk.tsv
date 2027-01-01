@@ -1,0 +1,160 @@
+# {"rootScope":"source.awk","source":{"sha256":"0b950044c1f3ce7424c4e8ca31cae458561201806e9588a1a4a6bece5abd7fbf","byteLength":435}}
+0	69	source.awk	comment.line.number-sign.awk
+70	75	source.awk	constant.language.awk
+75	76	source.awk
+76	77	source.awk
+77	78	source.awk
+78	80	source.awk	variable.language.awk
+80	81	source.awk
+81	82	source.awk	keyword.operator.assignment.awk
+82	83	source.awk
+83	84	source.awk	string.quoted.double.awk	punctuation.definition.string.begin.awk
+84	86	source.awk	string.quoted.double.awk	constant.character.escape.awk
+86	87	source.awk	string.quoted.double.awk	punctuation.definition.string.end.awk
+87	88	source.awk
+88	89	source.awk
+91	99	source.awk	storage.type.function.awk
+99	100	source.awk
+100	103	source.awk	entity.name.function.awk
+103	104	source.awk	punctuation.definition.parameters.begin.awk
+104	109	source.awk	variable.parameter.function.awk
+109	110	source.awk	punctuation.definition.parameters.end.awk
+110	111	source.awk
+111	112	source.awk
+113	117	source.awk
+117	123	source.awk	keyword.control.awk
+123	130	source.awk
+130	131	source.awk	keyword.operator.arithmetic.awk
+131	132	source.awk
+132	137	source.awk	constant.numeric.awk
+138	139	source.awk
+141	144	source.awk	variable.language.nawk
+144	145	source.awk
+145	147	source.awk	keyword.operator.comparison.awk
+147	148	source.awk
+148	149	source.awk	constant.numeric.awk
+149	150	source.awk
+150	152	source.awk	keyword.operator.boolean.awk
+152	153	source.awk
+153	154	source.awk	keyword.operator.arithmetic.awk
+154	155	source.awk	keyword.operator.arithmetic.awk
+155	166	source.awk	comment.line.number-sign.awk
+167	169	source.awk	variable.language.awk
+169	170	source.awk
+170	172	source.awk	keyword.operator.comparison.awk
+172	173	source.awk
+173	174	source.awk	constant.numeric.awk
+174	175	source.awk
+175	177	source.awk	keyword.operator.boolean.awk
+177	178	source.awk
+178	180	source.awk	variable.language.awk
+180	181	source.awk
+181	182	source.awk	keyword.operator.comparison.awk
+182	183	source.awk
+183	184	source.awk	keyword.operator.arithmetic.awk
+184	185	source.awk	keyword.operator.arithmetic.awk
+185	186	source.awk	keyword.operator.index.awk
+186	187	source.awk	constant.numeric.awk
+187	188	source.awk	keyword.operator.arithmetic.awk
+188	189	source.awk	constant.numeric.awk
+189	190	source.awk	keyword.operator.index.awk
+190	191	source.awk	keyword.operator.arithmetic.awk
+191	192	source.awk	meta.brace.round.awk
+192	193	source.awk	keyword.operator.index.awk
+193	194	source.awk
+194	195	source.awk	keyword.operator.index.awk
+195	196	source.awk	keyword.operator.index.awk
+196	197	source.awk	constant.numeric.awk
+197	198	source.awk	keyword.operator.arithmetic.awk
+198	199	source.awk	constant.numeric.awk
+199	200	source.awk	keyword.operator.index.awk
+200	201	source.awk	keyword.operator.arithmetic.awk
+201	202	source.awk	meta.brace.round.awk
+202	203	source.awk	keyword.operator.trinary.awk
+203	204	source.awk
+204	205	source.awk	keyword.operator.arithmetic.awk
+205	206	source.awk
+206	207	source.awk
+208	217	source.awk
+217	218	source.awk	keyword.operator.assignment.awk
+218	219	source.awk
+219	226	source.awk	support.function.nawk
+226	227	source.awk	meta.brace.round.awk
+227	229	source.awk	variable.language.awk
+229	230	source.awk	meta.brace.round.awk
+231	240	source.awk
+240	241	source.awk	keyword.operator.index.awk
+241	245	source.awk
+245	246	source.awk	keyword.operator.index.awk
+246	247	source.awk
+247	249	source.awk	keyword.operator.assignment.awk
+249	253	source.awk
+253	254	source.awk	meta.brace.round.awk
+254	256	source.awk	variable.language.awk
+256	257	source.awk	meta.brace.round.awk
+258	267	source.awk
+267	268	source.awk	keyword.operator.index.awk
+268	272	source.awk
+272	273	source.awk	keyword.operator.index.awk
+273	275	source.awk	keyword.operator.assignment.awk
+276	277	source.awk
+279	282	source.awk	constant.language.awk
+282	283	source.awk
+283	284	source.awk
+285	289	source.awk
+289	292	source.awk	keyword.control.awk
+292	293	source.awk
+293	294	source.awk	meta.brace.round.awk
+294	299	source.awk
+299	301	source.awk	keyword.operator.comparison.awk
+301	307	source.awk
+307	308	source.awk	meta.brace.round.awk
+308	309	source.awk
+309	310	source.awk
+311	324	source.awk
+324	325	source.awk	keyword.operator.assignment.awk
+325	331	source.awk
+331	332	source.awk	keyword.operator.index.awk
+332	336	source.awk
+336	337	source.awk	keyword.operator.index.awk
+337	338	source.awk
+338	339	source.awk	keyword.operator.arithmetic.awk
+339	345	source.awk
+345	346	source.awk	keyword.operator.index.awk
+346	350	source.awk
+350	351	source.awk	keyword.operator.index.awk
+352	360	source.awk
+360	366	source.awk	keyword.other.command.awk
+366	367	source.awk
+367	368	source.awk	string.quoted.double.awk	punctuation.definition.string.begin.awk
+368	370	source.awk	string.quoted.double.awk
+370	372	source.awk	string.quoted.double.awk	constant.character.escape.awk
+372	383	source.awk	string.quoted.double.awk
+383	385	source.awk	string.quoted.double.awk	constant.character.escape.awk
+385	386	source.awk	string.quoted.double.awk	punctuation.definition.string.end.awk
+386	387	source.awk	punctuation.separator.parameters.awk
+387	392	source.awk
+392	393	source.awk	punctuation.separator.parameters.awk
+393	398	source.awk
+398	399	source.awk	punctuation.separator.parameters.awk
+399	400	source.awk
+400	401	source.awk	meta.brace.round.awk
+401	406	source.awk
+406	408	source.awk	keyword.operator.comparison.awk
+408	409	source.awk
+409	411	source.awk	constant.numeric.awk
+411	412	source.awk
+412	413	source.awk	keyword.operator.trinary.awk
+413	414	source.awk
+414	415	source.awk	string.quoted.double.awk	punctuation.definition.string.begin.awk
+415	419	source.awk	string.quoted.double.awk
+419	420	source.awk	string.quoted.double.awk	punctuation.definition.string.end.awk
+420	421	source.awk
+421	422	source.awk	keyword.operator.trinary.awk
+422	423	source.awk
+423	424	source.awk	string.quoted.double.awk	punctuation.definition.string.begin.awk
+424	425	source.awk	string.quoted.double.awk	punctuation.definition.string.end.awk
+425	426	source.awk	meta.brace.round.awk
+427	431	source.awk
+431	432	source.awk
+433	434	source.awk

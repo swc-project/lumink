@@ -1,0 +1,160 @@
+# {"rootScope":"source.cmake","source":{"sha256":"b0650299c95efd5c8d2cd006d111e4ca532b7b22f035f30f7b915abe050b1c2b","byteLength":691}}
+0	22	source.cmake	support.function.cmake
+22	23	source.cmake
+23	30	source.cmake	support.type.property.cmake
+30	31	source.cmake
+31	35	source.cmake	string.unquoted.cmake
+35	36	source.cmake
+37	44	source.cmake	support.function.cmake
+44	45	source.cmake	punctuation.section.arguments.begin.cmake
+45	56	source.cmake
+56	65	source.cmake	keyword.other.cmake
+65	66	source.cmake
+66	67	source.cmake	constant.language.cmake
+67	68	source.cmake	punctuation.section.arguments.end.cmake
+69	75	source.cmake	support.function.cmake
+75	76	source.cmake
+76	86	source.cmake	string.unquoted.cmake
+86	87	source.cmake
+87	88	source.cmake	string.quoted.double.cmake
+88	120	source.cmake	string.quoted.double.cmake
+120	121	source.cmake	string.quoted.double.cmake
+121	122	source.cmake
+122	125	source.cmake	constant.language.boolean.cmake
+125	126	source.cmake
+128	130	source.cmake	keyword.control.conditional.cmake
+130	131	source.cmake	punctuation.section.arguments.begin.cmake
+131	138	source.cmake	keyword.operator.cmake
+138	158	source.cmake
+158	159	source.cmake	punctuation.section.arguments.end.cmake
+160	162	source.cmake
+162	171	source.cmake	support.function.cmake
+171	172	source.cmake
+172	179	source.cmake	string.unquoted.cmake
+179	180	source.cmake
+180	187	source.cmake	string.unquoted.cmake
+187	188	source.cmake
+188	193	source.cmake	support.function.commandProperty.cmake
+193	194	source.cmake
+194	195	source.cmake	string.quoted.double.cmake
+195	215	source.cmake	string.quoted.double.cmake	variable.other.env.cmake
+215	216	source.cmake	string.quoted.double.cmake
+216	217	source.cmake
+217	220	source.cmake	support.function.commandProperty.cmake
+220	221	source.cmake
+221	224	source.cmake	variable.parameter.cmake	punctuation.definition.string.begin.cmake
+224	246	source.cmake	variable.parameter.cmake
+246	249	source.cmake	variable.parameter.cmake	punctuation.definition.string.end.cmake
+249	250	source.cmake
+251	256	source.cmake	keyword.control.conditional.cmake
+256	258	source.cmake
+260	268	source.cmake	keyword.control.command.cmake
+268	269	source.cmake
+269	279	source.cmake	string.unquoted.cmake
+279	280	source.cmake
+280	284	source.cmake	string.unquoted.cmake
+284	285	source.cmake
+286	288	source.cmake
+288	299	source.cmake	support.function.cmake
+299	300	source.cmake	punctuation.section.arguments.begin.cmake
+300	302	source.cmake	variable.other.cmake	punctuation.section.variable.begin.cmake
+302	306	source.cmake	variable.other.cmake
+306	307	source.cmake	variable.other.cmake	punctuation.section.variable.end.cmake
+307	308	source.cmake
+308	314	source.cmake	keyword.other.cmake
+314	315	source.cmake
+315	316	source.cmake	string.quoted.double.cmake
+316	324	source.cmake	string.quoted.double.cmake
+324	326	source.cmake	string.quoted.double.cmake	variable.other.cmake	punctuation.section.variable.begin.cmake
+326	330	source.cmake	string.quoted.double.cmake	variable.other.cmake
+330	331	source.cmake	string.quoted.double.cmake	variable.other.cmake	punctuation.section.variable.end.cmake
+331	333	source.cmake	string.quoted.double.cmake
+333	334	source.cmake	string.quoted.double.cmake
+334	335	source.cmake	punctuation.section.arguments.end.cmake
+336	338	source.cmake
+338	340	source.cmake	keyword.control.conditional.cmake
+340	341	source.cmake	punctuation.section.arguments.begin.cmake
+341	348	source.cmake
+348	349	source.cmake	punctuation.section.arguments.end.cmake
+350	354	source.cmake
+354	380	source.cmake	support.function.cmake
+380	381	source.cmake
+381	383	source.cmake	variable.other.cmake	punctuation.section.variable.begin.cmake
+383	387	source.cmake	variable.other.cmake
+387	388	source.cmake	variable.other.cmake	punctuation.section.variable.end.cmake
+388	389	source.cmake
+389	396	source.cmake	support.type.property.cmake
+396	397	source.cmake
+397	398	source.cmake	string.quoted.double.cmake
+398	400	source.cmake	string.quoted.double.cmake	variable.other.cmake	punctuation.section.variable.begin.cmake
+400	407	source.cmake	string.quoted.double.cmake	variable.other.cmake
+407	408	source.cmake	string.quoted.double.cmake	variable.other.cmake	punctuation.section.variable.end.cmake
+408	409	source.cmake	string.quoted.double.cmake
+409	410	source.cmake
+411	418	source.cmake	keyword.control.conditional.cmake
+418	420	source.cmake
+421	423	source.cmake
+423	425	source.cmake	keyword.control.conditional.cmake
+425	426	source.cmake	punctuation.section.arguments.begin.cmake
+426	436	source.cmake
+436	437	source.cmake	punctuation.section.arguments.end.cmake
+438	442	source.cmake
+442	468	source.cmake	support.function.cmake
+468	469	source.cmake
+469	471	source.cmake	variable.other.cmake	punctuation.section.variable.begin.cmake
+471	475	source.cmake	variable.other.cmake
+475	476	source.cmake	variable.other.cmake	punctuation.section.variable.end.cmake
+476	477	source.cmake
+477	484	source.cmake	support.type.property.cmake
+485	491	source.cmake
+491	493	source.cmake	meta.generator-expression.cmake	punctuation.definition.generator-expression.begin.cmake
+493	495	source.cmake	meta.generator-expression.cmake	meta.generator-expression.cmake	punctuation.definition.generator-expression.begin.cmake
+495	501	source.cmake	meta.generator-expression.cmake	meta.generator-expression.cmake	keyword.other.generator-expression.cmake
+501	502	source.cmake	meta.generator-expression.cmake	meta.generator-expression.cmake
+502	507	source.cmake	meta.generator-expression.cmake	meta.generator-expression.cmake	keyword.other.generator-expression.cmake
+507	508	source.cmake	meta.generator-expression.cmake	meta.generator-expression.cmake	punctuation.definition.generator-expression.end.cmake
+508	509	source.cmake	meta.generator-expression.cmake
+509	519	source.cmake	meta.generator-expression.cmake	keyword.other.generator-expression.cmake
+519	520	source.cmake	meta.generator-expression.cmake	punctuation.definition.generator-expression.end.cmake
+520	521	source.cmake
+522	529	source.cmake	keyword.control.conditional.cmake
+529	531	source.cmake
+532	534	source.cmake
+534	541	source.cmake	support.function.cmake
+541	542	source.cmake	punctuation.section.arguments.begin.cmake
+542	549	source.cmake	keyword.other.cmake
+549	550	source.cmake
+550	552	source.cmake	variable.other.cmake	punctuation.section.variable.begin.cmake
+552	556	source.cmake	variable.other.cmake
+556	557	source.cmake	variable.other.cmake	punctuation.section.variable.end.cmake
+557	558	source.cmake
+558	565	source.cmake	keyword.other.cmake
+565	566	source.cmake
+566	577	source.cmake	keyword.other.cmake
+577	578	source.cmake
+578	579	source.cmake	string.quoted.double.cmake
+579	583	source.cmake	string.quoted.double.cmake
+583	585	source.cmake	string.quoted.double.cmake	variable.other.cmake	punctuation.section.variable.begin.cmake
+585	597	source.cmake	string.quoted.double.cmake	variable.other.cmake	support.type.variable.cmake
+597	598	source.cmake	string.quoted.double.cmake	variable.other.cmake	punctuation.section.variable.end.cmake
+598	599	source.cmake	string.quoted.double.cmake
+599	600	source.cmake	punctuation.section.arguments.end.cmake
+601	612	source.cmake	keyword.control.command.cmake
+612	614	source.cmake
+616	623	source.cmake	keyword.control.loop.cmake
+623	624	source.cmake	punctuation.section.arguments.begin.cmake
+624	631	source.cmake
+631	633	source.cmake	keyword.other.cmake
+633	634	source.cmake
+634	639	source.cmake	keyword.other.cmake
+639	652	source.cmake
+652	653	source.cmake	punctuation.section.arguments.end.cmake
+654	656	source.cmake
+656	666	source.cmake	entity.name.function.cmake
+666	667	source.cmake
+667	669	source.cmake	variable.other.cmake	punctuation.section.variable.begin.cmake
+669	675	source.cmake	variable.other.cmake
+675	676	source.cmake	variable.other.cmake	punctuation.section.variable.end.cmake
+676	677	source.cmake
+678	688	source.cmake	keyword.control.loop.cmake
+688	690	source.cmake

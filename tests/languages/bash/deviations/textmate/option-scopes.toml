@@ -1,0 +1,9 @@
+kind = "limitation"
+reason = "The shell grammar mixes qualified and unqualified scope names inside command options. Keep the same shell-qualified scopes for each option and its expansions to avoid duplicating the argument scanner."
+
+[[cases]]
+input = "overview.bash"
+changes = [
+  "206..207 source.shell meta.statement.shell meta.statement.command.shell string.unquoted.argument constant.other.option -> source.shell meta.statement.shell meta.statement.command.shell string.unquoted.argument.shell constant.other.option.shell",
+  "223..224 source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.interpolated.process-substitution.shell meta.statement.shell meta.statement.command.shell string.unquoted.argument constant.other.option -> source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.interpolated.process-substitution.shell meta.statement.shell meta.statement.command.shell string.unquoted.argument.shell constant.other.option.shell",
+]

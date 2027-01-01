@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Mark the self-closing delimiter as the end of the input tag. A begin scope would suggest another opening tag."
+
+[[cases]]
+input = "overview.svelte"
+changes = [
+  "287..289 source.svelte meta.tag.void.svelte punctuation.definition.tag.begin.svelte -> source.svelte meta.tag.void.svelte punctuation.definition.tag.end.svelte",
+]

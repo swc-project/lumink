@@ -1,0 +1,8 @@
+kind = "upstream-issue"
+reason = "The ternary rule matches each colon in :: separately. The scanner treats the method reference separator as one token."
+
+[[cases]]
+input = "overview.java"
+changes = [
+  "431..433 source.java meta.record.java meta.record.body.java meta.method.java meta.method.body.java meta.method-call.java keyword.control.ternary.java -> source.java meta.record.java meta.record.body.java meta.method.java meta.method.body.java meta.method-call.java punctuation.separator.period.java",
+]

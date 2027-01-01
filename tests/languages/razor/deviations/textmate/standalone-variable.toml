@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "The platform and its label are read directly. Reserve the object scope for a receiver followed by member access."
+
+[[cases]]
+input = "overview.cshtml"
+changes = [
+  "196..209 text.html.cshtml meta.expression.implicit.cshtml source.cs variable.other.object.cs -> text.html.cshtml meta.expression.implicit.cshtml source.cs variable.other.readwrite.cs",
+  "211..219 text.html.cshtml meta.expression.implicit.cshtml source.cs variable.other.object.cs -> text.html.cshtml meta.expression.implicit.cshtml source.cs variable.other.readwrite.cs",
+]

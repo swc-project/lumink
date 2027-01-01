@@ -1,0 +1,12 @@
+@let tide = forecast$ | async;
+@if (tide) {
+  <section [class.high]="tide.height > limit">
+    <h2>{{ tide.station?.label ?? 'Harbour' }}</h2>
+    <time [attr.datetime]="tide.at">{{ tide.at | date:'HH:mm' }}</time>
+    <button type="button" [disabled]="tide.saved" (click)="pin(tide)">
+      {{ tide.saved ? 'Pinned' : 'Pin tide' }}
+    </button>
+  </section>
+} @else {
+  <p>Checking the tide…</p>
+}

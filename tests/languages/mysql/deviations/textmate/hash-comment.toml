@@ -1,0 +1,11 @@
+kind = "improvement"
+reason = "Keep the hash and the rest of its line in comment scopes so counter does not look like a keyword."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "109..110 source.sql -> source.sql comment.line.number-sign.sql punctuation.definition.comment.sql",
+  "110..125 source.sql -> source.sql comment.line.number-sign.sql",
+  "125..132 source.sql keyword.other.sql -> source.sql comment.line.number-sign.sql",
+  "132..158 source.sql -> source.sql comment.line.number-sign.sql",
+]

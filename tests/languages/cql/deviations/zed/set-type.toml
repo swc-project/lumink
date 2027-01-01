@@ -1,0 +1,13 @@
+kind = "improvement"
+reason = "Highlight the collection and element type separately. The angle brackets delimit the type argument and carry no comparison operator role."
+
+[[cases]]
+input = "overview.cql"
+changes = [
+  "+15 139..142 type",
+  "+17 143..147 type",
+  "-20 139..148 type",
+  "-21 139..148 type",
+  "-22 142..143 operator",
+  "-24 147..148 operator",
+]

@@ -1,0 +1,8 @@
+kind = "upstream-issue"
+reason = "The Pug grammar assigns the opening parameter scope to the closing parenthesis, making the two delimiters indistinguishable."
+
+[[cases]]
+input = "overview.pug"
+changes = [
+  "25..26 text.pug punctuation.definition.parameters.begin.js -> text.pug punctuation.definition.parameters.end.js",
+]

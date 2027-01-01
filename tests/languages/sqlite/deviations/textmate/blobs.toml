@@ -1,0 +1,10 @@
+kind = "improvement"
+reason = "Highlight BLOB as a storage type and keep the X prefix inside each binary literal so the bytes are distinct from plain text."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "110..114 source.sql -> source.sql storage.type.sql",
+  "229..230 source.sql -> source.sql string.quoted.single.sql",
+  "250..251 source.sql -> source.sql string.quoted.single.sql",
+]

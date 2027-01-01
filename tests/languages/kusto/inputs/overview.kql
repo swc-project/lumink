@@ -1,0 +1,16 @@
+// Flag freezer probes with repeated warm readings in a half hour.
+let tooWarm = (temp:real) { temp > -12.5 };
+let cutoff = ago(12h);
+let policy = dynamic({"paused":["R04-A","R07-B"],"minimum":3,"alerts":{"sms":true,"email":null}});
+ProbeReadings
+| where Stamp >= cutoff and Site == "Montréal"
+| extend probe = tostring(Tags.sensor), temp = todouble(Value)
+| where probe matches regex @"^R\d{2}-[AB]$"
+| where probe !in (policy.paused)
+| project-away Tags
+| summarize warnings = countif(tooWarm(temp)), peak = max(temp)
+    by probe, bin(Stamp, 30m)
+| where warnings >= tolong(policy.minimum)
+| project Stamp, probe, warnings, peak, alerts = policy.alerts
+| order by peak desc
+| take 10

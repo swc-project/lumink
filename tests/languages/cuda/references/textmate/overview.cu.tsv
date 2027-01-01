@@ -1,0 +1,204 @@
+# {"rootScope":"source.cuda-cpp","source":{"sha256":"1e6513a9d89b8edad55af32399fa1b69e483268043b656363a7c93da7b6986d5","byteLength":616}}
+0	1	source.cuda-cpp	meta.preprocessor.include.cuda-cpp	keyword.control.directive.include.cuda-cpp	punctuation.definition.directive.cuda-cpp
+1	8	source.cuda-cpp	meta.preprocessor.include.cuda-cpp	keyword.control.directive.include.cuda-cpp
+8	9	source.cuda-cpp	meta.preprocessor.include.cuda-cpp
+9	10	source.cuda-cpp	meta.preprocessor.include.cuda-cpp	string.quoted.other.lt-gt.include.cuda-cpp	punctuation.definition.string.begin.cuda-cpp
+10	24	source.cuda-cpp	meta.preprocessor.include.cuda-cpp	string.quoted.other.lt-gt.include.cuda-cpp
+24	25	source.cuda-cpp	meta.preprocessor.include.cuda-cpp	string.quoted.other.lt-gt.include.cuda-cpp	punctuation.definition.string.end.cuda-cpp
+27	37	source.cuda-cpp	meta.function.definition.cuda-cpp	storage.modifier.__global__.cuda-cpp
+37	38	source.cuda-cpp	meta.function.definition.cuda-cpp
+38	42	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.qualified_type.cuda-cpp	storage.type.primitive.cuda-cpp	storage.type.built-in.primitive.cuda-cpp
+42	43	source.cuda-cpp	meta.function.definition.cuda-cpp
+43	53	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	entity.name.function.definition.cuda-cpp
+53	54	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	punctuation.section.parameters.begin.bracket.round.cuda-cpp
+54	59	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp	storage.modifier.specifier.const.cuda-cpp
+59	60	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp
+60	65	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp	storage.type.primitive.cuda-cpp	storage.type.built-in.primitive.cuda-cpp
+65	66	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp
+66	67	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp	storage.modifier.pointer.cuda-cpp
+67	72	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp	variable.parameter.cuda-cpp
+72	73	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp	punctuation.separator.delimiter.comma.cuda-cpp
+73	74	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp
+74	77	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp	storage.type.primitive.cuda-cpp	storage.type.built-in.primitive.cuda-cpp
+77	78	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp
+78	79	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp	variable.parameter.cuda-cpp
+79	80	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp	punctuation.separator.delimiter.comma.cuda-cpp
+80	81	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp
+81	84	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp	storage.type.primitive.cuda-cpp	storage.type.built-in.primitive.cuda-cpp
+84	85	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp
+85	86	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp	storage.modifier.pointer.cuda-cpp
+86	92	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp	variable.parameter.cuda-cpp
+92	93	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	punctuation.section.parameters.end.bracket.round.cuda-cpp
+93	94	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp
+94	95	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	punctuation.section.block.begin.bracket.curly.function.definition.cuda-cpp
+96	100	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+100	103	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	storage.type.primitive.cuda-cpp	storage.type.built-in.primitive.cuda-cpp
+103	106	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+106	107	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	keyword.operator.assignment.cuda-cpp
+107	108	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+108	116	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	storage.type.primitive.cuda-cpp	storage.type.built-in.primitive.cuda-cpp
+116	119	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+119	120	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	keyword.operator.cuda-cpp
+120	121	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+121	129	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	storage.type.primitive.cuda-cpp	storage.type.built-in.primitive.cuda-cpp
+129	132	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+132	133	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	keyword.operator.cuda-cpp
+133	134	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+134	143	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	storage.type.primitive.cuda-cpp	storage.type.built-in.primitive.cuda-cpp
+143	145	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+145	146	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	punctuation.terminator.statement.cuda-cpp
+147	151	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	comment.line.double-slash.cuda-cpp
+151	153	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	comment.line.double-slash.cuda-cpp	punctuation.definition.comment.cuda-cpp
+153	212	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	comment.line.double-slash.cuda-cpp
+213	217	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+217	221	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	storage.type.primitive.cuda-cpp	storage.type.built-in.primitive.cuda-cpp
+221	230	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+230	231	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	keyword.operator.assignment.cuda-cpp
+231	234	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+234	235	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	keyword.operator.comparison.cuda-cpp
+235	238	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+238	240	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	keyword.operator.logical.cuda-cpp
+240	241	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+241	246	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	entity.name.function.call.cuda-cpp
+246	247	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	punctuation.section.arguments.begin.bracket.round.function.call.cuda-cpp
+247	252	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.bracket.square.access	variable.other.object
+252	253	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.bracket.square.access	punctuation.definition.begin.bracket.square
+253	254	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.bracket.square.access
+254	255	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.bracket.square.access	punctuation.definition.end.bracket.square
+255	256	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	punctuation.section.arguments.end.bracket.round.function.call.cuda-cpp
+256	257	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+257	259	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	keyword.operator.comparison.cuda-cpp
+259	260	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+260	261	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	constant.numeric.decimal.cuda-cpp
+261	262	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	constant.numeric.decimal.point.cuda-cpp
+262	263	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	constant.numeric.decimal.cuda-cpp
+263	264	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	keyword.other.unit.suffix.floating-point.cuda-cpp
+264	265	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	punctuation.terminator.statement.cuda-cpp
+266	270	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+270	273	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	storage.type.primitive.cuda-cpp	storage.type.built-in.primitive.cuda-cpp
+273	279	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+279	280	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	keyword.operator.assignment.cuda-cpp
+280	281	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+281	300	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	entity.name.function.call.cuda-cpp
+300	301	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	punctuation.section.arguments.begin.bracket.round.function.call.cuda-cpp
+301	308	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+308	309	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	punctuation.section.arguments.end.bracket.round.function.call.cuda-cpp
+309	310	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	punctuation.terminator.statement.cuda-cpp
+311	315	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+315	317	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	keyword.control.if.cuda-cpp
+317	318	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+318	319	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.parens.cuda-cpp	punctuation.section.parens.begin.bracket.round.cuda-cpp
+319	328	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.parens.cuda-cpp	variable.other.object.access.cuda-cpp
+328	329	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.parens.cuda-cpp	punctuation.separator.dot-access.cuda-cpp
+329	330	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.parens.cuda-cpp	variable.other.property.cuda-cpp
+330	331	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.parens.cuda-cpp
+331	333	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.parens.cuda-cpp	keyword.operator.comparison.cuda-cpp
+333	334	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.parens.cuda-cpp
+334	335	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.parens.cuda-cpp	constant.numeric.decimal.cuda-cpp
+335	336	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.parens.cuda-cpp	punctuation.section.parens.end.bracket.round.cuda-cpp
+336	337	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+337	338	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.block.cuda-cpp	punctuation.section.block.begin.bracket.curly.cuda-cpp
+339	347	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.block.cuda-cpp
+347	353	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.block.cuda-cpp	meta.bracket.square.access	variable.other.object
+353	354	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.block.cuda-cpp	meta.bracket.square.access	punctuation.definition.begin.bracket.square
+354	362	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.block.cuda-cpp	meta.bracket.square.access	variable.other.object.access.cuda-cpp
+362	363	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.block.cuda-cpp	meta.bracket.square.access	punctuation.separator.dot-access.cuda-cpp
+363	364	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.block.cuda-cpp	meta.bracket.square.access	variable.other.property.cuda-cpp
+364	365	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.block.cuda-cpp	meta.bracket.square.access	punctuation.definition.end.bracket.square
+365	366	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.block.cuda-cpp
+366	367	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.block.cuda-cpp	keyword.operator.assignment.cuda-cpp
+367	372	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.block.cuda-cpp
+372	373	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.block.cuda-cpp	punctuation.terminator.statement.cuda-cpp
+374	378	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.block.cuda-cpp
+378	379	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.block.cuda-cpp	punctuation.section.block.end.bracket.curly.cuda-cpp
+380	381	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	punctuation.section.block.end.bracket.curly.function.definition.cuda-cpp
+383	387	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.qualified_type.cuda-cpp	storage.type.primitive.cuda-cpp	storage.type.built-in.primitive.cuda-cpp
+387	388	source.cuda-cpp	meta.function.definition.cuda-cpp
+388	393	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	entity.name.function.definition.cuda-cpp
+393	394	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	punctuation.section.parameters.begin.bracket.round.cuda-cpp
+394	399	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp	storage.modifier.specifier.const.cuda-cpp
+399	400	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp
+400	405	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp	storage.type.primitive.cuda-cpp	storage.type.built-in.primitive.cuda-cpp
+405	406	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp
+406	407	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp	storage.modifier.pointer.cuda-cpp
+407	412	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp	variable.parameter.cuda-cpp
+412	413	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp	punctuation.separator.delimiter.comma.cuda-cpp
+413	414	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp
+414	417	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp	storage.type.primitive.cuda-cpp	storage.type.built-in.primitive.cuda-cpp
+417	418	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp
+418	419	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp	variable.parameter.cuda-cpp
+419	420	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp	punctuation.separator.delimiter.comma.cuda-cpp
+420	421	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp
+421	424	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp	storage.type.primitive.cuda-cpp	storage.type.built-in.primitive.cuda-cpp
+424	425	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp
+425	426	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp	storage.modifier.pointer.cuda-cpp
+426	432	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp	variable.parameter.cuda-cpp
+432	433	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp	punctuation.separator.delimiter.comma.cuda-cpp
+433	434	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp
+434	446	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp	support.type.posix-reserved.cuda-cpp	support.type.built-in.posix-reserved.cuda-cpp
+446	447	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp
+447	453	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	meta.function.definition.parameters	meta.parameter.cuda-cpp	variable.parameter.cuda-cpp
+453	454	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	punctuation.section.parameters.end.bracket.round.cuda-cpp
+454	455	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp
+455	456	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.head.function.definition.cuda-cpp	punctuation.section.block.begin.bracket.curly.function.definition.cuda-cpp
+457	461	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+461	463	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	keyword.control.if.cuda-cpp
+463	464	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+464	465	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.parens.cuda-cpp	punctuation.section.parens.begin.bracket.round.cuda-cpp
+465	467	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.parens.cuda-cpp
+467	469	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.parens.cuda-cpp	keyword.operator.comparison.cuda-cpp
+469	470	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.parens.cuda-cpp
+470	471	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.parens.cuda-cpp	constant.numeric.decimal.cuda-cpp
+471	472	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.parens.cuda-cpp	punctuation.section.parens.end.bracket.round.cuda-cpp
+472	473	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+473	479	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	keyword.control.return.cuda-cpp
+479	480	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	punctuation.terminator.statement.cuda-cpp
+481	485	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+485	494	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	storage.modifier.specifier.functional.pre-parameters.constexpr.cuda-cpp
+494	495	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+495	498	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	storage.type.primitive.cuda-cpp	storage.type.built-in.primitive.cuda-cpp
+498	505	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+505	506	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	keyword.operator.assignment.cuda-cpp
+506	507	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+507	510	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	constant.numeric.decimal.cuda-cpp
+510	511	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	punctuation.terminator.statement.cuda-cpp
+512	516	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+516	519	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	storage.type.primitive.cuda-cpp	storage.type.built-in.primitive.cuda-cpp
+519	527	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+527	528	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	keyword.operator.assignment.cuda-cpp
+528	529	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+529	530	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.parens.cuda-cpp	punctuation.section.parens.begin.bracket.round.cuda-cpp
+530	532	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.parens.cuda-cpp
+532	533	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.parens.cuda-cpp	keyword.operator.cuda-cpp
+533	534	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.parens.cuda-cpp
+534	535	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.parens.cuda-cpp	constant.numeric.decimal.cuda-cpp
+535	536	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.parens.cuda-cpp	punctuation.section.parens.end.bracket.round.cuda-cpp
+536	537	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+537	538	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	keyword.operator.cuda-cpp
+538	545	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+545	546	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	keyword.operator.cuda-cpp
+546	547	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+547	548	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	constant.numeric.decimal.cuda-cpp
+548	549	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	punctuation.terminator.statement.cuda-cpp
+550	564	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+564	566	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	keyword.operator.bitwise.shift.cuda-cpp
+566	567	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	keyword.operator.comparison.cuda-cpp
+567	573	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+573	574	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	punctuation.separator.delimiter.comma.cuda-cpp
+574	580	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+580	581	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	punctuation.separator.delimiter.comma.cuda-cpp
+581	582	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+582	583	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	constant.numeric.decimal.cuda-cpp
+583	584	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	punctuation.separator.delimiter.comma.cuda-cpp
+584	591	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp
+591	593	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	keyword.operator.bitwise.shift.cuda-cpp
+593	594	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	keyword.operator.comparison.cuda-cpp
+594	595	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.parens.cuda-cpp	punctuation.section.parens.begin.bracket.round.cuda-cpp
+595	600	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.parens.cuda-cpp
+600	601	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.parens.cuda-cpp	punctuation.separator.delimiter.comma.cuda-cpp
+601	603	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.parens.cuda-cpp
+603	604	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.parens.cuda-cpp	punctuation.separator.delimiter.comma.cuda-cpp
+604	611	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.parens.cuda-cpp
+611	612	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	meta.parens.cuda-cpp	punctuation.section.parens.end.bracket.round.cuda-cpp
+612	613	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	punctuation.terminator.statement.cuda-cpp
+614	615	source.cuda-cpp	meta.function.definition.cuda-cpp	meta.body.function.definition.cuda-cpp	punctuation.section.block.end.bracket.curly.function.definition.cuda-cpp

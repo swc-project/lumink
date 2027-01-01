@@ -1,0 +1,8 @@
+kind = "limitation"
+reason = "The comment starts at // so the scanner can emit leading whitespace without waiting for the next token."
+
+[[cases]]
+input = "overview.cl"
+changes = [
+  "406..410 source.opencl meta.block.cpp comment.line.double-slash.cpp -> source.opencl meta.function.definition.cpp meta.body.function.definition.cpp",
+]

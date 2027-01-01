@@ -1,0 +1,10 @@
+kind = "improvement"
+reason = "Mark the block-wide vote __syncthreads_count as a synchronization builtin among ordinary calls."
+
+[[cases]]
+input = "overview.cu"
+changes = [
+  "+58 281..300 function.builtin",
+  "-58 281..300 variable",
+  "-59 281..300 function",
+]

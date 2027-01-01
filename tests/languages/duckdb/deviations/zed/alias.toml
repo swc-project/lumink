@@ -1,0 +1,11 @@
+kind = "limitation"
+reason = "The query emits two identical variable captures for each alias. Reproducing the duplicate adds output with no effect on the highlight."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "-10 86..91 variable",
+  "-21 120..127 variable",
+  "-54 251..255 variable",
+  "-63 273..277 variable",
+]

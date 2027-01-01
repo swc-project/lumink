@@ -1,0 +1,10 @@
+kind = "improvement"
+reason = "Use one interpolation scope for the entire variable. The grammar repeats that same scope on each character after the first letter."
+
+[[cases]]
+input = "overview.groovy"
+changes = [
+  "303..307 source.groovy string.quoted.double.groovy variable.other.interpolated.groovy variable.other.interpolated.groovy -> source.groovy string.quoted.double.groovy variable.other.interpolated.groovy",
+  "308..312 source.groovy string.quoted.double.groovy variable.other.interpolated.groovy variable.other.interpolated.groovy -> source.groovy string.quoted.double.groovy variable.other.interpolated.groovy",
+  "371..378 source.groovy string.quoted.double.groovy variable.other.interpolated.groovy variable.other.interpolated.groovy -> source.groovy string.quoted.double.groovy variable.other.interpolated.groovy",
+]

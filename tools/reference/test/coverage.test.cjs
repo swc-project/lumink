@@ -1,7 +1,29 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { compareCandidates, summarize, variant } = require('../coverage.cjs');
-const { grammarFor } = require('../lib/files.cjs');
+const { files, grammarFor } = require('../lib/files.cjs');
+const profiles = require('../../../tests/languages.json');
+const zed = require('../pins/zed.json');
+const textmate = require('../pins/textmate.json');
+
+test('scanner inputs resolve to pinned queries and the recorded TextMate root', () => {
+  for (const [language, scope] of Object.entries(textmate.scopes)) {
+    const root = path.join(__dirname, '../../../tests/languages', language);
+    assert.equal(profiles[language].semantic, null, language);
+    for (const file of files(path.join(root, 'inputs'))) {
+      const grammar = grammarFor(language, file);
+      assert.ok(zed[grammar]?.queries.highlights, language + '/' + file);
+      const reference = path.join(root, 'references/textmate', file + '.tsv');
+      const header = fs.readFileSync(reference, 'utf8').split('\n', 1)[0];
+      assert.equal(JSON.parse(header.slice(2)).rootScope, scope, reference);
+    }
+    for (const dependency of textmate.dependencies[language] ?? []) {
+      assert.ok(textmate.grammars.files[dependency], dependency);
+    }
+  }
+});
 
 test('counts files per feature and separates missing kinds from recovery', () => {
   const common = {

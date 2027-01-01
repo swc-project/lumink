@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Mark QUALIFY as the clause that filters the window result. The shared grammar omits it."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+75 278..285 keyword",
+]

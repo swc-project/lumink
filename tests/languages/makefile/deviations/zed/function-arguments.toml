@@ -1,0 +1,13 @@
+kind = "improvement"
+reason = "Highlight the commas separating the pattern, replacement and input to patsubst while preserving the nested variable reference."
+
+[[cases]]
+input = "overview.mk"
+changes = [
+  "+20 71..78 string",
+  "+21 78..79 punctuation.delimiter",
+  "+22 79..108 string",
+  "+23 108..109 punctuation.delimiter",
+  "+24 109..119 string",
+  "-20 71..119 string",
+]

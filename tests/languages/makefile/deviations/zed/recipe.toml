@@ -1,0 +1,10 @@
+kind = "limitation"
+reason = "Recipe arguments retain their shell roles. Make variable references omit the repeated clean and constant captures and treat the automatic variable as a unit."
+
+[[cases]]
+input = "overview.mk"
+changes = [
+  "-56 323..324 operator",
+  "-62 336..337 operator",
+  "-75 398..399 operator",
+]

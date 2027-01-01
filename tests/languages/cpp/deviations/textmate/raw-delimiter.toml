@@ -1,0 +1,11 @@
+kind = "limitation"
+reason = "The grammar builds scope names from the raw string delimiter. Use fixed C++ string scopes so arbitrary user delimiters do not require new names."
+
+[[cases]]
+input = "overview.cpp"
+changes = [
+  "687..688 source.cpp meta.block.namespace.cpp meta.body.namespace.cpp string.quoted.double.raw.path punctuation.definition.string.path.begin meta.encoding -> source.cpp meta.block.namespace.cpp meta.body.namespace.cpp string.quoted.double.raw.cpp punctuation.definition.string.begin.cpp meta.encoding.cpp",
+  "688..694 source.cpp meta.block.namespace.cpp meta.body.namespace.cpp string.quoted.double.raw.path punctuation.definition.string.path.begin -> source.cpp meta.block.namespace.cpp meta.body.namespace.cpp string.quoted.double.raw.cpp punctuation.definition.string.begin.cpp",
+  "694..710 source.cpp meta.block.namespace.cpp meta.body.namespace.cpp string.quoted.double.raw.path -> source.cpp meta.block.namespace.cpp meta.body.namespace.cpp string.quoted.double.raw.cpp",
+  "710..716 source.cpp meta.block.namespace.cpp meta.body.namespace.cpp string.quoted.double.raw.path punctuation.definition.string.path.end -> source.cpp meta.block.namespace.cpp meta.body.namespace.cpp string.quoted.double.raw.cpp punctuation.definition.string.end.cpp",
+]

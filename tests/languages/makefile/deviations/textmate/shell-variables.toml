@@ -1,0 +1,25 @@
+kind = "improvement"
+reason = "Show the shell assignment and both uses of tmp across the continued recipe. Preserve Make's escaped dollar inside each shell variable."
+
+[[cases]]
+input = "overview.mk"
+changes = [
+  "330..333 source.makefile meta.scope.recipe.makefile -> source.makefile meta.scope.recipe.makefile source.shell meta.expression.assignment.shell variable.other.assignment.shell",
+  "333..334 source.makefile meta.scope.recipe.makefile -> source.makefile meta.scope.recipe.makefile source.shell meta.expression.assignment.shell keyword.operator.assignment.shell",
+  "334..335 source.makefile meta.scope.recipe.makefile -> source.makefile meta.scope.recipe.makefile source.shell meta.expression.assignment.shell string.quoted.double.shell punctuation.definition.string.begin.shell",
+  "335..337 source.makefile meta.scope.recipe.makefile variable.language.makefile -> source.makefile meta.scope.recipe.makefile source.shell meta.expression.assignment.shell string.quoted.double.shell variable.language.makefile",
+  "337..341 source.makefile meta.scope.recipe.makefile -> source.makefile meta.scope.recipe.makefile source.shell meta.expression.assignment.shell string.quoted.double.shell",
+  "341..342 source.makefile meta.scope.recipe.makefile -> source.makefile meta.scope.recipe.makefile source.shell meta.expression.assignment.shell string.quoted.double.shell punctuation.definition.string.end.shell",
+  "342..343 source.makefile meta.scope.recipe.makefile -> source.makefile meta.scope.recipe.makefile source.shell punctuation.terminator.statement.semicolon.shell",
+  "343..344 source.makefile meta.scope.recipe.makefile -> source.makefile meta.scope.recipe.makefile source.shell",
+  "344..345 source.makefile meta.scope.recipe.makefile constant.character.escape.continuation.makefile -> source.makefile meta.scope.recipe.makefile source.shell constant.character.escape.line-continuation.shell",
+  "346..347 source.makefile meta.scope.recipe.makefile -> source.makefile meta.scope.recipe.makefile source.shell",
+  "369..370 source.makefile meta.scope.recipe.makefile -> source.makefile meta.scope.recipe.makefile source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.double.shell punctuation.definition.string.begin.shell",
+  "370..372 source.makefile meta.scope.recipe.makefile variable.language.makefile -> source.makefile meta.scope.recipe.makefile source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.double.shell punctuation.definition.variable.shell variable.other.normal.shell variable.language.makefile",
+  "372..375 source.makefile meta.scope.recipe.makefile -> source.makefile meta.scope.recipe.makefile source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.double.shell variable.other.normal.shell",
+  "375..376 source.makefile meta.scope.recipe.makefile -> source.makefile meta.scope.recipe.makefile source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.double.shell punctuation.definition.string.end.shell",
+  "388..389 source.makefile meta.scope.recipe.makefile -> source.makefile meta.scope.recipe.makefile source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.double.shell punctuation.definition.string.begin.shell",
+  "389..391 source.makefile meta.scope.recipe.makefile variable.language.makefile -> source.makefile meta.scope.recipe.makefile source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.double.shell punctuation.definition.variable.shell variable.other.normal.shell variable.language.makefile",
+  "391..394 source.makefile meta.scope.recipe.makefile -> source.makefile meta.scope.recipe.makefile source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.double.shell variable.other.normal.shell",
+  "394..395 source.makefile meta.scope.recipe.makefile -> source.makefile meta.scope.recipe.makefile source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.double.shell punctuation.definition.string.end.shell",
+]

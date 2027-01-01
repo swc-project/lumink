@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Highlight the predicate 'a' as shorthand for rdf:type, consistent with Turtle."
+
+[[cases]]
+input = "overview.rq"
+changes = [
+  "+21 219..220 keyword.operator",
+]

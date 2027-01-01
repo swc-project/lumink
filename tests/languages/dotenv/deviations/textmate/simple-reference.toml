@@ -1,0 +1,11 @@
+kind = "improvement"
+reason = "Highlight the dollar sign and variable name in a double-quoted path so the reference stands apart from the literal suffix."
+
+[[cases]]
+input = "overview.env"
+changes = [
+  "135..136 source.dotenv property.value.dotenv string.quoted.double.dotenv -> source.dotenv property.value.dotenv string.quoted.double.dotenv keyword.interpolation.begin.dotenv",
+  "136..143 source.dotenv property.value.dotenv string.quoted.double.dotenv -> source.dotenv property.value.dotenv string.quoted.double.dotenv variable.interpolation.dotenv",
+  "158..159 source.dotenv property.value.dotenv string.quoted.double.dotenv -> source.dotenv property.value.dotenv string.quoted.double.dotenv keyword.interpolation.begin.dotenv",
+  "159..166 source.dotenv property.value.dotenv string.quoted.double.dotenv -> source.dotenv property.value.dotenv string.quoted.double.dotenv variable.interpolation.dotenv",
+]

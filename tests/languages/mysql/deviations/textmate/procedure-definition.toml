@@ -1,0 +1,12 @@
+kind = "improvement"
+reason = "Extend the CREATE scope through the procedure name so refill stands out as the definition."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "172..178 source.sql keyword.other.sql -> source.sql meta.create.sql keyword.other.create.sql",
+  "178..179 source.sql -> source.sql meta.create.sql",
+  "179..188 source.sql keyword.other.sql -> source.sql meta.create.sql keyword.other.sql",
+  "188..189 source.sql -> source.sql meta.create.sql",
+  "189..195 source.sql -> source.sql meta.create.sql entity.name.function.sql",
+]

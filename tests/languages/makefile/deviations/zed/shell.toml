@@ -1,0 +1,31 @@
+kind = "improvement"
+reason = "Highlight commands and quoted arguments in a continued recipe, including the shell variable that Make passes through as $tmp."
+
+[[cases]]
+input = "overview.mk"
+changes = [
+  "+55 311..316 string",
+  "+56 311..316 function",
+  "+57 317..319 string",
+  "+58 317..319 constant",
+  "+59 320..327 string",
+  "+66 330..333 variable",
+  "+67 333..334 operator",
+  "+68 334..342 string",
+  "+71 342..343 punctuation.delimiter",
+  "+80 366..368 string",
+  "+81 366..368 constant",
+  "+82 369..376 string",
+  "+83 370..372 operator",
+  "+84 370..372 punctuation.special",
+  "+85 372..375 variable",
+  "+86 377..381 string",
+  "+89 382..384 operator",
+  "+90 385..387 string",
+  "+91 385..387 function",
+  "+92 388..395 string",
+  "+93 389..391 operator",
+  "+94 389..391 punctuation.special",
+  "+95 391..394 variable",
+  "+96 396..400 string",
+]

@@ -1,0 +1,12 @@
+kind = "improvement"
+reason = "Capture the double colon as one cast operator and NUMBER as a built-in target type after a JSON path."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+32 231..233 operator",
+  "+45 269..271 operator",
+  "+46 271..277 type.builtin",
+  "-38 271..277 variable",
+  "-39 271..277 type",
+]

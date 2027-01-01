@@ -1,0 +1,357 @@
+# {"rootScope":"text.html.vue","source":{"sha256":"49061ea3c4754632eca7bedc2df4b78faa3ac428ed45b84f45ff103a85dab2e1","byteLength":913}}
+0	1	text.html.vue	punctuation.definition.tag.begin.html.vue
+1	7	text.html.vue	entity.name.tag.script.html.vue
+7	8	text.html.vue	meta.tag-stuff
+8	13	text.html.vue	meta.tag-stuff	meta.attribute.unrecognized.setup.html	entity.other.attribute-name.html
+13	14	text.html.vue	meta.tag-stuff
+14	18	text.html.vue	meta.tag-stuff	meta.attribute.lang.html	entity.other.attribute-name.html
+18	19	text.html.vue	meta.tag-stuff	meta.attribute.lang.html	punctuation.separator.key-value.html
+19	20	text.html.vue	meta.tag-stuff	meta.attribute.lang.html	string.quoted.double.html	punctuation.definition.string.begin.html
+20	22	text.html.vue	meta.tag-stuff	meta.attribute.lang.html	string.quoted.double.html
+22	23	text.html.vue	meta.tag-stuff	meta.attribute.lang.html	string.quoted.double.html	punctuation.definition.string.end.html
+23	24	text.html.vue	meta.tag-stuff	punctuation.definition.tag.end.html.vue
+25	31	text.html.vue	source.ts	meta.import.ts	keyword.control.import.ts
+31	32	text.html.vue	source.ts	meta.import.ts
+32	33	text.html.vue	source.ts	meta.import.ts	meta.block.ts	punctuation.definition.block.ts
+33	34	text.html.vue	source.ts	meta.import.ts	meta.block.ts
+34	42	text.html.vue	source.ts	meta.import.ts	meta.block.ts	variable.other.readwrite.alias.ts
+42	43	text.html.vue	source.ts	meta.import.ts	meta.block.ts	punctuation.separator.comma.ts
+43	44	text.html.vue	source.ts	meta.import.ts	meta.block.ts
+44	47	text.html.vue	source.ts	meta.import.ts	meta.block.ts	variable.other.readwrite.alias.ts
+47	48	text.html.vue	source.ts	meta.import.ts	meta.block.ts
+48	49	text.html.vue	source.ts	meta.import.ts	meta.block.ts	punctuation.definition.block.ts
+49	50	text.html.vue	source.ts	meta.import.ts
+50	54	text.html.vue	source.ts	meta.import.ts	keyword.control.from.ts
+54	55	text.html.vue	source.ts	meta.import.ts
+55	56	text.html.vue	source.ts	meta.import.ts	string.quoted.single.ts	punctuation.definition.string.begin.ts
+56	59	text.html.vue	source.ts	meta.import.ts	string.quoted.single.ts
+59	60	text.html.vue	source.ts	meta.import.ts	string.quoted.single.ts	punctuation.definition.string.end.ts
+62	67	text.html.vue	source.ts	meta.var.expr.ts	storage.type.ts
+67	68	text.html.vue	source.ts	meta.var.expr.ts
+68	69	text.html.vue	source.ts	meta.var.expr.ts	meta.object-binding-pattern-variable.ts	punctuation.definition.binding-pattern.object.ts
+69	70	text.html.vue	source.ts	meta.var.expr.ts	meta.object-binding-pattern-variable.ts
+70	79	text.html.vue	source.ts	meta.var.expr.ts	meta.object-binding-pattern-variable.ts	meta.definition.variable.ts	variable.other.constant.ts
+79	80	text.html.vue	source.ts	meta.var.expr.ts	meta.object-binding-pattern-variable.ts
+80	81	text.html.vue	source.ts	meta.var.expr.ts	meta.object-binding-pattern-variable.ts	keyword.operator.assignment.ts
+81	82	text.html.vue	source.ts	meta.var.expr.ts	meta.object-binding-pattern-variable.ts
+82	83	text.html.vue	source.ts	meta.var.expr.ts	meta.object-binding-pattern-variable.ts	string.quoted.single.ts	punctuation.definition.string.begin.ts
+83	93	text.html.vue	source.ts	meta.var.expr.ts	meta.object-binding-pattern-variable.ts	string.quoted.single.ts
+93	94	text.html.vue	source.ts	meta.var.expr.ts	meta.object-binding-pattern-variable.ts	string.quoted.single.ts	punctuation.definition.string.end.ts
+94	95	text.html.vue	source.ts	meta.var.expr.ts	meta.object-binding-pattern-variable.ts
+95	96	text.html.vue	source.ts	meta.var.expr.ts	meta.object-binding-pattern-variable.ts	punctuation.definition.binding-pattern.object.ts
+96	97	text.html.vue	source.ts	meta.var.expr.ts	meta.object-binding-pattern-variable.ts
+97	98	text.html.vue	source.ts	meta.var.expr.ts	keyword.operator.assignment.ts
+98	99	text.html.vue	source.ts	meta.var.expr.ts
+99	110	text.html.vue	source.ts	meta.var.expr.ts	meta.function-call.ts	entity.name.function.ts
+110	111	text.html.vue	source.ts	meta.var.expr.ts	meta.type.parameters.ts	punctuation.definition.typeparameters.begin.ts
+111	112	text.html.vue	source.ts	meta.var.expr.ts	meta.type.parameters.ts	meta.object.type.ts	punctuation.definition.block.ts
+112	113	text.html.vue	source.ts	meta.var.expr.ts	meta.type.parameters.ts	meta.object.type.ts	meta.field.declaration.ts
+113	122	text.html.vue	source.ts	meta.var.expr.ts	meta.type.parameters.ts	meta.object.type.ts	meta.field.declaration.ts	meta.definition.property.ts	variable.object.property.ts
+122	123	text.html.vue	source.ts	meta.var.expr.ts	meta.type.parameters.ts	meta.object.type.ts	meta.field.declaration.ts	keyword.operator.optional.ts
+123	124	text.html.vue	source.ts	meta.var.expr.ts	meta.type.parameters.ts	meta.object.type.ts	meta.field.declaration.ts	meta.type.annotation.ts	keyword.operator.type.annotation.ts
+124	125	text.html.vue	source.ts	meta.var.expr.ts	meta.type.parameters.ts	meta.object.type.ts	meta.field.declaration.ts	meta.type.annotation.ts
+125	131	text.html.vue	source.ts	meta.var.expr.ts	meta.type.parameters.ts	meta.object.type.ts	meta.field.declaration.ts	meta.type.annotation.ts	support.type.primitive.ts
+131	132	text.html.vue	source.ts	meta.var.expr.ts	meta.type.parameters.ts	meta.object.type.ts	meta.field.declaration.ts	meta.type.annotation.ts
+132	133	text.html.vue	source.ts	meta.var.expr.ts	meta.type.parameters.ts	meta.object.type.ts	punctuation.definition.block.ts
+133	134	text.html.vue	source.ts	meta.var.expr.ts	meta.type.parameters.ts	punctuation.definition.typeparameters.end.ts
+134	135	text.html.vue	source.ts	meta.var.expr.ts	meta.brace.round.ts
+135	136	text.html.vue	source.ts	meta.var.expr.ts	meta.brace.round.ts
+137	146	text.html.vue	source.ts	meta.interface.ts	storage.type.interface.ts
+146	147	text.html.vue	source.ts	meta.interface.ts
+147	152	text.html.vue	source.ts	meta.interface.ts	entity.name.type.interface.ts
+152	153	text.html.vue	source.ts	meta.interface.ts
+153	154	text.html.vue	source.ts	meta.interface.ts	punctuation.definition.block.ts
+154	155	text.html.vue	source.ts	meta.interface.ts	meta.field.declaration.ts
+155	159	text.html.vue	source.ts	meta.interface.ts	meta.field.declaration.ts	meta.definition.property.ts	variable.object.property.ts
+159	160	text.html.vue	source.ts	meta.interface.ts	meta.field.declaration.ts	meta.type.annotation.ts	keyword.operator.type.annotation.ts
+160	161	text.html.vue	source.ts	meta.interface.ts	meta.field.declaration.ts	meta.type.annotation.ts
+161	167	text.html.vue	source.ts	meta.interface.ts	meta.field.declaration.ts	meta.type.annotation.ts	support.type.primitive.ts
+167	168	text.html.vue	source.ts	meta.interface.ts	meta.field.declaration.ts	meta.type.annotation.ts
+168	169	text.html.vue	source.ts	meta.interface.ts	punctuation.definition.block.ts
+170	175	text.html.vue	source.ts	meta.var.expr.ts	storage.type.ts
+175	176	text.html.vue	source.ts	meta.var.expr.ts
+176	181	text.html.vue	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.definition.variable.ts	variable.other.constant.ts
+181	182	text.html.vue	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts	keyword.operator.type.annotation.ts
+182	183	text.html.vue	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts
+183	188	text.html.vue	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts	entity.name.type.ts
+188	189	text.html.vue	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.type.annotation.ts
+189	190	text.html.vue	source.ts	meta.var.expr.ts	keyword.operator.assignment.ts
+190	191	text.html.vue	source.ts	meta.var.expr.ts
+191	192	text.html.vue	source.ts	meta.var.expr.ts	meta.objectliteral.ts	punctuation.definition.block.ts
+192	193	text.html.vue	source.ts	meta.var.expr.ts	meta.objectliteral.ts
+193	197	text.html.vue	source.ts	meta.var.expr.ts	meta.objectliteral.ts	meta.object.member.ts	meta.object-literal.key.ts
+197	198	text.html.vue	source.ts	meta.var.expr.ts	meta.objectliteral.ts	meta.object.member.ts	meta.object-literal.key.ts	punctuation.separator.key-value.ts
+198	199	text.html.vue	source.ts	meta.var.expr.ts	meta.objectliteral.ts	meta.object.member.ts
+199	200	text.html.vue	source.ts	meta.var.expr.ts	meta.objectliteral.ts	meta.object.member.ts	constant.numeric.decimal.ts
+200	201	text.html.vue	source.ts	meta.var.expr.ts	meta.objectliteral.ts	meta.object.member.ts	constant.numeric.decimal.ts	meta.delimiter.decimal.period.ts
+201	202	text.html.vue	source.ts	meta.var.expr.ts	meta.objectliteral.ts	meta.object.member.ts	constant.numeric.decimal.ts
+202	203	text.html.vue	source.ts	meta.var.expr.ts	meta.objectliteral.ts	meta.object.member.ts
+203	204	text.html.vue	source.ts	meta.var.expr.ts	meta.objectliteral.ts	punctuation.definition.block.ts
+205	210	text.html.vue	source.ts	meta.var.expr.ts	storage.type.ts
+210	211	text.html.vue	source.ts	meta.var.expr.ts
+211	212	text.html.vue	source.ts	meta.var.expr.ts	meta.array-binding-pattern-variable.ts	punctuation.definition.binding-pattern.array.ts
+212	223	text.html.vue	source.ts	meta.var.expr.ts	meta.array-binding-pattern-variable.ts	meta.definition.variable.ts	variable.other.constant.ts
+223	224	text.html.vue	source.ts	meta.var.expr.ts	meta.array-binding-pattern-variable.ts	punctuation.separator.comma.ts
+224	225	text.html.vue	source.ts	meta.var.expr.ts	meta.array-binding-pattern-variable.ts
+225	239	text.html.vue	source.ts	meta.var.expr.ts	meta.array-binding-pattern-variable.ts	meta.definition.variable.ts	variable.other.constant.ts
+239	240	text.html.vue	source.ts	meta.var.expr.ts	meta.array-binding-pattern-variable.ts	punctuation.definition.binding-pattern.array.ts
+240	241	text.html.vue	source.ts	meta.var.expr.ts	meta.array-binding-pattern-variable.ts
+241	242	text.html.vue	source.ts	meta.var.expr.ts	keyword.operator.assignment.ts
+242	243	text.html.vue	source.ts	meta.var.expr.ts	meta.array.literal.ts
+243	244	text.html.vue	source.ts	meta.var.expr.ts	meta.array.literal.ts	meta.brace.square.ts
+244	245	text.html.vue	source.ts	meta.var.expr.ts	meta.array.literal.ts	string.quoted.single.ts	punctuation.definition.string.begin.ts
+245	248	text.html.vue	source.ts	meta.var.expr.ts	meta.array.literal.ts	string.quoted.single.ts
+248	249	text.html.vue	source.ts	meta.var.expr.ts	meta.array.literal.ts	string.quoted.single.ts	punctuation.definition.string.end.ts
+249	250	text.html.vue	source.ts	meta.var.expr.ts	meta.array.literal.ts	punctuation.separator.comma.ts
+250	251	text.html.vue	source.ts	meta.var.expr.ts	meta.array.literal.ts
+251	252	text.html.vue	source.ts	meta.var.expr.ts	meta.array.literal.ts	string.quoted.single.ts	punctuation.definition.string.begin.ts
+252	255	text.html.vue	source.ts	meta.var.expr.ts	meta.array.literal.ts	string.quoted.single.ts
+255	256	text.html.vue	source.ts	meta.var.expr.ts	meta.array.literal.ts	string.quoted.single.ts	punctuation.definition.string.end.ts
+256	257	text.html.vue	source.ts	meta.var.expr.ts	meta.array.literal.ts	meta.brace.square.ts
+258	263	text.html.vue	source.ts	meta.var.expr.ts	storage.type.ts
+263	264	text.html.vue	source.ts	meta.var.expr.ts
+264	269	text.html.vue	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.definition.variable.ts	variable.other.constant.ts
+269	270	text.html.vue	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts
+270	271	text.html.vue	source.ts	meta.var.expr.ts	keyword.operator.assignment.ts
+271	272	text.html.vue	source.ts	meta.var.expr.ts
+272	273	text.html.vue	source.ts	meta.var.expr.ts	constant.numeric.decimal.ts
+273	274	text.html.vue	source.ts	meta.var.expr.ts	constant.numeric.decimal.ts	meta.delimiter.decimal.period.ts
+274	275	text.html.vue	source.ts	meta.var.expr.ts	constant.numeric.decimal.ts
+275	276	text.html.vue	source.ts	meta.var.expr.ts
+276	277	text.html.vue	source.ts	meta.var.expr.ts	keyword.operator.arithmetic.ts
+277	278	text.html.vue	source.ts	meta.var.expr.ts
+278	279	text.html.vue	source.ts	meta.var.expr.ts	constant.numeric.decimal.ts
+280	288	text.html.vue	source.ts	meta.function.ts	storage.type.function.ts
+288	289	text.html.vue	source.ts	meta.function.ts
+289	296	text.html.vue	source.ts	meta.function.ts	meta.definition.function.ts	entity.name.function.ts
+296	297	text.html.vue	source.ts	meta.function.ts	meta.parameters.ts	punctuation.definition.parameters.begin.ts
+297	302	text.html.vue	source.ts	meta.function.ts	meta.parameters.ts	variable.parameter.ts
+302	303	text.html.vue	source.ts	meta.function.ts	meta.parameters.ts	meta.type.annotation.ts	keyword.operator.type.annotation.ts
+303	304	text.html.vue	source.ts	meta.function.ts	meta.parameters.ts	meta.type.annotation.ts
+304	310	text.html.vue	source.ts	meta.function.ts	meta.parameters.ts	meta.type.annotation.ts	support.type.primitive.ts
+310	311	text.html.vue	source.ts	meta.function.ts	meta.parameters.ts	punctuation.definition.parameters.end.ts
+311	312	text.html.vue	source.ts	meta.function.ts
+312	313	text.html.vue	source.ts	meta.function.ts	meta.block.ts	punctuation.definition.block.ts
+313	314	text.html.vue	source.ts	meta.function.ts	meta.block.ts
+314	320	text.html.vue	source.ts	meta.function.ts	meta.block.ts	keyword.control.flow.ts
+320	321	text.html.vue	source.ts	meta.function.ts	meta.block.ts
+321	326	text.html.vue	source.ts	meta.function.ts	meta.block.ts	variable.other.readwrite.ts
+326	327	text.html.vue	source.ts	meta.function.ts	meta.block.ts
+327	328	text.html.vue	source.ts	meta.function.ts	meta.block.ts	keyword.operator.arithmetic.ts
+328	329	text.html.vue	source.ts	meta.function.ts	meta.block.ts
+329	334	text.html.vue	source.ts	meta.function.ts	meta.block.ts	variable.other.readwrite.ts
+334	335	text.html.vue	source.ts	meta.function.ts	meta.block.ts
+335	336	text.html.vue	source.ts	meta.function.ts	meta.block.ts	keyword.operator.arithmetic.ts
+336	337	text.html.vue	source.ts	meta.function.ts	meta.block.ts
+337	339	text.html.vue	source.ts	meta.function.ts	meta.block.ts	constant.numeric.decimal.ts
+339	340	text.html.vue	source.ts	meta.function.ts	meta.block.ts
+340	341	text.html.vue	source.ts	meta.function.ts	meta.block.ts	punctuation.definition.block.ts
+342	347	text.html.vue	source.ts	meta.var.expr.ts	storage.type.ts
+347	348	text.html.vue	source.ts	meta.var.expr.ts
+348	355	text.html.vue	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.definition.variable.ts	variable.other.constant.ts
+355	356	text.html.vue	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts
+356	357	text.html.vue	source.ts	meta.var.expr.ts	keyword.operator.assignment.ts
+357	358	text.html.vue	source.ts	meta.var.expr.ts
+358	361	text.html.vue	source.ts	meta.var.expr.ts	meta.function-call.ts	entity.name.function.ts
+361	362	text.html.vue	source.ts	meta.var.expr.ts	meta.type.parameters.ts	punctuation.definition.typeparameters.begin.ts
+362	368	text.html.vue	source.ts	meta.var.expr.ts	meta.type.parameters.ts	support.type.primitive.ts
+368	369	text.html.vue	source.ts	meta.var.expr.ts	meta.type.parameters.ts	punctuation.definition.typeparameters.end.ts
+369	370	text.html.vue	source.ts	meta.var.expr.ts	meta.brace.round.ts
+370	372	text.html.vue	source.ts	meta.var.expr.ts	constant.numeric.decimal.ts
+372	373	text.html.vue	source.ts	meta.var.expr.ts	meta.brace.round.ts
+374	379	text.html.vue	source.ts	meta.var.expr.ts	storage.type.ts
+379	380	text.html.vue	source.ts	meta.var.expr.ts
+380	390	text.html.vue	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.definition.variable.ts	variable.other.constant.ts
+390	391	text.html.vue	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts
+391	392	text.html.vue	source.ts	meta.var.expr.ts	keyword.operator.assignment.ts
+392	393	text.html.vue	source.ts	meta.var.expr.ts
+393	401	text.html.vue	source.ts	meta.var.expr.ts	meta.function-call.ts	entity.name.function.ts
+401	402	text.html.vue	source.ts	meta.var.expr.ts	meta.brace.round.ts
+402	403	text.html.vue	source.ts	meta.var.expr.ts	meta.arrow.ts	meta.parameters.ts	punctuation.definition.parameters.begin.ts
+403	404	text.html.vue	source.ts	meta.var.expr.ts	meta.arrow.ts	meta.parameters.ts	punctuation.definition.parameters.end.ts
+404	405	text.html.vue	source.ts	meta.var.expr.ts	meta.arrow.ts
+405	407	text.html.vue	source.ts	meta.var.expr.ts	meta.arrow.ts	storage.type.function.arrow.ts
+407	408	text.html.vue	source.ts	meta.var.expr.ts	meta.arrow.ts
+408	415	text.html.vue	source.ts	meta.var.expr.ts	meta.function-call.ts	entity.name.function.ts
+415	416	text.html.vue	source.ts	meta.var.expr.ts	meta.brace.round.ts
+416	423	text.html.vue	source.ts	meta.var.expr.ts	variable.other.object.ts
+423	424	text.html.vue	source.ts	meta.var.expr.ts	punctuation.accessor.ts
+424	429	text.html.vue	source.ts	meta.var.expr.ts	variable.other.property.ts
+429	430	text.html.vue	source.ts	meta.var.expr.ts	meta.brace.round.ts
+430	431	text.html.vue	source.ts	meta.var.expr.ts	meta.brace.round.ts
+432	434	text.html.vue	punctuation.definition.tag.begin.html.vue
+434	440	text.html.vue	entity.name.tag.script.html.vue
+440	441	text.html.vue	punctuation.definition.tag.end.html.vue
+443	444	text.html.vue	punctuation.definition.tag.begin.html.vue
+444	452	text.html.vue	entity.name.tag.template.html.vue
+452	453	text.html.vue	meta.tag-stuff	punctuation.definition.tag.end.html.vue
+454	456	text.html.vue	text.html.derivative
+456	457	text.html.vue	text.html.derivative	meta.tag.structure.form.start.html	punctuation.definition.tag.begin.html
+457	461	text.html.vue	text.html.derivative	meta.tag.structure.form.start.html	entity.name.tag.html
+461	462	text.html.vue	text.html.derivative	meta.tag.structure.form.start.html
+462	463	text.html.vue	text.html.derivative	meta.tag.structure.form.start.html	meta.attribute.directive.vue	punctuation.attribute-shorthand.event.html.vue
+463	468	text.html.vue	text.html.derivative	meta.tag.structure.form.start.html	meta.attribute.directive.vue	entity.other.attribute-name.html.vue
+468	469	text.html.vue	text.html.derivative	meta.tag.structure.form.start.html	meta.attribute.directive.vue	punctuation.attribute-shorthand.bind.html.vue
+469	476	text.html.vue	text.html.derivative	meta.tag.structure.form.start.html	meta.attribute.directive.vue	entity.other.attribute-name.html.vue
+476	477	text.html.vue	text.html.derivative	meta.tag.structure.form.start.html	meta.attribute.directive.vue	punctuation.separator.key-value.html.vue
+477	478	text.html.vue	text.html.derivative	meta.tag.structure.form.start.html	meta.attribute.directive.vue	punctuation.definition.string.begin.html.vue
+478	485	text.html.vue	text.html.derivative	meta.tag.structure.form.start.html	meta.attribute.directive.vue	source.ts.embedded.html.vue	variable.other.readwrite.ts
+485	486	text.html.vue	text.html.derivative	meta.tag.structure.form.start.html	meta.attribute.directive.vue	source.ts.embedded.html.vue
+486	487	text.html.vue	text.html.derivative	meta.tag.structure.form.start.html	meta.attribute.directive.vue	source.ts.embedded.html.vue	keyword.operator.assignment.ts
+487	488	text.html.vue	text.html.derivative	meta.tag.structure.form.start.html	meta.attribute.directive.vue	source.ts.embedded.html.vue
+488	490	text.html.vue	text.html.derivative	meta.tag.structure.form.start.html	meta.attribute.directive.vue	source.ts.embedded.html.vue	constant.numeric.decimal.ts
+490	491	text.html.vue	text.html.derivative	meta.tag.structure.form.start.html	meta.attribute.directive.vue	punctuation.definition.string.end.html.vue
+491	492	text.html.vue	text.html.derivative	meta.tag.structure.form.start.html	punctuation.definition.tag.end.html
+493	497	text.html.vue	text.html.derivative
+497	498	text.html.vue	text.html.derivative	meta.tag.structure.label.start.html	punctuation.definition.tag.begin.html
+498	503	text.html.vue	text.html.derivative	meta.tag.structure.label.start.html	entity.name.tag.html
+503	504	text.html.vue	text.html.derivative	meta.tag.structure.label.start.html	punctuation.definition.tag.end.html
+505	511	text.html.vue	text.html.derivative
+511	513	text.html.vue	text.html.derivative	expression.embedded.vue	punctuation.definition.interpolation.begin.html.vue
+513	514	text.html.vue	text.html.derivative	expression.embedded.vue	source.ts.embedded.html.vue
+514	521	text.html.vue	text.html.derivative	expression.embedded.vue	source.ts.embedded.html.vue	variable.other.readwrite.ts
+521	522	text.html.vue	text.html.derivative	expression.embedded.vue	source.ts.embedded.html.vue
+522	524	text.html.vue	text.html.derivative	expression.embedded.vue	punctuation.definition.interpolation.end.html.vue
+524	525	text.html.vue	text.html.derivative
+525	527	text.html.vue	text.html.derivative	expression.embedded.vue	punctuation.definition.interpolation.begin.html.vue
+527	528	text.html.vue	text.html.derivative	expression.embedded.vue	source.ts.embedded.html.vue
+528	539	text.html.vue	text.html.derivative	expression.embedded.vue	source.ts.embedded.html.vue	variable.other.readwrite.ts
+539	540	text.html.vue	text.html.derivative	expression.embedded.vue	source.ts.embedded.html.vue
+540	542	text.html.vue	text.html.derivative	expression.embedded.vue	punctuation.definition.interpolation.end.html.vue
+543	549	text.html.vue	text.html.derivative
+549	550	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	punctuation.definition.tag.begin.html
+550	555	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	entity.name.tag.html
+555	556	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html
+556	563	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.directive.vue	entity.other.attribute-name.html.vue
+563	564	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.directive.vue	punctuation.attribute-shorthand.bind.html.vue
+564	570	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.directive.vue	entity.other.attribute-name.html.vue
+570	571	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.directive.vue	punctuation.separator.key-value.html.vue
+571	572	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.directive.vue	punctuation.definition.string.begin.html.vue
+572	579	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.directive.vue	source.ts.embedded.html.vue	variable.other.readwrite.ts
+579	580	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.directive.vue	punctuation.definition.string.end.html.vue
+580	581	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html
+581	585	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.type.html	entity.other.attribute-name.html
+585	586	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.type.html	punctuation.separator.key-value.html
+586	587	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.type.html	string.quoted.double.html	punctuation.definition.string.begin.html
+587	592	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.type.html	string.quoted.double.html
+592	593	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.type.html	string.quoted.double.html	punctuation.definition.string.end.html
+593	594	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html
+594	595	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.directive.vue	punctuation.attribute-shorthand.bind.html.vue
+595	599	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.directive.vue	entity.other.attribute-name.html.vue
+599	600	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.directive.vue	punctuation.separator.key-value.html.vue
+600	601	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.directive.vue	punctuation.definition.string.begin.html.vue
+601	606	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.directive.vue	source.ts.embedded.html.vue	variable.other.object.ts
+606	607	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.directive.vue	source.ts.embedded.html.vue	punctuation.accessor.ts
+607	611	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.directive.vue	source.ts.embedded.html.vue	variable.other.property.ts
+611	612	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.directive.vue	punctuation.definition.string.end.html.vue
+612	613	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html
+613	616	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.min.html	entity.other.attribute-name.html
+616	617	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.min.html	punctuation.separator.key-value.html
+617	618	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.min.html	string.quoted.double.html	punctuation.definition.string.begin.html
+618	621	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.min.html	string.quoted.double.html
+621	622	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.min.html	string.quoted.double.html	punctuation.definition.string.end.html
+622	623	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html
+623	626	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.max.html	entity.other.attribute-name.html
+626	627	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.max.html	punctuation.separator.key-value.html
+627	628	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.max.html	string.quoted.double.html	punctuation.definition.string.begin.html
+628	630	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.max.html	string.quoted.double.html
+630	631	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.max.html	string.quoted.double.html	punctuation.definition.string.end.html
+632	645	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html
+645	646	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.directive.vue	punctuation.attribute-shorthand.bind.html.vue
+646	647	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.directive.vue	punctuation.separator.key-value.html.vue
+647	656	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.directive.vue	source.ts.embedded.html.vue	variable.other.readwrite.ts
+656	657	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.directive.vue	punctuation.separator.key-value.html.vue
+657	658	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.directive.vue	punctuation.separator.key-value.html.vue
+658	659	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.directive.vue	punctuation.definition.string.begin.html.vue
+659	660	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.directive.vue	source.ts.embedded.html.vue	string.quoted.single.ts	punctuation.definition.string.begin.ts
+660	675	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.directive.vue	source.ts.embedded.html.vue	string.quoted.single.ts
+675	676	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.directive.vue	source.ts.embedded.html.vue	string.quoted.single.ts	punctuation.definition.string.end.ts
+676	677	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	meta.attribute.directive.vue	punctuation.definition.string.end.html.vue
+677	678	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html
+678	680	text.html.vue	text.html.derivative	meta.tag.structure.input.void.html	punctuation.definition.tag.end.html
+681	685	text.html.vue	text.html.derivative
+685	687	text.html.vue	text.html.derivative	meta.tag.structure.label.end.html	punctuation.definition.tag.begin.html
+687	692	text.html.vue	text.html.derivative	meta.tag.structure.label.end.html	entity.name.tag.html
+692	693	text.html.vue	text.html.derivative	meta.tag.structure.label.end.html	punctuation.definition.tag.end.html
+694	698	text.html.vue	text.html.derivative
+698	699	text.html.vue	text.html.derivative	meta.tag.structure.output.start.html	punctuation.definition.tag.begin.html
+699	705	text.html.vue	text.html.derivative	meta.tag.structure.output.start.html	entity.name.tag.html
+705	706	text.html.vue	text.html.derivative	meta.tag.structure.output.start.html
+706	707	text.html.vue	text.html.derivative	meta.tag.structure.output.start.html	meta.attribute.directive.vue	punctuation.attribute-shorthand.bind.html.vue
+707	712	text.html.vue	text.html.derivative	meta.tag.structure.output.start.html	meta.attribute.directive.vue	entity.other.attribute-name.html.vue
+712	713	text.html.vue	text.html.derivative	meta.tag.structure.output.start.html	meta.attribute.directive.vue	punctuation.separator.key-value.html.vue
+713	714	text.html.vue	text.html.derivative	meta.tag.structure.output.start.html	meta.attribute.directive.vue	punctuation.definition.string.begin.html.vue
+714	715	text.html.vue	text.html.derivative	meta.tag.structure.output.start.html	meta.attribute.directive.vue	source.ts.embedded.html.vue	meta.objectliteral.ts	punctuation.definition.block.ts
+715	716	text.html.vue	text.html.derivative	meta.tag.structure.output.start.html	meta.attribute.directive.vue	source.ts.embedded.html.vue	meta.objectliteral.ts
+716	721	text.html.vue	text.html.derivative	meta.tag.structure.output.start.html	meta.attribute.directive.vue	source.ts.embedded.html.vue	meta.objectliteral.ts	meta.object.member.ts	meta.object-literal.key.ts
+721	722	text.html.vue	text.html.derivative	meta.tag.structure.output.start.html	meta.attribute.directive.vue	source.ts.embedded.html.vue	meta.objectliteral.ts	meta.object.member.ts	meta.object-literal.key.ts	punctuation.separator.key-value.ts
+722	723	text.html.vue	text.html.derivative	meta.tag.structure.output.start.html	meta.attribute.directive.vue	source.ts.embedded.html.vue	meta.objectliteral.ts	meta.object.member.ts
+723	730	text.html.vue	text.html.derivative	meta.tag.structure.output.start.html	meta.attribute.directive.vue	source.ts.embedded.html.vue	meta.objectliteral.ts	meta.object.member.ts	variable.other.readwrite.ts
+730	731	text.html.vue	text.html.derivative	meta.tag.structure.output.start.html	meta.attribute.directive.vue	source.ts.embedded.html.vue	meta.objectliteral.ts	meta.object.member.ts
+731	733	text.html.vue	text.html.derivative	meta.tag.structure.output.start.html	meta.attribute.directive.vue	source.ts.embedded.html.vue	meta.objectliteral.ts	meta.object.member.ts	keyword.operator.relational.ts
+733	734	text.html.vue	text.html.derivative	meta.tag.structure.output.start.html	meta.attribute.directive.vue	source.ts.embedded.html.vue	meta.objectliteral.ts	meta.object.member.ts
+734	735	text.html.vue	text.html.derivative	meta.tag.structure.output.start.html	meta.attribute.directive.vue	source.ts.embedded.html.vue	meta.objectliteral.ts	meta.object.member.ts	constant.numeric.decimal.ts
+735	736	text.html.vue	text.html.derivative	meta.tag.structure.output.start.html	meta.attribute.directive.vue	source.ts.embedded.html.vue	meta.objectliteral.ts	meta.object.member.ts
+736	737	text.html.vue	text.html.derivative	meta.tag.structure.output.start.html	meta.attribute.directive.vue	source.ts.embedded.html.vue	meta.objectliteral.ts	punctuation.definition.block.ts
+737	738	text.html.vue	text.html.derivative	meta.tag.structure.output.start.html	meta.attribute.directive.vue	punctuation.definition.string.end.html.vue
+738	739	text.html.vue	text.html.derivative	meta.tag.structure.output.start.html	punctuation.definition.tag.end.html
+739	741	text.html.vue	text.html.derivative	expression.embedded.vue	punctuation.definition.interpolation.begin.html.vue
+741	742	text.html.vue	text.html.derivative	expression.embedded.vue	source.ts.embedded.html.vue
+742	752	text.html.vue	text.html.derivative	expression.embedded.vue	source.ts.embedded.html.vue	meta.function-call.ts	variable.other.object.ts
+752	753	text.html.vue	text.html.derivative	expression.embedded.vue	source.ts.embedded.html.vue	meta.function-call.ts	punctuation.accessor.ts
+753	760	text.html.vue	text.html.derivative	expression.embedded.vue	source.ts.embedded.html.vue	meta.function-call.ts	entity.name.function.ts
+760	761	text.html.vue	text.html.derivative	expression.embedded.vue	source.ts.embedded.html.vue	meta.brace.round.ts
+761	762	text.html.vue	text.html.derivative	expression.embedded.vue	source.ts.embedded.html.vue	constant.numeric.decimal.ts
+762	763	text.html.vue	text.html.derivative	expression.embedded.vue	source.ts.embedded.html.vue	meta.brace.round.ts
+763	764	text.html.vue	text.html.derivative	expression.embedded.vue	source.ts.embedded.html.vue
+764	766	text.html.vue	text.html.derivative	expression.embedded.vue	punctuation.definition.interpolation.end.html.vue
+766	767	text.html.vue	text.html.derivative
+767	769	text.html.vue	text.html.derivative	expression.embedded.vue	punctuation.definition.interpolation.begin.html.vue
+769	770	text.html.vue	text.html.derivative	expression.embedded.vue	source.ts.embedded.html.vue
+770	784	text.html.vue	text.html.derivative	expression.embedded.vue	source.ts.embedded.html.vue	variable.other.readwrite.ts
+784	785	text.html.vue	text.html.derivative	expression.embedded.vue	source.ts.embedded.html.vue
+785	787	text.html.vue	text.html.derivative	expression.embedded.vue	punctuation.definition.interpolation.end.html.vue
+787	789	text.html.vue	text.html.derivative	meta.tag.structure.output.end.html	punctuation.definition.tag.begin.html
+789	795	text.html.vue	text.html.derivative	meta.tag.structure.output.end.html	entity.name.tag.html
+795	796	text.html.vue	text.html.derivative	meta.tag.structure.output.end.html	punctuation.definition.tag.end.html
+797	801	text.html.vue	text.html.derivative
+801	802	text.html.vue	text.html.derivative	meta.tag.structure.button.start.html	punctuation.definition.tag.begin.html
+802	808	text.html.vue	text.html.derivative	meta.tag.structure.button.start.html	entity.name.tag.html
+808	809	text.html.vue	text.html.derivative	meta.tag.structure.button.start.html
+809	813	text.html.vue	text.html.derivative	meta.tag.structure.button.start.html	meta.attribute.type.html	entity.other.attribute-name.html
+813	814	text.html.vue	text.html.derivative	meta.tag.structure.button.start.html	meta.attribute.type.html	punctuation.separator.key-value.html
+814	815	text.html.vue	text.html.derivative	meta.tag.structure.button.start.html	meta.attribute.type.html	string.quoted.double.html	punctuation.definition.string.begin.html
+815	820	text.html.vue	text.html.derivative	meta.tag.structure.button.start.html	meta.attribute.type.html	string.quoted.double.html
+820	821	text.html.vue	text.html.derivative	meta.tag.structure.button.start.html	meta.attribute.type.html	string.quoted.double.html	punctuation.definition.string.end.html
+821	822	text.html.vue	text.html.derivative	meta.tag.structure.button.start.html	punctuation.definition.tag.end.html
+822	827	text.html.vue	text.html.derivative
+827	829	text.html.vue	text.html.derivative	meta.tag.structure.button.end.html	punctuation.definition.tag.begin.html
+829	835	text.html.vue	text.html.derivative	meta.tag.structure.button.end.html	entity.name.tag.html
+835	836	text.html.vue	text.html.derivative	meta.tag.structure.button.end.html	punctuation.definition.tag.end.html
+837	839	text.html.vue	text.html.derivative
+839	841	text.html.vue	text.html.derivative	meta.tag.structure.form.end.html	punctuation.definition.tag.begin.html
+841	845	text.html.vue	text.html.derivative	meta.tag.structure.form.end.html	entity.name.tag.html
+845	846	text.html.vue	text.html.derivative	meta.tag.structure.form.end.html	punctuation.definition.tag.end.html
+847	849	text.html.vue	punctuation.definition.tag.begin.html.vue
+849	857	text.html.vue	entity.name.tag.template.html.vue
+857	858	text.html.vue	punctuation.definition.tag.end.html.vue
+860	861	text.html.vue	punctuation.definition.tag.begin.html.vue
+861	866	text.html.vue	entity.name.tag.style.html.vue
+866	867	text.html.vue	meta.tag-stuff
+867	873	text.html.vue	meta.tag-stuff	meta.attribute.unrecognized.scoped.html	entity.other.attribute-name.html
+873	874	text.html.vue	meta.tag-stuff	punctuation.definition.tag.end.html.vue
+875	876	text.html.vue	source.css	meta.selector.css	entity.other.attribute-name.class.css	punctuation.definition.entity.css
+876	881	text.html.vue	source.css	meta.selector.css	entity.other.attribute-name.class.css
+881	882	text.html.vue	source.css
+882	883	text.html.vue	source.css	meta.property-list.css	punctuation.section.property-list.begin.bracket.curly.css
+883	884	text.html.vue	source.css	meta.property-list.css
+884	889	text.html.vue	source.css	meta.property-list.css	meta.property-name.css	support.type.property-name.css
+889	890	text.html.vue	source.css	meta.property-list.css	punctuation.separator.key-value.css
+890	891	text.html.vue	source.css	meta.property-list.css
+891	900	text.html.vue	source.css	meta.property-list.css	meta.property-value.css	support.constant.color.w3c-extended-color-name.css
+900	901	text.html.vue	source.css	meta.property-list.css	punctuation.terminator.rule.css
+901	902	text.html.vue	source.css	meta.property-list.css
+902	903	text.html.vue	source.css	meta.property-list.css	punctuation.section.property-list.end.bracket.curly.css
+904	906	text.html.vue	punctuation.definition.tag.begin.html.vue
+906	911	text.html.vue	entity.name.tag.style.html.vue
+911	912	text.html.vue	punctuation.definition.tag.end.html.vue

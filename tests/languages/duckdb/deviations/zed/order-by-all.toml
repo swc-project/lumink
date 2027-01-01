@@ -1,0 +1,16 @@
+kind = "improvement"
+reason = "Recognize ORDER BY ALL as a sort clause over the projected columns. The shared grammar treats the three words as identifiers."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+95 347..352 keyword",
+  "+96 353..355 keyword.operator",
+  "+97 356..359 keyword",
+  "-83 347..352 variable",
+  "-84 347..352 variable",
+  "-85 353..355 variable",
+  "-86 353..355 property",
+  "-87 356..359 variable",
+  "-88 356..359 variable",
+]

@@ -1,0 +1,10 @@
+kind = "improvement"
+reason = "Include the @ prefix in each component argument name and highlight both characters of the self-closing tag delimiter."
+
+[[cases]]
+input = "overview.hbs"
+changes = [
+  "398..399 text.html.handlebars meta.tag.other.html -> text.html.handlebars meta.tag.other.html entity.other.attribute-name.html entity.other.attribute-name.generic.html",
+  "415..416 text.html.handlebars meta.tag.other.html -> text.html.handlebars meta.tag.other.html entity.other.attribute-name.html entity.other.attribute-name.generic.html",
+  "433..434 text.html.handlebars meta.tag.other.html -> text.html.handlebars meta.tag.other.html punctuation.definition.tag.html",
+]

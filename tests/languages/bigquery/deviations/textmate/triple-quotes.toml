@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Keep each triple quote delimiter intact so the middle quote does not appear to end or restart the string."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "225..226 source.sql-bigquery string.quoted.double.sql punctuation.definition.string.end.sql -> source.sql-bigquery string.quoted.double.sql punctuation.definition.string.begin.sql",
+  "256..257 source.sql-bigquery string.quoted.double.sql punctuation.definition.string.begin.sql -> source.sql-bigquery string.quoted.double.sql punctuation.definition.string.end.sql",
+]

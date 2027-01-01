@@ -1,0 +1,14 @@
+kind = "limitation"
+reason = "The grammar appends the chosen delimiter to the heredoc scope. Keep a fixed scope for unquoted heredocs to avoid generating a scope name for every delimiter."
+
+[[cases]]
+input = "overview.sh"
+changes = [
+  "319..338 source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.unquoted.heredoc.no-indent.END -> source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.unquoted.heredoc.no-indent",
+  "338..339 source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.unquoted.heredoc.no-indent.END punctuation.definition.variable.shell -> source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.unquoted.heredoc.no-indent punctuation.definition.variable.shell",
+  "339..340 source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.unquoted.heredoc.no-indent.END punctuation.section.bracket.curly.variable.begin.shell punctuation.definition.variable.shell -> source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.unquoted.heredoc.no-indent punctuation.section.bracket.curly.variable.begin.shell punctuation.definition.variable.shell",
+  "340..344 source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.unquoted.heredoc.no-indent.END meta.parameter-expansion variable.other.normal.shell -> source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.unquoted.heredoc.no-indent meta.parameter-expansion variable.other.normal.shell",
+  "344..346 source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.unquoted.heredoc.no-indent.END meta.parameter-expansion keyword.operator.expansion.shell -> source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.unquoted.heredoc.no-indent meta.parameter-expansion keyword.operator.expansion.shell",
+  "346..353 source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.unquoted.heredoc.no-indent.END meta.parameter-expansion variable.other.normal.shell -> source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.unquoted.heredoc.no-indent meta.parameter-expansion variable.other.normal.shell",
+  "353..354 source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.unquoted.heredoc.no-indent.END punctuation.section.bracket.curly.variable.end.shell punctuation.definition.variable.shell -> source.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.unquoted.heredoc.no-indent punctuation.section.bracket.curly.variable.end.shell punctuation.definition.variable.shell",
+]

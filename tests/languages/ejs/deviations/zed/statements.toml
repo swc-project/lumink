@@ -1,0 +1,43 @@
+kind = "improvement"
+reason = "Show JavaScript declarations and control flow inside scriptlets. The EJS query stops at the opening and closing delimiters."
+
+[[cases]]
+input = "overview.ejs"
+changes = [
+  "+10 83..85 operator",
+  "+11 86..87 number",
+  "+12 87..88 punctuation.delimiter",
+  "+13 91..96 keyword.declaration",
+  "+14 97..100 variable",
+  "+15 101..102 operator",
+  "+16 103..107 variable",
+  "+17 107..108 punctuation.delimiter",
+  "+18 108..111 function.method",
+  "+19 111..112 punctuation.bracket",
+  "+20 112..117 variable",
+  "+21 118..119 operator",
+  "+22 120..122 number",
+  "+23 122..123 punctuation.delimiter",
+  "+24 124..128 variable",
+  "+25 128..129 punctuation.delimiter",
+  "+26 129..137 property",
+  "+27 137..138 punctuation.bracket",
+  "+28 138..139 punctuation.delimiter",
+  "+4 60..65 keyword.declaration",
+  "+47 215..217 keyword.control",
+  "+48 218..219 punctuation.bracket",
+  "+49 219..222 variable",
+  "+5 66..71 variable",
+  "+50 223..224 operator",
+  "+51 225..230 variable",
+  "+52 230..231 punctuation.bracket",
+  "+53 232..233 punctuation.bracket",
+  "+6 72..73 operator",
+  "+7 74..78 variable",
+  "+8 78..79 punctuation.delimiter",
+  "+80 319..320 punctuation.bracket",
+  "+81 321..325 keyword.control",
+  "+82 326..327 punctuation.bracket",
+  "+9 79..82 property",
+  "+91 360..361 punctuation.bracket",
+]

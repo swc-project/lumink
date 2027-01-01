@@ -110,8 +110,11 @@ fn main() {
         ($($(#[$attr:meta])* $id:ident: $adapter:ty, $profile:ident;)*) => {
             $(
                 $(#[$attr])*
-                for sample in samples().filter(|s| s.language == stringify!($id)) {
-                    report.run::<$adapter>(sample, stringify!($profile) == "semantic");
+                {
+                    let language = stringify!($id).replace('_', "-");
+                    for sample in samples().filter(|s| s.language == language) {
+                        report.run::<$adapter>(sample, stringify!($profile) == "semantic");
+                    }
                 }
             )*
         }

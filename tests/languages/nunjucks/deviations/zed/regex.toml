@@ -1,0 +1,11 @@
+kind = "upstream-issue"
+reason = "The grammar recovers inside the regular expression passed to 'replace'. It captures the slashes as operators and the escaped dot as a delimiter."
+
+[[cases]]
+input = "overview.njk"
+changes = [
+  "+28 170..179 string.regex",
+  "-17 171..172 operator",
+  "-18 173..174 punctuation.delimiter",
+  "-19 177..178 operator",
+]

@@ -1,0 +1,10 @@
+kind = "improvement"
+reason = "Highlight EXCLUDE, QUALIFY and ALL in the DuckDB projection, window filter and ORDER BY clause."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "208..215 source.sql -> source.sql keyword.other.sql",
+  "278..285 source.sql -> source.sql keyword.other.sql",
+  "356..359 source.sql -> source.sql keyword.other.sql",
+]

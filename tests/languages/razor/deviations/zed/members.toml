@@ -1,0 +1,15 @@
+kind = "improvement"
+reason = "Keep C# member names distinct from their receivers inside code blocks and expressions. Method names also retain the more specific function capture."
+
+[[cases]]
+input = "overview.cshtml"
+changes = [
+  "+11 48..56 property",
+  "+19 80..92 property",
+  "+27 119..128 property",
+  "+30 129..139 property",
+  "+44 162..168 property",
+  "+49 180..191 property",
+  "+67 252..260 property",
+  "+79 278..286 property",
+]

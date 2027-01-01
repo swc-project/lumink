@@ -9,6 +9,7 @@ mod textmate;
 mod themes;
 mod zed;
 
+use lumink_core::Language;
 use lumink_language_graphql::{Graphql, GraphqlError};
 use lumink_language_json::{Json, Jsonc};
 use lumink_language_lua::{Lua, LuaVersion};
@@ -16,18 +17,25 @@ use lumink_language_typescript::{JavaScript, Jsx, Tsx, TypeScript};
 
 use suite::Case;
 
-macro_rules! languages {
-    (scanners { $($scanner:ident => $ty:path),* $(,)? } $($name:ident => $run:expr),+ $(,)?) => {
+macro_rules! scanner_tests {
+    ($($module:ident::$ty:ident,)+) => {
+        fn scanner_ids() -> Vec<&'static str> {
+            vec![$(lumink_scanners::$module::$ty.metadata().language),+]
+        }
+
         $(
             #[test]
-            fn $scanner() {
-                suite::run(stringify!($scanner), |case| case.check_without_export(
-                    $ty,
-                    lumink_core::InvalidOutput::UnsupportedMode(lumink_core::Mode::SemanticOnly),
-                ));
+            fn $module() {
+                use lumink_scanners::$module::$ty;
+                suite::run($ty.metadata().language, |case| case.check_scanner($ty));
             }
-        )*
+        )+
+    }
+}
+lumink_test_support::scanners!(scanner_tests);
 
+macro_rules! languages {
+    ($($name:ident => $run:expr),+ $(,)?) => {
         $(
             #[test]
             fn $name() {
@@ -37,15 +45,12 @@ macro_rules! languages {
 
         #[test]
         fn every_language_has_a_suite() {
-            suite::verify_languages(&[$(stringify!($name)),+], &[$(stringify!($scanner)),*]);
+            suite::verify_languages(&[$(stringify!($name)),+], &scanner_ids());
         }
     }
 }
 
 languages! {
-    scanners {
-        css => lumink_scanners::css::Css,
-    }
     dart => |case| case.check(lumink_language_dart::Dart),
     go => |case| case.check(lumink_language_go::Go),
     graphql => |case| case.check_without_export(Graphql, GraphqlError::UnsupportedSemantic),

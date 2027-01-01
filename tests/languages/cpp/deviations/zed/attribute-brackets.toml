@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Highlight each double bracket around nodiscard as a unit so the attribute boundaries remain visible."
+
+[[cases]]
+input = "overview.cpp"
+changes = [
+  "+10 124..126 punctuation.bracket",
+  "+7 113..115 punctuation.bracket",
+]

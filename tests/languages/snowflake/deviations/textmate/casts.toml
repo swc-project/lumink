@@ -1,0 +1,10 @@
+kind = "improvement"
+reason = "Highlight both double-colon casts and the Snowflake STRING type so the conversion is visible after each field selection."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "231..233 source.sql -> source.sql keyword.operator.sql",
+  "233..239 source.sql -> source.sql storage.type.sql",
+  "269..271 source.sql -> source.sql keyword.operator.sql",
+]

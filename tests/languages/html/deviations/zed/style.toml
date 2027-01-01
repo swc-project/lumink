@@ -1,0 +1,14 @@
+kind = "improvement"
+reason = "Highlight the selector, property and color inside style elements where the HTML query leaves the CSS body uncaptured."
+
+[[cases]]
+input = "overview.html"
+changes = [
+  "+30 126..132 tag",
+  "+31 133..134 punctuation.bracket",
+  "+32 135..140 property",
+  "+33 140..141 punctuation.delimiter",
+  "+34 142..146 constant.builtin",
+  "+35 146..147 punctuation.delimiter",
+  "+36 148..149 punctuation.bracket",
+]

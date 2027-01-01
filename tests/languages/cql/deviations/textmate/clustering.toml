@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "In CQL, WITH CLUSTERING ORDER BY sets the storage order. Highlight CLUSTERING with the rest of the clause."
+
+[[cases]]
+input = "overview.cql"
+changes = [
+  "189..199 source.sql -> source.sql keyword.other.sql",
+]

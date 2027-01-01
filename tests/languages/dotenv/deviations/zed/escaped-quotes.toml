@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Expose escaped quotes inside a double-quoted value so themes can style the escapes separately."
+
+[[cases]]
+input = "overview.env"
+changes = [
+  "+44 199..201 string.escape",
+  "+45 206..208 string.escape",
+]

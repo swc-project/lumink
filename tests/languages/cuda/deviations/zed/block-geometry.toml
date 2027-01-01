@@ -1,0 +1,13 @@
+kind = "improvement"
+reason = "Identify blockIdx and blockDim as CUDA builtins so they stand out from local variables."
+
+[[cases]]
+input = "overview.cu"
+changes = [
+  "+24 108..116 variable.builtin",
+  "+28 121..129 variable.builtin",
+  "+74 354..362 variable.builtin",
+  "-24 108..116 variable",
+  "-28 121..129 variable",
+  "-75 354..362 variable",
+]

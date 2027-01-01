@@ -1,0 +1,120 @@
+# {"rootScope":"text.slim","source":{"sha256":"1a8ca95bab0465a78745e129baaf0094039c6cb02622e9a96c792916b7bcddf2","byteLength":428}}
+0	7	text.slim	meta.tag.slim	entity.name.tag.slim
+7	8	text.slim	meta.tag.slim	punctuation.definition.attribute.id.slim
+8	17	text.slim	meta.tag.slim	entity.other.attribute-name.id.html
+18	20	text.slim	meta.tag.slim
+20	26	text.slim	meta.tag.slim	entity.name.tag.slim
+26	27	text.slim	meta.tag.slim	punctuation.definition.tag.end.slim
+27	28	text.slim	meta.tag.slim
+28	30	text.slim	meta.tag.slim	entity.name.tag.slim
+30	31	text.slim	meta.tag.slim	text.html.embedded.whitespace.slim
+31	32	text.slim	meta.tag.slim	meta.embedded.slim	meta.line.ruby.slim	punctuation.section.embedded.slim
+32	37	text.slim	meta.tag.slim	meta.embedded.slim	meta.line.ruby.slim	meta.embedded.slim	meta.string.ruby	source.ruby.embedded.slim	entity.other.slim.ruby-line
+37	38	text.slim	meta.tag.slim	meta.embedded.slim	meta.line.ruby.slim	meta.embedded.slim	meta.string.ruby	source.ruby.embedded.slim	entity.other.slim.ruby-line	punctuation.separator.method.ruby
+38	43	text.slim	meta.tag.slim	meta.embedded.slim	meta.line.ruby.slim	meta.embedded.slim	meta.string.ruby	source.ruby.embedded.slim	entity.other.slim.ruby-line	meta.function-call.ruby	entity.name.function.ruby
+44	46	text.slim	meta.tag.slim
+46	47	text.slim	meta.tag.slim	entity.name.tag.slim
+48	52	text.slim
+52	53	text.slim	punctuation.section.verbatim.slim
+53	54	text.slim
+54	70	text.slim	text.html.embedded.slim
+70	72	text.slim	text.html.embedded.slim	meta.interpolation.slim	meta.string.ruby	source.ruby.embedded.slim	punctuation.section.interpolation.begin.slim
+72	76	text.slim	text.html.embedded.slim	meta.interpolation.slim	meta.string.ruby	source.ruby.embedded.slim
+76	77	text.slim	text.html.embedded.slim	meta.interpolation.slim	meta.string.ruby	source.ruby.embedded.slim	punctuation.separator.method.ruby
+77	84	text.slim	text.html.embedded.slim	meta.interpolation.slim	meta.string.ruby	source.ruby.embedded.slim	meta.function-call.ruby	entity.name.function.ruby
+84	85	text.slim	text.html.embedded.slim	meta.interpolation.slim	meta.string.ruby	source.ruby.embedded.slim	punctuation.section.interpolation.end.slim
+85	89	text.slim	text.html.embedded.slim
+90	92	text.slim
+92	94	text.slim	meta.embedded.slim	meta.line.ruby.slim	punctuation.section.embedded.slim
+94	100	text.slim	meta.embedded.slim	meta.line.ruby.slim	meta.embedded.slim	meta.string.ruby	source.ruby.embedded.slim	entity.other.slim.ruby-line
+100	101	text.slim	meta.embedded.slim	meta.line.ruby.slim	meta.embedded.slim	meta.string.ruby	source.ruby.embedded.slim	entity.other.slim.ruby-line	keyword.operator.assignment.ruby
+101	106	text.slim	meta.embedded.slim	meta.line.ruby.slim	meta.embedded.slim	meta.string.ruby	source.ruby.embedded.slim	entity.other.slim.ruby-line
+106	107	text.slim	meta.embedded.slim	meta.line.ruby.slim	meta.embedded.slim	meta.string.ruby	source.ruby.embedded.slim	entity.other.slim.ruby-line	punctuation.separator.method.ruby
+107	116	text.slim	meta.embedded.slim	meta.line.ruby.slim	meta.embedded.slim	meta.string.ruby	source.ruby.embedded.slim	entity.other.slim.ruby-line	meta.function-call.ruby	entity.name.function.ruby
+117	119	text.slim
+119	121	text.slim	meta.embedded.slim	meta.line.ruby.slim	punctuation.section.embedded.slim
+121	123	text.slim	meta.embedded.slim	meta.line.ruby.slim	meta.embedded.slim	meta.string.ruby	source.ruby.embedded.slim	entity.other.slim.ruby-line	keyword.control.ruby
+123	129	text.slim	meta.embedded.slim	meta.line.ruby.slim	meta.embedded.slim	meta.string.ruby	source.ruby.embedded.slim	entity.other.slim.ruby-line
+129	130	text.slim	meta.embedded.slim	meta.line.ruby.slim	meta.embedded.slim	meta.string.ruby	source.ruby.embedded.slim	entity.other.slim.ruby-line	punctuation.separator.method.ruby
+130	139	text.slim	meta.embedded.slim	meta.line.ruby.slim	meta.embedded.slim	meta.string.ruby	source.ruby.embedded.slim	entity.other.slim.ruby-line	meta.function-call.ruby	entity.name.function.ruby
+140	144	text.slim	meta.tag.slim
+144	148	text.slim	meta.tag.slim	entity.name.tag.slim
+148	149	text.slim	meta.tag.slim	punctuation.definition.attribute.class.slim
+149	156	text.slim	meta.tag.slim	entity.other.attribute-name.class.html
+156	157	text.slim	meta.tag.slim	text.html.embedded.whitespace.slim
+157	163	text.slim	meta.tag.slim	meta.attribute-with-value.slim	entity.other.attribute-name.slim
+163	164	text.slim	meta.tag.slim	meta.attribute-with-value.slim	punctuation.separator.key-value.slim
+164	165	text.slim	meta.tag.slim	meta.attribute-with-value.slim	meta.string.html	string.quoted.double.html	punctuation.definition.string.begin.html
+165	172	text.slim	meta.tag.slim	meta.attribute-with-value.slim	meta.string.html	string.quoted.double.html
+172	174	text.slim	meta.tag.slim	meta.attribute-with-value.slim	meta.string.html	string.quoted.double.html	meta.interpolation.slim	meta.string.ruby	source.ruby.embedded.slim	punctuation.section.interpolation.begin.slim
+174	178	text.slim	meta.tag.slim	meta.attribute-with-value.slim	meta.string.html	string.quoted.double.html	meta.interpolation.slim	meta.string.ruby	source.ruby.embedded.slim
+178	179	text.slim	meta.tag.slim	meta.attribute-with-value.slim	meta.string.html	string.quoted.double.html	meta.interpolation.slim	meta.string.ruby	source.ruby.embedded.slim	punctuation.separator.method.ruby
+179	181	text.slim	meta.tag.slim	meta.attribute-with-value.slim	meta.string.html	string.quoted.double.html	meta.interpolation.slim	meta.string.ruby	source.ruby.embedded.slim	meta.function-call.ruby	entity.name.function.ruby
+181	182	text.slim	meta.tag.slim	meta.attribute-with-value.slim	meta.string.html	string.quoted.double.html	meta.interpolation.slim	meta.string.ruby	source.ruby.embedded.slim	punctuation.section.interpolation.end.slim
+182	183	text.slim	meta.tag.slim	meta.attribute-with-value.slim	meta.string.html	string.quoted.double.html	punctuation.definition.string.end.html
+183	184	text.slim	meta.tag.slim	text.html.embedded.whitespace.slim
+184	190	text.slim	meta.tag.slim	meta.attribute-with-value.slim	entity.other.attribute-name.slim
+190	191	text.slim	meta.tag.slim	meta.attribute-with-value.slim	punctuation.separator.key-value.slim
+191	192	text.slim	meta.tag.slim	meta.attribute-with-value.slim	meta.string.html	string.quoted.double.html	punctuation.definition.string.begin.html
+192	196	text.slim	meta.tag.slim	meta.attribute-with-value.slim	meta.string.html	string.quoted.double.html
+196	197	text.slim	meta.tag.slim	meta.attribute-with-value.slim	meta.string.html	string.quoted.double.html	punctuation.definition.string.end.html
+198	204	text.slim	meta.tag.slim
+204	209	text.slim	meta.tag.slim	entity.name.tag.slim
+209	210	text.slim	meta.tag.slim	text.html.embedded.whitespace.slim
+210	213	text.slim	meta.tag.slim	meta.attribute-with-value.slim	entity.other.attribute-name.slim
+213	214	text.slim	meta.tag.slim	meta.attribute-with-value.slim	punctuation.separator.key-value.slim
+214	215	text.slim	meta.tag.slim	meta.attribute-with-value.slim	meta.string.html	string.quoted.double.html	punctuation.definition.string.begin.html
+215	222	text.slim	meta.tag.slim	meta.attribute-with-value.slim	meta.string.html	string.quoted.double.html
+222	223	text.slim	meta.tag.slim	meta.attribute-with-value.slim	meta.string.html	string.quoted.double.html	punctuation.definition.string.end.html
+223	224	text.slim	meta.tag.slim	text.html.embedded.whitespace.slim
+224	231	text.slim	meta.tag.slim	meta.embedded.slim	text.html.embedded.slim	entity.other.slim.inline-text
+232	238	text.slim	meta.tag.slim
+238	243	text.slim	meta.tag.slim	entity.name.tag.slim
+243	244	text.slim	meta.tag.slim	punctuation.definition.attribute.id.slim
+244	251	text.slim	meta.tag.slim	entity.other.attribute-name.id.html
+251	252	text.slim	meta.tag.slim	meta.brackets.slim	punctuation.section.brackets.begin.slim
+253	261	text.slim	meta.tag.slim	meta.brackets.slim
+261	265	text.slim	meta.tag.slim	meta.brackets.slim	meta.attribute-with-value.slim	entity.other.attribute-name.slim
+265	266	text.slim	meta.tag.slim	meta.brackets.slim	meta.attribute-with-value.slim	punctuation.separator.key-value.slim
+266	267	text.slim	meta.tag.slim	meta.brackets.slim	meta.attribute-with-value.slim	meta.string.html	string.quoted.double.html	punctuation.definition.string.begin.html
+267	273	text.slim	meta.tag.slim	meta.brackets.slim	meta.attribute-with-value.slim	meta.string.html	string.quoted.double.html
+273	274	text.slim	meta.tag.slim	meta.brackets.slim	meta.attribute-with-value.slim	meta.string.html	string.quoted.double.html	punctuation.definition.string.end.html
+275	283	text.slim	meta.tag.slim	meta.brackets.slim
+283	287	text.slim	meta.tag.slim	meta.brackets.slim	meta.attribute-with-value.slim	entity.other.attribute-name.slim
+287	288	text.slim	meta.tag.slim	meta.brackets.slim	meta.attribute-with-value.slim	punctuation.separator.key-value.slim
+288	289	text.slim	meta.tag.slim	meta.brackets.slim	meta.attribute-with-value.slim	meta.string.html	string.quoted.double.html	punctuation.definition.string.begin.html
+289	296	text.slim	meta.tag.slim	meta.brackets.slim	meta.attribute-with-value.slim	meta.string.html	string.quoted.double.html
+296	297	text.slim	meta.tag.slim	meta.brackets.slim	meta.attribute-with-value.slim	meta.string.html	string.quoted.double.html	punctuation.definition.string.end.html
+298	306	text.slim	meta.tag.slim	meta.brackets.slim
+306	309	text.slim	meta.tag.slim	meta.brackets.slim	meta.attribute-with-value.slim	entity.other.attribute-name.slim
+309	310	text.slim	meta.tag.slim	meta.brackets.slim	meta.attribute-with-value.slim	punctuation.separator.key-value.slim
+310	311	text.slim	meta.tag.slim	meta.brackets.slim	meta.attribute-with-value.slim	meta.embedded.slim	meta.string.ruby	source.ruby.embedded.slim	entity.other.slim.ruby-attribute-value-wrapped	constant.numeric.ruby
+312	320	text.slim	meta.tag.slim	meta.brackets.slim
+320	323	text.slim	meta.tag.slim	meta.brackets.slim	meta.attribute-with-value.slim	entity.other.attribute-name.slim
+323	324	text.slim	meta.tag.slim	meta.brackets.slim	meta.attribute-with-value.slim	punctuation.separator.key-value.slim
+324	329	text.slim	meta.tag.slim	meta.brackets.slim	meta.attribute-with-value.slim	meta.embedded.slim	meta.string.ruby	source.ruby.embedded.slim	entity.other.slim.ruby-attribute-value-wrapped
+330	338	text.slim	meta.tag.slim	meta.brackets.slim
+338	346	text.slim	meta.tag.slim	meta.brackets.slim	meta.attribute-with-value.slim	entity.other.attribute-name.slim
+346	347	text.slim	meta.tag.slim	meta.brackets.slim	meta.attribute-with-value.slim	punctuation.separator.key-value.slim
+347	351	text.slim	meta.tag.slim	meta.brackets.slim	meta.attribute-with-value.slim	constant.language.slim
+352	358	text.slim	meta.tag.slim	meta.brackets.slim
+358	359	text.slim	meta.tag.slim	meta.brackets.slim	punctuation.section.brackets.end.slim
+360	366	text.slim	meta.tag.slim
+366	372	text.slim	meta.tag.slim	entity.name.tag.slim
+372	373	text.slim	meta.tag.slim	text.html.embedded.whitespace.slim
+373	377	text.slim	meta.tag.slim	meta.attribute-with-value.slim	entity.other.attribute-name.slim
+377	378	text.slim	meta.tag.slim	meta.attribute-with-value.slim	punctuation.separator.key-value.slim
+378	379	text.slim	meta.tag.slim	meta.attribute-with-value.slim	meta.string.html	string.quoted.double.html	punctuation.definition.string.begin.html
+379	385	text.slim	meta.tag.slim	meta.attribute-with-value.slim	meta.string.html	string.quoted.double.html
+385	386	text.slim	meta.tag.slim	meta.attribute-with-value.slim	meta.string.html	string.quoted.double.html	punctuation.definition.string.end.html
+386	387	text.slim	meta.tag.slim	text.html.embedded.whitespace.slim
+387	394	text.slim	meta.tag.slim	meta.embedded.slim	text.html.embedded.slim	entity.other.slim.inline-text
+395	397	text.slim
+397	399	text.slim	meta.embedded.slim	meta.line.ruby.slim	punctuation.section.embedded.slim
+399	403	text.slim	meta.embedded.slim	meta.line.ruby.slim	meta.embedded.slim	meta.string.ruby	source.ruby.embedded.slim	entity.other.slim.ruby-line	keyword.control.ruby
+404	408	text.slim	meta.tag.slim
+408	409	text.slim	meta.tag.slim	entity.name.tag.slim
+409	410	text.slim	meta.tag.slim	punctuation.definition.attribute.class.slim
+410	418	text.slim	meta.tag.slim	entity.other.attribute-name.class.html
+418	419	text.slim	meta.tag.slim	text.html.embedded.whitespace.slim
+419	427	text.slim	meta.tag.slim	meta.embedded.slim	text.html.embedded.slim	entity.other.slim.inline-text

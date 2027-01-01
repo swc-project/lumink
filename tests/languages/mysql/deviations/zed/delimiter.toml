@@ -1,0 +1,13 @@
+kind = "improvement"
+reason = "Treat // as a single terminator in the DELIMITER directive and at the end of the procedure."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+28 169..171 punctuation.delimiter",
+  "+81 353..355 punctuation.delimiter",
+  "-30 169..170 operator",
+  "-31 170..171 operator",
+  "-82 353..354 operator",
+  "-83 354..355 operator",
+]

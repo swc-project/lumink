@@ -1,0 +1,19 @@
+kind = "limitation"
+reason = "The scanner keeps the call or projected column role. Repeating the generic variable capture over the same name would add no context."
+
+[[cases]]
+input = "overview.kql"
+changes = [
+  "-107 480..487 variable",
+  "-110 488..495 variable",
+  "-119 511..514 variable",
+  "-127 535..538 variable",
+  "-138 571..577 variable",
+  "-146 604..609 variable",
+  "-149 611..616 variable",
+  "-152 618..626 variable",
+  "-155 628..632 variable",
+  "-21 124..127 variable",
+  "-74 312..320 variable",
+  "-83 342..350 variable",
+]

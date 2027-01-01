@@ -1,0 +1,15 @@
+kind = "improvement"
+reason = "Square brackets delimit a single alias. Parentheses in the unit label would otherwise look like a function call."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+58 283..296 variable",
+  "-58 284..291 variable",
+  "-59 284..291 type",
+  "-60 284..291 function.call",
+  "-61 292..293 punctuation.bracket",
+  "-62 293..294 variable",
+  "-63 293..294 property",
+  "-64 294..295 punctuation.bracket",
+]

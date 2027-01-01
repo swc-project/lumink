@@ -1,0 +1,10 @@
+kind = "improvement"
+reason = "Mark OR REPLACE as the conflict clause in INSERT. The shared SQL grammar treats OR as a name and skips REPLACE."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+35 173..175 keyword",
+  "+36 176..183 keyword",
+  "-35 173..175 variable",
+]

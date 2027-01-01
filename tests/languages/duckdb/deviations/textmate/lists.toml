@@ -1,0 +1,21 @@
+kind = "improvement"
+reason = "Square brackets delimit DuckDB lists here. Highlight each numeric element separately so the list no longer looks like a quoted identifier."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "100..101 source.sql text.bracketed punctuation.definition.bracket.begin.sql -> source.sql",
+  "101..104 source.sql text.bracketed -> source.sql constant.numeric.sql",
+  "104..106 source.sql text.bracketed -> source.sql",
+  "106..109 source.sql text.bracketed -> source.sql constant.numeric.sql",
+  "109..111 source.sql text.bracketed -> source.sql",
+  "111..114 source.sql text.bracketed -> source.sql constant.numeric.sql",
+  "114..115 source.sql text.bracketed punctuation.definition.bracket.end.sql -> source.sql",
+  "170..171 source.sql text.bracketed punctuation.definition.bracket.begin.sql -> source.sql",
+  "171..174 source.sql text.bracketed -> source.sql constant.numeric.sql",
+  "174..176 source.sql text.bracketed -> source.sql",
+  "176..178 source.sql text.bracketed -> source.sql constant.numeric.sql",
+  "178..180 source.sql text.bracketed -> source.sql",
+  "180..182 source.sql text.bracketed -> source.sql constant.numeric.sql",
+  "182..183 source.sql text.bracketed punctuation.definition.bracket.end.sql -> source.sql",
+]

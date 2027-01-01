@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "The period closes a triple pattern here. Distinguish that terminator from a logical operator."
+
+[[cases]]
+input = "overview.rq"
+changes = [
+  "360..361 source.sparql keyword.operator.logical.sparql -> source.sparql punctuation.terminator.statement.sparql",
+]

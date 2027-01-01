@@ -1,0 +1,81 @@
+# {"rootScope":"source.sed","source":{"sha256":"1f1b62c29c408a9384f4b0512c31de920e29e4c28f8286659e2ee1ccce79e7b0","byteLength":243}}
+0	1	source.sed	comment.line.number-sign.sed	punctuation.definition.comment.sed
+1	56	source.sed	comment.line.number-sign.sed
+57	58	source.sed	constant.numeric.line-number.sed
+58	59	source.sed	keyword.control.command.sed
+59	60	source.sed	constant.character.escape.sed
+61	79	source.sed	string.unquoted.text.sed
+80	81	source.sed	punctuation.definition.delimiter.sed
+81	82	source.sed	string.regexp.address.sed	keyword.control.anchor.regexp
+82	93	source.sed	string.regexp.address.sed
+93	94	source.sed	string.regexp.address.sed	keyword.control.anchor.regexp
+94	95	source.sed	punctuation.definition.delimiter.sed
+95	96	source.sed	keyword.operator.range.sed
+96	97	source.sed	punctuation.definition.delimiter.sed
+97	98	source.sed	string.regexp.address.sed	keyword.control.anchor.regexp
+98	107	source.sed	string.regexp.address.sed
+107	108	source.sed	string.regexp.address.sed	keyword.control.anchor.regexp
+108	109	source.sed	punctuation.definition.delimiter.sed
+109	110	source.sed
+110	111	source.sed	punctuation.section.block.sed
+112	116	source.sed
+116	117	source.sed	punctuation.definition.delimiter.sed
+117	118	source.sed	string.regexp.address.sed	keyword.control.anchor.regexp
+118	119	source.sed	string.regexp.address.sed
+119	124	source.sed	string.regexp.address.sed	constant.other.character-class.set.regexp
+124	125	source.sed	punctuation.definition.delimiter.sed
+125	126	source.sed	keyword.operator.negation.sed
+126	127	source.sed	keyword.control.command.sed
+128	132	source.sed
+132	133	source.sed	keyword.control.command.sed
+133	134	source.sed	punctuation.definition.delimiter.sed
+134	135	source.sed	string.regexp.sed	keyword.control.anchor.regexp
+135	136	source.sed	string.regexp.sed
+136	142	source.sed	string.regexp.sed	constant.other.character-class.set.regexp
+142	143	source.sed	string.regexp.sed	keyword.operator.quantifier.regexp
+143	154	source.sed	string.regexp.sed	constant.other.character-class.set.regexp
+154	155	source.sed	string.regexp.sed	keyword.operator.quantifier.regexp
+155	156	source.sed	punctuation.definition.delimiter.sed
+156	157	source.sed	punctuation.definition.delimiter.sed
+158	162	source.sed
+162	163	source.sed	punctuation.definition.label.sed
+163	167	source.sed	entity.name.label.sed
+168	172	source.sed
+172	173	source.sed	keyword.control.command.sed
+173	174	source.sed	punctuation.definition.delimiter.sed
+174	176	source.sed	string.regexp.sed
+176	177	source.sed	punctuation.definition.delimiter.sed
+177	178	source.sed	string.other.replacement.sed
+178	179	source.sed	punctuation.definition.delimiter.sed
+179	180	source.sed	storage.modifier.flag.sed
+181	185	source.sed
+185	186	source.sed	keyword.control.branch.sed
+186	187	source.sed
+187	191	source.sed	entity.name.label.sed
+192	196	source.sed
+196	197	source.sed	keyword.control.command.sed
+197	198	source.sed	punctuation.definition.delimiter.sed
+198	199	source.sed	string.regexp.sed	keyword.control.anchor.regexp
+199	201	source.sed	string.regexp.sed	punctuation.definition.group.regexp
+201	205	source.sed	string.regexp.sed	constant.other.character-class.set.regexp
+205	206	source.sed	string.regexp.sed	keyword.operator.quantifier.regexp
+206	208	source.sed	string.regexp.sed	punctuation.definition.group.regexp
+208	210	source.sed	string.regexp.sed
+210	211	source.sed	punctuation.definition.delimiter.sed
+211	213	source.sed	string.other.replacement.sed
+213	215	source.sed	string.other.replacement.sed	variable.other.back-reference.sed
+215	222	source.sed	string.other.replacement.sed
+222	223	source.sed	punctuation.definition.delimiter.sed
+224	228	source.sed
+228	229	source.sed	keyword.control.command.sed
+229	230	source.sed	punctuation.definition.delimiter.sed
+230	231	source.sed	string.regexp.sed	keyword.control.anchor.regexp
+231	232	source.sed	string.regexp.sed	constant.character.wildcard.regexp
+232	233	source.sed	string.regexp.sed	keyword.operator.quantifier.regexp
+233	234	source.sed	string.regexp.sed	keyword.control.anchor.regexp
+234	235	source.sed	punctuation.definition.delimiter.sed
+235	237	source.sed	string.other.replacement.sed
+237	238	source.sed	string.other.replacement.sed	variable.language.match.sed
+238	239	source.sed	punctuation.definition.delimiter.sed
+239	240	source.sed	storage.modifier.flag.sed
+241	242	source.sed	punctuation.section.block.sed

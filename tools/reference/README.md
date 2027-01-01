@@ -31,6 +31,18 @@ The conformance summary counts exact matches per input and differences per
 record. Investigate unregistered or obsolete records before editing
 `deviations/`. A reviewed difference needs a specific reason.
 
+## Add a language
+
+Register the adapter, extensions and semantic capability in the language
+suite. Scanners share the registry in `tools/test-support`. Bind the Zed
+query and TextMate root in `pins/`, reusing existing grammar sources for
+dialects.
+
+For a scanner, write one original `inputs/overview.<ext>` that exercises
+interacting features of the dialect. Use the same input for the editor
+comparisons and the `snippet` in `tools/benchmarks/corpus.tsv` so the benchmark
+measures the behavior under test. See the [benchmark guide](../benchmarks/README.md).
+
 ## Update sources
 
 - Keep tool and package versions with mise, Cargo or npm. Regenerate the

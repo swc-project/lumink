@@ -1,0 +1,9 @@
+kind = "limitation"
+reason = "The inner block ends at the closing brace. Moving the boundary back to the line start would only change indentation scopes."
+
+[[cases]]
+input = "overview.less"
+changes = [
+  "382..386 source.css.less meta.property-list.less meta.property-list.less -> source.css.less meta.property-list.less meta.property-list.less meta.property-list.less",
+  "388..390 source.css.less meta.property-list.less -> source.css.less meta.property-list.less meta.property-list.less",
+]

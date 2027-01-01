@@ -1,0 +1,10 @@
+kind = "improvement"
+reason = "Include the dollar sign in the session variable reference so it stays distinct from a column name."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+57 305..314 parameter",
+  "-51 306..314 variable",
+  "-52 306..314 property",
+]

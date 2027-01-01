@@ -1,0 +1,8 @@
+kind = "limitation"
+reason = "The query captures limit through both param_long_flag and long_flag_identifier. Repeating the same attribute at the same offsets adds no highlighting."
+
+[[cases]]
+input = "overview.nu"
+changes = [
+  "-7 64..69 attribute",
+]

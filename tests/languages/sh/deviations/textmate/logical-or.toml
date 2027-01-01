@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Use the shell's logical OR scope for || so a command run on failure is distinct from a pipeline."
+
+[[cases]]
+input = "overview.sh"
+changes = [
+  "194..196 source.shell meta.function.shell meta.function.body.shell keyword.operator.pipe.shell -> source.shell meta.function.shell meta.function.body.shell punctuation.separator.statement.or.shell",
+]

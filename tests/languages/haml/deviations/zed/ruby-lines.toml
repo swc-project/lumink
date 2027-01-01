@@ -1,0 +1,23 @@
+kind = "improvement"
+reason = "Expose Ruby instance variables, calls and operators on output, assignment and conditional lines."
+
+[[cases]]
+input = "overview.haml"
+changes = [
+  "+29 147..152 variable.special.instance",
+  "+30 152..153 punctuation.delimiter",
+  "+31 153..158 function.method",
+  "+34 226..230 variable",
+  "+35 231..232 operator",
+  "+36 233..238 variable.special.instance",
+  "+37 238..239 punctuation.delimiter",
+  "+38 239..243 function.method",
+  "+39 244..246 operator",
+  "+40 247..252 variable.special.instance",
+  "+41 252..253 punctuation.delimiter",
+  "+42 253..264 function.method",
+  "+69 359..361 keyword.control.conditional",
+  "+70 362..367 variable.special.instance",
+  "+71 367..368 punctuation.delimiter",
+  "+72 368..376 function.method",
+]

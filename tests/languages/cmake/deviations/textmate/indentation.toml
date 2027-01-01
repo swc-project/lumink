@@ -1,0 +1,9 @@
+kind = "limitation"
+reason = "The shared command range starts at endif. Extending it only for TextMate would add a separate range just for indentation."
+
+[[cases]]
+input = "overview.cmake"
+changes = [
+  "411..413 source.cmake keyword.control.conditional.cmake -> source.cmake",
+  "522..524 source.cmake keyword.control.conditional.cmake -> source.cmake",
+]

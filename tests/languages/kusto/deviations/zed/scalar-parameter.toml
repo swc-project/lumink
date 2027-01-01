@@ -1,0 +1,8 @@
+kind = "upstream-issue"
+reason = "The pipeline source query also matches the first operand in a function body. Here temp refers to a scalar parameter and needs only the variable capture."
+
+[[cases]]
+input = "overview.kql"
+changes = [
+  "-11 95..99 namespace",
+]

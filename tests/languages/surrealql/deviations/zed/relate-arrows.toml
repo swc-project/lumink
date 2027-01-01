@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Mark the arrows in RELATE as operators so the direction of the new edge is visible."
+
+[[cases]]
+input = "overview.surql"
+changes = [
+  "+61 362..364 operator",
+  "+63 371..373 operator",
+]

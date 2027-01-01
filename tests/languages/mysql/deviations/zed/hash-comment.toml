@@ -1,0 +1,11 @@
+kind = "improvement"
+reason = "A hash starts a MySQL line comment. Keep the full line together so words and punctuation in the comment do not look executable."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+26 109..158 comment",
+  "-26 109..110 operator",
+  "-27 111..120 keyword",
+  "-28 157..158 punctuation.delimiter",
+]

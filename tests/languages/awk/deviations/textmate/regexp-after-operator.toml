@@ -1,0 +1,35 @@
+kind = "upstream-issue"
+reason = "The grammar reads slashes after || and ~ as division. It treats the hash inside the first pattern as a comment and the second pattern as arithmetic and indexing."
+
+[[cases]]
+input = "overview.awk"
+changes = [
+  "153..154 source.awk keyword.operator.arithmetic.awk -> source.awk punctuation.definition.regex.begin.awk",
+  "154..155 source.awk keyword.operator.arithmetic.awk -> source.awk string.regexp",
+  "155..156 source.awk comment.line.number-sign.awk -> source.awk string.regexp",
+  "156..157 source.awk comment.line.number-sign.awk -> source.awk punctuation.definition.regex.end.awk",
+  "157..160 source.awk comment.line.number-sign.awk -> source.awk",
+  "160..164 source.awk comment.line.number-sign.awk -> source.awk keyword.other.command.awk",
+  "164..166 source.awk comment.line.number-sign.awk -> source.awk",
+  "183..184 source.awk keyword.operator.arithmetic.awk -> source.awk punctuation.definition.regex.begin.awk",
+  "184..185 source.awk keyword.operator.arithmetic.awk -> source.awk string.regexp",
+  "185..186 source.awk keyword.operator.index.awk -> source.awk string.regexp",
+  "186..187 source.awk constant.numeric.awk -> source.awk string.regexp",
+  "187..188 source.awk keyword.operator.arithmetic.awk -> source.awk string.regexp",
+  "188..189 source.awk constant.numeric.awk -> source.awk string.regexp",
+  "189..190 source.awk keyword.operator.index.awk -> source.awk string.regexp",
+  "190..191 source.awk keyword.operator.arithmetic.awk -> source.awk string.regexp",
+  "191..192 source.awk meta.brace.round.awk -> source.awk string.regexp",
+  "192..193 source.awk keyword.operator.index.awk -> source.awk string.regexp",
+  "193..194 source.awk -> source.awk string.regexp",
+  "194..196 source.awk keyword.operator.index.awk -> source.awk string.regexp",
+  "196..197 source.awk constant.numeric.awk -> source.awk string.regexp",
+  "197..198 source.awk keyword.operator.arithmetic.awk -> source.awk string.regexp",
+  "198..199 source.awk constant.numeric.awk -> source.awk string.regexp",
+  "199..200 source.awk keyword.operator.index.awk -> source.awk string.regexp",
+  "200..201 source.awk keyword.operator.arithmetic.awk -> source.awk string.regexp",
+  "201..202 source.awk meta.brace.round.awk -> source.awk string.regexp",
+  "202..203 source.awk keyword.operator.trinary.awk -> source.awk string.regexp",
+  "203..204 source.awk -> source.awk string.regexp",
+  "204..205 source.awk keyword.operator.arithmetic.awk -> source.awk punctuation.definition.regex.end.awk",
+]

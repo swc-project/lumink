@@ -1,0 +1,17 @@
+kind = "limitation"
+reason = "The shared shell scanner wraps array assignments as expressions and keeps shell suffixes on option scopes. The reference assigns them directly to the command."
+
+[[cases]]
+input = "overview.zsh"
+changes = [
+  "119..123 source.shell meta.function.shell meta.function.body.shell variable.other.assignment.shell -> source.shell meta.function.shell meta.function.body.shell meta.expression.assignment.shell variable.other.assignment.shell",
+  "123..124 source.shell meta.function.shell meta.function.body.shell keyword.operator.assignment.shell -> source.shell meta.function.shell meta.function.body.shell meta.expression.assignment.shell keyword.operator.assignment.shell",
+  "124..125 source.shell meta.function.shell meta.function.body.shell punctuation.definition.array.shell -> source.shell meta.function.shell meta.function.body.shell meta.expression.assignment.shell punctuation.definition.array.shell",
+  "125..126 source.shell meta.function.shell meta.function.body.shell punctuation.definition.variable.shell -> source.shell meta.function.shell meta.function.body.shell meta.expression.assignment.shell punctuation.definition.variable.shell",
+  "126..127 source.shell meta.function.shell meta.function.body.shell punctuation.section.bracket.curly.variable.begin.shell punctuation.definition.variable.shell -> source.shell meta.function.shell meta.function.body.shell meta.expression.assignment.shell punctuation.section.bracket.curly.variable.begin.shell punctuation.definition.variable.shell",
+  "135..136 source.shell meta.function.shell meta.function.body.shell punctuation.section.bracket.curly.variable.end.shell punctuation.definition.variable.shell -> source.shell meta.function.shell meta.function.body.shell meta.expression.assignment.shell punctuation.section.bracket.curly.variable.end.shell punctuation.definition.variable.shell",
+  "136..137 source.shell meta.function.shell meta.function.body.shell punctuation.definition.array.shell -> source.shell meta.function.shell meta.function.body.shell meta.expression.assignment.shell punctuation.definition.array.shell",
+  "174..175 source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.statement.command.shell string.unquoted.argument constant.other.option -> source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.statement.command.shell string.unquoted.argument.shell constant.other.option.shell",
+  "177..178 source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.statement.command.shell string.unquoted.argument constant.other.option -> source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.statement.command.shell string.unquoted.argument.shell constant.other.option.shell",
+  "94..95 source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.statement.command.shell string.unquoted.argument constant.other.option -> source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.statement.command.shell string.unquoted.argument.shell constant.other.option.shell",
+]

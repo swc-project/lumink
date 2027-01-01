@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Mark the local assignment target inside the embedded Ruby scope. The reference leaves the name under the Ruby root alone."
+
+[[cases]]
+input = "overview.erb"
+changes = [
+  "61..65 text.html.erb meta.embedded.line.erb source.ruby -> text.html.erb meta.embedded.line.erb source.ruby.embedded.erb variable.ruby",
+]

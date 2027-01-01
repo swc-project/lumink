@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Keep the closing whitespace control dash with the tag delimiter so both ends of a multiline liquid tag show trimming."
+
+[[cases]]
+input = "overview.liquid"
+changes = [
+  "225..226 text.html.liquid meta.tag.liquid meta.entity.tag.liquid.liquid -> text.html.liquid meta.tag.liquid punctuation.definition.tag.end.liquid",
+]

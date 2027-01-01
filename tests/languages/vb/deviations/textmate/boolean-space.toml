@@ -1,0 +1,8 @@
+kind = "limitation"
+reason = "Matching the extension would require a separate padding rule for Boolean literals that affects only the space before False."
+
+[[cases]]
+input = "overview.vb"
+changes = [
+  "136..137 source.asp.vb.net meta.round-brackets constant.language.asp -> source.asp.vb.net meta.round-brackets",
+]

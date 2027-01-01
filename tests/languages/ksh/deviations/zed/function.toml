@@ -1,0 +1,11 @@
+kind = "improvement"
+reason = "Preserve the function name and its later call when the Bash grammar recovers inside the function body."
+
+[[cases]]
+input = "overview.ksh"
+changes = [
+  "+21 112..118 function",
+  "+63 285..291 string",
+  "+64 285..291 function",
+  "+65 292..299 string",
+]

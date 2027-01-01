@@ -1,0 +1,22 @@
+kind = "improvement"
+reason = "Retain the JavaScript references in the condition, event handler and text expression alongside the component delimiters."
+
+[[cases]]
+input = "overview.svelte"
+changes = [
+  "+106 374..377 variable",
+  "+107 378..381 operator",
+  "+108 382..384 number",
+  "+61 214..217 variable",
+  "+62 218..221 operator",
+  "+63 222..227 variable",
+  "+76 268..271 variable",
+  "+81 280..285 variable",
+  "+85 297..302 variable",
+  "+86 303..306 operator",
+  "+87 307..309 variable",
+  "+88 310..311 operator",
+  "+89 312..319 string",
+  "+90 320..321 operator",
+  "+91 322..327 variable",
+]

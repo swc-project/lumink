@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Recognize jsonb as a built-in type in the function signature and the cast."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "297..302 source.sql -> source.sql storage.type.sql",
+  "31..36 source.sql -> source.sql storage.type.sql",
+]

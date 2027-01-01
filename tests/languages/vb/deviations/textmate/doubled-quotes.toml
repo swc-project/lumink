@@ -1,0 +1,11 @@
+kind = "improvement"
+reason = "Highlight doubled quotes as escapes inside the interpolated string. The extension closes and reopens the string at each pair."
+
+[[cases]]
+input = "overview.vb"
+changes = [
+  "340..341 source.asp.vb.net string.quoted.double.asp punctuation.definition.string.end.asp -> source.asp.vb.net string.quoted.double.asp constant.character.escape.apostrophe.asp",
+  "341..342 source.asp.vb.net string.quoted.double.asp punctuation.definition.string.begin.asp -> source.asp.vb.net string.quoted.double.asp constant.character.escape.apostrophe.asp",
+  "345..346 source.asp.vb.net string.quoted.double.asp punctuation.definition.string.end.asp -> source.asp.vb.net string.quoted.double.asp constant.character.escape.apostrophe.asp",
+  "346..347 source.asp.vb.net string.quoted.double.asp punctuation.definition.string.begin.asp -> source.asp.vb.net string.quoted.double.asp constant.character.escape.apostrophe.asp",
+]

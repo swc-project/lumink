@@ -1,0 +1,33 @@
+kind = "improvement"
+reason = "The matching $parcel$ tags enclose a single SQL string. Its JSON keys and values stay inside the same literal."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "206..214 source.sql -> source.sql string.quoted.single.sql punctuation.definition.string.begin.sql",
+  "214..215 source.sql -> source.sql string.quoted.single.sql",
+  "216..220 source.sql -> source.sql string.quoted.single.sql",
+  "220..221 source.sql string.quoted.double.sql punctuation.definition.string.begin.sql -> source.sql string.quoted.single.sql",
+  "221..230 source.sql string.quoted.double.sql -> source.sql string.quoted.single.sql",
+  "230..231 source.sql string.quoted.double.sql punctuation.definition.string.end.sql -> source.sql string.quoted.single.sql",
+  "231..233 source.sql -> source.sql string.quoted.single.sql",
+  "233..234 source.sql string.quoted.double.sql punctuation.definition.string.begin.sql -> source.sql string.quoted.single.sql",
+  "234..249 source.sql string.quoted.double.sql -> source.sql string.quoted.single.sql",
+  "249..250 source.sql string.quoted.double.sql punctuation.definition.string.end.sql -> source.sql string.quoted.single.sql",
+  "250..251 source.sql -> source.sql string.quoted.single.sql",
+  "252..256 source.sql -> source.sql string.quoted.single.sql",
+  "256..257 source.sql string.quoted.double.sql punctuation.definition.string.begin.sql -> source.sql string.quoted.single.sql",
+  "257..264 source.sql string.quoted.double.sql -> source.sql string.quoted.single.sql",
+  "264..265 source.sql string.quoted.double.sql punctuation.definition.string.end.sql -> source.sql string.quoted.single.sql",
+  "265..268 source.sql -> source.sql string.quoted.single.sql",
+  "268..269 source.sql string.quoted.double.sql punctuation.definition.string.begin.sql -> source.sql string.quoted.single.sql",
+  "269..273 source.sql string.quoted.double.sql -> source.sql string.quoted.single.sql",
+  "273..274 source.sql string.quoted.double.sql punctuation.definition.string.end.sql -> source.sql string.quoted.single.sql",
+  "274..276 source.sql -> source.sql string.quoted.single.sql",
+  "276..277 source.sql string.quoted.double.sql punctuation.definition.string.begin.sql -> source.sql string.quoted.single.sql",
+  "277..283 source.sql string.quoted.double.sql -> source.sql string.quoted.single.sql",
+  "283..284 source.sql string.quoted.double.sql punctuation.definition.string.end.sql -> source.sql string.quoted.single.sql",
+  "284..285 source.sql -> source.sql string.quoted.single.sql",
+  "286..287 source.sql -> source.sql string.quoted.single.sql",
+  "287..295 source.sql -> source.sql string.quoted.single.sql punctuation.definition.string.end.sql",
+]

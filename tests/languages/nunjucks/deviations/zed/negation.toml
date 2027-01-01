@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Highlight unary 'not' alongside 'and' so both logical operators stand out in the preview condition."
+
+[[cases]]
+input = "overview.njk"
+changes = [
+  "+61 289..292 keyword.operator",
+]

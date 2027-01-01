@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Mark the closing brace as JavaScript block punctuation even when the matching opener belongs to an earlier scriptlet."
+
+[[cases]]
+input = "overview.ejs"
+changes = [
+  "319..320 text.html.ejs meta.tag.metadata.script.ejs meta.embedded.ejs source.js -> text.html.ejs meta.tag.metadata.script.ejs meta.embedded.ejs source.js punctuation.definition.block.js",
+  "360..361 text.html.ejs meta.tag.metadata.script.ejs meta.embedded.ejs source.js -> text.html.ejs meta.tag.metadata.script.ejs meta.embedded.ejs source.js punctuation.definition.block.js",
+]

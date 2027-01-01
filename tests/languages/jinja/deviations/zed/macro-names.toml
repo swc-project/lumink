@@ -1,0 +1,12 @@
+kind = "limitation"
+reason = "The scanner gives each macro name, parameter and keyword argument one role. Matching the query would layer a variable capture over every function name and argument key."
+
+[[cases]]
+input = "overview.jinja"
+changes = [
+  "-11 88..93 property",
+  "-5 75..80 variable",
+  "-56 369..374 variable",
+  "-64 399..404 variable",
+  "-70 422..427 variable",
+]

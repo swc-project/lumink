@@ -1,0 +1,17 @@
+kind = "improvement"
+reason = "Show the assignment, method calls and branch keywords on Slim control lines."
+
+[[cases]]
+input = "overview.slim"
+changes = [
+  "+16 94..99 variable",
+  "+17 100..101 operator",
+  "+18 102..106 variable",
+  "+19 106..107 punctuation.delimiter",
+  "+20 107..116 function.method",
+  "+22 121..123 keyword.control.conditional",
+  "+23 124..129 variable",
+  "+24 129..130 punctuation.delimiter",
+  "+25 130..139 function.method",
+  "+68 399..403 keyword.control.conditional",
+]

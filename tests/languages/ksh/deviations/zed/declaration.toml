@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "KornShell uses typeset to declare a variable. Highlight its keyword role when using the Bash query as a baseline."
+
+[[cases]]
+input = "overview.ksh"
+changes = [
+  "+2 12..19 keyword",
+]

@@ -1,0 +1,13 @@
+kind = "limitation"
+reason = "The query repeats the same none capture for each punctuation mark in a braced expansion. One capture masks the full expansion and leaves all three punctuation marks visible."
+
+[[cases]]
+input = "overview.dockerfile"
+changes = [
+  "-16 237..244 none",
+  "-17 237..244 none",
+  "-25 271..282 none",
+  "-26 271..282 none",
+  "-3 27..34 none",
+  "-4 27..34 none",
+]

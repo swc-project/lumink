@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Highlight -= as one operator alongside plain assignment. The query leaves compound assignments uncolored."
+
+[[cases]]
+input = "overview.groovy"
+changes = [
+  "+45 234..236 operator",
+]

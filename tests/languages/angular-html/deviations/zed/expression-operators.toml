@@ -1,0 +1,20 @@
+kind = "improvement"
+reason = "Highlight the comparison as an operator and mark member access, pipe argument separators and conditional operators inside expressions."
+
+[[cases]]
+input = "overview.html"
+changes = [
+  "+18 73..74 punctuation.delimiter",
+  "+20 81..82 operator",
+  "+28 106..107 punctuation.delimiter",
+  "+30 114..116 punctuation.delimiter",
+  "+32 122..124 operator",
+  "+46 174..175 punctuation.delimiter",
+  "+51 186..187 punctuation.delimiter",
+  "+55 196..197 punctuation.delimiter",
+  "+72 257..258 punctuation.delimiter",
+  "+87 299..300 punctuation.delimiter",
+  "+89 306..307 operator",
+  "+91 317..318 operator",
+  "-26 81..82 punctuation.bracket",
+]

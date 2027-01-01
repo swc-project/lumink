@@ -1,0 +1,8 @@
+kind = "upstream-issue"
+reason = "TextMate reads content inside the nested ::before rule as a tag, so the declaration loses its property name scopes."
+
+[[cases]]
+input = "overview.scss"
+changes = [
+  "327..334 source.css.scss meta.property-list.scss meta.property-list.scss meta.property-list.scss entity.name.tag.css -> source.css.scss meta.property-list.scss meta.property-list.scss meta.property-list.scss meta.property-name.scss meta.property-name.css support.type.property-name.css",
+]

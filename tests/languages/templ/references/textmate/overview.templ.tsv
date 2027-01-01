@@ -1,0 +1,131 @@
+# {"rootScope":"source.templ","source":{"sha256":"ddedf6dd808532d60eb49495308fa1032552325e32b12bc3a43c23a072223b8d","byteLength":357}}
+0	7	source.templ	keyword.package.go
+7	8	source.templ
+8	14	source.templ	entity.name.type.package.go
+16	22	source.templ	keyword.control.import.go
+22	23	source.templ
+23	24	source.templ	string.quoted.double.go	punctuation.definition.string.begin.go
+24	31	source.templ	string.quoted.double.go	entity.name.import.go
+31	32	source.templ	string.quoted.double.go	punctuation.definition.string.end.go
+34	39	source.templ	keyword.const.go
+39	40	source.templ
+40	47	source.templ	variable.other.constant.go
+47	48	source.templ
+48	49	source.templ	keyword.operator.assignment.go
+49	50	source.templ
+50	52	source.templ	constant.numeric.decimal.go
+54	59	source.templ	html-template.templ	keyword.control.go
+59	60	source.templ	html-template.templ
+60	65	source.templ	html-template.templ	entity.name.function.support.go
+65	66	source.templ	html-template.templ	punctuation.definition.begin.bracket.round.go
+66	73	source.templ	html-template.templ	params.html-template.templ	variable.other.go
+73	74	source.templ	html-template.templ	params.html-template.templ
+74	77	source.templ	html-template.templ	params.html-template.templ	storage.type.numeric.go
+77	78	source.templ	html-template.templ	params.html-template.templ	punctuation.definition.end.bracket.round.go
+78	79	source.templ	html-template.templ	block.html-template.templ
+79	80	source.templ	html-template.templ	block.html-template.templ	punctuation.definition.begin.bracket.curly.go
+81	82	source.templ	html-template.templ	block.html-template.templ
+82	84	source.templ	html-template.templ	block.html-template.templ	raw-go.templ	start.raw-go.templ
+84	85	source.templ	html-template.templ	block.html-template.templ	raw-go.templ
+85	90	source.templ	html-template.templ	block.html-template.templ	raw-go.templ	variable.other.assignment.go
+90	91	source.templ	html-template.templ	block.html-template.templ	raw-go.templ
+91	93	source.templ	html-template.templ	block.html-template.templ	raw-go.templ	keyword.operator.assignment.go
+93	94	source.templ	html-template.templ	block.html-template.templ	raw-go.templ
+94	101	source.templ	html-template.templ	block.html-template.templ	raw-go.templ	variable.other.go
+101	102	source.templ	html-template.templ	block.html-template.templ	raw-go.templ	punctuation.other.period.go
+102	106	source.templ	html-template.templ	block.html-template.templ	raw-go.templ	entity.name.function.support.go
+106	107	source.templ	html-template.templ	block.html-template.templ	raw-go.templ	punctuation.definition.begin.bracket.round.go
+107	114	source.templ	html-template.templ	block.html-template.templ	raw-go.templ	variable.other.go
+114	115	source.templ	html-template.templ	block.html-template.templ	raw-go.templ	punctuation.definition.end.bracket.round.go
+115	116	source.templ	html-template.templ	block.html-template.templ	raw-go.templ
+116	118	source.templ	html-template.templ	block.html-template.templ	raw-go.templ	end.raw-go.templ
+119	120	source.templ	html-template.templ	block.html-template.templ
+120	121	source.templ	html-template.templ	block.html-template.templ	meta.tag.other.html	punctuation.definition.tag.begin.html
+121	126	source.templ	html-template.templ	block.html-template.templ	meta.tag.other.html	entity.name.tag.other.html
+126	127	source.templ	html-template.templ	block.html-template.templ	meta.tag.other.html
+127	130	source.templ	html-template.templ	block.html-template.templ	meta.tag.other.html	entity.other.attribute-name.html
+130	131	source.templ	html-template.templ	block.html-template.templ	meta.tag.other.html
+131	132	source.templ	html-template.templ	block.html-template.templ	meta.tag.other.html	string.quoted.double.html	punctuation.definition.string.begin.html
+132	133	source.templ	html-template.templ	block.html-template.templ	meta.tag.other.html	string.quoted.double.html
+133	134	source.templ	html-template.templ	block.html-template.templ	meta.tag.other.html	string.quoted.double.html	punctuation.definition.string.end.html
+134	135	source.templ	html-template.templ	block.html-template.templ	meta.tag.other.html
+135	138	source.templ	html-template.templ	block.html-template.templ	meta.tag.other.html	entity.other.attribute-name.html
+138	139	source.templ	html-template.templ	block.html-template.templ	meta.tag.other.html
+139	140	source.templ	html-template.templ	block.html-template.templ	meta.tag.other.html	string.quoted.double.html	punctuation.definition.string.begin.html
+140	143	source.templ	html-template.templ	block.html-template.templ	meta.tag.other.html	string.quoted.double.html
+143	144	source.templ	html-template.templ	block.html-template.templ	meta.tag.other.html	string.quoted.double.html	punctuation.definition.string.end.html
+144	145	source.templ	html-template.templ	block.html-template.templ	meta.tag.other.html
+145	150	source.templ	html-template.templ	block.html-template.templ	meta.tag.other.html	entity.other.attribute-name.html
+150	151	source.templ	html-template.templ	block.html-template.templ	meta.tag.other.html
+151	153	source.templ	html-template.templ	block.html-template.templ	meta.tag.other.html	expression.html-template.templ	start.string-expression.templ
+153	158	source.templ	html-template.templ	block.html-template.templ	meta.tag.other.html	expression.html-template.templ	variable.other.go
+158	159	source.templ	html-template.templ	block.html-template.templ	meta.tag.other.html	expression.html-template.templ
+159	160	source.templ	html-template.templ	block.html-template.templ	meta.tag.other.html	expression.html-template.templ	end.string-expression.templ
+160	161	source.templ	html-template.templ	block.html-template.templ	meta.tag.other.html	punctuation.definition.tag.end.html
+162	164	source.templ	html-template.templ	block.html-template.templ
+164	166	source.templ	html-template.templ	block.html-template.templ	expression.html-template.templ	start.string-expression.templ
+166	171	source.templ	html-template.templ	block.html-template.templ	expression.html-template.templ	variable.other.go
+171	172	source.templ	html-template.templ	block.html-template.templ	expression.html-template.templ
+172	173	source.templ	html-template.templ	block.html-template.templ	expression.html-template.templ	end.string-expression.templ
+173	174	source.templ	html-template.templ	block.html-template.templ
+175	176	source.templ	html-template.templ	block.html-template.templ
+176	178	source.templ	html-template.templ	block.html-template.templ	meta.tag.other.html	punctuation.definition.tag.begin.html
+178	183	source.templ	html-template.templ	block.html-template.templ	meta.tag.other.html	entity.name.tag.other.html
+183	184	source.templ	html-template.templ	block.html-template.templ	meta.tag.other.html	punctuation.definition.tag.end.html
+185	186	source.templ	html-template.templ	block.html-template.templ	punctuation.definition.end.bracket.curly.go
+188	193	source.templ	html-template.templ	keyword.control.go
+193	194	source.templ	html-template.templ
+194	204	source.templ	html-template.templ	entity.name.function.support.go
+204	205	source.templ	html-template.templ	punctuation.definition.begin.bracket.round.go
+205	210	source.templ	html-template.templ	params.html-template.templ	variable.other.go
+210	211	source.templ	html-template.templ	params.html-template.templ
+211	214	source.templ	html-template.templ	params.html-template.templ	storage.type.numeric.go
+214	215	source.templ	html-template.templ	params.html-template.templ	punctuation.definition.end.bracket.round.go
+215	216	source.templ	html-template.templ	block.html-template.templ
+216	217	source.templ	html-template.templ	block.html-template.templ	punctuation.definition.begin.bracket.curly.go
+218	219	source.templ	html-template.templ	block.html-template.templ
+219	220	source.templ	html-template.templ	block.html-template.templ	import-expression.templ	keyword.control.go
+220	225	source.templ	html-template.templ	block.html-template.templ	import-expression.templ	entity.name.function.support.go
+225	226	source.templ	html-template.templ	block.html-template.templ	import-expression.templ	punctuation.definition.begin.bracket.round.go
+226	231	source.templ	html-template.templ	block.html-template.templ	import-expression.templ	params.import-expression.templ	variable.other.go
+231	232	source.templ	html-template.templ	block.html-template.templ	import-expression.templ	params.import-expression.templ	punctuation.definition.end.bracket.round.go
+233	234	source.templ	html-template.templ	block.html-template.templ	if.html-template.templ
+234	236	source.templ	html-template.templ	block.html-template.templ	if.html-template.templ	keyword.control.go
+236	237	source.templ	html-template.templ	block.html-template.templ	if.html-template.templ
+237	242	source.templ	html-template.templ	block.html-template.templ	if.html-template.templ	expression.if.html-template.templ	variable.other.go
+242	243	source.templ	html-template.templ	block.html-template.templ	if.html-template.templ	expression.if.html-template.templ
+243	244	source.templ	html-template.templ	block.html-template.templ	if.html-template.templ	expression.if.html-template.templ	keyword.operator.comparison.go
+244	245	source.templ	html-template.templ	block.html-template.templ	if.html-template.templ	expression.if.html-template.templ
+245	252	source.templ	html-template.templ	block.html-template.templ	if.html-template.templ	expression.if.html-template.templ	variable.other.go
+252	253	source.templ	html-template.templ	block.html-template.templ	if.html-template.templ	expression.if.html-template.templ
+253	254	source.templ	html-template.templ	block.html-template.templ	if.html-template.templ	expression.if.html-template.templ	punctuation.definition.begin.bracket.curly.go
+255	257	source.templ	html-template.templ	block.html-template.templ	if.html-template.templ	block.if.html-template.templ
+257	258	source.templ	html-template.templ	block.html-template.templ	if.html-template.templ	block.if.html-template.templ	meta.tag.block.any.html	punctuation.definition.tag.begin.html
+258	259	source.templ	html-template.templ	block.html-template.templ	if.html-template.templ	block.if.html-template.templ	meta.tag.block.any.html	entity.name.tag.block.any.html
+259	260	source.templ	html-template.templ	block.html-template.templ	if.html-template.templ	block.if.html-template.templ	meta.tag.block.any.html	punctuation.definition.tag.end.html
+260	290	source.templ	html-template.templ	block.html-template.templ	if.html-template.templ	block.if.html-template.templ
+290	292	source.templ	html-template.templ	block.html-template.templ	if.html-template.templ	block.if.html-template.templ	meta.tag.block.any.html	punctuation.definition.tag.begin.html
+292	293	source.templ	html-template.templ	block.html-template.templ	if.html-template.templ	block.if.html-template.templ	meta.tag.block.any.html	entity.name.tag.block.any.html
+293	294	source.templ	html-template.templ	block.html-template.templ	if.html-template.templ	block.if.html-template.templ	meta.tag.block.any.html	punctuation.definition.tag.end.html
+295	296	source.templ	html-template.templ	block.html-template.templ	if.html-template.templ	block.if.html-template.templ
+296	297	source.templ	html-template.templ	block.html-template.templ	if.html-template.templ	block.if.html-template.templ	punctuation.definition.end.bracket.curly.go
+298	299	source.templ	html-template.templ	block.html-template.templ
+299	300	source.templ	html-template.templ	block.html-template.templ	meta.tag.inline.any.html	punctuation.definition.tag.begin.html
+300	306	source.templ	html-template.templ	block.html-template.templ	meta.tag.inline.any.html	entity.name.tag.inline.any.html
+306	307	source.templ	html-template.templ	block.html-template.templ	meta.tag.inline.any.html
+307	315	source.templ	html-template.templ	block.html-template.templ	meta.tag.inline.any.html	entity.other.attribute-name.html
+315	317	source.templ	html-template.templ	block.html-template.templ	meta.tag.inline.any.html
+317	319	source.templ	html-template.templ	block.html-template.templ	meta.tag.inline.any.html	expression.html-template.templ	start.string-expression.templ
+319	324	source.templ	html-template.templ	block.html-template.templ	meta.tag.inline.any.html	expression.html-template.templ	variable.other.go
+324	325	source.templ	html-template.templ	block.html-template.templ	meta.tag.inline.any.html	expression.html-template.templ
+325	326	source.templ	html-template.templ	block.html-template.templ	meta.tag.inline.any.html	expression.html-template.templ	keyword.operator.comparison.go
+326	327	source.templ	html-template.templ	block.html-template.templ	meta.tag.inline.any.html	expression.html-template.templ
+327	334	source.templ	html-template.templ	block.html-template.templ	meta.tag.inline.any.html	expression.html-template.templ	variable.other.go
+334	335	source.templ	html-template.templ	block.html-template.templ	meta.tag.inline.any.html	expression.html-template.templ
+335	336	source.templ	html-template.templ	block.html-template.templ	meta.tag.inline.any.html	expression.html-template.templ	end.string-expression.templ
+336	337	source.templ	html-template.templ	block.html-template.templ	meta.tag.inline.any.html	punctuation.definition.tag.end.html
+337	345	source.templ	html-template.templ	block.html-template.templ
+345	347	source.templ	html-template.templ	block.html-template.templ	meta.tag.inline.any.html	punctuation.definition.tag.begin.html
+347	353	source.templ	html-template.templ	block.html-template.templ	meta.tag.inline.any.html	entity.name.tag.inline.any.html
+353	354	source.templ	html-template.templ	block.html-template.templ	meta.tag.inline.any.html	punctuation.definition.tag.end.html
+355	356	source.templ	html-template.templ	block.html-template.templ	punctuation.definition.end.bracket.curly.go

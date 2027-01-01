@@ -1,0 +1,10 @@
+kind = "improvement"
+reason = "Distinguish the DOCTYPE keyword and declared root name in XHTML using the same roles as other XML documents."
+
+[[cases]]
+input = "overview.xhtml"
+changes = [
+  "+14 41..48 keyword",
+  "+15 49..53 type",
+  "-8 39..54 tag.doctype",
+]

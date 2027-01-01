@@ -1,0 +1,11 @@
+kind = "limitation"
+reason = "The scanner assigns declaration, module name and parameter roles using local context. The extension leaves most of the header plain and gives End a function scope."
+
+[[cases]]
+input = "overview.vb"
+changes = [
+  "18..25 source.asp.vb.net -> source.asp.vb.net storage.type.asp",
+  "25..30 source.asp.vb.net -> source.asp.vb.net support.type.vb.asp",
+  "403..406 source.asp.vb.net support.function.asp -> source.asp.vb.net storage.type.asp",
+  "406..413 source.asp.vb.net -> source.asp.vb.net storage.type.asp",
+]

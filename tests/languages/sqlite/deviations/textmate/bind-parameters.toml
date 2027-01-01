@@ -1,0 +1,10 @@
+kind = "improvement"
+reason = "Scope :pattern and ?2 as complete bind parameters so the number in ?2 does not look like a literal."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "339..347 source.sql -> source.sql text.variable",
+  "384..385 source.sql -> source.sql text.variable",
+  "385..386 source.sql constant.numeric.sql -> source.sql text.variable",
+]

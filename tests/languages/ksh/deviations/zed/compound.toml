@@ -1,0 +1,22 @@
+kind = "improvement"
+reason = "Highlight compound members as individual assignments so each field retains its name, type and value inside the initializer."
+
+[[cases]]
+input = "overview.ksh"
+changes = [
+  "+10 58..65 keyword",
+  "+11 66..74 variable",
+  "+12 74..75 operator",
+  "+13 75..78 number",
+  "+14 83..90 keyword",
+  "+15 91..96 variable",
+  "+16 96..97 operator",
+  "+17 97..99 number",
+  "+7 37..42 variable",
+  "+8 42..43 operator",
+  "-10 83..90 string",
+  "-11 91..99 string",
+  "-6 37..43 string",
+  "-8 58..65 string",
+  "-9 66..78 string",
+]

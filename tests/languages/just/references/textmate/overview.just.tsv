@@ -1,0 +1,134 @@
+# {"rootScope":"source.just","source":{"sha256":"60f39a3441e9e62ed412e9055da57e76ca4c5ef7c2df0f5f51716d9cff0aa22b","byteLength":423}}
+0	3	source.just	keyword.other.reserved.just
+3	4	source.just
+4	9	source.just	variable.other.just
+9	10	source.just
+10	12	source.just	keyword.operator.assignment.just
+12	14	source.just
+14	15	source.just	string.quoted.double.just	string.quoted.double.just
+15	19	source.just	string.quoted.double.just
+19	20	source.just	string.quoted.double.just
+20	22	source.just
+22	23	source.just	string.quoted.double.just	string.quoted.double.just
+23	26	source.just	string.quoted.double.just
+26	27	source.just	string.quoted.double.just
+27	29	source.just
+29	30	source.just	string.quoted.double.just	string.quoted.double.just
+30	32	source.just	string.quoted.double.just
+32	33	source.just	string.quoted.double.just
+33	34	source.just
+35	41	source.just	keyword.other.reserved.just
+41	42	source.just
+42	45	source.just	variable.other.just
+45	46	source.just
+46	48	source.just	keyword.operator.assignment.just
+48	49	source.just
+49	67	source.just	support.function.builtin.just
+67	68	source.just
+68	69	source.just
+69	70	source.just
+70	71	source.just	keyword.operator.path-join.just
+71	72	source.just
+72	73	source.just	string.quoted.double.just	string.quoted.double.just
+73	79	source.just	string.quoted.double.just
+79	80	source.just	string.quoted.double.just
+81	85	source.just	variable.other.just
+85	86	source.just
+86	88	source.just	keyword.operator.assignment.just
+88	89	source.just
+89	92	source.just	support.function.builtin.just
+92	93	source.just
+93	94	source.just	string.quoted.double.just	string.quoted.double.just
+94	98	source.just	string.quoted.double.just
+98	99	source.just	string.quoted.double.just
+99	101	source.just
+101	102	source.just	string.quoted.double.just	string.quoted.double.just
+102	111	source.just	string.quoted.double.just
+111	112	source.just	string.quoted.double.just
+112	113	source.just
+114	117	source.just	variable.other.just
+117	118	source.just
+118	120	source.just	keyword.operator.assignment.just
+120	121	source.just
+121	123	source.just	keyword.control.conditional.just
+123	124	source.just
+124	127	source.just	support.function.builtin.just
+127	128	source.just
+128	129	source.just	string.quoted.double.just	string.quoted.double.just
+129	136	source.just	string.quoted.double.just
+136	137	source.just	string.quoted.double.just
+137	139	source.just
+139	140	source.just	string.quoted.double.just	string.quoted.double.just
+140	145	source.just	string.quoted.double.just
+145	146	source.just	string.quoted.double.just
+146	147	source.just
+147	148	source.just
+148	150	source.just	keyword.operator.equality.just
+150	151	source.just
+151	152	source.just	string.quoted.double.just	string.quoted.double.just
+152	157	source.just	string.quoted.double.just
+157	158	source.just	string.quoted.double.just
+158	161	source.just
+161	162	source.just	string.quoted.double.just	string.quoted.double.just
+162	165	source.just	string.quoted.double.just
+165	166	source.just	string.quoted.double.just
+166	169	source.just
+169	173	source.just	keyword.control.conditional.just
+173	176	source.just
+176	177	source.just	string.quoted.double.just	string.quoted.double.just
+177	179	source.just	string.quoted.double.just
+179	180	source.just	string.quoted.double.just
+180	182	source.just
+184	237	source.just	comment.line.number-sign.just
+238	239	source.just	keyword.other.recipe.prefix.just
+239	244	source.just	entity.name.function.just
+244	245	source.just
+245	246	source.just	keyword.other.recipe.variadic.just
+246	250	source.just	variable.parameter.recipe.just
+250	251	source.just	keyword.operator.default.just
+251	252	source.just	string.quoted.double.just	string.quoted.double.just
+252	253	source.just	string.quoted.double.just
+253	254	source.just	string.quoted.double.just
+254	255	source.just	keyword.operator.recipe.end.just
+255	256	source.just
+256	263	source.just	entity.name.function.just
+264	297	source.just
+297	298	source.just	string.quoted.double.just	string.quoted.double.just
+298	303	source.just	string.quoted.double.just
+303	304	source.just	string.quoted.double.just
+304	308	source.just
+308	310	source.just	string.interpolated.escaping.just	string.interpolated.escape.just
+310	315	source.just	string.interpolated.escaping.just
+315	317	source.just	string.interpolated.escaping.just	string.interpolated.escape.just
+317	319	source.just
+320	328	source.just
+328	330	source.just	string.interpolated.escaping.just	string.interpolated.escape.just
+330	331	source.just	string.interpolated.escaping.just
+331	336	source.just	string.interpolated.escaping.just	support.function.builtin.just
+336	337	source.just	string.interpolated.escaping.just
+337	341	source.just	string.interpolated.escaping.just
+341	342	source.just	string.interpolated.escaping.just
+342	343	source.just	string.interpolated.escaping.just
+343	345	source.just	string.interpolated.escaping.just	string.interpolated.escape.just
+345	346	source.just
+346	347	source.just	string.quoted.double.just	string.quoted.double.just
+347	362	source.just	string.quoted.double.just
+362	363	source.just	string.quoted.double.just
+365	366	source.just
+366	373	source.just	support.function.system.just
+373	374	source.just
+375	382	source.just	entity.name.function.just
+382	383	source.just	keyword.operator.recipe.end.just
+384	388	source.just
+388	389	source.just	keyword.operator.quiet.just
+389	398	source.just
+398	399	source.just	string.quoted.double.just	string.quoted.double.just
+399	403	source.just	string.quoted.double.just
+403	404	source.just	string.quoted.double.just
+406	411	source.just	keyword.other.reserved.just
+411	412	source.just
+412	413	source.just	variable.name.alias.just
+413	414	source.just
+414	416	source.just	keyword.operator.assignment.just
+416	417	source.just
+417	422	source.just	variable.other.just

@@ -1,0 +1,142 @@
+# {"rootScope":"source.nushell","source":{"sha256":"170a262d1e87dfa28333359e91fb6881ba30be8207a71ea4c06943eeaf4a882f","byteLength":419}}
+0	45	source.nushell	comment.nushell
+46	49	source.nushell	storage.type.function.nushell
+49	50	source.nushell
+50	60	source.nushell	entity.name.function.nushell
+60	61	source.nushell
+61	62	source.nushell	meta.function.parameters.nushell	meta.brace.square.begin.nushell
+62	64	source.nushell	meta.function.parameters.nushell	variable.parameter.nushell	punctuation.definition.parameter.nushell
+64	69	source.nushell	meta.function.parameters.nushell	variable.parameter.nushell
+69	71	source.nushell	meta.function.parameters.nushell
+71	72	source.nushell	meta.function.parameters.nushell	variable.parameter.nushell	punctuation.definition.parameter.nushell
+72	73	source.nushell	meta.function.parameters.nushell	variable.parameter.nushell
+73	74	source.nushell	meta.function.parameters.nushell
+74	76	source.nushell	meta.function.parameters.nushell
+76	79	source.nushell	meta.function.parameters.nushell	entity.name.type.nushell
+79	80	source.nushell	meta.function.parameters.nushell
+80	81	source.nushell	meta.function.parameters.nushell	default.value.nushell	keyword.operator.expression.assignment.nushell
+81	82	source.nushell	meta.function.parameters.nushell	default.value.nushell
+82	83	source.nushell	meta.function.parameters.nushell	default.value.nushell	constant.numeric.nushell
+83	85	source.nushell	meta.function.parameters.nushell
+85	88	source.nushell	meta.function.parameters.nushell	variable.parameter.nushell	keyword.operator.expression.spread.nushell
+88	96	source.nushell	meta.function.parameters.nushell	variable.parameter.nushell
+96	98	source.nushell	meta.function.parameters.nushell
+98	104	source.nushell	meta.function.parameters.nushell	entity.name.type.nushell
+104	105	source.nushell	meta.function.parameters.nushell	meta.brace.square.end.nushell
+105	106	source.nushell
+106	107	source.nushell	meta.function.body.nushell	punctuation.definition.function.begin.nushell
+108	112	source.nushell	meta.function.body.nushell
+112	115	source.nushell	meta.function.body.nushell	variable.language.nushell
+116	120	source.nushell	meta.function.body.nushell
+120	121	source.nushell	meta.function.body.nushell	keyword.control.pipe.nushell
+121	122	source.nushell	meta.function.body.nushell
+122	127	source.nushell	meta.function.body.nushell	meta.command.nushell	support.function.builtin.nushell
+127	128	source.nushell	meta.function.body.nushell	meta.command.nushell
+128	135	source.nushell	meta.function.body.nushell	meta.command.nushell	string.bare.nushell
+135	136	source.nushell	meta.function.body.nushell	meta.command.nushell
+136	138	source.nushell	meta.function.body.nushell	meta.command.nushell	keyword.operator.expression.comparison.nushell
+138	139	source.nushell	meta.function.body.nushell	meta.command.nushell
+139	148	source.nushell	meta.function.body.nushell	meta.command.nushell	variable.other.nushell
+149	153	source.nushell	meta.function.body.nushell
+153	154	source.nushell	meta.function.body.nushell	keyword.control.pipe.nushell
+154	155	source.nushell	meta.function.body.nushell
+155	160	source.nushell	meta.function.body.nushell	meta.command.nushell	support.function.builtin.nushell
+160	161	source.nushell	meta.function.body.nushell	meta.command.nushell
+161	164	source.nushell	meta.function.body.nushell	meta.command.nushell	string.bare.nushell
+164	165	source.nushell	meta.function.body.nushell	meta.command.nushell
+165	167	source.nushell	meta.function.body.nushell	meta.command.nushell	keyword.operator.expression.comparison.nushell
+167	168	source.nushell	meta.function.body.nushell	meta.command.nushell
+168	174	source.nushell	meta.function.body.nushell	meta.command.nushell	variable.other.nushell
+175	179	source.nushell	meta.function.body.nushell
+179	180	source.nushell	meta.function.body.nushell	keyword.control.pipe.nushell
+180	181	source.nushell	meta.function.body.nushell
+181	188	source.nushell	meta.function.body.nushell	meta.command.nushell	support.function.builtin.nushell
+188	189	source.nushell	meta.function.body.nushell	meta.command.nushell
+189	192	source.nushell	meta.function.body.nushell	meta.command.nushell	string.bare.nushell
+193	197	source.nushell	meta.function.body.nushell
+197	198	source.nushell	meta.function.body.nushell	keyword.control.pipe.nushell
+198	199	source.nushell	meta.function.body.nushell
+199	203	source.nushell	meta.function.body.nushell	meta.command.nushell	support.function.builtin.nushell
+203	204	source.nushell	meta.function.body.nushell	meta.command.nushell
+204	205	source.nushell	meta.function.body.nushell	meta.command.nushell	meta.expression.braced.nushell	punctuation.section.block.begin.bracket.curly.nushell
+205	206	source.nushell	meta.function.body.nushell	meta.command.nushell	meta.expression.braced.nushell	meta.closure.parameters.nushell	punctuation.definition.parameters.begin.nushell
+206	210	source.nushell	meta.function.body.nushell	meta.command.nushell	meta.expression.braced.nushell	meta.closure.parameters.nushell	variable.parameter.nushell
+210	211	source.nushell	meta.function.body.nushell	meta.command.nushell	meta.expression.braced.nushell	meta.closure.parameters.nushell	punctuation.definition.parameters.end.nushell
+211	212	source.nushell	meta.function.body.nushell	meta.command.nushell	meta.expression.braced.nushell
+212	214	source.nushell	meta.function.body.nushell	meta.command.nushell	meta.expression.braced.nushell	string.interpolated.double.nushell	punctuation.definition.string.begin.nushell
+214	215	source.nushell	meta.function.body.nushell	meta.command.nushell	meta.expression.braced.nushell	string.interpolated.double.nushell	meta.embedded.line.nushell	punctuation.section.embedded.begin.nushell
+215	220	source.nushell	meta.function.body.nushell	meta.command.nushell	meta.expression.braced.nushell	string.interpolated.double.nushell	meta.embedded.line.nushell	variable.other.nushell
+220	228	source.nushell	meta.function.body.nushell	meta.command.nushell	meta.expression.braced.nushell	string.interpolated.double.nushell	meta.embedded.line.nushell	variable.other.member.nushell
+228	229	source.nushell	meta.function.body.nushell	meta.command.nushell	meta.expression.braced.nushell	string.interpolated.double.nushell	meta.embedded.line.nushell	punctuation.section.embedded.end.nushell
+229	234	source.nushell	meta.function.body.nushell	meta.command.nushell	meta.expression.braced.nushell	string.interpolated.double.nushell
+234	235	source.nushell	meta.function.body.nushell	meta.command.nushell	meta.expression.braced.nushell	string.interpolated.double.nushell	meta.embedded.line.nushell	punctuation.section.embedded.begin.nushell
+235	240	source.nushell	meta.function.body.nushell	meta.command.nushell	meta.expression.braced.nushell	string.interpolated.double.nushell	meta.embedded.line.nushell	variable.other.nushell
+240	244	source.nushell	meta.function.body.nushell	meta.command.nushell	meta.expression.braced.nushell	string.interpolated.double.nushell	meta.embedded.line.nushell	variable.other.member.nushell
+244	245	source.nushell	meta.function.body.nushell	meta.command.nushell	meta.expression.braced.nushell	string.interpolated.double.nushell	meta.embedded.line.nushell	punctuation.section.embedded.end.nushell
+245	249	source.nushell	meta.function.body.nushell	meta.command.nushell	meta.expression.braced.nushell	string.interpolated.double.nushell
+249	250	source.nushell	meta.function.body.nushell	meta.command.nushell	meta.expression.braced.nushell	string.interpolated.double.nushell	punctuation.definition.string.end.nushell
+250	251	source.nushell	meta.function.body.nushell	meta.command.nushell	meta.expression.braced.nushell
+251	252	source.nushell	meta.function.body.nushell	meta.command.nushell	meta.expression.braced.nushell	punctuation.section.block.end.bracket.curly.nushell
+253	254	source.nushell	meta.function.body.nushell	punctuation.definition.function.end.nushell
+256	259	source.nushell	keyword.other.nushell
+259	260	source.nushell
+260	268	source.nushell	variable.other.nushell
+268	269	source.nushell
+269	270	source.nushell	keyword.operator.expression.assignment.nushell
+270	271	source.nushell
+271	272	source.nushell	meta.table.nushell	meta.brace.square.begin.nushell
+272	273	source.nushell	meta.table.nushell	meta.table.nushell	meta.brace.square.begin.nushell
+273	280	source.nushell	meta.table.nushell	meta.table.nushell	string.bare.nushell
+280	281	source.nushell	meta.table.nushell	meta.table.nushell
+281	284	source.nushell	meta.table.nushell	meta.table.nushell	string.bare.nushell
+284	285	source.nushell	meta.table.nushell	meta.table.nushell	meta.brace.square.end.nushell
+285	286	source.nushell	meta.table.nushell
+287	291	source.nushell	meta.table.nushell
+291	292	source.nushell	meta.table.nushell	meta.table.nushell	meta.brace.square.begin.nushell
+292	299	source.nushell	meta.table.nushell	meta.table.nushell	string.bare.nushell
+299	300	source.nushell	meta.table.nushell	meta.table.nushell
+300	302	source.nushell	meta.table.nushell	meta.table.nushell	constant.numeric.nushell
+302	303	source.nushell	meta.table.nushell	meta.table.nushell	meta.brace.square.end.nushell
+304	308	source.nushell	meta.table.nushell
+308	309	source.nushell	meta.table.nushell	meta.table.nushell	meta.brace.square.begin.nushell
+309	313	source.nushell	meta.table.nushell	meta.table.nushell	string.bare.nushell
+313	314	source.nushell	meta.table.nushell	meta.table.nushell
+314	315	source.nushell	meta.table.nushell	meta.table.nushell	constant.numeric.nushell
+315	316	source.nushell	meta.table.nushell	meta.table.nushell	meta.brace.square.end.nushell
+317	321	source.nushell	meta.table.nushell
+321	322	source.nushell	meta.table.nushell	meta.table.nushell	meta.brace.square.begin.nushell
+322	328	source.nushell	meta.table.nushell	meta.table.nushell	string.bare.nushell
+328	329	source.nushell	meta.table.nushell	meta.table.nushell
+329	330	source.nushell	meta.table.nushell	meta.table.nushell	constant.numeric.nushell
+330	331	source.nushell	meta.table.nushell	meta.table.nushell	meta.brace.square.end.nushell
+332	333	source.nushell	meta.table.nushell	meta.brace.square.end.nushell
+335	344	source.nushell	variable.other.nushell
+345	346	source.nushell	keyword.control.pipe.nushell
+346	347	source.nushell
+347	353	source.nushell	meta.command.nushell	support.function.builtin.nushell
+353	354	source.nushell	meta.command.nushell
+354	355	source.nushell	meta.command.nushell	meta.expression.braced.nushell	punctuation.section.block.begin.bracket.curly.nushell
+355	362	source.nushell	meta.command.nushell	meta.expression.braced.nushell	meta.record-entry.nushell	meta.object-literal.key.nushell
+362	363	source.nushell	meta.command.nushell	meta.expression.braced.nushell	meta.record-entry.nushell	punctuation.separator.key-value.nushell
+363	364	source.nushell	meta.command.nushell	meta.expression.braced.nushell	meta.record-entry.nushell
+364	365	source.nushell	meta.command.nushell	meta.expression.braced.nushell	meta.record-entry.nushell	string.quoted.double.nushell	punctuation.definition.string.begin.nushell
+365	371	source.nushell	meta.command.nushell	meta.expression.braced.nushell	meta.record-entry.nushell	string.quoted.double.nushell
+371	372	source.nushell	meta.command.nushell	meta.expression.braced.nushell	meta.record-entry.nushell	string.quoted.double.nushell	punctuation.definition.string.end.nushell
+372	374	source.nushell	meta.command.nushell	meta.expression.braced.nushell
+374	377	source.nushell	meta.command.nushell	meta.expression.braced.nushell	meta.record-entry.nushell	meta.object-literal.key.nushell
+377	378	source.nushell	meta.command.nushell	meta.expression.braced.nushell	meta.record-entry.nushell	punctuation.separator.key-value.nushell
+378	379	source.nushell	meta.command.nushell	meta.expression.braced.nushell	meta.record-entry.nushell
+379	381	source.nushell	meta.command.nushell	meta.expression.braced.nushell	meta.record-entry.nushell	constant.numeric.nushell
+381	382	source.nushell	meta.command.nushell	meta.expression.braced.nushell	punctuation.section.block.end.bracket.curly.nushell
+383	384	source.nushell	keyword.control.pipe.nushell
+384	385	source.nushell
+385	395	source.nushell	meta.command.nushell	entity.name.function.nushell
+395	396	source.nushell	meta.command.nushell
+396	398	source.nushell	meta.command.nushell	variable.parameter.nushell	punctuation.definition.parameter.nushell
+398	403	source.nushell	meta.command.nushell	variable.parameter.nushell
+403	404	source.nushell	meta.command.nushell
+404	405	source.nushell	meta.command.nushell	constant.numeric.nushell
+405	406	source.nushell	meta.command.nushell
+406	413	source.nushell	meta.command.nushell	string.bare.nushell
+413	414	source.nushell	meta.command.nushell
+414	418	source.nushell	meta.command.nushell	string.bare.nushell

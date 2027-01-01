@@ -1,0 +1,10 @@
+kind = "improvement"
+reason = "Highlight both loop variables and the collection alongside the each and in keywords."
+
+[[cases]]
+input = "overview.pug"
+changes = [
+  "+40 292..296 variable",
+  "+41 298..305 variable",
+  "+44 309..316 variable",
+]

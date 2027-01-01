@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset=utf-8>
+    <title>Marées &amp; alertes</title>
+    <style>
+      output { color: navy; }
+    </style>
+  </head>
+  <body>
+    <form autocomplete="off">
+      <label for="height">Seuil de marée basse</label>
+      <input type=range id="height" min="0" max="5" step="0.1" value="1.2">
+      <output for="height">1.2</output>&nbsp;m
+      <button type="reset">Réinitialiser</button>
+    </form>
+    <!-- Keep the unit in the value announced by screen readers. -->
+    <script>
+      const height = document.querySelector('#height');
+      height.oninput = () => {
+        height.setAttribute('aria-valuetext', `${height.value} m`);
+        document.querySelector('output').value = height.value;
+      };
+      document.querySelector('form').onreset = () => {
+        height.removeAttribute('aria-valuetext');
+      };
+    </script>
+  </body>
+</html>

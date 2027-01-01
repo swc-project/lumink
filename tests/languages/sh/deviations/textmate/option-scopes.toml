@@ -1,0 +1,8 @@
+kind = "limitation"
+reason = "The option scanner uses shell-qualified scope names throughout a command to avoid a separate rule for unqualified option text."
+
+[[cases]]
+input = "overview.sh"
+changes = [
+  "228..229 source.shell meta.function.shell meta.function.body.shell meta.expression.assignment.shell meta.scope.subshell meta.statement.shell meta.statement.command.shell string.unquoted.argument constant.other.option -> source.shell meta.function.shell meta.function.body.shell meta.expression.assignment.shell meta.scope.subshell meta.statement.shell meta.statement.command.shell string.unquoted.argument.shell constant.other.option.shell",
+]

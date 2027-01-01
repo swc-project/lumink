@@ -1,0 +1,140 @@
+# {"rootScope":"text.html.jinja","source":{"sha256":"8ceb38cfff0ee9aa2d5c777ba8b7171768a3fc98c30952d42be591942adb46cc","byteLength":441}}
+0	2	text.html.jinja	comment.block.jinja	entity.other.jinja.delimiter.comment
+2	63	text.html.jinja	comment.block.jinja
+63	65	text.html.jinja	comment.block.jinja	entity.other.jinja.delimiter.comment
+66	68	text.html.jinja	meta.scope.jinja.tag	entity.other.jinja.delimiter.tag
+68	69	text.html.jinja	meta.scope.jinja.tag
+69	74	text.html.jinja	meta.scope.jinja.tag	keyword.control.jinja
+74	75	text.html.jinja	meta.scope.jinja.tag
+75	80	text.html.jinja	meta.scope.jinja.tag	variable.other.jinja
+80	81	text.html.jinja	meta.scope.jinja.tag	punctuation.other.jinja
+81	86	text.html.jinja	meta.scope.jinja.tag	variable.other.jinja
+86	87	text.html.jinja	meta.scope.jinja.tag	punctuation.other.jinja
+87	88	text.html.jinja	meta.scope.jinja.tag
+88	93	text.html.jinja	meta.scope.jinja.tag	variable.other.jinja
+93	94	text.html.jinja	meta.scope.jinja.tag	keyword.operator.assignment.jinja
+94	96	text.html.jinja	meta.scope.jinja.tag
+96	97	text.html.jinja	meta.scope.jinja.tag	punctuation.other.jinja
+97	98	text.html.jinja	meta.scope.jinja.tag
+98	99	text.html.jinja	meta.scope.jinja.tag	punctuation.other.jinja
+99	100	text.html.jinja	meta.scope.jinja.tag
+100	103	text.html.jinja	meta.scope.jinja.tag	entity.other.jinja.delimiter.tag
+104	106	text.html.jinja
+106	107	text.html.jinja	meta.tag.structure.dt.start.html	punctuation.definition.tag.begin.html
+107	109	text.html.jinja	meta.tag.structure.dt.start.html	entity.name.tag.html
+109	110	text.html.jinja	meta.tag.structure.dt.start.html	punctuation.definition.tag.end.html
+110	112	text.html.jinja	variable.meta.scope.jinja	variable.entity.other.jinja.delimiter
+112	113	text.html.jinja	variable.meta.scope.jinja
+113	118	text.html.jinja	variable.meta.scope.jinja	variable.other.jinja
+118	119	text.html.jinja	variable.meta.scope.jinja	punctuation.other.jinja
+119	124	text.html.jinja	variable.meta.scope.jinja	variable.other.jinja.attribute
+124	125	text.html.jinja	variable.meta.scope.jinja	punctuation.other.jinja
+125	126	text.html.jinja	variable.meta.scope.jinja	variable.other.jinja.filter
+126	127	text.html.jinja	variable.meta.scope.jinja
+127	129	text.html.jinja	variable.meta.scope.jinja	variable.entity.other.jinja.delimiter
+129	131	text.html.jinja	meta.tag.structure.dt.end.html	punctuation.definition.tag.begin.html
+131	133	text.html.jinja	meta.tag.structure.dt.end.html	entity.name.tag.html
+133	134	text.html.jinja	meta.tag.structure.dt.end.html	punctuation.definition.tag.end.html
+135	137	text.html.jinja
+137	139	text.html.jinja	meta.scope.jinja.tag	entity.other.jinja.delimiter.tag
+139	140	text.html.jinja	meta.scope.jinja.tag
+140	142	text.html.jinja	meta.scope.jinja.tag	keyword.control.jinja
+142	143	text.html.jinja	meta.scope.jinja.tag
+143	148	text.html.jinja	meta.scope.jinja.tag	variable.other.jinja
+148	149	text.html.jinja	meta.scope.jinja.tag	punctuation.other.jinja
+149	154	text.html.jinja	meta.scope.jinja.tag	variable.other.jinja.attribute
+154	155	text.html.jinja	meta.scope.jinja.tag
+155	157	text.html.jinja	meta.scope.jinja.tag	keyword.control.jinja
+157	158	text.html.jinja	meta.scope.jinja.tag
+158	164	text.html.jinja	meta.scope.jinja.tag	variable.other.jinja.test
+164	165	text.html.jinja	meta.scope.jinja.tag
+165	167	text.html.jinja	meta.scope.jinja.tag	entity.other.jinja.delimiter.tag
+168	172	text.html.jinja
+172	173	text.html.jinja	meta.tag.structure.dd.start.html	punctuation.definition.tag.begin.html
+173	175	text.html.jinja	meta.tag.structure.dd.start.html	entity.name.tag.html
+175	176	text.html.jinja	meta.tag.structure.dd.start.html
+176	181	text.html.jinja	meta.tag.structure.dd.start.html	meta.attribute.class.html	entity.other.attribute-name.html
+181	182	text.html.jinja	meta.tag.structure.dd.start.html	meta.attribute.class.html	punctuation.separator.key-value.html
+182	183	text.html.jinja	meta.tag.structure.dd.start.html	meta.attribute.class.html	string.quoted.double.html	punctuation.definition.string.begin.html
+183	231	text.html.jinja	meta.tag.structure.dd.start.html	meta.attribute.class.html	string.quoted.double.html
+231	232	text.html.jinja	meta.tag.structure.dd.start.html	meta.attribute.class.html	string.quoted.double.html	punctuation.definition.string.end.html
+232	233	text.html.jinja	meta.tag.structure.dd.start.html	punctuation.definition.tag.end.html
+234	240	text.html.jinja
+240	242	text.html.jinja	variable.meta.scope.jinja	variable.entity.other.jinja.delimiter
+242	243	text.html.jinja	variable.meta.scope.jinja
+243	244	text.html.jinja	variable.meta.scope.jinja	string.quoted.double.jinja	punctuation.definition.string.begin.jinja
+244	248	text.html.jinja	variable.meta.scope.jinja	string.quoted.double.jinja
+248	254	text.html.jinja	variable.meta.scope.jinja	string.quoted.double.jinja	constant.character.escape.unicode.32-bit-hex.jinja
+254	255	text.html.jinja	variable.meta.scope.jinja	string.quoted.double.jinja
+255	256	text.html.jinja	variable.meta.scope.jinja	string.quoted.double.jinja	punctuation.definition.string.end.jinja
+256	257	text.html.jinja	variable.meta.scope.jinja	punctuation.other.jinja
+257	263	text.html.jinja	variable.meta.scope.jinja	variable.other.jinja.filter
+263	264	text.html.jinja	variable.meta.scope.jinja	punctuation.other.jinja
+264	269	text.html.jinja	variable.meta.scope.jinja	variable.other.jinja
+269	270	text.html.jinja	variable.meta.scope.jinja	punctuation.other.jinja
+270	275	text.html.jinja	variable.meta.scope.jinja	variable.other.jinja.attribute
+275	276	text.html.jinja	variable.meta.scope.jinja	punctuation.other.jinja
+276	277	text.html.jinja	variable.meta.scope.jinja
+277	279	text.html.jinja	variable.meta.scope.jinja	variable.entity.other.jinja.delimiter
+280	284	text.html.jinja
+284	286	text.html.jinja	meta.tag.structure.dd.end.html	punctuation.definition.tag.begin.html
+286	288	text.html.jinja	meta.tag.structure.dd.end.html	entity.name.tag.html
+288	289	text.html.jinja	meta.tag.structure.dd.end.html	punctuation.definition.tag.end.html
+290	292	text.html.jinja
+292	294	text.html.jinja	meta.scope.jinja.tag	entity.other.jinja.delimiter.tag
+294	295	text.html.jinja	meta.scope.jinja.tag
+295	299	text.html.jinja	meta.scope.jinja.tag	keyword.control.jinja
+299	300	text.html.jinja	meta.scope.jinja.tag
+300	302	text.html.jinja	meta.scope.jinja.tag	entity.other.jinja.delimiter.tag
+303	307	text.html.jinja
+307	308	text.html.jinja	meta.tag.structure.dd.start.html	punctuation.definition.tag.begin.html
+308	310	text.html.jinja	meta.tag.structure.dd.start.html	entity.name.tag.html
+310	311	text.html.jinja	meta.tag.structure.dd.start.html	punctuation.definition.tag.end.html
+311	322	text.html.jinja
+322	324	text.html.jinja	meta.tag.structure.dd.end.html	punctuation.definition.tag.begin.html
+324	326	text.html.jinja	meta.tag.structure.dd.end.html	entity.name.tag.html
+326	327	text.html.jinja	meta.tag.structure.dd.end.html	punctuation.definition.tag.end.html
+328	330	text.html.jinja
+330	332	text.html.jinja	meta.scope.jinja.tag	entity.other.jinja.delimiter.tag
+332	333	text.html.jinja	meta.scope.jinja.tag
+333	338	text.html.jinja	meta.scope.jinja.tag	keyword.control.jinja
+338	339	text.html.jinja	meta.scope.jinja.tag
+339	341	text.html.jinja	meta.scope.jinja.tag	entity.other.jinja.delimiter.tag
+342	345	text.html.jinja	meta.scope.jinja.tag	entity.other.jinja.delimiter.tag
+345	346	text.html.jinja	meta.scope.jinja.tag
+346	354	text.html.jinja	meta.scope.jinja.tag	keyword.control.jinja
+354	355	text.html.jinja	meta.scope.jinja.tag
+355	357	text.html.jinja	meta.scope.jinja.tag	entity.other.jinja.delimiter.tag
+359	360	text.html.jinja	meta.tag.structure.dl.start.html	punctuation.definition.tag.begin.html
+360	362	text.html.jinja	meta.tag.structure.dl.start.html	entity.name.tag.html
+362	363	text.html.jinja	meta.tag.structure.dl.start.html	punctuation.definition.tag.end.html
+364	366	text.html.jinja
+366	368	text.html.jinja	variable.meta.scope.jinja	variable.entity.other.jinja.delimiter
+368	369	text.html.jinja	variable.meta.scope.jinja
+369	374	text.html.jinja	variable.meta.scope.jinja	variable.other.jinja
+374	375	text.html.jinja	variable.meta.scope.jinja	punctuation.other.jinja
+375	385	text.html.jinja	variable.meta.scope.jinja	variable.other.jinja
+385	386	text.html.jinja	variable.meta.scope.jinja	punctuation.other.jinja
+386	389	text.html.jinja	variable.meta.scope.jinja	variable.other.jinja.attribute
+389	390	text.html.jinja	variable.meta.scope.jinja	punctuation.other.jinja
+390	391	text.html.jinja	variable.meta.scope.jinja
+391	393	text.html.jinja	variable.meta.scope.jinja	variable.entity.other.jinja.delimiter
+394	396	text.html.jinja
+396	398	text.html.jinja	variable.meta.scope.jinja	variable.entity.other.jinja.delimiter
+398	399	text.html.jinja	variable.meta.scope.jinja
+399	404	text.html.jinja	variable.meta.scope.jinja	variable.other.jinja
+404	405	text.html.jinja	variable.meta.scope.jinja	punctuation.other.jinja
+405	415	text.html.jinja	variable.meta.scope.jinja	variable.other.jinja
+415	416	text.html.jinja	variable.meta.scope.jinja	punctuation.other.jinja
+416	420	text.html.jinja	variable.meta.scope.jinja	variable.other.jinja.attribute
+420	421	text.html.jinja	variable.meta.scope.jinja	punctuation.other.jinja
+421	422	text.html.jinja	variable.meta.scope.jinja
+422	427	text.html.jinja	variable.meta.scope.jinja	variable.other.jinja
+427	428	text.html.jinja	variable.meta.scope.jinja	keyword.operator.assignment.jinja
+428	430	text.html.jinja	variable.meta.scope.jinja
+430	431	text.html.jinja	variable.meta.scope.jinja	punctuation.other.jinja
+431	432	text.html.jinja	variable.meta.scope.jinja
+432	434	text.html.jinja	variable.meta.scope.jinja	variable.entity.other.jinja.delimiter
+435	437	text.html.jinja	meta.tag.structure.dl.end.html	punctuation.definition.tag.begin.html
+437	439	text.html.jinja	meta.tag.structure.dl.end.html	entity.name.tag.html
+439	440	text.html.jinja	meta.tag.structure.dl.end.html	punctuation.definition.tag.end.html

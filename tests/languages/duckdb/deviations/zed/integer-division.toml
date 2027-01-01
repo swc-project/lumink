@@ -1,0 +1,12 @@
+kind = "improvement"
+reason = "DuckDB uses // for integer division. Capture the operator once and avoid an empty column reference between the slashes."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+62 242..244 operator",
+  "-46 242..243 operator",
+  "-47 243..243 variable",
+  "-48 243..243 property",
+  "-49 243..244 operator",
+]

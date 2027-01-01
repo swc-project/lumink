@@ -1,0 +1,23 @@
+pitch ?= 12px
+muted = false
+note = #2f775b
+
+lane(n)
+  return pitch * n
+
+// Number lanes from the bottom of the piano roll.
+.roll
+  position relative
+  height lane(8)
+
+  for row in 0..7
+    .key-{row}
+      position absolute
+      bottom pitch * row
+      width 100%
+      height pitch - 1px
+      background note
+
+      &:hover
+        if note is defined and not muted
+          background lighten(note, 20%)

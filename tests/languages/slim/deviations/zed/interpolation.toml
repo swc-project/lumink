@@ -1,0 +1,15 @@
+kind = "improvement"
+reason = "Highlight Ruby calls inside the verbatim text and the quoted form action."
+
+[[cases]]
+input = "overview.slim"
+changes = [
+  "+11 70..85 embedded",
+  "+12 72..76 variable",
+  "+13 76..77 punctuation.delimiter",
+  "+14 77..84 function.method",
+  "+31 172..182 embedded",
+  "+32 174..178 variable",
+  "+33 178..179 punctuation.delimiter",
+  "+34 179..181 function.method",
+]

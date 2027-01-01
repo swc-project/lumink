@@ -1,0 +1,19 @@
+kind = "improvement"
+reason = "Preserve the precision, scale and numeric operands during SQL recovery. Keep the decimal point inside the amount."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+13 76..77 string",
+  "+14 76..77 number",
+  "+16 79..80 string",
+  "+17 79..80 number",
+  "+20 85..89 string",
+  "+21 85..89 number",
+  "+27 116..119 string",
+  "+28 116..119 number",
+  "+34 144..148 string",
+  "+35 144..148 number",
+  "-16 145..146 punctuation.delimiter",
+  "-9 86..87 punctuation.delimiter",
+]

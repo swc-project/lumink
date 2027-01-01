@@ -1,0 +1,15 @@
+kind = "improvement"
+reason = "The C++ grammar treats the kernel qualifier as a type. The CUDA vocabulary separates the qualifier, return type and thread index."
+
+[[cases]]
+input = "overview.cu"
+changes = [
+  "+3 27..37 keyword",
+  "+32 134..143 variable.builtin",
+  "+4 38..42 type.builtin",
+  "+65 319..328 variable.builtin",
+  "-3 27..37 type",
+  "-32 134..143 variable",
+  "-4 38..42 variable",
+  "-66 319..328 variable",
+]

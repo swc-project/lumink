@@ -1,0 +1,28 @@
+kind = "improvement"
+reason = "Highlight the XML declaration, including its version and encoding. The HTML grammar recovers at the declaration and captures only punctuation and quotes."
+
+[[cases]]
+input = "overview.xhtml"
+changes = [
+  "+0 0..2 punctuation.delimiter",
+  "+1 2..5 keyword",
+  "+10 30..35 string.special",
+  "+11 35..36 punctuation.delimiter",
+  "+12 36..38 punctuation.delimiter",
+  "+2 6..13 property",
+  "+3 13..14 operator",
+  "+4 14..15 punctuation.delimiter",
+  "+5 15..18 number",
+  "+6 18..19 punctuation.delimiter",
+  "+7 20..28 property",
+  "+8 28..29 operator",
+  "+9 29..30 punctuation.delimiter",
+  "-0 0..1 punctuation.bracket.html",
+  "-1 13..14 punctuation.delimiter.html",
+  "-2 14..15 string",
+  "-3 18..19 string",
+  "-4 28..29 punctuation.delimiter.html",
+  "-5 29..30 string",
+  "-6 35..36 string",
+  "-7 37..38 punctuation.bracket.html",
+]

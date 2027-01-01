@@ -1,0 +1,9 @@
+kind = "upstream-issue"
+reason = "The grammar recovers on 'is number' and leaves both the operator and the test name unhighlighted."
+
+[[cases]]
+input = "overview.jinja"
+changes = [
+  "+32 155..157 keyword.operator",
+  "+33 158..164 function.builtin",
+]

@@ -1,0 +1,10 @@
+kind = "improvement"
+reason = "Keep the named and numbered bind markers whole. The shared grammar skips :pattern and captures only the question mark in ?2."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+82 339..347 parameter",
+  "+90 384..386 parameter",
+  "-84 384..385 parameter",
+]

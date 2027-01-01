@@ -1265,7 +1265,10 @@ dependencies = [
  "lumink-language-toml",
  "lumink-language-typescript",
  "lumink-language-yaml",
+ "lumink-scanners",
+ "lumink-test-support",
  "lumink-themes",
+ "serde_json",
 ]
 
 [[package]]
@@ -1459,6 +1462,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "lumink-test-support"
+version = "0.1.0"
+
+[[package]]
 name = "lumink-tests"
 version = "0.1.0"
 dependencies = [
@@ -1476,6 +1483,7 @@ dependencies = [
  "lumink-language-typescript",
  "lumink-language-yaml",
  "lumink-scanners",
+ "lumink-test-support",
  "lumink-theme-compiler",
  "lumink-themes",
  "serde",

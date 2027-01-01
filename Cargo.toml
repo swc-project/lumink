@@ -12,6 +12,7 @@ publish = false
 repository = "https://github.com/magic-akari/lumink"
 
 [workspace.dependencies]
+lumink-test-support = { path = "tools/test-support" }
 lumink = { path = "crates/lumink", version = "0.1.0" }
 criterion = { package = "codspeed-criterion-compat", version = "6.2.0" }
 serde_json = "1"

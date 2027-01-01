@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Keep IF visible on both sides of the conditional. The SQL query captures THEN and END but skips the matching IF keywords."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+24 103..105 keyword",
+  "+38 158..160 keyword",
+]

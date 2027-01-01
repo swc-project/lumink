@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Separate the namespace and scope resolution operator from the called function in std::abs so that only abs has the function name scope."
+
+[[cases]]
+input = "overview.mm"
+changes = [
+  "300..303 source.objcpp meta.block.objcpp meta.function-call.objcpp entity.name.function.objcpp -> source.objcpp meta.block.objcpp punctuation.separator.namespace.access.objcpp entity.scope.name.objcpp",
+  "303..305 source.objcpp meta.block.objcpp meta.function-call.objcpp entity.name.function.objcpp -> source.objcpp meta.block.objcpp punctuation.separator.namespace.access.objcpp punctuation.separator.namespace.access.objcpp",
+]

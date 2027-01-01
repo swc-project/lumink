@@ -1,0 +1,17 @@
+kind = "improvement"
+reason = "Highlight each interpolation delimiter and property access inside the route string. The grammar gives the entire body one string scope."
+
+[[cases]]
+input = "overview.twig"
+changes = [
+  "138..140 text.html.twig meta.tag.template.value.twig string.quoted.double.twig -> text.html.twig meta.tag.template.value.twig string.quoted.double.twig punctuation.section.tag.twig",
+  "140..144 text.html.twig meta.tag.template.value.twig string.quoted.double.twig -> text.html.twig meta.tag.template.value.twig string.quoted.double.twig variable.other.twig",
+  "144..145 text.html.twig meta.tag.template.value.twig string.quoted.double.twig -> text.html.twig meta.tag.template.value.twig string.quoted.double.twig punctuation.separator.property.twig",
+  "145..151 text.html.twig meta.tag.template.value.twig string.quoted.double.twig -> text.html.twig meta.tag.template.value.twig string.quoted.double.twig variable.other.property.twig",
+  "151..152 text.html.twig meta.tag.template.value.twig string.quoted.double.twig -> text.html.twig meta.tag.template.value.twig string.quoted.double.twig punctuation.section.tag.twig",
+  "157..159 text.html.twig meta.tag.template.value.twig string.quoted.double.twig -> text.html.twig meta.tag.template.value.twig string.quoted.double.twig punctuation.section.tag.twig",
+  "159..163 text.html.twig meta.tag.template.value.twig string.quoted.double.twig -> text.html.twig meta.tag.template.value.twig string.quoted.double.twig variable.other.twig",
+  "163..164 text.html.twig meta.tag.template.value.twig string.quoted.double.twig -> text.html.twig meta.tag.template.value.twig string.quoted.double.twig punctuation.separator.property.twig",
+  "164..175 text.html.twig meta.tag.template.value.twig string.quoted.double.twig -> text.html.twig meta.tag.template.value.twig string.quoted.double.twig variable.other.property.twig",
+  "175..176 text.html.twig meta.tag.template.value.twig string.quoted.double.twig -> text.html.twig meta.tag.template.value.twig string.quoted.double.twig punctuation.section.tag.twig",
+]

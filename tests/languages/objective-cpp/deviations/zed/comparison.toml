@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Keep the less-than sign in the loop condition as a comparison operator. The query also captures it as a bracket."
+
+[[cases]]
+input = "overview.mm"
+changes = [
+  "-98 356..357 punctuation.bracket",
+]

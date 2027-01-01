@@ -1,0 +1,33 @@
+kind = "improvement"
+reason = "Expose TypeScript declarations and the state initializer between the script tags so the speed settings are visible to themes."
+
+[[cases]]
+input = "overview.svelte"
+changes = [
+  "+10 36..37 operator",
+  "+11 38..39 number",
+  "+12 39..40 punctuation.delimiter",
+  "+13 43..48 keyword.declaration",
+  "+14 49..55 variable",
+  "+15 56..57 operator",
+  "+16 58..59 punctuation.bracket",
+  "+17 59..61 variable",
+  "+18 61..62 punctuation.delimiter",
+  "+19 63..65 number",
+  "+20 65..66 punctuation.delimiter",
+  "+21 67..69 number",
+  "+22 69..70 punctuation.bracket",
+  "+23 70..71 punctuation.delimiter",
+  "+24 74..77 keyword.declaration",
+  "+25 78..81 variable",
+  "+26 82..83 operator",
+  "+27 84..90 function",
+  "+28 90..91 punctuation.bracket",
+  "+29 91..93 number",
+  "+30 93..94 punctuation.bracket",
+  "+31 94..95 punctuation.delimiter",
+  "+6 21..26 keyword.declaration",
+  "+7 27..29 variable",
+  "+8 30..31 operator",
+  "+9 32..35 number",
+]

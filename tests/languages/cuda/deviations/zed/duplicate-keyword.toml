@@ -1,0 +1,8 @@
+kind = "upstream-issue"
+reason = "The C++ query captures constexpr twice, once by spelling and once as a type qualifier. Both captures are identical."
+
+[[cases]]
+input = "overview.cu"
+changes = [
+  "-112 485..494 keyword",
+]

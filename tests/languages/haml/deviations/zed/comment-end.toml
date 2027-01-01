@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "End the silent comment before the newline so it does not cover the next Ruby line's indentation."
+
+[[cases]]
+input = "overview.haml"
+changes = [
+  "+32 165..217 comment",
+  "-21 165..224 comment",
+]

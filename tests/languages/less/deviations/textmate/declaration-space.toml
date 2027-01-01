@@ -1,0 +1,10 @@
+kind = "limitation"
+reason = "Whitespace following the opening brace or colon stays in the enclosing declaration scopes until a value starts."
+
+[[cases]]
+input = "overview.less"
+changes = [
+  "22..23 source.css.less meta.property-value.less meta.property-value.less -> source.css.less meta.property-value.less",
+  "325..326 source.css.less meta.property-list.less meta.property-list.less -> source.css.less meta.property-list.less meta.property-list.less meta.property-list.less",
+  "8..9 source.css.less meta.property-value.less meta.property-value.less -> source.css.less meta.property-value.less",
+]

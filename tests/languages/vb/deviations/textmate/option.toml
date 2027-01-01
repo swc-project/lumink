@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Highlight Option Strict On as a compiler option. The extension leaves the entire statement plain."
+
+[[cases]]
+input = "overview.vb"
+changes = [
+  "0..16 source.asp.vb.net -> source.asp.vb.net storage.type.asp",
+]

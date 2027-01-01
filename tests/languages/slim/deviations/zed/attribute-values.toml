@@ -1,0 +1,10 @@
+kind = "improvement"
+reason = "Distinguish Ruby numbers, references and booleans used as unquoted attribute values."
+
+[[cases]]
+input = "overview.slim"
+changes = [
+  "+54 310..311 number",
+  "+57 324..329 variable",
+  "+60 347..351 boolean",
+]

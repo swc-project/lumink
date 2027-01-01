@@ -1,0 +1,10 @@
+kind = "improvement"
+reason = "Keep the semicolon comment after the value separate so the setting and the comment can use different colors."
+
+[[cases]]
+input = "overview.ini"
+changes = [
+  "+35 229..234 string",
+  "+36 235..269 comment",
+  "-33 228..269 string",
+]

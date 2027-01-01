@@ -1,0 +1,8 @@
+kind = "upstream-issue"
+reason = "The shell grammar concatenates two names into keyword.operator.orvariable.language.special.or.shell. Keep the three alternation scopes that themes can match independently."
+
+[[cases]]
+input = "overview.sh"
+changes = [
+  "142..143 source.shell meta.function.shell meta.function.body.shell meta.case.shell meta.case.entry.pattern.shell keyword.operator.orvariable.language.special.or.shell keyword.operator.alternation.ruby.shell punctuation.definition.regex.alternation.shell punctuation.separator.regex.alternation.shell -> source.shell meta.function.shell meta.function.body.shell meta.case.shell meta.case.entry.pattern.shell keyword.operator.alternation.ruby.shell punctuation.definition.regex.alternation.shell punctuation.separator.regex.alternation.shell",
+]

@@ -1,0 +1,8 @@
+kind = "upstream-issue"
+reason = "The grammar splits -= into arithmetic and assignment scopes, so the two halves of the same operator can have different colors."
+
+[[cases]]
+input = "overview.groovy"
+changes = [
+  "234..235 source.groovy keyword.operator.arithmetic.groovy -> source.groovy keyword.operator.assignment.groovy",
+]

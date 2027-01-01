@@ -1,0 +1,13 @@
+kind = "improvement"
+reason = "Expose CSS selectors, properties and punctuation inside the style block while keeping the Liquid interpolation distinct."
+
+[[cases]]
+input = "overview.liquid"
+changes = [
+  "+39 279..287 tag",
+  "+40 288..289 punctuation.bracket",
+  "+41 290..302 property",
+  "+42 302..303 punctuation.delimiter",
+  "+48 325..326 punctuation.delimiter",
+  "+49 327..328 punctuation.bracket",
+]

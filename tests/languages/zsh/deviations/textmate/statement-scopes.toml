@@ -1,0 +1,12 @@
+kind = "limitation"
+reason = "The local declaration already has a statement scope. Repeating it around the same declaration adds no context."
+
+[[cases]]
+input = "overview.zsh"
+changes = [
+  "102..107 source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.statement.shell meta.expression.assignment.modified.shell storage.modifier.local.shell -> source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.expression.assignment.modified.shell storage.modifier.local.shell",
+  "107..108 source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.statement.shell meta.expression.assignment.modified.shell -> source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.expression.assignment.modified.shell",
+  "108..111 source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.statement.shell meta.expression.assignment.modified.shell string.unquoted.argument.shell constant.other.option.shell -> source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.expression.assignment.modified.shell string.unquoted.argument.shell constant.other.option.shell",
+  "111..112 source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.statement.shell meta.expression.assignment.modified.shell -> source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.expression.assignment.modified.shell",
+  "112..116 source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.statement.shell meta.expression.assignment.modified.shell variable.other.assignment.shell -> source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.expression.assignment.modified.shell variable.other.assignment.shell",
+]

@@ -1,0 +1,17 @@
+mixin level(channel, peak)
+  .meter(class={hot: peak >= 0})
+    label(for=channel)= channel
+    meter(
+      id=channel
+      min=-60 max=6
+      value=peak
+    ) #{peak} dBFS
+
+section#mix
+  h2 Sound check
+  +level('master', master)
+  //- The console only reports inputs that clipped.
+  each peak, channel in clipped
+    p.warn #{channel} · #{peak} dBFS
+  else
+    p All inputs #[strong clear].

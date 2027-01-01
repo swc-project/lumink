@@ -1,0 +1,23 @@
+kind = "improvement"
+reason = "Capture each list bracket and numeric element passed to unnest. The shared grammar retains only the commas."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+15 100..101 punctuation.bracket",
+  "+16 101..104 string",
+  "+17 101..104 number",
+  "+19 106..109 string",
+  "+20 106..109 number",
+  "+22 111..114 string",
+  "+23 111..114 number",
+  "+24 114..115 punctuation.bracket",
+  "+37 170..171 punctuation.bracket",
+  "+38 171..174 string",
+  "+39 171..174 number",
+  "+41 176..178 string",
+  "+42 176..178 number",
+  "+44 180..182 string",
+  "+45 180..182 number",
+  "+46 182..183 punctuation.bracket",
+]

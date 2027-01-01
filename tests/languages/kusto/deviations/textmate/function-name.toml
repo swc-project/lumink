@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Use the typed parameter after a let binding to distinguish a function name from a scalar binding."
+
+[[cases]]
+input = "overview.kql"
+changes = [
+  "71..78 source.kusto -> source.kusto entity.function.name.lambda.kusto",
+]

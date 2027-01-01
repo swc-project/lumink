@@ -1,0 +1,25 @@
+kind = "limitation"
+reason = "The Django extension groups h2 and p under a shared block scope. Reusing the HTML scanner preserves separate start and end scopes for each element."
+
+[[cases]]
+input = "overview.html"
+changes = [
+  "162..163 text.html.django meta.tag.block.any.html punctuation.definition.tag.begin.html -> text.html.django meta.tag.structure.h2.start.html punctuation.definition.tag.begin.html",
+  "163..165 text.html.django meta.tag.block.any.html entity.name.tag.block.any.html -> text.html.django meta.tag.structure.h2.start.html entity.name.tag.html",
+  "165..166 text.html.django meta.tag.block.any.html punctuation.definition.tag.end.html -> text.html.django meta.tag.structure.h2.start.html punctuation.definition.tag.end.html",
+  "187..189 text.html.django meta.tag.block.any.html punctuation.definition.tag.begin.html -> text.html.django meta.tag.structure.h2.end.html punctuation.definition.tag.begin.html",
+  "189..191 text.html.django meta.tag.block.any.html entity.name.tag.block.any.html -> text.html.django meta.tag.structure.h2.end.html entity.name.tag.html",
+  "191..192 text.html.django meta.tag.block.any.html punctuation.definition.tag.end.html -> text.html.django meta.tag.structure.h2.end.html punctuation.definition.tag.end.html",
+  "220..221 text.html.django meta.tag.block.any.html punctuation.definition.tag.begin.html -> text.html.django meta.tag.structure.p.start.html punctuation.definition.tag.begin.html",
+  "221..222 text.html.django meta.tag.block.any.html entity.name.tag.block.any.html -> text.html.django meta.tag.structure.p.start.html entity.name.tag.html",
+  "222..223 text.html.django meta.tag.block.any.html punctuation.definition.tag.end.html -> text.html.django meta.tag.structure.p.start.html punctuation.definition.tag.end.html",
+  "355..357 text.html.django meta.tag.block.any.html punctuation.definition.tag.begin.html -> text.html.django meta.tag.structure.p.end.html punctuation.definition.tag.begin.html",
+  "357..358 text.html.django meta.tag.block.any.html entity.name.tag.block.any.html -> text.html.django meta.tag.structure.p.end.html entity.name.tag.html",
+  "358..359 text.html.django meta.tag.block.any.html punctuation.definition.tag.end.html -> text.html.django meta.tag.structure.p.end.html punctuation.definition.tag.end.html",
+  "378..379 text.html.django meta.tag.block.any.html punctuation.definition.tag.begin.html -> text.html.django meta.tag.structure.p.start.html punctuation.definition.tag.begin.html",
+  "379..380 text.html.django meta.tag.block.any.html entity.name.tag.block.any.html -> text.html.django meta.tag.structure.p.start.html entity.name.tag.html",
+  "380..381 text.html.django meta.tag.block.any.html punctuation.definition.tag.end.html -> text.html.django meta.tag.structure.p.start.html punctuation.definition.tag.end.html",
+  "417..419 text.html.django meta.tag.block.any.html punctuation.definition.tag.begin.html -> text.html.django meta.tag.structure.p.end.html punctuation.definition.tag.begin.html",
+  "419..420 text.html.django meta.tag.block.any.html entity.name.tag.block.any.html -> text.html.django meta.tag.structure.p.end.html entity.name.tag.html",
+  "420..421 text.html.django meta.tag.block.any.html punctuation.definition.tag.end.html -> text.html.django meta.tag.structure.p.end.html punctuation.definition.tag.end.html",
+]

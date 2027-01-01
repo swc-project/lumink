@@ -1,0 +1,11 @@
+kind = "improvement"
+reason = "Keep the datetime attribute, assignment and quotes visible around the Django date expression."
+
+[[cases]]
+input = "overview.html"
+changes = [
+  "+37 236..244 attribute",
+  "+38 244..245 punctuation.delimiter.html",
+  "+39 245..246 string",
+  "+47 270..271 string",
+]

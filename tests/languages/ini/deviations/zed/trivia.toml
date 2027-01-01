@@ -1,0 +1,25 @@
+kind = "improvement"
+reason = "Keep comment and assignment ranges clear of CRLF and leading spaces so a theme does not color the preceding padding or the line terminator."
+
+[[cases]]
+input = "overview.ini"
+changes = [
+  "+0 0..42 comment",
+  "+11 89..91 string",
+  "+14 104..107 string",
+  "+17 118..119 string",
+  "+20 127..128 string",
+  "+26 155..183 string",
+  "+29 191..200 string",
+  "+32 207..216 string",
+  "+6 61..80 string",
+  "-0 0..43 comment",
+  "-12 103..107 string",
+  "-15 117..119 string",
+  "-18 126..128 string",
+  "-24 154..183 string",
+  "-27 190..200 string",
+  "-30 206..216 string",
+  "-6 60..80 string",
+  "-9 88..91 string",
+]

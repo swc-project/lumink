@@ -1,0 +1,17 @@
+kind = "improvement"
+reason = "Distinguish kernel and address space qualifiers, primitive types and the work item builtin from ordinary C names."
+
+[[cases]]
+input = "overview.cl"
+changes = [
+  "+13 131..137 keyword",
+  "+14 138..142 type",
+  "+34 223..236 function.builtin",
+  "+39 241..254 function.builtin",
+  "-13 131..137 type",
+  "-14 138..142 variable",
+  "-34 223..236 variable",
+  "-35 223..236 function",
+  "-40 241..254 variable",
+  "-41 241..254 function",
+]

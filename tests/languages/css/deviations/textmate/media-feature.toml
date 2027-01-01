@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Highlight prefers-reduced-motion as a media feature so that the accessibility condition has the same role as other feature names."
+
+[[cases]]
+input = "overview.css"
+changes = [
+  "306..328 source.css meta.at-rule.media.header.css -> source.css meta.at-rule.media.header.css support.type.property-name.media.css",
+]

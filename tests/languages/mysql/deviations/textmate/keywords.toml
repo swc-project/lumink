@@ -1,0 +1,11 @@
+kind = "improvement"
+reason = "Highlight UNSIGNED, ENGINE and DUPLICATE as MySQL keywords so column modifiers, table options and the upsert clause stand out."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "230..238 source.sql -> source.sql keyword.other.sql",
+  "311..320 source.sql -> source.sql keyword.other.sql",
+  "73..81 source.sql -> source.sql keyword.other.sql",
+  "93..99 source.sql -> source.sql keyword.other.sql",
+]

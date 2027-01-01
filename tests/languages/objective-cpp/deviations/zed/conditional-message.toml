@@ -1,0 +1,12 @@
+kind = "improvement"
+reason = "Keep the receiver, selector and argument free of unrelated property styling. The query adds property to all three identifiers and treats the selector colon as an operator."
+
+[[cases]]
+input = "overview.mm"
+changes = [
+  "+98 438..439 punctuation.delimiter",
+  "-128 425..429 property",
+  "-131 430..438 property",
+  "-132 438..439 operator",
+  "-134 439..440 property",
+]

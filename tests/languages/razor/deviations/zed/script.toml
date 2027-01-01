@@ -1,0 +1,13 @@
+kind = "improvement"
+reason = "Highlight JavaScript in the script element inside a Razor section. The host query omits its contents."
+
+[[cases]]
+input = "overview.cshtml"
+changes = [
+  "+142 515..521 variable",
+  "+143 521..522 punctuation.delimiter",
+  "+144 522..527 function.method",
+  "+145 527..528 punctuation.bracket",
+  "+146 528..529 punctuation.bracket",
+  "+147 529..530 punctuation.delimiter",
+]

@@ -1,0 +1,158 @@
+# {"rootScope":"text.html.php.blade","source":{"sha256":"508aafdbd4f83896ff30a018f6f7e1bee0251af6ffdadaf5f64fb72976810534","byteLength":399}}
+0	6	text.html.php.blade	meta.directive.blade	keyword.blade
+6	7	text.html.php.blade	meta.directive.blade	begin.bracket.round.blade.php
+7	8	text.html.php.blade	meta.directive.blade	source.php	punctuation.section.array.begin.php
+8	9	text.html.php.blade	meta.directive.blade	source.php	string.quoted.single.php	punctuation.definition.string.begin.php
+9	13	text.html.php.blade	meta.directive.blade	source.php	string.quoted.single.php
+13	14	text.html.php.blade	meta.directive.blade	source.php	string.quoted.single.php	punctuation.definition.string.end.php
+14	15	text.html.php.blade	meta.directive.blade	source.php	punctuation.separator.delimiter.php
+15	16	text.html.php.blade	meta.directive.blade	source.php
+16	17	text.html.php.blade	meta.directive.blade	source.php	string.quoted.single.php	punctuation.definition.string.begin.php
+17	22	text.html.php.blade	meta.directive.blade	source.php	string.quoted.single.php
+22	23	text.html.php.blade	meta.directive.blade	source.php	string.quoted.single.php	punctuation.definition.string.end.php
+23	24	text.html.php.blade	meta.directive.blade	source.php
+24	26	text.html.php.blade	meta.directive.blade	source.php	keyword.operator.key.php
+26	27	text.html.php.blade	meta.directive.blade	source.php
+27	28	text.html.php.blade	meta.directive.blade	source.php	constant.numeric.decimal.php
+28	29	text.html.php.blade	meta.directive.blade	source.php	punctuation.section.array.end.php
+29	30	text.html.php.blade	meta.directive.blade	end.bracket.round.blade.php
+31	35	text.html.php.blade	meta.embedded.block.blade	punctuation.section.embedded.begin.php
+36	40	text.html.php.blade	meta.embedded.block.blade	source.php
+40	41	text.html.php.blade	meta.embedded.block.blade	source.php	variable.other.php	punctuation.definition.variable.php
+41	46	text.html.php.blade	meta.embedded.block.blade	source.php	variable.other.php
+46	47	text.html.php.blade	meta.embedded.block.blade	source.php
+47	48	text.html.php.blade	meta.embedded.block.blade	source.php	keyword.operator.assignment.php
+48	49	text.html.php.blade	meta.embedded.block.blade	source.php
+49	52	text.html.php.blade	meta.embedded.block.blade	source.php	meta.function-call.php	support.function.math.php
+52	53	text.html.php.blade	meta.embedded.block.blade	source.php	meta.function-call.php	punctuation.definition.arguments.begin.bracket.round.php
+53	54	text.html.php.blade	meta.embedded.block.blade	source.php	meta.function-call.php	variable.other.php	punctuation.definition.variable.php
+54	59	text.html.php.blade	meta.embedded.block.blade	source.php	meta.function-call.php	variable.other.php
+59	60	text.html.php.blade	meta.embedded.block.blade	source.php	meta.function-call.php	punctuation.separator.delimiter.php
+60	61	text.html.php.blade	meta.embedded.block.blade	source.php	meta.function-call.php
+61	62	text.html.php.blade	meta.embedded.block.blade	source.php	meta.function-call.php	variable.other.php	punctuation.definition.variable.php
+62	66	text.html.php.blade	meta.embedded.block.blade	source.php	meta.function-call.php	variable.other.php
+66	68	text.html.php.blade	meta.embedded.block.blade	source.php	meta.function-call.php	meta.method-call.php	keyword.operator.class.php
+68	77	text.html.php.blade	meta.embedded.block.blade	source.php	meta.function-call.php	meta.method-call.php	entity.name.function.php
+77	78	text.html.php.blade	meta.embedded.block.blade	source.php	meta.function-call.php	meta.method-call.php	punctuation.definition.arguments.begin.bracket.round.php
+78	79	text.html.php.blade	meta.embedded.block.blade	source.php	meta.function-call.php	meta.method-call.php	punctuation.definition.arguments.end.bracket.round.php
+79	80	text.html.php.blade	meta.embedded.block.blade	source.php	meta.function-call.php	punctuation.definition.arguments.end.bracket.round.php
+80	81	text.html.php.blade	meta.embedded.block.blade	source.php	punctuation.terminator.expression.php
+82	89	text.html.php.blade	punctuation.section.embedded.end.php
+91	92	text.html.php.blade	meta.tag.structure.form.start.html	punctuation.definition.tag.begin.html
+92	96	text.html.php.blade	meta.tag.structure.form.start.html	entity.name.tag.html
+96	97	text.html.php.blade	meta.tag.structure.form.start.html
+97	103	text.html.php.blade	meta.tag.structure.form.start.html	meta.attribute.method.html	entity.other.attribute-name.html
+103	104	text.html.php.blade	meta.tag.structure.form.start.html	meta.attribute.method.html	punctuation.separator.key-value.html
+104	105	text.html.php.blade	meta.tag.structure.form.start.html	meta.attribute.method.html	string.quoted.double.html	punctuation.definition.string.begin.html
+105	109	text.html.php.blade	meta.tag.structure.form.start.html	meta.attribute.method.html	string.quoted.double.html
+109	110	text.html.php.blade	meta.tag.structure.form.start.html	meta.attribute.method.html	string.quoted.double.html	punctuation.definition.string.end.html
+110	111	text.html.php.blade	meta.tag.structure.form.start.html
+111	117	text.html.php.blade	meta.tag.structure.form.start.html	meta.attribute.action.html	entity.other.attribute-name.html
+117	118	text.html.php.blade	meta.tag.structure.form.start.html	meta.attribute.action.html	punctuation.separator.key-value.html
+118	119	text.html.php.blade	meta.tag.structure.form.start.html	meta.attribute.action.html	string.quoted.double.html	punctuation.definition.string.begin.html
+119	121	text.html.php.blade	meta.tag.structure.form.start.html	meta.attribute.action.html	string.quoted.double.html	meta.function.echo.blade	support.function.construct.begin.blade
+121	122	text.html.php.blade	meta.tag.structure.form.start.html	meta.attribute.action.html	string.quoted.double.html	meta.function.echo.blade	source.php
+122	127	text.html.php.blade	meta.tag.structure.form.start.html	meta.attribute.action.html	string.quoted.double.html	meta.function.echo.blade	source.php	meta.function-call.php	entity.name.function.php
+127	128	text.html.php.blade	meta.tag.structure.form.start.html	meta.attribute.action.html	string.quoted.double.html	meta.function.echo.blade	source.php	meta.function-call.php	punctuation.definition.arguments.begin.bracket.round.php
+128	129	text.html.php.blade	meta.tag.structure.form.start.html	meta.attribute.action.html	string.quoted.double.html	meta.function.echo.blade	source.php	meta.function-call.php	string.quoted.single.php	punctuation.definition.string.begin.php
+129	133	text.html.php.blade	meta.tag.structure.form.start.html	meta.attribute.action.html	string.quoted.double.html	meta.function.echo.blade	source.php	meta.function-call.php	string.quoted.single.php
+133	134	text.html.php.blade	meta.tag.structure.form.start.html	meta.attribute.action.html	string.quoted.double.html	meta.function.echo.blade	source.php	meta.function-call.php	string.quoted.single.php	punctuation.definition.string.end.php
+134	135	text.html.php.blade	meta.tag.structure.form.start.html	meta.attribute.action.html	string.quoted.double.html	meta.function.echo.blade	source.php	meta.function-call.php	punctuation.separator.delimiter.php
+135	136	text.html.php.blade	meta.tag.structure.form.start.html	meta.attribute.action.html	string.quoted.double.html	meta.function.echo.blade	source.php	meta.function-call.php
+136	137	text.html.php.blade	meta.tag.structure.form.start.html	meta.attribute.action.html	string.quoted.double.html	meta.function.echo.blade	source.php	meta.function-call.php	variable.other.php	punctuation.definition.variable.php
+137	141	text.html.php.blade	meta.tag.structure.form.start.html	meta.attribute.action.html	string.quoted.double.html	meta.function.echo.blade	source.php	meta.function-call.php	variable.other.php
+141	142	text.html.php.blade	meta.tag.structure.form.start.html	meta.attribute.action.html	string.quoted.double.html	meta.function.echo.blade	source.php	meta.function-call.php	punctuation.definition.arguments.end.bracket.round.php
+142	143	text.html.php.blade	meta.tag.structure.form.start.html	meta.attribute.action.html	string.quoted.double.html	meta.function.echo.blade	source.php
+143	145	text.html.php.blade	meta.tag.structure.form.start.html	meta.attribute.action.html	string.quoted.double.html	meta.function.echo.blade	support.function.construct.end.blade
+145	146	text.html.php.blade	meta.tag.structure.form.start.html	meta.attribute.action.html	string.quoted.double.html	punctuation.definition.string.end.html
+146	147	text.html.php.blade	meta.tag.structure.form.start.html	punctuation.definition.tag.end.html
+148	152	text.html.php.blade
+152	157	text.html.php.blade	keyword.blade
+158	162	text.html.php.blade
+162	163	text.html.php.blade	meta.tag.custom.start.html	punctuation.definition.tag.begin.html
+163	176	text.html.php.blade	meta.tag.custom.start.html	entity.name.tag.html
+176	177	text.html.php.blade	meta.tag.custom.start.html
+177	181	text.html.php.blade	meta.tag.custom.start.html	meta.attribute.unrecognized.:max.html	entity.other.attribute-name.html
+181	182	text.html.php.blade	meta.tag.custom.start.html	meta.attribute.unrecognized.:max.html	punctuation.separator.key-value.html
+182	183	text.html.php.blade	meta.tag.custom.start.html	meta.attribute.unrecognized.:max.html	string.quoted.double.html
+183	184	text.html.php.blade	meta.tag.custom.start.html	source.php	variable.other.php	punctuation.definition.variable.php
+184	189	text.html.php.blade	meta.tag.custom.start.html	source.php	variable.other.php
+189	190	text.html.php.blade	meta.tag.custom.start.html	string.quoted.double.html	punctuation.definition.string.end.html
+190	191	text.html.php.blade	meta.tag.custom.start.html
+191	197	text.html.php.blade	meta.tag.custom.start.html	meta.attribute.unrecognized.:price.html	entity.other.attribute-name.html
+197	198	text.html.php.blade	meta.tag.custom.start.html	meta.attribute.unrecognized.:price.html	punctuation.separator.key-value.html
+198	199	text.html.php.blade	meta.tag.custom.start.html	meta.attribute.unrecognized.:price.html	string.quoted.double.html
+199	200	text.html.php.blade	meta.tag.custom.start.html	source.php	variable.other.php	punctuation.definition.variable.php
+200	204	text.html.php.blade	meta.tag.custom.start.html	source.php	variable.other.php
+204	206	text.html.php.blade	meta.tag.custom.start.html	source.php	keyword.operator.class.php
+206	211	text.html.php.blade	meta.tag.custom.start.html	source.php	variable.other.property.php
+211	212	text.html.php.blade	meta.tag.custom.start.html	string.quoted.double.html	punctuation.definition.string.end.html
+212	213	text.html.php.blade	meta.tag.custom.start.html
+213	215	text.html.php.blade	meta.tag.custom.start.html	punctuation.definition.tag.end.html
+216	220	text.html.php.blade
+220	226	text.html.php.blade	meta.directive.blade	keyword.blade
+226	227	text.html.php.blade	meta.directive.blade	begin.bracket.round.blade.php
+227	228	text.html.php.blade	meta.directive.blade	source.php	string.quoted.single.php	punctuation.definition.string.begin.php
+228	233	text.html.php.blade	meta.directive.blade	source.php	string.quoted.single.php
+233	234	text.html.php.blade	meta.directive.blade	source.php	string.quoted.single.php	punctuation.definition.string.end.php
+234	235	text.html.php.blade	meta.directive.blade	end.bracket.round.blade.php
+236	244	text.html.php.blade
+244	245	text.html.php.blade	meta.tag.structure.p.start.html	punctuation.definition.tag.begin.html
+245	246	text.html.php.blade	meta.tag.structure.p.start.html	entity.name.tag.html
+246	247	text.html.php.blade	meta.tag.structure.p.start.html
+247	251	text.html.php.blade	meta.tag.structure.p.start.html	meta.attribute.unrecognized.role.html	entity.other.attribute-name.html
+251	252	text.html.php.blade	meta.tag.structure.p.start.html	meta.attribute.unrecognized.role.html	punctuation.separator.key-value.html
+252	253	text.html.php.blade	meta.tag.structure.p.start.html	meta.attribute.unrecognized.role.html	string.quoted.double.html	punctuation.definition.string.begin.html
+253	258	text.html.php.blade	meta.tag.structure.p.start.html	meta.attribute.unrecognized.role.html	string.quoted.double.html
+258	259	text.html.php.blade	meta.tag.structure.p.start.html	meta.attribute.unrecognized.role.html	string.quoted.double.html	punctuation.definition.string.end.html
+259	260	text.html.php.blade	meta.tag.structure.p.start.html	punctuation.definition.tag.end.html
+260	262	text.html.php.blade	meta.function.echo.blade	support.function.construct.begin.blade
+262	263	text.html.php.blade	meta.function.echo.blade	source.php
+263	264	text.html.php.blade	meta.function.echo.blade	source.php	variable.other.php	punctuation.definition.variable.php
+264	271	text.html.php.blade	meta.function.echo.blade	source.php	variable.other.php
+271	272	text.html.php.blade	meta.function.echo.blade	source.php
+272	274	text.html.php.blade	meta.function.echo.blade	support.function.construct.end.blade
+274	276	text.html.php.blade	meta.tag.structure.p.end.html	punctuation.definition.tag.begin.html
+276	277	text.html.php.blade	meta.tag.structure.p.end.html	entity.name.tag.html
+277	278	text.html.php.blade	meta.tag.structure.p.end.html	punctuation.definition.tag.end.html
+279	283	text.html.php.blade
+283	292	text.html.php.blade	keyword.blade
+293	297	text.html.php.blade
+297	298	text.html.php.blade	meta.tag.structure.button.start.html	punctuation.definition.tag.begin.html
+298	304	text.html.php.blade	meta.tag.structure.button.start.html	entity.name.tag.html
+304	305	text.html.php.blade	meta.tag.structure.button.start.html
+305	314	text.html.php.blade	meta.tag.structure.button.start.html	meta.directive.blade	keyword.blade
+314	315	text.html.php.blade	meta.tag.structure.button.start.html	meta.directive.blade	begin.bracket.round.blade.php
+315	316	text.html.php.blade	meta.tag.structure.button.start.html	meta.directive.blade	source.php	variable.other.php	punctuation.definition.variable.php
+316	321	text.html.php.blade	meta.tag.structure.button.start.html	meta.directive.blade	source.php	variable.other.php
+321	322	text.html.php.blade	meta.tag.structure.button.start.html	meta.directive.blade	source.php
+322	323	text.html.php.blade	meta.tag.structure.button.start.html	meta.directive.blade	source.php	keyword.operator.comparison.php
+323	324	text.html.php.blade	meta.tag.structure.button.start.html	meta.directive.blade	source.php
+324	325	text.html.php.blade	meta.tag.structure.button.start.html	meta.directive.blade	source.php	constant.numeric.decimal.php
+325	326	text.html.php.blade	meta.tag.structure.button.start.html	meta.directive.blade	end.bracket.round.blade.php
+326	327	text.html.php.blade	meta.tag.structure.button.start.html	punctuation.definition.tag.end.html
+327	336	text.html.php.blade
+336	338	text.html.php.blade	meta.tag.structure.button.end.html	punctuation.definition.tag.begin.html
+338	344	text.html.php.blade	meta.tag.structure.button.end.html	entity.name.tag.html
+344	345	text.html.php.blade	meta.tag.structure.button.end.html	punctuation.definition.tag.end.html
+346	348	text.html.php.blade	meta.tag.structure.form.end.html	punctuation.definition.tag.begin.html
+348	352	text.html.php.blade	meta.tag.structure.form.end.html	entity.name.tag.html
+352	353	text.html.php.blade	meta.tag.structure.form.end.html	punctuation.definition.tag.end.html
+354	358	text.html.php.blade	meta.directive.blade	keyword.blade
+358	359	text.html.php.blade	meta.directive.blade	begin.bracket.round.blade.php
+359	360	text.html.php.blade	meta.directive.blade	source.php	variable.other.php	punctuation.definition.variable.php
+360	365	text.html.php.blade	meta.directive.blade	source.php	variable.other.php
+365	366	text.html.php.blade	meta.directive.blade	source.php
+366	369	text.html.php.blade	meta.directive.blade	source.php	keyword.operator.comparison.php
+369	370	text.html.php.blade	meta.directive.blade	source.php
+370	371	text.html.php.blade	meta.directive.blade	source.php	constant.numeric.decimal.php
+371	372	text.html.php.blade	meta.directive.blade	end.bracket.round.blade.php
+373	377	text.html.php.blade
+377	378	text.html.php.blade	meta.tag.structure.p.start.html	punctuation.definition.tag.begin.html
+378	379	text.html.php.blade	meta.tag.structure.p.start.html	entity.name.tag.html
+379	380	text.html.php.blade	meta.tag.structure.p.start.html	punctuation.definition.tag.end.html
+380	387	text.html.php.blade
+387	389	text.html.php.blade	meta.tag.structure.p.end.html	punctuation.definition.tag.begin.html
+389	390	text.html.php.blade	meta.tag.structure.p.end.html	entity.name.tag.html
+390	391	text.html.php.blade	meta.tag.structure.p.end.html	punctuation.definition.tag.end.html
+392	398	text.html.php.blade	keyword.blade

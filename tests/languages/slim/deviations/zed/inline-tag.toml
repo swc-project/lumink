@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Mark the colon that separates the parent tag from its inline child."
+
+[[cases]]
+input = "overview.slim"
+changes = [
+  "+3 26..27 punctuation.delimiter",
+]

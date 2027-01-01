@@ -1,0 +1,11 @@
+kind = "improvement"
+reason = "Keep interpolated variables and inline tag names visible inside Pug text."
+
+[[cases]]
+input = "overview.pug"
+changes = [
+  "+28 165..169 variable",
+  "+47 330..337 variable",
+  "+48 344..348 variable",
+  "+52 381..387 tag",
+]

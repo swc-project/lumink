@@ -1,0 +1,10 @@
+kind = "improvement"
+reason = "Recognize FLOAT64 as the built-in destination type of SAFE_CAST. The SQL query treats it as a name."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+40 184..191 type.builtin",
+  "-46 184..191 variable",
+  "-47 184..191 variable",
+]

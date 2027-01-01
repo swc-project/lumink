@@ -1,0 +1,18 @@
+article#screening
+  header: h1 = film.title
+  p
+    | Café cinema · #{film.runtime} min
+  - seats = show.available
+  - if seats.positive?
+    form.booking action="/shows/#{show.id}" method="post"
+      label for="tickets" Tickets
+      input#tickets[
+        type="number"
+        name="tickets"
+        min=1
+        max=seats
+        required=true
+      ]
+      button type="submit" Reserve
+  - else
+    p.sold-out Sold out

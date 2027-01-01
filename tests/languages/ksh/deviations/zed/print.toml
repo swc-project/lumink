@@ -1,0 +1,26 @@
+kind = "improvement"
+reason = "Resume command highlighting after the member assignment and close the quoted expansion at its own brace so print, its options and the remaining string stay distinct."
+
+[[cases]]
+input = "overview.ksh"
+changes = [
+  "+47 242..247 function",
+  "+48 248..250 string",
+  "+49 248..250 constant",
+  "+50 251..253 string",
+  "+51 251..253 constant",
+  "+52 254..281 string",
+  "+53 255..268 embedded",
+  "+54 255..268 embedded",
+  "+58 267..268 punctuation.special",
+  "+60 271..272 punctuation.special",
+  "+61 272..278 variable",
+  "-33 248..249 operator",
+  "-34 249..250 variable",
+  "-35 251..253 operator",
+  "-36 255..283 embedded",
+  "-37 255..283 embedded",
+  "-42 268..271 string",
+  "-44 272..278 string",
+  "-46 282..283 punctuation.special",
+]

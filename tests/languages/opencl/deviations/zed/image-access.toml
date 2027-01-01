@@ -1,0 +1,16 @@
+kind = "improvement"
+reason = "Distinguish the image read and write builtins from user functions."
+
+[[cases]]
+input = "overview.cl"
+changes = [
+  "+116 536..548 function.builtin",
+  "+64 322..333 function.builtin",
+  "+76 364..375 function.builtin",
+  "-120 536..548 variable",
+  "-121 536..548 function",
+  "-66 322..333 variable",
+  "-67 322..333 function",
+  "-79 364..375 variable",
+  "-80 364..375 function",
+]

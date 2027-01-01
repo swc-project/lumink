@@ -1,0 +1,137 @@
+# {"rootScope":"source.batchfile","source":{"sha256":"edb77f8c172150a67a71a2108b18387d4f93efa73d6a9bcf65bbe8dd85aba4fc","byteLength":468}}
+0	1	source.batchfile	keyword.operator.at.batchfile
+1	5	source.batchfile	keyword.command.batchfile
+5	6	source.batchfile
+6	9	source.batchfile	keyword.other.special-method.batchfile
+10	18	source.batchfile	keyword.command.batchfile
+18	19	source.batchfile
+19	42	source.batchfile	keyword.other.special-method.batchfile
+43	46	source.batchfile	keyword.command.batchfile
+46	47	source.batchfile
+47	48	source.batchfile	string.quoted.double.batchfile	punctuation.definition.string.begin.batchfile
+48	54	source.batchfile	string.quoted.double.batchfile	variable.other.readwrite.batchfile
+54	55	source.batchfile	string.quoted.double.batchfile	keyword.operator.assignment.batchfile
+55	56	source.batchfile	string.quoted.double.batchfile	variable.parameter.batchfile	punctuation.definition.variable.batchfile
+56	58	source.batchfile	string.quoted.double.batchfile	variable.parameter.batchfile
+58	59	source.batchfile	string.quoted.double.batchfile	punctuation.definition.string.end.batchfile
+60	62	source.batchfile	keyword.control.conditional.batchfile
+62	63	source.batchfile
+63	66	source.batchfile	keyword.operator.logical.batchfile
+66	67	source.batchfile
+67	74	source.batchfile	keyword.other.special-method.batchfile
+74	82	source.batchfile
+82	85	source.batchfile	keyword.command.batchfile
+85	86	source.batchfile
+86	87	source.batchfile	string.quoted.double.batchfile	punctuation.definition.string.begin.batchfile
+87	93	source.batchfile	string.quoted.double.batchfile	variable.other.readwrite.batchfile
+93	94	source.batchfile	string.quoted.double.batchfile	keyword.operator.assignment.batchfile
+94	95	source.batchfile	string.quoted.double.batchfile	variable.parameter.batchfile	punctuation.definition.variable.batchfile
+95	99	source.batchfile	string.quoted.double.batchfile	variable.parameter.batchfile
+99	104	source.batchfile	string.quoted.double.batchfile
+104	105	source.batchfile	string.quoted.double.batchfile	punctuation.definition.string.end.batchfile
+106	108	source.batchfile	keyword.control.conditional.batchfile
+108	109	source.batchfile
+109	112	source.batchfile	keyword.operator.logical.batchfile
+112	113	source.batchfile
+113	118	source.batchfile	keyword.other.special-method.batchfile
+118	119	source.batchfile
+119	120	source.batchfile	string.quoted.double.batchfile	punctuation.definition.string.begin.batchfile
+120	121	source.batchfile	string.quoted.double.batchfile	variable.other.readwrite.batchfile	punctuation.definition.variable.begin.batchfile
+121	127	source.batchfile	string.quoted.double.batchfile	variable.other.readwrite.batchfile
+127	128	source.batchfile	string.quoted.double.batchfile	variable.other.readwrite.batchfile	punctuation.definition.variable.end.batchfile
+128	129	source.batchfile	string.quoted.double.batchfile
+129	130	source.batchfile	string.quoted.double.batchfile	punctuation.definition.string.end.batchfile
+130	131	source.batchfile
+131	135	source.batchfile	keyword.control.statement.batchfile
+135	136	source.batchfile
+136	137	source.batchfile	punctuation.separator.batchfile
+137	144	source.batchfile	keyword.other.special-method.batchfile
+146	149	source.batchfile	keyword.command.batchfile
+149	153	source.batchfile	meta.expression.set.batchfile
+153	158	source.batchfile	meta.expression.set.batchfile	variable.other.readwrite.batchfile
+158	159	source.batchfile	meta.expression.set.batchfile	keyword.operator.assignment.batchfile
+159	160	source.batchfile	meta.expression.set.batchfile	constant.numeric.batchfile
+161	164	source.batchfile	meta.block.repeat.batchfile	keyword.control.repeat.batchfile
+164	165	source.batchfile	meta.block.repeat.batchfile
+165	167	source.batchfile	meta.block.repeat.batchfile	variable.parameter.repeat.batchfile	punctuation.definition.variable.batchfile
+167	168	source.batchfile	meta.block.repeat.batchfile	variable.parameter.repeat.batchfile
+168	169	source.batchfile	meta.block.repeat.batchfile
+169	171	source.batchfile	meta.block.repeat.batchfile	keyword.control.repeat.in.batchfile
+171	172	source.batchfile	meta.block.repeat.batchfile
+172	173	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile	punctuation.section.group.begin.batchfile
+173	174	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile	string.quoted.double.batchfile	punctuation.definition.string.begin.batchfile
+174	175	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile	string.quoted.double.batchfile	variable.other.readwrite.batchfile	punctuation.definition.variable.begin.batchfile
+175	181	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile	string.quoted.double.batchfile	variable.other.readwrite.batchfile
+181	182	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile	string.quoted.double.batchfile	variable.other.readwrite.batchfile	punctuation.definition.variable.end.batchfile
+182	188	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile	string.quoted.double.batchfile
+188	189	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile	string.quoted.double.batchfile	punctuation.definition.string.end.batchfile
+189	190	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile	punctuation.section.group.end.batchfile
+190	191	source.batchfile	meta.block.repeat.batchfile
+191	193	source.batchfile	meta.block.repeat.batchfile	keyword.control.repeat.do.batchfile
+193	194	source.batchfile	meta.block.repeat.batchfile
+194	195	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile	punctuation.section.group.begin.batchfile
+196	200	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile
+200	203	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile	keyword.command.batchfile
+203	207	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile	meta.expression.set.batchfile
+207	212	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile	meta.expression.set.batchfile	variable.other.readwrite.batchfile
+212	214	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile	meta.expression.set.batchfile	keyword.operator.assignment.augmented.batchfile
+214	215	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile	meta.expression.set.batchfile	constant.numeric.batchfile
+216	220	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile
+220	223	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile	comment.line.rem.batchfile	keyword.command.rem.batchfile
+223	282	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile	comment.line.rem.batchfile
+283	287	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile
+287	290	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile	keyword.command.batchfile
+290	291	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile
+291	292	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile	string.quoted.double.batchfile	punctuation.definition.string.begin.batchfile
+292	296	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile	string.quoted.double.batchfile	variable.other.readwrite.batchfile
+296	297	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile	string.quoted.double.batchfile	keyword.operator.assignment.batchfile
+297	299	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile	string.quoted.double.batchfile	variable.parameter.repeat.batchfile	punctuation.definition.variable.batchfile
+299	303	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile	string.quoted.double.batchfile	variable.parameter.repeat.batchfile
+303	304	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile	string.quoted.double.batchfile	punctuation.definition.string.end.batchfile
+305	309	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile
+309	317	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile	keyword.command.batchfile
+317	318	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile
+318	340	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile	keyword.other.special-method.batchfile
+341	345	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile
+345	349	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile	keyword.command.batchfile
+349	350	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile
+350	351	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile	variable.other.readwrite.batchfile	punctuation.definition.variable.begin.batchfile
+351	356	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile	variable.other.readwrite.batchfile
+356	357	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile	variable.other.readwrite.batchfile	punctuation.definition.variable.end.batchfile
+357	358	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile
+358	359	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile	constant.character.escape.batchfile
+359	361	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile
+361	362	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile	string.quoted.double.batchfile	punctuation.definition.string.begin.batchfile
+362	363	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile	string.quoted.double.batchfile	variable.other.readwrite.batchfile	punctuation.definition.variable.begin.batchfile
+363	367	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile	string.quoted.double.batchfile	variable.other.readwrite.batchfile
+367	368	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile	string.quoted.double.batchfile	variable.other.readwrite.batchfile	punctuation.definition.variable.end.batchfile
+368	369	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile	string.quoted.double.batchfile	punctuation.definition.string.end.batchfile
+370	374	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile
+374	382	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile	keyword.command.batchfile
+383	384	source.batchfile	meta.block.repeat.batchfile	meta.group.batchfile	punctuation.section.group.end.batchfile
+385	389	source.batchfile	keyword.command.batchfile
+389	390	source.batchfile
+390	397	source.batchfile
+397	398	source.batchfile	variable.other.readwrite.batchfile	punctuation.definition.variable.begin.batchfile
+398	403	source.batchfile	variable.other.readwrite.batchfile
+403	404	source.batchfile	variable.other.readwrite.batchfile	punctuation.definition.variable.end.batchfile
+405	409	source.batchfile	keyword.control.statement.batchfile
+409	413	source.batchfile
+413	414	source.batchfile	constant.numeric.batchfile
+416	417	source.batchfile	punctuation.separator.batchfile
+417	424	source.batchfile	keyword.other.special-method.batchfile
+425	429	source.batchfile	keyword.command.batchfile
+429	430	source.batchfile
+430	442	source.batchfile
+442	443	source.batchfile	string.quoted.double.batchfile	punctuation.definition.string.begin.batchfile
+443	444	source.batchfile	string.quoted.double.batchfile	variable.other.readwrite.batchfile	punctuation.definition.variable.begin.batchfile
+444	450	source.batchfile	string.quoted.double.batchfile	variable.other.readwrite.batchfile
+450	451	source.batchfile	string.quoted.double.batchfile	variable.other.readwrite.batchfile	punctuation.definition.variable.end.batchfile
+451	452	source.batchfile	string.quoted.double.batchfile	punctuation.definition.string.end.batchfile
+452	453	source.batchfile
+453	454	source.batchfile	constant.numeric.batchfile
+454	456	source.batchfile	keyword.operator.redirection.batchfile
+456	457	source.batchfile
+458	462	source.batchfile	keyword.control.statement.batchfile
+462	466	source.batchfile
+466	467	source.batchfile	constant.numeric.batchfile

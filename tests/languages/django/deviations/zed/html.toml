@@ -1,0 +1,31 @@
+kind = "improvement"
+reason = "The template query captures Django regions. Keep the surrounding HTML tag names and delimiters visible across an interpolation."
+
+[[cases]]
+input = "overview.html"
+changes = [
+  "+20 162..163 punctuation.bracket.html",
+  "+21 163..165 tag",
+  "+22 165..166 punctuation.bracket.html",
+  "+26 187..189 punctuation.bracket.html",
+  "+27 189..191 tag",
+  "+28 191..192 punctuation.bracket.html",
+  "+32 220..221 punctuation.bracket.html",
+  "+33 221..222 tag",
+  "+34 222..223 punctuation.bracket.html",
+  "+35 230..231 punctuation.bracket.html",
+  "+36 231..235 tag",
+  "+48 271..272 punctuation.bracket.html",
+  "+56 298..300 punctuation.bracket.html",
+  "+57 300..304 tag",
+  "+58 304..305 punctuation.bracket.html",
+  "+66 355..357 punctuation.bracket.html",
+  "+67 357..358 tag",
+  "+68 358..359 punctuation.bracket.html",
+  "+72 378..379 punctuation.bracket.html",
+  "+73 379..380 tag",
+  "+74 380..381 punctuation.bracket.html",
+  "+79 417..419 punctuation.bracket.html",
+  "+80 419..420 tag",
+  "+81 420..421 punctuation.bracket.html",
+]

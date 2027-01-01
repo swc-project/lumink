@@ -1,0 +1,32 @@
+kind = "improvement"
+reason = "Highlight TypeScript expressions in dynamic attribute names, bindings and text interpolations."
+
+[[cases]]
+input = "overview.vue"
+changes = [
+  "+126 478..485 variable",
+  "+127 486..487 operator",
+  "+128 488..490 number",
+  "+136 514..521 variable",
+  "+139 528..539 variable",
+  "+147 572..579 variable",
+  "+156 601..606 variable",
+  "+157 606..607 punctuation.delimiter",
+  "+158 607..611 property",
+  "+167 647..656 variable",
+  "+170 659..676 string",
+  "+184 714..715 punctuation.bracket",
+  "+185 716..721 property",
+  "+186 721..722 punctuation.delimiter",
+  "+187 723..730 variable",
+  "+188 731..733 operator",
+  "+189 734..735 number",
+  "+190 736..737 punctuation.bracket",
+  "+194 742..752 variable",
+  "+195 752..753 punctuation.delimiter",
+  "+196 753..760 function.method",
+  "+197 760..761 punctuation.bracket",
+  "+198 761..762 number",
+  "+199 762..763 punctuation.bracket",
+  "+202 770..784 variable",
+]

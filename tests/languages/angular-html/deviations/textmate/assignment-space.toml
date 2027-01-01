@@ -1,0 +1,8 @@
+kind = "limitation"
+reason = "End the assignment at the equals sign. Extending the operator scope into the initializer gap would affect only whitespace."
+
+[[cases]]
+input = "overview.html"
+changes = [
+  "11..12 text.html.derivative meta.definition.variable.ng keyword.operator.assignment.ng -> text.html.derivative meta.definition.variable.ng",
+]

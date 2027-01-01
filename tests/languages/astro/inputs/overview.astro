@@ -1,0 +1,14 @@
+---
+const { roast, origin, slug, decaf = false } = Astro.props;
+---
+
+<article class:list={["bag", { decaf }]}>
+  <h2>{roast}</h2>
+  <p>{origin} {decaf && <small>Décaféiné</small>}</p>
+  <slot />
+  <a href={`/coffee/${slug}/`}>Brewing guide</a>
+</article>
+
+<style>
+  .decaf { border-left: 3px solid #947246; }
+</style>

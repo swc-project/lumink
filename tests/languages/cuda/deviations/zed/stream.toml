@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Distinguish the CUDA runtime handle cudaStream_t from user-defined types."
+
+[[cases]]
+input = "overview.cu"
+changes = [
+  "+99 434..446 type.builtin",
+  "-100 434..446 type",
+]

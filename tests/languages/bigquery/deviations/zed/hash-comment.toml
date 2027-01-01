@@ -1,0 +1,13 @@
+kind = "improvement"
+reason = "A hash starts a GoogleSQL line comment. Keeping the whole line together prevents keywords and punctuation in the comment from looking executable."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+0 0..51 comment",
+  "-0 0..1 operator",
+  "-1 23..25 keyword.operator",
+  "-2 36..39 keyword",
+  "-3 40..44 keyword",
+  "-4 50..51 punctuation.delimiter",
+]

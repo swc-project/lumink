@@ -1,0 +1,13 @@
+kind = "improvement"
+reason = "Recognize the qualified procedure and Oracle alternative quoting in an anonymous block where the shared SQL query omits these ranges."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+40 166..177 variable",
+  "+41 166..177 type",
+  "+43 178..186 variable",
+  "+44 178..186 type",
+  "+45 178..186 function.call",
+  "+47 187..208 string",
+]

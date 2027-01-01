@@ -5,7 +5,9 @@ use std::{
     path::Path,
 };
 
-use lumink_core::{Language, SyntaxMode, TokenizeError, TokenizedDocument, tokenize_semantic};
+use lumink_core::{
+    InvalidOutput, Language, Mode, SyntaxMode, TokenizeError, TokenizedDocument, tokenize_semantic,
+};
 use serde::Deserialize;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -23,7 +25,7 @@ struct Profile {
 }
 
 fn profiles() -> BTreeMap<String, Profile> {
-    serde_json::from_str(include_str!("../languages.json")).unwrap()
+    serde_json::from_str(lumink_test_support::PROFILES).unwrap()
 }
 
 fn root() -> &'static Path {
@@ -42,6 +44,25 @@ fn directories(dir: &Path) -> BTreeSet<String> {
 pub fn verify_languages(names: &[&str], scanners: &[&str]) {
     let mut registered: BTreeSet<_> = names.iter().map(|s| s.to_string()).collect();
     assert_eq!(directories(&root().join("../languages")), registered);
+    let manifest: toml::Table =
+        toml::from_str(include_str!("../../crates/lumink/Cargo.toml")).unwrap();
+    let features = manifest["features"].as_table().unwrap();
+    let public: BTreeSet<_> = features
+        .iter()
+        .filter_map(|(name, deps)| {
+            deps.as_array()
+                .unwrap()
+                .iter()
+                .any(|dep| dep.as_str().unwrap().starts_with("lumink-scanners/"))
+                .then_some(name.as_str())
+        })
+        .collect();
+    assert_eq!(public, scanners.iter().copied().collect());
+    assert_eq!(public.len(), scanners.len());
+    let textmate: Value =
+        serde_json::from_str(include_str!("../../tools/reference/pins/textmate.json")).unwrap();
+    let scopes = textmate["scopes"].as_object().unwrap();
+    assert_eq!(public, scopes.keys().map(String::as_str).collect());
     registered.extend(scanners.iter().map(|s| s.to_string()));
     assert_eq!(directories(&root().join("languages")), registered);
     assert_eq!(profiles().into_keys().collect::<BTreeSet<_>>(), registered);
@@ -78,6 +99,7 @@ pub fn run(language: &str, check: fn(&mut Case<'_>)) {
     let inputs = directory.join("inputs");
     let names = files(&inputs);
     assert!(!names.is_empty(), "no inputs for {language}");
+    assert!(names.len() <= 100, "too many inputs for {language}");
     for (name, reason) in &profile.semantic_unavailable {
         assert!(
             profile.semantic.is_some() && names.contains(name) && !reason.trim().is_empty(),
@@ -226,6 +248,11 @@ impl<'a> Case<'a> {
                 "missing semantic reference profile"
             );
         }
+    }
+
+    pub fn check_scanner(&mut self, mut language: impl Language<Error = InvalidOutput>) {
+        invariants::scanner_edits(&mut language, self.source);
+        self.check_without_export(language, InvalidOutput::UnsupportedMode(Mode::SemanticOnly));
     }
 
     pub fn check_without_export<L: Language>(&mut self, mut language: L, expected: L::Error)

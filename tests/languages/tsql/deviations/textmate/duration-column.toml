@@ -1,0 +1,10 @@
+kind = "improvement"
+reason = "The query defines seconds as a column alias and later reads that column. Leaving the name unstyled avoids marking it as a keyword."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "131..138 source.sql keyword.other.sql -> source.sql",
+  "257..264 source.sql keyword.other.sql -> source.sql",
+  "315..322 source.sql keyword.other.sql -> source.sql",
+]

@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Limit the export keyword to its spelling so changing the spacing before the key does not change the keyword range."
+
+[[cases]]
+input = "overview.env"
+changes = [
+  "58..59 source.dotenv keyword.key.export.dotenv -> source.dotenv",
+]

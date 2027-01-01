@@ -1,0 +1,13 @@
+kind = "limitation"
+reason = "The scanner retains the filter and closing statement and treats the output closer as one delimiter. The query splits its braces and omits those filter roles."
+
+[[cases]]
+input = "overview.jinja"
+changes = [
+  "+21 124..125 operator",
+  "+22 125..126 function",
+  "+23 127..129 punctuation.special",
+  "+76 333..338 keyword",
+  "-21 127..128 punctuation.bracket",
+  "-22 128..129 punctuation.bracket",
+]

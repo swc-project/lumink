@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "End the value scope before the padding so the inline comment has the same parent as a full-line comment."
+
+[[cases]]
+input = "overview.env"
+changes = [
+  "290..291 source.dotenv property.value.dotenv -> source.dotenv",
+  "291..319 source.dotenv property.value.dotenv comment.line.dotenv -> source.dotenv comment.line.dotenv",
+]

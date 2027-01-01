@@ -1,0 +1,38 @@
+kind = "improvement"
+reason = "Keep the paragraph and progress tags visible along with the attributes enclosing Liquid output expressions."
+
+[[cases]]
+input = "overview.liquid"
+changes = [
+  "+100 549..550 tag",
+  "+101 550..551 punctuation.bracket.html",
+  "+102 577..579 punctuation.bracket.html",
+  "+103 579..580 tag",
+  "+104 580..581 punctuation.bracket.html",
+  "+59 375..376 punctuation.bracket.html",
+  "+60 376..377 tag",
+  "+61 377..378 punctuation.bracket.html",
+  "+68 431..433 punctuation.bracket.html",
+  "+69 433..434 tag",
+  "+70 434..435 punctuation.bracket.html",
+  "+71 440..441 punctuation.bracket.html",
+  "+72 441..449 tag",
+  "+73 450..460 attribute",
+  "+74 460..461 punctuation.delimiter.html",
+  "+75 461..462 string",
+  "+76 462..475 string",
+  "+77 475..476 string",
+  "+78 477..480 attribute",
+  "+79 480..481 punctuation.delimiter.html",
+  "+80 481..482 string",
+  "+84 497..498 string",
+  "+85 499..504 attribute",
+  "+86 504..505 punctuation.delimiter.html",
+  "+87 505..506 string",
+  "+91 517..518 string",
+  "+92 518..519 punctuation.bracket.html",
+  "+93 519..521 punctuation.bracket.html",
+  "+94 521..529 tag",
+  "+95 529..530 punctuation.bracket.html",
+  "+99 548..549 punctuation.bracket.html",
+]

@@ -1,0 +1,15 @@
+{{!-- The buoy reports wind speed in knots. --}}
+<section class="wind" id="buoy-{{station.id}}">
+  <h2>{{station.port}} · Wind watch</h2>
+  {{#with latest as |obs|}}
+    <time datetime="{{obs.time}}">{{clock obs.time zone="UTC"}}</time>
+    {{#if (gt obs.gust 25)}}
+      <strong>Gust warning</strong>
+    {{else}}
+      <span>{{obs.direction}} at {{obs.speed}} kn</span>
+    {{/if}}
+    <Compass @reading={{obs}} @compact={{true}} />
+  {{else}}
+    <p>Awaiting a reading…</p>
+  {{/with}}
+</section>

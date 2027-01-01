@@ -1,0 +1,107 @@
+# {"rootScope":"text.pug","source":{"sha256":"15c2a23d994489c0b1d6c4a0ed9f993dbe78c86633d11a3d418016d2865eab19","byteLength":396}}
+0	6	text.pug	storage.type.function.pug
+6	11	text.pug	meta.tag.other	entity.name.function.pug
+11	12	text.pug	punctuation.definition.parameters.begin.js
+12	25	text.pug	variable.parameter.function.js
+25	26	text.pug	punctuation.definition.parameters.begin.js
+27	29	text.pug
+29	35	text.pug	meta.selector.css	entity.other.attribute-name.class.css.pug
+35	36	text.pug	meta.tag.other	constant.name.attribute.tag.pug
+36	41	text.pug	meta.tag.other	entity.other.attribute-name.tag.pug
+41	42	text.pug	meta.tag.other	attribute_value
+42	43	text.pug	meta.tag.other	attribute_value
+43	46	text.pug	meta.tag.other	attribute_value	entity.name.label.js
+46	47	text.pug	meta.tag.other	attribute_value	punctuation.separator.label.js
+47	48	text.pug	meta.tag.other	attribute_value
+48	52	text.pug	meta.tag.other	attribute_value	variable.other.readwrite.js
+52	53	text.pug	meta.tag.other	attribute_value
+53	55	text.pug	meta.tag.other	attribute_value	keyword.operator.relational.js
+55	56	text.pug	meta.tag.other	attribute_value
+56	57	text.pug	meta.tag.other	attribute_value	constant.numeric.decimal.js
+57	58	text.pug	meta.tag.other	attribute_value
+58	59	text.pug	meta.tag.other	constant.name.attribute.tag.pug
+60	64	text.pug
+64	69	text.pug	meta.tag.other	entity.name.tag.pug
+69	70	text.pug	meta.tag.other	constant.name.attribute.tag.pug
+70	73	text.pug	meta.tag.other	entity.other.attribute-name.tag.pug
+73	74	text.pug	meta.tag.other	attribute_value
+74	81	text.pug	meta.tag.other	attribute_value	variable.other.readwrite.js
+81	82	text.pug	meta.tag.other	constant.name.attribute.tag.pug
+82	83	text.pug	source.js	constant
+83	84	text.pug	source.js
+84	91	text.pug	source.js	variable.other.readwrite.js
+92	96	text.pug
+96	101	text.pug	meta.tag.other	entity.name.tag.pug
+101	102	text.pug	meta.tag.other	constant.name.attribute.tag.pug
+103	109	text.pug	meta.tag.other
+109	111	text.pug	meta.tag.other	entity.other.attribute-name.tag.pug
+111	112	text.pug	meta.tag.other	attribute_value
+112	119	text.pug	meta.tag.other	attribute_value	variable.other.readwrite.js
+120	126	text.pug	meta.tag.other
+126	129	text.pug	meta.tag.other	entity.other.attribute-name.tag.pug
+129	130	text.pug	meta.tag.other	attribute_value
+130	131	text.pug	meta.tag.other	attribute_value	keyword.operator.arithmetic.js
+131	133	text.pug	meta.tag.other	attribute_value	constant.numeric.decimal.js
+133	134	text.pug	meta.tag.other
+134	137	text.pug	meta.tag.other	entity.other.attribute-name.tag.pug
+137	138	text.pug	meta.tag.other	attribute_value
+138	139	text.pug	meta.tag.other	attribute_value	constant.numeric.decimal.js
+140	146	text.pug	meta.tag.other
+146	151	text.pug	meta.tag.other	entity.other.attribute-name.tag.pug
+151	152	text.pug	meta.tag.other	attribute_value
+152	156	text.pug	meta.tag.other	attribute_value	variable.other.readwrite.js
+157	161	text.pug	meta.tag.other
+161	162	text.pug	meta.tag.other	constant.name.attribute.tag.pug
+162	163	text.pug
+163	165	text.pug	string.interpolated.pug
+165	169	text.pug	string.interpolated.pug	variable.other.readwrite.js
+169	170	text.pug	string.interpolated.pug
+170	175	text.pug
+177	184	text.pug	meta.tag.other	entity.name.tag.pug
+184	188	text.pug	meta.selector.css	entity.other.attribute-name.id.css.pug
+189	191	text.pug
+191	193	text.pug	meta.tag.other	entity.name.tag.pug
+193	205	text.pug
+206	208	text.pug
+208	209	text.pug	storage.type.function.pug
+209	214	text.pug	meta.tag.other	entity.name.function.pug
+214	215	text.pug	args.mixin.pug
+215	216	text.pug	args.mixin.pug	string.quoted.single.js	punctuation.definition.string.begin.js
+216	222	text.pug	args.mixin.pug	string.quoted.single.js
+222	223	text.pug	args.mixin.pug	string.quoted.single.js	punctuation.definition.string.end.js
+223	224	text.pug	args.mixin.pug	punctuation.separator.comma.js
+224	225	text.pug	args.mixin.pug
+225	231	text.pug	args.mixin.pug	variable.other.readwrite.js
+231	232	text.pug	args.mixin.pug
+233	238	text.pug	comment.unbuffered.block.pug
+238	284	text.pug	comment.unbuffered.block.pug
+285	287	text.pug
+287	291	text.pug	meta.control.flow.pug.each	storage.type.function.pug
+291	292	text.pug	meta.control.flow.pug.each
+292	305	text.pug	meta.control.flow.pug.each	variable.other.pug.each-var
+305	306	text.pug	meta.control.flow.pug.each	js.embedded.control.flow.pug
+306	308	text.pug	meta.control.flow.pug.each	js.embedded.control.flow.pug	keyword.operator.expression.in.js
+308	309	text.pug	meta.control.flow.pug.each	js.embedded.control.flow.pug
+309	316	text.pug	meta.control.flow.pug.each	js.embedded.control.flow.pug	variable.other.readwrite.js
+317	321	text.pug
+321	322	text.pug	meta.tag.other	entity.name.tag.pug
+322	327	text.pug	meta.selector.css	entity.other.attribute-name.class.css.pug
+327	328	text.pug
+328	330	text.pug	string.interpolated.pug
+330	337	text.pug	string.interpolated.pug	variable.other.readwrite.js
+337	338	text.pug	string.interpolated.pug
+338	342	text.pug
+342	344	text.pug	string.interpolated.pug
+344	348	text.pug	string.interpolated.pug	variable.other.readwrite.js
+348	349	text.pug	string.interpolated.pug
+349	354	text.pug
+355	357	text.pug
+357	361	text.pug	meta.control.flow.pug	storage.type.function.pug
+362	366	text.pug
+366	367	text.pug	meta.tag.other	entity.name.tag.pug
+367	379	text.pug
+379	381	text.pug	inline.pug	entity.name.function.pug
+381	387	text.pug	inline.pug	tag.inline.pug	meta.tag.other	entity.name.tag.pug
+387	393	text.pug	inline.pug
+393	394	text.pug	inline.pug	entity.name.function.pug
+394	395	text.pug

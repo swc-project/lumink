@@ -1,0 +1,9 @@
+kind = "limitation"
+reason = "The query captures the alias twice as a variable at identical offsets. The scanner emits one alias capture."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "-132 560..566 variable",
+  "-179 672..684 variable",
+]

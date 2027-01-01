@@ -1,0 +1,14 @@
+kind = "improvement"
+reason = "Recognize the full @@ROWCOUNT global in the IF condition and highlight the conditional PRINT statement skipped by the SQL query."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+67 339..341 keyword",
+  "+68 342..352 variable",
+  "+70 355..356 string",
+  "+71 355..356 number",
+  "+72 357..362 keyword",
+  "+73 363..377 string",
+  "-76 342..344 operator",
+]

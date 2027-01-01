@@ -1,0 +1,17 @@
+{%- liquid
+  # The threshold and the cart subtotal are both in cents.
+  assign threshold = settings.free_shipping_cents | default: 5000
+  assign total = cart.items_subtotal_price
+  assign remaining = threshold | minus: total
+-%}
+{% if cart.requires_shipping %}
+  {% style %}
+    progress { accent-color: {{ settings.accent }}; }
+  {% endstyle %}
+  {% if remaining > 0 %}
+    <p>Spend {{ remaining | money }} more for free shipping.</p>
+    <progress aria-label="Free shipping" max="{{ threshold }}" value="{{ total }}"></progress>
+  {% else %}
+    <p>✓ Your order ships free.</p>
+  {% endif %}
+{% endif %}

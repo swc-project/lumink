@@ -1,0 +1,137 @@
+# {"rootScope":"source.objcpp","source":{"sha256":"aa68d49ce6cd42b4128c47804c729a5f6bf0abcffda059c7d52a44316b94c5f9","byteLength":475}}
+0	1	source.objcpp	meta.preprocessor.include.objcpp	keyword.control.directive.import.objcpp	punctuation.definition.directive.objcpp
+1	7	source.objcpp	meta.preprocessor.include.objcpp	keyword.control.directive.import.objcpp
+7	8	source.objcpp	meta.preprocessor.include.objcpp
+8	9	source.objcpp	meta.preprocessor.include.objcpp	string.quoted.other.lt-gt.include.objcpp	punctuation.definition.string.begin.objcpp
+9	32	source.objcpp	meta.preprocessor.include.objcpp	string.quoted.other.lt-gt.include.objcpp
+32	33	source.objcpp	meta.preprocessor.include.objcpp	string.quoted.other.lt-gt.include.objcpp	punctuation.definition.string.end.objcpp
+34	35	source.objcpp	meta.preprocessor.include.objcpp	keyword.control.directive.include.objcpp	punctuation.definition.directive.objcpp
+35	42	source.objcpp	meta.preprocessor.include.objcpp	keyword.control.directive.include.objcpp
+42	43	source.objcpp	meta.preprocessor.include.objcpp
+43	44	source.objcpp	meta.preprocessor.include.objcpp	string.quoted.other.lt-gt.include.objcpp	punctuation.definition.string.begin.objcpp
+44	49	source.objcpp	meta.preprocessor.include.objcpp	string.quoted.other.lt-gt.include.objcpp
+49	50	source.objcpp	meta.preprocessor.include.objcpp	string.quoted.other.lt-gt.include.objcpp	punctuation.definition.string.end.objcpp
+51	52	source.objcpp	meta.preprocessor.include.objcpp	keyword.control.directive.include.objcpp	punctuation.definition.directive.objcpp
+52	59	source.objcpp	meta.preprocessor.include.objcpp	keyword.control.directive.include.objcpp
+59	60	source.objcpp	meta.preprocessor.include.objcpp
+60	61	source.objcpp	meta.preprocessor.include.objcpp	string.quoted.other.lt-gt.include.objcpp	punctuation.definition.string.begin.objcpp
+61	67	source.objcpp	meta.preprocessor.include.objcpp	string.quoted.other.lt-gt.include.objcpp
+67	68	source.objcpp	meta.preprocessor.include.objcpp	string.quoted.other.lt-gt.include.objcpp	punctuation.definition.string.end.objcpp
+70	72	source.objcpp	comment.line.double-slash.objcpp	punctuation.definition.comment.objcpp
+72	120	source.objcpp	comment.line.double-slash.objcpp
+121	131	source.objcpp	support.class.cocoa.objcpp
+131	132	source.objcpp
+132	133	source.objcpp	keyword.operator.objcpp
+133	146	source.objcpp	meta.function.objcpp	meta.function.definition.parameters.objcpp	entity.name.function.objcpp
+146	147	source.objcpp	meta.function.objcpp	meta.function.definition.parameters.objcpp	punctuation.section.parameters.begin.bracket.round.objcpp
+147	152	source.objcpp	meta.function.objcpp	meta.function.definition.parameters.objcpp	storage.modifier.objcpp
+152	153	source.objcpp	meta.function.objcpp	meta.function.definition.parameters.objcpp
+153	156	source.objcpp	meta.function.objcpp	meta.function.definition.parameters.objcpp	punctuation.separator.namespace.access.objcpp	entity.scope.name.objcpp
+156	158	source.objcpp	meta.function.objcpp	meta.function.definition.parameters.objcpp	punctuation.separator.namespace.access.objcpp	punctuation.separator.namespace.access.objcpp
+158	164	source.objcpp	meta.function.objcpp	meta.function.definition.parameters.objcpp
+164	165	source.objcpp	meta.function.objcpp	meta.function.definition.parameters.objcpp	keyword.operator.comparison.objcpp
+165	170	source.objcpp	meta.function.objcpp	meta.function.definition.parameters.objcpp	storage.type.built-in.primitive.objcpp
+170	171	source.objcpp	meta.function.objcpp	meta.function.definition.parameters.objcpp	keyword.operator.comparison.objcpp
+171	172	source.objcpp	meta.function.objcpp	meta.function.definition.parameters.objcpp	keyword.operator.objcpp
+172	173	source.objcpp	meta.function.objcpp	meta.function.definition.parameters.objcpp
+173	180	source.objcpp	meta.function.objcpp	meta.function.definition.parameters.objcpp	variable.parameter.probably.objcpp
+180	181	source.objcpp	meta.function.objcpp	meta.function.definition.parameters.objcpp	punctuation.separator.delimiter.objcpp
+181	182	source.objcpp	meta.function.objcpp	meta.function.definition.parameters.objcpp
+182	187	source.objcpp	meta.function.objcpp	meta.function.definition.parameters.objcpp	storage.type.built-in.primitive.objcpp
+187	188	source.objcpp	meta.function.objcpp	meta.function.definition.parameters.objcpp
+188	193	source.objcpp	meta.function.objcpp	meta.function.definition.parameters.objcpp	variable.parameter.probably.objcpp
+193	194	source.objcpp	meta.function.objcpp	meta.function.definition.parameters.objcpp	punctuation.section.parameters.end.bracket.round.objcpp
+194	195	source.objcpp
+195	196	source.objcpp	meta.block.objcpp	punctuation.section.block.begin.bracket.curly.objcpp
+197	201	source.objcpp	meta.block.objcpp
+201	218	source.objcpp	meta.block.objcpp	support.class.cocoa.objcpp
+218	219	source.objcpp	meta.block.objcpp
+219	220	source.objcpp	meta.block.objcpp	keyword.operator.objcpp
+220	225	source.objcpp	meta.block.objcpp
+225	226	source.objcpp	meta.block.objcpp	keyword.operator.assignment.objcpp
+226	227	source.objcpp	meta.block.objcpp
+227	228	source.objcpp	meta.block.objcpp	meta.bracket.square.access.objcpp	punctuation.definition.begin.bracket.square.objcpp
+228	245	source.objcpp	meta.block.objcpp	meta.bracket.square.access.objcpp	support.class.cocoa.objcpp
+245	254	source.objcpp	meta.block.objcpp	meta.bracket.square.access.objcpp
+254	255	source.objcpp	meta.block.objcpp	meta.bracket.square.access.objcpp	punctuation.definition.end.bracket.square.objcpp
+255	256	source.objcpp	meta.block.objcpp	punctuation.terminator.statement.objcpp
+257	272	source.objcpp	meta.block.objcpp
+272	273	source.objcpp	meta.block.objcpp	keyword.operator.assignment.objcpp
+273	274	source.objcpp	meta.block.objcpp
+274	275	source.objcpp	meta.block.objcpp	meta.bracket.square.access.objcpp	punctuation.definition.begin.bracket.square.objcpp
+275	280	source.objcpp	meta.block.objcpp	meta.bracket.square.access.objcpp
+280	281	source.objcpp	meta.block.objcpp	meta.bracket.square.access.objcpp	punctuation.definition.end.bracket.square.objcpp
+281	282	source.objcpp	meta.block.objcpp	meta.parens.block.objcpp	punctuation.section.parens.begin.bracket.round.objcpp
+282	287	source.objcpp	meta.block.objcpp	meta.parens.block.objcpp	storage.type.built-in.primitive.objcpp
+287	289	source.objcpp	meta.block.objcpp	meta.parens.block.objcpp
+289	290	source.objcpp	meta.block.objcpp	meta.parens.block.objcpp	punctuation.section.parens.end.bracket.round.objcpp
+290	291	source.objcpp	meta.block.objcpp
+291	292	source.objcpp	meta.block.objcpp	punctuation.section.block.begin.bracket.curly.objcpp
+292	293	source.objcpp	meta.block.objcpp
+293	299	source.objcpp	meta.block.objcpp	keyword.control.objcpp
+299	300	source.objcpp	meta.block.objcpp
+300	308	source.objcpp	meta.block.objcpp	meta.function-call.objcpp	entity.name.function.objcpp
+308	309	source.objcpp	meta.block.objcpp	meta.function-call.objcpp	punctuation.section.arguments.begin.bracket.round.objcpp
+309	310	source.objcpp	meta.block.objcpp	meta.function-call.objcpp
+310	311	source.objcpp	meta.block.objcpp	meta.function-call.objcpp	punctuation.section.arguments.end.bracket.round.objcpp
+311	312	source.objcpp	meta.block.objcpp
+312	314	source.objcpp	meta.block.objcpp	keyword.operator.comparison.objcpp
+314	320	source.objcpp	meta.block.objcpp
+320	321	source.objcpp	meta.block.objcpp	punctuation.terminator.statement.objcpp
+321	322	source.objcpp	meta.block.objcpp
+322	323	source.objcpp	meta.block.objcpp	punctuation.section.block.end.bracket.curly.objcpp
+323	324	source.objcpp	meta.block.objcpp	punctuation.terminator.statement.objcpp
+326	330	source.objcpp	meta.block.objcpp
+330	333	source.objcpp	meta.block.objcpp	keyword.control.objcpp
+333	334	source.objcpp	meta.block.objcpp
+334	335	source.objcpp	meta.block.objcpp	meta.parens.block.objcpp	punctuation.section.parens.begin.bracket.round.objcpp
+335	338	source.objcpp	meta.block.objcpp	meta.parens.block.objcpp	punctuation.separator.namespace.access.objcpp	entity.scope.name.objcpp
+338	340	source.objcpp	meta.block.objcpp	meta.parens.block.objcpp	punctuation.separator.namespace.access.objcpp	punctuation.separator.namespace.access.objcpp
+340	346	source.objcpp	meta.block.objcpp	meta.parens.block.objcpp	storage.type.built-in.objcpp
+346	349	source.objcpp	meta.block.objcpp	meta.parens.block.objcpp
+349	350	source.objcpp	meta.block.objcpp	meta.parens.block.objcpp	keyword.operator.assignment.objcpp
+350	351	source.objcpp	meta.block.objcpp	meta.parens.block.objcpp
+351	352	source.objcpp	meta.block.objcpp	meta.parens.block.objcpp	constant.numeric.decimal.objcpp
+352	353	source.objcpp	meta.block.objcpp	meta.parens.block.objcpp	punctuation.terminator.statement.objcpp
+353	356	source.objcpp	meta.block.objcpp	meta.parens.block.objcpp
+356	357	source.objcpp	meta.block.objcpp	meta.parens.block.objcpp	keyword.operator.comparison.objcpp
+357	358	source.objcpp	meta.block.objcpp	meta.parens.block.objcpp
+358	365	source.objcpp	meta.block.objcpp	meta.parens.block.objcpp	variable.other.object.access.objcpp
+365	366	source.objcpp	meta.block.objcpp	meta.parens.block.objcpp	punctuation.separator.dot-access.objcpp
+366	370	source.objcpp	meta.block.objcpp	meta.parens.block.objcpp	entity.name.function.member.objcpp
+370	371	source.objcpp	meta.block.objcpp	meta.parens.block.objcpp	punctuation.section.arguments.begin.bracket.round.function.member.objcpp
+371	372	source.objcpp	meta.block.objcpp	meta.parens.block.objcpp	punctuation.section.arguments.end.bracket.round.function.member.objcpp
+372	373	source.objcpp	meta.block.objcpp	meta.parens.block.objcpp	punctuation.terminator.statement.objcpp
+373	374	source.objcpp	meta.block.objcpp	meta.parens.block.objcpp
+374	376	source.objcpp	meta.block.objcpp	meta.parens.block.objcpp	keyword.operator.increment.objcpp
+376	377	source.objcpp	meta.block.objcpp	meta.parens.block.objcpp
+377	378	source.objcpp	meta.block.objcpp	meta.parens.block.objcpp	punctuation.section.parens.end.bracket.round.objcpp
+378	379	source.objcpp	meta.block.objcpp
+379	380	source.objcpp	meta.block.objcpp	punctuation.section.block.begin.bracket.curly.objcpp
+381	389	source.objcpp	meta.block.objcpp
+389	391	source.objcpp	meta.block.objcpp	keyword.control.objcpp
+391	392	source.objcpp	meta.block.objcpp
+392	393	source.objcpp	meta.block.objcpp	meta.parens.block.objcpp	punctuation.section.parens.begin.bracket.round.objcpp
+393	398	source.objcpp	meta.block.objcpp	meta.parens.block.objcpp	meta.function-call.objcpp	entity.name.function.objcpp
+398	399	source.objcpp	meta.block.objcpp	meta.parens.block.objcpp	meta.function-call.objcpp	punctuation.section.arguments.begin.bracket.round.objcpp
+399	406	source.objcpp	meta.block.objcpp	meta.parens.block.objcpp	meta.function-call.objcpp	meta.bracket.square.access.objcpp	variable.object.objcpp
+406	407	source.objcpp	meta.block.objcpp	meta.parens.block.objcpp	meta.function-call.objcpp	meta.bracket.square.access.objcpp	punctuation.definition.begin.bracket.square.objcpp
+407	408	source.objcpp	meta.block.objcpp	meta.parens.block.objcpp	meta.function-call.objcpp	meta.bracket.square.access.objcpp
+408	409	source.objcpp	meta.block.objcpp	meta.parens.block.objcpp	meta.function-call.objcpp	meta.bracket.square.access.objcpp	punctuation.definition.end.bracket.square.objcpp
+409	410	source.objcpp	meta.block.objcpp	meta.parens.block.objcpp	meta.function-call.objcpp	punctuation.section.arguments.end.bracket.round.objcpp
+410	411	source.objcpp	meta.block.objcpp	meta.parens.block.objcpp	punctuation.section.parens.end.bracket.round.objcpp
+412	424	source.objcpp	meta.block.objcpp
+424	425	source.objcpp	meta.block.objcpp	meta.bracket.square.access.objcpp	punctuation.definition.begin.bracket.square.objcpp
+425	440	source.objcpp	meta.block.objcpp	meta.bracket.square.access.objcpp
+440	441	source.objcpp	meta.block.objcpp	meta.bracket.square.access.objcpp	punctuation.definition.end.bracket.square.objcpp
+441	442	source.objcpp	meta.block.objcpp	punctuation.terminator.statement.objcpp
+443	447	source.objcpp	meta.block.objcpp
+447	448	source.objcpp	meta.block.objcpp	punctuation.section.block.end.bracket.curly.objcpp
+449	453	source.objcpp	meta.block.objcpp
+453	459	source.objcpp	meta.block.objcpp	keyword.control.objcpp
+459	460	source.objcpp	meta.block.objcpp
+460	461	source.objcpp	meta.block.objcpp	meta.bracket.square.access.objcpp	punctuation.definition.begin.bracket.square.objcpp
+461	470	source.objcpp	meta.block.objcpp	meta.bracket.square.access.objcpp
+470	471	source.objcpp	meta.block.objcpp	meta.bracket.square.access.objcpp	punctuation.definition.end.bracket.square.objcpp
+471	472	source.objcpp	meta.block.objcpp	punctuation.terminator.statement.objcpp
+473	474	source.objcpp	meta.block.objcpp	punctuation.section.block.end.bracket.curly.objcpp

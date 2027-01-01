@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Highlight the local variable introduced by the Ruby assignment on a control line."
+
+[[cases]]
+input = "overview.slim"
+changes = [
+  "94..99 text.slim meta.embedded.slim meta.line.ruby.slim meta.embedded.slim meta.string.ruby source.ruby.embedded.slim entity.other.slim.ruby-line -> text.slim meta.embedded.slim meta.line.ruby.slim meta.embedded.slim meta.string.ruby source.ruby.embedded.slim entity.other.slim.ruby-line variable.ruby",
+]

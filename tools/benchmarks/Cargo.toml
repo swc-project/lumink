@@ -8,7 +8,7 @@ publish = false
 [features]
 # Run every pipeline test with `cargo test`.
 default = ["all-languages"]
-all-languages = ["dart", "go", "graphql", "lua", "php", "python", "rust", "toml", "typescript", "yaml"]
+all-languages = ["dart", "go", "graphql", "lua", "php", "python", "rust", "scanners", "toml", "typescript", "yaml"]
 # Build all CodSpeed targets.
 codspeed = ["all-languages"]
 profile = ["dep:gungraun", "all-languages"]
@@ -19,6 +19,7 @@ lua = ["dep:lumink-language-lua"]
 go = ["dep:lumink-language-go"]
 toml = ["dep:lumink-language-toml"]
 rust = ["dep:lumink-language-rust"]
+scanners = ["dep:lumink-scanners"]
 php = ["dep:lumink-language-php"]
 graphql = ["dep:lumink-language-graphql"]
 yaml = ["dep:lumink-language-yaml"]
@@ -36,6 +37,7 @@ ignored = [
   "lumink-language-toml",
   "lumink-language-typescript",
   "lumink-language-yaml",
+  "lumink-scanners",
 ]
 
 [dependencies]
@@ -50,13 +52,16 @@ lumink-language-rust = { workspace = true, optional = true }
 lumink-language-php = { workspace = true, optional = true }
 lumink-language-graphql = { workspace = true, optional = true }
 lumink-language-yaml = { workspace = true, optional = true }
+lumink-scanners = { workspace = true, features = ["all"], optional = true }
 
 [dev-dependencies]
+lumink-test-support.workspace = true
 criterion.workspace = true
 lumink-core.workspace = true
 lumink-themes.workspace = true
 lumink-language-json.workspace = true
 lumink-language-markdown.workspace = true
+serde_json.workspace = true
 
 [[bench]]
 name = "wall_time"
@@ -118,6 +123,12 @@ required-features = ["codspeed"]
 [[bench]]
 name = "rust"
 path = "benches/codspeed/rust.rs"
+harness = false
+required-features = ["codspeed"]
+
+[[bench]]
+name = "scanners"
+path = "benches/codspeed/scanners.rs"
 harness = false
 required-features = ["codspeed"]
 

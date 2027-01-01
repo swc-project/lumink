@@ -1,0 +1,95 @@
+# {"rootScope":"source.makefile","source":{"sha256":"0a2548dfff91ae82529500101c15f822a417275675e5d202eddf1cefe15ad76d","byteLength":401}}
+0	6	source.makefile	variable.other.makefile
+6	7	source.makefile
+7	9	source.makefile	punctuation.separator.key-value.makefile
+9	16	source.makefile
+17	24	source.makefile	variable.other.makefile
+24	25	source.makefile
+25	27	source.makefile	punctuation.separator.key-value.makefile
+27	28	source.makefile
+28	30	source.makefile	string.interpolated.makefile	punctuation.definition.variable.makefile
+30	38	source.makefile	string.interpolated.makefile	meta.scope.function-call.makefile	support.function.wildcard.makefile
+38	39	source.makefile	string.interpolated.makefile	meta.scope.function-call.makefile
+39	42	source.makefile	string.interpolated.makefile	meta.scope.function-call.makefile
+42	43	source.makefile	string.interpolated.makefile	meta.scope.function-call.makefile	constant.other.placeholder.makefile
+43	46	source.makefile	string.interpolated.makefile	meta.scope.function-call.makefile
+46	47	source.makefile	string.interpolated.makefile	punctuation.definition.variable.makefile
+48	56	source.makefile	variable.other.makefile
+56	57	source.makefile
+57	59	source.makefile	punctuation.separator.key-value.makefile
+59	60	source.makefile
+60	62	source.makefile	string.interpolated.makefile	punctuation.definition.variable.makefile
+62	70	source.makefile	string.interpolated.makefile	meta.scope.function-call.makefile	support.function.patsubst.makefile
+70	71	source.makefile	string.interpolated.makefile	meta.scope.function-call.makefile
+71	74	source.makefile	string.interpolated.makefile	meta.scope.function-call.makefile
+74	75	source.makefile	string.interpolated.makefile	meta.scope.function-call.makefile	constant.other.placeholder.makefile
+75	78	source.makefile	string.interpolated.makefile	meta.scope.function-call.makefile
+78	79	source.makefile	string.interpolated.makefile	meta.scope.function-call.makefile	punctuation.separator.delimeter.comma.makefile
+79	86	source.makefile	string.interpolated.makefile	meta.scope.function-call.makefile
+86	87	source.makefile	string.interpolated.makefile	meta.scope.function-call.makefile	constant.other.placeholder.makefile
+87	108	source.makefile	string.interpolated.makefile	meta.scope.function-call.makefile
+108	109	source.makefile	string.interpolated.makefile	meta.scope.function-call.makefile	punctuation.separator.delimeter.comma.makefile
+109	111	source.makefile	string.interpolated.makefile	meta.scope.function-call.makefile	string.interpolated.makefile	punctuation.definition.variable.makefile
+111	118	source.makefile	string.interpolated.makefile	meta.scope.function-call.makefile	string.interpolated.makefile	variable.other.makefile
+118	119	source.makefile	string.interpolated.makefile	meta.scope.function-call.makefile	string.interpolated.makefile	punctuation.definition.variable.makefile
+119	120	source.makefile	string.interpolated.makefile	punctuation.definition.variable.makefile
+122	126	source.makefile	meta.scope.conditional.makefile	keyword.control.ifeq.makefile
+126	128	source.makefile	meta.scope.conditional.makefile	meta.scope.condition.makefile
+128	130	source.makefile	meta.scope.conditional.makefile	meta.scope.condition.makefile	string.interpolated.makefile	punctuation.definition.variable.makefile
+130	136	source.makefile	meta.scope.conditional.makefile	meta.scope.condition.makefile	string.interpolated.makefile	variable.other.makefile
+136	137	source.makefile	meta.scope.conditional.makefile	meta.scope.condition.makefile	string.interpolated.makefile	punctuation.definition.variable.makefile
+137	138	source.makefile	meta.scope.conditional.makefile	meta.scope.condition.makefile	punctuation.separator.delimeter.comma.makefile
+138	140	source.makefile	meta.scope.conditional.makefile	meta.scope.condition.makefile
+141	146	source.makefile	meta.scope.conditional.makefile	variable.other.makefile
+146	147	source.makefile	meta.scope.conditional.makefile
+147	149	source.makefile	meta.scope.conditional.makefile	punctuation.separator.key-value.makefile
+149	157	source.makefile	meta.scope.conditional.makefile
+158	163	source.makefile	meta.scope.conditional.makefile	keyword.control.endif.makefile
+165	171	source.makefile	meta.scope.target.makefile	support.function.target.PHONY.makefile
+171	172	source.makefile	meta.scope.target.makefile	punctuation.separator.key-value.makefile
+172	185	source.makefile	meta.scope.target.makefile	meta.scope.prerequisites.makefile
+186	198	source.makefile	meta.scope.target.makefile	entity.name.function.target.makefile
+198	199	source.makefile	meta.scope.target.makefile	punctuation.separator.key-value.makefile
+199	200	source.makefile	meta.scope.target.makefile	meta.scope.prerequisites.makefile
+200	202	source.makefile	meta.scope.target.makefile	meta.scope.prerequisites.makefile	string.interpolated.makefile	punctuation.definition.variable.makefile
+202	210	source.makefile	meta.scope.target.makefile	meta.scope.prerequisites.makefile	string.interpolated.makefile	variable.other.makefile
+210	211	source.makefile	meta.scope.target.makefile	meta.scope.prerequisites.makefile	string.interpolated.makefile	punctuation.definition.variable.makefile
+213	214	source.makefile	comment.line.number-sign.makefile	punctuation.definition.comment.makefile
+214	269	source.makefile	comment.line.number-sign.makefile
+270	277	source.makefile	meta.scope.target.makefile	entity.name.function.target.makefile
+277	278	source.makefile	meta.scope.target.makefile	entity.name.function.target.makefile	constant.other.placeholder.makefile
+278	299	source.makefile	meta.scope.target.makefile	entity.name.function.target.makefile
+299	300	source.makefile	meta.scope.target.makefile	punctuation.separator.key-value.makefile
+300	304	source.makefile	meta.scope.target.makefile	meta.scope.prerequisites.makefile
+304	305	source.makefile	meta.scope.target.makefile	meta.scope.prerequisites.makefile	constant.other.placeholder.makefile
+305	308	source.makefile	meta.scope.target.makefile	meta.scope.prerequisites.makefile
+309	310	source.makefile	meta.scope.recipe.makefile
+310	311	source.makefile	meta.scope.recipe.makefile	keyword.control.@.makefile
+311	321	source.makefile	meta.scope.recipe.makefile
+321	323	source.makefile	meta.scope.recipe.makefile	string.interpolated.makefile	punctuation.definition.variable.makefile
+323	325	source.makefile	meta.scope.recipe.makefile	string.interpolated.makefile	variable.other.makefile
+325	326	source.makefile	meta.scope.recipe.makefile	string.interpolated.makefile	punctuation.definition.variable.makefile
+326	327	source.makefile	meta.scope.recipe.makefile
+328	329	source.makefile	meta.scope.recipe.makefile
+329	330	source.makefile	meta.scope.recipe.makefile	keyword.control.@.makefile
+330	335	source.makefile	meta.scope.recipe.makefile
+335	337	source.makefile	meta.scope.recipe.makefile	variable.language.makefile
+337	344	source.makefile	meta.scope.recipe.makefile
+344	345	source.makefile	meta.scope.recipe.makefile	constant.character.escape.continuation.makefile
+346	347	source.makefile	meta.scope.recipe.makefile
+347	349	source.makefile	meta.scope.recipe.makefile	string.interpolated.makefile	punctuation.definition.variable.makefile
+349	355	source.makefile	meta.scope.recipe.makefile	string.interpolated.makefile	variable.other.makefile
+355	356	source.makefile	meta.scope.recipe.makefile	string.interpolated.makefile	punctuation.definition.variable.makefile
+356	357	source.makefile	meta.scope.recipe.makefile
+357	359	source.makefile	meta.scope.recipe.makefile	string.interpolated.makefile	punctuation.definition.variable.makefile
+359	364	source.makefile	meta.scope.recipe.makefile	string.interpolated.makefile	variable.other.makefile
+364	365	source.makefile	meta.scope.recipe.makefile	string.interpolated.makefile	punctuation.definition.variable.makefile
+365	370	source.makefile	meta.scope.recipe.makefile
+370	372	source.makefile	meta.scope.recipe.makefile	variable.language.makefile
+372	378	source.makefile	meta.scope.recipe.makefile
+378	380	source.makefile	meta.scope.recipe.makefile	variable.language.makefile
+380	389	source.makefile	meta.scope.recipe.makefile
+389	391	source.makefile	meta.scope.recipe.makefile	variable.language.makefile
+391	397	source.makefile	meta.scope.recipe.makefile
+397	399	source.makefile	meta.scope.recipe.makefile	variable.language.makefile
+399	400	source.makefile	meta.scope.recipe.makefile

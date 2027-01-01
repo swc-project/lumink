@@ -1,0 +1,195 @@
+# {"rootScope":"source.svelte","source":{"sha256":"9d69b323b8a20c343c489c8969d6d3aac440fb16ed07db6229030ca624b88eea","byteLength":480}}
+0	1	source.svelte	meta.script.svelte	meta.tag.start.svelte	punctuation.definition.tag.begin.svelte
+1	7	source.svelte	meta.script.svelte	meta.tag.start.svelte	entity.name.tag.svelte
+7	8	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.tag.start.svelte
+8	12	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.tag.start.svelte	meta.attribute.lang.svelte	entity.other.attribute-name.svelte
+12	13	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.tag.start.svelte	meta.attribute.lang.svelte	punctuation.separator.key-value.svelte
+13	14	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.tag.start.svelte	meta.attribute.lang.svelte	string.quoted.svelte	punctuation.definition.string.begin.svelte
+14	16	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.tag.start.svelte	meta.attribute.lang.svelte	string.quoted.svelte
+16	17	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.tag.start.svelte	meta.attribute.lang.svelte	string.quoted.svelte	punctuation.definition.string.end.svelte
+17	18	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.tag.start.svelte	punctuation.definition.tag.end.svelte
+19	21	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts
+21	26	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	meta.var.expr.ts	storage.type.ts
+26	27	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	meta.var.expr.ts
+27	29	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.definition.variable.ts	variable.other.constant.ts
+29	30	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts
+30	31	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	meta.var.expr.ts	keyword.operator.assignment.ts
+31	32	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	meta.var.expr.ts
+32	35	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	meta.var.expr.ts	constant.numeric.decimal.ts
+35	36	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	meta.var.expr.ts
+36	37	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	meta.var.expr.ts	keyword.operator.arithmetic.ts
+37	38	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	meta.var.expr.ts
+38	39	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	meta.var.expr.ts	constant.numeric.decimal.ts
+39	40	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	punctuation.terminator.statement.ts
+41	43	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts
+43	48	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	meta.var.expr.ts	storage.type.ts
+48	49	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	meta.var.expr.ts
+49	55	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.definition.variable.ts	variable.other.constant.ts
+55	56	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts
+56	57	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	meta.var.expr.ts	keyword.operator.assignment.ts
+57	58	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	meta.var.expr.ts	meta.array.literal.ts
+58	59	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	meta.var.expr.ts	meta.array.literal.ts	meta.brace.square.ts
+59	61	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	meta.var.expr.ts	meta.array.literal.ts	variable.other.readwrite.ts
+61	62	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	meta.var.expr.ts	meta.array.literal.ts	punctuation.separator.comma.ts
+62	63	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	meta.var.expr.ts	meta.array.literal.ts
+63	65	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	meta.var.expr.ts	meta.array.literal.ts	constant.numeric.decimal.ts
+65	66	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	meta.var.expr.ts	meta.array.literal.ts	punctuation.separator.comma.ts
+66	67	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	meta.var.expr.ts	meta.array.literal.ts
+67	69	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	meta.var.expr.ts	meta.array.literal.ts	constant.numeric.decimal.ts
+69	70	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	meta.var.expr.ts	meta.array.literal.ts	meta.brace.square.ts
+70	71	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	punctuation.terminator.statement.ts
+72	74	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts
+74	77	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	meta.var.expr.ts	storage.type.ts
+77	78	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	meta.var.expr.ts
+78	81	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts	meta.definition.variable.ts	variable.other.readwrite.ts
+81	82	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	meta.var.expr.ts	meta.var-single-variable.expr.ts
+82	83	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	meta.var.expr.ts	keyword.operator.assignment.ts
+83	84	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	meta.var.expr.ts
+84	85	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	meta.var.expr.ts	punctuation.definition.variable.svelte
+85	90	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	meta.var.expr.ts	meta.function-call.ts	entity.name.function.ts
+90	91	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	meta.var.expr.ts	meta.brace.round.ts
+91	93	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	meta.var.expr.ts	constant.numeric.decimal.ts
+93	94	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	meta.var.expr.ts	meta.brace.round.ts
+94	95	source.svelte	meta.script.svelte	meta.lang.ts.svelte	meta.embedded.block.svelte	source.ts	punctuation.terminator.statement.ts
+96	98	source.svelte	meta.script.svelte	meta.tag.end.svelte	punctuation.definition.tag.begin.svelte
+98	104	source.svelte	meta.script.svelte	meta.tag.end.svelte	entity.name.tag.svelte
+104	105	source.svelte	meta.script.svelte	meta.tag.end.svelte	punctuation.definition.tag.end.svelte
+107	108	source.svelte	meta.scope.tag.fieldset.svelte	meta.tag.start.svelte	punctuation.definition.tag.begin.svelte
+108	116	source.svelte	meta.scope.tag.fieldset.svelte	meta.tag.start.svelte	entity.name.tag.svelte
+116	117	source.svelte	meta.scope.tag.fieldset.svelte	meta.tag.start.svelte	punctuation.definition.tag.end.svelte
+118	120	source.svelte	text.svelte
+120	121	source.svelte	meta.scope.tag.legend.svelte	meta.tag.start.svelte	punctuation.definition.tag.begin.svelte
+121	127	source.svelte	meta.scope.tag.legend.svelte	meta.tag.start.svelte	entity.name.tag.svelte
+127	128	source.svelte	meta.scope.tag.legend.svelte	meta.tag.start.svelte	punctuation.definition.tag.end.svelte
+128	143	source.svelte	text.svelte
+143	145	source.svelte	meta.scope.tag.legend.svelte	meta.tag.end.svelte	punctuation.definition.tag.begin.svelte
+145	151	source.svelte	meta.scope.tag.legend.svelte	meta.tag.end.svelte	entity.name.tag.svelte
+151	152	source.svelte	meta.scope.tag.legend.svelte	meta.tag.end.svelte	punctuation.definition.tag.end.svelte
+153	155	source.svelte	text.svelte
+155	156	source.svelte	meta.special.each.svelte	meta.special.start.svelte	punctuation.definition.block.begin.svelte
+156	157	source.svelte	meta.special.each.svelte	meta.special.start.svelte	punctuation.definition.keyword.svelte
+157	161	source.svelte	meta.special.each.svelte	meta.special.start.svelte	keyword.control.svelte
+161	162	source.svelte	meta.special.each.svelte	meta.special.start.svelte
+162	168	source.svelte	meta.special.each.svelte	meta.special.start.svelte	meta.embedded.expression.svelte	source.ts	variable.other.readwrite.ts
+168	169	source.svelte	meta.special.each.svelte	meta.special.start.svelte
+169	171	source.svelte	meta.special.each.svelte	meta.special.start.svelte	keyword.control.as.svelte
+171	172	source.svelte	meta.special.each.svelte	meta.special.start.svelte	meta.embedded.expression.svelte	source.ts
+172	177	source.svelte	meta.special.each.svelte	meta.special.start.svelte	meta.embedded.expression.svelte	source.ts	variable.other.readwrite.ts
+177	178	source.svelte	meta.special.each.svelte	meta.special.start.svelte	meta.embedded.expression.svelte	source.ts
+178	179	source.svelte	meta.special.each.svelte	meta.special.start.svelte	meta.brace.round.svelte
+179	184	source.svelte	meta.special.each.svelte	meta.special.start.svelte	meta.embedded.expression.svelte	source.ts	variable.other.readwrite.ts
+184	185	source.svelte	meta.special.each.svelte	meta.special.start.svelte	meta.brace.round.svelte
+185	186	source.svelte	meta.special.each.svelte	meta.special.start.svelte	punctuation.definition.block.end.svelte
+187	191	source.svelte	text.svelte
+191	192	source.svelte	meta.scope.tag.label.svelte	meta.tag.start.svelte	punctuation.definition.tag.begin.svelte
+192	197	source.svelte	meta.scope.tag.label.svelte	meta.tag.start.svelte	entity.name.tag.svelte
+197	198	source.svelte	meta.scope.tag.label.svelte	meta.tag.start.svelte
+198	203	source.svelte	meta.scope.tag.label.svelte	meta.tag.start.svelte	meta.directive.class.svelte	entity.other.attribute-name.svelte
+203	204	source.svelte	meta.scope.tag.label.svelte	meta.tag.start.svelte	meta.directive.class.svelte	punctuation.definition.keyword.svelte
+204	212	source.svelte	meta.scope.tag.label.svelte	meta.tag.start.svelte	meta.directive.class.svelte	entity.other.attribute-name.class.svelte
+212	213	source.svelte	meta.scope.tag.label.svelte	meta.tag.start.svelte	meta.directive.class.svelte	punctuation.separator.key-value.svelte
+213	214	source.svelte	meta.scope.tag.label.svelte	meta.tag.start.svelte	meta.directive.class.svelte	punctuation.section.embedded.begin.svelte
+214	217	source.svelte	meta.scope.tag.label.svelte	meta.tag.start.svelte	meta.directive.class.svelte	meta.embedded.expression.svelte	source.ts	variable.other.readwrite.ts
+217	218	source.svelte	meta.scope.tag.label.svelte	meta.tag.start.svelte	meta.directive.class.svelte	meta.embedded.expression.svelte	source.ts
+218	221	source.svelte	meta.scope.tag.label.svelte	meta.tag.start.svelte	meta.directive.class.svelte	meta.embedded.expression.svelte	source.ts	keyword.operator.comparison.ts
+221	222	source.svelte	meta.scope.tag.label.svelte	meta.tag.start.svelte	meta.directive.class.svelte	meta.embedded.expression.svelte	source.ts
+222	227	source.svelte	meta.scope.tag.label.svelte	meta.tag.start.svelte	meta.directive.class.svelte	meta.embedded.expression.svelte	source.ts	variable.other.readwrite.ts
+227	228	source.svelte	meta.scope.tag.label.svelte	meta.tag.start.svelte	meta.directive.class.svelte	punctuation.section.embedded.end.svelte
+228	229	source.svelte	meta.scope.tag.label.svelte	meta.tag.start.svelte	punctuation.definition.tag.end.svelte
+230	236	source.svelte	text.svelte
+236	237	source.svelte	meta.tag.void.svelte	punctuation.definition.tag.begin.svelte
+237	242	source.svelte	meta.tag.void.svelte	entity.name.tag.svelte
+242	243	source.svelte	meta.tag.void.svelte
+243	247	source.svelte	meta.tag.void.svelte	meta.attribute.type.svelte	entity.other.attribute-name.svelte
+247	248	source.svelte	meta.tag.void.svelte	meta.attribute.type.svelte	punctuation.separator.key-value.svelte
+248	249	source.svelte	meta.tag.void.svelte	meta.attribute.type.svelte	string.quoted.svelte	punctuation.definition.string.begin.svelte
+249	254	source.svelte	meta.tag.void.svelte	meta.attribute.type.svelte	string.quoted.svelte
+254	255	source.svelte	meta.tag.void.svelte	meta.attribute.type.svelte	string.quoted.svelte	punctuation.definition.string.end.svelte
+255	256	source.svelte	meta.tag.void.svelte
+256	260	source.svelte	meta.tag.void.svelte	meta.directive.bind.svelte	keyword.control.svelte
+260	261	source.svelte	meta.tag.void.svelte	meta.directive.bind.svelte	punctuation.definition.keyword.svelte
+261	266	source.svelte	meta.tag.void.svelte	meta.directive.bind.svelte	entity.name.type.svelte
+266	267	source.svelte	meta.tag.void.svelte	meta.directive.bind.svelte	punctuation.separator.key-value.svelte
+267	268	source.svelte	meta.tag.void.svelte	meta.directive.bind.svelte	punctuation.section.embedded.begin.svelte
+268	271	source.svelte	meta.tag.void.svelte	meta.directive.bind.svelte	meta.embedded.expression.svelte	source.ts	variable.other.readwrite.ts
+271	272	source.svelte	meta.tag.void.svelte	meta.directive.bind.svelte	punctuation.section.embedded.end.svelte
+272	273	source.svelte	meta.tag.void.svelte
+273	278	source.svelte	meta.tag.void.svelte	meta.attribute.value.svelte	entity.other.attribute-name.svelte
+278	279	source.svelte	meta.tag.void.svelte	meta.attribute.value.svelte	punctuation.separator.key-value.svelte
+279	280	source.svelte	meta.tag.void.svelte	meta.attribute.value.svelte	punctuation.section.embedded.begin.svelte
+280	285	source.svelte	meta.tag.void.svelte	meta.attribute.value.svelte	meta.embedded.expression.svelte	source.ts	variable.other.readwrite.ts
+285	286	source.svelte	meta.tag.void.svelte	meta.attribute.value.svelte	punctuation.section.embedded.end.svelte
+286	287	source.svelte	meta.tag.void.svelte
+287	289	source.svelte	meta.tag.void.svelte	punctuation.definition.tag.begin.svelte
+290	296	source.svelte	text.svelte
+296	297	source.svelte	punctuation.section.embedded.begin.svelte
+297	302	source.svelte	meta.embedded.expression.svelte	source.ts	variable.other.readwrite.ts
+302	303	source.svelte	meta.embedded.expression.svelte	source.ts
+303	306	source.svelte	meta.embedded.expression.svelte	source.ts	keyword.operator.comparison.ts
+306	307	source.svelte	meta.embedded.expression.svelte	source.ts
+307	309	source.svelte	meta.embedded.expression.svelte	source.ts	variable.other.readwrite.ts
+309	310	source.svelte	meta.embedded.expression.svelte	source.ts
+310	311	source.svelte	meta.embedded.expression.svelte	source.ts	keyword.operator.ternary.ts
+311	312	source.svelte	meta.embedded.expression.svelte	source.ts
+312	313	source.svelte	meta.embedded.expression.svelte	source.ts	string.quoted.single.ts	punctuation.definition.string.begin.ts
+313	318	source.svelte	meta.embedded.expression.svelte	source.ts	string.quoted.single.ts
+318	319	source.svelte	meta.embedded.expression.svelte	source.ts	string.quoted.single.ts	punctuation.definition.string.end.ts
+319	320	source.svelte	meta.embedded.expression.svelte	source.ts
+320	321	source.svelte	meta.embedded.expression.svelte	source.ts	keyword.operator.ternary.ts
+321	322	source.svelte	meta.embedded.expression.svelte	source.ts
+322	327	source.svelte	meta.embedded.expression.svelte	source.ts	variable.other.readwrite.ts
+327	328	source.svelte	punctuation.section.embedded.end.svelte
+328	332	source.svelte	text.svelte
+333	337	source.svelte	text.svelte
+337	339	source.svelte	meta.scope.tag.label.svelte	meta.tag.end.svelte	punctuation.definition.tag.begin.svelte
+339	344	source.svelte	meta.scope.tag.label.svelte	meta.tag.end.svelte	entity.name.tag.svelte
+344	345	source.svelte	meta.scope.tag.label.svelte	meta.tag.end.svelte	punctuation.definition.tag.end.svelte
+346	348	source.svelte	text.svelte
+348	349	source.svelte	meta.special.each.svelte	meta.special.end.svelte	punctuation.definition.block.begin.svelte
+349	350	source.svelte	meta.special.each.svelte	meta.special.end.svelte	punctuation.definition.keyword.svelte
+350	354	source.svelte	meta.special.each.svelte	meta.special.end.svelte	keyword.control.svelte
+354	355	source.svelte	meta.special.each.svelte	meta.special.end.svelte	punctuation.definition.block.end.svelte
+356	358	source.svelte	meta.scope.tag.fieldset.svelte	meta.tag.end.svelte	punctuation.definition.tag.begin.svelte
+358	366	source.svelte	meta.scope.tag.fieldset.svelte	meta.tag.end.svelte	entity.name.tag.svelte
+366	367	source.svelte	meta.scope.tag.fieldset.svelte	meta.tag.end.svelte	punctuation.definition.tag.end.svelte
+369	370	source.svelte	meta.special.if.svelte	meta.special.start.svelte	punctuation.definition.block.begin.svelte
+370	371	source.svelte	meta.special.if.svelte	meta.special.start.svelte	punctuation.definition.keyword.svelte
+371	373	source.svelte	meta.special.if.svelte	meta.special.start.svelte	keyword.control.conditional.svelte
+373	374	source.svelte	meta.special.if.svelte	meta.special.start.svelte	meta.embedded.expression.svelte	source.ts
+374	377	source.svelte	meta.special.if.svelte	meta.special.start.svelte	meta.embedded.expression.svelte	source.ts	variable.other.readwrite.ts
+377	378	source.svelte	meta.special.if.svelte	meta.special.start.svelte	meta.embedded.expression.svelte	source.ts
+378	381	source.svelte	meta.special.if.svelte	meta.special.start.svelte	meta.embedded.expression.svelte	source.ts	keyword.operator.comparison.ts
+381	382	source.svelte	meta.special.if.svelte	meta.special.start.svelte	meta.embedded.expression.svelte	source.ts
+382	384	source.svelte	meta.special.if.svelte	meta.special.start.svelte	meta.embedded.expression.svelte	source.ts	constant.numeric.decimal.ts
+384	385	source.svelte	meta.special.if.svelte	meta.special.start.svelte	punctuation.definition.block.end.svelte
+386	388	source.svelte	text.svelte
+388	389	source.svelte	meta.scope.tag.p.svelte	meta.tag.start.svelte	punctuation.definition.tag.begin.svelte
+389	390	source.svelte	meta.scope.tag.p.svelte	meta.tag.start.svelte	entity.name.tag.svelte
+390	391	source.svelte	meta.scope.tag.p.svelte	meta.tag.start.svelte	punctuation.definition.tag.end.svelte
+391	416	source.svelte	text.svelte
+416	418	source.svelte	meta.scope.tag.p.svelte	meta.tag.end.svelte	punctuation.definition.tag.begin.svelte
+418	419	source.svelte	meta.scope.tag.p.svelte	meta.tag.end.svelte	entity.name.tag.svelte
+419	420	source.svelte	meta.scope.tag.p.svelte	meta.tag.end.svelte	punctuation.definition.tag.end.svelte
+421	422	source.svelte	meta.special.if.svelte	meta.special.end.svelte	punctuation.definition.block.begin.svelte
+422	423	source.svelte	meta.special.if.svelte	meta.special.end.svelte	punctuation.definition.keyword.svelte
+423	425	source.svelte	meta.special.if.svelte	meta.special.end.svelte	keyword.control.conditional.svelte
+425	426	source.svelte	meta.special.if.svelte	meta.special.end.svelte	punctuation.definition.block.end.svelte
+428	429	source.svelte	meta.style.svelte	meta.tag.start.svelte	punctuation.definition.tag.begin.svelte
+429	434	source.svelte	meta.style.svelte	meta.tag.start.svelte	entity.name.tag.svelte
+434	435	source.svelte	meta.style.svelte	meta.tag.start.svelte	punctuation.definition.tag.end.svelte
+436	438	source.svelte	meta.style.svelte	meta.embedded.block.svelte	source.css
+438	439	source.svelte	meta.style.svelte	meta.embedded.block.svelte	source.css	meta.selector.css	entity.other.attribute-name.class.css	punctuation.definition.entity.css
+439	447	source.svelte	meta.style.svelte	meta.embedded.block.svelte	source.css	meta.selector.css	entity.other.attribute-name.class.css
+447	448	source.svelte	meta.style.svelte	meta.embedded.block.svelte	source.css
+448	449	source.svelte	meta.style.svelte	meta.embedded.block.svelte	source.css	meta.property-list.css	punctuation.section.property-list.begin.bracket.curly.css
+449	450	source.svelte	meta.style.svelte	meta.embedded.block.svelte	source.css	meta.property-list.css
+450	461	source.svelte	meta.style.svelte	meta.embedded.block.svelte	source.css	meta.property-list.css	meta.property-name.css	support.type.property-name.css
+461	462	source.svelte	meta.style.svelte	meta.embedded.block.svelte	source.css	meta.property-list.css	punctuation.separator.key-value.css
+462	463	source.svelte	meta.style.svelte	meta.embedded.block.svelte	source.css	meta.property-list.css
+463	467	source.svelte	meta.style.svelte	meta.embedded.block.svelte	source.css	meta.property-list.css	meta.property-value.css	support.constant.property-value.css
+467	468	source.svelte	meta.style.svelte	meta.embedded.block.svelte	source.css	meta.property-list.css	punctuation.terminator.rule.css
+468	469	source.svelte	meta.style.svelte	meta.embedded.block.svelte	source.css	meta.property-list.css
+469	470	source.svelte	meta.style.svelte	meta.embedded.block.svelte	source.css	meta.property-list.css	punctuation.section.property-list.end.bracket.curly.css
+471	473	source.svelte	meta.style.svelte	meta.tag.end.svelte	punctuation.definition.tag.begin.svelte
+473	478	source.svelte	meta.style.svelte	meta.tag.end.svelte	entity.name.tag.svelte
+478	479	source.svelte	meta.style.svelte	meta.tag.end.svelte	punctuation.definition.tag.end.svelte

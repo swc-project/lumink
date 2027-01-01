@@ -1,0 +1,13 @@
+kind = "improvement"
+reason = "The SQL parser skips both VARIANT paths during recovery. Highlight the colon as a path separator and each JSON key as a field."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+29 225..226 punctuation.delimiter",
+  "+30 226..231 variable",
+  "+31 226..231 property",
+  "+42 264..265 punctuation.delimiter",
+  "+43 265..269 variable",
+  "+44 265..269 property",
+]

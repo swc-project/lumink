@@ -1,0 +1,151 @@
+# {"rootScope":"source.apex","source":{"sha256":"e93280a9ed0e40db8f5e247c8169d77e1809d5462ddad0c7f861f5df00f9ad5d","byteLength":567}}
+0	6	source.apex	storage.modifier.apex
+6	7	source.apex
+7	19	source.apex	sharing.modifier.apex
+19	20	source.apex
+20	25	source.apex	keyword.other.class.apex
+25	26	source.apex
+26	37	source.apex	entity.name.type.class.apex
+37	38	source.apex
+38	39	source.apex	punctuation.curlybrace.open.apex
+40	44	source.apex
+44	56	source.apex	storage.type.annotation.apex
+57	61	source.apex
+61	67	source.apex	storage.modifier.apex
+67	68	source.apex
+68	74	source.apex	storage.modifier.apex
+74	75	source.apex
+75	82	source.apex	keyword.type.apex
+82	83	source.apex
+83	91	source.apex	entity.name.function.apex
+91	92	source.apex	punctuation.parenthesis.open.apex
+92	94	source.apex	keyword.type.apex
+94	95	source.apex
+95	102	source.apex	entity.name.variable.parameter.apex
+102	103	source.apex	punctuation.parenthesis.close.apex
+103	104	source.apex
+104	105	source.apex	punctuation.curlybrace.open.apex
+106	114	source.apex
+114	118	source.apex	keyword.type.apex
+118	119	source.apex
+119	124	source.apex	entity.name.variable.local.apex
+124	125	source.apex
+125	126	source.apex	keyword.operator.assignment.apex
+126	127	source.apex
+127	131	source.apex	variable.other.object.apex
+131	132	source.apex	punctuation.accessor.apex
+132	137	source.apex	entity.name.function.apex
+137	138	source.apex	punctuation.parenthesis.open.apex
+138	139	source.apex	punctuation.parenthesis.close.apex
+139	140	source.apex	punctuation.terminator.statement.apex
+141	149	source.apex	punctuation.whitespace.comment.leading.apex
+149	151	source.apex	comment.line.double-slash.apex	punctuation.definition.comment.apex
+151	188	source.apex	comment.line.double-slash.apex
+189	197	source.apex
+197	201	source.apex	storage.type.apex
+201	202	source.apex	punctuation.definition.typeparameters.begin.apex
+202	206	source.apex	storage.type.apex
+206	207	source.apex	punctuation.definition.typeparameters.end.apex
+207	208	source.apex
+208	215	source.apex	entity.name.variable.local.apex
+215	216	source.apex
+216	217	source.apex	keyword.operator.assignment.apex
+217	218	source.apex
+218	219	source.apex	punctuation.squarebracket.open.apex
+220	232	source.apex
+232	238	source.apex	keyword.operator.query.select.apex
+238	239	source.apex
+239	241	source.apex	keyword.query.field.apex
+241	242	source.apex	punctuation.separator.comma.apex
+242	243	source.apex
+243	255	source.apex	keyword.query.field.apex
+255	256	source.apex
+256	260	source.apex	keyword.operator.query.from.apex
+260	261	source.apex
+261	265	source.apex	storage.type.apex
+266	278	source.apex
+278	283	source.apex	keyword.operator.query.where.apex
+283	284	source.apex
+284	291	source.apex	keyword.query.field.apex
+291	292	source.apex
+292	293	source.apex	keyword.operator.assignment.apex
+293	294	source.apex
+294	295	source.apex	keyword.operator.conditional.colon.apex
+295	302	source.apex	entity.name.variable.local.apex
+302	303	source.apex
+303	306	source.apex	keyword.operator.query.apex
+306	307	source.apex
+307	315	source.apex	keyword.query.field.apex
+315	316	source.apex
+316	317	source.apex	keyword.operator.assignment.apex
+317	318	source.apex
+318	323	source.apex	constant.language.boolean.false.apex
+323	324	source.apex
+324	327	source.apex	keyword.operator.query.apex
+327	328	source.apex
+328	340	source.apex	keyword.query.field.apex
+340	341	source.apex
+341	342	source.apex	keyword.operator.relational.apex
+342	343	source.apex
+343	344	source.apex	keyword.operator.conditional.colon.apex
+344	349	source.apex	entity.name.variable.local.apex
+350	362	source.apex
+362	370	source.apex	keyword.operator.query.orderby.apex
+370	371	source.apex
+371	383	source.apex	keyword.query.field.apex
+383	384	source.apex
+384	387	source.apex	keyword.operator.query.ascending.apex
+387	388	source.apex
+388	393	source.apex	keyword.operator.query.apex
+393	394	source.apex
+394	397	source.apex	constant.numeric.decimal.apex
+398	406	source.apex
+406	407	source.apex	punctuation.squarebracket.close.apex
+407	408	source.apex	punctuation.terminator.statement.apex
+410	418	source.apex
+418	421	source.apex	keyword.control.loop.for.apex
+421	422	source.apex
+422	423	source.apex	punctuation.parenthesis.open.apex
+423	427	source.apex	storage.type.apex
+427	428	source.apex
+428	431	source.apex	entity.name.variable.local.apex
+431	432	source.apex
+432	433	source.apex	keyword.operator.iterator.colon.apex
+433	434	source.apex
+434	441	source.apex	variable.other.readwrite.apex
+441	442	source.apex	punctuation.parenthesis.close.apex
+442	443	source.apex
+443	444	source.apex	punctuation.curlybrace.open.apex
+445	457	source.apex
+457	460	source.apex	variable.other.object.apex
+460	461	source.apex	punctuation.accessor.apex
+461	473	source.apex	variable.other.object.property.apex
+473	474	source.apex
+474	475	source.apex	keyword.operator.assignment.apex
+475	476	source.apex
+476	481	source.apex	variable.other.object.apex
+481	482	source.apex	punctuation.accessor.apex
+482	489	source.apex	entity.name.function.apex
+489	490	source.apex	punctuation.parenthesis.open.apex
+490	491	source.apex	constant.numeric.decimal.apex
+491	492	source.apex	punctuation.parenthesis.close.apex
+492	493	source.apex	punctuation.terminator.statement.apex
+494	502	source.apex
+502	503	source.apex	punctuation.curlybrace.close.apex
+504	512	source.apex
+512	518	source.apex	support.function.apex
+518	519	source.apex
+519	526	source.apex	entity.name.variable.local.apex
+526	527	source.apex	punctuation.terminator.statement.apex
+528	536	source.apex
+536	542	source.apex	keyword.control.flow.return.apex
+542	543	source.apex
+543	550	source.apex	variable.other.object.apex
+550	551	source.apex	punctuation.accessor.apex
+551	555	source.apex	entity.name.function.apex
+555	556	source.apex	punctuation.parenthesis.open.apex
+556	557	source.apex	punctuation.parenthesis.close.apex
+557	558	source.apex	punctuation.terminator.statement.apex
+559	563	source.apex
+563	564	source.apex	punctuation.curlybrace.close.apex
+565	566	source.apex	punctuation.curlybrace.close.apex

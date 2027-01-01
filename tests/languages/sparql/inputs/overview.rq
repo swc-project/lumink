@@ -1,0 +1,18 @@
+PREFIX tape: <https://archive.example/ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+# Rank restored reels by playing time for the French catalog.
+SELECT ?reel ?title (SUM(?seconds) AS ?duration)
+WHERE {
+  ?reel a tape:Reel ;
+        tape:restored true ;
+        tape:title ?title ;
+        tape:recorded ?day ;
+        tape:track/tape:seconds ?seconds .
+  FILTER NOT EXISTS { ?reel <https://archive.example/withdrawnBy> ?request }
+  FILTER (LANG(?title) = "fr" && ?day < "1990-01-01T00:00:00Z"^^xsd:dateTime)
+}
+GROUP BY ?reel ?title
+HAVING (SUM(?seconds) >= 60)
+ORDER BY DESC(?duration)
+LIMIT 10

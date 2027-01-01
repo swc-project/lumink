@@ -1,0 +1,13 @@
+kind = "improvement"
+reason = "End each property at the last letter of the key so the colon keeps its own delimiter color."
+
+[[cases]]
+input = "overview.twig"
+changes = [
+  "+10 70..71 property",
+  "+14 76..77 property",
+  "+6 62..63 property",
+  "-10 70..72 property",
+  "-14 76..78 property",
+  "-6 62..64 property",
+]

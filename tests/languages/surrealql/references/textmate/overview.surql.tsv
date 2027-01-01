@@ -1,0 +1,166 @@
+# {"rootScope":"source.surrealql","source":{"sha256":"bbb5574cfa40255008545b20c36a1802298492b90df0e24db8fc78056b81c73b","byteLength":512}}
+0	2	source.surrealql	comment.line.double-dash
+2	45	source.surrealql	comment.line.double-dash
+46	52	source.surrealql	keyword.control	keyword.control.surrealql
+52	53	source.surrealql
+53	58	source.surrealql	keyword.control	keyword.control.surrealql
+58	59	source.surrealql
+59	66	source.surrealql	variable.other.surrealql
+66	67	source.surrealql
+67	71	source.surrealql	meta.type.annotation.surrealql	keyword.control.surrealql
+71	72	source.surrealql	meta.type.annotation.surrealql
+72	80	source.surrealql	meta.type.annotation.surrealql	entity.name.type.surrealql
+80	81	source.surrealql	meta.type.annotation.surrealql
+81	83	source.surrealql	keyword.control	keyword.control.surrealql
+83	84	source.surrealql
+84	90	source.surrealql	variable.other.surrealql
+90	91	source.surrealql
+91	94	source.surrealql	keyword.control	keyword.control.surrealql
+94	95	source.surrealql
+95	99	source.surrealql	variable.other.surrealql
+99	100	source.surrealql
+101	107	source.surrealql	keyword.control	keyword.control.surrealql
+107	108	source.surrealql
+108	113	source.surrealql	keyword.control	keyword.control.surrealql
+113	114	source.surrealql
+114	117	source.surrealql	variable.other.surrealql
+117	118	source.surrealql
+118	120	source.surrealql	keyword.control	keyword.control.surrealql
+120	121	source.surrealql
+121	126	source.surrealql	keyword.control	keyword.control.surrealql
+126	127	source.surrealql
+127	134	source.surrealql	variable.other.surrealql
+134	135	source.surrealql
+135	139	source.surrealql	meta.type.annotation.surrealql	keyword.control.surrealql
+139	140	source.surrealql	meta.type.annotation.surrealql
+140	148	source.surrealql	meta.type.annotation.surrealql	entity.name.type.surrealql
+148	149	source.surrealql	meta.type.annotation.surrealql
+149	156	source.surrealql	keyword.control	keyword.control.surrealql
+156	157	source.surrealql
+157	166	source.surrealql	support.function
+166	167	source.surrealql	meta.function.arguments
+167	168	source.surrealql	meta.function.arguments
+168	169	source.surrealql
+169	170	source.surrealql	keyword.operator.add.surrealql
+170	171	source.surrealql
+171	173	source.surrealql	constant.other
+173	174	source.surrealql
+176	179	source.surrealql	keyword.control	keyword.control.surrealql
+179	180	source.surrealql
+180	189	source.surrealql	variable.name
+189	190	source.surrealql
+190	191	source.surrealql	keyword.operator.is.surrealql
+191	192	source.surrealql
+192	198	source.surrealql	entity.name.class
+198	199	source.surrealql
+199	201	source.surrealql	entity.name.class
+201	202	source.surrealql
+203	209	source.surrealql	keyword.control	keyword.control.surrealql
+209	210	source.surrealql
+210	219	source.surrealql	variable.name
+219	220	source.surrealql
+220	223	source.surrealql	keyword.control	keyword.control.surrealql
+223	224	source.surrealql
+224	228	source.surrealql	variable.other.surrealql
+228	229	source.surrealql
+229	230	source.surrealql	keyword.operator.is.surrealql
+230	231	source.surrealql
+231	232	source.surrealql	string.quoted.double
+232	237	source.surrealql	string.quoted.double
+237	238	source.surrealql	string.quoted.double
+238	239	source.surrealql
+240	246	source.surrealql	keyword.control	keyword.control.surrealql
+246	247	source.surrealql
+247	251	source.surrealql	entity.name.class
+251	253	source.surrealql
+253	254	source.surrealql	string.quoted.double
+254	260	source.surrealql	string.quoted.double
+260	261	source.surrealql	string.quoted.double
+261	262	source.surrealql	punctuation.separator.array
+262	263	source.surrealql
+263	264	source.surrealql	constant.numeric.int
+264	265	source.surrealql
+265	266	source.surrealql
+266	273	source.surrealql	keyword.control	keyword.control.surrealql
+273	274	source.surrealql
+274	275	source.surrealql	surrealql.block
+276	280	source.surrealql	surrealql.block
+280	285	source.surrealql	surrealql.block	meta.object-literal.key
+285	287	source.surrealql	surrealql.block
+287	288	source.surrealql	surrealql.block	string.quoted.double
+288	303	source.surrealql	surrealql.block	string.quoted.double
+303	304	source.surrealql	surrealql.block	string.quoted.double
+304	305	source.surrealql	surrealql.block
+306	310	source.surrealql	surrealql.block
+310	315	source.surrealql	surrealql.block	meta.object-literal.key
+315	317	source.surrealql	surrealql.block
+317	318	source.surrealql	surrealql.block
+318	319	source.surrealql	surrealql.block	string.quoted.double
+319	325	source.surrealql	surrealql.block	string.quoted.double
+325	326	source.surrealql	surrealql.block	string.quoted.double
+326	327	source.surrealql	surrealql.block	punctuation.separator.array
+327	328	source.surrealql	surrealql.block
+328	329	source.surrealql	surrealql.block	string.quoted.double
+329	340	source.surrealql	surrealql.block	string.quoted.double
+340	341	source.surrealql	surrealql.block	string.quoted.double
+341	342	source.surrealql	surrealql.block
+343	344	source.surrealql	surrealql.block
+344	345	source.surrealql
+346	352	source.surrealql	keyword.control	keyword.control.surrealql
+352	353	source.surrealql
+353	362	source.surrealql	variable.name
+362	364	source.surrealql	keyword.operator.arrow.surrealql
+364	371	source.surrealql	variable.other.surrealql
+371	373	source.surrealql	keyword.operator.arrow.surrealql
+373	377	source.surrealql	entity.name.class
+377	379	source.surrealql
+379	380	source.surrealql	string.quoted.double
+380	386	source.surrealql	string.quoted.double
+386	387	source.surrealql	string.quoted.double
+387	388	source.surrealql	punctuation.separator.array
+388	389	source.surrealql
+389	390	source.surrealql	constant.numeric.int
+390	391	source.surrealql
+391	392	source.surrealql
+394	397	source.surrealql	keyword.control	keyword.control.surrealql
+397	398	source.surrealql
+398	405	source.surrealql	variable.name
+405	406	source.surrealql
+406	407	source.surrealql	keyword.operator.is.surrealql
+407	408	source.surrealql
+408	417	source.surrealql	support.function
+417	418	source.surrealql	meta.function.arguments
+418	419	source.surrealql	meta.function.arguments
+419	420	source.surrealql
+420	421	source.surrealql	keyword.operator.add.surrealql
+421	422	source.surrealql
+422	424	source.surrealql	constant.other
+424	425	source.surrealql
+426	432	source.surrealql	keyword.control	keyword.control.surrealql
+432	433	source.surrealql
+433	437	source.surrealql	variable.other.surrealql
+437	439	source.surrealql
+439	441	source.surrealql	keyword.operator.arrow.surrealql
+441	442	source.surrealql
+442	449	source.surrealql	variable.other.surrealql
+449	450	source.surrealql
+450	455	source.surrealql	keyword.control	keyword.control.surrealql
+455	456	source.surrealql
+456	459	source.surrealql	variable.other.surrealql
+459	460	source.surrealql
+460	461	source.surrealql	keyword.operator.less.surrealql
+461	462	source.surrealql
+462	469	source.surrealql	variable.name
+469	470	source.surrealql
+470	472	source.surrealql	keyword.operator.arrow.surrealql
+472	476	source.surrealql	variable.other.surrealql
+476	477	source.surrealql
+477	482	source.surrealql	variable.other.property.surrealql
+482	483	source.surrealql
+483	485	source.surrealql	keyword.control	keyword.control.surrealql
+485	486	source.surrealql
+486	495	source.surrealql	variable.other.surrealql
+496	500	source.surrealql	keyword.control	keyword.control.surrealql
+500	501	source.surrealql
+501	510	source.surrealql	variable.name
+510	511	source.surrealql

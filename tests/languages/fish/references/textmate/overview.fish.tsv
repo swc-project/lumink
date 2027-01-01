@@ -1,0 +1,91 @@
+# {"rootScope":"source.fish","source":{"sha256":"ffd6056b992b810aa62096da6952d842916645d13b4c2252810cd9a45c75486e","byteLength":369}}
+0	1	source.fish	comment.line.number-sign.fish	punctuation.definition.comment.fish
+1	55	source.fish	comment.line.number-sign.fish
+56	64	source.fish	keyword.control.fish
+64	77	source.fish
+77	78	source.fish
+78	94	source.fish	source.option.fish
+94	99	source.fish
+100	104	source.fish
+104	108	source.fish	support.function.command.fish
+108	109	source.fish
+109	111	source.fish	source.option.fish
+111	112	source.fish
+112	113	source.fish	string.quoted.double.fish	punctuation.definition.string.begin.fish
+113	114	source.fish	string.quoted.double.fish	variable.other.normal.fish	punctuation.definition.variable.fish
+114	118	source.fish	string.quoted.double.fish	variable.other.normal.fish
+118	119	source.fish	string.quoted.double.fish	punctuation.definition.string.end.fish
+119	121	source.fish
+121	123	source.fish	keyword.control.fish
+123	135	source.fish
+136	140	source.fish
+140	143	source.fish	keyword.control.fish
+143	150	source.fish
+150	152	source.fish	keyword.control.fish
+152	153	source.fish
+153	154	source.fish	keyword.operator.glob.fish
+154	164	source.fish
+165	173	source.fish
+173	176	source.fish	support.function.command.fish
+176	177	source.fish
+177	179	source.fish	source.option.fish
+179	186	source.fish
+186	187	source.fish	meta.embedded.subshell.fish	punctuation.definition.subshell.begin.fish
+187	191	source.fish	meta.embedded.subshell.fish	support.function.command.fish
+191	209	source.fish	meta.embedded.subshell.fish
+209	210	source.fish	meta.embedded.subshell.fish	string.quoted.double.fish	punctuation.definition.string.begin.fish
+210	211	source.fish	meta.embedded.subshell.fish	string.quoted.double.fish
+211	212	source.fish	meta.embedded.subshell.fish	string.quoted.double.fish	variable.other.normal.fish	punctuation.definition.variable.fish
+212	216	source.fish	meta.embedded.subshell.fish	string.quoted.double.fish	variable.other.normal.fish
+216	220	source.fish	meta.embedded.subshell.fish	string.quoted.double.fish
+220	221	source.fish	meta.embedded.subshell.fish	string.quoted.double.fish	punctuation.definition.string.end.fish
+221	222	source.fish	meta.embedded.subshell.fish
+222	223	source.fish	meta.embedded.subshell.fish	string.quoted.double.fish	punctuation.definition.string.begin.fish
+223	224	source.fish	meta.embedded.subshell.fish	string.quoted.double.fish	variable.other.normal.fish	punctuation.definition.variable.fish
+224	229	source.fish	meta.embedded.subshell.fish	string.quoted.double.fish	variable.other.normal.fish
+229	230	source.fish	meta.embedded.subshell.fish	string.quoted.double.fish	punctuation.definition.string.end.fish
+230	231	source.fish	meta.embedded.subshell.fish	punctuation.definition.subshell.end.fish
+232	240	source.fish
+240	242	source.fish	keyword.control.fish
+242	243	source.fish
+243	246	source.fish	keyword.control.fish
+246	251	source.fish
+251	252	source.fish
+252	254	source.fish	source.option.fish
+254	255	source.fish
+255	256	source.fish	string.quoted.double.fish	punctuation.definition.string.begin.fish
+256	257	source.fish	string.quoted.double.fish	variable.other.normal.fish	punctuation.definition.variable.fish
+257	262	source.fish	string.quoted.double.fish	variable.other.normal.fish
+262	263	source.fish	string.quoted.double.fish	punctuation.definition.string.end.fish
+264	276	source.fish
+276	282	source.fish	support.function.command.fish
+282	283	source.fish
+283	284	source.fish	string.quoted.single.fish	punctuation.definition.string.begin.fish
+284	295	source.fish	string.quoted.single.fish
+295	296	source.fish	string.quoted.single.fish	punctuation.definition.string.end.fish
+296	297	source.fish
+297	298	source.fish	string.quoted.double.fish	punctuation.definition.string.begin.fish
+298	299	source.fish	string.quoted.double.fish	variable.other.normal.fish	punctuation.definition.variable.fish
+299	304	source.fish	string.quoted.double.fish	variable.other.normal.fish
+304	305	source.fish	string.quoted.double.fish	punctuation.definition.string.end.fish
+305	306	source.fish
+306	307	source.fish	string.quoted.double.fish	punctuation.definition.string.begin.fish
+307	308	source.fish	string.quoted.double.fish	variable.other.normal.fish	punctuation.definition.variable.fish
+308	313	source.fish	string.quoted.double.fish	variable.other.normal.fish
+313	314	source.fish	string.quoted.double.fish	punctuation.definition.string.end.fish
+315	323	source.fish
+323	326	source.fish	keyword.control.fish
+327	331	source.fish
+331	334	source.fish	keyword.control.fish
+335	338	source.fish	keyword.control.fish
+340	352	source.fish	support.function.command.fish
+352	353	source.fish
+353	354	source.fish	variable.language.fish	punctuation.definition.variable.fish
+354	358	source.fish	variable.language.fish	variable.language.fish
+358	359	source.fish	variable.language.fish	meta.embedded.slice.fish	variable.interpolation.fish	punctuation.definition.slice.begin.fish
+359	360	source.fish	variable.language.fish	meta.embedded.slice.fish	variable.interpolation.fish
+360	361	source.fish	variable.language.fish	meta.embedded.slice.fish	variable.interpolation.fish	punctuation.definition.slice.end.fish
+361	362	source.fish
+362	363	source.fish	keyword.operator.pipe.fish
+363	364	source.fish
+364	368	source.fish	support.function.command.fish

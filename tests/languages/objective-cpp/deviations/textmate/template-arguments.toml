@@ -1,0 +1,10 @@
+kind = "improvement"
+reason = "Group float as the template argument of vector. The grammar reads the angle brackets as comparisons."
+
+[[cases]]
+input = "overview.mm"
+changes = [
+  "164..165 source.objcpp meta.function.objcpp meta.function.definition.parameters.objcpp keyword.operator.comparison.objcpp -> source.objcpp meta.function.objcpp meta.function.definition.parameters.objcpp meta.template.call.objcpp punctuation.section.angle-brackets.begin.template.call.objcpp",
+  "165..170 source.objcpp meta.function.objcpp meta.function.definition.parameters.objcpp storage.type.built-in.primitive.objcpp -> source.objcpp meta.function.objcpp meta.function.definition.parameters.objcpp meta.template.call.objcpp storage.type.built-in.primitive.objcpp",
+  "170..171 source.objcpp meta.function.objcpp meta.function.definition.parameters.objcpp keyword.operator.comparison.objcpp -> source.objcpp meta.function.objcpp meta.function.definition.parameters.objcpp meta.template.call.objcpp punctuation.section.angle-brackets.end.template.call.objcpp",
+]

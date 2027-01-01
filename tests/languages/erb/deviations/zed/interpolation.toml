@@ -1,0 +1,18 @@
+kind = "improvement"
+reason = "Expose the two Ruby interpolations inside the caption string, including the instance variable and method in the second expression."
+
+[[cases]]
+input = "overview.erb"
+changes = [
+  "+46 227..257 string",
+  "+47 228..235 embedded",
+  "+48 228..230 punctuation.special",
+  "+49 230..234 variable",
+  "+50 234..235 punctuation.special",
+  "+51 243..256 embedded",
+  "+52 243..245 punctuation.special",
+  "+53 245..251 variable.special.instance",
+  "+54 251..252 punctuation.delimiter",
+  "+55 252..255 function.method",
+  "+56 255..256 punctuation.special",
+]

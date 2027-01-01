@@ -1,0 +1,11 @@
+kind = "improvement"
+reason = "Give unquoted words the constant capture so themes can distinguish them from quoted strings."
+
+[[cases]]
+input = "overview.env"
+changes = [
+  "+4 70..80 constant",
+  "+7 86..95 constant",
+  "-4 70..80 string",
+  "-7 86..95 string",
+]

@@ -1,0 +1,11 @@
+kind = "improvement"
+reason = "Limit the attribute name to disabled. The question mark in ?= controls whether templ emits the attribute."
+
+[[cases]]
+input = "overview.templ"
+changes = [
+  "+75 307..315 tag.attribute",
+  "+76 307..315 attribute",
+  "-87 307..316 tag.attribute",
+  "-88 307..316 attribute",
+]

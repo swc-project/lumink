@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Include the negation in the operator scope so both parts of !in receive the same style."
+
+[[cases]]
+input = "overview.kql"
+changes = [
+  "417..418 source.kusto -> source.kusto keyword.operator.kusto",
+]

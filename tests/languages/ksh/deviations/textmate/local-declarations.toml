@@ -1,0 +1,16 @@
+kind = "improvement"
+reason = "KornShell uses nameref and integer to declare local variables. Separate each declaration keyword from its target."
+
+[[cases]]
+input = "overview.ksh"
+changes = [
+  "125..132 source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.statement.command.shell meta.statement.command.name.shell entity.name.function.call.shell entity.name.command.shell -> source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.expression.assignment.modified.shell storage.modifier.typeset.shell",
+  "132..133 source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.statement.command.shell meta.argument.shell -> source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.expression.assignment.modified.shell",
+  "133..137 source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.unquoted.argument.shell -> source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.expression.assignment.modified.shell variable.other.assignment.shell",
+  "137..138 source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.unquoted.argument.shell -> source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.expression.assignment.modified.shell keyword.operator.assignment.shell",
+  "138..139 source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.statement.command.shell meta.argument.shell punctuation.definition.variable.shell variable.parameter.positional.shell -> source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.expression.assignment.modified.shell punctuation.definition.variable.shell variable.parameter.positional.shell",
+  "139..140 source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.statement.command.shell meta.argument.shell variable.parameter.positional.shell -> source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.expression.assignment.modified.shell variable.parameter.positional.shell",
+  "145..152 source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.statement.command.shell meta.statement.command.name.shell entity.name.function.call.shell entity.name.command.shell -> source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.expression.assignment.modified.shell storage.modifier.typeset.shell",
+  "152..153 source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.statement.command.shell meta.argument.shell -> source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.expression.assignment.modified.shell",
+  "153..159 source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.unquoted.argument.shell -> source.shell meta.function.shell meta.function.body.shell meta.statement.shell meta.expression.assignment.modified.shell variable.other.assignment.shell",
+]

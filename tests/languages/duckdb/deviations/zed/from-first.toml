@@ -1,0 +1,10 @@
+kind = "improvement"
+reason = "DuckDB allows FROM before SELECT. Preserve the clause and its source table when the shared grammar skips them."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+49 187..191 keyword",
+  "+50 192..198 variable",
+  "+51 192..198 type",
+]

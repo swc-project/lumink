@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Two adjacent apostrophes encode one apostrophe inside the Unicode title. Highlight the pair as an escape within the same string."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "172..173 source.sql string.quoted.single.sql punctuation.definition.string.end.sql -> source.sql string.quoted.single.sql constant.character.escape.sql",
+  "173..174 source.sql string.quoted.single.sql punctuation.definition.string.begin.sql -> source.sql string.quoted.single.sql constant.character.escape.sql",
+]

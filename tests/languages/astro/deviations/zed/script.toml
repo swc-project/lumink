@@ -1,0 +1,39 @@
+kind = "improvement"
+reason = "The host query stops at the frontmatter and expression boundaries. Retaining TypeScript tokens inside them keeps declarations and template references visible."
+
+[[cases]]
+input = "overview.astro"
+changes = [
+  "+0 4..9 keyword.declaration",
+  "+1 10..11 punctuation.bracket",
+  "+10 41..46 boolean",
+  "+11 47..48 punctuation.bracket",
+  "+12 49..50 operator",
+  "+13 51..56 variable",
+  "+14 56..57 punctuation.delimiter",
+  "+15 57..62 property",
+  "+16 62..63 punctuation.delimiter",
+  "+2 12..17 variable",
+  "+22 90..91 punctuation.bracket",
+  "+23 91..96 string",
+  "+24 96..97 punctuation.delimiter",
+  "+25 98..99 punctuation.bracket",
+  "+26 100..105 variable",
+  "+27 106..107 punctuation.bracket",
+  "+28 107..108 punctuation.bracket",
+  "+3 17..18 punctuation.delimiter",
+  "+35 118..123 variable",
+  "+4 19..25 variable",
+  "+44 136..142 variable",
+  "+47 145..150 variable",
+  "+48 151..153 operator",
+  "+5 25..26 punctuation.delimiter",
+  "+6 27..31 variable",
+  "+67 209..227 string",
+  "+68 218..220 punctuation.special",
+  "+69 220..224 variable",
+  "+7 31..32 punctuation.delimiter",
+  "+70 224..225 punctuation.special",
+  "+8 33..38 variable",
+  "+9 39..40 operator",
+]

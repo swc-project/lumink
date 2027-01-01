@@ -1,0 +1,17 @@
+kind = "improvement"
+reason = "Highlight the class object's key and condition, along with the numeric meter bounds."
+
+[[cases]]
+input = "overview.pug"
+changes = [
+  "+10 48..52 variable",
+  "+11 53..55 operator",
+  "+12 56..57 number",
+  "+13 57..58 punctuation.bracket",
+  "+22 130..131 operator",
+  "+23 131..133 number",
+  "+25 138..139 number",
+  "+7 42..43 punctuation.bracket",
+  "+8 43..46 property",
+  "+9 46..47 punctuation.delimiter",
+]

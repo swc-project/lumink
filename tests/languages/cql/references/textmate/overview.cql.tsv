@@ -1,0 +1,80 @@
+# {"rootScope":"source.sql","source":{"sha256":"329f3273303a37db126459601eca1ae41133af29f8fe59b26da195d8eab91391","byteLength":471}}
+0	1	source.sql	keyword.operator.math.sql
+1	2	source.sql	keyword.operator.math.sql
+2	14	source.sql
+14	18	source.sql	keyword.other.sql
+18	26	source.sql
+26	31	source.sql	keyword.other.sql
+31	49	source.sql
+50	56	source.sql	meta.create.sql	keyword.other.create.sql
+56	57	source.sql	meta.create.sql
+57	62	source.sql	meta.create.sql	keyword.other.sql
+62	63	source.sql	meta.create.sql
+63	71	source.sql	meta.create.sql	entity.name.function.sql
+71	73	source.sql
+74	83	source.sql
+83	87	source.sql	storage.type.sql
+87	88	source.sql
+89	110	source.sql
+111	124	source.sql
+124	127	source.sql	storage.type.sql
+127	128	source.sql
+129	139	source.sql
+139	142	source.sql	keyword.other.DML.sql
+142	143	source.sql	keyword.operator.comparison.sql
+143	147	source.sql	storage.type.sql
+147	148	source.sql	keyword.operator.comparison.sql
+148	149	source.sql
+150	154	source.sql
+154	165	source.sql	storage.modifier.sql
+165	181	source.sql
+182	184	source.sql
+184	188	source.sql	keyword.other.sql
+188	200	source.sql
+200	208	source.sql	keyword.other.DML.sql
+208	218	source.sql
+218	222	source.sql	keyword.other.order.sql
+222	224	source.sql
+226	237	source.sql	keyword.other.DML.sql
+237	279	source.sql
+280	286	source.sql	keyword.other.DML.II.sql
+286	288	source.sql
+288	289	source.sql	string.quoted.single.sql	punctuation.definition.string.begin.sql
+289	299	source.sql	string.quoted.single.sql
+299	300	source.sql	string.quoted.single.sql	punctuation.definition.string.end.sql
+300	302	source.sql
+302	305	source.sql	keyword.other.sql
+305	306	source.sql	meta.block.sql	punctuation.section.scope.begin.sql
+306	307	source.sql	meta.block.sql	punctuation.section.scope.end.sql
+307	309	source.sql
+309	312	source.sql	constant.numeric.sql
+312	315	source.sql
+315	316	source.sql	string.quoted.single.sql	punctuation.definition.string.begin.sql
+316	319	source.sql	string.quoted.single.sql
+319	320	source.sql	string.quoted.single.sql	punctuation.definition.string.end.sql
+320	322	source.sql
+322	323	source.sql	string.quoted.single.sql	punctuation.definition.string.begin.sql
+323	331	source.sql	string.quoted.single.sql
+331	332	source.sql	string.quoted.single.sql	punctuation.definition.string.end.sql
+332	334	source.sql
+335	340	source.sql	keyword.other.sql
+340	345	source.sql
+345	350	source.sql	constant.numeric.sql
+350	351	source.sql
+353	359	source.sql	keyword.other.DML.sql
+359	406	source.sql
+406	408	source.sql	keyword.other.alias.sql
+408	421	source.sql
+422	426	source.sql	keyword.other.DML.sql
+426	435	source.sql
+436	441	source.sql	keyword.other.DML.sql
+441	447	source.sql
+447	448	source.sql	keyword.operator.comparison.sql
+448	449	source.sql
+449	450	source.sql	string.quoted.single.sql	punctuation.definition.string.begin.sql
+450	460	source.sql	string.quoted.single.sql
+460	461	source.sql	string.quoted.single.sql	punctuation.definition.string.end.sql
+462	467	source.sql	keyword.other.DML.sql
+467	468	source.sql
+468	469	source.sql	constant.numeric.sql
+469	470	source.sql

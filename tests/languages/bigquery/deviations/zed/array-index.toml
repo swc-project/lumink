@@ -1,0 +1,13 @@
+kind = "improvement"
+reason = "SAFE_OFFSET specifies how to index an array. Mark it as a subscript keyword and capture both square brackets around the index."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+16 100..101 punctuation.bracket",
+  "+17 101..112 keyword",
+  "+22 115..116 punctuation.bracket",
+  "-20 101..112 variable",
+  "-21 101..112 type",
+  "-22 101..112 function.call",
+]

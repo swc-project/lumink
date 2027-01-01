@@ -1,0 +1,183 @@
+# {"rootScope":"source.java","source":{"sha256":"a85982a23cae542a748f9b9d1b402310109317f0d4436099288cbd7cbc8cf928","byteLength":675}}
+0	7	source.java	meta.package.java	keyword.other.package.java
+7	8	source.java	meta.package.java
+8	16	source.java	meta.package.java	storage.modifier.package.java
+16	17	source.java	meta.package.java	punctuation.terminator.java
+19	25	source.java	meta.import.java	keyword.other.import.java
+25	26	source.java	meta.import.java
+26	30	source.java	meta.import.java	storage.modifier.import.java
+30	31	source.java	meta.import.java	storage.modifier.import.java	punctuation.separator.java
+31	35	source.java	meta.import.java	storage.modifier.import.java
+35	36	source.java	meta.import.java	storage.modifier.import.java	punctuation.separator.java
+36	40	source.java	meta.import.java	storage.modifier.import.java
+40	41	source.java	meta.import.java	punctuation.terminator.java
+43	46	source.java	comment.block.javadoc.java	punctuation.definition.comment.java
+46	88	source.java	comment.block.javadoc.java
+88	90	source.java	comment.block.javadoc.java	punctuation.definition.comment.java
+91	97	source.java	meta.record.java	meta.record.header.java	storage.modifier.java
+97	98	source.java	meta.record.java	meta.record.header.java
+98	102	source.java	meta.record.java	meta.record.header.java	entity.name.type.record.java
+102	103	source.java	meta.record.java	meta.record.header.java	meta.record.parameters.java	punctuation.definition.parameters.begin.bracket.round.java
+103	109	source.java	meta.record.java	meta.record.header.java	meta.record.parameters.java	storage.type.java
+109	117	source.java	meta.record.java	meta.record.header.java	meta.record.parameters.java
+117	118	source.java	meta.record.java	meta.record.header.java	meta.record.parameters.java	punctuation.separator.delimiter.java
+118	119	source.java	meta.record.java	meta.record.header.java	meta.record.parameters.java
+119	122	source.java	meta.record.java	meta.record.header.java	meta.record.parameters.java	storage.type.primitive.java
+122	126	source.java	meta.record.java	meta.record.header.java	meta.record.parameters.java
+126	127	source.java	meta.record.java	meta.record.header.java	meta.record.parameters.java	punctuation.definition.parameters.end.bracket.round.java
+127	128	source.java	meta.record.java	meta.record.header.java
+128	129	source.java	meta.record.java	meta.record.body.java	punctuation.section.class.begin.bracket.curly.java
+130	134	source.java	meta.record.java	meta.record.body.java
+134	141	source.java	meta.record.java	meta.record.body.java	storage.modifier.java
+141	142	source.java	meta.record.java	meta.record.body.java
+142	148	source.java	meta.record.java	meta.record.body.java	storage.modifier.java
+148	149	source.java	meta.record.java	meta.record.body.java
+149	154	source.java	meta.record.java	meta.record.body.java	storage.modifier.java
+154	155	source.java	meta.record.java	meta.record.body.java
+155	158	source.java	meta.record.java	meta.record.body.java	meta.definition.variable.java	storage.type.primitive.java
+158	159	source.java	meta.record.java	meta.record.body.java	meta.definition.variable.java
+159	166	source.java	meta.record.java	meta.record.body.java	meta.definition.variable.java	variable.other.definition.java
+166	167	source.java	meta.record.java	meta.record.body.java	meta.definition.variable.java
+167	168	source.java	meta.record.java	meta.record.body.java	keyword.operator.assignment.java
+168	169	source.java	meta.record.java	meta.record.body.java
+169	171	source.java	meta.record.java	meta.record.body.java	constant.numeric.decimal.java
+171	172	source.java	meta.record.java	meta.record.body.java	punctuation.terminator.java
+174	178	source.java	meta.record.java	meta.record.body.java
+178	182	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.identifier.java	entity.name.function.java
+182	183	source.java	meta.record.java	meta.record.body.java	meta.method.java
+183	184	source.java	meta.record.java	meta.record.body.java	meta.method.java	punctuation.section.method.begin.bracket.curly.java
+185	193	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java
+193	195	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	keyword.control.java
+195	196	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java
+196	197	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	punctuation.bracket.round.java
+197	201	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java
+201	202	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	keyword.operator.comparison.java
+202	203	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java
+203	204	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	constant.numeric.decimal.java
+204	205	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	punctuation.bracket.round.java
+205	206	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java
+206	211	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	keyword.control.throw.java
+211	212	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java
+212	215	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	keyword.control.new.java
+215	216	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java
+216	240	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.function-call.java	entity.name.function.java
+240	241	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.function-call.java	punctuation.definition.parameters.begin.bracket.round.java
+241	242	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.function-call.java	string.quoted.double.java	punctuation.definition.string.begin.java
+242	261	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.function-call.java	string.quoted.double.java
+261	262	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.function-call.java	string.quoted.double.java	punctuation.definition.string.end.java
+262	263	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.function-call.java	punctuation.definition.parameters.end.bracket.round.java
+263	264	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	punctuation.terminator.java
+265	269	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java
+269	270	source.java	meta.record.java	meta.record.body.java	meta.method.java	punctuation.section.method.end.bracket.curly.java
+272	276	source.java	meta.record.java	meta.record.body.java
+276	282	source.java	meta.record.java	meta.record.body.java	storage.modifier.java
+282	283	source.java	meta.record.java	meta.record.body.java
+283	287	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.return-type.java	storage.type.java
+287	288	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.return-type.java	punctuation.bracket.angle.java
+288	294	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.return-type.java	storage.type.generic.java
+294	295	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.return-type.java	punctuation.bracket.angle.java
+295	296	source.java	meta.record.java	meta.record.body.java	meta.method.java
+296	304	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.identifier.java	entity.name.function.java
+304	305	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.identifier.java	punctuation.definition.parameters.begin.bracket.round.java
+305	309	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.identifier.java	storage.type.java
+309	310	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.identifier.java	punctuation.bracket.angle.java
+310	314	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.identifier.java	storage.type.generic.java
+314	315	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.identifier.java	punctuation.bracket.angle.java
+315	316	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.identifier.java
+316	323	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.identifier.java	variable.parameter.java
+323	324	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.identifier.java	punctuation.definition.parameters.end.bracket.round.java
+324	325	source.java	meta.record.java	meta.record.body.java	meta.method.java
+325	326	source.java	meta.record.java	meta.record.body.java	meta.method.java	punctuation.section.method.begin.bracket.curly.java
+327	335	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java
+335	341	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	keyword.control.java
+341	342	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java
+342	349	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	variable.other.object.java
+349	350	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.method-call.java	punctuation.separator.period.java
+350	356	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.method-call.java	entity.name.function.java
+356	357	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.method-call.java	punctuation.definition.parameters.begin.bracket.round.java
+357	358	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.method-call.java	punctuation.definition.parameters.end.bracket.round.java
+359	375	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java
+375	376	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.method-call.java	punctuation.separator.period.java
+376	382	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.method-call.java	entity.name.function.java
+382	383	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.method-call.java	punctuation.definition.parameters.begin.bracket.round.java
+383	385	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.method-call.java
+385	387	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.method-call.java	storage.type.function.arrow.java
+387	388	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.method-call.java
+388	389	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.method-call.java	variable.other.object.java
+389	390	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.method-call.java	punctuation.separator.period.java
+390	393	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.method-call.java	variable.other.object.property.java
+393	394	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.method-call.java
+394	396	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.method-call.java	keyword.operator.comparison.java
+396	404	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.method-call.java
+404	405	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.method-call.java	punctuation.definition.parameters.end.bracket.round.java
+406	422	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java
+422	423	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.method-call.java	punctuation.separator.period.java
+423	426	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.method-call.java	entity.name.function.java
+426	427	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.method-call.java	punctuation.definition.parameters.begin.bracket.round.java
+427	431	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.method-call.java
+431	432	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.method-call.java	keyword.control.ternary.java
+432	433	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.method-call.java	keyword.control.ternary.java
+433	441	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.method-call.java
+441	442	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.method-call.java	punctuation.definition.parameters.end.bracket.round.java
+443	459	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java
+459	460	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.method-call.java	punctuation.separator.period.java
+460	466	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.method-call.java	entity.name.function.java
+466	467	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.method-call.java	punctuation.definition.parameters.begin.bracket.round.java
+467	468	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.method-call.java	punctuation.definition.parameters.end.bracket.round.java
+468	469	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	punctuation.terminator.java
+470	474	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java
+474	475	source.java	meta.record.java	meta.record.body.java	meta.method.java	punctuation.section.method.end.bracket.curly.java
+477	481	source.java	meta.record.java	meta.record.body.java
+481	482	source.java	meta.record.java	meta.record.body.java	meta.declaration.annotation.java	punctuation.definition.annotation.java
+482	490	source.java	meta.record.java	meta.record.body.java	meta.declaration.annotation.java	storage.type.annotation.java
+491	495	source.java	meta.record.java	meta.record.body.java
+495	501	source.java	meta.record.java	meta.record.body.java	meta.method.java	storage.modifier.java
+501	502	source.java	meta.record.java	meta.record.body.java	meta.method.java
+502	508	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.return-type.java	storage.type.java
+508	509	source.java	meta.record.java	meta.record.body.java	meta.method.java
+509	517	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.identifier.java	entity.name.function.java
+517	518	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.identifier.java	punctuation.definition.parameters.begin.bracket.round.java
+518	519	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.identifier.java	punctuation.definition.parameters.end.bracket.round.java
+519	520	source.java	meta.record.java	meta.record.body.java	meta.method.java
+520	521	source.java	meta.record.java	meta.record.body.java	meta.method.java	punctuation.section.method.begin.bracket.curly.java
+522	530	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java
+530	532	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	keyword.control.java
+532	533	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java
+533	534	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	punctuation.bracket.round.java
+534	542	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java
+542	544	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	keyword.operator.comparison.java
+544	545	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java
+545	549	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	constant.language.java
+549	550	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	punctuation.bracket.round.java
+551	563	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java
+563	569	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	keyword.control.java
+569	570	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java
+570	571	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	string.quoted.double.java	punctuation.definition.string.begin.java
+571	591	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	string.quoted.double.java
+591	592	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	string.quoted.double.java	punctuation.definition.string.end.java
+592	593	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java
+593	594	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	keyword.operator.arithmetic.java
+594	599	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java
+599	600	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	keyword.operator.arithmetic.java
+600	601	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java
+601	602	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	string.quoted.double.java	punctuation.definition.string.begin.java
+602	607	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	string.quoted.double.java
+607	608	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	string.quoted.double.java	punctuation.definition.string.end.java
+608	609	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	punctuation.terminator.java
+610	618	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java
+618	624	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	keyword.control.java
+624	625	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java
+625	626	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	string.quoted.double.java	punctuation.definition.string.begin.java
+626	640	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	string.quoted.double.java
+640	641	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	string.quoted.double.java	punctuation.definition.string.end.java
+641	642	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.method-call.java	punctuation.separator.period.java
+642	651	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.method-call.java	entity.name.function.java
+651	652	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.method-call.java	punctuation.definition.parameters.begin.bracket.round.java
+652	659	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.method-call.java
+659	660	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.method-call.java	punctuation.separator.delimiter.java
+660	664	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.method-call.java
+664	665	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	meta.method-call.java	punctuation.definition.parameters.end.bracket.round.java
+665	666	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java	punctuation.terminator.java
+667	671	source.java	meta.record.java	meta.record.body.java	meta.method.java	meta.method.body.java
+671	672	source.java	meta.record.java	meta.record.body.java	meta.method.java	punctuation.section.method.end.bracket.curly.java
+673	674	source.java	meta.record.java	punctuation.section.class.end.bracket.curly.java

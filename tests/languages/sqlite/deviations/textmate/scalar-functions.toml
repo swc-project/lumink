@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Use function scopes for length and hex when they inspect and format the binary values."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "131..137 source.sql keyword.other.sql -> source.sql support.function.string.sql",
+  "284..287 source.sql -> source.sql support.function.string.sql",
+]

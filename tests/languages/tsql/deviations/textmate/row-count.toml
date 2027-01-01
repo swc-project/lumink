@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Expose @@ROWCOUNT as a built-in global so the source of the row count is visible in the IF condition."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "342..352 source.sql -> source.sql support.function.globalvar.sql",
+]

@@ -1,0 +1,11 @@
+kind = "improvement"
+reason = "Mark the dot separating a dynamic value from its property as a delimiter."
+
+[[cases]]
+input = "overview.kql"
+changes = [
+  "+134 584..585 punctuation.delimiter",
+  "+150 649..650 punctuation.delimiter",
+  "+73 325..326 punctuation.delimiter",
+  "+94 428..429 punctuation.delimiter",
+]

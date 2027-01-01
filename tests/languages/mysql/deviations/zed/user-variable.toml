@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Give @tap the same variable capture in SET and CALL. The shared grammar adds a type to the assignment target and misses the use after the escaped apostrophe."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+94 407..411 variable",
+  "-88 373..377 type",
+]

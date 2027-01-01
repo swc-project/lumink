@@ -1,0 +1,13 @@
+kind = "improvement"
+reason = "Double slashes start a CQL line comment. This keeps operators and keyword matches out of the comment text."
+
+[[cases]]
+input = "overview.cql"
+changes = [
+  "0..2 source.sql keyword.operator.math.sql -> source.sql comment.line.double-dash.sql punctuation.definition.comment.sql",
+  "14..18 source.sql keyword.other.sql -> source.sql comment.line.double-dash.sql",
+  "18..26 source.sql -> source.sql comment.line.double-dash.sql",
+  "2..14 source.sql -> source.sql comment.line.double-dash.sql",
+  "26..31 source.sql keyword.other.sql -> source.sql comment.line.double-dash.sql",
+  "31..49 source.sql -> source.sql comment.line.double-dash.sql",
+]

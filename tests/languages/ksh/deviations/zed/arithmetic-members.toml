@@ -1,0 +1,14 @@
+kind = "improvement"
+reason = "The Bash grammar treats text after the first dot as a string through the next assignment. Keep each KornShell member intact and close the arithmetic command at ))."
+
+[[cases]]
+input = "overview.ksh"
+changes = [
+  "+31 164..166 punctuation.bracket",
+  "+34 176..189 variable",
+  "+35 190..191 operator",
+  "+36 192..202 variable",
+  "+37 203..205 punctuation.bracket",
+  "-27 176..180 variable",
+  "-28 180..221 string",
+]

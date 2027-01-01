@@ -1,0 +1,25 @@
+@use "sass:color";
+
+$lines: ("山手": #217445, "中央": #b64200) !default;
+
+@mixin route($name, $ink) {
+  .route-#{$name} {
+    border-left: .4rem solid $ink;
+    background: color.mix(white, $ink, 85%);
+
+    @media print {
+      @if $ink != black { color: black; }
+    }
+
+    &:hover { color: $ink; }
+
+    &::before {
+      content: "#{$name}線";
+      color: $ink;
+    }
+  }
+}
+
+@each $name, $ink in $lines {
+  @include route($name, $ink);
+}

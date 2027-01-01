@@ -1,0 +1,43 @@
+kind = "improvement"
+reason = "Give HTML tags and brackets their own captures. The broad text.literal ranges also cover the Jinja expressions between elements."
+
+[[cases]]
+input = "overview.jinja"
+changes = [
+  "+104 435..437 punctuation.bracket.html",
+  "+105 437..439 tag",
+  "+106 439..440 punctuation.bracket.html",
+  "+14 106..107 punctuation.bracket.html",
+  "+15 107..109 tag",
+  "+16 109..110 punctuation.bracket.html",
+  "+24 129..131 punctuation.bracket.html",
+  "+25 131..133 tag",
+  "+26 133..134 punctuation.bracket.html",
+  "+35 172..173 punctuation.bracket.html",
+  "+36 173..175 tag",
+  "+52 232..233 punctuation.bracket.html",
+  "+63 284..286 punctuation.bracket.html",
+  "+64 286..288 tag",
+  "+65 288..289 punctuation.bracket.html",
+  "+69 307..308 punctuation.bracket.html",
+  "+70 308..310 tag",
+  "+71 310..311 punctuation.bracket.html",
+  "+72 322..324 punctuation.bracket.html",
+  "+73 324..326 tag",
+  "+74 326..327 punctuation.bracket.html",
+  "+81 359..360 punctuation.bracket.html",
+  "+82 360..362 tag",
+  "+83 362..363 punctuation.bracket.html",
+  "-16 103..134 text.literal",
+  "-17 107..109 text.literal",
+  "-23 131..133 text.literal",
+  "-29 167..289 text.literal",
+  "-30 173..175 text.literal",
+  "-41 286..288 text.literal",
+  "-45 302..327 text.literal",
+  "-46 308..310 text.literal",
+  "-47 324..326 text.literal",
+  "-53 357..440 text.literal",
+  "-54 360..362 text.literal",
+  "-76 437..439 text.literal",
+]

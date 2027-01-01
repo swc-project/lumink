@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Keep \\n literal in single quotes. Fish passes it through to printf, which interprets it when formatting output."
+
+[[cases]]
+input = "overview.fish"
+changes = [
+  "-54 293..295 string.escape",
+]

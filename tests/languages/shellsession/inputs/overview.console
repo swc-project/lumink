@@ -1,0 +1,11 @@
+ops@pier:~/logs$ cat tide.log
+00:01 high 2.1
+05:40 low 0.4
+11:52 high 2.8
+18:03 low 0.5
+ops@pier:~/logs$ grep ' high ' tide.log | cut -d ' ' -f1
+00:01
+11:52
+ops@pier:~/logs$ limit=2.5
+ops@pier:~/logs$ awk -v max="$limit" '$3 > max { print $1, "→", $3 " m" }' tide.log
+11:52 → 2.8 m

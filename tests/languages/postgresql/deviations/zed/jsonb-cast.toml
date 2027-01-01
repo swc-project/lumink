@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Highlight the cast operator between the end of the dollar-quoted document and the jsonb type."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+36 295..297 operator",
+]

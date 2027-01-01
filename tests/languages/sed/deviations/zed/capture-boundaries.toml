@@ -1,0 +1,13 @@
+kind = "limitation"
+reason = "The scanner gives #n and each numbered replacement reference one capture apiece. Splitting off the first character would repeat the same style on adjacent ranges."
+
+[[cases]]
+input = "overview.sed"
+changes = [
+  "+0 0..2 keyword.directive",
+  "+94 213..215 string.special.symbol",
+  "-0 0..1 keyword.directive",
+  "-1 1..2 keyword.directive",
+  "-95 213..214 string.special.symbol",
+  "-96 214..215 string.special.symbol",
+]

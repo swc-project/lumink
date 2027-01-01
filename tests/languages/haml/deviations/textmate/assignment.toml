@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Highlight the local variable introduced by the Ruby assignment on a silent line."
+
+[[cases]]
+input = "overview.haml"
+changes = [
+  "226..230 text.haml meta.line.ruby.haml source.ruby.embedded.haml -> text.haml meta.line.ruby.haml source.ruby.embedded.haml variable.ruby",
+]

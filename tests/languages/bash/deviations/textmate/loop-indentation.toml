@@ -1,0 +1,11 @@
+kind = "limitation"
+reason = "Start statements at the first token in conditional and loop bodies. Including leading spaces would require buffering indentation before classifying each statement."
+
+[[cases]]
+input = "overview.bash"
+changes = [
+  "127..129 source.shell meta.scope.if-block.shell meta.statement.shell -> source.shell meta.scope.if-block.shell",
+  "185..187 source.shell meta.scope.if-block.shell meta.statement.shell -> source.shell meta.scope.if-block.shell",
+  "326..328 source.shell meta.expression.assignment.shell -> source.shell",
+  "363..365 source.shell meta.statement.shell -> source.shell",
+]

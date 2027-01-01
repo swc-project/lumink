@@ -1,0 +1,16 @@
+{{! Leave the tracking token for the dispatch printer. }}
+{{#parcel}}
+  <h1>{{shop.name}} · Packing slip</h1>
+  <p>Order {{number}}</p>
+  {{#address}}
+    {{.}}<br>
+  {{/address}}
+  {{^address}}Collect at the counter{{/address}}
+  {{#delivery}}
+    {{> postage}}
+    {{=[[ ]]=}}
+    <code>[[carrier]] / {{tracking}}</code>
+    [[={{ }}=]]
+  {{/delivery}}
+  <footer>{{{stamp}}}</footer>
+{{/parcel}}

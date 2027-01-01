@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Keep command highlighting after logical operators, including set in 'or set' and test in 'not test'."
+
+[[cases]]
+input = "overview.fish"
+changes = [
+  "124..127 source.fish -> source.fish support.function.command.fish",
+  "247..251 source.fish -> source.fish support.function.command.fish",
+]

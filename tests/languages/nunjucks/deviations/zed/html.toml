@@ -1,0 +1,23 @@
+kind = "improvement"
+reason = "Highlight the article and heading tags and keep the id attribute visible across its interpolated value."
+
+[[cases]]
+input = "overview.njk"
+changes = [
+  "+18 139..140 punctuation.bracket.html",
+  "+19 140..147 tag",
+  "+20 148..150 attribute",
+  "+21 150..151 punctuation.delimiter.html",
+  "+22 151..152 string",
+  "+35 196..197 string",
+  "+36 197..198 punctuation.bracket.html",
+  "+37 203..204 punctuation.bracket.html",
+  "+38 204..206 tag",
+  "+39 206..207 punctuation.bracket.html",
+  "+52 254..256 punctuation.bracket.html",
+  "+53 256..258 tag",
+  "+54 258..259 punctuation.bracket.html",
+  "+82 412..414 punctuation.bracket.html",
+  "+83 414..421 tag",
+  "+84 421..422 punctuation.bracket.html",
+]

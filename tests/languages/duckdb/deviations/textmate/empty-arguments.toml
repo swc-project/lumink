@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Give both parentheses in row_number() punctuation scopes inside the empty argument list."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "296..297 source.sql -> source.sql meta.block.sql punctuation.section.scope.begin.sql",
+  "297..298 source.sql -> source.sql meta.block.sql punctuation.section.scope.end.sql",
+]

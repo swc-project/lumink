@@ -1,0 +1,9 @@
+kind = "limitation"
+reason = "The line scanner stops before the newline. Extending a comment to include it would add a special case without changing any visible text."
+
+[[cases]]
+input = "overview.pug"
+changes = [
+  "+37 235..284 comment",
+  "-22 235..285 comment",
+]

@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "A compact constructor has the enclosing record name and an implicit parameter list. Give it the same constructor capture as an explicit declaration."
+
+[[cases]]
+input = "overview.java"
+changes = [
+  "+37 178..182 constructor",
+]

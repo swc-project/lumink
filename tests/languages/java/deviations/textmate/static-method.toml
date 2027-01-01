@@ -1,0 +1,9 @@
+kind = "upstream-issue"
+reason = "The static initializer rule consumes a leading static before the method rule runs. Themes targeting method modifiers miss it."
+
+[[cases]]
+input = "overview.java"
+changes = [
+  "276..282 source.java meta.record.java meta.record.body.java storage.modifier.java -> source.java meta.record.java meta.record.body.java meta.method.java storage.modifier.java",
+  "282..283 source.java meta.record.java meta.record.body.java -> source.java meta.record.java meta.record.body.java meta.method.java",
+]

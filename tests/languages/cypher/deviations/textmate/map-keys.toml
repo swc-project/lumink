@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Give a property key in a node pattern the same scope as a lookup of that property."
+
+[[cases]]
+input = "overview.cypher"
+changes = [
+  "82..86 source.cypher variable -> source.cypher variable.property",
+]

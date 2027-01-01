@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "The query requires an explicit datatype for a string capture. Highlight the plain string in the language filter too."
+
+[[cases]]
+input = "overview.rq"
+changes = [
+  "+58 464..468 string",
+]

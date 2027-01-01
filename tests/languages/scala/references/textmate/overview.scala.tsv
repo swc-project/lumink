@@ -1,0 +1,173 @@
+# {"rootScope":"source.scala","source":{"sha256":"b7315e60d7239c9639d109d0bf90ffc396250aa99e01a2f86b025ede459022ff","byteLength":462}}
+0	7	source.scala	meta.package.scala	keyword.other.package.scala
+7	8	source.scala	meta.package.scala
+8	18	source.scala	meta.package.scala	entity.name.package.scala
+20	24	source.scala	keyword.declaration.scala
+24	25	source.scala
+25	31	source.scala	entity.name.class.declaration
+31	32	source.scala	keyword.operator.scala
+33	35	source.scala
+35	39	source.scala	keyword.control.flow.scala
+39	40	source.scala
+40	48	source.scala	entity.name.class
+48	49	source.scala	meta.bracket.scala
+49	57	source.scala	variable.parameter.scala
+57	58	source.scala	meta.colon.scala
+58	59	source.scala
+59	62	source.scala	entity.name.class
+62	63	source.scala	meta.bracket.scala
+64	66	source.scala
+66	70	source.scala	keyword.control.flow.scala
+70	71	source.scala
+71	78	source.scala	entity.name.class
+78	79	source.scala	meta.bracket.scala
+79	86	source.scala	variable.parameter.scala
+86	87	source.scala	meta.colon.scala
+87	88	source.scala
+88	91	source.scala	entity.name.class
+91	92	source.scala	meta.bracket.scala
+93	95	source.scala
+95	99	source.scala	keyword.control.flow.scala
+99	100	source.scala
+100	109	source.scala	entity.name.class
+111	115	source.scala	keyword.declaration.scala
+115	116	source.scala
+116	121	source.scala	keyword.declaration.scala
+121	122	source.scala
+122	127	source.scala	entity.name.class.declaration
+127	128	source.scala	meta.bracket.scala
+128	133	source.scala	variable.parameter.scala
+133	134	source.scala	meta.colon.scala
+134	135	source.scala
+135	141	source.scala	entity.name.class
+141	143	source.scala
+143	149	source.scala	variable.parameter.scala
+149	150	source.scala	meta.colon.scala
+150	151	source.scala
+151	157	source.scala	entity.name.class
+157	158	source.scala	meta.bracket.scala
+158	159	source.scala	keyword.operator.scala
+160	162	source.scala
+162	168	source.scala	meta.import.scala	keyword.other.import.scala
+168	169	source.scala	meta.import.scala
+169	175	source.scala	meta.import.scala	entity.name.class.import.scala
+175	176	source.scala	meta.import.scala	punctuation.definition.import
+176	177	source.scala	meta.import.scala	entity.name.import.scala
+179	181	source.scala	punctuation.whitespace.comment.leading.scala
+181	183	source.scala	comment.line.double-slash.scala	punctuation.definition.comment.scala
+183	230	source.scala	comment.line.double-slash.scala
+231	233	source.scala
+233	236	source.scala	keyword.declaration.scala
+236	237	source.scala
+237	243	source.scala	entity.name.function.declaration
+243	244	source.scala	keyword.operator.scala
+244	245	source.scala
+245	251	source.scala	entity.name.class
+251	252	source.scala	meta.bracket.scala
+252	258	source.scala	entity.name.class
+258	259	source.scala	meta.bracket.scala
+259	260	source.scala
+260	261	source.scala	keyword.operator.comparison.scala
+261	269	source.scala
+269	274	source.scala	keyword.control.flow.scala
+275	279	source.scala
+279	283	source.scala	keyword.control.flow.scala
+283	284	source.scala
+284	292	source.scala	entity.name.class
+292	293	source.scala	meta.bracket.scala
+293	294	source.scala
+294	295	source.scala	meta.bracket.scala
+295	296	source.scala
+296	298	source.scala	keyword.operator.scala
+298	299	source.scala
+299	303	source.scala	entity.name.class
+303	304	source.scala	meta.bracket.scala
+304	305	source.scala	keyword.interpolation.scala
+305	306	source.scala	string.quoted.double.interpolated.scala	punctuation.definition.string.begin.scala
+306	307	source.scala	meta.template.expression.scala	punctuation.definition.template-expression.begin.scala
+307	312	source.scala	meta.template.expression.scala
+312	313	source.scala	string.quoted.double.interpolated.scala
+313	316	source.scala	string.quoted.double.interpolated.scala
+316	317	source.scala	string.quoted.double.interpolated.scala
+317	318	source.scala	string.quoted.double.interpolated.scala
+318	319	source.scala	string.quoted.double.interpolated.scala
+319	320	source.scala	string.quoted.double.interpolated.scala
+320	321	source.scala	string.quoted.double.interpolated.scala
+321	322	source.scala	string.quoted.double.interpolated.scala
+322	323	source.scala	string.quoted.double.interpolated.scala
+323	324	source.scala	string.quoted.double.interpolated.scala
+324	325	source.scala	string.quoted.double.interpolated.scala
+325	326	source.scala	string.quoted.double.interpolated.scala
+326	327	source.scala	meta.template.expression.scala	punctuation.definition.template-expression.begin.scala
+327	328	source.scala	meta.template.expression.scala
+328	329	source.scala	string.quoted.double.interpolated.scala	punctuation.definition.string.end.scala
+329	330	source.scala	meta.bracket.scala
+331	335	source.scala
+335	339	source.scala	keyword.control.flow.scala
+339	340	source.scala
+340	347	source.scala	entity.name.class
+347	348	source.scala	meta.bracket.scala
+348	349	source.scala
+349	350	source.scala	meta.bracket.scala
+350	351	source.scala
+351	353	source.scala	keyword.control.flow.scala
+353	356	source.scala
+356	358	source.scala	keyword.operator.comparison.scala
+358	359	source.scala
+359	360	source.scala	constant.numeric.scala
+360	361	source.scala
+361	363	source.scala	keyword.operator.scala
+363	364	source.scala
+364	368	source.scala	entity.name.class
+368	369	source.scala	meta.bracket.scala
+369	370	source.scala	keyword.interpolation.scala
+370	371	source.scala	string.quoted.double.interpolated.scala	punctuation.definition.string.begin.scala
+371	372	source.scala	meta.template.expression.scala	punctuation.definition.template-expression.begin.scala
+372	377	source.scala	meta.template.expression.scala
+377	378	source.scala	string.quoted.double.interpolated.scala
+378	379	source.scala	string.quoted.double.interpolated.scala
+379	381	source.scala	meta.template.expression.scala	punctuation.definition.template-expression.begin.scala
+381	382	source.scala	meta.template.expression.scala	meta.embedded.line.scala
+382	383	source.scala	meta.template.expression.scala	punctuation.definition.template-expression.end.scala
+383	384	source.scala	string.quoted.double.interpolated.scala
+384	385	source.scala	string.quoted.double.interpolated.scala
+385	386	source.scala	string.quoted.double.interpolated.scala
+386	387	source.scala	string.quoted.double.interpolated.scala
+387	388	source.scala	string.quoted.double.interpolated.scala
+388	389	source.scala	string.quoted.double.interpolated.scala
+389	390	source.scala	string.quoted.double.interpolated.scala
+390	391	source.scala	string.quoted.double.interpolated.scala
+391	392	source.scala	string.quoted.double.interpolated.scala
+392	393	source.scala	string.quoted.double.interpolated.scala	punctuation.definition.string.end.scala
+393	394	source.scala	meta.bracket.scala
+395	399	source.scala
+399	403	source.scala	keyword.control.flow.scala
+403	404	source.scala
+404	413	source.scala	entity.name.class
+413	414	source.scala
+414	416	source.scala	keyword.operator.scala
+416	417	source.scala
+417	421	source.scala	entity.name.class
+421	422	source.scala	meta.bracket.scala
+422	423	source.scala	keyword.interpolation.scala
+423	424	source.scala	string.quoted.double.interpolated.scala	punctuation.definition.string.begin.scala
+424	425	source.scala	meta.template.expression.scala	punctuation.definition.template-expression.begin.scala
+425	430	source.scala	meta.template.expression.scala
+430	431	source.scala	string.quoted.double.interpolated.scala
+431	432	source.scala	string.quoted.double.interpolated.scala
+432	433	source.scala	string.quoted.double.interpolated.scala
+433	434	source.scala	string.quoted.double.interpolated.scala
+434	435	source.scala	string.quoted.double.interpolated.scala
+435	436	source.scala	string.quoted.double.interpolated.scala
+436	437	source.scala	string.quoted.double.interpolated.scala
+437	438	source.scala	string.quoted.double.interpolated.scala
+438	439	source.scala	string.quoted.double.interpolated.scala
+439	440	source.scala	string.quoted.double.interpolated.scala
+440	441	source.scala	string.quoted.double.interpolated.scala	punctuation.definition.string.end.scala
+441	442	source.scala	meta.bracket.scala
+443	447	source.scala
+447	451	source.scala	keyword.control.flow.scala
+451	454	source.scala
+454	456	source.scala	keyword.operator.scala
+456	457	source.scala
+457	461	source.scala	entity.name.class

@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Highlight the argument separator and the variable passed after the quoted mixin argument."
+
+[[cases]]
+input = "overview.pug"
+changes = [
+  "+35 223..224 punctuation.delimiter",
+  "+36 225..231 variable",
+]

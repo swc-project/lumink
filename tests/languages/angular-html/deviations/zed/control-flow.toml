@@ -1,0 +1,12 @@
+kind = "limitation"
+reason = "Emit one capture per control keyword or variable in the declaration and condition. Repeating identical ranges would add no highlighting."
+
+[[cases]]
+input = "overview.html"
+changes = [
+  "-14 36..40 variable",
+  "-15 36..40 variable",
+  "-2 1..4 keyword.control",
+  "-5 12..21 variable",
+  "-7 12..21 variable",
+]

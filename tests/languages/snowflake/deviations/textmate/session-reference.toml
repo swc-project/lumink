@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "Give the dollar-prefixed session variable a variable scope. The base SQL grammar leaves the reference unstyled."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "305..314 source.sql -> source.sql text.variable",
+]

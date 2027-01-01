@@ -1,0 +1,11 @@
+kind = "improvement"
+reason = "Stop the where command capture before the space that separates it from the predicate."
+
+[[cases]]
+input = "overview.nu"
+changes = [
+  "+27 122..127 function.builtin",
+  "+34 155..160 function.builtin",
+  "-28 122..128 function.builtin",
+  "-35 155..161 function.builtin",
+]

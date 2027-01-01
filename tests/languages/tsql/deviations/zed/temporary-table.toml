@@ -1,0 +1,19 @@
+kind = "improvement"
+reason = "The hash is part of a local temporary table name. Keep the full name together in SELECT INTO, FROM and DROP TABLE."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+24 144..150 type",
+  "+60 302..308 type",
+  "+77 391..397 type",
+  "-21 144..145 operator",
+  "-22 145..150 variable",
+  "-23 145..150 property",
+  "-66 302..303 operator",
+  "-67 303..308 variable",
+  "-68 303..308 type",
+  "-81 391..392 operator",
+  "-82 392..397 variable",
+  "-83 392..397 type",
+]

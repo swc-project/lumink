@@ -1,0 +1,14 @@
+kind = "improvement"
+reason = "The shared SQL query skips local names during recovery. Capture the parameter and local variable in declarations, expressions and named arguments without a column role."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+10 65..68 variable",
+  "+25 106..113 variable",
+  "+30 131..134 variable",
+  "+32 138..141 variable",
+  "+49 212..215 variable",
+  "+5 34..41 variable",
+  "+63 271..278 variable",
+]

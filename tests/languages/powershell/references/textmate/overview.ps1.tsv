@@ -1,0 +1,179 @@
+# {"rootScope":"source.powershell","source":{"sha256":"a9a766725a16b274b6121e4d457c08a5d85e5cdc77b26dffc0d1ac0e2290fbd2","byteLength":620}}
+0	1	source.powershell	comment.line.powershell	punctuation.definition.comment.powershell
+1	10	source.powershell	comment.line.powershell	meta.requires.powershell	keyword.control.requires.powershell
+10	18	source.powershell	comment.line.powershell	meta.requires.powershell	keyword.other.powershell
+18	19	source.powershell	comment.line.powershell	meta.requires.powershell
+19	22	source.powershell	comment.line.powershell	meta.requires.powershell	variable.parameter.powershell
+23	31	source.powershell	meta.function.powershell	storage.type.powershell
+31	32	source.powershell	meta.function.powershell
+32	46	source.powershell	meta.function.powershell	entity.name.function.powershell
+46	47	source.powershell
+47	48	source.powershell	meta.scriptblock.powershell	punctuation.section.braces.begin.powershell
+49	53	source.powershell	meta.scriptblock.powershell
+53	60	source.powershell	meta.scriptblock.powershell	keyword.control.powershell
+60	61	source.powershell	meta.scriptblock.powershell
+61	62	source.powershell	meta.scriptblock.powershell	meta.group.simple.subexpression.powershell	punctuation.section.group.begin.powershell
+62	63	source.powershell	meta.scriptblock.powershell	meta.group.simple.subexpression.powershell	variable.other.readwrite.powershell	punctuation.definition.variable.powershell
+63	68	source.powershell	meta.scriptblock.powershell	meta.group.simple.subexpression.powershell	variable.other.readwrite.powershell
+68	69	source.powershell	meta.scriptblock.powershell	meta.group.simple.subexpression.powershell
+69	71	source.powershell	meta.scriptblock.powershell	meta.group.simple.subexpression.powershell	keyword.control.powershell
+71	72	source.powershell	meta.scriptblock.powershell	meta.group.simple.subexpression.powershell
+72	83	source.powershell	meta.scriptblock.powershell	meta.group.simple.subexpression.powershell	support.function.powershell
+83	84	source.powershell	meta.scriptblock.powershell	meta.group.simple.subexpression.powershell
+84	85	source.powershell	meta.scriptblock.powershell	meta.group.simple.subexpression.powershell	keyword.operator.assignment.powershell
+85	106	source.powershell	meta.scriptblock.powershell	meta.group.simple.subexpression.powershell
+106	107	source.powershell	meta.scriptblock.powershell	meta.group.simple.subexpression.powershell	punctuation.section.group.end.powershell
+107	108	source.powershell	meta.scriptblock.powershell
+108	109	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	punctuation.section.braces.begin.powershell
+110	118	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell
+118	121	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	keyword.control.powershell
+121	122	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell
+122	123	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	punctuation.section.braces.begin.powershell
+124	136	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell
+136	137	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	variable.other.readwrite.powershell	punctuation.definition.variable.powershell
+137	141	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	variable.other.readwrite.powershell
+141	142	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell
+142	143	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	keyword.operator.assignment.powershell
+143	144	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell
+144	145	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	variable.other.readwrite.powershell	punctuation.definition.variable.powershell
+145	150	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	variable.other.readwrite.powershell
+150	155	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	variable.other.readwrite.powershell	variable.other.member.powershell
+156	164	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell
+164	165	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	punctuation.section.braces.end.powershell
+165	166	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell
+166	171	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	keyword.control.powershell
+171	172	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell
+172	173	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	punctuation.section.bracket.begin.powershell
+173	194	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	storage.type.powershell
+194	195	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	punctuation.section.bracket.end.powershell
+195	196	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell
+196	197	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	punctuation.section.braces.begin.powershell
+198	210	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell
+210	223	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	support.function.powershell
+223	224	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell
+224	225	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	support.variable.automatic.powershell	punctuation.definition.variable.powershell
+225	226	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	support.variable.automatic.powershell
+227	239	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell
+239	247	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	keyword.control.powershell
+248	256	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell
+256	257	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	punctuation.section.braces.end.powershell
+258	266	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell
+266	267	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	variable.other.readwrite.powershell	punctuation.definition.variable.powershell
+267	271	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	variable.other.readwrite.powershell
+271	272	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell
+272	273	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	keyword.operator.assignment.powershell
+273	274	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell
+274	275	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	variable.other.readwrite.powershell	punctuation.definition.variable.powershell
+275	279	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	variable.other.readwrite.powershell
+279	280	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell
+280	281	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	keyword.operator.assignment.powershell
+281	282	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell
+282	283	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	variable.other.readwrite.powershell	punctuation.definition.variable.powershell
+283	288	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	variable.other.readwrite.powershell
+288	293	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	variable.other.readwrite.powershell	variable.other.member.powershell
+294	302	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell
+302	304	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	keyword.control.powershell
+304	305	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell
+305	306	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.group.simple.subexpression.powershell	punctuation.section.group.begin.powershell
+306	307	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.group.simple.subexpression.powershell	variable.other.readwrite.powershell	punctuation.definition.variable.powershell
+307	311	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.group.simple.subexpression.powershell	variable.other.readwrite.powershell
+311	312	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.group.simple.subexpression.powershell
+312	315	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.group.simple.subexpression.powershell	keyword.operator.comparison.powershell
+315	316	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.group.simple.subexpression.powershell
+316	317	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.group.simple.subexpression.powershell	constant.numeric.integer.powershell
+317	318	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.group.simple.subexpression.powershell	punctuation.section.group.end.powershell
+318	319	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell
+319	320	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	punctuation.section.braces.begin.powershell
+320	321	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell
+321	329	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	keyword.control.powershell
+329	330	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell
+330	331	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	punctuation.section.braces.end.powershell
+333	341	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell
+341	342	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	punctuation.section.bracket.begin.powershell
+342	356	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	storage.type.powershell
+356	357	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	punctuation.section.bracket.end.powershell
+357	358	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell	keyword.other.hashtable.begin.powershell
+358	359	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell	punctuation.section.braces.begin.powershell
+360	372	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell
+372	376	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell	meta.hashtable.assignment.powershell	variable.other.readwrite.powershell
+376	377	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell	meta.hashtable.assignment.powershell
+377	378	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell	meta.hashtable.assignment.powershell	keyword.operator.assignment.powershell
+378	379	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell	meta.hashtable.assignment.powershell
+379	380	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell	variable.other.readwrite.powershell	punctuation.definition.variable.powershell
+380	385	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell	variable.other.readwrite.powershell
+385	390	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell	variable.other.readwrite.powershell	variable.other.member.powershell
+391	403	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell
+403	414	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell	meta.hashtable.assignment.powershell	variable.other.readwrite.powershell
+414	415	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell	meta.hashtable.assignment.powershell
+415	416	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell	meta.hashtable.assignment.powershell	keyword.operator.assignment.powershell
+416	417	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell	meta.hashtable.assignment.powershell
+417	418	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell	punctuation.section.bracket.begin.powershell
+418	422	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell	storage.type.powershell
+422	423	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell	punctuation.section.bracket.end.powershell
+423	430	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell
+430	431	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell	meta.group.simple.subexpression.powershell	punctuation.section.group.begin.powershell
+431	434	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell	meta.group.simple.subexpression.powershell	constant.numeric.integer.powershell
+434	435	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell	meta.group.simple.subexpression.powershell
+435	436	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell	meta.group.simple.subexpression.powershell	keyword.operator.assignment.powershell
+436	437	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell	meta.group.simple.subexpression.powershell
+437	438	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell	meta.group.simple.subexpression.powershell	variable.other.readwrite.powershell	punctuation.definition.variable.powershell
+438	443	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell	meta.group.simple.subexpression.powershell	variable.other.readwrite.powershell
+443	448	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell	meta.group.simple.subexpression.powershell	variable.other.readwrite.powershell	variable.other.member.powershell
+448	449	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell	meta.group.simple.subexpression.powershell
+449	450	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell	meta.group.simple.subexpression.powershell	keyword.operator.assignment.powershell
+450	451	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell	meta.group.simple.subexpression.powershell
+451	452	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell	meta.group.simple.subexpression.powershell	variable.other.readwrite.powershell	punctuation.definition.variable.powershell
+452	456	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell	meta.group.simple.subexpression.powershell	variable.other.readwrite.powershell
+456	457	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell	meta.group.simple.subexpression.powershell	keyword.operator.other.powershell
+457	458	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell	meta.group.simple.subexpression.powershell
+458	459	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell	meta.group.simple.subexpression.powershell	constant.numeric.integer.powershell
+459	460	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell	meta.group.simple.subexpression.powershell	punctuation.section.group.end.powershell
+461	469	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell
+469	470	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	meta.hashtable.powershell	punctuation.section.braces.end.powershell
+471	475	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell
+475	476	source.powershell	meta.scriptblock.powershell	meta.scriptblock.powershell	punctuation.section.braces.end.powershell
+477	478	source.powershell	meta.scriptblock.powershell	punctuation.section.braces.end.powershell
+480	494	source.powershell	support.function.powershell
+494	495	source.powershell
+495	496	source.powershell	keyword.operator.other.powershell
+497	501	source.powershell
+501	513	source.powershell	support.function.powershell
+513	514	source.powershell
+514	515	source.powershell	meta.scriptblock.powershell	punctuation.section.braces.begin.powershell
+515	516	source.powershell	meta.scriptblock.powershell
+516	517	source.powershell	meta.scriptblock.powershell	support.variable.automatic.powershell	punctuation.definition.variable.powershell
+517	518	source.powershell	meta.scriptblock.powershell	support.variable.automatic.powershell
+518	530	source.powershell	meta.scriptblock.powershell	support.variable.automatic.powershell	variable.other.member.powershell
+530	531	source.powershell	meta.scriptblock.powershell
+531	534	source.powershell	meta.scriptblock.powershell	keyword.operator.comparison.powershell
+534	535	source.powershell	meta.scriptblock.powershell
+535	537	source.powershell	meta.scriptblock.powershell	constant.numeric.integer.powershell
+537	538	source.powershell	meta.scriptblock.powershell
+538	539	source.powershell	meta.scriptblock.powershell	punctuation.section.braces.end.powershell
+539	540	source.powershell
+540	541	source.powershell	keyword.operator.other.powershell
+542	546	source.powershell
+546	560	source.powershell	support.function.powershell
+560	561	source.powershell
+561	562	source.powershell	meta.scriptblock.powershell	punctuation.section.braces.begin.powershell
+562	563	source.powershell	meta.scriptblock.powershell
+563	576	source.powershell	meta.scriptblock.powershell	support.function.powershell
+576	577	source.powershell	meta.scriptblock.powershell
+577	578	source.powershell	meta.scriptblock.powershell	string.quoted.double.powershell	punctuation.definition.string.begin.powershell
+578	579	source.powershell	meta.scriptblock.powershell	string.quoted.double.powershell	meta.embedded.substatement.powershell	keyword.other.substatement.powershell	punctuation.definition.substatement.powershell	punctuation.section.embedded.substatement.begin.powershell
+579	580	source.powershell	meta.scriptblock.powershell	string.quoted.double.powershell	meta.embedded.substatement.powershell	punctuation.section.group.begin.powershell	punctuation.section.embedded.substatement.begin.powershell
+580	581	source.powershell	meta.scriptblock.powershell	string.quoted.double.powershell	meta.embedded.substatement.powershell	interpolated.complex.source.powershell	support.variable.automatic.powershell	punctuation.definition.variable.powershell
+581	582	source.powershell	meta.scriptblock.powershell	string.quoted.double.powershell	meta.embedded.substatement.powershell	interpolated.complex.source.powershell	support.variable.automatic.powershell
+582	587	source.powershell	meta.scriptblock.powershell	string.quoted.double.powershell	meta.embedded.substatement.powershell	interpolated.complex.source.powershell	support.variable.automatic.powershell	variable.other.member.powershell
+587	588	source.powershell	meta.scriptblock.powershell	string.quoted.double.powershell	meta.embedded.substatement.powershell	punctuation.section.group.end.powershell	punctuation.section.embedded.substatement.end.powershell
+588	593	source.powershell	meta.scriptblock.powershell	string.quoted.double.powershell
+593	594	source.powershell	meta.scriptblock.powershell	string.quoted.double.powershell	meta.embedded.substatement.powershell	keyword.other.substatement.powershell	punctuation.definition.substatement.powershell	punctuation.section.embedded.substatement.begin.powershell
+594	595	source.powershell	meta.scriptblock.powershell	string.quoted.double.powershell	meta.embedded.substatement.powershell	punctuation.section.group.begin.powershell	punctuation.section.embedded.substatement.begin.powershell
+595	596	source.powershell	meta.scriptblock.powershell	string.quoted.double.powershell	meta.embedded.substatement.powershell	interpolated.complex.source.powershell	support.variable.automatic.powershell	punctuation.definition.variable.powershell
+596	597	source.powershell	meta.scriptblock.powershell	string.quoted.double.powershell	meta.embedded.substatement.powershell	interpolated.complex.source.powershell	support.variable.automatic.powershell
+597	609	source.powershell	meta.scriptblock.powershell	string.quoted.double.powershell	meta.embedded.substatement.powershell	interpolated.complex.source.powershell	support.variable.automatic.powershell	variable.other.member.powershell
+609	610	source.powershell	meta.scriptblock.powershell	string.quoted.double.powershell	meta.embedded.substatement.powershell	punctuation.section.group.end.powershell	punctuation.section.embedded.substatement.end.powershell
+610	616	source.powershell	meta.scriptblock.powershell	string.quoted.double.powershell
+616	617	source.powershell	meta.scriptblock.powershell	string.quoted.double.powershell	punctuation.definition.string.end.powershell
+617	618	source.powershell	meta.scriptblock.powershell
+618	619	source.powershell	meta.scriptblock.powershell	punctuation.section.braces.end.powershell

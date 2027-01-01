@@ -1,0 +1,11 @@
+kind = "upstream-issue"
+reason = "The grammar ignores delimiter changes, so it leaves [[carrier]] as text and treats the literal {{tracking}} as a tag."
+
+[[cases]]
+input = "overview.mustache"
+changes = [
+  "268..279 source.mustache entity.name.tag.mustache entity.name.tag.mustache string.unquoted.mustache -> source.mustache entity.name.tag.mustache entity.name.tag.mustache keyword.operator.mustache",
+  "290..301 source.mustache entity.name.tag.mustache entity.name.tag.mustache string.unquoted.mustache -> source.mustache entity.name.tag.mustache entity.name.tag.mustache entity.name.tag.mustache",
+  "304..316 source.mustache entity.name.tag.mustache entity.name.tag.mustache entity.name.tag.mustache -> source.mustache entity.name.tag.mustache entity.name.tag.mustache string.unquoted.mustache",
+  "328..339 source.mustache entity.name.tag.mustache entity.name.tag.mustache string.unquoted.mustache -> source.mustache entity.name.tag.mustache entity.name.tag.mustache keyword.operator.mustache",
+]

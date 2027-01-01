@@ -1,0 +1,11 @@
+kind = "improvement"
+reason = "Recognize timeuuid and the set collection type. In a type declaration SET is a collection name and its angle brackets delimit the element type."
+
+[[cases]]
+input = "overview.cql"
+changes = [
+  "101..109 source.sql -> source.sql storage.type.sql",
+  "139..142 source.sql keyword.other.DML.sql -> source.sql storage.type.sql",
+  "142..143 source.sql keyword.operator.comparison.sql -> source.sql",
+  "147..148 source.sql keyword.operator.comparison.sql -> source.sql",
+]

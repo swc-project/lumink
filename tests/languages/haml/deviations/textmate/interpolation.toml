@@ -1,0 +1,10 @@
+kind = "improvement"
+reason = "Give the interpolation its embedded Ruby scope and mark its delimiters within plain Haml text."
+
+[[cases]]
+input = "overview.haml"
+changes = [
+  "339..341 text.haml -> text.haml source.ruby.embedded.source punctuation.section.embedded.ruby",
+  "341..345 text.haml -> text.haml source.ruby.embedded.source",
+  "345..346 text.haml -> text.haml source.ruby.embedded.source punctuation.section.embedded.ruby",
+]

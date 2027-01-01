@@ -1,0 +1,16 @@
+kind = "improvement"
+reason = "Identify the deduced type, capture list and parameter of the C++ lambda. The grammar scopes its capture as an array access and leaves the parameter name plain."
+
+[[cases]]
+input = "overview.mm"
+changes = [
+  "261..265 source.objcpp meta.block.objcpp -> source.objcpp meta.block.objcpp storage.type.built-in.primitive.objcpp",
+  "274..275 source.objcpp meta.block.objcpp meta.bracket.square.access.objcpp punctuation.definition.begin.bracket.square.objcpp -> source.objcpp meta.block.objcpp punctuation.definition.begin.bracket.square.objcpp",
+  "275..280 source.objcpp meta.block.objcpp meta.bracket.square.access.objcpp -> source.objcpp meta.block.objcpp",
+  "280..281 source.objcpp meta.block.objcpp meta.bracket.square.access.objcpp punctuation.definition.end.bracket.square.objcpp -> source.objcpp meta.block.objcpp punctuation.definition.end.bracket.square.objcpp",
+  "281..282 source.objcpp meta.block.objcpp meta.parens.block.objcpp punctuation.section.parens.begin.bracket.round.objcpp -> source.objcpp meta.block.objcpp meta.function.objcpp meta.function.definition.parameters.objcpp punctuation.section.parameters.begin.bracket.round.objcpp",
+  "282..287 source.objcpp meta.block.objcpp meta.parens.block.objcpp storage.type.built-in.primitive.objcpp -> source.objcpp meta.block.objcpp meta.function.objcpp meta.function.definition.parameters.objcpp storage.type.built-in.primitive.objcpp",
+  "287..288 source.objcpp meta.block.objcpp meta.parens.block.objcpp -> source.objcpp meta.block.objcpp meta.function.objcpp meta.function.definition.parameters.objcpp",
+  "288..289 source.objcpp meta.block.objcpp meta.parens.block.objcpp -> source.objcpp meta.block.objcpp meta.function.objcpp meta.function.definition.parameters.objcpp variable.parameter.probably.objcpp",
+  "289..290 source.objcpp meta.block.objcpp meta.parens.block.objcpp punctuation.section.parens.end.bracket.round.objcpp -> source.objcpp meta.block.objcpp meta.function.objcpp meta.function.definition.parameters.objcpp punctuation.section.parameters.end.bracket.round.objcpp",
+]

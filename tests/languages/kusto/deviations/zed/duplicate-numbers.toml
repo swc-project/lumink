@@ -1,0 +1,10 @@
+kind = "limitation"
+reason = "The query captures both a numeric expression and its literal. Repeating the number capture over the same bytes adds no styling."
+
+[[cases]]
+input = "overview.kql"
+changes = [
+  "-14 103..107 number",
+  "-169 685..687 number",
+  "-43 193..194 number",
+]

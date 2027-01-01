@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "Highlight the COLLATE keyword and its collation name where the shared grammar skips the entire sort modifier."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+87 363..370 keyword",
+  "+88 371..377 variable",
+]

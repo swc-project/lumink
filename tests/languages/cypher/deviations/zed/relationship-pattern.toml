@@ -1,0 +1,11 @@
+kind = "improvement"
+reason = "Highlight the relationship type separator and the bounds of the hop range inside the enclosing pattern."
+
+[[cases]]
+input = "overview.cypher"
+changes = [
+  "+16 121..122 operator",
+  "+18 127..128 number",
+  "+19 128..130 operator",
+  "+20 130..131 number",
+]

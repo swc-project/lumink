@@ -1,0 +1,8 @@
+kind = "limitation"
+reason = "The query layers string and constant.builtin on NULL. The constant capture already covers the entire literal, so the scanner omits the redundant outer layer."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "-83 310..314 string",
+]

@@ -1,0 +1,12 @@
+kind = "improvement"
+reason = "Mark the dots between each object and its property so the path remains visible when both names have the same color."
+
+[[cases]]
+input = "overview.jinja"
+changes = [
+  "+19 118..119 punctuation.delimiter",
+  "+30 148..149 punctuation.delimiter",
+  "+59 269..270 punctuation.delimiter",
+  "+88 385..386 punctuation.delimiter",
+  "+96 415..416 punctuation.delimiter",
+]

@@ -1,0 +1,11 @@
+kind = "limitation"
+reason = "The scanner keeps one role per keyword. Reproducing overlapping query rules would add a second capture to the loop separator, conjunction and closing keywords."
+
+[[cases]]
+input = "overview.njk"
+changes = [
+  "-37 285..288 operator",
+  "-5 85..87 keyword.operator",
+  "-54 401..406 keyword",
+  "-58 426..433 keyword",
+]

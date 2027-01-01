@@ -1,0 +1,28 @@
+kind = "improvement"
+reason = "The Blade query covers template delimiters. Keeping PHP arguments and the member operator visible also distinguishes an echo from its expression."
+
+[[cases]]
+input = "overview.php"
+changes = [
+  "+101 359..365 variable",
+  "+102 366..369 operator",
+  "+103 370..371 number",
+  "+3 7..8 punctuation.bracket",
+  "+37 122..127 function.call",
+  "+38 127..128 punctuation.bracket",
+  "+39 128..134 string",
+  "+4 8..14 string",
+  "+40 134..135 punctuation.delimiter",
+  "+41 136..141 variable",
+  "+42 141..142 punctuation.bracket",
+  "+5 14..15 punctuation.delimiter",
+  "+6 16..23 string",
+  "+65 227..234 string",
+  "+7 24..26 operator",
+  "+76 263..271 variable",
+  "+8 27..28 number",
+  "+87 315..321 variable",
+  "+88 322..323 operator",
+  "+89 324..325 number",
+  "+9 28..29 punctuation.bracket",
+]

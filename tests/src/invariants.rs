@@ -117,6 +117,52 @@ where
     })
 }
 
+fn compare_line_endings<T: Debug + PartialEq>(
+    offsets: &[u32],
+    lf: impl ExactSizeIterator<Item = (ByteRange, T)>,
+    crlf: impl ExactSizeIterator<Item = (ByteRange, T)>,
+) {
+    assert_eq!(lf.len(), crlf.len());
+    for ((range, expected), (shifted, actual)) in lf.zip(crlf) {
+        let start = offsets[range.start as usize];
+        let end = offsets[range.end as usize];
+        assert_eq!(shifted, (start..end).into(), "LF range {range:?}");
+        assert_eq!(actual, expected, "LF range {range:?}");
+    }
+}
+
+pub fn scanner_edits(language: &mut dyn Language<Error = InvalidOutput>, source: &str) {
+    let lf = source.replace("\r\n", "\n");
+    let crlf = lf.replace('\n', "\r\n");
+    // Capture ranges can nest. Map both endpoints independently in original byte order.
+    let mut offsets = vec![0; lf.len() + 1];
+    for (i, byte) in lf.bytes().enumerate() {
+        offsets[i + 1] = offsets[i] + 1 + u32::from(byte == b'\n');
+    }
+    // A partial edit on the same scanner must not affect the next full document.
+    let cut = lf.floor_char_boundary(lf.len() / 2);
+    let edit = format!("{}\"未完🎨\r", &lf[..cut]);
+    for syntax in SYNTAX {
+        let before = tokenize_with_syntax(language, &lf, Mode::SyntaxOnly, syntax).unwrap();
+        let partial = tokenize_with_syntax(language, &edit, Mode::SyntaxOnly, syntax).unwrap();
+        validate(&partial, &edit);
+        let after = tokenize_with_syntax(language, &crlf, Mode::SyntaxOnly, syntax).unwrap();
+        validate(&after, &crlf);
+        match syntax {
+            SyntaxMode::Zed => compare_line_endings(
+                &offsets,
+                before.captures().unwrap().iter().map(|c| (c.range, c.kind)),
+                after.captures().unwrap().iter().map(|c| (c.range, c.kind)),
+            ),
+            SyntaxMode::Vscode => compare_line_endings(
+                &offsets,
+                before.vscode_syntax().unwrap().runs(),
+                after.vscode_syntax().unwrap().runs(),
+            ),
+        }
+    }
+}
+
 pub fn recovery<L: Language>(language: &mut L, source: &str)
 where
     L::Error: Debug,

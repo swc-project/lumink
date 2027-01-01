@@ -1,0 +1,13 @@
+kind = "improvement"
+reason = "Highlight int2 and float4 as types inside the parentheses of OpenCL vector literals."
+
+[[cases]]
+input = "overview.cl"
+changes = [
+  "+123 558..564 type",
+  "+31 217..221 type",
+  "+85 392..396 type",
+  "-128 558..564 variable",
+  "-31 217..221 variable",
+  "-89 392..396 variable",
+]

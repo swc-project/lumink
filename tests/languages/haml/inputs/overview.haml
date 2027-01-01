@@ -1,0 +1,16 @@
+!!! 5
+%html
+  %head
+    %meta(charset="utf-8")/
+    %title Kiln log
+    :css
+      .high { color: maroon; }
+  %body
+    %article[@kiln]
+      %h1= @kiln.label
+      -# Keep the peak temperature visible during cooling.
+      - peak = @kiln.peak || @kiln.temperature
+      %p{class: ("high" if peak > 900), data: {peak: peak}}
+        Peak: #{peak} °C
+      - if @kiln.cooling?
+        %p#status Cooling

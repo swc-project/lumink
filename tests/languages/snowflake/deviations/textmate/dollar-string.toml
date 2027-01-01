@@ -1,0 +1,14 @@
+kind = "improvement"
+reason = "The dollar signs delimit a multiline string. The JSON array inside it should retain string highlighting."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "107..109 source.sql -> source.sql string.quoted.single.sql punctuation.definition.string.begin.sql",
+  "109..110 source.sql text.bracketed punctuation.definition.bracket.begin.sql -> source.sql string.quoted.single.sql",
+  "111..149 source.sql text.bracketed -> source.sql string.quoted.single.sql",
+  "150..184 source.sql text.bracketed -> source.sql string.quoted.single.sql",
+  "185..187 source.sql text.bracketed -> source.sql string.quoted.single.sql",
+  "187..188 source.sql text.bracketed punctuation.definition.bracket.end.sql -> source.sql string.quoted.single.sql",
+  "188..190 source.sql -> source.sql string.quoted.single.sql punctuation.definition.string.end.sql",
+]

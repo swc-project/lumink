@@ -1,0 +1,10 @@
+kind = "improvement"
+reason = "The quoted name in ORDER BY refers to the projected column. A string capture makes it look like a constant sort key."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+225 797..809 variable",
+  "+226 797..809 property",
+  "-227 797..809 string",
+]

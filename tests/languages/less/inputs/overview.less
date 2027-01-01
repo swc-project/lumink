@@ -1,0 +1,24 @@
+@region: coast;
+@rain: #3d4572;
+
+.drop(@size, @ink) when (@size > 0) {
+  display: inline-block;
+  width: @size;
+  height: (@size * 2);
+  border-radius: 50%;
+  background: fade(@ink, 65%);
+}
+
+.radar-@{region} {
+  background-image: url("maps/@{region}.svg");
+
+  .shower {
+    .drop(4px, @rain);
+
+    &::before { content: '☂'; }
+
+    &:hover {
+      background: lighten(@rain, 25%);
+    }
+  }
+}

@@ -1,0 +1,18 @@
+kind = "improvement"
+reason = "KornShell uses nameref and integer to declare local variables. Separate each declaration keyword from its target."
+
+[[cases]]
+input = "overview.ksh"
+changes = [
+  "+23 125..132 keyword",
+  "+24 133..137 variable",
+  "+25 137..138 operator",
+  "+29 145..152 keyword",
+  "+30 153..159 variable",
+  "-16 125..132 string",
+  "-17 125..132 function",
+  "-18 133..138 string",
+  "-22 145..152 string",
+  "-23 145..152 function",
+  "-24 153..159 string",
+]

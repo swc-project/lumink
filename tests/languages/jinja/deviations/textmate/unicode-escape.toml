@@ -1,0 +1,8 @@
+kind = "upstream-issue"
+reason = "The grammar swaps the escape scopes for four and eight hex digits, assigning the 32-bit scope to the four-digit degree sign escape."
+
+[[cases]]
+input = "overview.jinja"
+changes = [
+  "248..254 text.html.jinja variable.meta.scope.jinja string.quoted.double.jinja constant.character.escape.unicode.32-bit-hex.jinja -> text.html.jinja variable.meta.scope.jinja string.quoted.double.jinja constant.character.escape.unicode.16-bit-hex.jinja",
+]

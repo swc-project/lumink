@@ -1,0 +1,8 @@
+kind = "improvement"
+reason = "The query captures NULL as both a string and a builtin constant. Keep the constant capture so the null test cannot inherit string styling."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "-104 429..433 string",
+]

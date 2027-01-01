@@ -1,0 +1,15 @@
+@base <https://archive.example/audio/> .
+@prefix tape: <https://archive.example/ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<reels/17> a tape:Reel ;
+    tape:title "Marée haute"@fr, "High tide"@en ;
+    tape:recorded "1984-08-07T06:15:00Z"^^xsd:dateTime ;
+    tape:track _:intro, [ tape:file <17/b.flac> ; tape:seconds 51.2 ] ;
+    tape:channels ( tape:Left tape:Right ) ;
+    tape:restored true ;
+    tape:note """The slate reads \"Jetty #4\".
+A gull calls over the second bell.""" .
+
+_:intro tape:file <17/a.flac> ; tape:seconds 17 .
+tape:Left tape:label "Gauche"@fr .

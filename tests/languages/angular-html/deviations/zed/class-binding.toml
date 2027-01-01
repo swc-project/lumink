@@ -1,0 +1,10 @@
+kind = "improvement"
+reason = "Highlight both brackets and the full class binding name so the CSS class stays visible alongside the binding prefix."
+
+[[cases]]
+input = "overview.html"
+changes = [
+  "+13 55..56 property.binding",
+  "+14 56..66 property.binding",
+  "+15 66..67 property.binding",
+]

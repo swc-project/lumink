@@ -1,0 +1,19 @@
+kind = "improvement"
+reason = "Keep preceding line breaks and indentation outside comments and tag openers. Exclude the space after the loop keyword 'in'."
+
+[[cases]]
+input = "overview.html"
+changes = [
+  "+10 104..106 punctuation.special",
+  "+13 115..117 keyword",
+  "+16 130..132 punctuation.special",
+  "+5 19..70 comment",
+  "+6 71..73 punctuation.special",
+  "+85 437..439 punctuation.special",
+  "-10 101..106 punctuation.special",
+  "-13 115..118 keyword",
+  "-16 125..132 punctuation.special",
+  "-5 18..70 comment",
+  "-57 436..439 punctuation.special",
+  "-6 70..73 punctuation.special",
+]

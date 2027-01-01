@@ -1,0 +1,9 @@
+kind = "upstream-issue"
+reason = "The grammar colors the hyphen in -PSProvider as an assignment and leaves the parameter name unstyled."
+
+[[cases]]
+input = "overview.ps1"
+changes = [
+  "84..85 source.powershell meta.scriptblock.powershell meta.group.simple.subexpression.powershell keyword.operator.assignment.powershell -> source.powershell meta.scriptblock.powershell meta.group.simple.subexpression.powershell variable.parameter.powershell",
+  "85..95 source.powershell meta.scriptblock.powershell meta.group.simple.subexpression.powershell -> source.powershell meta.scriptblock.powershell meta.group.simple.subexpression.powershell variable.parameter.powershell",
+]

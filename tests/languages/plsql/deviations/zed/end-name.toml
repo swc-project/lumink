@@ -1,0 +1,9 @@
+kind = "improvement"
+reason = "The SQL query stops before the procedure terminator. Give the name after END the same object captures as its declaration."
+
+[[cases]]
+input = "overview.sql"
+changes = [
+  "+55 234..247 variable",
+  "+56 234..247 type",
+]

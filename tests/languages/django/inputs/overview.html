@@ -1,0 +1,15 @@
+{% load tz i18n %}
+{# Cues are sorted by scene, then by start time. #}
+{% timezone venue.time_zone %}
+  {% for cue in cues %}
+    {% ifchanged cue.scene %}
+      <h2>Scene {{ cue.scene }}</h2>
+    {% endifchanged %}
+    <p>
+      <time datetime="{{ cue.start|date:'c' }}">{{ cue.start|time:"H:i" }}</time>
+      {{ cue.action|default:"Stand by…" }}
+    </p>
+  {% empty %}
+    <p>{% translate "No cues scheduled." %}</p>
+  {% endfor %}
+{% endtimezone %}
