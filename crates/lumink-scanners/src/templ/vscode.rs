@@ -139,6 +139,7 @@ fn go(token: Token<'_>) -> Scopes {
         Token::Word(_, Role::Package) => &["entity.name.type.package.go"],
         Token::Word(_, Role::Declaration) => &["entity.name.function.go"],
         Token::Word(_, Role::TypeDeclaration) => &["entity.name.type.go"],
+        Token::Word(_, Role::ConstDeclaration) => &["variable.other.constant.go"],
         Token::Word(_, Role::StructField) => &["variable.other.property.go"],
         Token::Word(_, Role::Assignment) => &["variable.other.assignment.go"],
         Token::Word(

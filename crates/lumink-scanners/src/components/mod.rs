@@ -41,6 +41,8 @@ enum Argument {
 enum Part<'s> {
     Html(Token<'s>),
     Jsx(Token<'s>),
+    JsxElement { bare: bool },
+    JsxChildren,
     JsxName(bool),
     JsxBegin,
     JsxEnd,

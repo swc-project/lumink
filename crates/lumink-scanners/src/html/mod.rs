@@ -11,6 +11,8 @@ use crate::{
 pub(crate) use scan::document;
 #[cfg(feature = "components")]
 pub(crate) use scan::markup;
+#[cfg(feature = "handlebars")]
+pub(crate) use scan::name_len;
 
 crate::languages! {
     @host
@@ -26,7 +28,7 @@ fn root(_: Html) -> Scopes {
 }
 
 fn scan<'s>(_: Html, source: &'s str, sink: &mut impl Sink<markup::Fragment<'s>>) {
-    markup::scan(source, sink, std::convert::identity, b"", |_, _, _| None);
+    markup::standalone(source, sink);
 }
 
 fn zed(_: Html, part: markup::Fragment<'_>) -> Option<Kind> {
@@ -62,6 +64,10 @@ pub(crate) enum Token<'s> {
     Cdata,
     CdataBody,
     Embedded,
+    EmbeddedLeading,
+    EmbeddedTrailing,
+    ScriptEnd,
+    StyleEnd,
     InlineStyle,
     InlineScript,
     StyleValue,

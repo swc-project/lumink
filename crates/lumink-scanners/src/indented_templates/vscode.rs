@@ -87,6 +87,7 @@ fn slim(part: Part<'_>) -> Scopes {
         Attribute => &["meta.attribute-with-value.slim"],
         Name => &["entity.other.attribute-name.slim"],
         Assign => &["punctuation.separator.key-value.slim"],
+        AttributeConstant(_) => &["constant.language.slim"],
         Quoted(b'\'') => &["meta.string.html", "string.quoted.single.html"],
         Quoted(_) => &["meta.string.html", "string.quoted.double.html"],
         QuoteStart => &["punctuation.definition.string.begin.html"],

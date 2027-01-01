@@ -137,11 +137,19 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
             self.quoted(value, end)
         } else {
             let tail = self.value_end(value, end);
-            if self.language == Haml {
-                ruby_expr::scan(self.source, value..tail, self.sink, Part::Reference);
-            } else {
-                self.sink.token(Part::Value { wrapped }, value..tail);
-                self.ruby(value..tail);
+            let range = value..tail;
+            match (self.language, &self.source[range.clone()]) {
+                (Haml, _) => ruby_expr::scan(self.source, range, self.sink, Part::Reference),
+                (Slim, "true" | "false") => self
+                    .sink
+                    .token(Part::AttributeConstant(ruby_expr::Fragment::Boolean), range),
+                (Slim, "nil") => self
+                    .sink
+                    .token(Part::AttributeConstant(ruby_expr::Fragment::Nil), range),
+                (Slim, _) => {
+                    self.sink.token(Part::Value { wrapped }, range.clone());
+                    self.ruby(range);
+                }
             }
             tail
         };

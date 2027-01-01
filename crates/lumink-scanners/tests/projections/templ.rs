@@ -141,6 +141,56 @@ templ Next() {
 }
 
 #[test]
+fn const_bindings_stop_before_the_type_and_initializer() {
+    let source = r#"package layout
+const width, height int = 8, 4
+const (
+    left = iota
+    right
+    area = width *
+        height
+    unit = "px"
+    label = unit
+)
+var size = area"#;
+    let scopes = stacks(Templ, source);
+    let constants: Vec<_> = scopes
+        .iter()
+        .filter_map(|(word, stack)| {
+            (stack.last() == Some(&"variable.other.constant.go")).then_some(*word)
+        })
+        .collect();
+    assert_eq!(
+        constants,
+        ["width", "height", "left", "right", "area", "unit", "label"]
+    );
+    assert!(scopes.contains(&("iota", vec![ROOT, "constant.language.iota.go"])));
+    assert!(scopes.contains(&("size", vec![ROOT, "variable.other.assignment.go"])));
+    assert!(captures(Templ, source).contains(&("left", "variable")));
+}
+
+#[test]
+fn calls_keep_selector_captures_before_invocation_captures() {
+    let source = "templ Label() { <b>{ strings.TrimSpace(item.Text) }</b> }";
+    let roles: Vec<_> = captures(Templ, source)
+        .into_iter()
+        .filter(|(word, _)| matches!(*word, "TrimSpace" | "Text"))
+        .collect();
+    assert_eq!(
+        roles,
+        [
+            ("TrimSpace", "variable.member"),
+            ("TrimSpace", "property"),
+            ("TrimSpace", "function.method"),
+            ("TrimSpace", "function.call"),
+            ("TrimSpace", "function"),
+            ("Text", "variable.member"),
+            ("Text", "property"),
+        ]
+    );
+}
+
+#[test]
 fn dynamic_values_conditions_and_spreads_keep_attribute_boundaries() {
     let source = r#"templ Form(v View) {
     <input id="field" disabled?={ v.Off } { v.Attrs... } if v.Open { title="literal { x }" }/>

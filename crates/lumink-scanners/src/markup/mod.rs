@@ -68,7 +68,7 @@ crate::captures! {
     TwigConditional => "conditional",
     TwigRepeat => "repeat",
     TwigMethod => "method",
-    TwigParameter => "parameter",
+    BareParameter => "parameter",
     Float => "number.float",
     BuiltinAttribute => "attribute.builtin",
     AttributeFunction => "attribute.function",
@@ -130,6 +130,8 @@ pub(crate) enum Place<'s> {
 }
 
 pub(crate) trait Visitor<'s>: Sink<html::Token<'s>> {
+    const HTML_BOUNDARIES: bool = false;
+
     fn triggers(&self) -> &[u8];
     fn value_triggers(&self) -> &[u8] {
         self.triggers()
@@ -189,6 +191,17 @@ impl<'s> Fragment<'s> {
     }
 }
 
+pub(crate) fn standalone<'s, S: Sink<Fragment<'s>>>(source: &'s str, sink: &mut S) {
+    let mut host = Host::<_, _, _, true> {
+        source,
+        sink,
+        wrap: std::convert::identity,
+        triggers: &[],
+        inject: |_, _, _: &mut S| None,
+    };
+    html::document(source, &mut host);
+}
+
 pub(crate) fn scan<'s, P, S: Sink<P>>(
     source: &'s str,
     sink: &mut S,
@@ -196,7 +209,7 @@ pub(crate) fn scan<'s, P, S: Sink<P>>(
     triggers: &[u8],
     inject: impl FnMut(usize, Place<'s>, &mut S) -> Option<usize>,
 ) {
-    let mut host = Host {
+    let mut host = Host::<_, _, _, false> {
         source,
         sink,
         wrap,
@@ -206,7 +219,7 @@ pub(crate) fn scan<'s, P, S: Sink<P>>(
     html::document(source, &mut host);
 }
 
-struct Host<'s, 'out, S, W, F> {
+struct Host<'s, 'out, S, W, F, const STANDALONE: bool> {
     source: &'s str,
     sink: &'out mut S,
     wrap: W,
@@ -214,8 +227,8 @@ struct Host<'s, 'out, S, W, F> {
     inject: F,
 }
 
-impl<'s, P, S: Sink<P>, W: Fn(Fragment<'s>) -> P, F> Sink<html::Token<'s>>
-    for Host<'s, '_, S, W, F>
+impl<'s, P, S: Sink<P>, W: Fn(Fragment<'s>) -> P, F, const STANDALONE: bool> Sink<html::Token<'s>>
+    for Host<'s, '_, S, W, F, STANDALONE>
 {
     const SCOPES: bool = S::SCOPES;
 
@@ -236,8 +249,11 @@ impl<
     S: Sink<P>,
     W: Fn(Fragment<'s>) -> P,
     F: FnMut(usize, Place<'s>, &mut S) -> Option<usize>,
-> Visitor<'s> for Host<'s, '_, S, W, F>
+    const STANDALONE: bool,
+> Visitor<'s> for Host<'s, '_, S, W, F, STANDALONE>
 {
+    const HTML_BOUNDARIES: bool = STANDALONE && S::SCOPES;
+
     fn triggers(&self) -> &[u8] {
         self.triggers
     }
@@ -304,6 +320,13 @@ impl Body {
             Self::Style(lang) => crate::stylesheet::root(lang),
         }
     }
+}
+
+pub(crate) fn javascript_type(mime: &str) -> bool {
+    matches!(
+        Body::select("script", Some(mime)),
+        Some(Body::Script(expression::Syntax::Js))
+    )
 }
 
 /// Offer complete script elements to an existing parser when one is

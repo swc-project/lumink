@@ -516,6 +516,53 @@ fn astro_switches_between_expressions_and_nested_markup() {
 }
 
 #[test]
+fn astro_inline_elements_keep_children_inside_their_own_tags() {
+    let source = "{ready && <><Badge id={id}><i>café</i>{n}</Badge><br /></> || fallback}";
+    let runs = stacks(Astro, source);
+    let bare = "meta.tag.without-attributes.tsx";
+    let children = "meta.jsx.children.tsx";
+    let tag = "meta.tag.tsx";
+    let outer = [
+        ASTRO,
+        "meta.embedded.expression.astro",
+        "source.tsx",
+        "variable.other.readwrite.tsx",
+    ];
+    assert!(runs.iter().any(|(word, scopes)| {
+        *word == "café" && scopes.ends_with(&[bare, children, tag, children, bare, children])
+    }));
+    assert!(runs.iter().any(|(word, scopes)| {
+        *word == "n"
+            && scopes.ends_with(&[
+                tag,
+                children,
+                "meta.embedded.expression.tsx",
+                "variable.other.readwrite.tsx",
+            ])
+    }));
+    assert!(runs.iter().any(|(word, scopes)| {
+        *word == "br" && scopes.ends_with(&[bare, children, tag, "entity.name.tag.tsx"])
+    }));
+    assert!(
+        runs.iter()
+            .any(|(word, scopes)| *word == "fallback" && scopes == &outer)
+    );
+    super::check_prefixes(Astro, source);
+
+    let deep = format!(
+        "{{{}text{} || fallback}}",
+        "<i>".repeat(128),
+        "</i>".repeat(128)
+    );
+    let runs = stacks(Astro, &deep);
+    assert!(
+        runs.iter()
+            .any(|(word, scopes)| *word == "fallback" && scopes == &outer)
+    );
+    assert!(runs.iter().all(|(_, scopes)| scopes.len() < 256));
+}
+
+#[test]
 fn scripts_and_styles_delegate_to_the_shared_embedded_scanners() {
     let runs = stacks(
         Svelte,

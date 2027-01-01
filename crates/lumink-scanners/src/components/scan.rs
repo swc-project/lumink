@@ -165,6 +165,8 @@ impl<'s, 'out, S: Sink<Part<'s>>> Template<'s, 'out, S> {
     // position '<' after an identifier is an operator or a type argument.
     fn inline(&mut self, mut start: usize) {
         use markup::Visitor;
+        // Count deeper elements for recovery without growing the scope stack.
+        const MAX_ELEMENTS: usize = 64;
         let source = self.source;
         let b = source.as_bytes();
         let mut depth = 0usize;
@@ -207,30 +209,64 @@ impl<'s, 'out, S: Sink<Part<'s>>> Template<'s, 'out, S> {
                     }
                 }
             }
-            let closing = b.get(at + 1) == Some(&b'/');
+            let closing = depth > 0 && b.get(at + 1) == Some(&b'/');
             let fragment = source[at..].starts_with("<>") || source[at..].starts_with("</>");
+            if closing {
+                depth -= 1;
+            }
+            let scoped = S::SCOPES && depth < MAX_ELEMENTS;
+            if scoped {
+                if closing {
+                    self.sink.close(at);
+                } else {
+                    let bare = bare_element(&b[at + 1..]);
+                    self.sink.open(Part::JsxElement { bare }, at);
+                }
+            }
             let end = if fragment {
-                self.inject(at, Place::Text).unwrap()
+                let last = at + 1 + usize::from(closing);
+                self.sink.token(Part::Jsx(Token::TagBegin), at..last);
+                self.sink.token(Part::Jsx(Token::TagEnd), last..last + 1);
+                last + 1
             } else {
+                self.tag = "";
                 html::markup(source, at, self)
             };
-            if closing {
-                depth = depth.saturating_sub(1);
-            } else if fragment
-                || (end > at + 1
+            let paired = fragment
+                || (!self.tag.is_empty()
                     && !source[at..end].ends_with("/>")
                     && !matches!(self.tag, "script" | "style")
-                    && !void(self.tag))
-            {
+                    && !void(self.tag));
+            if !closing && paired {
                 depth += 1;
+                if scoped {
+                    self.sink.open(Part::JsxChildren, end);
+                }
+            } else if scoped {
+                self.sink.close(end);
             }
             start = end;
             at = end;
         }
         if depth == 0 {
             tsx(source, start..b.len(), self.sink);
+        } else if S::SCOPES {
+            for _ in 0..depth.min(MAX_ELEMENTS) {
+                self.sink.close(b.len());
+                self.sink.close(b.len());
+            }
         }
     }
+}
+
+fn bare_element(tail: &[u8]) -> bool {
+    let Some(end) = tail
+        .iter()
+        .position(|b| b.is_ascii_whitespace() || matches!(b, b'<' | b'>' | b'/'))
+    else {
+        return false;
+    };
+    tail[end..].trim_ascii_start().starts_with(b">")
 }
 
 fn tsx<'s>(source: &'s str, range: Range<usize>, sink: &mut impl Sink<Part<'s>>) {

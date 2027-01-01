@@ -5,11 +5,36 @@ use memchr::{memchr2, memchr3};
 // delimiters without opening any more frames.
 const MAX_DEPTH: u8 = 32;
 
+#[derive(Clone, Copy, PartialEq)]
+enum Previous {
+    Start,
+    Comma,
+    Name(Name),
+    Value,
+    Other,
+}
+
 impl Group {
+    fn opening(lang: JinjaFamily, ch: u8, previous: Previous) -> Self {
+        use Name::*;
+        match (ch, previous) {
+            (
+                b'[',
+                Previous::Value
+                | Previous::Name(Variable | Member | Boolean | Null | Filter | Test),
+            ) if lang == Twig => Self::Index,
+            (b'[', _) => Self::List,
+            (b'{', _) => Self::Map,
+            (_, Previous::Name(Macro)) => Self::Parameters,
+            (_, Previous::Name(Call | Filter | Test)) => Self::Arguments,
+            _ => Self::Parens,
+        }
+    }
+
     fn closer(self) -> u8 {
         match self {
             Self::Map | Self::Interpolation => b'}',
-            Self::List => b']',
+            Self::List | Self::Index => b']',
             _ => b')',
         }
     }
@@ -30,9 +55,7 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
             "apply" if self.lang == Twig => Some(Name::Filter),
             _ => None,
         };
-        let mut last = None;
-        let mut first = true;
-        let mut entry = true;
+        let mut last = Previous::Start;
         let mut ternary = 0usize;
         loop {
             self.at = self.spaces(self.at);
@@ -43,35 +66,31 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
                 return;
             }
             let requested = pending.take();
-            let previous = last.take();
+            let previous = std::mem::replace(&mut last, Previous::Other);
             match ch {
                 b'\'' | b'"' => {
-                    let path = first
+                    let path = previous == Previous::Start
                         && self.lang == Jinja
                         && matches!(tag, "include" | "extends" | "from" | "import");
                     let argument = requested == Some(Name::Argument);
                     self.quoted(section, ch, path, argument, depth);
+                    last = Previous::Value;
                 }
                 b'r' if self.lang == Nunjucks && self.rest().starts_with(b"r/") => self.regex(),
                 b'#' if self.lang == Twig => {
                     self.emit(Part::InlineComment, self.at + ascii::line_end(self.rest()));
+                    last = previous;
                 }
                 b'0'..=b'9' => {
                     let end = code::number_end(self.bytes(), self.at, false);
                     let decimal = self.bytes()[self.at..end].contains(&b'.');
                     self.emit(Part::Number(decimal), end);
+                    last = Previous::Value;
                 }
                 b'(' | b'[' | b'{' => {
-                    let child = match ch {
-                        b'[' => Group::List,
-                        b'{' => Group::Map,
-                        _ if previous == Some(Name::Macro) => Group::Parameters,
-                        _ if matches!(previous, Some(Name::Call | Name::Filter | Name::Test)) => {
-                            Group::Arguments
-                        }
-                        _ => Group::Parens,
-                    };
+                    let child = Group::opening(self.lang, ch, previous);
                     self.group(section, child, depth);
+                    last = Previous::Value;
                 }
                 b'|' if self.lang == Django => self.django_filter(),
                 b'|' => {
@@ -82,7 +101,10 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
                     self.emit(Part::Dot, self.at + 1);
                     pending = Some(Name::Member);
                 }
-                b',' => self.emit(Part::Comma, self.at + 1),
+                b',' => {
+                    self.emit(Part::Comma, self.at + 1);
+                    last = Previous::Comma;
+                }
                 b'?' if self.lang == Twig
                     && !matches!(self.rest().get(1), Some(b'?' | b'.' | b':')) =>
                 {
@@ -105,6 +127,7 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
                 _ if self.is_name(self.at) => {
                     let end = code::ident_end(self.source, self.at, b"");
                     let word = &self.source[self.at..end];
+                    let entry = matches!(previous, Previous::Start | Previous::Comma);
                     let role = self.role(tag, word, end, requested, group, entry);
                     let (role, last_byte) = self.phrase(word, role, end);
                     let role = self.name(role, last_byte);
@@ -114,12 +137,10 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
                     {
                         pending = Some(Name::Test);
                     }
-                    last = Some(role);
+                    last = Previous::Name(role);
                 }
                 _ => self.operator(),
             }
-            first = false;
-            entry = ch == b',';
         }
     }
 

@@ -9,6 +9,7 @@ pub(super) fn zed(lang: JinjaFamily, part: Part<'_>) -> Option<Kind> {
     Some(match part {
         Part::Html(f) => return f.zed(),
         Part::BlockComment | Part::InlineComment => Kind::Comment,
+        Part::Spell => Kind::Spell,
         Part::Section(Section::Comment) if lang != Jinja => Kind::Comment,
         Part::Marker(Section::Comment, _) | Part::CommentText => {
             return (lang == Jinja).then_some(Kind::Comment);
@@ -35,7 +36,7 @@ pub(super) fn zed(lang: JinjaFamily, part: Part<'_>) -> Option<Kind> {
         Part::Name(role, _) | Part::Path(role) => match (lang, role) {
             (Twig | Nunjucks, Name::Call | Name::Filter) => Kind::Call,
             (Twig, Name::Macro) => Kind::TwigMethod,
-            (Twig, Name::Parameter) => Kind::TwigParameter,
+            (Twig, Name::Parameter) => Kind::BareParameter,
             (Twig, Name::Boolean | Name::Null) => Kind::BuiltinConstant,
             (Twig, Name::Attribute) => Kind::Attribute,
             (Twig, Name::Logical | Name::Comparison | Name::Bitwise) => Kind::Operator,
@@ -64,6 +65,8 @@ pub(super) fn zed(lang: JinjaFamily, part: Part<'_>) -> Option<Kind> {
         Part::Bracket(Group::Interpolation, _) => Kind::Delimiter,
         Part::Bracket(..) => Kind::Bracket,
         Part::Pipe if lang == Django => Kind::Delimiter,
+        Part::Pipe if lang == Twig => return None,
+        Part::PathDot if lang == Twig => Kind::Delimiter,
         Part::Pipe => Kind::Operator,
         Part::Operator("?" | ":") if lang == Twig => Kind::Delimiter,
         Part::Operator(_) => Kind::Operator,

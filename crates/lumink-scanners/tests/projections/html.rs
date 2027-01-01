@@ -178,6 +178,32 @@ fn script_and_style_end_only_at_matching_html_closers() {
 }
 
 #[test]
+fn embedded_boundaries_respect_line_edges_and_script_types() {
+    let source = "\t<style></STYLE>  \r\nx <script type=module></script> y\r\n<script type='application/json'>{}</script>\n</style>";
+    let runs = stacks(Html, source);
+    let edges: Vec<_> = runs
+        .iter()
+        .filter_map(|(text, scopes)| {
+            let scope = *scopes.last()?;
+            (scope.starts_with("punctuation.whitespace.embedded.")
+                || scope.ends_with("-ignored-vscode"))
+            .then_some((*text, scope))
+        })
+        .collect();
+    assert_eq!(
+        edges,
+        [
+            ("\t", "punctuation.whitespace.embedded.leading.html"),
+            ("<", "source.css-ignored-vscode"),
+            ("  ", "punctuation.whitespace.embedded.trailing.html"),
+            ("<", "source.js-ignored-vscode"),
+        ]
+    );
+    assert!(captures(Html, source).contains(&("</", BRACKET)));
+    super::check_prefixes(Html, source);
+}
+
+#[test]
 fn nested_quotes_and_partial_elements_end_at_utf8_boundaries() {
     let source = "2 < 3 <!--Å--><DIV title='>😀' data-x=\"&amp;\">\r\n<img alt=雪/><a title='&";
     super::check_prefixes(Html, source);

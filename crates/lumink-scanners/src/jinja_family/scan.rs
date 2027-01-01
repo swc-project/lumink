@@ -103,7 +103,8 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
 
     fn comment(&mut self) {
         let section = Section::Comment;
-        self.sink.open(Part::Section(section), self.at);
+        let start = self.at;
+        self.sink.open(Part::Section(section), start);
         self.marker(section, true);
         let close = memmem::find(self.rest(), section.closer()).map(|n| self.at + n);
         let mut end = close.unwrap_or(self.source.len());
@@ -115,6 +116,9 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
             self.marker(section, false);
         }
         self.sink.close(self.at);
+        if !S::SCOPES && self.lang == Nunjucks {
+            self.sink.token(Part::Spell, start..self.at);
+        }
     }
 
     fn statement(&mut self) {

@@ -28,6 +28,7 @@ pub(super) enum Role {
     Qualifier,
     Type,
     TypeDeclaration,
+    ConstDeclaration,
     StructField,
     Parameter,
     Variable,
@@ -47,11 +48,10 @@ impl Token<'_> {
                 Role::Package | Role::Qualifier => Kind::Module,
                 Role::Type | Role::TypeDeclaration => Kind::Type,
                 Role::Parameter => Kind::Parameter,
-                Role::Variable | Role::Assignment => Kind::Variable,
-                Role::Field | Role::StructField => Kind::VariableMember,
+                Role::Variable | Role::Assignment | Role::ConstDeclaration => Kind::Variable,
+                Role::Field | Role::StructField | Role::Method => Kind::VariableMember,
                 Role::Declaration => Kind::Function,
                 Role::Function => Kind::Call,
-                Role::Method => Kind::Method,
                 Role::Constant => Kind::BuiltinConstant,
             },
             Self::Punctuation("(" | ")" | "[" | "]" | "{" | "}") => Kind::Bracket,
@@ -243,11 +243,11 @@ fn emit_literal<'s>(
     }
 }
 
-pub(super) fn scan<'s>(
+pub(super) fn scan<'s, S: Sink<Part<'s>>>(
     source: &'s str,
     range: Range<usize>,
     params: bool,
-    sink: &mut impl Sink<Part<'s>>,
+    sink: &mut S,
 ) {
     let s = &source[..range.end];
     let bytes = s.as_bytes();
@@ -257,6 +257,9 @@ pub(super) fn scan<'s>(
     let mut depth = 0usize;
     let mut imports = false;
     let mut fields = None;
+    let mut const_group = None;
+    let mut const_list = false;
+    let mut const_end = false;
     let mut first = true;
     while let Some(&ch) = bytes.get(at) {
         let start = at;
@@ -267,6 +270,9 @@ pub(super) fn scan<'s>(
         }
         if let Some(end) = literal(s, at) {
             emit_literal(s, at..end, prev == "import" || imports, sink);
+            if ch != b'/' {
+                const_end = true;
+            }
             at = end;
             continue;
         }
@@ -274,7 +280,15 @@ pub(super) fn scan<'s>(
             at = code::ident_end(s, at, b"");
             let word = &s[start..at];
             let next = &bytes[at + ascii::skip_spaces(&bytes[at..])..];
-            let mut role = classify(word, prev, next, param);
+            let mut role = if prev == "const"
+                || const_list
+                || const_group == Some(depth) && (prev == "(" || first && const_end)
+            {
+                Role::ConstDeclaration
+            } else {
+                classify(word, prev, next, param)
+            };
+            const_list = matches!(role, Role::ConstDeclaration) && next.starts_with(b",");
             if fields == Some(depth) && first && matches!(role, Role::Variable) {
                 role = Role::StructField;
             } else if params && next.starts_with(b".") && !next.starts_with(b"...") {
@@ -303,12 +317,19 @@ pub(super) fn scan<'s>(
                 imports = true;
             }
             match ch {
+                b'(' if prev == "const" => {
+                    depth += 1;
+                    const_group = Some(depth);
+                }
                 b'{' if prev == "struct" => {
                     depth += 1;
                     fields = Some(depth);
                 }
                 b'(' | b'[' | b'{' => depth += 1,
                 b')' | b']' | b'}' => {
+                    if const_group == Some(depth) {
+                        const_group = None;
+                    }
                     if fields == Some(depth) {
                         fields = None;
                     }
@@ -325,15 +346,24 @@ pub(super) fn scan<'s>(
             at = ascii::next_char(s, at);
             continue;
         };
+        // A newline after an operator continues the current initializer.
+        if const_group == Some(depth) {
+            const_end = matches!(
+                token,
+                Token::Word(..) | Token::Number(_) | Token::Punctuation(")" | "]" | "}" | ";")
+            );
+        }
         let span = start..at;
         sink.token(Part::Go(token), span.clone());
         // Some Zed rules capture both a general role and a more specific one.
-        if let Token::Word(_, role) = token {
+        if !S::SCOPES
+            && let Token::Word(_, role) = token
+        {
             let overlays: &[Kind] = match role {
                 Role::Package | Role::Qualifier => &[Kind::Type],
                 Role::Parameter => &[Kind::Variable],
                 Role::Field | Role::StructField => &[Kind::Property],
-                Role::Method => &[Kind::Call, Kind::Function],
+                Role::Method => &[Kind::Property, Kind::Method, Kind::Call, Kind::Function],
                 Role::Function => &[Kind::Function],
                 _ => &[],
             };

@@ -298,6 +298,28 @@ fn xhtml_combines_html_scopes_with_xml_name_and_quote_rules() {
 }
 
 #[test]
+fn xhtml_numeric_reference_semicolons_stay_inside_the_entity() {
+    let source = r#"<p xml:lang="de" title="&#42;">&#x2A;&amp;</p>"#;
+    let runs = stacks(Xhtml, source);
+    assert!(runs.iter().any(|(text, scopes)| *text == "de"
+        && scopes.ends_with(&[
+            "meta.attribute.unrecognized.xml:lang.html",
+            "string.quoted.double.html"
+        ])));
+    let marks: Vec<_> = runs
+        .iter()
+        .filter(|(_, scopes)| scopes.ends_with(&["punctuation.definition.entity.html"]))
+        .map(|(text, _)| *text)
+        .collect();
+    assert_eq!(marks, ["&", "&", "&", ";"]);
+    let xml_marks = stacks(Xml, source)
+        .iter()
+        .filter(|(_, scopes)| scopes.ends_with(&["punctuation.definition.constant.xml"]))
+        .count();
+    assert_eq!(xml_marks, 6);
+}
+
+#[test]
 fn xhtml_declarations_and_raw_data_reuse_the_html_scope_vocabulary() {
     let source = "<?xml version='1.0'?>\n<!DOCTYPE html>\n<html><![CDATA[raw]]></html>";
     let root = "text.html.derivative";

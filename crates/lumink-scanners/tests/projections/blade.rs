@@ -126,6 +126,30 @@ fn a_nested_call_does_not_end_the_outer_directive() {
 }
 
 #[test]
+fn math_builtins_are_case_insensitive_and_do_not_match_methods() {
+    let source = "{{ MAX(round($cart->min()), Price::floor()) }}";
+    let scopes = stacks(Blade, source);
+    let names: Vec<_> = scopes
+        .iter()
+        .filter_map(|(text, stack)| match *stack.last()? {
+            role @ ("support.function.math.php" | "entity.name.function.php") => {
+                Some((*text, role))
+            }
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        names,
+        [
+            ("MAX", "support.function.math.php"),
+            ("round", "support.function.math.php"),
+            ("min", "entity.name.function.php"),
+            ("floor", "entity.name.function.php"),
+        ]
+    );
+}
+
+#[test]
 fn arguments_and_body_directives_project_different_roles() {
     let source = "@extends('app') @section('title') @auth @vite('x') @else @endauth @endsection @php($id = 1)";
     let roles: Vec<_> = captures(Blade, source)

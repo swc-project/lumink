@@ -149,6 +149,7 @@ fn raw_and_comments_hide_tags_but_resume_at_the_next_object() {
 fn liquid_lines_observe_comments_and_statement_boundaries() {
     let source = "{%- liquid\r\n  # hi\r\n  assign x = -2.5\n  if x != blank and true\n    echo x | abs\n  endif\r\n-%}";
     let caps = captures(Liquid, source);
+    assert!(caps.contains(&("# hi\r\n", "comment")));
     assert!(caps.contains(&("-2.5", "number")));
     assert!(caps.contains(&("and", "keyword.operator")));
     assert!(caps.contains(&("true", "boolean")));
@@ -174,6 +175,22 @@ fn liquid_lines_observe_comments_and_statement_boundaries() {
         "endif",
         vec![ROOT, TAG, lines, "keyword.control.conditional.liquid"]
     )));
+}
+
+#[test]
+fn liquid_line_comments_stop_at_the_next_line_or_tag_boundary() {
+    let source = "{% liquid\n  # first\r\t# 次\n  # last-%}";
+    assert_eq!(
+        captures(Liquid, source),
+        [
+            ("{%", SPECIAL),
+            ("liquid", "keyword"),
+            ("# first\r", "comment"),
+            ("# 次\n", "comment"),
+            ("# last", "comment"),
+            ("-%}", SPECIAL),
+        ]
+    );
 }
 
 #[test]

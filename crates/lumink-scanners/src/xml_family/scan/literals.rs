@@ -148,7 +148,9 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
             self.sink.token(Part::Predefined, self.at..end + 1);
         }
         self.sink.token(Part::ReferenceMark, self.at..start);
-        self.sink.token(Part::ReferenceMark, end..end + 1);
+        if self.lang != XmlFamily::Xhtml || !name.starts_with('#') {
+            self.sink.token(Part::ReferenceMark, end..end + 1);
+        }
         self.at = end + 1;
     }
 }

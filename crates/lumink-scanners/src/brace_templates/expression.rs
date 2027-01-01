@@ -10,7 +10,7 @@ use crate::{
     projection::Sink,
 };
 
-pub(super) fn scan<'s>(source: &'s str, sink: &mut impl Sink<Part<'s>>) {
+pub(super) fn scan<'s, S: Sink<Part<'s>>>(source: &'s str, sink: &mut S) {
     let mut skip_slashes = 0;
     markup::scan(source, sink, Part::Html, b"{\\", |at, place, sink| {
         if let Place::Tag { name, .. } = place {
@@ -21,8 +21,17 @@ pub(super) fn scan<'s>(source: &'s str, sink: &mut impl Sink<Part<'s>>) {
         if tail.starts_with(b"{{") {
             return Some(Expression { source, sink }.statement(at));
         }
-        if matches!(place, Place::Attribute { .. }) && tail.starts_with(b"as") {
-            return parameters(source, at, sink);
+        if matches!(place, Place::Attribute { .. }) {
+            if tail.starts_with(b"as")
+                && let Some(end) = parameters(source, at, sink)
+            {
+                return Some(end);
+            }
+            if S::SCOPES
+                && let Some(end) = attribute_key(source, at, sink)
+            {
+                return Some(end);
+            }
         }
         if tail.first() != Some(&b'\\') || at < skip_slashes {
             return None;
@@ -420,6 +429,20 @@ fn word_end(b: &[u8], mut at: usize) -> usize {
         }
     }
     at
+}
+
+// Handlebars groups the name and equals sign, leaving the value to the HTML host.
+fn attribute_key<'s>(source: &'s str, at: usize, sink: &mut impl Sink<Part<'s>>) -> Option<usize> {
+    let bytes = source.as_bytes();
+    let end = at + crate::html::name_len(&bytes[at..]);
+    let equal = spaces(bytes, end);
+    if end == at || bytes.get(equal) != Some(&b'=') {
+        return None;
+    }
+    let id = &source[at..end] == "id";
+    sink.token(Part::AttributeKey(id), at..equal + 1);
+    sink.token(Part::AttributeName(id), at..end);
+    Some(end)
 }
 
 fn parameters<'s>(source: &'s str, at: usize, sink: &mut impl Sink<Part<'s>>) -> Option<usize> {

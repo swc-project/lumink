@@ -6,7 +6,7 @@ use super::{
     Blade, Directive, Part, Scopes,
     php::{Call, Token},
 };
-use crate::markup::Kind;
+use crate::{ascii, markup::Kind};
 
 pub(super) fn zed(_: Blade, part: Part<'_>) -> Option<Kind> {
     Some(match part {
@@ -172,20 +172,7 @@ fn php_scopes(token: Token<'_>) -> Scopes {
         Token::Call(Call::Function) => &["meta.function-call.php"],
         Token::ArgumentStart => &["punctuation.definition.arguments.begin.bracket.round.php"],
         Token::ArgumentEnd => &["punctuation.definition.arguments.end.bracket.round.php"],
-        Token::Callable(Call::Function, name) => match name {
-            "isset" | "empty" | "unset" | "array" | "list" | "exit" | "die" => {
-                &["support.function.construct.php"]
-            }
-            "count" | "array_key_exists" | "array_filter" | "array_map" | "array_merge"
-            | "array_keys" | "array_values" | "in_array" | "range" => {
-                &["support.function.array.php"]
-            }
-            "strtolower" | "strtoupper" | "strlen" | "trim" | "ucfirst" | "ucwords" | "substr"
-            | "sprintf" | "implode" | "explode" | "str_replace" | "htmlspecialchars" => {
-                &["support.function.string.php"]
-            }
-            _ => &["entity.name.function.php"],
-        },
+        Token::Callable(Call::Function, name) => php_function(name),
         Token::Callable(..) => &["entity.name.function.php"],
         Token::Word(name) => match name {
             "true" | "false" | "null" | "TRUE" | "FALSE" | "NULL" => &["constant.language.php"],
@@ -228,5 +215,27 @@ fn php_scopes(token: Token<'_>) -> Scopes {
             "++" | "--" => &["keyword.operator.increment-decrement.php"],
             _ => &[],
         },
+    }
+}
+
+fn php_function(name: &str) -> Scopes {
+    match ascii::lowercase(name, &mut [0; 16]).unwrap_or(name) {
+        "isset" | "empty" | "unset" | "array" | "list" | "exit" | "die" => {
+            &["support.function.construct.php"]
+        }
+        "count" | "array_key_exists" | "array_filter" | "array_map" | "array_merge"
+        | "array_keys" | "array_values" | "in_array" | "range" => &["support.function.array.php"],
+        "abs" | "acos" | "acosh" | "asin" | "asinh" | "atan" | "atan2" | "atanh"
+        | "base_convert" | "bindec" | "ceil" | "cos" | "cosh" | "decbin" | "dechex" | "decoct"
+        | "deg2rad" | "exp" | "expm1" | "fdiv" | "floor" | "fmod" | "fpow" | "getrandmax"
+        | "hexdec" | "hypot" | "intdiv" | "is_finite" | "is_infinite" | "is_nan" | "lcg_value"
+        | "log" | "log10" | "log1p" | "max" | "min" | "mt_getrandmax" | "mt_rand" | "mt_srand"
+        | "octdec" | "pi" | "pow" | "rad2deg" | "rand" | "round" | "sin" | "sinh" | "sqrt"
+        | "srand" | "tan" | "tanh" => &["support.function.math.php"],
+        "strtolower" | "strtoupper" | "strlen" | "trim" | "ucfirst" | "ucwords" | "substr"
+        | "sprintf" | "implode" | "explode" | "str_replace" | "htmlspecialchars" => {
+            &["support.function.string.php"]
+        }
+        _ => &["entity.name.function.php"],
     }
 }

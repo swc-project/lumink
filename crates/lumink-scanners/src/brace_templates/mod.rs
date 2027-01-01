@@ -69,6 +69,8 @@ enum Argument {
 enum Part<'s> {
     Html(markup::Fragment<'s>),
     Element(&'s str),
+    AttributeKey(bool),
+    AttributeName(bool),
     Statement(Tag),
     Comment,
     Annotation,

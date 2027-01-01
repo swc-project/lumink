@@ -29,6 +29,10 @@ impl Token<'_> {
             Self::Cdata => &["meta.tag.metadata.cdata.html"],
             Self::CdataBody => &["string.other.inline-data.html"],
             Self::Embedded => &["meta.embedded.block.html"],
+            Self::EmbeddedLeading => &["punctuation.whitespace.embedded.leading.html"],
+            Self::EmbeddedTrailing => &["punctuation.whitespace.embedded.trailing.html"],
+            Self::ScriptEnd => &["source.js-ignored-vscode"],
+            Self::StyleEnd => &["source.css-ignored-vscode"],
             Self::InlineStyle => &["meta.embedded.line.css"],
             Self::InlineScript => &["meta.embedded.line.js"],
             Self::StyleValue => &["source.css"],
@@ -142,7 +146,7 @@ fn attribute(name: &str) -> Scopes {
             "aria-label", "aria-labelledby", "aria-describedby", "aria-hidden", "aria-live",
             "aria-current", "aria-expanded", "aria-controls", "aria-pressed", "aria-selected",
             "role", "loading", "inert", "popover", "fetchpriority", "allow", "part", "version", "encoding", "standalone",
-            "xmlns"
+            "xmlns", "xml:base", "xml:id", "xml:lang", "xml:space"
         ]
     )
 }

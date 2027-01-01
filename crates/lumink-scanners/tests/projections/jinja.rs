@@ -93,7 +93,7 @@ fn twig_interpolates_only_unescaped_markers_in_double_quotes() {
             (r##""\#{a} #{user.name|upper}""##, "string"),
             ("#{", DELIMITER),
             ("user.name", "variable"),
-            ("|", "operator"),
+            (".", DELIMITER),
             ("upper", "function.call"),
             ("}", DELIMITER),
             ("~", "operator"),
@@ -119,6 +119,41 @@ fn twig_interpolates_only_unescaped_markers_in_double_quotes() {
             ("}}", vec![root, output, marker])
         ]
     );
+}
+
+#[test]
+fn twig_subscripts_do_not_open_array_literal_scopes() {
+    let source = "{{ [rows[key]][0] }}";
+    let root = "text.html.twig";
+    let output = "meta.tag.template.value.twig";
+    let array = "meta.array.twig";
+    let runs = stacks(Twig, source);
+    assert!(runs.contains(&(
+        "[",
+        vec![root, output, array, "punctuation.section.array.begin.twig"]
+    )));
+    assert!(runs.contains(&("key", vec![root, output, array, "variable.other.twig"])));
+    assert!(runs.contains(&("0", vec![root, output, "constant.numeric.twig"])));
+    assert_eq!(
+        captures(Twig, source),
+        [
+            ("{{", MARK),
+            ("[", BRACKET),
+            ("rows", "variable"),
+            ("[", BRACKET),
+            ("key", "variable"),
+            ("]", BRACKET),
+            ("]", BRACKET),
+            ("[", BRACKET),
+            ("0", "number"),
+            ("]", BRACKET),
+            ("}}", MARK),
+        ]
+    );
+    let runs = stacks(Twig, "{{ load()[i] in [true] }}");
+    assert!(runs.contains(&("i", vec![root, output, "variable.other.twig"])));
+    assert!(runs.contains(&("true", vec![root, output, array, "constant.language.twig"])));
+    super::check_prefixes(Twig, source);
 }
 
 #[test]
@@ -155,6 +190,20 @@ fn nested_hashes_close_before_the_output_and_a_twig_range_keeps_both_dots() {
             "meta.function.arguments.twig",
             "constant.numeric.twig"
         ]
+    )));
+}
+
+#[test]
+fn nunjucks_spell_covers_the_entire_comment() {
+    let comment = "{#- 雨\n{{ ignored }} -#}";
+    assert_eq!(
+        captures(Nunjucks, comment),
+        [(comment, "comment"), (comment, "spell")]
+    );
+    assert_eq!(captures(Twig, comment), [(comment, "comment")]);
+    assert!(stacks(Nunjucks, comment).contains(&(
+        "{{ ignored }} ",
+        vec!["text.html.nunjucks", "comment.block.nunjucks"]
     )));
 }
 

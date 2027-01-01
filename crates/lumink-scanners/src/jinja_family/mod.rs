@@ -42,6 +42,7 @@ enum Section {
 #[derive(Clone, Copy, PartialEq)]
 enum Group {
     List,
+    Index,
     Map,
     Parens,
     Arguments,
@@ -83,6 +84,7 @@ enum Part<'s> {
     Trim,
     BlockComment,
     CommentText,
+    Spell,
     RawText,
     Tag(&'s str),
     Label,

@@ -105,6 +105,32 @@ fn component_attributes_keep_their_string_around_template_insertions() {
 }
 
 #[test]
+fn id_scope_ends_at_the_assignment_and_is_case_sensitive() {
+    let source = r#"<p id = "row-{{index}}" data-id="x" ID="y" id>"#;
+    let runs = stacks(Handlebars, source);
+    let id = "meta.attribute-with-value.id.html";
+    let parts: Vec<_> = runs
+        .iter()
+        .filter(|(_, scopes)| scopes.contains(&id))
+        .map(|(text, scopes)| (*text, *scopes.last().unwrap()))
+        .collect();
+    assert_eq!(
+        parts,
+        [
+            ("id", "entity.other.attribute-name.id.html"),
+            (" ", id),
+            ("=", "punctuation.separator.key-value.html"),
+        ]
+    );
+    for key in ["data-id", "ID"] {
+        assert!(runs.iter().any(|(text, scopes)| *text == key
+            && scopes.ends_with(&["entity.other.attribute-name.generic.html"])));
+    }
+    assert!(captures(Handlebars, source).contains(&("index", "variable")));
+    super::check_prefixes(Handlebars, source);
+}
+
+#[test]
 fn expression_hash_keys_and_partial_arguments_have_distinct_scopes() {
     assert_eq!(
         captures(Handlebars, r#"{{format this key=true name="M}}"}}"#),

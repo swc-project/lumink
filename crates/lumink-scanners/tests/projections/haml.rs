@@ -176,6 +176,23 @@ fn slim_quotes_and_output_stay_inside_the_tag() {
 }
 
 #[test]
+fn slim_constants_must_fill_the_entire_attribute_value() {
+    let source = "input disabled=true title='true'\ninput[hidden=false value=nil]\ninput data=true_flag label=true.to_s";
+    let runs = stacks(Slim, source);
+    let constants: Vec<_> = runs
+        .iter()
+        .filter(|(_, scopes)| scopes.ends_with(&["constant.language.slim"]))
+        .map(|(text, _)| *text)
+        .collect();
+    assert_eq!(constants, ["true", "false", "nil"]);
+    let zed = captures(Slim, source);
+    assert!(zed.contains(&("false", "boolean")));
+    assert!(zed.contains(&("nil", "constant.builtin")));
+    assert!(zed.contains(&("true_flag", "variable")));
+    assert!(zed.contains(&("to_s", "function.method")));
+}
+
+#[test]
 fn double_equals_means_interpolated_text_or_raw_ruby() {
     assert_eq!(
         captures(Haml, "%p== Hi #{name}"),

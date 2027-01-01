@@ -60,10 +60,10 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
         let first = skip(&b[..end], body);
         let inline = !output && b.get(first) == Some(&b'#');
         if inline {
-            self.sink.open(Part::InlineComment, start);
+            self.sink.token(Part::InlineComment, start..after);
         }
         self.sink
-            .open(if output { Part::Object } else { Part::Tag }, start);
+            .token(if output { Part::Object } else { Part::Tag }, start..after);
         self.sink.token(Part::Begin, start..body);
         if output {
             self.expression(first..end, "");
@@ -73,24 +73,19 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
             self.statement(body..end, first, true);
         }
         self.sink.token(Part::End, end..after);
-        self.sink.close(after);
-        if inline {
-            self.sink.close(after);
-        }
         after
     }
 
     fn statement(&mut self, span: Range<usize>, first: usize, tagged: bool) {
         let last = first + ascii::word_len(&self.bytes[first..span.end]);
         let name = &self.source[first..last];
-        self.sink.open(Part::Statement(name), span.start);
+        self.sink.token(Part::Statement(name), span.clone());
         self.sink.token(Part::TagName(name), first..last);
         if tagged && name == "liquid" {
             self.lines(last..span.end);
         } else {
             self.expression(last..span.end, name);
         }
-        self.sink.close(span.end);
     }
 
     // A liquid block elides the individual tag delimiters. Comments and
@@ -101,6 +96,11 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
         let mut start = span.start;
         while start < span.end {
             let end = start + ascii::line_end(&b[start..]);
+            let next = match &b[end..] {
+                [b'\r', b'\n', ..] => end + 2,
+                [] => end,
+                _ => end + 1,
+            };
             let at = start + ascii::skip_spaces(&b[start..end]);
             let word = &self.source[at..at + ascii::word_len(&b[at..end])];
             if word == "comment" {
@@ -116,15 +116,15 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
                     }
                 }
             } else if at < end && b[at] == b'#' {
-                self.sink.token(Part::InlineComment, start..end);
-                self.sink.token(Part::CommentText, start..end);
+                if S::SCOPES {
+                    self.sink.token(Part::CommentText, start..end);
+                } else {
+                    self.sink.token(Part::InlineComment, at..next);
+                }
             } else if at < end {
                 self.statement(start..end, at, false);
             }
-            if end == span.end {
-                break;
-            }
-            start = end + 1;
+            start = next;
         }
         if comments != 0 {
             self.sink.close(span.end);

@@ -1,7 +1,10 @@
 use memchr::{memchr, memchr2, memchr3, memmem};
 
 use super::Token;
-use crate::markup::{Place, Visitor};
+use crate::{
+    ascii,
+    markup::{self, Place, Visitor},
+};
 
 pub(crate) fn document<'s>(source: &'s str, visitor: &mut impl Visitor<'s>) {
     Scanner::new(source, visitor).content(0, None);
@@ -25,6 +28,13 @@ struct Scanner<'s, 'out, V> {
 struct Languages<'s> {
     lang: Option<&'s str>,
     mime: Option<&'s str>,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Tag {
+    Start,
+    End,
+    EmbeddedEnd,
 }
 
 impl<'s, 'out, V: Visitor<'s>> Scanner<'s, 'out, V> {
@@ -89,36 +99,64 @@ impl<'s, 'out, V: Visitor<'s>> Scanner<'s, 'out, V> {
         }
         let name_end = begin + name_len(&self.bytes[begin..]);
         let name = &self.source[begin..name_end];
-        let embedded = !closing && is_code(name);
-        if embedded {
-            self.visitor.open(Token::Embedded, start);
+        if !closing && is_code(name) {
+            return self.embedded(start, name);
         }
-        let mut languages = Languages::default();
-        let (mut at, open) = self.tag(start, name, closing, &mut languages);
-        if open && !closing {
-            if embedded {
-                let end = self.raw_end(at, name);
-                self.visitor
-                    .body(name, languages.lang.or(languages.mime), at..end);
-                at = end;
-                if end < self.bytes.len() {
-                    let closing_name = &self.source[end + 2..end + 2 + name.len()];
-                    at = self.tag(end, closing_name, true, &mut languages).0;
-                }
-            } else if name.eq_ignore_ascii_case("textarea") || name.eq_ignore_ascii_case("title") {
-                at = self.content(at, Some(name));
-            } else if name.eq_ignore_ascii_case("iframe")
-                || name.eq_ignore_ascii_case("xmp")
-                || name.eq_ignore_ascii_case("noembed")
-                || name.eq_ignore_ascii_case("noframes")
-            {
-                at = self.raw_end(at, name);
-            }
+        let tag = if closing { Tag::End } else { Tag::Start };
+        let (at, open) = self.tag(start, name, tag, &mut Languages::default());
+        if !open || closing {
+            return at;
         }
-        if embedded {
-            self.visitor.close(at);
+        if name.eq_ignore_ascii_case("textarea") || name.eq_ignore_ascii_case("title") {
+            return self.content(at, Some(name));
+        }
+        if name.eq_ignore_ascii_case("iframe")
+            || name.eq_ignore_ascii_case("xmp")
+            || name.eq_ignore_ascii_case("noembed")
+            || name.eq_ignore_ascii_case("noframes")
+        {
+            return self.raw_end(at, name);
         }
         at
+    }
+
+    fn embedded(&mut self, start: usize, name: &'s str) -> usize {
+        if V::HTML_BOUNDARIES {
+            self.leading_space(start);
+        }
+        self.visitor.open(Token::Embedded, start);
+        let mut languages = Languages::default();
+        let (mut at, open) = self.tag(start, name, Tag::Start, &mut languages);
+        let mut complete = false;
+        if open {
+            let end = self.raw_end(at, name);
+            self.visitor
+                .body(name, languages.lang.or(languages.mime), at..end);
+            at = end;
+            if end < self.bytes.len() {
+                let closing_name = &self.source[end + 2..end + 2 + name.len()];
+                (at, complete) = self.tag(end, closing_name, Tag::EmbeddedEnd, &mut languages);
+            }
+        }
+        self.visitor.close(at);
+        if V::HTML_BOUNDARIES && complete {
+            let end = at + ascii::skip_spaces(&self.bytes[at..]);
+            if end > at && matches!(self.bytes.get(end), None | Some(b'\r' | b'\n')) {
+                self.visitor.token(Token::EmbeddedTrailing, at..end);
+                return end;
+            }
+        }
+        at
+    }
+
+    fn leading_space(&mut self, start: usize) {
+        let mut at = start;
+        while at > 0 && matches!(self.bytes[at - 1], b' ' | b'\t') {
+            at -= 1;
+        }
+        if at < start && (at == 0 || matches!(self.bytes[at - 1], b'\r' | b'\n')) {
+            self.visitor.token(Token::EmbeddedLeading, at..start);
+        }
     }
 
     fn closes(&self, at: usize, name: &str) -> bool {
@@ -149,12 +187,20 @@ impl<'s, 'out, V: Visitor<'s>> Scanner<'s, 'out, V> {
         &mut self,
         start: usize,
         name: &'s str,
-        closing: bool,
+        tag: Tag,
         languages: &mut Languages<'s>,
     ) -> (usize, bool) {
+        let closing = tag != Tag::Start;
         let begin = start + 1 + usize::from(closing);
         self.visitor.open(Token::Tag(name, closing), start);
         self.visitor.token(Token::TagBegin, start..begin);
+        if V::HTML_BOUNDARIES && tag == Tag::EmbeddedEnd {
+            if name.eq_ignore_ascii_case("style") {
+                self.visitor.token(Token::StyleEnd, start..start + 1);
+            } else if languages.mime.is_none_or(markup::javascript_type) {
+                self.visitor.token(Token::ScriptEnd, start..start + 1);
+            }
+        }
         let mut at = if !self.visitor.triggers().is_empty()
             && let Some(end) = self.visitor.inject(begin, Place::Tag { name, closing })
         {
@@ -398,7 +444,7 @@ fn next_markup(tail: &[u8], triggers: &[u8]) -> Option<usize> {
     }
 }
 
-fn name_len(bytes: &[u8]) -> usize {
+pub(crate) fn name_len(bytes: &[u8]) -> usize {
     bytes
         .iter()
         .position(|b| {
