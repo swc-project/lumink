@@ -1,8 +1,36 @@
 //! Convert family-local capture IDs into Razor's vocabulary without looking
 //! up scope names while scanning. Exhaustive matches keep imports in sync.
 
-use super::Kind;
+use std::ops::Range;
+
+use super::{Kind, Part, Scanner, Sink};
 use crate::{csharp, stylesheet};
+
+// Keep the whole expression visible to C# for method and member roles.
+// Insert each Razor parent just before C# emits its opening delimiter.
+impl<'src, S: Sink<Part<'src>>> Sink<csharp::Fragment> for Scanner<'src, '_, S> {
+    const SCOPES: bool = S::SCOPES;
+
+    fn token(&mut self, part: csharp::Fragment, range: Range<usize>) {
+        if S::SCOPES
+            && let Some(args) = self
+                .arguments
+                .pop_front_if(|args| args.start == range.start)
+        {
+            self.sink
+                .token(Part::Arguments(self.bytes[args.start]), args);
+        }
+        self.sink.token(Part::CSharp(part), range);
+    }
+
+    fn open(&mut self, part: csharp::Fragment, start: usize) {
+        self.sink.open(Part::CSharp(part), start);
+    }
+
+    fn close(&mut self, end: usize) {
+        self.sink.close(end);
+    }
+}
 
 impl From<csharp::Kind> for Kind {
     fn from(kind: csharp::Kind) -> Self {
@@ -73,4 +101,35 @@ impl From<stylesheet::Kind> for Kind {
             Sheet::Punctuation => Self::Punctuation,
         }
     }
+}
+
+pub(super) fn script(kind: crate::markup::Kind) -> Option<Kind> {
+    use crate::markup::Kind as Js;
+    Some(match kind {
+        Js::Keyword => Kind::Keyword,
+        Js::Import => Kind::Import,
+        Js::Control => Kind::ScriptControl,
+        Js::Declaration => Kind::ScriptDeclaration,
+        Js::Function => Kind::Function,
+        Js::Method => Kind::ScriptMethod,
+        Js::Property => Kind::Property,
+        Js::Variable => Kind::Variable,
+        Js::SpecialVariable => Kind::ScriptVariable,
+        Js::Parameter => Kind::Parameter,
+        Js::BuiltinConstant => Kind::Constant,
+        Js::Type => Kind::Type,
+        Js::BuiltinType => Kind::Builtin,
+        Js::Boolean => Kind::Boolean,
+        Js::Number => Kind::Number,
+        Js::String => Kind::String,
+        Js::Escape => Kind::Escape,
+        Js::Regex => Kind::Regex,
+        Js::Comment => Kind::Comment,
+        Js::Bracket => Kind::Bracket,
+        Js::Delimiter => Kind::Delimiter,
+        Js::Operator => Kind::Operator,
+        Js::Special => Kind::CssSpecial,
+        Js::Embedded => Kind::Embedded,
+        _ => return None,
+    })
 }

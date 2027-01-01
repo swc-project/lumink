@@ -8,7 +8,7 @@ mod expression;
 mod markup;
 mod vscode;
 
-use std::ops::Range;
+use std::{collections::VecDeque, ops::Range};
 
 use crate::projection::{Scopes, Sink};
 use crate::{csharp, stylesheet};
@@ -36,6 +36,7 @@ enum Block {
 #[derive(Clone, Copy)]
 enum Part<'src> {
     CSharp(csharp::Fragment),
+    Script(crate::markup::Fragment<'src>),
     Css(stylesheet::CssFragment<'src>),
     Comment,
     CommentStar,
@@ -75,6 +76,7 @@ enum Part<'src> {
     Close(Block),
     Explicit,
     Implicit,
+    Arguments(u8),
     Await,
     AwaitPrefix,
     Coroutine,
@@ -101,12 +103,16 @@ enum Part<'src> {
     QuoteBegin,
     QuoteEnd,
     Value,
-    Binding,
     Entity(&'src str),
     EntityMark,
 }
 
 crate::captures! {
+    ScriptMethod => "function.method",
+    ScriptControl => "keyword.control",
+    ScriptDeclaration => "keyword.declaration",
+    ScriptVariable => "variable.special",
+    Regex => "string.regex",
     KeywordOperator => "keyword.operator",
     Import => "keyword.import",
     ImportControl => "keyword.control.import",
@@ -169,6 +175,7 @@ fn zed(_: Razor, part: Part<'_>) -> Option<Kind> {
     Some(match part {
         CSharp(fragment) => return fragment.zed().map(Kind::from),
         Css(fragment) => return fragment.zed().map(Kind::from),
+        Script(fragment) => return embedded::script(fragment.zed()?),
         Comment | HtmlComment => Kind::Comment,
         ExpressionMark => Kind::Variable,
         DirectiveMark(name) | Keyword(name) => match name {
@@ -183,9 +190,7 @@ fn zed(_: Razor, part: Part<'_>) -> Option<Kind> {
         Coroutine => Kind::Coroutine,
         Exception => Kind::Exception,
         Open(_) | Close(_) | ParenOpen(_) | ParenClose(_) => Kind::Bracket,
-        SectionName | Namespace | TypeName | Property | HelperName | Binding | Alias => {
-            Kind::Variable
-        }
+        SectionName | Namespace | TypeName | Property | HelperName | Alias => Kind::Variable,
         Type => Kind::Type,
         Static => Kind::Keyword,
         RenderMode => Kind::Property,
@@ -208,6 +213,7 @@ struct Scanner<'src, 'sink, S> {
     source: &'src str,
     bytes: &'src [u8],
     sink: &'sink mut S,
+    arguments: VecDeque<Range<usize>>,
 }
 
 // Bound only the alternation between Razor and markup. HTML elements and
@@ -219,6 +225,7 @@ fn scan<'src>(_: Razor, source: &'src str, sink: &mut impl Sink<Part<'src>>) {
         source,
         bytes: source.as_bytes(),
         sink,
+        arguments: VecDeque::new(),
     };
     scanner.markup(0, Markup::Document, 0);
 }
@@ -232,8 +239,12 @@ impl<'src, S: Sink<Part<'src>>> Scanner<'src, '_, S> {
     }
 
     fn code(&mut self, range: Range<usize>) {
+        self.fragment(range, false);
+    }
+
+    fn fragment(&mut self, range: Range<usize>, members: bool) {
         if !range.is_empty() {
-            csharp::Fragment::scan(self.source, range, self.sink, Part::CSharp);
+            csharp::Fragment::scan(self.source, range, self, members, std::convert::identity);
         }
     }
 }

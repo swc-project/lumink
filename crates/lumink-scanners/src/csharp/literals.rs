@@ -116,7 +116,7 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
                     }
                     self.out.open(Part::Interpolation, at - dollars);
                     self.out.token(Part::OpenHole, at - dollars..at);
-                    at = self.tokens(at, dollars, depth + 1);
+                    at = self.tokens(at, dollars, depth + 1, super::scan::Region::Hole);
                     if bytes.get(at) == Some(&b'}') {
                         self.out.token(Part::CloseHole, at..at + dollars);
                         at += dollars;

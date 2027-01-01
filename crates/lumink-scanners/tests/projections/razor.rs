@@ -278,6 +278,7 @@ fn csharp_fragments_keep_their_local_ranges_inside_the_host() {
             ROOT,
             "meta.expression.implicit.cshtml",
             "source.cs",
+            "razor.test.balanced.parenthesis",
             "constant.numeric.decimal.cs"
         ]
     )));
@@ -289,6 +290,53 @@ fn csharp_fragments_keep_their_local_ranges_inside_the_host() {
             "variable.other.object.property.cs"
         ]
     )));
+}
+
+#[test]
+fn implicit_calls_and_indexers_wrap_only_the_outer_argument_lists() {
+    let source = r#"@items?[Find("]")].Render(Next(1)).Text @(Other(2))"#;
+    let scopes = stacks(Razor, source);
+    let args = "razor.test.balanced.parenthesis";
+    let index = "razor.test.balanced.brackets";
+    let implicit = "meta.expression.implicit.cshtml";
+    assert!(scopes.contains(&(
+        "]",
+        vec![
+            ROOT,
+            implicit,
+            "source.cs",
+            index,
+            "string.quoted.double.cs"
+        ]
+    )));
+    assert!(scopes.contains(&(
+        "1",
+        vec![
+            ROOT,
+            implicit,
+            "source.cs",
+            args,
+            "constant.numeric.decimal.cs"
+        ]
+    )));
+    assert!(scopes.contains(&(
+        "Text",
+        vec![
+            ROOT,
+            implicit,
+            "source.cs",
+            "variable.other.object.property.cs"
+        ]
+    )));
+    assert!(scopes.contains(&(
+        "2",
+        vec![
+            ROOT,
+            "meta.expression.explicit.cshtml",
+            "constant.numeric.decimal.cs"
+        ]
+    )));
+    super::check_prefixes(Razor, source);
 }
 
 #[test]
@@ -457,4 +505,77 @@ fn truncation_closes_all_layers_on_utf8_boundaries() {
         }
         assert_eq!(text, prefix.replace(['\r', '\n'], ""));
     }
+}
+
+#[test]
+fn directive_members_and_local_variables_use_different_csharp_contexts() {
+    for directive in ["code", "functions"] {
+        let source =
+            format!("@{directive} {{ public int Delay {{ get; set; }} }}\n@{{ var get = 1; }}");
+        let names = captures(Razor, &source);
+        assert!(names.contains(&("get", "keyword")));
+        assert!(names.contains(&("set", "keyword")));
+        assert!(names.contains(&("get", "variable")));
+        let tokens = stacks(Razor, &source);
+        for (word, role) in [
+            ("Delay", "entity.name.variable.property.cs"),
+            ("get", "storage.type.accessor.get.cs"),
+            ("set", "storage.type.accessor.set.cs"),
+            ("get", "entity.name.variable.local.cs"),
+        ] {
+            assert!(
+                tokens
+                    .iter()
+                    .any(|(text, scopes)| *text == word && scopes.last() == Some(&role))
+            );
+        }
+        super::check_prefixes(Razor, &source);
+    }
+}
+
+#[test]
+fn section_scripts_resume_after_a_razor_expression() {
+    let source =
+        r#"@section Scripts { <script>console.info(@Model.Delay); window.print();</script> }"#;
+    let tm = stacks(Razor, source);
+    for name in ["info", "print"] {
+        assert!(tm.iter().any(|(word, path)| *word == name
+            && path.ends_with(&[
+                "source.js",
+                "meta.function-call.js",
+                "entity.name.function.js"
+            ])));
+        assert!(captures(Razor, source).contains(&(name, "function.method")));
+    }
+    assert!(
+        tm.iter()
+            .any(|(word, path)| *word == "Delay" && path.contains(&"source.cs"))
+    );
+    super::check_prefixes(Razor, source);
+}
+
+#[test]
+fn bound_attribute_values_keep_csharp_inside_the_html_quotes() {
+    let source = r#"<button @key="row.Id" @onclick="() => Pick(2)" title="row.Id" @bind:event="onchange" />"#;
+    let tokens = captures(Razor, source);
+    assert!(tokens.contains(&("row", "variable")));
+    assert!(tokens.contains(&("Id", "property")));
+    assert!(tokens.contains(&("Pick", "function")));
+    assert!(tokens.contains(&("2", "number")));
+    assert!(tokens.contains(&("row.Id", "string")));
+    assert!(tokens.contains(&("onchange", "string")));
+    let scopes = stacks(Razor, source);
+    assert!(scopes.contains(&(
+        "Id",
+        vec![
+            ROOT,
+            "meta.tag.structure.button.start.html",
+            "meta.attribute.unrecognized.@key.html",
+            "string.quoted.double.html",
+            "source.cs",
+            "variable.other.object.property.cs"
+        ]
+    )));
+    assert!(scopes.iter().any(|(text, scopes)| *text == "Pick"
+        && scopes.ends_with(&["source.cs", "entity.name.function.cs"])));
 }

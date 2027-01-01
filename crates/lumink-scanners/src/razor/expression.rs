@@ -44,24 +44,27 @@ impl<'src, S: Sink<Part<'src>>> Scanner<'src, '_, S> {
         {
             return next;
         }
-        self.sink.open(Part::Implicit, start);
+        let (first, name_end) =
+            if name == "await" && self.bytes.get(end).is_some_and(u8::is_ascii_whitespace) {
+                let first = end + ascii::skip_spaces(&self.bytes[end..]);
+                (first, code::ident_end(self.source, first, b""))
+            } else {
+                (at, end)
+            };
+        let end = self.implicit_end(name_end);
+        self.sink.token(Part::Implicit, start..end);
         self.sink.token(Part::ExpressionMark, start..at);
-        let mut first = at;
-        if name == "await" && self.bytes.get(end).is_some_and(u8::is_ascii_whitespace) {
+        if first != at {
             self.sink.token(Part::Coroutine, start..at);
-            first = end + ascii::skip_spaces(&self.bytes[end..]);
         }
-        self.sink.open(Part::Code, at);
-        let end = if first != at {
+        self.sink.token(Part::Code, at..end);
+        if first != at {
             self.await_prefix(at, first);
-            code::ident_end(self.source, first, b"")
-        } else {
-            end
-        };
-        let end = self.implicit_end(end);
+        }
         self.code(first..end);
-        self.sink.close(end);
-        self.sink.close(end);
+        if S::SCOPES {
+            self.arguments.clear();
+        }
         end
     }
 
@@ -83,7 +86,7 @@ impl<'src, S: Sink<Part<'src>>> Scanner<'src, '_, S> {
         }
     }
 
-    fn implicit_end(&self, mut at: usize) -> usize {
+    fn implicit_end(&mut self, mut at: usize) -> usize {
         loop {
             let access = if matches!(self.bytes.get(at), Some(b'?' | b'!')) {
                 at + 1
@@ -97,10 +100,10 @@ impl<'src, S: Sink<Part<'src>>> Scanner<'src, '_, S> {
                 Some(b'(') if self.bytes[at] == b'?' => return at,
                 Some(b'[' | b'(') => {
                     let end = self.balanced(access, 0);
-                    if end == self.bytes.len() {
-                        return end;
+                    at = end + usize::from(end < self.bytes.len());
+                    if S::SCOPES {
+                        self.arguments.push_back(access..at);
                     }
-                    at = end + 1;
                 }
                 _ => return at,
             }
@@ -151,7 +154,7 @@ impl<'src, S: Sink<Part<'src>>> Scanner<'src, '_, S> {
         let close = if kind == Block::Section {
             self.markup(open + 1, Markup::Section, depth)
         } else {
-            self.body(open + 1, depth)
+            self.body(open + 1, depth, kind == Block::Directive)
         };
         if source_scope {
             self.sink.close(close);
@@ -168,7 +171,7 @@ impl<'src, S: Sink<Part<'src>>> Scanner<'src, '_, S> {
 
     // Emit maximal C# slices between markup islands. '<' inside a generic
     // type or comparison must not switch to HTML mode.
-    fn body(&mut self, mut start: usize, depth: usize) -> usize {
+    fn body(&mut self, mut start: usize, depth: usize, members: bool) -> usize {
         let mut at = start;
         let mut braces = 0usize;
         let mut markup = true;
@@ -178,20 +181,20 @@ impl<'src, S: Sink<Part<'src>>> Scanner<'src, '_, S> {
                 b'}' => braces -= 1,
                 b'{' => braces += 1,
                 b'<' if markup && self.is_tag(at) => {
-                    self.code(start..at);
+                    self.fragment(start..at, members && braces == 0);
                     at = self.markup(at, Markup::Element, depth);
                     start = at;
                     continue;
                 }
                 b'@' if self.bytes.get(at + 1) == Some(&b'<') && self.is_tag(at + 1) => {
-                    self.code(start..at);
+                    self.fragment(start..at, members && braces == 0);
                     self.sink.token(Part::ExpressionMark, at..at + 1);
                     at = self.markup(at + 1, Markup::Element, depth);
                     start = at;
                     continue;
                 }
                 b'@' if matches!(self.bytes.get(at + 1), Some(b'*' | b':')) => {
-                    self.code(start..at);
+                    self.fragment(start..at, members && braces == 0);
                     if self.bytes[at + 1] == b'*' {
                         at = self.comment(at);
                     } else {
@@ -203,7 +206,7 @@ impl<'src, S: Sink<Part<'src>>> Scanner<'src, '_, S> {
                 }
                 b'@' if markup && depth < MAX_DEPTH => {
                     if let Some((word, name)) = self.statement_head(at + 1, self.word(at + 1)) {
-                        self.code(start..at);
+                        self.fragment(start..at, members && braces == 0);
                         at = self.statement(at, word, name, depth + 1);
                         start = at;
                         continue;
@@ -227,7 +230,7 @@ impl<'src, S: Sink<Part<'src>>> Scanner<'src, '_, S> {
             markup = matches!(c, b'{' | b'}' | b';' | b':' | b'\n' | b'\r');
             at += 1;
         }
-        self.code(start..at);
+        self.fragment(start..at, members && braces == 0);
         at
     }
 

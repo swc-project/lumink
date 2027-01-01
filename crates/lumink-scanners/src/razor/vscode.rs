@@ -8,6 +8,7 @@ pub(super) fn vscode(_: Razor, part: Part<'_>) -> Scopes {
     match part {
         CSharp(fragment) => fragment.vscode(),
         Css(fragment) => fragment.vscode(),
+        Script(fragment) => fragment.vscode(),
         CommentMark | ExpressionMark | BlockMark | DirectiveMark(_) => {
             &["keyword.control.cshtml.transition"]
         }
@@ -45,6 +46,8 @@ pub(super) fn vscode(_: Razor, part: Part<'_>) -> Scopes {
         Close(_) => &["keyword.control.razor.directive.codeblock.close"],
         Explicit => &["meta.expression.explicit.cshtml"],
         Implicit => &["meta.expression.implicit.cshtml"],
+        Arguments(b'(') => &["razor.test.balanced.parenthesis"],
+        Arguments(_) => &["razor.test.balanced.brackets"],
         AwaitPrefix => &["keyword.other.await.cs"],
         ParenOpen(true) | ParenClose(true) => &["keyword.control.cshtml"],
         ParenOpen(false) => &["punctuation.parenthesis.open.cs"],

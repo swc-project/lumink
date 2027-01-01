@@ -180,10 +180,16 @@ impl Fragment {
         source: &str,
         range: std::ops::Range<usize>,
         sink: &mut impl Sink<P>,
+        members: bool,
         wrap: impl Fn(Self) -> P,
     ) {
+        let region = if members {
+            scan::Region::Type(None)
+        } else {
+            scan::Region::Block
+        };
         let mut child = sink.region(range.start, |part| wrap(Self(part)));
-        scan(CSharp, &source[range], &mut child);
+        scan::fragment(&source[range], region, &mut child);
     }
 
     pub(super) fn zed(self) -> Option<Kind> {

@@ -29,7 +29,7 @@ pub(crate) fn ts_statements<'s, P>(
     expression::statements(expression::Syntax::Ts, source, range, sink, wrap);
 }
 
-#[cfg(feature = "percent")]
+#[cfg(any(feature = "percent", feature = "razor"))]
 pub(crate) fn js_statements<'s, P>(
     source: &'s str,
     range: Range<usize>,

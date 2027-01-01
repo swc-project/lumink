@@ -15,6 +15,18 @@ pub(super) enum Markup {
     Line,
 }
 
+// Event names and format strings in @bind modifiers are literal HTML.
+fn binds_expression(name: &str) -> bool {
+    match name.split_once(':') {
+        Some((_, "event" | "format")) => false,
+        _ => {
+            matches!(name, "@key" | "@ref" | "@attributes" | "@rendermode")
+                || name.starts_with("@on")
+                || name.starts_with("@bind")
+        }
+    }
+}
+
 enum Tag {
     Open,
     Close,
@@ -118,6 +130,15 @@ impl<'src, S: Sink<Part<'src>>> Scanner<'src, '_, S> {
             );
         let raw = name.eq_ignore_ascii_case("script") || name.eq_ignore_ascii_case("style");
         if raw && !closing {
+            if S::SCOPES {
+                let before = self.source[..start].trim_end_matches([' ', '\t']);
+                if before.len() != start && (before.is_empty() || before.ends_with(['\r', '\n'])) {
+                    self.sink.token(
+                        Part::Script(crate::html::Token::EmbeddedLeading.into()),
+                        before.len()..start,
+                    );
+                }
+            }
             self.sink.open(Part::EmbeddedHtml, start);
         }
         let group = !in_code || void || raw;
@@ -125,6 +146,15 @@ impl<'src, S: Sink<Part<'src>>> Scanner<'src, '_, S> {
             self.sink.open(Part::Tag(name, closing), start);
         }
         self.sink.token(Part::TagBegin, start..begin);
+        if S::SCOPES && raw && closing {
+            let token = if name.eq_ignore_ascii_case("style") {
+                crate::html::Token::StyleEnd
+            } else {
+                crate::html::Token::ScriptEnd
+            };
+            self.sink
+                .token(Part::Script(token.into()), start..start + 1);
+        }
         self.sink.token(Part::TagName, begin..at);
         let mut empty = void;
         loop {
@@ -198,11 +228,17 @@ impl<'src, S: Sink<Part<'src>>> Scanner<'src, '_, S> {
                 (bytes.get(at) == Some(&b'@')).then(|| host.transition(at, true, depth))
             })
         } else {
-            let mut at = boundary(start);
-            while bytes.get(at) == Some(&b'@') {
-                at = boundary(self.transition(at, true, depth));
+            let mut from = start;
+            loop {
+                let at = boundary(from);
+                if from < at {
+                    crate::markup::js_statements(self.source, from..at, self.sink, Part::Script);
+                }
+                if bytes.get(at) != Some(&b'@') {
+                    break at;
+                }
+                from = self.transition(at, true, depth);
             }
-            at
         };
         self.sink.close(end);
         if end == self.bytes.len() {
@@ -227,7 +263,7 @@ impl<'src, S: Sink<Part<'src>>> Scanner<'src, '_, S> {
         if self.bytes.get(equal) == Some(&b'=') {
             self.sink.token(Part::Equals, equal..equal + 1);
             at = self.spaces(equal + 1);
-            at = self.value(at, binding, depth);
+            at = self.value(at, binding && binds_expression(name), depth);
         }
         self.sink.close(at);
         at
@@ -244,6 +280,7 @@ impl<'src, S: Sink<Part<'src>>> Scanner<'src, '_, S> {
             self.sink.token(Part::QuoteBegin, start..start + 1);
             text += 1;
         }
+        let content = text;
         let mut at = text;
         loop {
             if quote != 0 {
@@ -276,12 +313,14 @@ impl<'src, S: Sink<Part<'src>>> Scanner<'src, '_, S> {
                 at += 1;
             }
         }
-        let part = if binding && text < at && code::ident_end(self.source, text, b"") == at {
-            Part::Binding
+        // An explicit transition or entity already split the attribute.
+        // Only an intact bound value forms an implicit C# expression.
+        if binding && text == content && text < at {
+            self.sink.token(Part::Code, text..at);
+            self.code(text..at);
         } else {
-            Part::Value
-        };
-        self.sink.token(part, text..at);
+            self.sink.token(Part::Value, text..at);
+        }
         if quote != 0 && at < self.bytes.len() {
             self.sink.token(Part::QuoteEnd, at..at + 1);
             at += 1;

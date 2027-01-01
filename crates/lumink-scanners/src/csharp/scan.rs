@@ -2,12 +2,16 @@ use super::{CSharp, Name, Operator, Part, Sink, Word};
 use crate::{ascii, code};
 
 pub(super) fn scan(_: CSharp, text: &str, out: &mut impl Sink<Part>) {
+    fragment(text, Region::Block, out);
+}
+
+pub(super) fn fragment(text: &str, region: Region<'_>, out: &mut impl Sink<Part>) {
     Scanner {
         text,
         bytes: text.as_bytes(),
         out,
     }
-    .tokens(0, 0, 0);
+    .tokens(0, 0, 0, region);
 }
 
 pub(super) struct Scanner<'source, 'out, S> {
@@ -17,10 +21,10 @@ pub(super) struct Scanner<'source, 'out, S> {
 }
 
 #[derive(Clone, Copy, Eq, PartialEq)]
-enum Region<'s> {
+pub(super) enum Region<'s> {
     Block,
     SwitchArms,
-    Type(&'s str),
+    Type(Option<&'s str>),
     Enum,
     Accessors,
     Accessor(bool),
@@ -224,7 +228,7 @@ impl<'s> Context<'s> {
                         self.body = Some(if name == Name::Enum {
                             Region::Enum
                         } else {
-                            Region::Type(text)
+                            Region::Type(Some(text))
                         });
                     }
                     _ => {}
@@ -303,7 +307,7 @@ impl<'s> Context<'s> {
                 return Name::TupleElement;
             }
             Region::Enum if expected == Next::Head => return Name::EnumMember,
-            Region::Type(owner) if expected == Next::Head && call && owner == text => {
+            Region::Type(Some(owner)) if expected == Next::Head && call && owner == text => {
                 self.next = Next::Parameters;
                 return Name::Constructor;
             }
@@ -505,13 +509,15 @@ const MAX_CONTEXTS: usize = 256;
 
 impl<'s, S: Sink<Part>> Scanner<'s, '_, S> {
     /// Return at EOF or just before the braces that resume an outer string.
-    pub(super) fn tokens(&mut self, mut at: usize, braces: usize, depth: u8) -> usize {
+    pub(super) fn tokens(
+        &mut self,
+        mut at: usize,
+        braces: usize,
+        depth: u8,
+        region: Region<'s>,
+    ) -> usize {
         let bytes = self.bytes;
-        let mut ctx = Context::new(if braces == 0 {
-            Region::Block
-        } else {
-            Region::Hole
-        });
+        let mut ctx = Context::new(region);
         let mut parents = Vec::new();
         let mut line_head = at == 0;
         while at < bytes.len() {
