@@ -1,0 +1,46 @@
+name: Reproduce references
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '21 5 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  editors:
+    name: Check scanner references (${{ matrix.channel }})
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [zed, textmate]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - if: matrix.channel == 'zed'
+        uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
+      - &mise
+        uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db # v3
+      - if: matrix.channel == 'textmate'
+        run: mise run deps:reference
+      - run: mise run reference scanners ${{ matrix.channel }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  parsers:
+    name: Check parser references (${{ matrix.language }})
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [dart, go, lua]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - *checkout
+      - *mise
+      - run: mise run reference ${{ matrix.language }} parser

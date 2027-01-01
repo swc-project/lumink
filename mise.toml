@@ -8,6 +8,44 @@ lua_source = "5.4.8"
 [tools]
 node = "{{ read_file(path=config_root ~ '/.node-version') | trim }}"
 
+[tasks.setup]
+description = "Install JavaScript dependencies from the lockfiles"
+depends = ["deps:reference", "deps:codemirror"]
+
+[tasks.check]
+description = "Run formatting, lints, feature checks and tests"
+depends = ["fmt:check", "lint", "check:features", "test"]
+
+[tasks.fmt]
+run = ["cargo fmt --all", "cargo fmt --manifest-path tools/reference/Cargo.toml"]
+
+[tasks."fmt:check"]
+run = ["cargo fmt --all --check", "cargo fmt --manifest-path tools/reference/Cargo.toml --check"]
+
+[tasks.lint]
+run = [
+  "cargo clippy --locked --workspace --all-targets --all-features -- -D warnings",
+  "cargo clippy --locked --manifest-path tools/reference/Cargo.toml --all-targets --all-features -- -D warnings",
+]
+
+[tasks."check:features"]
+run = """
+cargo check --locked -p lumink --no-default-features
+for feature in go css bash vue sql; do
+  cargo check --locked -p lumink --no-default-features --features "$feature"
+done
+"""
+
+[tasks.test]
+description = "Run Rust, JavaScript and reference tool tests"
+depends = ["test:rust", "test:js", "test:reference"]
+
+[tasks."test:rust"]
+run = "cargo test --locked --workspace"
+
+[tasks."test:reference"]
+run = "cargo test --locked --manifest-path tools/reference/Cargo.toml --features zed"
+
 [tasks.conformance]
 raw_args = true
 description = "Verify reviewed differences and summarize each channel"
@@ -30,8 +68,7 @@ run = "npm ci --prefix packages/codemirror --ignore-scripts --no-audit --no-fund
 
 [tasks."test:js"]
 description = "Test CodeMirror, the reference generators and CI scripts"
-depends = ["deps:reference", "deps:codemirror"]
-run = "node --test packages/codemirror/index.test.js tools/reference/test/*.test.cjs .github/scripts/*.test.mjs"
+run = "node --test packages/codemirror/*.test.js tools/reference/test/*.test.cjs .github/scripts/*.test.mjs"
 
 [tasks.reference]
 description = "Compare upstream references without writing to the corpus"

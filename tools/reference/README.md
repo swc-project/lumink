@@ -1,8 +1,9 @@
 # Reference workflow
 
 `cargo test --workspace` reads committed inputs and snapshots offline.
-The reference crate has its own workspace so ordinary Cargo tests do not
-resolve editor dependencies.
+Run `mise run setup` after checkout or a JavaScript lockfile change, then
+`mise run check` for both toolchains. The reference crate has its own
+workspace so ordinary Cargo tests do not resolve editor dependencies.
 
 ## Add or replace inputs
 

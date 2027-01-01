@@ -1,7 +1,5 @@
 mod embedded;
 
-use std::{path::Path, process::Command};
-
 use lumink_core::{Mode, SyntaxMode, tokenize_with_syntax};
 use lumink_language_rust::{Rust, RustSession};
 
@@ -30,23 +28,4 @@ fn reused_session_matches_fresh_analysis_after_edits() {
         }
         session.reset();
     }
-}
-
-#[test]
-fn javascript_consumers() {
-    let result = Command::new("node")
-        .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap())
-        .args([
-            "--test",
-            "packages/codemirror/*.test.js",
-            ".github/scripts/*.test.mjs",
-        ])
-        .output()
-        .expect("Node.js is required for JavaScript tests");
-    assert!(
-        result.status.success(),
-        "JavaScript tests failed. Install the CodeMirror dependencies with `npm ci --prefix packages/codemirror --ignore-scripts` if missing.\n{}\n{}",
-        String::from_utf8_lossy(&result.stdout),
-        String::from_utf8_lossy(&result.stderr)
-    );
 }
