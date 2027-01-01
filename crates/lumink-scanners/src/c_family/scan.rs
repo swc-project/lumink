@@ -16,6 +16,8 @@ enum Prev {
     #[default]
     Start,
     Defined,
+    Condition,
+    StaticAssert,
     TemplateCall,
     Lambda,
     Operand,
@@ -24,6 +26,7 @@ enum Prev {
     Qualified,
     Type,
     TypeName,
+    ReturnType,
     Namespace,
     Concept,
     Module,
@@ -38,13 +41,15 @@ enum Prev {
 }
 
 #[derive(Clone, Copy, Default)]
-struct Context {
+struct Context<'s> {
+    tag: &'s str,
     prev: Prev,
     item: Option<Item>,
     head: bool,
     alias: bool,
     ternary: usize,
     message_call: bool,
+    property: bool,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -61,8 +66,9 @@ struct Scanner<'s, 'out, S> {
     at: usize,
     line: Line,
     first: bool,
-    ctx: Context,
-    stack: Vec<(Group, Context)>,
+    template_line_end: usize,
+    ctx: Context<'s>,
+    stack: Vec<(Group, Context<'s>)>,
     sink: &'out mut S,
 }
 
@@ -81,6 +87,7 @@ impl<'s, 'out, S: Sink<Part<'s>>> Scanner<'s, 'out, S> {
             at: 0,
             line: Line::Code,
             first: true,
+            template_line_end: 0,
             ctx: Context::default(),
             stack: Vec::new(),
             sink,
@@ -164,12 +171,16 @@ impl<'s, 'out, S: Sink<Part<'s>>> Scanner<'s, 'out, S> {
     }
 
     fn open(&mut self, role: Role<'s>) {
+        self.open_at(role, self.at);
+    }
+
+    fn open_at(&mut self, role: Role<'s>, start: usize) {
         self.sink.open(
             Part {
                 role,
                 replacement: self.line == Line::Replacement,
             },
-            self.at,
+            start,
         );
     }
 
@@ -225,9 +236,14 @@ impl<'s, 'out, S: Sink<Part<'s>>> Scanner<'s, 'out, S> {
                     Prev::Method => Group::MethodType(false),
                     Prev::MethodParameter => Group::MethodType(true),
                     Prev::Defined => Group::Defined,
+                    Prev::StaticAssert => Group::StaticAssert,
                     Prev::TemplateCall => Group::Call,
                     Prev::Lambda => Group::Params,
-                    _ if self.stack.is_empty() && self.line == Line::Code => Group::OuterParens,
+                    _ if self.ctx.message_call
+                        || self.stack.is_empty() && self.line == Line::Code =>
+                    {
+                        Group::OuterParens
+                    }
                     _ => Group::Parens,
                 };
                 self.enter(group, 1);
@@ -272,6 +288,18 @@ impl<'s, 'out, S: Sink<Part<'s>>> Scanner<'s, 'out, S> {
             b'>' if self.group() == Some(Group::Launch) && self.b[at..].starts_with(b">>>") => {
                 self.leave(3)
             }
+            b'<' if self.ctx.item == Some(Item::Interface) && self.ctx.prev == Prev::Type => {
+                if !S::SCOPES {
+                    self.token(Role::Operator("<"), at, at + 1);
+                }
+                self.enter(Group::Protocols, 1)
+            }
+            b'>' if self.group() == Some(Group::Protocols) => {
+                if !S::SCOPES {
+                    self.token(Role::Operator(">"), at, at + 1);
+                }
+                self.leave(1)
+            }
             b'<' if self.lang.cpp()
                 && matches!(self.ctx.prev, Prev::Type | Prev::TemplateCall)
                 && next != b'='
@@ -279,7 +307,11 @@ impl<'s, 'out, S: Sink<Part<'s>>> Scanner<'s, 'out, S> {
             {
                 self.enter(Group::Arguments, 1)
             }
-            b'>' if matches!(self.group(), Some(Group::Template | Group::Arguments)) => {
+            b'>' if matches!(
+                self.group(),
+                Some(Group::Template { .. } | Group::Arguments)
+            ) =>
+            {
                 self.leave(1)
             }
             b';' => {
@@ -288,11 +320,12 @@ impl<'s, 'out, S: Sink<Part<'s>>> Scanner<'s, 'out, S> {
                 self.ctx = Context::default();
             }
             b',' => {
-                if self.group() == Some(Group::PropertyAttributes) {
-                    self.at += 1;
+                let role = if self.group() == Some(Group::PropertyAttributes) {
+                    Role::PropertyComma
                 } else {
-                    self.take(Role::Comma, at + 1);
-                }
+                    Role::Comma
+                };
+                self.take(role, at + 1);
                 self.ctx.prev = Prev::Start;
             }
             b'-' | b'+'
@@ -301,7 +334,11 @@ impl<'s, 'out, S: Sink<Part<'s>>> Scanner<'s, 'out, S> {
                     && self.byte(self.spaces(at + 1)) == b'('
                     && self.group().is_some_and(Group::objc_body) =>
             {
-                self.begin_item(Item::Method);
+                let method = Item::Method {
+                    definition: self.group() == Some(Group::Block(Some(Item::Implementation))),
+                };
+                self.begin_item(method);
+                self.head(method);
                 self.take(Role::MethodMark, at + 1);
                 self.ctx.prev = Prev::Method;
             }
@@ -313,21 +350,32 @@ impl<'s, 'out, S: Sink<Part<'s>>> Scanner<'s, 'out, S> {
     fn begin_item(&mut self, item: Item) {
         self.end_item();
         self.ctx.item = Some(item);
-        self.open(Role::Item(item));
+        // Declaration state also drives Zed names, but only TextMate wraps them.
+        if !S::SCOPES {
+            return;
+        }
+        let mut start = self.at;
+        if item == Item::Assignment {
+            // The assignment layer includes indentation on the declaration line.
+            while start > 0 && matches!(self.b[start - 1], b' ' | b'\t') {
+                start -= 1;
+            }
+        }
+        self.open_at(Role::Item(item), start);
     }
 
     fn head(&mut self, item: Item) {
-        if !self.ctx.head {
+        if S::SCOPES && !self.ctx.head {
             self.open(Role::Head(item));
-            self.ctx.head = true;
         }
+        self.ctx.head = true;
     }
 
     fn end_head(&mut self) {
-        if self.ctx.head {
+        if S::SCOPES && self.ctx.head {
             self.close();
-            self.ctx.head = false;
         }
+        self.ctx.head = false;
     }
 
     fn end_item(&mut self) {
@@ -336,9 +384,10 @@ impl<'s, 'out, S: Sink<Part<'s>>> Scanner<'s, 'out, S> {
             self.close();
             self.ctx.message_call = false;
         }
-        if self.ctx.item.take().is_some() {
+        if S::SCOPES && self.ctx.item.is_some() {
             self.close();
         }
+        self.ctx.item = None;
     }
 
     // In Objective-C++ a square bracket can also start a message send.
@@ -355,9 +404,16 @@ impl<'s, 'out, S: Sink<Part<'s>>> Scanner<'s, 'out, S> {
         if matches!(self.ctx.item, Some(Item::Interface | Item::Implementation)) {
             self.objc_body();
         }
-        let item = self.ctx.item;
-        if let Some(item) = item {
-            self.head(item);
+        // A braced initializer or lambda does not end the enclosing assignment.
+        let item = self.ctx.item.filter(|i| *i != Item::Assignment);
+        match item {
+            Some(Item::Method { .. }) => self.end_head(),
+            Some(item) => self.head(item),
+            None if self.lang.objc() && self.group().is_some_and(Group::in_block) => {
+                self.enter(Group::NestedBlock, 1);
+                return;
+            }
+            None => {}
         }
         self.enter(Group::Block(item), 1);
     }
@@ -387,11 +443,14 @@ impl<'s, 'out, S: Sink<Part<'s>>> Scanner<'s, 'out, S> {
     // also start their outer layer before the parameter list opens.
     fn enter_open(&mut self, group: Group, width: usize) {
         self.take(Role::Open(group), self.at + width);
+        if S::SCOPES && matches!(group, Group::Template { isolated: true }) {
+            self.open(Role::Group(group));
+        }
         if self.stack.len() >= MAX_DEPTH {
             self.close();
             return;
         }
-        if group == Group::Params {
+        if S::SCOPES && group == Group::Params {
             self.open(Role::Parameters);
         }
         let outer = std::mem::take(&mut self.ctx);
@@ -401,11 +460,16 @@ impl<'s, 'out, S: Sink<Part<'s>>> Scanner<'s, 'out, S> {
     fn leave(&mut self, width: usize) {
         self.end_item();
         let (group, outer) = self.stack.pop().unwrap();
-        if group == Group::Params {
+        if S::SCOPES && group == Group::Params {
             self.close();
         }
-        self.take(Role::Close(group), self.at + width);
-        self.close();
+        if S::SCOPES && matches!(group, Group::Template { isolated: true }) {
+            self.close();
+            self.take(Role::Close(group), self.at + width);
+        } else {
+            self.take(Role::Close(group), self.at + width);
+            self.close();
+        }
         self.ctx = outer;
         match group {
             Group::Block(item) => {
@@ -427,13 +491,17 @@ impl<'s, 'out, S: Sink<Part<'s>>> Scanner<'s, 'out, S> {
                     Prev::Start
                 };
             }
+            Group::NestedBlock => self.ctx.prev = Prev::Start,
+            Group::Parens | Group::OuterParens if self.ctx.prev == Prev::Condition => {
+                self.ctx.prev = Prev::Start;
+            }
             Group::Capture => self.ctx.prev = Prev::Lambda,
             Group::MethodType(_) => {
                 if self.ctx.prev == Prev::Method {
                     self.ctx.prev = Prev::MethodType;
                 }
             }
-            Group::Template
+            Group::Template { .. }
             | Group::Attribute
             | Group::PropertyAttributes
             | Group::GnuAttribute => self.ctx.prev = Prev::Start,
@@ -473,10 +541,16 @@ impl<'s, 'out, S: Sink<Part<'s>>> Scanner<'s, 'out, S> {
         let op = &self.source[at..at + len];
         let mut role = Role::Operator(op);
         self.ctx.prev = match op {
-            "::" => Prev::Qualified,
+            "::" if self.ctx.prev == Prev::ReturnType => Prev::ReturnType,
+            "::" => {
+                if self.group() == Some(Group::Params) && !self.lang.objc() {
+                    role = Role::ParameterScope;
+                }
+                Prev::Qualified
+            }
             "->" if self.ctx.prev == Prev::Params && self.lang.cpp() => {
                 role = Role::Arrow;
-                Prev::TypeName
+                Prev::ReturnType
             }
             "." if self.ctx.prev == Prev::Module => Prev::Module,
             "." | "->" | ".*" | "->*" => Prev::Member,
@@ -488,7 +562,11 @@ impl<'s, 'out, S: Sink<Part<'s>>> Scanner<'s, 'out, S> {
                 self.ctx.ternary -= 1;
                 Prev::Operand
             }
-            ":" if self.ctx.item == Some(Item::Method) => {
+            ":" if self.group() == Some(Group::Dictionary) => {
+                role = Role::DictionaryColon;
+                Prev::Operand
+            }
+            ":" if matches!(self.ctx.item, Some(Item::Method { .. })) => {
                 role = Role::MethodColon;
                 Prev::MethodParameter
             }
@@ -519,6 +597,10 @@ impl<'s, 'out, S: Sink<Part<'s>>> Scanner<'s, 'out, S> {
                 Prev::Type
             }
             "=" if self.ctx.prev == Prev::Alias => Prev::TypeName,
+            "=" if self.ctx.item == Some(Item::Assignment) => {
+                self.token(Role::Item(Item::Assignment), at, at + len);
+                Prev::Operand
+            }
             _ => Prev::Operand,
         };
         self.take(role, at + len);
@@ -526,6 +608,10 @@ impl<'s, 'out, S: Sink<Part<'s>>> Scanner<'s, 'out, S> {
 }
 
 impl Group {
+    fn in_block(self) -> bool {
+        matches!(self, Self::Block(_) | Self::NestedBlock) && !self.objc_body()
+    }
+
     fn objc_body(self) -> bool {
         matches!(
             self,
@@ -535,9 +621,13 @@ impl Group {
 
     fn closer(self) -> u8 {
         match self {
-            Self::Block(_) => b'}',
+            Self::Block(_) | Self::NestedBlock | Self::Dictionary => b'}',
             Self::Index | Self::Message | Self::Capture => b']',
-            Self::Attribute | Self::Template | Self::Arguments | Self::Launch => 0,
+            Self::Attribute
+            | Self::Template { .. }
+            | Self::Arguments
+            | Self::Launch
+            | Self::Protocols => 0,
             _ => b')',
         }
     }

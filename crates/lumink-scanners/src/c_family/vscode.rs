@@ -42,6 +42,18 @@ pub(super) fn vscode(lang: Lang, part: Part<'_>) -> Scopes {
     match part.role {
         R::Word(kind, word) => keyword(lang, kind, word),
         R::Name(name, word) => identifier(lang, name, word),
+        R::FunctionSpecifier("constexpr") => scopes!(lang, "storage.modifier.constexpr"),
+        R::FunctionSpecifier("noexcept") => scopes!(
+            lang,
+            "storage.modifier.specifier.functional.post-parameters.noexcept"
+        ),
+        R::ParameterScope => scopes!(
+            lang,
+            "punctuation.separator.namespace.access",
+            "punctuation.separator.scope-resolution.parameter"
+        ),
+        R::Item(I::Assignment) => scopes!(lang, "meta.assignment"),
+        R::AssignmentTarget => scopes!(lang, "variable.other.assignment"),
         R::DirectiveAt(true) => scopes!(lang, "punctuation.definition.storage.type"),
         R::DirectiveAt(false) => scopes!(lang, "punctuation.definition.keyword"),
         R::MethodColon => scopes!(
@@ -58,16 +70,16 @@ pub(super) fn vscode(lang: Lang, part: Part<'_>) -> Scopes {
         R::MessageCall => scopes!(lang, "meta.function-call"),
         R::Item(I::Implementation) => scopes!(lang, "meta.implementation"),
         R::Item(I::Interface) => scopes!(lang, "meta.interface-or-protocol"),
-        R::Item(I::Method) => scopes!(lang, "meta.function"),
+        R::Item(I::Method { definition: true }) => scopes!(lang, "meta.function-with-body"),
+        R::Head(I::Method { .. }) => scopes!(lang, "meta.function"),
         R::Body(I::Implementation) => scopes!(lang, "meta.scope.implementation"),
         R::Body(I::Interface) => scopes!(lang, "meta.scope.interface"),
-        R::Body(I::Method) => scopes!(lang, "meta.block"),
         R::Item(item) | R::Head(item) | R::Body(item) if modern(lang) => {
             item_scope(lang, item, part.role)
         }
         R::Body(_) => scopes!(lang, "meta.block"),
-        R::ReturnType if lang == Lang::Cuda => &["meta.qualified_type.cuda-cpp"],
-        R::ReturnType if modern(lang) => scopes!(lang, "meta.qualified-type"),
+        R::QualifiedType if lang == Lang::Cuda => &["meta.qualified_type.cuda-cpp"],
+        R::QualifiedType if modern(lang) => scopes!(lang, "meta.qualified-type"),
         R::Parameters if modern(lang) => match lang {
             Lang::Cuda => &[
                 "meta.function.definition.parameters",
@@ -80,7 +92,7 @@ pub(super) fn vscode(lang: Lang, part: Part<'_>) -> Scopes {
         R::Operator(op) => operator(lang, op),
         R::Pointer if modern(lang) => scopes!(lang, "storage.modifier.pointer"),
         R::Pointer => scopes!(lang, "keyword.operator"),
-        R::Arrow => scopes!(lang, "punctuation.separator.pointer-access"),
+        R::Arrow => scopes!(lang, "punctuation.definition.function.return-type"),
         R::Inheritance if lang.objc() => {
             scopes!(lang, "punctuation.definition.entity.other.inherited-class")
         }
@@ -218,6 +230,11 @@ fn item_scope(lang: Lang, item: I, role: R<'_>) -> Scopes {
         };
     }
     match item {
+        I::Constructor => match role {
+            R::Item(_) => scopes!(lang, "meta.function.definition.special.constructor"),
+            R::Head(_) => scopes!(lang, "meta.head.function.definition.special.constructor"),
+            _ => scopes!(lang, "meta.body.function.definition.special.constructor"),
+        },
         I::Function => region!("function.definition"),
         I::Struct => region!("struct"),
         I::Class => region!("class"),
@@ -244,8 +261,11 @@ fn group(lang: Lang, g: G, replacement: bool) -> Scopes {
         G::PropertyAttributes => scopes!(lang, "meta.property-with-attributes"),
         G::MethodType(false) => scopes!(lang, "meta.return-type"),
         G::MethodType(true) => scopes!(lang, "meta.argument-type"),
-        G::Template => scopes!(lang, "meta.template.definition"),
+        G::Template { .. } if lang == Lang::ObjectiveCpp => &["template.definition.objcpp"],
+        G::Template { .. } => scopes!(lang, "meta.template.definition"),
+        G::Protocols => scopes!(lang, "meta.protocol-list"),
         G::Arguments => scopes!(lang, "meta.template.call"),
+        G::Attribute if modern(lang) => scopes!(lang, "support.other.attribute"),
         G::Attribute => scopes!(lang, "meta.attribute"),
         _ => &[],
     }
@@ -278,6 +298,7 @@ fn delimiter(lang: Lang, g: G, open: bool) -> Scopes {
     }
     match g {
         G::Block(Some(item)) if modern(lang) => match item {
+            I::Constructor => brace!("function.definition.special.constructor"),
             I::Function => brace!("function.definition"),
             I::Class => brace!("class"),
             I::Struct => brace!("struct"),
@@ -291,13 +312,17 @@ fn delimiter(lang: Lang, g: G, open: bool) -> Scopes {
             "meta.block",
             "punctuation.section.block.begin.bracket.curly"
         ),
-        G::Block(_) => pair!(
+        G::Block(_) | G::NestedBlock | G::Dictionary => pair!(
             "punctuation.section.block.begin.bracket.curly",
             "punctuation.section.block.end.bracket.curly"
         ),
         G::Params => pair!(
             "punctuation.section.parameters.begin.bracket.round",
             "punctuation.section.parameters.end.bracket.round"
+        ),
+        G::StaticAssert => pair!(
+            "punctuation.section.arguments.begin.bracket.round.static-assert",
+            "punctuation.section.arguments.end.bracket.round.static-assert"
         ),
         G::Defined if modern(lang) => scopes!(lang, "punctuation.section.parens.control.defined"),
         G::Parens | G::OuterParens | G::Defined | G::GnuAttribute => pair!(
@@ -318,6 +343,10 @@ fn delimiter(lang: Lang, g: G, open: bool) -> Scopes {
         ),
         G::Index if modern(lang) && open => &["punctuation.definition.begin.bracket.square"],
         G::Index if modern(lang) => &["punctuation.definition.end.bracket.square"],
+        G::Attribute if modern(lang) => pair!(
+            "punctuation.section.attribute.begin",
+            "punctuation.section.attribute.end"
+        ),
         G::Index | G::Attribute | G::Capture => pair!(
             "punctuation.definition.begin.bracket.square",
             "punctuation.definition.end.bracket.square"
@@ -330,9 +359,20 @@ fn delimiter(lang: Lang, g: G, open: bool) -> Scopes {
             "punctuation.definition.type.begin",
             "punctuation.definition.type.end"
         ),
-        G::Template => pair!(
+        G::Template { .. } if lang == Lang::ObjectiveCpp => pair!(
+            "meta.template.angle-brackets.start",
+            "meta.template.angle-brackets.end"
+        ),
+        G::Template { .. } if lang == Lang::Cuda && open => {
+            &["punctuation.section.angle-brackets.start.template.definition.cuda-cpp"]
+        }
+        G::Template { .. } => pair!(
             "punctuation.section.angle-brackets.begin.template.definition",
             "punctuation.section.angle-brackets.end.template.definition"
+        ),
+        G::Protocols => pair!(
+            "punctuation.section.scope.begin",
+            "punctuation.section.scope.end"
         ),
         G::Arguments | G::Launch => pair!(
             "punctuation.section.angle-brackets.begin.template.call",
@@ -344,13 +384,19 @@ fn delimiter(lang: Lang, g: G, open: bool) -> Scopes {
 fn identifier(lang: Lang, name: N, word: &str) -> Scopes {
     match name {
         N::Method => scopes!(lang, "meta.return-type", "entity.name.function"),
+        N::MethodComponent => scopes!(lang, "entity.name.function.name-of-parameter"),
         N::MethodParameter => scopes!(lang, "meta.argument-type", "variable.parameter.function"),
         N::Selector => scopes!(lang, "support.function.any-method"),
         N::PropertyAttribute => scopes!(lang, "keyword.other.property.attribute"),
         N::Subscript if modern(lang) => &["variable.other.object"],
         N::Subscript => scopes!(lang, "variable.object"),
+        N::Protocol => scopes!(lang, "support.other.protocol"),
+        N::Type | N::ParameterType | N::Alias if lang == Lang::C && word.ends_with("_t") => {
+            &["support.type.posix-reserved.c"]
+        }
         N::ParameterType if modern(lang) => scopes!(lang, "entity.name.type.parameter"),
-        N::Object if !modern(lang) => scopes!(lang, "variable.other.object.access"),
+        N::ParameterNamespace => scopes!(lang, "entity.name.scope-resolution.parameter"),
+        N::Object if lang != Lang::Cpp => scopes!(lang, "variable.other.object.access"),
         N::Field | N::Plain | N::Object if lang == Lang::Cpp => {
             if word.as_bytes()[0].is_ascii_uppercase() {
                 &["variable.upper-case.cpp"]
@@ -361,6 +407,7 @@ fn identifier(lang: Lang, name: N, word: &str) -> Scopes {
         N::Member if modern(lang) => scopes!(lang, "variable.other.property"),
         N::Member => scopes!(lang, "variable.other.member"),
         N::Tag(I::Interface | I::Implementation) => scopes!(lang, "entity.name.type"),
+        N::Tag(I::Namespace) => scopes!(lang, "entity.name.namespace"),
         N::Tag(I::Class) => scopes!(lang, "entity.name.type.class"),
         N::Tag(I::Struct) if modern(lang) => scopes!(lang, "entity.name.type.struct"),
         N::Tag(I::Enum) => scopes!(lang, "entity.name.type.enum"),
@@ -369,19 +416,41 @@ fn identifier(lang: Lang, name: N, word: &str) -> Scopes {
         N::Type if lang.objc() && word.starts_with("NS") => scopes!(lang, "support.class.cocoa"),
         N::Type | N::Base if modern(lang) => scopes!(lang, "entity.name.type"),
         N::TypeParameter => scopes!(lang, "entity.name.type.template"),
-        N::Namespace => scopes!(lang, "entity.name.scope-resolution"),
+        N::Qualifier if lang == Lang::ObjectiveCpp => scopes!(
+            lang,
+            "punctuation.separator.namespace.access",
+            "entity.scope.name"
+        ),
+        N::Namespace | N::Qualifier => scopes!(lang, "entity.name.scope-resolution"),
         N::Alias if lang.cpp() => scopes!(lang, "entity.name.type.alias"),
         N::Concept => scopes!(lang, "entity.name.type.concept"),
         N::Module => scopes!(lang, "entity.name.module"),
         N::Label => scopes!(lang, "entity.name.label"),
         N::Parameter if modern(lang) => scopes!(lang, "variable.parameter"),
         N::Parameter => scopes!(lang, "variable.parameter.probably"),
+        N::Constructor => scopes!(
+            lang,
+            "entity.name.function.constructor",
+            "entity.name.function.definition.special.constructor"
+        ),
         N::Function if modern(lang) => scopes!(lang, "entity.name.function.definition"),
         N::Call | N::BuiltinCall if modern(lang) => scopes!(lang, "entity.name.function.call"),
         N::Call | N::BuiltinCall | N::Function => scopes!(lang, "entity.name.function"),
         N::MemberCall => scopes!(lang, "entity.name.function.member"),
         N::Macro | N::FunctionMacro => scopes!(lang, "entity.name.function.preprocessor"),
         N::MacroParameter => scopes!(lang, "variable.parameter.preprocessor"),
+        N::Attribute if modern(lang) => match word {
+            "carries_dependency" => scopes!(lang, "entity.other.attribute.carries_dependency"),
+            "deprecated" => scopes!(lang, "entity.other.attribute.deprecated"),
+            "fallthrough" => scopes!(lang, "entity.other.attribute.fallthrough"),
+            "likely" => scopes!(lang, "entity.other.attribute.likely"),
+            "maybe_unused" => scopes!(lang, "entity.other.attribute.maybe_unused"),
+            "no_unique_address" => scopes!(lang, "entity.other.attribute.no_unique_address"),
+            "nodiscard" => scopes!(lang, "entity.other.attribute.nodiscard"),
+            "noreturn" => scopes!(lang, "entity.other.attribute.noreturn"),
+            "unlikely" => scopes!(lang, "entity.other.attribute.unlikely"),
+            _ => scopes!(lang, "entity.other.attribute-name"),
+        },
         N::Attribute => scopes!(lang, "entity.other.attribute-name"),
         _ => &[],
     }
@@ -470,6 +539,10 @@ fn keyword(lang: Lang, kind: Word, word: &str) -> Scopes {
             "volatile" => scopes!(lang, "storage.modifier.specifier.volatile"),
             "extern" => scopes!(lang, "storage.modifier.specifier.extern"),
             "inline" => scopes!(lang, "storage.modifier.specifier.inline"),
+            "constexpr" if lang == Lang::Cuda => scopes!(
+                lang,
+                "storage.modifier.specifier.functional.pre-parameters.constexpr"
+            ),
             "constexpr" => scopes!(lang, "storage.modifier.specifier.constexpr"),
             "virtual" => scopes!(
                 lang,
@@ -511,6 +584,9 @@ fn keyword(lang: Lang, kind: Word, word: &str) -> Scopes {
         },
         Word::Boolean | Word::Constant => scopes!(lang, "constant.language"),
         Word::Builtin if word == "this" => scopes!(lang, "variable.language.this"),
+        Word::Builtin if word == "static_assert" && lang == Lang::Cpp => {
+            scopes!(lang, "keyword.other.static-assert")
+        }
         Word::Builtin => scopes!(lang, "support.function"),
         Word::Operator if modern(lang) && word == "sizeof" => scopes!(
             lang,
@@ -545,7 +621,10 @@ fn control(lang: Lang, word: &str) -> Scopes {
 fn operator(lang: Lang, op: &str) -> Scopes {
     match op {
         "=" => scopes!(lang, "keyword.operator.assignment"),
-        "+=" | "-=" | "*=" | "/=" | "%=" | "&=" | "^=" | "|=" | "<<=" | ">>=" => {
+        "&=" | "^=" | "|=" | "<<=" | ">>=" => {
+            scopes!(lang, "keyword.operator.assignment.compound.bitwise")
+        }
+        "+=" | "-=" | "*=" | "/=" | "%=" => {
             scopes!(lang, "keyword.operator.assignment.compound")
         }
         "==" | "!=" | "<" | ">" | "<=" | ">=" | "<=>" => {
@@ -553,10 +632,15 @@ fn operator(lang: Lang, op: &str) -> Scopes {
         }
         "&&" | "||" | "!" => scopes!(lang, "keyword.operator.logical"),
         "<<" | ">>" => scopes!(lang, "keyword.operator.bitwise.shift"),
-        "&" | "|" | "^" | "~" => scopes!(lang, "keyword.operator.bitwise"),
+        "&" | "|" | "^" | "~" if lang == Lang::Cpp => scopes!(lang, "keyword.operator.bitwise"),
         "?" | ":" => scopes!(lang, "keyword.operator.ternary"),
         "." | ".*" => scopes!(lang, "punctuation.separator.dot-access"),
         "->" | "->*" => scopes!(lang, "punctuation.separator.pointer-access"),
+        "::" if lang == Lang::ObjectiveCpp => scopes!(
+            lang,
+            "punctuation.separator.namespace.access",
+            "punctuation.separator.namespace.access"
+        ),
         "::" => scopes!(
             lang,
             "punctuation.separator.namespace.access",

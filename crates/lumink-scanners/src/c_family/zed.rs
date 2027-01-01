@@ -18,20 +18,26 @@ pub(super) fn zed(lang: CFamily, part: Part<'_>) -> Option<K> {
             N::Plain | N::Object | N::Subscript | N::Parameter | N::Macro | N::MacroParameter => {
                 return None;
             }
-            N::Namespace | N::Tag(Item::Namespace) => K::Namespace,
-            N::Type | N::ParameterType | N::Tag(_) | N::Base | N::TypeParameter | N::Alias => {
-                K::Type
+            N::Namespace | N::Qualifier | N::Tag(Item::Namespace) | N::ParameterNamespace => {
+                K::Namespace
             }
+            N::Type
+            | N::ParameterType
+            | N::Protocol
+            | N::Tag(_)
+            | N::Base
+            | N::TypeParameter
+            | N::Alias => K::Type,
             N::Module => K::Module,
             N::Concept => K::Concept,
-            N::Field | N::Member => K::Property,
+            N::Field | N::Member | N::Property => K::Property,
             N::Label => K::Label,
-            N::Function | N::Call | N::MemberCall => K::Function,
+            N::Function | N::Constructor | N::Call | N::MemberCall => K::Function,
             N::BuiltinCall => K::BuiltinFunction,
             N::FunctionMacro => K::FunctionMacro,
             N::Attribute => K::Attribute,
             N::PropertyAttribute => K::Constant,
-            N::Method => K::Method,
+            N::Method | N::MethodComponent => K::Method,
             N::Selector => K::MethodCall,
             N::MethodParameter => K::Parameter,
         },
@@ -61,10 +67,12 @@ pub(super) fn zed(lang: CFamily, part: Part<'_>) -> Option<K> {
             _ => K::Keyword,
         },
         R::ObjMark => K::Special,
+        R::DictionaryColon => K::Operator,
+        R::FunctionSpecifier(_) => K::Keyword,
         R::Group(Group::GnuAttribute) => K::Attribute,
         R::MethodMark => K::MethodMark,
         R::MethodColon => K::Method,
-        R::MessageColon => K::Delimiter,
+        R::MessageColon | R::PropertyComma => K::Delimiter,
         R::DirectiveWord(Directive::Import | Directive::Include, _) if lang.objc() => K::Include,
         R::DirectiveWord(_, _) if lang.objc() => K::Keyword,
         R::DirectiveWord(_, _) => K::Directive,
@@ -75,14 +83,17 @@ pub(super) fn zed(lang: CFamily, part: Part<'_>) -> Option<K> {
         R::String(_) => K::String,
         R::Escape(_) => K::Escape,
         R::Number => K::Number,
-        R::Open(Group::Arguments | Group::Template)
-        | R::Close(Group::Arguments | Group::Template) => K::Operator,
-        R::Open(_) | R::Close(_) | R::MacroParen(_) => K::Bracket,
-        R::Operator(".") if !lang.cpp() => K::Delimiter,
+        R::Open(Group::Arguments | Group::Template { .. })
+        | R::Close(Group::Arguments | Group::Template { .. }) => K::Operator,
+        R::Open(_) | R::Close(_) | R::MacroParen(_) | R::RawBracket => K::Bracket,
+        R::Operator(".") if !lang.cpp() || lang.objc() => K::Delimiter,
         R::Operator("<=>") => K::Spaceship,
-        R::Operator("::") | R::RawDelimiter | R::Comma | R::Semicolon | R::MacroComma => {
-            K::Delimiter
-        }
+        R::Operator("::")
+        | R::ParameterScope
+        | R::RawDelimiter
+        | R::Comma
+        | R::Semicolon
+        | R::MacroComma => K::Delimiter,
         R::Colon | R::Inheritance if lang.cpp() => K::Delimiter,
         R::Operator(_) | R::Pointer | R::Arrow | R::Colon | R::Inheritance | R::LiteralSuffix => {
             K::Operator

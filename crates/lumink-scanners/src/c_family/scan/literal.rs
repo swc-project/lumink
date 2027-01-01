@@ -82,11 +82,17 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
         self.open(Role::String(Quote::Raw));
         self.take(Role::StringStart, begin);
         self.token(Role::Encoding, start, quote);
-        self.token(Role::RawDelimiter, d, open);
+        if !S::SCOPES {
+            self.token(Role::RawDelimiter, d, open);
+            self.token(Role::RawBracket, open, begin);
+        }
         if let Some(i) = close {
             self.at = i;
             self.take(Role::StringEnd, i + 2 + delimiter.len());
-            self.token(Role::RawDelimiter, i + 1, i + 1 + delimiter.len());
+            if !S::SCOPES {
+                self.token(Role::RawBracket, i, i + 1);
+                self.token(Role::RawDelimiter, i + 1, i + 1 + delimiter.len());
+            }
         } else {
             self.at = self.b.len();
         }
@@ -105,7 +111,9 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
             Quote::Double
         }));
         self.take(Role::StringStart, quote + 1);
-        if self.b[start] != b'@' {
+        if self.b[start] == b'@' {
+            self.token(Role::ObjMark, start, quote);
+        } else {
             self.token(Role::Encoding, start, quote);
         }
         while self.at < self.b.len() {

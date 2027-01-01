@@ -1,9 +1,36 @@
-use super::{captures, stacks};
+use super::{captures, check_prefixes, stacks};
 use lumink_core::{InvalidOutput, Language};
 use lumink_scanners::{
     c::C, cpp::Cpp, cuda::Cuda, objective_c::ObjectiveC, objective_cpp::ObjectiveCpp,
     opencl::OpenCl,
 };
+
+#[test]
+fn c_and_cpp_use_distinct_operator_vocabularies() {
+    let source = "int f(int x, int y) { return sum(&x, x & y); }";
+    for (tokens, scope) in [
+        (stacks(C, source), "keyword.operator.c"),
+        (stacks(Cpp, source), "keyword.operator.bitwise.cpp"),
+    ] {
+        let ampersands: Vec<_> = tokens
+            .iter()
+            .filter(|(word, _)| *word == "&")
+            .map(|(_, scopes)| *scopes.last().unwrap())
+            .collect();
+        assert_eq!(ampersands, [scope, scope]);
+    }
+    let runs = stacks(C, "mask >>= n; mask ^= bit; n += 1;");
+    for op in [">>=", "^="] {
+        assert!(runs.contains(&(
+            op,
+            vec!["source.c", "keyword.operator.assignment.compound.bitwise.c"]
+        )));
+    }
+    assert!(runs.contains(&(
+        "+=",
+        vec!["source.c", "keyword.operator.assignment.compound.c"]
+    )));
+}
 
 #[test]
 fn header_names_and_directive_marks_have_distinct_boundaries() {
@@ -186,12 +213,21 @@ fn literals_stop_at_the_real_terminator() {
         [
             (raw, "string"),
             ("tag", "punctuation.delimiter"),
+            ("(", "punctuation.bracket"),
+            (")", "punctuation.bracket"),
             ("tag", "punctuation.delimiter")
         ]
     );
     assert!(!captures(C, raw).contains(&(raw, "string")));
     let open = "R\"tag(未完\n// text";
-    assert!(captures(Cpp, open).contains(&(open, "string")));
+    assert_eq!(
+        captures(Cpp, open),
+        [
+            (open, "string"),
+            ("tag", "punctuation.delimiter"),
+            ("(", "punctuation.bracket")
+        ]
+    );
     let s = r#"L'\x41' "a\n\\\u1234" 0x1.8p-2f 0b1010'0101U 1'000'000 42_km"#;
     assert_eq!(
         captures(Cpp, s),
@@ -220,6 +256,57 @@ fn literals_stop_at_the_real_terminator() {
 }
 
 #[test]
+fn isolated_cpp_template_scopes_cover_only_the_parameters() {
+    let scope = "meta.template.definition.cpp";
+    for (header, isolated) in [
+        ("template<typename T>", true),
+        ("template <typename T> \t\r\nvoid visit(T);", true),
+        ("template<typename T> void visit(T);", false),
+        ("template<typename T> // declaration follows", false),
+        ("template<\n  typename T\n>\nvoid visit(T);", false),
+    ] {
+        let runs = stacks(Cpp, header);
+        for token in ["template", "<", "typename", "T", ">"] {
+            let (_, stack) = runs.iter().find(|(word, _)| *word == token).unwrap();
+            assert_eq!(
+                stack.contains(&scope),
+                !isolated || matches!(token, "typename" | "T"),
+                "{header:?} {token}"
+            );
+        }
+        let tokens = captures(Cpp, header);
+        assert!(tokens.contains(&("<", "operator")));
+        assert!(tokens.contains(&(">", "operator")));
+        check_prefixes(Cpp, header);
+    }
+    assert!(
+        stacks(Cpp, "template<>")
+            .iter()
+            .all(|(_, scopes)| !scopes.contains(&scope))
+    );
+}
+
+#[test]
+fn template_delimiters_follow_the_host_dialect() {
+    let source = "template<typename T>\nvoid visit(T);";
+    assert!(stacks(Cuda, source).contains(&(
+        "<",
+        vec![
+            "source.cuda-cpp",
+            "punctuation.section.angle-brackets.start.template.definition.cuda-cpp"
+        ]
+    )));
+    assert!(stacks(ObjectiveCpp, source).contains(&(
+        "<",
+        vec![
+            "source.objcpp",
+            "template.definition.objcpp",
+            "meta.template.angle-brackets.start.objcpp"
+        ]
+    )));
+}
+
+#[test]
 fn template_and_qualified_calls_keep_function_roles() {
     let z = captures(
         Cpp,
@@ -245,6 +332,92 @@ fn template_and_qualified_calls_keep_function_roles() {
         assert!(z.contains(&(name, "keyword")));
     }
     assert_eq!(captures(Cpp, "a <=> b")[1], ("<=>", "operator.spaceship"));
+    for source in ["p->read()", "p.read<int>()"] {
+        let z = captures(Cpp, source);
+        assert!(
+            z.windows(2)
+                .any(|pair| pair == [("read", "property"), ("read", "function")])
+        );
+    }
+}
+
+#[test]
+fn initializer_scopes_end_after_nested_calls_and_braces() {
+    let source = "void f() {\r\n\tauto result = combine(Point{1}, fetch());\n    use(result);\n}";
+    check_prefixes(Cpp, source);
+    let runs = stacks(Cpp, source);
+    let assignment = "meta.assignment.cpp";
+    let in_assignment = |token| {
+        runs.iter()
+            .any(|(word, stack)| *word == token && stack.contains(&assignment))
+    };
+    for token in ["\t", "auto", "combine", "fetch"] {
+        assert!(in_assignment(token), "{token:?}");
+    }
+    assert!(!in_assignment(";"));
+    assert!(!in_assignment("use"));
+    assert!(runs.contains(&(
+        "result",
+        vec![
+            "source.cpp",
+            "meta.function.definition.cpp",
+            "meta.body.function.definition.cpp",
+            assignment,
+            assignment,
+            "variable.lower-case.cpp",
+            "variable.other.assignment.cpp",
+        ]
+    )));
+    assert!(
+        !stacks(Cpp, "return x == y;")
+            .iter()
+            .any(|(_, stack)| stack.contains(&assignment))
+    );
+}
+
+#[test]
+fn cpp_parameter_and_specifier_scopes_do_not_leak_into_expressions() {
+    let src = "[[maybe_unused]] constexpr bool valid(lib::View v) noexcept { return noexcept(lib::read(v)); }";
+    let runs = stacks(Cpp, src);
+    let leaves = |token| {
+        runs.iter()
+            .filter(|(word, _)| *word == token)
+            .map(|(_, stack)| *stack.last().unwrap())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        leaves("maybe_unused"),
+        ["entity.other.attribute.maybe_unused.cpp"]
+    );
+    assert_eq!(
+        leaves("lib"),
+        [
+            "entity.name.scope-resolution.parameter.cpp",
+            "entity.name.scope-resolution.cpp"
+        ]
+    );
+    assert_eq!(
+        leaves("noexcept"),
+        [
+            "storage.modifier.specifier.functional.post-parameters.noexcept.cpp",
+            "keyword.operator.cpp"
+        ]
+    );
+    let runs = stacks(Cpp, "static_assert(valid(0));");
+    assert!(runs.contains(&(
+        ")",
+        vec![
+            "source.cpp",
+            "punctuation.section.arguments.end.bracket.round.static-assert.cpp"
+        ]
+    )));
+    assert!(runs.contains(&(
+        ")",
+        vec![
+            "source.cpp",
+            "punctuation.section.arguments.end.bracket.round.function.call.cpp"
+        ]
+    )));
 }
 
 #[test]
@@ -257,6 +430,8 @@ fn objective_c_declarations_scope_properties_and_selectors() {
         ("NSObject", "type"),
         ("NSString", "type"),
         ("copy", "constant"),
+        (",", "punctuation.delimiter"),
+        ("name", "property"),
         ("-", "keyword.function"),
         ("show", "method"),
         ("value", "parameter"),
@@ -282,6 +457,140 @@ fn objective_c_declarations_scope_properties_and_selectors() {
         vec!["source.objc", interface, body, "support.class.cocoa.objc"]
     )));
     assert!(runs.contains(&("end", vec!["source.objc", interface, "storage.type.objc"])));
+    let typed = captures(
+        ObjectiveC,
+        "@interface Shape\n@property id<Drawable> child;\n@end\nid local;",
+    );
+    assert!(typed.contains(&("child", "property")));
+    assert!(!typed.contains(&("Drawable", "property")));
+    assert!(!typed.contains(&("local", "property")));
+}
+
+#[test]
+fn objective_method_signatures_end_before_the_body() {
+    let source = "@implementation Pair\n+ (id)from:(id)left to:(id)right { return left; }\n@end";
+    let runs = stacks(ObjectiveC, source);
+    let implementation = [
+        "source.objc",
+        "meta.implementation.objc",
+        "meta.scope.implementation.objc",
+        "meta.function-with-body.objc",
+    ];
+    for (word, suffix) in [
+        (
+            "to",
+            [
+                "meta.function.objc",
+                "entity.name.function.name-of-parameter.objc",
+            ],
+        ),
+        (
+            "{",
+            [
+                "meta.block.objc",
+                "punctuation.section.block.begin.bracket.curly.objc",
+            ],
+        ),
+        ("return", ["meta.block.objc", "keyword.control.objc"]),
+    ] {
+        assert!(runs.contains(&(word, [&implementation[..], &suffix].concat())));
+    }
+    let prototype = stacks(
+        ObjectiveC,
+        "@interface Pair\n+ (id)from:(id)left to:(id)right;\n@end",
+    );
+    assert!(
+        !prototype
+            .iter()
+            .any(|(_, stack)| stack.contains(&"meta.function-with-body.objc"))
+    );
+    check_prefixes(ObjectiveC, source);
+}
+
+#[test]
+fn objective_dictionaries_keep_keys_and_values_in_expression_context() {
+    let source = r#"id f() { return @{key: flag ? @"x" : @"y", @"z": @{}}[key]; }"#;
+    let z = captures(ObjectiveC, source);
+    assert!(!z.contains(&("key", "label")));
+    assert!(
+        z.windows(2)
+            .any(|pair| pair == [(r#"@"x""#, "string"), ("@", "punctuation.special")])
+    );
+    let runs = stacks(ObjectiveC, source);
+    assert!(runs.contains(&(
+        ":",
+        vec![
+            "source.objc",
+            "meta.block.objc",
+            "keyword.operator.ternary.objc"
+        ]
+    )));
+    assert!(runs.contains(&(
+        "[",
+        vec![
+            "source.objc",
+            "meta.block.objc",
+            "meta.bracket.square.access.objc",
+            "punctuation.definition.begin.bracket.square.objc"
+        ]
+    )));
+    assert!(
+        runs.iter()
+            .all(|(_, stack)| !stack.contains(&"punctuation.separator.colon.objc"))
+    );
+    check_prefixes(ObjectiveC, source);
+}
+
+#[test]
+fn objective_cpp_control_flow_starts_a_statement_after_the_condition() {
+    let source = "void f() { while (ok()) { if (p[i]) [obj set:x forKey:(id)key]; } get()[i]; }";
+    let z = captures(ObjectiveCpp, source);
+    assert!(z.contains(&("obj", "variable")));
+    assert!(z.contains(&("set", "method.call")));
+    assert!(z.contains(&("forKey", "method.call")));
+    let runs = stacks(ObjectiveCpp, source);
+    assert!(runs.contains(&(
+        "id",
+        vec![
+            "source.objcpp",
+            "meta.block.objcpp",
+            "meta.bracketed.objcpp",
+            "meta.function-call.objcpp",
+            "meta.parens.objcpp",
+            "storage.type.id.objcpp"
+        ]
+    )));
+    assert_eq!(
+        runs.iter()
+            .filter(|(t, s)| *t == "[" && s.contains(&"meta.bracket.square.access.objcpp"))
+            .count(),
+        2
+    );
+    check_prefixes(ObjectiveCpp, source);
+}
+
+#[test]
+fn objective_cpp_keeps_namespace_and_member_roles() {
+    let source = "lib::List list; list.count();";
+    let runs = stacks(ObjectiveCpp, source);
+    let access = "punctuation.separator.namespace.access.objcpp";
+    assert!(runs.contains(&(
+        "lib",
+        vec!["source.objcpp", access, "entity.scope.name.objcpp"]
+    )));
+    assert!(runs.contains(&("::", vec!["source.objcpp", access, access])));
+    let z = captures(ObjectiveCpp, source);
+    assert!(z.windows(3).any(|triple| triple
+        == [
+            (".", "punctuation.delimiter"),
+            ("count", "function"),
+            ("count", "property")
+        ]));
+    assert!(
+        captures(Cpp, source)
+            .windows(2)
+            .any(|pair| pair == [("count", "property"), ("count", "function")])
+    );
 }
 
 #[test]
@@ -363,6 +672,10 @@ fn opencl_vector_and_work_item_names_stay_local_to_kernels() {
     assert!(z.contains(&("float4", "type")));
     assert!(z.contains(&("get_global_id", "function.builtin")));
     assert!(!captures(C, source).contains(&("get_global_id", "function.builtin")));
+    assert!(stacks(OpenCl, "color.s01").contains(&(
+        "color",
+        vec!["source.opencl", "variable.other.object.access.cpp"]
+    )));
     assert!(stacks(OpenCl, source).contains(&(
         "float4",
         vec![
@@ -438,5 +751,87 @@ fn array_access_wraps_the_object_without_changing_its_zed_role() {
                 ]
             ),
         ]
+    );
+}
+
+#[test]
+fn trailing_return_types_preserve_qualifiers_without_changing_pointer_access() {
+    let source = "auto label() -> app::text::view; void reset(Cell *p) { p->view = 0; }";
+    let names = captures(Cpp, source);
+    assert!(names.contains(&("view", "type")));
+    assert!(names.contains(&("view", "property")));
+    let tokens = stacks(Cpp, source);
+    for (word, suffix) in [
+        (
+            "->",
+            &["punctuation.definition.function.return-type.cpp"][..],
+        ),
+        (
+            "app",
+            &[
+                "meta.qualified-type.cpp",
+                "entity.name.scope-resolution.cpp",
+            ],
+        ),
+        ("view", &["meta.qualified-type.cpp", "entity.name.type.cpp"]),
+    ] {
+        assert!(
+            tokens
+                .iter()
+                .any(|(name, scopes)| *name == word && scopes.ends_with(suffix)),
+            "{word}"
+        );
+    }
+    check_prefixes(Cpp, source);
+}
+
+#[test]
+fn in_class_constructors_bind_parameters_but_member_initializers_read_them() {
+    let src =
+        "class Page final { public: explicit Page(int width) : width_(width) {} int width_; };";
+    let tm = stacks(Cpp, src);
+    assert!(tm.iter().any(|(name, path)| *name == "Page"
+        && path.ends_with(&[
+            "entity.name.function.constructor.cpp",
+            "entity.name.function.definition.special.constructor.cpp"
+        ])));
+    assert_eq!(
+        tm.iter()
+            .filter(
+                |(name, path)| *name == "width" && path.last() == Some(&"variable.parameter.cpp")
+            )
+            .count(),
+        1
+    );
+    assert!(
+        tm.iter().any(|(name, path)| *name == "width_"
+            && path.last() == Some(&"entity.name.function.call.cpp"))
+    );
+    check_prefixes(Cpp, src);
+}
+
+#[test]
+fn type_positions_distinguish_protocols_template_arguments_and_c_aliases() {
+    let src = "@interface Note : NSObject <NSCopying, NSCoding>\n@end";
+    let tm = stacks(ObjectiveC, src);
+    for name in ["NSCopying", "NSCoding"] {
+        assert!(captures(ObjectiveC, src).contains(&(name, "type")));
+        assert!(tm.iter().any(|(word, scopes)| *word == name
+            && scopes.ends_with(&["meta.protocol-list.objc", "support.other.protocol.objc"])));
+    }
+    check_prefixes(ObjectiveC, src);
+    let template = "std::vector<std::string> names; int x = p->string;";
+    assert!(captures(Cpp, template).contains(&("string", "type")));
+    assert!(captures(Cpp, template).contains(&("string", "property")));
+    let tm = stacks(
+        C,
+        "typedef struct record record_t; void read(record_t *r) { r->record_t = 0; }",
+    );
+    assert_eq!(
+        tm.iter()
+            .filter(|(word, path)| *word == "record_t"
+                && path.last() == Some(&"support.type.posix-reserved.c"))
+            .count(),
+        2
     );
 }

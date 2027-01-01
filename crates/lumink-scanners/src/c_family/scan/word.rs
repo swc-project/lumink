@@ -5,20 +5,27 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
     pub(super) fn identifier(&mut self, name: Name, end: usize) {
         let start = self.at;
         let word = &self.source[start..end];
+        if S::SCOPES {
+            self.take(Role::Name(name, word), end);
+            return;
+        }
         if matches!(
             name,
             Name::Plain
                 | Name::Object
                 | Name::Subscript
                 | Name::Function
+                | Name::Constructor
                 | Name::Call
                 | Name::Parameter
                 | Name::Macro
                 | Name::FunctionMacro
                 | Name::MacroParameter
                 | Name::Method
+                | Name::MethodComponent
                 | Name::MethodParameter
                 | Name::Selector
+                | Name::Property
                 | Name::PropertyAttribute
                 | Name::Module
                 | Name::Concept
@@ -33,10 +40,15 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
             {
                 self.token(Role::AllCaps, start, end);
             }
+        } else if name == Name::MemberCall && matches!(self.lang, CFamily::Cpp | CFamily::Cuda) {
+            self.token(Role::Name(Name::Member, word), start, end);
         }
         self.take(Role::Name(name, word), end);
         if name == Name::Call && self.ctx.prev == Prev::Qualified {
             self.token(Role::QualifiedCall, start, end);
+        }
+        if name == Name::MemberCall && self.lang.objc() {
+            self.token(Role::Name(Name::Member, word), start, end);
         }
         if name == Name::Selector && word == "init" {
             self.token(Role::Constructor, start, end);
@@ -82,6 +94,10 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
             return;
         }
         if self.lang.objc() {
+            if group == Some(Group::Protocols) {
+                self.identifier(Name::Protocol, end);
+                return;
+            }
             if group == Some(Group::PropertyAttributes) && words::is_property_attribute(word) {
                 self.identifier(Name::PropertyAttribute, end);
                 return;
@@ -98,8 +114,15 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
                 self.identifier(Name::Selector, end);
                 return;
             }
-            if self.ctx.item == Some(Item::Method) && (prev == Prev::MethodType || next == b':') {
-                self.identifier(Name::Method, end);
+            if matches!(self.ctx.item, Some(Item::Method { .. }))
+                && (prev == Prev::MethodType || next == b':')
+            {
+                let name = if prev == Prev::MethodType {
+                    Name::Method
+                } else {
+                    Name::MethodComponent
+                };
+                self.identifier(name, end);
                 self.ctx.prev = Prev::Value;
                 return;
             }
@@ -156,14 +179,24 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
         if self.line == Line::Code
             && prev == Prev::Start
             && self.ctx.item.is_none()
-            && matches!(group, None | Some(Group::Block(_)))
-            && self.function_head()
+            && matches!(group, None | Some(Group::Block(_) | Group::NestedBlock))
+            && let Some(item) = self.declaration(candidate, after)
         {
-            self.begin_item(Item::Function);
+            self.begin_item(item);
         }
         if self.lang.cpp() && self.b[after..].starts_with(b"::") {
-            self.identifier(Name::Namespace, end);
-            self.ctx.prev = Prev::Namespace;
+            let name = if group == Some(Group::Params) && !self.lang.objc() {
+                Name::ParameterNamespace
+            } else {
+                Name::Qualifier
+            };
+            // A trailing return type stays in type position across every qualifier.
+            if prev == Prev::ReturnType {
+                self.token(Role::QualifiedType, start, after + 2);
+            } else {
+                self.ctx.prev = Prev::Namespace;
+            }
+            self.identifier(name, end);
             return;
         }
         if let Some(kind) = candidate {
@@ -188,6 +221,16 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
             after
         };
         if self.byte(paren) == b'(' {
+            if self.lang.cpp()
+                && prev == Prev::Start
+                && self.ctx.item.is_none()
+                && let Some((Group::Block(Some(Item::Class | Item::Struct | Item::Union)), owner)) =
+                    self.stack.last()
+                && owner.tag == word
+            {
+                self.function(Name::Constructor, end, paren);
+                return;
+            }
             let declaration =
                 prev == Prev::Type || (self.ctx.item == Some(Item::Function) && !self.ctx.head);
             self.function(
@@ -204,23 +247,32 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
 
         let starts_upper = self.b[start].is_ascii_uppercase();
         let (name, following) = match prev {
-            Prev::Tag => (Name::Tag(self.ctx.item.unwrap_or(Item::Struct)), Prev::Type),
+            Prev::Tag => {
+                self.ctx.tag = word;
+                (Name::Tag(self.ctx.item.unwrap_or(Item::Struct)), Prev::Type)
+            }
             Prev::Namespace => (Name::Namespace, Prev::Value),
             Prev::Concept => (Name::Concept, Prev::Value),
             Prev::Module => (Name::Module, Prev::Module),
             Prev::Base => (Name::Base, Prev::Type),
             Prev::Alias => (Name::Alias, Prev::Alias),
             Prev::Goto => (Name::Label, Prev::Value),
-            Prev::TypeName if group == Some(Group::Template) => (Name::TypeParameter, Prev::Type),
-            Prev::TypeName => (Name::Type, Prev::Type),
+            Prev::TypeName if matches!(group, Some(Group::Template { .. })) => {
+                (Name::TypeParameter, Prev::Type)
+            }
+            Prev::TypeName | Prev::ReturnType => (Name::Type, Prev::Type),
             _ if self.ctx.alias && matches!(next, b';' | b'[' | b',') => (Name::Alias, Prev::Type),
             _ if launch => (Name::Call, Prev::Value),
-            _ if next == b':' && prev == Prev::Start && self.ctx.ternary == 0 => {
+            _ if next == b':'
+                && prev == Prev::Start
+                && self.ctx.ternary == 0
+                && group != Some(Group::Dictionary) =>
+            {
                 (Name::Label, Prev::Value)
             }
             _ if template.is_some() => (Name::Type, Prev::Type),
             _ if matches!(group, Some(Group::MethodType(_)))
-                || group == Some(Group::Arguments) && starts_upper =>
+                || group == Some(Group::Arguments) && (starts_upper || prev == Prev::Qualified) =>
             {
                 (Name::Type, Prev::Type)
             }
@@ -232,7 +284,9 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
                 },
                 Prev::Value,
             ),
-            _ if !matches!(prev, Prev::Type | Prev::Value)
+            // Consecutive names in a message can be an argument followed by the next selector.
+            _ if group != Some(Group::Message)
+                && !matches!(prev, Prev::Type | Prev::Value)
                 && (self.name_start(after)
                     || matches!(next, b'*' | b'&') && (starts_upper || word.ends_with("_t"))) =>
             {
@@ -247,10 +301,13 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
                 (Name::Field, Prev::Value)
             }
             _ if next == b'.' || self.b[after..].starts_with(b"->") => (Name::Object, Prev::Value),
+            _ if self.ctx.property && (prev == Prev::Type || next == b';') => {
+                (Name::Property, Prev::Value)
+            }
             _ => (Name::Plain, Prev::Value),
         };
-        if self.ctx.item == Some(Item::Function) && !self.ctx.head && name == Name::Type {
-            self.token(Role::ReturnType, start, end);
+        if name == Name::Type && self.declaration_type() {
+            self.token(Role::QualifiedType, start, end);
         }
         match name {
             Name::Plain if next == b'[' && self.byte(after + 1) != b'[' => {
@@ -261,6 +318,15 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
                 return;
             }
             Name::Type if group == Some(Group::Params) => self.identifier(Name::ParameterType, end),
+            Name::Plain
+                if self.ctx.item == Some(Item::Assignment)
+                    && next == b'='
+                    && self.byte(after + 1) != b'=' =>
+            {
+                self.token(Role::Item(Item::Assignment), start, end);
+                self.identifier(name, end);
+                self.token(Role::AssignmentTarget, start, end);
+            }
             _ => self.identifier(name, end),
         }
         self.ctx.prev = following;
@@ -268,11 +334,16 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
 
     fn function(&mut self, name: Name, end: usize, paren: usize) {
         let group = match name {
-            Name::Function => {
+            Name::Function | Name::Constructor => {
+                let item = if name == Name::Constructor {
+                    Item::Constructor
+                } else {
+                    Item::Function
+                };
                 if self.ctx.item.is_none() {
-                    self.begin_item(Item::Function);
+                    self.begin_item(item);
                 }
-                self.head(Item::Function);
+                self.head(item);
                 Group::Params
             }
             Name::MemberCall => Group::MemberCall,
@@ -286,14 +357,19 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
 
     fn keyword(&mut self, kind: Word, word: &'s str, end: usize, after: usize) {
         if word == "template" && self.byte(after) == b'<' {
-            self.open(Role::Group(Group::Template));
+            let isolated = S::SCOPES && !self.lang.objc() && self.isolated_template(after);
+            let group = Group::Template { isolated };
+            if !isolated {
+                self.open(Role::Group(group));
+            }
             self.take(Role::Word(kind, word), end);
             self.at = after;
-            self.enter_open(Group::Template, 1);
+            self.enter_open(group, 1);
             return;
         }
         let prev = self.ctx.prev;
-        let in_template = self.group() == Some(Group::Template);
+        let in_template = matches!(self.group(), Some(Group::Template { .. }));
+        let mut role = Role::Word(kind, word);
         let following = match word {
             "struct" | "enum" | "class" | "union" | "namespace" if !in_template => {
                 let item = match word {
@@ -311,9 +387,9 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
                         || word == "enum" && &self.source[after..self.word_end(after)] == "class")
                 {
                     self.begin_item(item);
-                    self.token(Role::Head(item), self.at, end);
+                    self.head(item);
                 }
-                if word == "namespace" {
+                if word == "namespace" && self.ctx.item != Some(Item::Namespace) {
                     Prev::Namespace
                 } else {
                     Prev::Tag
@@ -326,9 +402,23 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
             }
             "using" => Prev::Alias,
             "goto" => Prev::Goto,
+            "if" | "while" | "for" | "switch" if self.lang.objc() => Prev::Condition,
             "concept" => Prev::Concept,
             "module" | "import" => Prev::Module,
             "export" => Prev::Start,
+            "static_assert" if self.lang == CFamily::Cpp => Prev::StaticAssert,
+            "constexpr"
+                if matches!(self.lang, CFamily::Cpp | CFamily::Cuda)
+                    && self.ctx.item == Some(Item::Function)
+                    && !self.ctx.head =>
+            {
+                role = Role::FunctionSpecifier(word);
+                prev
+            }
+            "noexcept" if prev == Prev::Params && !self.lang.objc() => {
+                role = Role::FunctionSpecifier(word);
+                prev
+            }
             "return" | "throw" | "case" | "co_return" => Prev::Operand,
             _ => match kind {
                 Word::Type => Prev::Type,
@@ -337,10 +427,10 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
                 _ => Prev::Operand,
             },
         };
-        if self.ctx.item == Some(Item::Function) && !self.ctx.head && kind == Word::Type {
-            self.token(Role::ReturnType, self.at, end);
+        if kind == Word::Type && self.declaration_type() {
+            self.token(Role::QualifiedType, self.at, end);
         }
-        self.take(Role::Word(kind, word), end);
+        self.take(role, end);
         self.ctx.prev = following;
         if word == "import" && matches!(self.byte(after), b'<' | b'"') {
             self.at = after;
@@ -358,7 +448,11 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
         let word = &self.source[at..end];
         let Some(kind) = words::classify(self.lang, word) else {
             self.take(Role::ObjMark, at + 1);
-            self.ctx.prev = Prev::Value;
+            if self.byte(self.at) == b'{' {
+                self.enter(Group::Dictionary, 1);
+            } else {
+                self.ctx.prev = Prev::Value;
+            }
             return;
         };
         if matches!(self.ctx.item, Some(Item::Interface | Item::Implementation)) {
@@ -384,6 +478,7 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
                 Prev::Start
             }
             "@property" => {
+                self.ctx.property = true;
                 if next == b'(' {
                     self.open(Role::Group(Group::PropertyAttributes));
                 }
@@ -418,42 +513,59 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
         matches!(self.byte(end), b'(' | b',' | b':') || self.b[end..].starts_with(b"]]")
     }
 
+    fn declaration_type(&self) -> bool {
+        if self.ctx.prev == Prev::ReturnType {
+            return true;
+        }
+        match self.ctx.item {
+            Some(Item::Function) => !self.ctx.head,
+            Some(Item::Assignment) => self.ctx.prev == Prev::Start,
+            _ => false,
+        }
+    }
+
     // Look ahead only at the start of a potential declaration. Restrict
     // this to a small prefix. Nested and dependent types need a parser.
-    fn function_head(&self) -> bool {
-        let mut at = self.at;
+    fn declaration(&self, mut kind: Option<Word>, mut after: usize) -> Option<Item> {
         let mut seen_type = false;
-        for _ in 0..16 {
-            if !self.name_start(at) {
-                return false;
-            }
-            let end = self.word_end(at);
-            if end - self.at > 256 {
-                return false;
-            }
-            let word = &self.source[at..end];
-            let next = self.gap(end);
-            if self.byte(next) == b'(' {
-                return seen_type;
-            }
-            match words::classify(self.lang, word) {
-                Some(
-                    Word::Control
-                    | Word::Operator
-                    | Word::Keyword
-                    | Word::Constant
-                    | Word::Boolean
-                    | Word::Builtin,
-                ) => return false,
+        for _ in 1..16 {
+            match kind {
                 Some(Word::Modifier | Word::Storage) => {}
-                _ => seen_type = true,
+                Some(Word::Type) | None => seen_type = true,
+                _ => return None,
             }
-            at = next;
+            let mut at = self.gap(after);
             while matches!(self.byte(at), b'*' | b'&') {
                 at = self.spaces(at + 1);
             }
+            if at - self.at >= 256 || !self.name_start(at) {
+                return None;
+            }
+            let end = self.word_end(at);
+            if end - self.at > 256 {
+                return None;
+            }
+            after = self.gap(end);
+            match self.byte(after) {
+                b'(' => return seen_type.then_some(Item::Function),
+                b'=' if S::SCOPES && self.lang == CFamily::Cpp && self.byte(after + 1) != b'=' => {
+                    return seen_type.then_some(Item::Assignment);
+                }
+                _ => {}
+            }
+            kind = words::classify(self.lang, &self.source[at..end]);
         }
-        false
+        None
+    }
+
+    // The isolated TextMate rule anchors the final '>' at the end of the
+    // physical line. Nested template heads share one scan of that line.
+    fn isolated_template(&mut self, open: usize) -> bool {
+        if open >= self.template_line_end {
+            let tail = &self.b[open..];
+            self.template_line_end = open + tail[..ascii::line_end(tail)].trim_ascii_end().len();
+        }
+        self.b[self.template_line_end - 1] == b'>'
     }
 
     fn template_after(&self, at: usize) -> Option<u8> {
