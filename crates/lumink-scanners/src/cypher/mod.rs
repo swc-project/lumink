@@ -55,6 +55,7 @@ enum Part {
     ParameterMarker,
     Parameter,
     Callable,
+    Predicate,
     Namespace,
     NamespaceDot,
 }
@@ -70,7 +71,7 @@ fn zed(_: Cypher, part: Part) -> Option<Kind> {
         Part::Bracket => Kind::Bracket,
         Part::Delimiter | Part::Colon | Part::Dot | Part::NamespaceDot => Kind::Delimiter,
         Part::Operator | Part::Logic => Kind::Operator,
-        Part::Keyword => Kind::Keyword,
+        Part::Keyword | Part::Predicate => Kind::Keyword,
         Part::Return => Kind::Return,
         Part::Variable | Part::Namespace => Kind::Type,
         Part::Label | Part::Property | Part::ParameterMarker | Part::Parameter | Part::Callable => {
@@ -99,8 +100,11 @@ fn vscode(_: Cypher, part: Part) -> Scopes {
         Part::Property => &["variable.property"],
         Part::ParameterMarker => &["entity.name.namespace"],
         Part::Callable => &["entity.name.function"],
-        Part::Pattern | Part::Bracket | Part::Delimiter | Part::Namespace | Part::NamespaceDot => {
-            &[]
-        }
+        Part::Pattern
+        | Part::Bracket
+        | Part::Delimiter
+        | Part::Predicate
+        | Part::Namespace
+        | Part::NamespaceDot => &[],
     }
 }

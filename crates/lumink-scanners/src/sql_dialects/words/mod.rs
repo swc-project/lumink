@@ -22,7 +22,6 @@ pub(super) enum Word {
     Control,
     Operator,
     Type,
-    Function(Function),
     Constant,
     Variable,
 }
@@ -31,6 +30,11 @@ pub(super) enum Word {
 /// An identifier too long to occur in these tables shares the empty miss key.
 pub(super) fn fold<'a>(word: &'a str, scratch: &'a mut [u8; MAX_WORD]) -> &'a str {
     ascii::lowercase(word, scratch).unwrap_or("")
+}
+
+pub(super) fn oracle_package(key: &str) -> bool {
+    matches!(key, "htp" | "htf")
+        || matches!(key.split_once('_'), Some(("dbms" | "utl" | "owa" | "apex", suffix)) if !suffix.is_empty())
 }
 
 /// Classify the key returned by [`fold`] outside of a known call position.
@@ -85,9 +89,7 @@ pub(super) fn classify(dialect: SqlDialect, key: &str) -> Option<Word> {
         | "execute" | "deallocate" | "grant" | "revoke" | "privileges" | "role" | "user"
         | "authorization" | "security" | "admin" | "session" | "option" | "comment" => Keyword,
 
-        _ => {
-            return extension(dialect, key).or_else(|| function(dialect, key).map(Function));
-        }
+        _ => return extension(dialect, key),
     })
 }
 
@@ -108,6 +110,7 @@ pub(super) fn is_soft(key: &str) -> bool {
             | "date"
             | "domain"
             | "encoding"
+            | "engine"
             | "enum"
             | "extension"
             | "fields"
@@ -137,6 +140,7 @@ pub(super) fn is_soft(key: &str) -> bool {
             | "row"
             | "rows"
             | "schema"
+            | "secret"
             | "sequence"
             | "session"
             | "temp"
@@ -455,7 +459,7 @@ fn cassandra(key: &str) -> Option<Word> {
         | "deterministic" | "monotonic" | "functions" | "norecursive" | "java" | "javascript"
         | "offset" | "hashed" | "search" | "proxy" | "profiles" | "pattern" | "datacenters"
         | "access" | "cidrs" | "config" | "mbean" | "mbeans" | "id" | "nan" | "infinity" => Keyword,
-        _ => return function(SqlDialect::Cql, key).map(Function),
+        _ => return None,
     })
 }
 

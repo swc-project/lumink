@@ -106,6 +106,7 @@ fn object_keys_outrank_keywords_and_do_not_swallow_record_values() {
             (":", "punctuation.delimiter"),
             ("user:123", "variable.special"),
             (":", "punctuation.delimiter"),
+            ("123", "number"),
             (",", "punctuation.delimiter"),
             ("id", "property"),
             (":", "punctuation.delimiter"),
@@ -134,6 +135,44 @@ fn object_keys_outrank_keywords_and_do_not_swallow_record_values() {
             ("`}", vec![ROOT, block]),
         ]
     );
+}
+
+#[test]
+fn numeric_record_keys_stop_before_ranges_and_exclude_string_ids() {
+    let text = "log:3..=5, log:42x, log:`7`";
+    let zed = captures(SurrealQl, text);
+    let numbers = zed
+        .iter()
+        .filter(|(_, kind)| *kind == "number")
+        .map(|(text, _)| *text)
+        .collect::<Vec<_>>();
+    assert_eq!(numbers, ["3", "5"]);
+    assert!(zed.contains(&("log:42x", "variable.special")));
+    assert!(stacks(SurrealQl, text).contains(&("3", vec![ROOT, RECORD])));
+}
+
+#[test]
+fn set_targets_keep_the_variable_before_the_property() {
+    let text = "SET x = y, z = 2";
+    assert_eq!(
+        captures(SurrealQl, text),
+        [
+            ("SET", "keyword"),
+            ("x", "variable"),
+            ("x", "property"),
+            ("=", "operator"),
+            ("y", "variable"),
+            (",", "punctuation.delimiter"),
+            ("z", "variable"),
+            ("z", "property"),
+            ("=", "operator"),
+            ("2", "number"),
+        ]
+    );
+    let runs = stacks(SurrealQl, text);
+    for name in ["x", "y", "z"] {
+        assert!(runs.contains(&(name, vec![ROOT, "variable.other.surrealql"])));
+    }
 }
 
 #[test]
@@ -201,6 +240,20 @@ fn qualified_functions_keep_each_argument_scope_open() {
             (")", vec![ROOT, ARGS]),
         ]
     );
+}
+
+#[test]
+fn table_kinds_and_field_types_use_different_zed_roles() {
+    let text = "DEFINE TABLE IF NOT EXISTS links TYPE ReLaTiOn IN a OUT b; \
+                ALTER TABLE notes TYPE NORMAL; DEFINE TABLE misc TYPE ANY; \
+                DEFINE FIELD body ON TABLE misc TYPE any;";
+    let zed = captures(SurrealQl, text);
+    let runs = stacks(SurrealQl, text);
+    for name in ["ReLaTiOn", "NORMAL", "ANY"] {
+        assert!(zed.contains(&(name, "keyword")));
+        assert!(runs.contains(&(name, vec![ROOT, TYPE, NAME])));
+    }
+    assert!(zed.contains(&("any", "type")));
 }
 
 #[test]

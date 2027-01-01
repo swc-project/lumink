@@ -8,18 +8,57 @@ use crate::{ascii, code};
 pub(super) enum Next {
     #[default]
     Other,
+    Statement,
     Value,
+    AfterValue,
+    Path,
+    RegexCall,
+    RegexPattern,
     Relation,
     Table,
     Alias,
+    Identifier,
+    Window,
+    Conflict,
+    Duplicate,
+    DuplicateKey,
     Member,
     AfterRelation,
+    RelationAlias,
+    AfterAlias,
+    AliasColumn,
     Using,
     Collection,
     Language,
     QualifiedTable,
+    TypeDefinition,
+    AfterTypeName,
     Type,
     Body,
+}
+
+impl Next {
+    pub(super) fn after_name(self, dot: bool) -> Self {
+        match self {
+            Self::Table | Self::QualifiedTable | Self::Relation if dot => Self::QualifiedTable,
+            Self::Relation | Self::QualifiedTable => Self::AfterRelation,
+            Self::AfterRelation | Self::RelationAlias => Self::AfterAlias,
+            Self::TypeDefinition => Self::AfterTypeName,
+            Self::AliasColumn => Self::AliasColumn,
+            _ => Self::AfterValue,
+        }
+    }
+}
+
+// Bare names in PL/SQL are local except within an embedded SQL statement.
+// SELECT INTO switches back to local targets until FROM.
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+pub(super) enum Oracle {
+    #[default]
+    Script,
+    Block,
+    Select,
+    Dml,
 }
 
 pub(super) struct Scanner<'s, 'out, S> {
@@ -30,10 +69,14 @@ pub(super) struct Scanner<'s, 'out, S> {
     pub(super) sink: &'out mut S,
     pub(super) next: Next,
     pub(super) routine: bool,
+    pub(super) oracle: Oracle,
     pub(super) delimiter: &'s str,
     pub(super) in_body: bool,
     pub(super) casts: usize,
     collections: usize,
+    depth: usize,
+    group: Option<(usize, Next)>,
+    parents: Vec<(usize, Next)>,
 }
 
 pub(super) fn scan(lang: SqlDialect, source: &str, sink: &mut impl Sink<Part>) {
@@ -48,12 +91,16 @@ impl<'s, 'out, S: Sink<Part>> Scanner<'s, 'out, S> {
             bytes: source.as_bytes(),
             at: 0,
             sink,
-            next: Next::Other,
+            next: Next::Statement,
             routine: false,
+            oracle: Oracle::Script,
             delimiter: "",
             in_body: false,
             casts: 0,
             collections: 0,
+            depth: 0,
+            group: None,
+            parents: Vec::new(),
         }
     }
 }
@@ -106,6 +153,18 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
             [b'#', ..] if matches!(lang, MySql | BigQuery) => self.line_comment(1),
             [b'/', b'/', ..] if matches!(lang, Cql | Snowflake) => self.line_comment(2),
             [b'/', b'*', ..] => self.block_comment(),
+            [b'/', rest @ ..]
+                if lang == PlSql
+                    && self.line_indent().is_some()
+                    && matches!(
+                        rest.get(ascii::skip_spaces(rest)),
+                        None | Some(b'\r' | b'\n')
+                    ) =>
+            {
+                self.take(Part::Execute, at + 1);
+                self.oracle = Oracle::Script;
+                self.reset();
+            }
             [b'\'', ..] => self.quote(at, Quote::Single, false),
             [b'"', ..] => self.quote(at, Quote::Double, false),
             [b'`', ..] if matches!(lang, Sql | MySql | BigQuery | Sqlite) => {
@@ -130,13 +189,16 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
                 self.sink.token(Part::EmptyParens, at..at + 2);
                 self.take(Part::Paren(true), at + 1);
                 self.take(Part::Paren(false), at + 2);
-                self.next = Next::Other;
+                self.next = if self.next == Next::Relation {
+                    Next::AfterRelation
+                } else {
+                    Next::AfterValue
+                };
             }
             [b'(' | b'[' | b'{' | b')' | b']' | b'}', ..] => {
-                self.next = if matches!(tail[0], b'(' | b'[' | b'{') {
-                    Next::Value
-                } else {
-                    Next::Other
+                self.next = match tail[0] {
+                    b'(' | b'[' | b'{' => self.open_paren(),
+                    _ => self.close_paren(),
                 };
                 self.take(Part::Bracket(tail[0]), at + 1);
             }
@@ -154,7 +216,13 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
                 match tail[0] {
                     b';' => self.reset(),
                     b',' if self.collections > 0 => self.next = Next::Type,
+                    b',' if S::SCOPES && self.group == Some((self.depth, Next::RegexCall)) => {
+                        self.group = self.parents.pop();
+                        self.next = Next::RegexPattern;
+                    }
+                    b',' if self.next == Next::AliasColumn => (),
                     b',' => self.next = Next::Value,
+                    b'.' if self.next == Next::AfterTypeName => self.next = Next::TypeDefinition,
                     _ if self.next != Next::QualifiedTable => self.next = Next::Member,
                     _ => (),
                 }
@@ -165,12 +233,55 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
         }
     }
 
+    // Track only groups whose closing delimiter or first comma affects a
+    // later token. Ordinary parentheses and array literals only change depth.
+    fn open_paren(&mut self) -> Next {
+        self.depth += 1;
+        if matches!(
+            (S::SCOPES, self.next),
+            (true, Next::RegexCall) | (false, Next::Relation)
+        ) && let Some(parent) = self.group.replace((self.depth, self.next))
+        {
+            self.parents.push(parent);
+        }
+        match self.next {
+            Next::AfterAlias => Next::AliasColumn,
+            Next::Window => Next::Other,
+            _ => Next::Value,
+        }
+    }
+
+    fn close_paren(&mut self) -> Next {
+        let mut next = Next::AfterValue;
+        if let Some((depth, context)) = self.group
+            && depth == self.depth
+        {
+            self.group = self.parents.pop();
+            if context == Next::Relation {
+                next = Next::AfterRelation;
+            }
+        }
+        self.depth = self.depth.saturating_sub(1);
+        next
+    }
+
     pub(super) fn line_start(&self) -> bool {
         self.at == 0 || matches!(self.bytes[self.at - 1], b'\n' | b'\r')
     }
 
+    pub(super) fn line_indent(&self) -> Option<usize> {
+        let before = self.source[..self.at].trim_end_matches([' ', '\t']);
+        matches!(before.as_bytes().last(), None | Some(b'\r' | b'\n')).then_some(before.len())
+    }
+
     pub(super) fn reset(&mut self) {
-        self.next = Next::Other;
+        if matches!(self.oracle, Oracle::Select | Oracle::Dml) {
+            self.oracle = Oracle::Block;
+        }
+        self.next = Next::Statement;
+        self.depth = 0;
+        self.group = None;
+        self.parents.clear();
         self.routine = false;
         self.casts = 0;
         self.collections = 0;
@@ -244,7 +355,15 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
                     end = code::digits(self.bytes, end, 10);
                 }
                 self.take(part, end);
-                self.next = Next::Other;
+                self.next = Next::AfterValue;
+                return true;
+            }
+            b':' if lang == Snowflake
+                && self.next == Next::AfterValue
+                && !matches!(tail.get(1), Some(b':' | b'=')) =>
+            {
+                self.take(Part::Delimiter(b':'), end);
+                self.next = Next::Path;
                 return true;
             }
             b':' if matches!(lang, Sql | Sqlite | PlSql | Snowflake | Cql) => {
@@ -260,8 +379,8 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
             b'@' if matches!(lang, Sql | Sqlite | TSql | MySql | BigQuery | Snowflake) => {
                 let system = tail.get(1) == Some(&b'@') && lang != Sqlite;
                 end += usize::from(system);
-                if system {
-                    part = Part::SystemVariable;
+                if system || lang == MySql {
+                    part = Part::SessionVariable;
                 } else if lang == Snowflake {
                     part = Part::Object;
                 }
@@ -272,7 +391,7 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
         if last == end {
             return false;
         }
-        if matches!(part, Part::SystemVariable) || lang == PlSql {
+        if lang == PlSql || (matches!(part, Part::SessionVariable) && lang != MySql) {
             let mut buf = [0; words::MAX_WORD];
             let key = words::fold(&self.source[start..last], &mut buf);
             if matches!(key, ":new" | ":old") {
@@ -282,7 +401,7 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
             }
         }
         self.take(part, last);
-        self.next = Next::Other;
+        self.next = Next::AfterValue;
         true
     }
 
@@ -290,12 +409,18 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
         let start = self.at;
         let tail = &self.bytes[start..];
         let (op, width) = match tail {
+            [b'/', b'/', ..] if self.lang == SqlDialect::DuckDb => (Op::Math, 2),
             [b'<', b'=', b'>', ..] if self.lang == SqlDialect::MySql => (Op::Compare, 3),
             [b'#', b'>', b'>', ..] | [b'-', b'>', b'>', ..] | [b'!', b'~', b'*', ..] => {
                 (Op::Other, 3)
             }
             [b'=' | b'!' | b'<' | b'>', b'=', ..] | [b'<', b'>', ..] => (Op::Compare, 2),
             [b'|', b'|', ..] => (Op::Concat, 2),
+            // MySQL permits both ENGINE name and ENGINE = name.
+            [b'=', ..] if self.lang == SqlDialect::MySql && self.next == Next::Identifier => {
+                self.take(Part::Operator(Op::Compare), start + 1);
+                return;
+            }
             [b':', b':', ..] => {
                 self.take(Part::Operator(Op::Other), start + 2);
                 self.next = Next::Type;

@@ -56,6 +56,7 @@ enum Part<'s> {
     Parameter,
     Record,
     RecordName,
+    RecordNumber,
     Object,
     Key,
     Assignment,
@@ -78,6 +79,7 @@ enum Part<'s> {
     QuotedName,
     Annotation,
     TypeKeyword,
+    TableKind,
     Type,
     TypeName,
     TypeBracket,
@@ -92,9 +94,8 @@ fn zed(_: SurrealQl, part: Part<'_>) -> Option<Kind> {
     use Part::*;
     Some(match part {
         DashComment | SlashComment | HashComment | BlockComment => Kind::Comment,
-        Keyword | KeywordComponent | TypeKeyword | Position | Literal | Distance | TokenType => {
-            Kind::Keyword
-        }
+        Keyword | KeywordComponent | TypeKeyword | TableKind | Position | Literal | Distance
+        | TokenType => Kind::Keyword,
         Operator(_) | WordOperator | Is | IsNot | Path | Union => Kind::Operator,
         Identifier | Member | QuotedName => Kind::Variable,
         Function => Kind::Function,
@@ -102,7 +103,7 @@ fn zed(_: SurrealQl, part: Part<'_>) -> Option<Kind> {
         Record => Kind::Record,
         Key | Assignment => Kind::Property,
         String(_) | Regex => Kind::String,
-        Integer | Decimal | Duration | Version => Kind::Number,
+        Integer | RecordNumber | Decimal | Duration | Version => Kind::Number,
         Boolean => Kind::Boolean,
         Void => Kind::Constant,
         Type | TypeName | IndexType => Kind::Type,
@@ -137,7 +138,7 @@ fn vscode(_: SurrealQl, part: Part<'_>) -> Scopes {
         Function => &["support.function"],
         Arguments => &["meta.function.arguments"],
         Parameter => &["variable.name"],
-        RecordName => &["entity.name.class"],
+        RecordName | RecordNumber => &["entity.name.class"],
         Object => &["surrealql.block"],
         Key => &["meta.object-literal.key"],
         Boolean => &["constant.language.bool"],
@@ -160,7 +161,7 @@ fn vscode(_: SurrealQl, part: Part<'_>) -> Scopes {
         QuotedName => &["support.type.property-name"],
         Annotation => &["meta.type.annotation.surrealql"],
         TypeKeyword => &["keyword.control.surrealql"],
-        TypeName => &["entity.name.type.surrealql"],
+        TypeName | TableKind => &["entity.name.type.surrealql"],
         TypeBracket => &["punctuation.definition.type.surrealql"],
         TypeSeparator => &["punctuation.separator.type.surrealql"],
         Union => &["keyword.operator.union.surrealql"],

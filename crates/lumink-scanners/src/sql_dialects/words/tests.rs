@@ -130,11 +130,7 @@ fn function_families_are_dialect_aware() {
         (DuckDb, "read_parquet", Function::Rowset),
         (Cql, "writetime", Function::Other),
     ] {
-        assert_eq!(
-            classify(dialect, key),
-            Some(Word::Function(category)),
-            "{key}"
-        );
+        assert_eq!(classify(dialect, key), None, "{key}");
         assert_eq!(function(dialect, key), Some(category), "{key}");
     }
     assert_eq!(function(PostgreSql, "read_parquet"), None);

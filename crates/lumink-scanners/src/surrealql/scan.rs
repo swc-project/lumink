@@ -51,6 +51,14 @@ enum Clause {
     Set,
     Relate,
     Function,
+    Table,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum TypeContext {
+    Annotation,
+    Cast,
+    Table,
 }
 
 struct Context {
@@ -218,7 +226,7 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
             }
             b'<' if ctx.next != Next::Complete && self.starts_name(self.at + 1) => {
                 self.sink.open(Part::Annotation, self.at);
-                self.types(true);
+                self.types(TypeContext::Cast);
                 self.sink.close(self.at);
                 return Next::Value;
             }
@@ -267,7 +275,7 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
             self.emit(Part::Parameter, end);
             self.at = colon;
             self.take(Part::TypeSeparator, 1);
-            self.types(false);
+            self.types(TypeContext::Annotation);
             self.sink.close(self.at);
         } else {
             self.emit(Part::Parameter, end);
@@ -316,8 +324,8 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
         match ctx.next {
             Next::Member => self.emit(Part::Member, end),
             Next::Assignment => {
-                self.sink.token(Part::Assignment, start..end);
                 self.emit(Part::Identifier, end);
+                self.sink.token(Part::Assignment, start..end);
             }
             Next::Name if !matches!(key, "only" | "table" | "if" | "overwrite") => {
                 self.emit(Part::Identifier, end);
@@ -328,7 +336,11 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
                 if ctx.next == Next::Define {
                     self.type_definition();
                 }
-                self.types(false);
+                self.types(if ctx.clause == Clause::Table {
+                    TypeContext::Table
+                } else {
+                    TypeContext::Annotation
+                });
                 self.sink.close(self.at);
             }
             _ if matches!(part, Part::Keyword) => {
@@ -363,7 +375,12 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
                 ctx.clause = Clause::Function;
                 Next::Value
             }
-            "if" | "not" if ctx.clause == Clause::Function => Next::Value,
+            "table" if ctx.next == Next::Define => {
+                ctx.clause = Clause::Table;
+                Next::Name
+            }
+            "if" | "not" if matches!(ctx.clause, Clause::Function | Clause::Table) => Next::Value,
+            "drop" if ctx.clause == Clause::Table => Next::Value,
             "relate" => {
                 ctx.clause = Clause::Relate;
                 Next::Name
@@ -426,8 +443,16 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
             [b'[', ..] => self.group(Group::Array),
             [b'{', ..] => self.group(Group::RecordObject),
             [b'u', quote @ (b'"' | b'\''), ..] => self.quoted(self.at + 1, Part::String(*quote)),
-            [b'-', b'0'..=b'9', ..] => {
-                self.emit(Part::RecordName, code::digits(self.bytes, self.at + 1, 10))
+            [b'0'..=b'9', ..] | [b'-', b'0'..=b'9', ..] => {
+                let start = self.at + usize::from(self.rest()[0] == b'-');
+                let digits = code::digits(self.bytes, start, 10);
+                let end = self.name_end(digits);
+                let part = if end == digits {
+                    Part::RecordNumber
+                } else {
+                    Part::RecordName
+                };
+                self.emit(part, end);
             }
             _ if self.quoted_name(self.at) => {
                 let (content, end) = literals::quoted(self.source, self.at, |_| {});
@@ -453,7 +478,7 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
             self.sink.open(Part::Annotation, self.at);
             self.at = arrow;
             self.take(Part::Operator("->"), 2);
-            self.types(false);
+            self.types(TypeContext::Annotation);
             self.sink.close(self.at);
         }
     }
@@ -482,7 +507,8 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
 
     /// Generic commas inside types must not finish an argument's annotation.
     /// Each parameterized type wraps its components in a wider Zed capture.
-    fn types(&mut self, cast: bool) {
+    fn types(&mut self, context: TypeContext) {
+        let cast = context == TypeContext::Cast;
         let mut depth = 0;
         let mut expect = true;
         loop {
@@ -527,7 +553,12 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
                 if generic {
                     self.sink.open(Part::Type, self.at);
                 }
-                let part = match ascii::lowercase(&self.source[self.at..end], &mut [0; 4]) {
+                let part = match ascii::lowercase(&self.source[self.at..end], &mut [0; 8]) {
+                    Some("any" | "normal" | "relation")
+                        if context == TypeContext::Table && depth == 0 =>
+                    {
+                        Part::TableKind
+                    }
                     Some("none" | "null") => Part::Void,
                     Some("f16" | "f32" | "f64" | "i8" | "i16" | "i32" | "i64" | "u8") => {
                         Part::IndexType

@@ -73,6 +73,8 @@ impl<'s, S: Sink<Part>> Scanner<'s, '_, S> {
             || string && matches!(lang, MySql | Snowflake);
         let doubled = lang != BigQuery && !(lang == Sqlite && quote == Quote::Bracket);
 
+        let regex = S::SCOPES && raw && self.next == Next::RegexPattern;
+        let quote = if regex { Quote::Regex } else { quote };
         self.sink.open(Part::Quoted(quote, !string), self.at);
         let role = if string {
             None
@@ -82,14 +84,19 @@ impl<'s, S: Sink<Part>> Scanner<'s, '_, S> {
         if let Some(role) = role {
             self.sink.open(role, self.at);
         }
-        self.at = start;
+        if !regex {
+            self.at = start;
+        }
         self.take(Part::QuoteMark(quote, true), start + len);
+        if regex {
+            self.sink.open(Part::RegexBody, self.at);
+        }
         while let Some(offset) = next_marker(&self.bytes[self.at..], closing, escaped) {
             self.at += offset;
             let at = self.at;
             if self.bytes[at] == b'\\' {
                 let end = self.escape_end(unicode, raw);
-                if !raw {
+                if !raw || regex {
                     self.sink.token(Part::Escape(quote), at..end);
                 }
                 self.at = end;
@@ -98,12 +105,18 @@ impl<'s, S: Sink<Part>> Scanner<'s, '_, S> {
             } else if triple && self.bytes.get(at..at + 3) != Some(&[byte; 3]) {
                 self.at += 1;
             } else {
+                if regex {
+                    self.sink.close(at);
+                }
                 self.take(Part::QuoteMark(quote, false), at + len);
                 self.finish_quote(role.is_some());
                 return;
             }
         }
         self.at = self.bytes.len();
+        if regex {
+            self.sink.close(self.at);
+        }
         self.finish_quote(role.is_some());
     }
 
@@ -131,14 +144,10 @@ impl<'s, S: Sink<Part>> Scanner<'s, '_, S> {
             self.sink.close(self.at);
         }
         self.sink.close(self.at);
-        self.next = match self.next {
-            Next::Relation | Next::Table | Next::QualifiedTable
-                if role && self.bytes.get(self.at) == Some(&b'.') =>
-            {
-                Next::QualifiedTable
-            }
-            Next::Relation if role => Next::AfterRelation,
-            _ => Next::Other,
+        self.next = if role || self.next == Next::AliasColumn {
+            self.next.after_name(self.bytes.get(self.at) == Some(&b'.'))
+        } else {
+            Next::AfterValue
         };
     }
 
@@ -195,7 +204,7 @@ impl<'s, S: Sink<Part>> Scanner<'s, '_, S> {
             return false;
         }
         self.take(Part::Parameter, last);
-        self.next = Next::Other;
+        self.next = Next::AfterValue;
         true
     }
 

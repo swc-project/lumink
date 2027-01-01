@@ -283,7 +283,7 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
             "order" | "asc" | "ascending" | "desc" | "descending" | "on" | "detach" | "union"
             | "optional" | "end" | "starts" | "ends" | "show" | "load" | "using" | "use"
             | "drop" | "headers" => (Part::Keyword, Clause),
-            _ if self.callable(end, next == Procedure, depth) => return Clause,
+            _ if self.callable(word, end, next == Procedure, depth) => return Clause,
             "count" | "collect" | "exists" if self.byte(self.space(end)) == Some(b'{') => {
                 (Part::Keyword, Subquery)
             }
@@ -297,7 +297,7 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
 
     // Only probe a qualified path at its first component. On a failed
     // probe, each following component is consumed as a property.
-    fn callable(&mut self, first_end: usize, procedure: bool, depth: u8) -> bool {
+    fn callable(&mut self, word: &str, first_end: usize, procedure: bool, depth: u8) -> bool {
         let mut last = self.at;
         let mut end = first_end;
         let mut tail = self.space(end);
@@ -315,9 +315,12 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
             return false;
         }
         // The TextMate callable scope includes the opening parenthesis.
-        // Keep namespace variables and punctuation as nested Zed events.
+        // Zed highlights the bare list predicate and namespace components separately.
         let until = if arguments { tail + 1 } else { end };
         self.sink.token(Part::Callable, self.at..until);
+        if !procedure && self.at == last && word == "all" {
+            self.sink.token(Part::Predicate, self.at..end);
+        }
         while self.at < last {
             self.emit(Part::Namespace, self.name_end(self.at));
             self.at = self.space(self.at);

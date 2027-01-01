@@ -154,6 +154,22 @@ fn callable_scope_includes_the_namespace_and_opening_bracket() {
 }
 
 #[test]
+fn all_predicate_keeps_the_callable_scope_but_has_a_keyword_capture() {
+    let source = "RETURN AlL (x IN xs WHERE x > 0), util.all(xs)";
+    let zed = captures(Cypher, source);
+    assert_eq!(
+        zed[1..3],
+        [("AlL", "keyword"), ("(", "punctuation.bracket")]
+    );
+    assert!(!zed.contains(&("all", "keyword")));
+    assert!(!captures(Cypher, "CALL all()").contains(&("all", "keyword")));
+    let runs = stacks(Cypher, source);
+    for call in ["AlL (", "util.all("] {
+        assert!(runs.contains(&(call, vec![ROOT, "entity.name.function"])));
+    }
+}
+
+#[test]
 fn nested_maps_and_subqueries_restore_their_own_context() {
     let source = "CALL { MATCH (p:Person) WHERE p:Member RETURN p } \
                   WITH {n: p { .x, tag: {k: $param} }, active: true} AS m RETURN m.n";

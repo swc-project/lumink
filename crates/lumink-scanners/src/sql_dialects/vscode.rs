@@ -31,6 +31,7 @@ fn sql(part: Part) -> Scopes {
         LineComment(_) => &["comment.line.double-dash.sql"],
         BlockComment | NestedComment => &["comment.block"],
         CommentMark => &["punctuation.definition.comment.sql"],
+        Quoted(Quote::Regex, _) | RegexBody => &[],
         Quoted(Quote::Single | Quote::Dollar, _) | Embedded => &["string.quoted.single.sql"],
         Quoted(Quote::Double, _) => &["string.quoted.double.sql"],
         Quoted(Quote::Backtick, _) => &["string.quoted.other.backtick.sql"],
@@ -43,7 +44,7 @@ fn sql(part: Part) -> Scopes {
         Escape(_) => &["constant.character.escape.sql"],
         EmbeddedSql => &["source.sql"],
         Global(f) => function(f),
-        Parameter | SystemVariable | Trigger => &["text.variable"],
+        Parameter | SessionVariable | Trigger => &["text.variable"],
         Number => &["constant.numeric.sql"],
         Boolean | Variable => &["keyword.other.sql"],
         Null => &["keyword.other.DDL.create.II.sql"],
@@ -66,7 +67,8 @@ fn sql(part: Part) -> Scopes {
         Paren(true) => &["punctuation.section.scope.begin.sql"],
         Paren(false) => &["punctuation.section.scope.end.sql"],
         From | TablePath | NumericLiteral | Identifier | Object | Field | Word | WordOperator
-        | Call(None) | Bracket(_) | Delimiter(_) | NullWord => &[],
+        | Call(None) | Bracket(_) | Delimiter(_) | NullWord | Package | PackageField
+        | PackageCall | Execute | LocalRoutine | PackageHeader | PackageName => &[],
     }
 }
 
@@ -81,7 +83,7 @@ fn keyword(role: Keyword) -> Scopes {
         Keyword::Alias => &["keyword.other.alias.sql"],
         Keyword::Order => &["keyword.other.order.sql"],
         Keyword::Modifier => &["storage.modifier.sql"],
-        Keyword::Control | Keyword::Other => &["keyword.other.sql"],
+        Keyword::ArrayIndex | Keyword::Control | Keyword::Other => &["keyword.other.sql"],
     }
 }
 
@@ -128,6 +130,9 @@ fn oracle(part: Part) -> Scopes {
         Part::Trigger => &["variable.trigger.oracle"],
         Part::Builtin => &["storage.type.oracle"],
         Part::Statement(Ddl::Create) => &["meta.create.oracle"],
+        Part::LocalRoutine => &["meta.procedure.oracle"],
+        Part::PackageHeader => &["meta.package.oracle"],
+        Part::PackageName => &["entity.name.type.oracle"],
         Part::Definition => &["entity.name.function.oracle"],
         Part::Keyword(Keyword::Control) => &["keyword.control.oracle"],
         Part::Keyword(Keyword::Dml | Keyword::Join | Keyword::Values) => {
@@ -140,7 +145,8 @@ fn oracle(part: Part) -> Scopes {
         Part::Call(Some(Function::Math)) => &["support.function.builtin.math.oracle"],
         Part::Call(Some(Function::DateTime)) => &["support.function.builtin.date.oracle"],
         Part::Call(Some(Function::Cast)) => &["support.function.builtin.convert.oracle"],
-        Part::Call(Some(_)) => &["support.function.oracle"],
+        Part::Call(Some(_)) | Part::Package => &["support.function.oracle"],
+        Part::PackageCall | Part::PackageField => &["support.class.oracle"],
         Part::Call(None) => &["support.function.user-defined.oracle"],
         _ => &[],
     }
@@ -151,7 +157,12 @@ fn bigquery(part: Part) -> Scopes {
         Part::BlockComment => &["comment.block.c"],
         Part::From => &["meta.create.from.sql"],
         Part::TablePath => &["entity.name.function.table.standard.sql"],
-        Part::Keyword(Keyword::Dml) => &["keyword.other.select.sql"],
+        Part::Quoted(Quote::Regex, _) => &["meta.regex.sql"],
+        Part::QuoteMark(Quote::Regex, true) => &["storage.type.string.regex.begin.sql"],
+        Part::QuoteMark(Quote::Regex, false) => &["storage.type.string.regex.end.sql"],
+        Part::RegexBody => &["string.regexp.sql"],
+        Part::Keyword(Keyword::ArrayIndex) => &["support.function.aggregate.sql.array"],
+        Part::Null | Part::Keyword(Keyword::Dml) => &["keyword.other.select.sql"],
         Part::Keyword(Keyword::Join) => &["keyword.other.select.join.sql"],
         Part::Keyword(Keyword::Control) => &["keyword.other.case.sql"],
         Part::Keyword(Keyword::Membership | Keyword::Nullability) => {

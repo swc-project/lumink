@@ -223,6 +223,8 @@ fn vendor(dialect: SqlDialect, key: &str) -> Option<Function> {
             "if" => Logical,
             "safe_divide" | "safe_add" | "safe_subtract" | "safe_multiply" | "safe_negate" => Math,
             "regexp_extract"
+            | "regexp_instr"
+            | "regexp_substr"
             | "regexp_extract_all"
             | "regexp_contains"
             | "split"

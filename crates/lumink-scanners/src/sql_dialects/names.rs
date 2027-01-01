@@ -1,9 +1,9 @@
 //! Distinguish names from keywords before dispatching to the word table.
 //! Lookahead is limited to the next delimiter or a fixed SQL phrase.
 
-use super::scan::{Next, Scanner, name_start};
+use super::scan::{Next, Oracle, Scanner, name_start};
 use super::words::{self, Word};
-use super::{Ddl, Function, Keyword, Part, SqlDialect};
+use super::{Ddl, Keyword, Part, SqlDialect};
 use crate::projection::Sink;
 use crate::{ascii, code};
 
@@ -21,8 +21,20 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
         if matches!(self.bytes.get(end), Some(b'\'' | b'"' | b'&')) && self.prefixed(end) {
             return;
         }
+        if self.next == Next::Path {
+            self.name_token(end, false, false);
+            return;
+        }
         let word = &self.source[start..end];
         let after = end + ascii::skip_spaces(&self.bytes[end..]);
+        if matches!(self.lang, SqlDialect::Snowflake | SqlDialect::PlSql)
+            && self.next == Next::Value
+            && self.bytes[after..].starts_with(b"=>")
+        {
+            self.take(Part::Identifier, end);
+            self.next = Next::Other;
+            return;
+        }
         let dot = self.bytes.get(after) == Some(&b'.');
         let call = self.bytes.get(after) == Some(&b'(');
         let table = matches!(
@@ -34,9 +46,22 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
         // position through a qualifier in INSERT INTO schema.table (...).
         let mut buf = [0; words::MAX_WORD];
         let key = words::fold(word, &mut buf);
+        if dot
+            && self.lang == SqlDialect::PlSql
+            && !table
+            && words::oracle_package(key)
+            && self.package_member(end, after)
+        {
+            return;
+        }
         if self.next == Next::Language {
             self.routine = matches!(key, "sql" | "plpgsql");
-            self.take(Part::Word, end);
+            let part = if key == "sql" {
+                Part::Variable
+            } else {
+                Part::Identifier
+            };
+            self.take(part, end);
             self.next = if self.routine {
                 Next::Body
             } else {
@@ -45,9 +70,18 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
             return;
         }
         if dot
-            || self.next == Next::Member
+            || matches!(
+                self.next,
+                Next::Member
+                    | Next::TypeDefinition
+                    | Next::Identifier
+                    | Next::Window
+                    | Next::RelationAlias
+                    | Next::AliasColumn
+            )
             || self.next == Next::Alias && !matches!(key, "select" | "with" | "materialized")
             || table
+                && !(self.lang == SqlDialect::Sqlite && matches!(key, "or" | "into"))
                 && !(call && self.next == Next::Relation)
                 && !matches!(
                     key,
@@ -62,10 +96,22 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
             return;
         }
 
+        if self.lang == SqlDialect::PlSql {
+            self.oracle = match key {
+                "declare" | "begin" | "function" | "procedure" => Oracle::Block,
+                "create" | "alter" | "drop" => Oracle::Script,
+                _ if self.oracle == Oracle::Script => Oracle::Script,
+                "select" => Oracle::Select,
+                "into" if self.oracle == Oracle::Select => Oracle::Block,
+                "from" | "with" | "insert" | "update" | "delete" | "merge" => Oracle::Dml,
+                _ => self.oracle,
+            };
+        }
         if self.directive(key, end) || self.definition(key, end) || self.phrase(key, end) {
             return;
         }
         let class = match (self.lang, self.next, key) {
+            (SqlDialect::Sqlite, Next::Table, "or") => Some(Word::Keyword),
             (SqlDialect::Cql, _, "set") if self.bytes.get(after) == Some(&b'<') => Some(Word::Type),
             (SqlDialect::Cql, Next::Using, "timestamp") => Some(Word::Keyword),
             (
@@ -79,17 +125,26 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
             }
             _ => words::classify(self.lang, key),
         };
-        if call && self.next != Next::Type {
-            let function = match class {
-                Some(Word::Function(f)) => Some(f),
-                Some(_) => words::function(self.lang, key),
-                None => None,
+        if call && !matches!(self.next, Next::Type | Next::AfterRelation) {
+            // Zed only needs the function table to disambiguate words
+            // such as LEFT that also introduce a clause.
+            let function = if S::SCOPES || class.is_some() {
+                words::function(self.lang, key)
+            } else {
+                None
             };
             if function.is_some() || class.is_none() || matches!(key, "cast" | "array") {
                 if matches!(key, "cast" | "try_cast" | "safe_cast") {
                     self.casts += 1;
                 }
-                self.call(end, function);
+                self.call(end, Part::Call(function));
+                if S::SCOPES
+                    && self.lang == SqlDialect::BigQuery
+                    && key.starts_with("regexp_")
+                    && function.is_some()
+                {
+                    self.next = Next::RegexCall;
+                }
                 return;
             }
         }
@@ -121,19 +176,30 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
                 self.keyword(key, end, kind, table);
                 return;
             }
-            _ => {
+            None => {
                 self.name_token(end, dot, call);
                 return;
             }
         }
-        self.next = Next::Other;
+        self.next = Next::AfterValue;
     }
 
     fn keyword(&mut self, key: &str, end: usize, kind: Word, table: bool) {
-        if self.lang == SqlDialect::BigQuery && key == "from" && self.backtick_source(end) {
-            return;
-        }
-        let category = category(key, kind);
+        let category = match (self.lang, key) {
+            (SqlDialect::BigQuery, "from") if S::SCOPES && self.bigquery_source(end) => return,
+            (
+                SqlDialect::BigQuery,
+                "with" | "is" | "group" | "order" | "by" | "all" | "distinct" | "between" | "in"
+                | "rollup" | "window" | "except" | "replace",
+            ) => Keyword::Dml,
+            (SqlDialect::BigQuery, "offset" | "ordinal" | "safe_offset" | "safe_ordinal")
+                if self.bytes.get(end + ascii::skip_spaces(&self.bytes[end..])) == Some(&b'(') =>
+            {
+                Keyword::ArrayIndex
+            }
+            (SqlDialect::PlSql, "end" | "then") => Keyword::Other,
+            _ => category(key, kind),
+        };
         self.sink.token(Part::Keyword(category), self.at..end);
         self.take(
             if kind == Word::Operator {
@@ -149,17 +215,43 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
                 Next::Table
             }
             "from" | "join" | "lateral" | "only" => Next::Relation,
+            "with" if self.lang == SqlDialect::Cql => Next::Other,
+            "over" => Next::Window,
+            "collate" => Next::Identifier,
+            "engine" if self.lang == SqlDialect::MySql => Next::Identifier,
+            "in" | "out" | "inout" if self.lang == SqlDialect::MySql && self.routine => {
+                Next::Identifier
+            }
+            "duplicate" if self.lang == SqlDialect::MySql => Next::Duplicate,
+            "key" if self.next == Next::Duplicate => Next::DuplicateKey,
+            "update" if self.next == Next::DuplicateKey => Next::Value,
+            "update" if self.next == Next::Body => Next::Other,
+            "insert" if self.lang == SqlDialect::Sqlite => Next::Table,
+            "or" if self.lang == SqlDialect::Sqlite && table => Next::Conflict,
+            "rollback" | "abort" | "replace" | "fail" | "ignore" if self.next == Next::Conflict => {
+                Next::Table
+            }
+            "table" if self.lang == SqlDialect::Snowflake && self.next == Next::Relation => {
+                Next::Relation
+            }
+            "end" if self.oracle == Oracle::Block => Next::Type,
+            "into" if self.oracle == Oracle::Block => Next::Value,
             "into" | "table" | "references" | "update" | "view" | "schema" | "database"
             | "keyspace" | "use" | "index" | "with" | "recursive" => Next::Table,
             "if" | "not" | "exists" if table => Next::Table,
             "using" => Next::Using,
             "language" if self.routine || self.next == Next::Body => Next::Language,
+            "as" if self.next == Next::AfterRelation => Next::RelationAlias,
+            "as" if self.next == Next::AfterTypeName => Next::Type,
             "as" if self.casts != 0 => {
                 self.casts -= 1;
                 Next::Type
             }
             "as" if self.routine => Next::Body,
             "as" => Next::Alias,
+            "set" if self.lang == SqlDialect::Snowflake && self.next == Next::Statement => {
+                Next::Table
+            }
             "do" => Next::Body,
             "returns" => Next::Type,
             "select" | "set" | "where" | "having" | "on" | "and" | "or" | "by" | "when"
@@ -168,41 +260,67 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
         };
     }
 
-    // The BigQuery grammar groups FROM and the whole backtick path.
-    // The Zed identifier keeps both delimiters; the inner TextMate name
-    // excludes them. Escaped paths fall back to the regular quote scanner.
-    fn backtick_source(&mut self, end: usize) -> bool {
-        let open = end + ascii::skip_spaces(&self.bytes[end..]);
-        if self.bytes.get(open) != Some(&b'`') {
-            return false;
-        }
-        let name = open + 1;
-        let Some(len) = memchr::memchr2(b'`', b'\\', &self.bytes[name..]) else {
+    // The TextMate FROM group ends at the source name, including the name
+    // of a table function. Zed handles the call and its arguments normally.
+    fn bigquery_source(&mut self, end: usize) -> bool {
+        let start = end + ascii::skip_spaces(&self.bytes[end..]);
+        let (path, stop) = if self.bytes.get(start) == Some(&b'`') {
+            let name = start + 1;
+            let Some(len) = memchr::memchr2(b'`', b'\\', &self.bytes[name..]) else {
+                return false;
+            };
+            let close = name + len;
+            if self.bytes[close] != b'`' {
+                return false;
+            }
+            (name..close, close + 1)
+        } else if name_start(self.source, start) {
+            let stop = code::ident_end(self.source, start, b".");
+            (start..stop, stop)
+        } else {
             return false;
         };
-        let close = name + len;
-        if self.bytes[close] != b'`' {
-            return false;
-        }
-        self.sink.token(Part::From, self.at..close + 1);
+        self.sink.token(Part::From, self.at..stop);
         self.sink.token(Part::Keyword(Keyword::Dml), self.at..end);
-        self.take(Part::Word, end);
-        self.sink.token(Part::Identifier, open..close + 1);
-        self.sink.token(Part::Object, open..close + 1);
-        self.sink.token(Part::TablePath, name..close);
-        self.at = close + 1;
+        self.sink.token(Part::TablePath, path);
+        self.at = stop;
         self.next = Next::AfterRelation;
         true
     }
 
-    fn call(&mut self, end: usize, function: Option<Function>) {
+    fn package_member(&mut self, end: usize, dot: usize) -> bool {
+        let member = dot + 1 + ascii::skip_spaces(&self.bytes[dot + 1..]);
+        if !name_start(self.source, member) {
+            return false;
+        }
+        let stop = code::ident_end(self.source, member, b"$#");
+        let after = stop + ascii::skip_spaces(&self.bytes[stop..]);
+        if self.bytes.get(after) == Some(&b'.') {
+            return false;
+        }
+        self.sink.token(Part::Package, self.at..stop);
+        self.name_token(end, true, false);
+        self.sink.token(Part::Delimiter(b'.'), dot..dot + 1);
+        self.at = member;
+        if self.bytes.get(after) == Some(&b'(') {
+            self.call(stop, Part::PackageCall);
+        } else {
+            self.sink.token(Part::Identifier, member..stop);
+            self.take(Part::PackageField, stop);
+        }
+        true
+    }
+
+    fn call(&mut self, end: usize, part: Part) {
         let range = self.at..end;
         if self.lang != SqlDialect::Cql {
             self.sink.token(Part::Identifier, range.clone());
             self.sink.token(Part::Object, range);
         }
-        self.take(Part::Call(function), end);
-        self.next = Next::Other;
+        self.take(part, end);
+        if self.next != Next::Relation {
+            self.next = Next::Other;
+        }
     }
 
     pub(super) fn name_role(&self, dot: bool, call: bool) -> Option<Part> {
@@ -210,10 +328,16 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
             return Some(Part::Object);
         }
         match self.next {
-            Next::Alias => None,
-            Next::Table | Next::QualifiedTable | Next::Type => Some(Part::Object),
+            Next::Alias | Next::Identifier | Next::Window | Next::AliasColumn => None,
+            Next::Table
+            | Next::QualifiedTable
+            | Next::TypeDefinition
+            | Next::Type
+            | Next::AfterRelation
+            | Next::RelationAlias => Some(Part::Object),
             _ if call => Some(Part::Call(None)),
-            Next::Relation | Next::AfterRelation => Some(Part::Object),
+            Next::Relation => Some(Part::Object),
+            _ if self.oracle == Oracle::Block && self.next != Next::Member => None,
             _ => Some(Part::Field),
         }
     }
@@ -221,7 +345,7 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
     fn name_token(&mut self, end: usize, dot: bool, call: bool) {
         let role = self.name_role(dot, call);
         if matches!(role, Some(Part::Call(_))) {
-            self.call(end, None);
+            self.call(end, Part::Call(None));
             return;
         }
         let range = self.at..end;
@@ -234,17 +358,7 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
         } else if matches!(self.next, Next::Member | Next::QualifiedTable) {
             self.sink.token(Part::Qualified, range);
         }
-        self.next = if dot
-            && matches!(
-                self.next,
-                Next::Table | Next::QualifiedTable | Next::Relation
-            ) {
-            Next::QualifiedTable
-        } else if self.next == Next::Relation {
-            Next::AfterRelation
-        } else {
-            Next::Other
-        };
+        self.next = self.next.after_name(dot);
     }
 
     fn directive(&mut self, key: &str, end: usize) -> bool {
@@ -254,13 +368,7 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
         }
         // A client directive must be the first word on the line. Check
         // before looking ahead so repeated names do not rescan the line.
-        if !matches!(
-            self.source[..self.at]
-                .trim_end_matches([' ', '\t'])
-                .as_bytes()
-                .last(),
-            None | Some(b'\r' | b'\n')
-        ) {
+        if self.line_indent().is_none() {
             return false;
         }
         let line_end = end + ascii::line_end(&self.bytes[end..]);
@@ -330,6 +438,9 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
     fn phrase(&mut self, key: &str, end: usize) -> bool {
         use Keyword::*;
         let (tail, role, next) = match key {
+            "group" | "order" | "select" | "is" | "not" if self.lang == SqlDialect::BigQuery => {
+                return false;
+            }
             "group" | "order" => ("by", Dml, Next::Value),
             "select" if self.following(end, "all").is_some() => ("all", Dml, Next::Value),
             "select" => ("distinct", Dml, Next::Value),
@@ -350,6 +461,15 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
             "not" => ("null", Nullability, Next::Other),
             "is" => ("not null", Nullability, Next::Other),
             "start" => ("transaction", Transaction, Next::Other),
+            "end" if self.lang == SqlDialect::PlSql => {
+                let Some(suffix) = ["if", "loop", "case"]
+                    .into_iter()
+                    .find(|word| self.following(end, word).is_some())
+                else {
+                    return false;
+                };
+                (suffix, Control, Next::Other)
+            }
             "begin" | "commit" | "rollback" => ("work", Transaction, Next::Other),
             _ => return false,
         };
@@ -365,6 +485,10 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
     // A phrase has separate Zed captures for its words. The enclosing
     // TextMate scope already covers the whole phrase.
     fn words(&mut self, stop: usize) {
+        if S::SCOPES {
+            self.at = stop;
+            return;
+        }
         while self.at < stop {
             self.at += ascii::skip_spaces(&self.bytes[self.at..stop]);
             let end = self.at + ascii::word_len(&self.bytes[self.at..stop]);
@@ -383,6 +507,9 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
 
     fn definition(&mut self, key: &str, end: usize) -> bool {
         let ddl = match key {
+            "procedure" | "function" if self.lang == SqlDialect::PlSql => {
+                return self.local_routine(end);
+            }
             "create" => Ddl::Create,
             "alter" => Ddl::Alter,
             "drop" => Ddl::Drop,
@@ -426,8 +553,15 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
         ) {
             return false;
         }
+        if self.lang == SqlDialect::PlSql && kind == "package" && ddl == Ddl::Create {
+            self.package_header(command, start, kind_end);
+            return true;
+        }
         let name = kind_end + ascii::skip_spaces(&self.bytes[kind_end..]);
         self.routine = matches!(kind, "function" | "procedure");
+        if self.lang == SqlDialect::PlSql && self.routine && ddl == Ddl::Create {
+            self.oracle = Oracle::Block;
+        }
         self.sink.open_scope(Part::Statement(ddl), self.at);
         self.sink.token(Part::Command, self.at..command);
         self.words(command);
@@ -435,7 +569,11 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
         self.sink
             .token(Part::Keyword(Keyword::Other), start..kind_end);
         self.words(kind_end);
-        self.next = Next::Table;
+        self.next = if ddl == Ddl::Create && kind == "type" {
+            Next::TypeDefinition
+        } else {
+            Next::Table
+        };
         if ddl == Ddl::Create
             && name_start(self.source, name)
             && self.following(kind_end, "if").is_none()
@@ -446,6 +584,71 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
             self.name_token(end, false, false);
         }
         self.sink.close_scope(self.at);
+        true
+    }
+
+    fn package_header(&mut self, command: usize, start: usize, kind_end: usize) {
+        let stop = self.following(kind_end, "body").unwrap_or(kind_end);
+        self.sink
+            .token(Part::Statement(Ddl::Create), self.at..start);
+        self.sink.token(Part::Command, self.at..command);
+        self.words(command);
+        self.sink.open_scope(Part::PackageHeader, start);
+        self.sink.token(Part::Keyword(Keyword::Other), start..stop);
+        self.at = start;
+        self.words(stop);
+        self.next = Next::Table;
+        let at = stop + ascii::skip_spaces(&self.bytes[stop..]);
+        if name_start(self.source, at) {
+            self.at = at;
+            let first = code::ident_end(self.source, at, b"$#");
+            let qualified =
+                self.bytes.get(first) == Some(&b'.') && name_start(self.source, first + 1);
+            let end = if qualified {
+                code::ident_end(self.source, first + 1, b"$#")
+            } else {
+                first
+            };
+            self.sink.token(Part::PackageName, at..end);
+            if qualified {
+                self.name_token(first, true, false);
+                self.take(Part::Delimiter(b'.'), first + 1);
+            }
+            self.name_token(end, false, false);
+        }
+        self.sink.close_scope(self.at);
+        self.next = Next::AfterValue;
+        self.oracle = Oracle::Block;
+        self.routine = true;
+    }
+
+    fn local_routine(&mut self, end: usize) -> bool {
+        let Some(indent) = self.line_indent() else {
+            return false;
+        };
+        let start = end + ascii::skip_spaces(&self.bytes[end..]);
+        let quoted = usize::from(self.bytes.get(start) == Some(&b'"'));
+        let name = start + quoted;
+        if start == end || quoted == 0 && !name_start(self.source, name) {
+            return false;
+        }
+        let extra = if quoted == 0 {
+            b"$#".as_slice()
+        } else {
+            b"$#-"
+        };
+        let stop = code::ident_end(self.source, name, extra);
+        if quoted != 0 && (name == stop || self.bytes.get(stop) != Some(&b'"')) {
+            return false;
+        }
+        self.sink.token(Part::LocalRoutine, indent..stop + quoted);
+        self.sink.token(Part::Keyword(Keyword::Other), self.at..end);
+        self.take(Part::Word, end);
+        self.sink.token(Part::Definition, name..stop);
+        self.routine = true;
+        self.at = start;
+        self.next = Next::Table;
+        self.name_token(stop + quoted, false, false);
         true
     }
 }
