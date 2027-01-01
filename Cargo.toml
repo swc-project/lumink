@@ -1,7 +1,7 @@
 [workspace]
 resolver = "3"
-members = ["crates/*", "languages/*", "parsers/*", "examples", "tests", "tools/theme-cli", "tools/benchmarks"]
-exclude = ["tests/reference"]
+members = ["crates/*", "languages/*", "parsers/*", "examples", "tests", "tools/*"]
+exclude = ["tools/reference"]
 
 [workspace.package]
 license = "MIT OR Apache-2.0"

@@ -1,0 +1,289 @@
+{
+  "scopes": {
+    "angular-html": "text.html.derivative",
+    "apex": "source.apex",
+    "astro": "source.astro",
+    "awk": "source.awk",
+    "bash": "source.shell",
+    "bat": "source.batchfile",
+    "bats": "source.shell.bats",
+    "bigquery": "source.sql-bigquery",
+    "blade": "text.html.php.blade",
+    "c": "source.c",
+    "cmake": "source.cmake",
+    "cpp": "source.cpp",
+    "cql": "source.sql",
+    "csharp": "source.cs",
+    "css": "source.css",
+    "cuda": "source.cuda-cpp",
+    "cypher": "source.cypher",
+    "django": "text.html.django",
+    "dockerfile": "source.dockerfile",
+    "dotenv": "source.dotenv",
+    "duckdb": "source.sql",
+    "ejs": "text.html.ejs",
+    "erb": "text.html.erb",
+    "fish": "source.fish",
+    "fsharp": "source.fsharp",
+    "glsl": "source.glsl",
+    "groovy": "source.groovy",
+    "haml": "text.haml",
+    "handlebars": "text.html.handlebars",
+    "hlsl": "source.hlsl",
+    "html": "text.html.basic",
+    "ini": "source.ini",
+    "java": "source.java",
+    "jinja": "text.html.jinja",
+    "just": "source.just",
+    "kotlin": "source.kotlin",
+    "ksh": "source.shell",
+    "kusto": "source.kusto",
+    "less": "source.css.less",
+    "liquid": "text.html.liquid",
+    "makefile": "source.makefile",
+    "mustache": "source.mustache",
+    "mysql": "source.sql",
+    "nunjucks": "text.html.nunjucks",
+    "nushell": "source.nushell",
+    "objective-c": "source.objc",
+    "objective-cpp": "source.objcpp",
+    "opencl": "source.opencl",
+    "plsql": "source.plsql.oracle",
+    "postgresql": "source.sql",
+    "powershell": "source.powershell",
+    "pug": "text.pug",
+    "razor": "text.html.cshtml",
+    "sass": "source.sass",
+    "scala": "source.scala",
+    "scss": "source.css.scss",
+    "sed": "source.sed",
+    "sh": "source.shell",
+    "shellsession": "text.shell-session",
+    "slim": "text.slim",
+    "snowflake": "source.sql",
+    "sparql": "source.sparql",
+    "sql": "source.sql",
+    "sqlite": "source.sql",
+    "stylus": "source.stylus",
+    "surrealql": "source.surrealql",
+    "svelte": "source.svelte",
+    "svg": "text.xml",
+    "templ": "source.templ",
+    "tsql": "source.sql",
+    "turtle": "source.turtle",
+    "twig": "text.html.twig",
+    "vb": "source.asp.vb.net",
+    "vue": "text.html.vue",
+    "wxml": "text.html.wxml",
+    "xhtml": "text.html.derivative",
+    "xml": "text.xml",
+    "xslt": "text.xml.xsl",
+    "zsh": "source.shell"
+  },
+  "extensions": {
+    "angular-html": {
+      "source": "angular/vscode-ng-language-service",
+      "files": [
+        "package.json",
+        "syntaxes/inline-template.json",
+        "syntaxes/inline-styles.json",
+        "syntaxes/template.json",
+        "syntaxes/template-blocks.json",
+        "syntaxes/let-declaration.json",
+        "syntaxes/host-object-literal.json",
+        "syntaxes/template-tag.json",
+        "syntaxes/expression.json"
+      ]
+    },
+    "astro": {
+      "source": "withastro/language-tools",
+      "files": [
+        "packages/vscode/package.json",
+        "packages/vscode/syntaxes/astro.tmLanguage.json",
+        "packages/vscode/syntaxes/markdown.astro.tmLanguage.json",
+        "packages/vscode/syntaxes/mdx.astro.tmLanguage.json"
+      ]
+    },
+    "bats": {
+      "source": "bats-core/bats-vscode",
+      "files": [
+        "package.json",
+        "syntaxes/bats.tmLanguage",
+        "syntaxes/bats.extended.tmLanguage",
+        "syntaxes/bats.variables.tmLanguage"
+      ]
+    },
+    "bigquery": {
+      "source": "shinichi-takii/vscode-language-sql-bigquery",
+      "files": [
+        "package.json",
+        "syntaxes/sql-bigquery.tmLanguage.json"
+      ]
+    },
+    "cmake": {
+      "source": "microsoft/vscode-cmake-tools",
+      "files": [
+        "syntaxes/CMake.tmLanguage.json"
+      ]
+    },
+    "cypher": {
+      "source": "neo4j/cypher-language-support",
+      "files": [
+        "packages/vscode-extension/syntaxes/cypher.json"
+      ]
+    },
+    "django": {
+      "source": "vscode-django/vscode-django",
+      "files": [
+        "package.json",
+        "syntaxes/django-html.tmLanguage.json",
+        "syntaxes/django-txt.tmLanguage.json",
+        "syntaxes/django-html-injection.tmLanguage.json"
+      ]
+    },
+    "ejs": {
+      "source": "Digitalbrainstem/ejs-grammar",
+      "files": [
+        "package.json",
+        "syntaxes/ejs.json"
+      ]
+    },
+    "glsl": {
+      "source": "stef-levesque/vscode-shader",
+      "files": [
+        "syntaxes/glsl.tmLanguage"
+      ]
+    },
+    "just": {
+      "source": "nefrob/vscode-just",
+      "files": [
+        "syntaxes/just.tmLanguage.json"
+      ]
+    },
+    "kusto": {
+      "source": "microsoft/vscode-ext-kusto",
+      "files": [
+        "syntaxes/kusto.tmLanguage"
+      ]
+    },
+    "mustache": {
+      "source": "dnwhte/vscode-mustache-syntax-highlighting",
+      "files": [
+        "package.json",
+        "syntaxes/mustache.tmLanguage"
+      ]
+    },
+    "nunjucks": {
+      "source": "ronnidc/vscode-nunjucks",
+      "files": [
+        "package.json",
+        "syntaxes/nunjucks.tmLanguage.json",
+        "syntaxes/nunjucks-injection.tmLanguage.json"
+      ]
+    },
+    "opencl": {
+      "source": "Galarius/vscode-opencl",
+      "files": [
+        "package.json",
+        "contributes/opencl.tmLanguage.json"
+      ]
+    },
+    "sed": {
+      "source": "panukettu/vsc-sh-inline-syntax",
+      "files": [
+        "package.json",
+        "syntaxes/jmespath.tmLanguage.json",
+        "syntaxes/sed.tmLanguage.json",
+        "syntaxes/shell-injection.tmLanguage.json"
+      ]
+    },
+    "turtle": {
+      "source": "faubulous/mentor-vscode",
+      "files": [
+        "src/languages/turtle/turtle.tmLanguage.json",
+        "src/languages/sparql/sparql.tmLanguage.json"
+      ]
+    },
+    "vue": {
+      "source": "vuejs/language-tools",
+      "files": [
+        "extensions/vscode/package.json",
+        "extensions/vscode/syntaxes/vue.tmLanguage.json",
+        "extensions/vscode/syntaxes/markdown-vue.json",
+        "extensions/vscode/syntaxes/mdx-vue.json",
+        "extensions/vscode/syntaxes/vue-directives.json",
+        "extensions/vscode/syntaxes/vue-interpolations.json",
+        "extensions/vscode/syntaxes/vue-sfc-script-leading-operator-fix.json",
+        "extensions/vscode/syntaxes/vue-sfc-style-variable-injection.json"
+      ]
+    },
+    "wxml": {
+      "source": "wx-minapp/minapp-vscode",
+      "files": [
+        "package.json",
+        "syntaxes/wxml.tmLanguage.json",
+        "syntaxes/wxml-pug.tmLanguage.json"
+      ]
+    }
+  },
+  "grammars": {
+    "source": "shikijs/textmate-grammars-themes",
+    "directory": "packages/tm-grammars/grammars/",
+    "files": {
+      "source.apex": "apex.json",
+      "source.awk": "awk.json",
+      "source.css.postcss": "postcss.json",
+      "source.fish": "fish.json",
+      "source.jinja": "jinja.json",
+      "source.kotlin": "kotlin.json",
+      "source.nushell": "nushell.json",
+      "source.plsql.oracle": "plsql.json",
+      "source.sass": "sass.json",
+      "source.scala": "scala.json",
+      "source.stylus": "stylus.json",
+      "source.surrealql": "surrealql.json",
+      "source.svelte": "svelte.json",
+      "source.templ": "templ.json",
+      "text.haml": "haml.json",
+      "text.html.erb": "erb.json",
+      "text.html.jinja": "jinja-html.json",
+      "text.html.liquid": "liquid.json",
+      "text.html.php.blade": "blade.json",
+      "text.html.twig": "twig.json",
+      "text.shell-session": "shellsession.json",
+      "text.slim": "slim.json"
+    }
+  },
+  "dependencies": {
+    "jinja": [
+      "source.jinja"
+    ],
+    "astro": [
+      "source.sass",
+      "source.stylus",
+      "source.css.postcss"
+    ],
+    "vue": [
+      "source.sass",
+      "source.stylus",
+      "source.css.postcss"
+    ],
+    "svelte": [
+      "source.sass",
+      "source.stylus",
+      "source.css.postcss"
+    ],
+    "pug": [
+      "source.sass",
+      "source.stylus"
+    ]
+  },
+  "editor": "microsoft/vscode",
+  "python": {
+    "source": "microsoft/vscode#python",
+    "files": [
+      "MagicPython.tmLanguage.json",
+      "MagicRegExp.tmLanguage.json"
+    ]
+  }
+}

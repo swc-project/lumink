@@ -1,4 +1,5 @@
 [vars]
+go = "1.27.5"
 dart = "3.14.5"
 dart_source = "24d809390211d757498624e6af8db7d356dc5f2b"
 go_source = "0066243b4935ff7770fb5f9d519495a2cebe15ef"
@@ -6,13 +7,16 @@ lua_source = "5.4.8"
 
 [tools]
 node = "{{ read_file(path=config_root ~ '/.node-version') | trim }}"
-python = "3.15.3"
-go = "1.27.5"
+
+[tasks.conformance]
+raw_args = true
+description = "Verify reviewed differences and summarize each channel"
+run = "node tools/reference/conformance.cjs"
 
 [tasks."deps:reference"]
-sources = ["tests/reference/package.json", "tests/reference/package-lock.json"]
-outputs = ["tests/reference/node_modules/.package-lock.json"]
-run = "npm ci --prefix tests/reference --ignore-scripts --no-audit --no-fund"
+sources = ["tools/reference/package.json", "tools/reference/package-lock.json"]
+outputs = ["tools/reference/node_modules/.package-lock.json"]
+run = "npm ci --prefix tools/reference --ignore-scripts --no-audit --no-fund"
 
 [tasks."deps:codemirror"]
 sources = ["packages/codemirror/package.json", "packages/codemirror/package-lock.json"]
@@ -22,37 +26,30 @@ run = "npm ci --prefix packages/codemirror --ignore-scripts --no-audit --no-fund
 [tasks."test:js"]
 description = "Test CodeMirror, the reference generators and CI scripts"
 depends = ["deps:reference", "deps:codemirror"]
-run = "node --test packages/codemirror/index.test.js tests/reference/test/*.test.cjs .github/scripts/*.test.mjs"
+run = "node --test packages/codemirror/index.test.js tools/reference/test/*.test.cjs .github/scripts/*.test.mjs"
 
 [tasks.reference]
+description = "Compare upstream references without writing to the corpus"
 raw_args = true
-description = "Generate offline references for a language and channel"
-run = "node tests/reference/snapshots.cjs --mise"
+run = "node tools/reference/snapshots.cjs --mise"
+
+[tasks."reference:update"]
+description = "Replace checked-in references for a selected language and channel"
+raw_args = true
+run = "node tools/reference/snapshots.cjs --mise --update"
+
+[tasks."reference:lock"]
+description = "Refresh the digest of a standalone archive or file"
+raw_args = true
+run = "node tools/reference/lock.cjs"
 
 [task_templates.capture]
-run = "node tests/reference/snapshots.cjs --managed"
-
-[task_templates.parser]
-run = "python3 tests/reference/parser.py"
-
-[task_templates.grammar]
-tools = { gh = "2.108.0" }
-run = "node tests/reference/snapshots.cjs"
-
-[tasks."ref:zed"]
-hide = true
-extends = "grammar"
+run = "node tools/reference/snapshots.cjs --managed"
 
 [tasks.coverage]
 description = "Measure syntax and highlight coverage in the shared inputs"
 raw_args = true
-extends = "grammar"
-run = "node tests/reference/coverage.cjs"
-
-[tasks."ref:textmate"]
-hide = true
-extends = "grammar"
-depends = ["deps:reference"]
+run = "node tools/reference/coverage.cjs"
 
 [tasks."ref:dart"]
 hide = true
@@ -62,7 +59,7 @@ tools.dart = "{{ vars.dart }}"
 [tasks."ref:go"]
 hide = true
 extends = "capture"
-tools = { "go:golang.org/x/tools/gopls" = "0.25.0" }
+tools = { go = "{{ vars.go }}", "go:golang.org/x/tools/gopls" = "0.25.0" }
 
 [tasks."ref:lua"]
 hide = true
@@ -86,7 +83,7 @@ tools = { "npm:typescript" = "7.1.2" }
 
 [tasks."ref:lua-parser"]
 hide = true
-extends = "parser"
+extends = "capture"
 
 [tasks."ref:lua-parser".tools."http:lua-source"]
 version = "{{ vars.lua_source }}"
@@ -96,7 +93,8 @@ bin = "lua-source.tar.gz"
 
 [tasks."ref:go-parser"]
 hide = true
-extends = "parser"
+tools.go = "{{ vars.go }}"
+extends = "capture"
 
 [tasks."ref:go-parser".tools."http:go-source"]
 version = "{{ vars.go_source }}"
@@ -106,7 +104,7 @@ bin = "go-source.tar.gz"
 
 [tasks."ref:dart-parser"]
 hide = true
-extends = "parser"
+extends = "capture"
 tools.dart = "{{ vars.dart }}"
 
 [tasks."ref:dart-parser".tools."http:dart-source"]

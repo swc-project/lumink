@@ -7,7 +7,6 @@ include = [
   "parsers/*/Cargo.toml",
   "examples/Cargo.toml",
   "tests/Cargo.toml",
-  "tests/reference/Cargo.toml",
   "tests/languages/*/deviations/*/*.toml",
   "tools/*/Cargo.toml",
 ]

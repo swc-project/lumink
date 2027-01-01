@@ -6,14 +6,14 @@ use std::{
     path::Path,
 };
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use similar::{Algorithm, DiffTag, capture_diff_slices};
 
 use crate::suite::files;
 
 /// The kind determines what the reason must explain. All kinds require an
 /// exact match, including differences still under review.
-#[derive(Debug, Deserialize)]
+#[derive(Clone, Copy, Debug, Deserialize, Eq, Ord, PartialEq, PartialOrd, Serialize)]
 #[serde(rename_all = "kebab-case")]
 enum Kind {
     /// Which upstream behavior causes a problem and how it affects highlighting.
@@ -62,7 +62,17 @@ pub fn compare(upstream: &[String], lumink: &[String]) -> Changes {
 #[derive(Default)]
 pub struct Registry {
     entries: BTreeMap<(String, String), Changes>,
+    channels: BTreeMap<String, Summary>,
     errors: Vec<String>,
+}
+
+#[derive(Default, Serialize)]
+struct Summary {
+    checked: usize,
+    exact: usize,
+    registered: BTreeMap<Kind, usize>,
+    unregistered: usize,
+    obsolete: usize,
 }
 
 impl Registry {
@@ -95,6 +105,8 @@ impl Registry {
         );
         for case in cases {
             assert!(!case.changes.is_empty(), "no differences in {path}");
+            let summary = self.channels.entry(channel.into()).or_default();
+            *summary.registered.entry(kind).or_default() += case.changes.len();
             let expected = self
                 .entries
                 .entry((channel.into(), case.input))
@@ -109,23 +121,35 @@ impl Registry {
     }
 
     pub fn check(&mut self, channel: &str, input: &str, actual: Changes) {
+        let summary = self.channels.entry(channel.into()).or_default();
+        summary.checked += 1;
+        summary.exact += usize::from(actual.is_empty());
         let expected = self
             .entries
             .remove(&(channel.into(), input.into()))
             .unwrap_or_default();
         if actual != expected {
             for change in actual.difference(&expected) {
+                summary.unregistered += 1;
                 self.errors
                     .push(format!("unregistered {channel} {input} {change}"));
             }
             for change in expected.difference(&actual) {
+                summary.obsolete += 1;
                 self.errors
                     .push(format!("obsolete {channel} {input} {change}"));
             }
         }
     }
 
-    pub fn finish(self) {
+    pub fn finish(mut self, language: &str) {
+        if let Some(dir) = std::env::var_os("LUMINK_CONFORMANCE_DIR") {
+            for ((channel, _), changes) in &self.entries {
+                self.channels.entry(channel.clone()).or_default().obsolete += changes.len();
+            }
+            let path = Path::new(&dir).join(format!("{language}.json"));
+            fs::write(path, serde_json::to_vec(&self.channels).unwrap()).unwrap();
+        }
         assert!(
             self.entries.is_empty(),
             "unmatched registrations: {:?}",
@@ -196,6 +220,10 @@ fn pending_changes_still_require_an_exact_match() {
         "sample.ts",
         Changes::from(["-0 6..9 variable".into()]),
     );
+    let summary = &registry.channels["zed"];
+    assert_eq!(summary.registered[&Kind::Pending], 1);
+    assert_eq!((summary.checked, summary.exact), (1, 0));
+    assert_eq!((summary.unregistered, summary.obsolete), (1, 1));
     assert_eq!(
         registry.errors,
         [

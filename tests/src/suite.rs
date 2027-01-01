@@ -127,7 +127,7 @@ pub fn run(language: &str, check: fn(&mut Case<'_>)) {
         check(&mut case);
     }
     assert!(unused.is_empty(), "unmatched references: {unused:?}");
-    registry.finish();
+    registry.finish(language);
 }
 
 pub struct Case<'a> {

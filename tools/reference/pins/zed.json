@@ -1,0 +1,671 @@
+{
+  "angular-html": {
+    "grammar": "dlvandenberg/tree-sitter-angular",
+    "src": "src",
+    "symbol": "angular",
+    "highlights": "nathansbradshaw/zed-angular",
+    "queries": {
+      "highlights": "languages/angular/highlights.scm"
+    }
+  },
+  "apex": {
+    "grammar": "aheber/tree-sitter-sfapex",
+    "src": "apex/src",
+    "highlights": "Damecek/zed-salesforce-extension",
+    "queries": {
+      "highlights": "languages/apex/highlights.scm"
+    }
+  },
+  "astro": {
+    "grammar": "virchau13/tree-sitter-astro",
+    "src": "src",
+    "highlights": "zed-extensions/astro",
+    "queries": {
+      "highlights": "languages/astro/highlights.scm"
+    }
+  },
+  "awk": {
+    "grammar": "Beaglefoot/tree-sitter-awk",
+    "src": "src",
+    "highlights": "dangh/zed-awk",
+    "queries": {
+      "highlights": "languages/awk/highlights.scm"
+    }
+  },
+  "bash": {
+    "archive": "tree-sitter-bash",
+    "src": "src",
+    "highlights": "zed-industries/zed",
+    "queries": {
+      "highlights": "crates/grammars/src/bash/highlights.scm"
+    }
+  },
+  "bat": {
+    "grammar": "pleahmacaka/tree-sitter-batch",
+    "src": "src",
+    "symbol": "batch",
+    "highlights": "pleahmacaka/zed-batch",
+    "queries": {
+      "highlights": "languages/batch/highlights.scm"
+    }
+  },
+  "bats": {
+    "grammar": "nertzy/tree-sitter-bats",
+    "src": "src",
+    "highlights": "nertzy/zed-bats",
+    "queries": {
+      "highlights": "languages/bats/highlights.scm"
+    }
+  },
+  "blade": {
+    "grammar": "EmranMR/tree-sitter-blade",
+    "src": "src",
+    "highlights": "bajrangCoder/zed-laravel-blade",
+    "queries": {
+      "highlights": "languages/blade/highlights.scm"
+    }
+  },
+  "c": {
+    "archive": "tree-sitter-c",
+    "src": "src",
+    "highlights": "zed-industries/zed",
+    "queries": {
+      "highlights": "crates/grammars/src/c/highlights.scm"
+    }
+  },
+  "cmake": {
+    "grammar": "uyha/tree-sitter-cmake",
+    "src": "src",
+    "highlights": "k0tran/zed_neocmake",
+    "queries": {
+      "highlights": "languages/cmake/highlights.scm"
+    }
+  },
+  "cpp": {
+    "grammar": "tree-sitter/tree-sitter-cpp",
+    "src": "src",
+    "highlights": "zed-industries/zed",
+    "queries": {
+      "highlights": "crates/grammars/src/cpp/highlights.scm"
+    }
+  },
+  "cql": {
+    "grammar": "Akzestia/tree-sitter-cql",
+    "src": "src",
+    "highlights": "Akzestia/zed-cql",
+    "queries": {
+      "highlights": "languages/cql/highlights.scm"
+    }
+  },
+  "csharp": {
+    "grammar": "tree-sitter/tree-sitter-c-sharp",
+    "src": "src",
+    "symbol": "c_sharp",
+    "highlights": "zed-extensions/csharp",
+    "queries": {
+      "highlights": "languages/csharp/highlights.scm"
+    }
+  },
+  "css": {
+    "archive": "tree-sitter-css",
+    "src": "src",
+    "highlights": "zed-industries/zed",
+    "queries": {
+      "highlights": "crates/grammars/src/css/highlights.scm"
+    }
+  },
+  "cypher": {
+    "grammar": "pupli/tree-sitter-cypher",
+    "src": "src",
+    "highlights": "pupli/cypher",
+    "queries": {
+      "highlights": "languages/cypher/highlights.scm"
+    }
+  },
+  "dart": {
+    "grammar": "UserNobody14/tree-sitter-dart",
+    "src": "src",
+    "highlights": "zed-extensions/dart",
+    "queries": {
+      "highlights": "languages/dart/highlights.scm"
+    }
+  },
+  "django": {
+    "grammar": "joshuadavidthomas/tree-sitter-htmldjango",
+    "src": "src",
+    "symbol": "htmldjango",
+    "highlights": "joshuadavidthomas/zed-django",
+    "queries": {
+      "highlights": "languages/htmldjango/highlights.scm"
+    }
+  },
+  "dockerfile": {
+    "grammar": "camdencheek/tree-sitter-dockerfile",
+    "src": "src",
+    "highlights": "zed-extensions/dockerfile",
+    "queries": {
+      "highlights": "languages/dockerfile/highlights.scm"
+    }
+  },
+  "dotenv": {
+    "archive": "tree-sitter-bash",
+    "src": "src",
+    "symbol": "bash",
+    "highlights": "zed-industries/zed",
+    "queries": {
+      "highlights": "crates/grammars/src/env/highlights.scm"
+    }
+  },
+  "ejs": {
+    "grammar": "dangh/tree-sitter-embedded-template",
+    "src": "src",
+    "symbol": "embedded_template",
+    "highlights": "dangh/zed-ejs",
+    "queries": {
+      "highlights": "languages/ejs/highlights.scm"
+    }
+  },
+  "emmyluadoc": {
+    "grammar": "EmmyLuaLs/tree-sitter-emmyluadoc",
+    "src": "src",
+    "highlights": "zed-extensions/lua",
+    "queries": {
+      "highlights": "languages/emmyluadoc/highlights.scm"
+    }
+  },
+  "erb": {
+    "grammar": "tree-sitter/tree-sitter-embedded-template",
+    "src": "src",
+    "symbol": "embedded_template",
+    "highlights": "zed-extensions/ruby",
+    "queries": {
+      "highlights": "languages/html-erb/highlights.scm"
+    }
+  },
+  "fish": {
+    "grammar": "ram02z/tree-sitter-fish",
+    "src": "src",
+    "highlights": "hasit/zed-fish",
+    "queries": {
+      "highlights": "languages/fish/highlights.scm"
+    }
+  },
+  "fsharp": {
+    "grammar": "MangelMaxime/tree-sitter-fsharp",
+    "src": "src",
+    "highlights": "nathanjcollins/zed-fsharp",
+    "queries": {
+      "highlights": "languages/fsharp/highlights.scm"
+    }
+  },
+  "glsl": {
+    "grammar": "theHamsta/tree-sitter-glsl",
+    "src": "src",
+    "highlights": "zed-industries/zed",
+    "queries": {
+      "highlights": "extensions/glsl/languages/glsl/highlights.scm"
+    }
+  },
+  "go": {
+    "grammar": "zed-industries/tree-sitter-go",
+    "src": "src",
+    "highlights": "zed-industries/zed",
+    "queries": {
+      "highlights": "crates/grammars/src/go/highlights.scm"
+    }
+  },
+  "graphql": {
+    "grammar": "11bit/tree-sitter-graphql",
+    "src": "src",
+    "highlights": "11bit/zed-extension-graphql",
+    "queries": {
+      "highlights": "languages/graphql/highlights.scm"
+    }
+  },
+  "groovy": {
+    "grammar": "murtaza64/tree-sitter-groovy",
+    "src": "src",
+    "highlights": "valentinegb/zed-groovy",
+    "queries": {
+      "highlights": "languages/groovy/highlights.scm"
+    }
+  },
+  "haml": {
+    "grammar": "vitallium/tree-sitter-haml",
+    "src": "src",
+    "highlights": "davidcornu/zed-haml",
+    "queries": {
+      "highlights": "languages/haml/highlights.scm"
+    }
+  },
+  "handlebars": {
+    "grammar": "ember-tooling/tree-sitter-glimmer",
+    "src": "src",
+    "symbol": "glimmer",
+    "highlights": "jylamont/zed-ember",
+    "queries": {
+      "highlights": "languages/glimmer/highlights.scm"
+    }
+  },
+  "hlsl": {
+    "grammar": "tree-sitter-grammars/tree-sitter-hlsl",
+    "src": "src",
+    "highlights": "igordreher/zed-hlsl",
+    "queries": {
+      "highlights": "languages/hlsl/highlights.scm"
+    }
+  },
+  "html": {
+    "grammar": "tree-sitter/tree-sitter-html",
+    "src": "src",
+    "highlights": "zed-industries/zed",
+    "queries": {
+      "highlights": "extensions/html/languages/html/highlights.scm"
+    }
+  },
+  "ini": {
+    "grammar": "justinmk/tree-sitter-ini",
+    "src": "src",
+    "highlights": "bajrangCoder/zed-ini",
+    "queries": {
+      "highlights": "languages/ini/highlights.scm"
+    }
+  },
+  "java": {
+    "grammar": "tree-sitter/tree-sitter-java",
+    "src": "src",
+    "highlights": "zed-extensions/java",
+    "queries": {
+      "highlights": "languages/java/highlights.scm"
+    }
+  },
+  "javascript": {
+    "grammar": "zed-industries/tree-sitter-typescript",
+    "src": "tsx/src",
+    "extra": "common/",
+    "symbol": "tsx",
+    "highlights": "zed-industries/zed",
+    "queries": {
+      "highlights": "crates/grammars/src/javascript/highlights.scm"
+    }
+  },
+  "jinja": {
+    "grammar": "ArcherHume/tree-sitter-jinja2",
+    "src": "src",
+    "symbol": "jinja2",
+    "highlights": "ArcherHume/jinja2-support",
+    "queries": {
+      "highlights": "languages/jinja2/highlights.scm"
+    }
+  },
+  "json": {
+    "archive": "tree-sitter-json",
+    "src": "src",
+    "symbol": "json",
+    "highlights": "zed-industries/zed",
+    "queries": {
+      "highlights": "crates/grammars/src/json/highlights.scm"
+    }
+  },
+  "jsonc": {
+    "archive": "tree-sitter-json",
+    "src": "src",
+    "symbol": "json",
+    "highlights": "zed-industries/zed",
+    "queries": {
+      "highlights": "crates/grammars/src/jsonc/highlights.scm"
+    }
+  },
+  "just": {
+    "grammar": "IndianBoy42/tree-sitter-just",
+    "src": "src",
+    "highlights": "jackTabsCode/zed-just",
+    "queries": {
+      "highlights": "languages/just/highlights.scm"
+    }
+  },
+  "kotlin": {
+    "grammar": "fwcd/tree-sitter-kotlin",
+    "src": "src",
+    "highlights": "zed-extensions/zed-kotlin",
+    "queries": {
+      "highlights": "languages/kotlin/highlights.scm"
+    }
+  },
+  "kusto": {
+    "grammar": "zholobov/tree-sitter-kusto",
+    "src": "src",
+    "highlights": "zholobov/zed-kusto",
+    "queries": {
+      "highlights": "languages/kusto/highlights.scm"
+    }
+  },
+  "less": {
+    "grammar": "jimliang/tree-sitter-less",
+    "src": "src",
+    "highlights": "jimliang/zed-less",
+    "queries": {
+      "highlights": "languages/less/highlights.scm"
+    }
+  },
+  "liquid": {
+    "grammar": "hankthetank27/tree-sitter-liquid",
+    "src": "src",
+    "highlights": "TheBeyondGroup/zed-shopify-liquid",
+    "queries": {
+      "highlights": "languages/liquid/highlights.scm"
+    }
+  },
+  "lua": {
+    "grammar": "tree-sitter-grammars/tree-sitter-lua",
+    "src": "src",
+    "highlights": "zed-extensions/lua",
+    "queries": {
+      "highlights": "languages/lua/highlights.scm",
+      "injections": "languages/lua/injections.scm"
+    },
+    "injections": {
+      "emmyluadoc": "emmyluadoc"
+    }
+  },
+  "makefile": {
+    "grammar": "tree-sitter-grammars/tree-sitter-make",
+    "src": "src",
+    "symbol": "make",
+    "highlights": "caius/zed-make",
+    "queries": {
+      "highlights": "languages/make/highlights.scm"
+    }
+  },
+  "markdown": {
+    "grammar": "zed-industries/tree-sitter-markdown",
+    "src": "tree-sitter-markdown/src",
+    "highlights": "zed-industries/zed#markdown",
+    "queries": {
+      "highlights": "crates/grammars/src/markdown/highlights.scm",
+      "injections": "crates/grammars/src/markdown/injections.scm"
+    },
+    "injections": {
+      "markdown-inline": "markdown_inline"
+    }
+  },
+  "markdown_inline": {
+    "grammar": "zed-industries/tree-sitter-markdown",
+    "src": "tree-sitter-markdown-inline/src",
+    "highlights": "zed-industries/zed#markdown",
+    "queries": {
+      "highlights": "crates/grammars/src/markdown-inline/highlights.scm",
+      "injections": "crates/grammars/src/markdown-inline/injections.scm"
+    }
+  },
+  "mustache": {
+    "grammar": "TheLeoP/tree-sitter-mustache",
+    "src": "src",
+    "highlights": "neoncitylights/zed-mustache",
+    "queries": {
+      "highlights": "languages/mustache/highlights.scm"
+    }
+  },
+  "nunjucks": {
+    "grammar": "stormwarning/tree-sitter-nunjucks",
+    "src": "src",
+    "highlights": "stormwarning/zed-nunjucks",
+    "queries": {
+      "highlights": "languages/nunjucks/highlights.scm"
+    }
+  },
+  "nushell": {
+    "grammar": "nushell/tree-sitter-nu",
+    "src": "src",
+    "symbol": "nu",
+    "highlights": "zed-extensions/nu",
+    "queries": {
+      "highlights": "languages/nu/highlights.scm"
+    }
+  },
+  "objective-c": {
+    "grammar": "tree-sitter-grammars/tree-sitter-objc",
+    "src": "src",
+    "symbol": "objc",
+    "highlights": "Akzestia/objcpp",
+    "queries": {
+      "highlights": "languages/Objective-C/highlights.scm"
+    }
+  },
+  "php": {
+    "grammar": "tree-sitter/tree-sitter-php",
+    "src": "php/src",
+    "extra": "common/",
+    "highlights": "zed-extensions/php",
+    "queries": {
+      "highlights": "languages/php/highlights.scm",
+      "injections": "languages/php/injections.scm"
+    },
+    "injections": {
+      "phpdoc": "phpdoc",
+      "html": "html"
+    }
+  },
+  "phpdoc": {
+    "grammar": "claytonrcarter/tree-sitter-phpdoc",
+    "src": "src",
+    "highlights": "zed-extensions/php",
+    "queries": {
+      "highlights": "languages/phpdoc/highlights.scm"
+    }
+  },
+  "powershell": {
+    "grammar": "airbus-cert/tree-sitter-powershell",
+    "src": "src",
+    "highlights": "zed-extensions/powershell",
+    "queries": {
+      "highlights": "languages/powershell/highlights.scm"
+    }
+  },
+  "pug": {
+    "grammar": "zealot128/tree-sitter-pug",
+    "src": "src",
+    "highlights": "Baw-Appie/zed-pug",
+    "queries": {
+      "highlights": "languages/pug/highlights.scm"
+    }
+  },
+  "python": {
+    "archive": "tree-sitter-python",
+    "src": "src",
+    "highlights": "zed-industries/zed",
+    "queries": {
+      "highlights": "crates/grammars/src/python/highlights.scm"
+    }
+  },
+  "razor": {
+    "grammar": "tris203/tree-sitter-razor",
+    "src": "src",
+    "highlights": "bozidarsk/zed-razor",
+    "queries": {
+      "highlights": "languages/razor/highlights.scm"
+    }
+  },
+  "rust": {
+    "archive": "tree-sitter-rust",
+    "src": "src",
+    "highlights": "zed-industries/zed",
+    "queries": {
+      "highlights": "crates/grammars/src/rust/highlights.scm"
+    }
+  },
+  "sass": {
+    "grammar": "bajrangCoder/tree-sitter-sass",
+    "src": "src",
+    "highlights": "bajrangCoder/zed-scss",
+    "queries": {
+      "highlights": "languages/sass/highlights.scm"
+    }
+  },
+  "scala": {
+    "grammar": "tree-sitter/tree-sitter-scala",
+    "src": "src",
+    "highlights": "scalameta/metals-zed",
+    "queries": {
+      "highlights": "languages/scala/highlights.scm"
+    }
+  },
+  "scss": {
+    "grammar": "simeonoff/tree-sitter-scss",
+    "src": "src",
+    "highlights": "bajrangCoder/zed-scss",
+    "queries": {
+      "highlights": "languages/scss/highlights.scm"
+    }
+  },
+  "sed": {
+    "grammar": "konomanoasa/tree-sitter-sed",
+    "src": "src",
+    "extra": "common/",
+    "highlights": "konomanoasa/tree-sitter-sed",
+    "queries": {
+      "highlights": "queries/highlights.scm"
+    }
+  },
+  "slim": {
+    "grammar": "kolen/tree-sitter-slim",
+    "src": "src",
+    "highlights": "calmyournerves/zed-slim",
+    "queries": {
+      "highlights": "languages/slim/highlights.scm"
+    }
+  },
+  "sparql": {
+    "grammar": "GordianDziwis/tree-sitter-sparql",
+    "src": "src",
+    "highlights": "hodgers/zed-sparql",
+    "queries": {
+      "highlights": "languages/sparql/highlights.scm"
+    }
+  },
+  "sql": {
+    "grammar": "DerekStride/tree-sitter-sql",
+    "src": "src",
+    "highlights": "zed-extensions/sql",
+    "queries": {
+      "highlights": "languages/sql/highlights.scm"
+    }
+  },
+  "stylus": {
+    "grammar": "WMikhail/tree-sitter-stylus",
+    "src": "src",
+    "highlights": "WMikhail/stylus-tooling",
+    "queries": {
+      "highlights": "editors/zed/languages/stylus/highlights.scm"
+    }
+  },
+  "surrealql": {
+    "grammar": "ce11an/tree-sitter-surrealql",
+    "src": "src",
+    "highlights": "siteforge-io/surql-zed",
+    "queries": {
+      "highlights": "languages/surql/highlights.scm"
+    }
+  },
+  "svelte": {
+    "grammar": "tree-sitter-grammars/tree-sitter-svelte",
+    "src": "src",
+    "highlights": "zed-extensions/svelte",
+    "queries": {
+      "highlights": "languages/svelte/highlights.scm"
+    }
+  },
+  "templ": {
+    "grammar": "vrischmann/tree-sitter-templ",
+    "src": "src",
+    "highlights": "makifdb/zed-templ",
+    "queries": {
+      "highlights": "languages/templ/highlights.scm"
+    }
+  },
+  "toml": {
+    "grammar": "tree-sitter-grammars/tree-sitter-toml",
+    "src": "src",
+    "highlights": "zed-extensions/toml",
+    "queries": {
+      "highlights": "languages/toml/highlights.scm"
+    }
+  },
+  "tsx": {
+    "grammar": "zed-industries/tree-sitter-typescript",
+    "src": "tsx/src",
+    "extra": "common/",
+    "symbol": "tsx",
+    "highlights": "zed-industries/zed",
+    "queries": {
+      "highlights": "crates/grammars/src/tsx/highlights.scm"
+    }
+  },
+  "turtle": {
+    "grammar": "GordianDziwis/tree-sitter-turtle",
+    "src": "src",
+    "highlights": "MoskitoHero/zed-turtle",
+    "queries": {
+      "highlights": "languages/turtle/highlights.scm"
+    }
+  },
+  "twig": {
+    "grammar": "jannisborgers/tree-sitter-twig",
+    "src": "src",
+    "highlights": "YussufSassi/zed-twig",
+    "queries": {
+      "highlights": "languages/twig/highlights.scm"
+    }
+  },
+  "typescript": {
+    "grammar": "zed-industries/tree-sitter-typescript",
+    "src": "typescript/src",
+    "extra": "common/",
+    "highlights": "zed-industries/zed",
+    "queries": {
+      "highlights": "crates/grammars/src/typescript/highlights.scm"
+    }
+  },
+  "vb": {
+    "grammar": "alfpricot/tree-sitter-vbnet",
+    "src": "src",
+    "symbol": "vbnet",
+    "highlights": "rzwibowo/zed-vb",
+    "queries": {
+      "highlights": "languages/vbnet/highlights.scm"
+    }
+  },
+  "vue": {
+    "grammar": "tree-sitter-grammars/tree-sitter-vue",
+    "src": "src",
+    "highlights": "zed-extensions/vue",
+    "queries": {
+      "highlights": "languages/vue/highlights.scm"
+    }
+  },
+  "wxml": {
+    "grammar": "BlockLune/tree-sitter-wxml",
+    "src": "src",
+    "highlights": "BlockLune/zed-wxml",
+    "queries": {
+      "highlights": "languages/wxml/highlights.scm"
+    }
+  },
+  "xml": {
+    "grammar": "tree-sitter-grammars/tree-sitter-xml",
+    "src": "xml/src",
+    "extra": "common/",
+    "highlights": "sweetppro/zed-xml",
+    "queries": {
+      "highlights": "languages/xml/highlights.scm"
+    }
+  },
+  "yaml": {
+    "grammar": "tree-sitter-grammars/tree-sitter-yaml",
+    "src": "src",
+    "highlights": "zed-industries/zed",
+    "queries": {
+      "highlights": "crates/grammars/src/yaml/highlights.scm"
+    }
+  }
+}
