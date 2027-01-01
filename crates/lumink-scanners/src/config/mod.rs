@@ -38,11 +38,14 @@ enum Part {
     Number,
     Boolean,
     Bare,
+    InterpolatedValue,
+    Fragment,
     String(Quote),
     OpenQuote,
     CloseQuote,
     Escape,
-    Interpolation,
+    Expansion,
+    Dollar,
     OpenVariable,
     Variable,
     CloseVariable,
@@ -63,10 +66,17 @@ crate::captures! {
     Bracket => "punctuation.bracket",
     Type => "type",
     Constant => "constant",
+    Embedded => "embedded",
+    Special => "punctuation.special",
 }
 
-fn scan(config: Config, source: &str, sink: &mut impl Sink<Part>) {
+fn scan<S: Sink<Part>>(config: Config, source: &str, sink: &mut S) {
     scan::document(config, Span::new(source), |part, range| {
+        // Zed captures a braced expansion both on its own and in the
+        // query that selects its delimiters.
+        if !S::SCOPES && matches!(part, Part::Expansion) {
+            sink.token(part, range.clone());
+        }
         sink.token(part, range)
     });
 }

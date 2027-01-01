@@ -11,26 +11,40 @@ use crate::ascii;
 /// must nest even on incomplete lines so projections can skip parts and
 /// forward the rest without sorting.
 pub(super) fn document(config: Config, source: Span<'_>, emit: impl FnMut(Part, Range<usize>)) {
-    let mut scanner = Scanner { config, emit };
-    for line in source.lines() {
-        scanner.line(line.skip_spaces());
+    match config {
+        Config::Ini => Scanner::<_, false>::scan(source, emit),
+        Config::Dotenv => Scanner::<_, true>::scan(source, emit),
     }
 }
 
-struct Scanner<F> {
-    config: Config,
+struct Scanner<'s, F, const DOTENV: bool> {
     emit: F,
+    source: Span<'s>,
+    resume: usize,
 }
 
-impl<F: FnMut(Part, Range<usize>)> Scanner<F> {
+impl<'s, F: FnMut(Part, Range<usize>), const DOTENV: bool> Scanner<'s, F, DOTENV> {
+    fn scan(source: Span<'s>, emit: F) {
+        let mut scanner = Self {
+            emit,
+            source,
+            resume: 0,
+        };
+        for line in source.lines() {
+            if !DOTENV || line.range().start >= scanner.resume {
+                scanner.line(line.skip_spaces());
+            }
+        }
+    }
+
     fn token(&mut self, part: Part, span: Span<'_>) {
         if !span.text.is_empty() {
             (self.emit)(part, span.range());
         }
     }
 
-    fn is_comment(&self, byte: u8) -> bool {
-        byte == b'#' || (self.config == Config::Ini && byte == b';')
+    fn is_comment(byte: u8) -> bool {
+        byte == b'#' || (!DOTENV && byte == b';')
     }
 
     fn comment(&mut self, span: Span<'_>) {
@@ -38,27 +52,26 @@ impl<F: FnMut(Part, Range<usize>)> Scanner<F> {
         self.token(Part::CommentMarker, span.split(1).0);
     }
 
-    fn line(&mut self, line: Span<'_>) {
+    fn line(&mut self, line: Span<'s>) {
         let Some(&first) = line.text.as_bytes().first() else {
             return;
         };
-        if self.is_comment(first) {
+        if Self::is_comment(first) {
             self.comment(line);
             return;
         }
-        if self.config == Config::Ini && first == b'[' {
+        if !DOTENV && first == b'[' {
             self.section(line);
             return;
         }
 
-        let (export, head) = if self.config == Config::Dotenv
-            && (line.text.starts_with("export ") || line.text.starts_with("export\t"))
-        {
-            let (keyword, rest) = line.split(6);
-            (Some(keyword), rest.skip_spaces())
-        } else {
-            (None, line)
-        };
+        let (export, head) =
+            if DOTENV && (line.text.starts_with("export ") || line.text.starts_with("export\t")) {
+                let (keyword, rest) = line.split(6);
+                (Some(keyword), rest.skip_spaces())
+            } else {
+                (None, line)
+            };
         let (key, rest) = split_key(head);
         let rest = rest.skip_spaces();
         if key.text.is_empty() || !rest.text.starts_with('=') {
@@ -89,108 +102,190 @@ impl<F: FnMut(Part, Range<usize>)> Scanner<F> {
             .text
             .as_bytes()
             .first()
-            .is_some_and(|&b| self.is_comment(b))
+            .is_some_and(|&b| Self::is_comment(b))
         {
             self.comment(tail);
         }
     }
 
-    fn value(&mut self, mut input: Span<'_>) {
-        const DOTENV: AsciiByteSet = AsciiByteSet::new(b"\\'\"#");
-        const INI: AsciiByteSet = DOTENV.with_bytes(b";");
-        let stops = match self.config {
-            Config::Ini => &INI,
-            Config::Dotenv => &DOTENV,
-        };
+    fn value(&mut self, mut input: Span<'s>) {
+        const VALUE: AsciiByteSet = AsciiByteSet::new(b"\\'\"#");
+        const INI: AsciiByteSet = VALUE.with_bytes(b";");
+        let stops = if DOTENV { &VALUE } else { &INI };
+        let start = input.range().start;
         while let Some(&first) = input.text.as_bytes().first() {
-            if self.is_comment(first) {
+            if Self::is_comment(first) {
                 self.comment(input);
                 return;
             }
             if matches!(first, b'\'' | b'"') {
-                input = self.quoted(input, first).skip_spaces();
+                let multiline = DOTENV && input.range().start == start;
+                input = self.quoted(input, first, multiline).skip_spaces();
                 continue;
             }
             let (bare, rest) = input.split_unescaped(|bytes| stops.find(bytes));
             let bare = bare.trim_end_spaces();
-            let part = if decimal(bare.text) {
-                Part::Number
-            } else if bare.text.eq_ignore_ascii_case("true")
-                || bare.text.eq_ignore_ascii_case("false")
-            {
-                Part::Boolean
+            if !DOTENV {
+                self.token(Part::Bare, bare);
             } else {
-                Part::Bare
-            };
-            self.token(part, bare);
-            if self.config == Config::Dotenv {
-                self.details(bare);
+                self.details(bare, true);
             }
             input = rest;
         }
     }
 
-    fn quoted<'a>(&mut self, input: Span<'a>, delimiter: u8) -> Span<'a> {
+    fn quoted(&mut self, mut input: Span<'s>, delimiter: u8, multiline: bool) -> Span<'s> {
         let single = delimiter == b'\'';
         let quote = if single { Quote::Single } else { Quote::Double };
-        let literal = single && self.config == Config::Dotenv;
-        let (open, rest) = input.split(1);
-        let (body, tail) = if literal {
-            rest.split(rest.text.find('\'').unwrap_or(rest.text.len()))
-        } else {
-            rest.split_unescaped(|bytes| memchr2(delimiter, b'\\', bytes))
+        let literal = single && DOTENV;
+        let tail = |span: Span<'s>| {
+            if literal {
+                span.split(span.text.find('\'').unwrap_or(span.text.len()))
+                    .1
+            } else {
+                span.split_unescaped(|bytes| memchr2(delimiter, b'\\', bytes))
+                    .1
+            }
         };
-        let (close, next) = tail.split(usize::from(!tail.text.is_empty()));
+        let mut closing = tail(input.split(1).1);
+        // Only probe beyond the line for a leading quote. Reject the
+        // first candidate if it opens a value on the next assignment.
+        if multiline
+            && closing.text.is_empty()
+            && let Some(line) = closing_line(tail(self.source.split(input.range().end).1))
+        {
+            self.resume = line.range().end;
+            let (prefix, _) = self.source.split(self.resume);
+            input = prefix.split(input.range().start).1;
+            closing = line;
+        }
+        let (open, rest) = input.split(1);
+        let (close, next) = closing.split(usize::from(!closing.text.is_empty()));
         self.token(Part::String(quote), input.before(next));
         self.token(Part::OpenQuote, open);
         if !literal {
-            self.details(body);
+            self.details(rest.before(closing), false);
         }
         self.token(Part::CloseQuote, close);
         next
     }
 
-    fn details(&mut self, mut input: Span<'_>) {
+    fn details(&mut self, mut input: Span<'_>, bare: bool) {
+        let mut text = input;
+        let mut expanded = false;
+        let mut escaped = false;
         while let Some(at) = memchr2(b'\\', b'$', input.text.as_bytes()) {
             let candidate = input.split(at).1;
             let (marker, tail) = candidate.split(1);
+            input = tail;
             if marker.text == "\\" {
                 if tail.text.is_empty() {
                     break;
-                };
+                }
                 let (escape, next) = candidate.split(ascii::next_char(candidate.text, 1));
-                self.token(Part::Escape, escape);
+                if bare {
+                    escaped = true;
+                } else {
+                    self.token(Part::Escape, escape);
+                }
                 input = next;
-            } else if self.config == Config::Dotenv {
-                input = self.variable(candidate);
-            } else {
-                input = tail;
+                continue;
             }
+            if !DOTENV {
+                continue;
+            }
+            let Some((reference, next)) = variable(candidate) else {
+                continue;
+            };
+            if bare {
+                if !expanded {
+                    self.token(Part::InterpolatedValue, text);
+                    expanded = true;
+                }
+                self.literal(Part::Fragment, text.before(candidate), escaped);
+                escaped = false;
+            }
+            self.reference(reference);
+            text = next;
+            input = next;
+        }
+        if bare {
+            let part = if expanded {
+                Part::Fragment
+            } else {
+                scalar(text.text)
+            };
+            self.literal(part, text, escaped);
         }
     }
 
-    // A failed candidate consumes its '$'. A later reference on the same line
-    // remains visible even if the first one is missing its closing brace.
-    fn variable<'a>(&mut self, input: Span<'a>) -> Span<'a> {
-        let braced = input.text.starts_with("${");
-        let (open, rest) = input.split(1 + usize::from(braced));
-        if !matches!(
-            rest.text.as_bytes().first(),
-            Some(b'a'..=b'z' | b'A'..=b'Z' | b'_')
-        ) {
-            return rest;
+    fn reference(&mut self, reference: Span<'_>) {
+        let braced = reference.text.ends_with('}');
+        let (open, rest) = reference.split(1 + usize::from(braced));
+        let (name, close) = rest.split(rest.text.len() - usize::from(braced));
+        if braced {
+            self.token(Part::Expansion, reference);
+        } else {
+            self.token(Part::Dollar, open);
         }
-        let (name, tail) = rest.split_ascii_word();
-        if braced && !tail.text.starts_with('}') {
-            return tail;
-        }
-        let (close, next) = tail.split(usize::from(braced));
-        self.token(Part::Interpolation, input.before(next));
         self.token(Part::OpenVariable, open);
         self.token(Part::Variable, name);
+        self.token(Part::Bracket, close);
         self.token(Part::CloseVariable, close);
-        next
     }
+
+    // A bare literal must precede its escapes. Its end is only known at
+    // the next valid reference, so revisit just the fragments with escapes.
+    fn literal(&mut self, part: Part, mut text: Span<'_>, escaped: bool) {
+        self.token(part, text);
+        if !escaped {
+            return;
+        }
+        while let Some(at) = memchr::memchr(b'\\', text.text.as_bytes()) {
+            let candidate = text.split(at).1;
+            if candidate.text.len() == 1 {
+                break;
+            }
+            let (escape, next) = candidate.split(ascii::next_char(candidate.text, 1));
+            self.token(Part::Escape, escape);
+            text = next;
+        }
+    }
+}
+
+// Reject an incomplete reference without swallowing a later dollar sign.
+fn variable(input: Span<'_>) -> Option<(Span<'_>, Span<'_>)> {
+    let bytes = input.text.as_bytes();
+    let braced = bytes.get(1) == Some(&b'{');
+    let start = 1 + usize::from(braced);
+    if !matches!(bytes.get(start), Some(b'a'..=b'z' | b'A'..=b'Z' | b'_')) {
+        return None;
+    }
+    let end = start + ascii::word_len(&bytes[start..]);
+    if braced && bytes.get(end) != Some(&b'}') {
+        return None;
+    }
+    Some(input.split(end + usize::from(braced)))
+}
+
+fn scalar(text: &str) -> Part {
+    if decimal(text) {
+        Part::Number
+    } else if text.eq_ignore_ascii_case("true") || text.eq_ignore_ascii_case("false") {
+        Part::Boolean
+    } else {
+        Part::Bare
+    }
+}
+
+fn closing_line(candidate: Span<'_>) -> Option<Span<'_>> {
+    if candidate.text.is_empty() {
+        return None;
+    }
+    let end = ascii::line_end(candidate.text.as_bytes());
+    let (line, _) = candidate.split(end);
+    let suffix = line.split(1).1.skip_spaces();
+    (suffix.text.is_empty() || suffix.text.starts_with('#')).then_some(line)
 }
 
 fn split_key(input: Span<'_>) -> (Span<'_>, Span<'_>) {

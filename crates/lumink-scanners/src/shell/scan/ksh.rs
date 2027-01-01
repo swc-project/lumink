@@ -1,6 +1,6 @@
 //! ksh93 sh(1), "Parameter Expansion" and "Compound variable assignment".
-//! Restrict dotted names to assignments and braced parameters. For example,
-//! the suffix of $file.txt is literal even when file has compound members.
+//! Arithmetic, assignments and braced parameters accept dotted names.
+//! The suffix of $file.txt is literal even when file has compound members.
 
 use super::{MAX_DEPTH, Part, Quote, Scanner, Sink, ascii};
 

@@ -16,7 +16,9 @@ pub(super) fn zed(_: Sed, part: Part) -> Option<Kind> {
         Text | Version => Kind::String,
         AddressNumber | Occurrence | Count => Kind::Number,
         LastLine => Kind::Constant,
-        Step | Negation | Anchor | Alternation | Quantifier | SetOperator => Kind::Operator,
+        Step | Negation | Anchor | Alternation | Quantifier | SetOperator | RegexOperator => {
+            Kind::Operator
+        }
         Block | Group | Bracket => Kind::Bracket,
         Separator | Range | Delimiter | AddressStart | Comma | ClassMarker => Kind::Delimiter,
         Continuation | TextStart => Kind::Special,
@@ -65,6 +67,7 @@ pub(super) fn vscode(_: Sed, part: Part) -> Scopes {
         Interval | Quantifier => &["keyword.operator.quantifier.regexp"],
         Set => &["constant.other.character-class.set.regexp"],
         Comment | Directive | Text | Character | Bracket | Comma | Count | SetOperator | Flag
-        | Occurrence | AddressStart | WriteFilename | ClassMarker | ClassName | Continuation => &[],
+        | Occurrence | AddressStart | WriteFilename | ClassMarker | ClassName | Continuation
+        | RegexOperator => &[],
     }
 }

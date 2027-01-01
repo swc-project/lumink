@@ -268,6 +268,136 @@ fn subshell_case_arms_and_arithmetic_have_separate_nesting() {
 }
 
 #[test]
+fn parameter_literals_keep_zed_words_and_split_textmate_operators() {
+    let src = r#"echo "${file:-a-b/c.d,e}" "${file##*/}" "${file//a*b/new}""#;
+    let out = captures(Bash, src);
+    assert!(out.contains(&("a-b/c.d,e", "string")));
+    assert!(out.contains(&("*/", "string.regex")));
+    assert!(out.contains(&("a*b", "string.regex")));
+    let scopes = stacks(Bash, src);
+    let leaf = |text, kind| {
+        scopes
+            .iter()
+            .any(|(word, path)| *word == text && path.last() == Some(&kind))
+    };
+    assert!(leaf("a-b", "variable.other.normal.shell"));
+    for boundary in [".", ","] {
+        assert!(leaf(boundary, "meta.parameter-expansion"));
+    }
+    for operator in ["/", "*"] {
+        assert!(leaf(operator, "keyword.operator.expansion.shell"));
+    }
+    super::check_prefixes(Bash, r#"echo "${f:-目录/${g:-a.b},x}""#);
+}
+
+#[test]
+fn make_recipe_edits_preserve_the_selected_shell_projection() {
+    use lumink_scanners::makefile::Makefile;
+
+    let src = "show:\n\t@echo \"$${path##*/}\" \"$${name:-one.two}\"";
+    let out = captures(Makefile, src);
+    assert!(out.contains(&("*/", "string.regex")));
+    assert!(out.contains(&("one.two", "string")));
+    assert!(
+        stacks(Makefile, src)
+            .iter()
+            .any(|(text, path)| *text == "." && path.last() == Some(&"meta.parameter-expansion"))
+    );
+    super::check_prefixes(Makefile, src);
+}
+
+#[test]
+fn case_alternatives_distinguish_globs_from_literals_and_pipes() {
+    let src = r#"case $x in *.rs | t? | \* | '[*]' | [*?]) cat | sort;; *) exit;; esac"#;
+    let out = captures(Sh, src);
+    for word in ["*.rs", "t?", "[*?]"] {
+        assert!(
+            out.windows(2)
+                .any(|pair| pair == [(word, "string"), (word, "string.regex")])
+        );
+    }
+    let scopes = stacks(Sh, src);
+    let words = |kind| {
+        scopes
+            .iter()
+            .filter_map(|(text, path)| path.contains(&kind).then_some(*text))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(words("keyword.operator.quantifier.star.shell"), ["*"]);
+    assert_eq!(words("keyword.operator.quantifier.question.shell"), ["?"]);
+    assert_eq!(
+        words("punctuation.separator.regex.alternation.shell"),
+        ["|"; 4]
+    );
+    assert_eq!(words("keyword.operator.pipe.shell"), ["|"]);
+    assert_eq!(words("keyword.operator.pattern.case.default.shell"), ["*)"]);
+}
+
+#[test]
+fn radix_numbers_enclose_the_expansions_that_supply_digits() {
+    let src = "echo $((16#${hex[1]}f + 10#$n + 64#@_))";
+    let out = captures(Bash, src);
+    assert!(
+        out.windows(2)
+            .any(|pair| pair == [("16#${hex[1]}f", "number"), ("${hex[1]}", "embedded")])
+    );
+    assert!(out.contains(&("10#$n", "number")));
+    assert!(out.contains(&("n", "variable")));
+    assert!(out.contains(&("64#@_", "number")));
+    assert!(stacks(Bash, src).iter().any(|(text, path)| *text == "hex"
+        && path.last() == Some(&"variable.other.normal.shell")
+        && !path.contains(&"constant.numeric.integer.shell")));
+    super::check_prefixes(Bash, src);
+}
+
+#[test]
+fn zsh_unbraced_length_requires_a_following_parameter() {
+    let src = r#"print "$#tags $#* $#""#;
+    let out = captures(Zsh, src);
+    assert!(
+        out.windows(2)
+            .any(|pair| pair == [("#", "operator"), ("tags", "variable")])
+    );
+    assert!(
+        out.windows(2)
+            .any(|pair| pair == [("#", "operator"), ("*", "variable.special")])
+    );
+    assert_eq!(
+        out.iter()
+            .filter(|&&item| item == ("#", "variable.special"))
+            .count(),
+        1
+    );
+    assert!(!captures(Bash, src).contains(&("tags", "variable")));
+    assert!(stacks(Zsh, "(( $#tags ))").contains(&(
+        "#",
+        vec![
+            "source.shell",
+            "meta.statement.shell",
+            "meta.arithmetic.shell",
+            "keyword.operator.expansion.shell"
+        ]
+    )));
+}
+
+#[test]
+fn ksh_arithmetic_reads_complete_member_names() {
+    let src = r#"(( total += stats.hits.today - .sh.level )); print "$total.txt""#;
+    let out = captures(Ksh, src);
+    let scopes = stacks(Ksh, src);
+    for member in ["stats.hits.today", ".sh.level"] {
+        assert!(out.contains(&(member, "variable")));
+        assert!(
+            scopes.iter().any(|(text, path)| *text == member
+                && path.last() == Some(&"variable.other.normal.shell"))
+        );
+    }
+    assert!(!out.contains(&("total.txt", "variable")));
+    assert!(!captures(Bash, src).contains(&("stats.hits.today", "variable")));
+    super::check_prefixes(Ksh, src);
+}
+
+#[test]
 fn heredocs_are_queued_with_quoted_and_tab_stripped_delimiters() {
     let src = "cat 2>&1 <<A <<-'END'\r\nhi $name\r\nA\r\n\t$literal\r\n\tEND\r\necho ok";
     let out = captures(Bash, src);

@@ -76,6 +76,7 @@ enum Quote {
 enum Op {
     Pipe,
     Assignment,
+    FlagValue,
     Comparison,
     Logical,
     Arithmetic,
@@ -127,13 +128,12 @@ enum Part {
     Member,
     Delimiter,
     Flag,
+    DefinitionModifier,
     FlagPrefix,
     FlagName,
-    FlagValue,
     Rest,
     Parameter,
     DefaultValue,
-    DefaultEqual,
     Modifier,
     QuotedName,
     ImportPath,
@@ -216,22 +216,18 @@ fn zed(_: Nushell, part: Part) -> Option<Kind> {
         StringBegin(Quote::InterpolatedSingle | Quote::InterpolatedDouble)
         | StringEnd(Quote::InterpolatedSingle | Quote::InterpolatedDouble) => Kind::String,
         Escape => Kind::Escape,
-        Operator(Op::ReturnType)
-        | At
-        | BindingColon
-        | DefaultEqual
-        | Colon
-        | Punctuation
-        | Dollar
-        | FlagValue => Kind::Punctuation,
+        Operator(Op::ReturnType) | At | BindingColon | Colon | Punctuation | Dollar => {
+            Kind::Punctuation
+        }
         Delimiter | FlagPrefix | Rest | Operator(Op::External) => Kind::Delimiter,
         Operator(_) => Kind::Operator,
         Begin(G::Interpolation) | End(G::Interpolation) => Kind::Parameter,
         Begin(G::Closure) | End(G::Closure) => Kind::Operator,
         Begin(_) | End(_) | Bracket => Kind::Bracket,
         Group(_) | Module | Attribute | Declaration(_) | Reference | Path | InternalVariable
-        | ImportPath | Separator | Command | BuiltinName | Loop | Number | RecordEntry | Flag
-        | DefaultValue | Namespace | ImportName | StringBegin(_) | StringEnd(_) => return None,
+        | ImportPath | Separator | Command | BuiltinName | Loop | Number | RecordEntry
+        | DefinitionModifier | Flag | DefaultValue | Namespace | ImportName | StringBegin(_)
+        | StringEnd(_) => return None,
     })
 }
 
@@ -265,9 +261,9 @@ fn vscode(_: Nushell, part: Part) -> Scopes {
         BindingName | Reference => &["variable.other.nushell"],
         InternalVariable => &["variable.language.nushell"],
         Path => &["variable.other.member.nushell"],
+        DefinitionModifier => &["storage.modifier.nushell"],
         Parameter | Flag => &["variable.parameter.nushell"],
         FlagPrefix => &["punctuation.definition.parameter.nushell"],
-        FlagValue => &["punctuation.separator.flag-value.nushell"],
         DefaultValue => &["default.value.nushell"],
         String(Quote::Single) => &["string.quoted.single.nushell"],
         String(Quote::Double) => &["string.quoted.double.nushell"],
@@ -308,9 +304,8 @@ fn vscode(_: Nushell, part: Part) -> Scopes {
         Begin(G::Interpolation) => &["punctuation.section.embedded.begin.nushell"],
         End(G::Interpolation) => &["punctuation.section.embedded.end.nushell"],
         Operator(Op::Pipe) => &["keyword.control.pipe.nushell"],
-        Operator(Op::Assignment) | DefaultEqual => {
-            &["keyword.operator.expression.assignment.nushell"]
-        }
+        Operator(Op::Assignment) => &["keyword.operator.expression.assignment.nushell"],
+        Operator(Op::FlagValue) => &["punctuation.separator.flag-value.nushell"],
         Operator(Op::Comparison) => &["keyword.operator.expression.comparison.nushell"],
         Operator(Op::Arithmetic) => &["keyword.operator.expression.arithmetic.nushell"],
         Operator(Op::Logical) => &["keyword.operator.expression.logical.nushell"],

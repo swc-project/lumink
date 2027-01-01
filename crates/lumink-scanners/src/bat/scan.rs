@@ -91,7 +91,9 @@ impl<'a, S: Sink<Part>> Scanner<'a, S> {
         self.continued = false;
         let mut last = self.at;
         while self.at < self.end {
-            self.spaces();
+            if self.position != Position::ForSet {
+                self.spaces();
+            }
             if self.at == self.end {
                 break;
             }
@@ -487,21 +489,58 @@ impl<'a, S: Sink<Part>> Scanner<'a, S> {
         self.sink.token(Part::Option, start..self.at);
     }
 
+    // In a FOR set, Zed splits literals only at expansions and groups.
+    // Quotes still delimit TextMate strings and protect literal parentheses.
     fn for_set(&mut self) {
-        const SET: AsciiByteSet = AsciiByteSet::new(b"()^%!\"");
-        match self.bytes()[0] {
-            b'%' | b'!' => self.expand(false),
-            b'"' => self.quoted(Part::Literal),
-            b'^' => self.escaped_word(0, &SET),
-            _ => {
-                let len = self.prefix(&SET);
-                self.sink.token(Part::Literal, self.at..self.at + len);
+        const QUOTED: AsciiByteSet = AsciiByteSet::new(b"%!\"");
+        const SET: AsciiByteSet = QUOTED.with_bytes(b"()^");
+        let mut literal = self.at;
+        let mut quoted = false;
+        loop {
+            let len = self.prefix(if quoted { &QUOTED } else { &SET });
+            if S::SCOPES && !quoted {
                 for index in memchr::memchr2_iter(b',', b';', &self.bytes()[..len]) {
                     let start = self.at + index;
                     self.sink.token(Part::Separator, start..start + 1);
                 }
-                self.at += len;
             }
+            self.at += len;
+            match self.bytes().first() {
+                Some(b'%' | b'!') => {
+                    self.sink.token(Part::Literal, literal..self.at);
+                    self.expand(false);
+                    literal = self.at;
+                }
+                Some(b'"') if !S::SCOPES => {
+                    self.at += 1;
+                    quoted = !quoted;
+                }
+                Some(b'"') if quoted => {
+                    self.take(Part::QuoteEnd, 1);
+                    self.sink.close(self.at);
+                    quoted = false;
+                }
+                Some(b'"') => {
+                    self.sink.open(Part::Quoted, self.at);
+                    self.take(Part::QuoteStart, 1);
+                    quoted = true;
+                }
+                Some(b'^') => self.caret(),
+                _ => break,
+            }
+        }
+        if S::SCOPES && quoted {
+            self.sink.close(self.at);
+        }
+        self.sink.token(Part::Literal, literal..self.at);
+    }
+
+    fn caret(&mut self) {
+        self.take(Part::Escape, 1);
+        if self.at == self.end {
+            self.continued = true;
+        } else {
+            self.at = ascii::next_char(self.source, self.at);
         }
     }
 
@@ -509,12 +548,7 @@ impl<'a, S: Sink<Part>> Scanner<'a, S> {
         self.sink.open(Part::Literal, self.at);
         self.at += len;
         while self.tail().starts_with('^') {
-            self.take(Part::Escape, 1);
-            if self.at == self.end {
-                self.continued = true;
-                break;
-            }
-            self.at = ascii::next_char(self.source, self.at);
+            self.caret();
             self.at += self.prefix(stops);
         }
         self.sink.close(self.at);

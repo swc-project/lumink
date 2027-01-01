@@ -1,4 +1,4 @@
-use super::{MAX_DEPTH, Part, Quote, Scanner, ShellDialect, Sink, Variable, Word, ascii};
+use super::{MAX_DEPTH, Part, Quote, Scanner, ShellDialect, Sink, Variable, Word, ascii, ksh};
 
 impl<S: Sink<Part>> Scanner<'_, '_, S> {
     // Plain arithmetic parentheses only need a counter. A nested shell
@@ -43,6 +43,12 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
                 b'"' => self.quote(Quote::Double),
                 b'\'' => self.quote(Quote::Single),
                 b'\\' if self.continuation() => (),
+                b'.' | b'a'..=b'z' | b'A'..=b'Z' | b'_'
+                    if self.shell == ShellDialect::Ksh
+                        && let Some(n) = ksh::name_len(self.rest()) =>
+                {
+                    self.take(Part::Variable(Variable::Name), n);
+                }
                 b'a'..=b'z' | b'A'..=b'Z' | b'_' => {
                     let n = ascii::word_len(self.rest());
                     let kind = Variable::named(self.shell, &self.source[self.pos..self.pos + n]);
@@ -69,17 +75,31 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
         }
     }
 
-    pub(super) fn arithmetic_number(&mut self) {
-        let mut len = ascii::word_len(self.rest());
-        if self.rest().get(len) == Some(&b'#') {
-            // The base#digits form accepts underscores and @ up to base 64.
-            len += 1;
-            len += self.rest()[len..]
+    fn arithmetic_number(&mut self) {
+        // Bases up to 64 also allow underscores and @ as digits.
+        fn digits(bytes: &[u8]) -> usize {
+            bytes
                 .iter()
                 .take_while(|&&b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'@'))
-                .count();
+                .count()
         }
-        self.take(Part::ArithmeticNumber, len);
+
+        let prefix = ascii::word_len(self.rest());
+        if self.rest().get(prefix) != Some(&b'#') {
+            return self.take(Part::ArithmeticNumber, prefix);
+        }
+        let len = prefix + 1 + digits(&self.rest()[prefix + 1..]);
+        if S::SCOPES || self.rest().get(len) != Some(&b'$') {
+            return self.take(Part::ArithmeticNumber, len);
+        }
+        // Zed nests expansions supplying digits inside the numeric capture.
+        self.open(Part::ArithmeticNumber);
+        self.pos += len;
+        while self.starts(b"$") {
+            self.dollar();
+            self.pos += digits(self.rest());
+        }
+        self.close();
     }
 
     pub(super) fn test(&mut self, width: usize) {

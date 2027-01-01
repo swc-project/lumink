@@ -16,7 +16,7 @@
 //! let doc = tokenize_with_syntax(&mut Dotenv, text, Mode::SyntaxOnly, SyntaxMode::Zed)?;
 //! let names = doc.metadata().capture_names;
 //! let variable = doc.captures().unwrap().iter()
-//!     .find(|c| names[c.kind.0 as usize] == "string.escape").unwrap();
+//!     .find(|c| names[c.kind.0 as usize] == "embedded").unwrap();
 //! assert_eq!(variable.range, (6..15).into());
 //! # Ok(())
 //! # }

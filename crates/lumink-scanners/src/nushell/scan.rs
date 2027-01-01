@@ -287,7 +287,16 @@ impl<'a, S: Sink<Part>> Scanner<'a, S> {
         self.take(Part::DeclarationWord(decl), len);
         self.close();
         self.spaces();
-        while self.flag(false) {
+        while self.rest().starts_with('-') {
+            if S::SCOPES && matches!(decl, Definition | Extern) && self.rest().starts_with("--") {
+                let len = name_len(&self.rest()[2..]);
+                if len == 0 {
+                    break;
+                }
+                self.take(Part::DefinitionModifier, 2 + len);
+            } else if !self.flag(false) {
+                break;
+            }
             self.spaces();
         }
         match decl {
@@ -316,10 +325,10 @@ impl<'a, S: Sink<Part>> Scanner<'a, S> {
                 if self.eat(b':', Part::Punctuation) {
                     self.type_name();
                     self.spaces();
-                    if self.rest().starts_with("->") {
-                        self.take(Part::Operator(Op::ReturnType), 2);
-                        self.type_name();
-                    }
+                }
+                if self.rest().starts_with("->") {
+                    self.take(Part::Operator(Op::ReturnType), 2);
+                    self.type_name();
                     self.spaces();
                 }
                 if self.byte() == Some(b'{') {
@@ -422,7 +431,7 @@ impl<'a, S: Sink<Part>> Scanner<'a, S> {
                 }
                 b'=' => {
                     self.open(Part::DefaultValue);
-                    self.take(Part::DefaultEqual, 1);
+                    self.parameter_equal(Op::Assignment);
                     self.spaces();
                     self.operand();
                     self.close();
@@ -453,6 +462,12 @@ impl<'a, S: Sink<Part>> Scanner<'a, S> {
         }
     }
 
+    // Zed matches '=' as an operator before the parameter-specific punctuation.
+    fn parameter_equal(&mut self, op: Op) {
+        self.sink.token(Part::Operator(op), self.at..self.at + 1);
+        self.take(Part::Punctuation, 1);
+    }
+
     fn flag(&mut self, signature: bool) -> bool {
         let Some(rest) = self.rest().strip_prefix('-') else {
             return false;
@@ -470,8 +485,21 @@ impl<'a, S: Sink<Part>> Scanner<'a, S> {
             self.take(Part::Delimiter, 1);
             self.take(Part::FlagName, name_len(self.rest()));
             self.eat(b')', Part::Bracket);
-        } else if !signature {
-            self.eat(b'=', Part::FlagValue);
+        } else if signature {
+            // A spaced alias has its own scope. The parentheses belong to the list.
+            self.close();
+            self.spaces();
+            if self.rest().starts_with("(-") {
+                self.take(Part::Bracket, 1);
+                self.open(Part::Flag);
+                self.take(Part::FlagPrefix, 1);
+                self.take(Part::FlagName, name_len(self.rest()));
+                self.close();
+                self.eat(b')', Part::Bracket);
+            }
+            return true;
+        } else if self.byte() == Some(b'=') {
+            self.parameter_equal(Op::FlagValue);
         }
         self.close();
         true

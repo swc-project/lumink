@@ -71,6 +71,7 @@ enum Part {
     Anchor,
     Group,
     Alternation,
+    RegexOperator,
     Wildcard,
     Shorthand,
     Quantifier,

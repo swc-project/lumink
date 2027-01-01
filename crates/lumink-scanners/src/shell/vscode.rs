@@ -105,6 +105,24 @@ pub(super) fn vscode(shell: ShellDialect, part: Part) -> Scopes {
         Part::CasePattern => &["meta.case.entry.pattern.shell"],
         Part::CaseBody => &["meta.case.entry.body.shell"],
         Part::CaseClose => &["keyword.operator.pattern.case.shell"],
+        Part::CaseDefault => &["keyword.operator.pattern.case.default.shell"],
+        Part::CaseAlternative => &[
+            "keyword.operator.alternation.ruby.shell",
+            "punctuation.definition.regex.alternation.shell",
+            "punctuation.separator.regex.alternation.shell",
+        ],
+        Part::CaseStar => &[
+            "variable.language.special.quantifier.star.shell",
+            "keyword.operator.quantifier.star.shell",
+            "punctuation.definition.arbitrary-repetition.shell",
+            "punctuation.definition.regex.arbitrary-repetition.shell",
+        ],
+        Part::CaseQuestion => &[
+            "variable.language.special.quantifier.question.shell",
+            "keyword.operator.quantifier.question.shell",
+            "punctuation.definition.arbitrary-repetition.shell",
+            "punctuation.definition.regex.arbitrary-repetition.shell",
+        ],
         Part::CaseWord => &[
             "string.unquoted.pattern.shell",
             "string.regexp.unquoted.shell",

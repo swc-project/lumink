@@ -88,6 +88,7 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
                 b'`' => self.substitution(Substitution::Backtick),
                 b'$' if self.extended() && self.starts(b"$'") => self.quote(Quote::Ansi),
                 b'$' => self.dollar(),
+                _ if parameter && S::SCOPES => self.parameter_fragment(),
                 _ => {
                     let n = stops.find(self.rest()).unwrap_or(self.rest().len());
                     debug_assert_ne!(n, 0);
@@ -213,10 +214,9 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
             Word::DeclarationValue => self.sink.token(Part::DeclarationValue, start..end),
             Word::Unquoted if digits => self.sink.token(Part::UnquotedNumber, start..end),
             Word::Unquoted => self.sink.token(Part::Unquoted, start..end),
+            Word::Case if S::SCOPES => return self.case_text(text),
             Word::Case => {
-                if self.source.as_bytes().get(end) == Some(&b')') {
-                    self.sink.token(Part::Word, start..end);
-                }
+                self.sink.token(Part::Word, start..end);
                 self.sink.token(Part::CaseWord, start..end);
             }
             Word::Test if digits => self.sink.token(Part::Number, start..end),
@@ -228,6 +228,43 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
             }
         }
         self.pos = end;
+    }
+
+    fn case_text(&mut self, text: &str) {
+        let start = self.pos;
+        let mut class = false;
+        for (i, byte) in text.bytes().enumerate() {
+            let part = match byte {
+                b'[' | b']' => {
+                    class = byte == b'[';
+                    continue;
+                }
+                b'*' if !class => Part::CaseStar,
+                b'?' if !class => Part::CaseQuestion,
+                _ => continue,
+            };
+            self.take(Part::CaseWord, start + i - self.pos);
+            self.take(part, 1);
+        }
+        self.take(Part::CaseWord, start + text.len() - self.pos);
+    }
+
+    // TextMate scopes the individual words and operators inside a fallback
+    // or removal pattern. Zed captures the entire literal in one range.
+    fn parameter_fragment(&mut self) {
+        match self.rest() {
+            [b':', b'-' | b'=' | b'?', ..] => self.take(Part::ParameterOp, 2),
+            [b'!' | b':' | b'*' | b'@' | b'#' | b'%' | b'/', ..] => self.take(Part::ParameterOp, 1),
+            [b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'_' | b'-', ..] => {
+                let n = self
+                    .rest()
+                    .iter()
+                    .take_while(|&&b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
+                    .count();
+                self.take(Part::ParameterWord, n);
+            }
+            _ => self.bump(),
+        }
     }
 
     fn escape(&mut self) {
@@ -343,7 +380,13 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
                 self.depth -= 1;
             }
             _ => {
-                let Some((kind, n)) = variable(self.shell, &self.source[self.pos + 1..], false)
+                let tail = &self.source[self.pos + 1..];
+                let length_target = if self.shell == ShellDialect::Zsh && tail.starts_with('#') {
+                    variable(self.shell, &tail[1..], false)
+                } else {
+                    None
+                };
+                let Some((kind, n)) = length_target.or_else(|| variable(self.shell, tail, false))
                 else {
                     self.take(Part::ExpansionOperator, 1);
                     return;
@@ -351,6 +394,9 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
                 self.sink
                     .token(Part::ExpansionOperator, self.pos..self.pos + 1);
                 self.take(Part::Dollar(kind), 1);
+                if length_target.is_some() {
+                    self.take(Part::ParameterOp, 1);
+                }
                 self.take(Part::Variable(kind), n);
             }
         }

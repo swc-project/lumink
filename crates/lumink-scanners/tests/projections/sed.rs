@@ -166,6 +166,30 @@ fn a_sed_shebang_can_select_extended_grouping() {
 }
 
 #[test]
+fn wildcards_and_shorthand_classes_are_also_regex_operators() {
+    assert_eq!(
+        captures(Sed, r"/./s/\w[.]\././"),
+        [
+            ("/", "punctuation.delimiter"),
+            (".", "operator"),
+            (".", "character.special"),
+            ("/", "punctuation.delimiter"),
+            ("s", "keyword"),
+            ("/", "punctuation.delimiter"),
+            (r"\w", "operator"),
+            (r"\w", "character.special"),
+            ("[", "punctuation.bracket"),
+            (".", "string.regexp"),
+            ("]", "punctuation.bracket"),
+            (r"\.", "string.escape"),
+            ("/", "punctuation.delimiter"),
+            (".", "string"),
+            ("/", "punctuation.delimiter"),
+        ]
+    );
+}
+
+#[test]
 fn basic_anchors_only_apply_at_branch_boundaries() {
     assert_eq!(
         captures(Sed, r"/^a$b\|^x^$/p"),

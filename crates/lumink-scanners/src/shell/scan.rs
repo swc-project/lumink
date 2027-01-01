@@ -180,7 +180,12 @@ impl<'src, S: Sink<Part>> Scanner<'src, '_, S> {
                 b'&' if self.starts(b"&&") => self.take(Part::And, 2),
                 b'&' if !self.extended() || !self.starts(b"&>") => self.take(Part::Background, 1),
                 b'!' if self.boundary(1) => self.take(Part::Operator, 1),
-                b'(' if self.extended() && self.starts(b"((") => self.arithmetic(false),
+                b'(' if self.extended() && self.starts(b"((") => {
+                    self.sink.open(Part::Statement, gap);
+                    self.arithmetic(false);
+                    self.skip_spaces();
+                    self.close();
+                }
                 b'(' => self.group(Part::Parens, Part::Paren, b')'),
                 b'{' if self.boundary(1) => self.group(Part::Group, Part::GroupBrace, b'}'),
                 b')' => self.take(Part::Paren, 1),
@@ -312,6 +317,13 @@ impl<'src, S: Sink<Part>> Scanner<'src, '_, S> {
     }
 
     fn case_pattern(&mut self, gap: usize) {
+        if S::SCOPES && self.starts(b"*") {
+            let end = 1 + ascii::skip_spaces(&self.rest()[1..]);
+            if self.rest().get(end) == Some(&b')') {
+                self.take(Part::CaseDefault, end + 1);
+                return;
+            }
+        }
         self.sink.open(Part::CasePattern, gap);
         while let Some(c) = self.peek() {
             match c {
@@ -321,7 +333,7 @@ impl<'src, S: Sink<Part>> Scanner<'src, '_, S> {
                 }
                 b'\r' | b'\n' | b';' => break,
                 b' ' | b'\t' => self.skip_spaces(),
-                b'|' => self.take(Part::Pipe, 1),
+                b'|' => self.take(Part::CaseAlternative, 1),
                 b'(' => self.take(Part::Paren, 1),
                 _ => {
                     let start = self.pos;

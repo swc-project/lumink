@@ -5,19 +5,29 @@ use lumink_core::{
 use lumink_scanners::{dotenv::Dotenv, ini::Ini};
 
 #[test]
-fn bare_interpolations_follow_their_enclosing_value() {
+fn bare_interpolations_separate_text_from_variable_names() {
     assert_eq!(
-        captures(Dotenv, "A=${B}${C}\nD=${E}"),
+        captures(Dotenv, "A=前/${B}/$C.txt\nD=$E"),
         [
             ("A", "variable"),
             ("=", "operator"),
-            ("${B}${C}", "constant"),
-            ("${B}", "string.escape"),
-            ("${C}", "string.escape"),
+            ("前/", "string"),
+            ("${B}", "embedded"),
+            ("${B}", "embedded"),
+            ("${", "punctuation.special"),
+            ("B", "variable"),
+            ("}", "punctuation.bracket"),
+            ("}", "punctuation.special"),
+            ("/", "string"),
+            ("$", "operator"),
+            ("$", "punctuation.special"),
+            ("C", "variable"),
+            (".txt", "string"),
             ("D", "variable"),
             ("=", "operator"),
-            ("${E}", "constant"),
-            ("${E}", "string.escape"),
+            ("$", "operator"),
+            ("$", "punctuation.special"),
+            ("E", "variable"),
         ]
     );
 }
@@ -31,8 +41,18 @@ fn adjacent_interpolations_keep_their_own_delimiters() {
             ("KEY", "variable"),
             ("=", "operator"),
             (r#""${A}${B}""#, "string"),
-            ("${A}", "string.escape"),
-            ("${B}", "string.escape")
+            ("${A}", "embedded"),
+            ("${A}", "embedded"),
+            ("${", "punctuation.special"),
+            ("A", "variable"),
+            ("}", "punctuation.bracket"),
+            ("}", "punctuation.special"),
+            ("${B}", "embedded"),
+            ("${B}", "embedded"),
+            ("${", "punctuation.special"),
+            ("B", "variable"),
+            ("}", "punctuation.bracket"),
+            ("}", "punctuation.special"),
         ]
     );
 
@@ -120,7 +140,7 @@ Y=${A}/$B\#x"#;
         .filter(|(_, kind)| *kind == "string.escape")
         .map(|&(s, _)| s)
         .collect();
-    assert_eq!(escapes, [r#"\""#, r"\$", "$USER", "${A}", "$B", r"\#"]);
+    assert_eq!(escapes, [r#"\""#, r"\$", r"\#"]);
     let runs = stacks(Dotenv, src);
     let mut variables = Vec::new();
     let mut comments = Vec::new();
@@ -133,6 +153,30 @@ Y=${A}/$B\#x"#;
     }
     assert_eq!(variables, ["USER", "A", "B"]);
     assert_eq!(comments, ["# end"]);
+}
+
+#[test]
+fn malformed_references_and_escapes_stay_in_their_bare_fragments() {
+    let source = r"K=\$literal${unfinished$OK\🦀tail";
+    super::check_prefixes(Dotenv, source);
+    assert_eq!(
+        captures(Dotenv, source),
+        [
+            ("K", "variable"),
+            ("=", "operator"),
+            (r"\$literal${unfinished", "string"),
+            (r"\$", "string.escape"),
+            ("$", "operator"),
+            ("$", "punctuation.special"),
+            ("OK", "variable"),
+            (r"\🦀tail", "string"),
+            (r"\🦀", "string.escape"),
+        ]
+    );
+    assert_eq!(
+        captures(Dotenv, "K=${unfinished")[2],
+        ("${unfinished", "constant")
+    );
 }
 
 #[test]
@@ -295,4 +339,34 @@ fn modes_and_incomplete_input_are_safe_for_both_projections() {
     }
     check(Dotenv);
     check(Ini);
+}
+
+#[test]
+fn dotenv_multiline_values_preserve_quotes_expansions_and_the_next_key() {
+    let src = "CAPTION=\"été\r\n# $PORT\r\n\\\"fin\\\"\" # shown\nRAW='a\n$NAME'\nNEXT=3";
+    super::check_prefixes(Dotenv, src);
+    let tokens = captures(Dotenv, src);
+    assert!(tokens.contains(&("\"été\r\n# $PORT\r\n\\\"fin\\\"\"", "string")));
+    assert!(tokens.contains(&("'a\n$NAME'", "string")));
+    assert!(tokens.contains(&("# shown", "comment")));
+    assert!(tokens.contains(&("NEXT", "variable")));
+    let runs = stacks(Dotenv, src);
+    let root = "source.dotenv";
+    let value = "property.value.dotenv";
+    let double = "string.quoted.double.dotenv";
+    assert!(runs.contains(&("# ", vec![root, value, double])));
+    assert!(runs.contains(&(
+        "PORT",
+        vec![root, value, double, "variable.interpolation.dotenv"]
+    )));
+    assert!(runs.contains(&("$NAME'", vec![root, value, "string.quoted.single.dotenv"])));
+    assert!(runs.contains(&("NEXT", vec![root, "variable.key.dotenv"])));
+}
+
+#[test]
+fn unclosed_config_values_do_not_hide_subsequent_assignments() {
+    let src = "A=\"missing\nB=\"closed\"\nC=2";
+    assert!(captures(Dotenv, src).contains(&("B", "variable")));
+    assert!(captures(Ini, "A=\"open\nB=tail\"").contains(&("B", "property")));
+    assert!(captures(Dotenv, "A=it's\nB=users'").contains(&("B", "variable")));
 }

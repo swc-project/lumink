@@ -154,6 +154,38 @@ fn function_and_closure_parameter_scopes_end_before_their_bodies() {
 }
 
 #[test]
+fn parameter_and_flag_equals_keep_both_captures_and_their_contextual_scope() {
+    let src = "def show [--size(-s): int = 2] { let x = $size }\nshow --size=3\nshow -s=4";
+    let kinds: Vec<_> = captures(Nushell, src)
+        .into_iter()
+        .filter_map(|(s, kind)| (s == "=").then_some(kind))
+        .collect();
+    let op = "operator";
+    let punct = "punctuation.special";
+    assert_eq!(kinds, [op, punct, op, op, punct, op, punct]);
+
+    let scopes: Vec<_> = local_scopes(src)
+        .into_iter()
+        .filter_map(|(s, stack)| (s == "=").then_some(stack))
+        .collect();
+    let assignment = "keyword.operator.expression.assignment";
+    let flag = vec![
+        "meta.command",
+        "variable.parameter",
+        "punctuation.separator.flag-value",
+    ];
+    assert_eq!(
+        scopes,
+        [
+            vec!["meta.function.parameters", "default.value", assignment],
+            vec!["meta.function.body", assignment],
+            flag.clone(),
+            flag,
+        ]
+    );
+}
+
+#[test]
 fn records_and_lists_use_values_and_nested_pipeline_heads() {
     let source = "let xs = {name: '天', nums: [1, 2, (ls | length)], ok: true} # hi";
     let runs = local_scopes(source);
@@ -243,4 +275,28 @@ fn a_redirected_pipeline_stays_inside_its_module_and_function() {
     )));
     assert!(runs.contains(&("lines", vec![module, body, cmd, "support.function.builtin"])));
     assert!(runs.contains(&("2025-01-02", vec!["constant.numeric"])));
+}
+
+#[test]
+fn spaced_flag_alias_preserves_following_types_and_rest_parameters() {
+    let source = "export def --env tag [--count (-c): int = 2, ...labels: string] -> list<string> { $labels }";
+    let names = captures(Nushell, source);
+    for pair in [
+        ("c", "attribute"),
+        ("int", "type"),
+        ("labels", "variable.parameter"),
+        ("list", "type.enum"),
+    ] {
+        assert!(names.contains(&pair), "{pair:?}");
+    }
+    let tm = local_scopes(source);
+    assert!(tm.contains(&("--env", vec!["storage.modifier"])));
+    assert!(tm.iter().any(|(word, path)| *word == "int"
+        && path.ends_with(&["meta.function.parameters", "entity.name.type"])));
+    assert!(
+        tm.iter()
+            .any(|(word, path)| *word == "list"
+                && path.ends_with(&["meta.list", "entity.name.type"]))
+    );
+    super::check_prefixes(Nushell, source);
 }

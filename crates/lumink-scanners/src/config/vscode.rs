@@ -38,7 +38,7 @@ fn dotenv(part: Part) -> Scopes {
         Part::Key => &["variable.key.dotenv"],
         Part::Equals => &["keyword.operator.assignment.dotenv"],
         Part::Number => &["constant.numeric.dotenv"],
-        Part::Bare | Part::Boolean => &["property.value.dotenv"],
+        Part::Bare | Part::Boolean | Part::InterpolatedValue => &["property.value.dotenv"],
         Part::String(Quote::Single) => &["property.value.dotenv", "string.quoted.single.dotenv"],
         Part::String(Quote::Double) => &["property.value.dotenv", "string.quoted.double.dotenv"],
         Part::Escape => &["constant.character.escape.dotenv"],

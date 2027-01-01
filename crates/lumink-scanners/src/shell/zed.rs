@@ -88,6 +88,7 @@ fn common(part: Part) -> Option<Kind> {
         Part::CaseWord | Part::Regex | Part::ParameterPattern => Kind::Regex,
         Part::Parameter | Part::Substitution(_) => Kind::Embedded,
         Part::Pipe
+        | Part::CaseAlternative
         | Part::Background
         | Part::And
         | Part::Or

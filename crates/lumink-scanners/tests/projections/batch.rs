@@ -230,6 +230,40 @@ fn for_headers_and_bodies_preserve_group_and_loop_scope() {
 }
 
 #[test]
+fn for_set_literals_span_quotes_but_stop_at_expansions() {
+    let src = r#"for %%A in ("%dir% !tag!.txt" "%~1") do echo "%dir%""#;
+    assert_eq!(
+        captures(Batch, src),
+        [
+            (src, "keyword"),
+            ("%%A", "variable"),
+            ("(", "punctuation.bracket"),
+            ("\"", "string"),
+            ("%dir%", "variable"),
+            (" ", "string"),
+            ("!tag!", "variable"),
+            (".txt\" \"", "string"),
+            ("%~1", "variable"),
+            ("\"", "string"),
+            (")", "punctuation.bracket"),
+            ("echo", "function"),
+            ("\"%dir%\"", "string"),
+        ]
+    );
+    let repeat = "meta.block.repeat.batchfile";
+    let group = "meta.group.batchfile";
+    let runs = stacks(Batch, src);
+    assert!(runs.contains(&("tag", vec![ROOT, repeat, group, QUOTE, VARIABLE])));
+    assert!(runs.contains(&(".txt", vec![ROOT, repeat, group, QUOTE])));
+    assert!(runs.contains(&("dir", vec![ROOT, repeat, QUOTE, VARIABLE])));
+    super::check_prefixes(Batch, src);
+
+    let nested = r#"for %%A in ("a)b;%part%" ^(x^) ) do echo %%A"#;
+    assert!(captures(Batch, nested).contains(&("echo", "function")));
+    assert!(stacks(Batch, nested).contains(&("a)b;", vec![ROOT, repeat, group, QUOTE])));
+}
+
+#[test]
 fn conditionals_calls_and_jumps_enclose_their_arguments() {
     let src = "if /i not \"%a%\"==\"x\" (call :report %1) else (goto :EOF)";
     assert_eq!(

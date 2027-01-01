@@ -22,7 +22,7 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
                         branch = self.at;
                     }
                 }
-                b'.' => self.emit(Part::Wildcard, 1),
+                b'.' => self.character_operator(Part::Wildcard, 1),
                 // In BRE these are literals away from a branch boundary.
                 b'^' if self.extended || self.at == branch => self.emit(Part::Anchor, 1),
                 b'$' if self.extended || ends_branch(&self.rest()[1..], delimiter) => {
@@ -48,6 +48,13 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
         );
     }
 
+    fn character_operator(&mut self, role: Part, len: usize) {
+        if !S::SCOPES {
+            self.sink.token(Part::RegexOperator, self.at..self.at + len);
+        }
+        self.emit(role, len);
+    }
+
     fn quoted(&mut self, delimiter: u8) {
         match self.rest().get(1).copied() {
             Some(b) if b == delimiter => self.emit(Part::RegexEscape, 2),
@@ -55,7 +62,7 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
                 self.operator(b, delimiter);
             }
             Some(b'1'..=b'9') => self.emit(Part::Backreference, 2),
-            Some(b'w' | b'W' | b's' | b'S') => self.emit(Part::Shorthand, 2),
+            Some(b'w' | b'W' | b's' | b'S') => self.character_operator(Part::Shorthand, 2),
             Some(b'b' | b'B' | b'<' | b'>' | b'\'' | b'`') => self.emit(Part::Anchor, 2),
             _ => self.escape(Part::RegexEscape, Some(delimiter)),
         }
