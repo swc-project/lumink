@@ -5,6 +5,41 @@ const ROOT: &str = "text.html.basic";
 const BRACKET: &str = "punctuation.bracket.html";
 const BEGIN: &str = "punctuation.definition.tag.begin.html";
 const END: &str = "punctuation.definition.tag.end.html";
+
+#[test]
+fn script_conditionals_distinguish_keys_calls_and_operator_families() {
+    let src = "<script>a <= b ? ok ? {x: obj.inner.run()} : a.b : x === y >>> 1</script>";
+    let tokens = stacks(Html, src);
+    let scopes = |word| {
+        tokens
+            .iter()
+            .filter(|(text, _)| *text == word)
+            .map(|(_, stack)| *stack.last().unwrap())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(scopes("<="), ["keyword.operator.relational.js"]);
+    assert_eq!(scopes("==="), ["keyword.operator.comparison.js"]);
+    assert_eq!(scopes(">>>"), ["keyword.operator.bitwise.shift.js"]);
+    assert_eq!(
+        scopes(":"),
+        [
+            "punctuation.separator.key-value.js",
+            "keyword.operator.ternary.js",
+            "keyword.operator.ternary.js"
+        ]
+    );
+    let path: Vec<_> = tokens
+        .iter()
+        .filter(|(_, stack)| stack.contains(&"meta.function-call.js"))
+        .map(|(text, _)| *text)
+        .collect();
+    assert_eq!(path, ["obj", ".", "inner", ".", "run"]);
+    let zed = captures(Html, src);
+    assert!(zed.contains(&("run", "function.method")));
+    assert!(zed.contains(&(":", "operator")));
+    assert!(zed.contains(&(":", "punctuation.delimiter")));
+    super::check_prefixes(Html, src);
+}
 const NAME: &str = "entity.name.tag.html";
 const KEY: &str = "entity.other.attribute-name.html";
 const EQUAL: &str = "punctuation.separator.key-value.html";
@@ -286,6 +321,7 @@ fn script_template_expressions_keep_nested_boundaries() {
             ROOT,
             "meta.embedded.block.html",
             "source.js",
+            "meta.var.expr.js",
             "string.template.js",
             "meta.template.expression.js",
             "meta.embedded.line.js",
@@ -299,6 +335,7 @@ fn script_template_expressions_keep_nested_boundaries() {
             ROOT,
             "meta.embedded.block.html",
             "source.js",
+            "meta.var.expr.js",
             "string.template.js",
             "meta.template.expression.js",
             "meta.embedded.line.js",
@@ -309,4 +346,85 @@ fn script_template_expressions_keep_nested_boundaries() {
         ]
     )));
     assert!(captures(Html, src).contains(&("name", "variable")));
+}
+
+#[test]
+fn nested_script_groups_resume_after_the_scope_limit() {
+    let src = format!(
+        "<script>const list = {}x{}; ready ? () => {{ run(); }} : other;</script>",
+        "[".repeat(512),
+        "]".repeat(512)
+    );
+    let runs = stacks(Html, &src);
+    let path = |word| &runs.iter().find(|(s, _)| *s == word).unwrap().1;
+    assert!(path("x").len() < 100);
+    assert!(!path("ready").contains(&"meta.var.expr.js"));
+    assert!(path(":").ends_with(&["source.js", "keyword.operator.ternary.js"]));
+}
+
+#[test]
+fn unfinished_bindings_do_not_steal_arrow_blocks() {
+    for script in ["let a = 1, ? x => {", "const a = 0, x => { run(x) };"] {
+        super::check_prefixes(Html, &format!("<script>{script}</script>"));
+    }
+}
+
+#[test]
+fn script_statements_close_scopes_at_their_own_delimiters() {
+    let src = r#"<script>
+import { load as read, write } from "disk"
+const f = (key, i) => { let items = [read(key), 1.5]; return items[i] }
+write(f("名", 0))
+</script>"#;
+    let runs = stacks(Html, src);
+    for (word, suffix) in [
+        (
+            "read",
+            &[
+                "meta.import.js",
+                "meta.block.js",
+                "variable.other.readwrite.alias.js",
+            ][..],
+        ),
+        (
+            "key",
+            &[
+                "meta.arrow.js",
+                "meta.parameters.js",
+                "variable.parameter.js",
+            ],
+        ),
+        (
+            "items",
+            &["meta.definition.variable.js", "variable.other.readwrite.js"],
+        ),
+        (
+            ".",
+            &[
+                "meta.array.literal.js",
+                "constant.numeric.decimal.js",
+                "meta.delimiter.decimal.period.js",
+            ],
+        ),
+        (
+            "[",
+            &["meta.arrow.js", "meta.block.js", "meta.brace.square.js"],
+        ),
+        (
+            "write",
+            &[
+                "source.js",
+                "meta.function-call.js",
+                "entity.name.function.js",
+            ],
+        ),
+    ] {
+        assert!(
+            runs.iter()
+                .any(|(s, stack)| *s == word && stack.ends_with(suffix)),
+            "{word} {runs:?}"
+        );
+    }
+    assert!(captures(Html, src).contains(&("read", "variable")));
+    super::check_prefixes(Html, src);
 }

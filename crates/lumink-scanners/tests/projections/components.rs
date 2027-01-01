@@ -385,6 +385,46 @@ fn snippet_declarations_and_render_calls_have_distinct_roles() {
 }
 
 #[test]
+fn astro_frontmatter_distinguishes_bindings_from_reads_and_keys() {
+    let src = "---\nconst { a: title, alt = fallback, nested: [first] } = Astro.props\nlet x: number = f(title, 1), y = x;\nvar z = obj.const as const;\n---\n<h1>{title}</h1>";
+    let runs = stacks(Astro, src);
+    let binding = |name: &str, scope: &str| {
+        runs.iter().any(|(word, stack)| {
+            *word == name && stack.ends_with(&["meta.definition.variable.ts", scope])
+        })
+    };
+    for name in ["title", "alt", "first"] {
+        assert!(binding(name, "variable.other.constant.ts"), "{name}");
+    }
+    for name in ["x", "y", "z"] {
+        assert!(binding(name, "variable.other.readwrite.ts"), "{name}");
+    }
+    for (name, scope) in [
+        ("a", "variable.object.property.ts"),
+        ("Astro", "variable.other.object.ts"),
+        ("fallback", "variable.other.readwrite.ts"),
+        ("number", "support.type.primitive.ts"),
+        ("title", "variable.other.readwrite.ts"),
+        ("title", "variable.other.readwrite.tsx"),
+        ("const", "variable.other.property.ts"),
+        ("const", "storage.modifier.ts"),
+    ] {
+        assert!(
+            runs.iter().any(|(word, stack)| *word == name
+                && stack.last() == Some(&scope)
+                && !stack.contains(&"meta.definition.variable.ts")),
+            "{name} {scope}"
+        );
+    }
+    assert!(
+        runs.iter()
+            .filter(|(word, _)| *word == ";")
+            .all(|(_, stack)| !stack.contains(&"meta.var.expr.ts"))
+    );
+    super::check_prefixes(Astro, src);
+}
+
+#[test]
 fn astro_frontmatter_is_anchored_and_terminates_on_a_fence_line() {
     let source = "\u{feff}---\r\nconst name = '---'\r\n---\r\n<Layout client:load>{name}</Layout>";
     assert_eq!(
@@ -415,7 +455,21 @@ fn astro_frontmatter_is_anchored_and_terminates_on_a_fence_line() {
             .count(),
         2
     );
-    assert!(runs.contains(&("const", vec![ASTRO, "source.ts", "storage.type.ts"])));
+    assert!(runs.contains(&(
+        "const",
+        vec![ASTRO, "source.ts", "meta.var.expr.ts", "storage.type.ts"]
+    )));
+    assert!(runs.contains(&(
+        "name",
+        vec![
+            ASTRO,
+            "source.ts",
+            "meta.var.expr.ts",
+            "meta.var-single-variable.expr.ts",
+            "meta.definition.variable.ts",
+            "variable.other.constant.ts",
+        ]
+    )));
     assert!(runs.contains(&(
         "name",
         vec![
@@ -630,6 +684,51 @@ fn booleans_keep_the_embedded_language_suffix() {
 }
 
 #[test]
+fn svelte_language_starts_after_the_tag_name() {
+    let source = r#"<script context="module" lang='ts'>read()</script><style lang="scss"></style>"#;
+    let runs = stacks(Svelte, source);
+    let ts = "meta.lang.ts.svelte";
+    assert!(runs.iter().any(|(word, scopes)| {
+        *word == "context"
+            && scopes.starts_with(&[SVELTE, "meta.script.svelte", ts, "meta.tag.start.svelte"])
+    }));
+    assert!(
+        runs.iter()
+            .filter(|(word, _)| *word == "script")
+            .all(|(_, scopes)| !scopes.contains(&ts))
+    );
+    assert!(
+        runs.iter()
+            .any(|(word, scopes)| *word == "scss" && scopes.contains(&"meta.lang.scss.svelte"))
+    );
+    let unrelated = r#"<script data-lang='ts' title="lang='ts'"></script>"#;
+    assert!(
+        !stacks(Svelte, unrelated)
+            .iter()
+            .any(|(_, scopes)| scopes.contains(&ts))
+    );
+    super::check_prefixes(Svelte, source);
+}
+
+#[test]
+fn svelte_marks_runes_and_stores_without_splitting_properties_or_strings() {
+    let source =
+        r#"<script>$derived.by(() => $store); obj.$fn(); "$state"; $$props</script>{$count}"#;
+    let prefix = "punctuation.definition.variable.svelte";
+    let runs = stacks(Svelte, source);
+    let marked: Vec<_> = runs
+        .iter()
+        .filter(|(_, scopes)| scopes.ends_with(&[prefix]))
+        .map(|(word, _)| *word)
+        .collect();
+    assert_eq!(marked, ["$", "$", "$$", "$"]);
+    assert!(runs.iter().any(|(word, scopes)| *word == "derived"
+        && scopes.ends_with(&["meta.function-call.js", "variable.other.object.js"])));
+    assert!(captures(Svelte, source).contains(&("$store", "variable")));
+    super::check_prefixes(Svelte, source);
+}
+
+#[test]
 fn scripts_and_styles_delegate_to_the_shared_embedded_scanners() {
     let runs = stacks(
         Svelte,
@@ -643,6 +742,9 @@ fn scripts_and_styles_delegate_to_the_shared_embedded_scanners() {
             "meta.lang.ts.svelte",
             "meta.embedded.block.svelte",
             "source.ts",
+            "meta.var.expr.ts",
+            "meta.var-single-variable.expr.ts",
+            "meta.definition.variable.ts",
             "variable.other.readwrite.ts"
         ]
     )));
@@ -696,4 +798,18 @@ fn attribute_attachments_and_template_substitutions_are_not_plain_interpolations
             "variable.other.readwrite.tsx"
         ]
     )));
+}
+
+#[test]
+fn astro_map_parameters_end_before_embedded_markup() {
+    let src = "<ol>{rows.map((row) => <li>{row.id}</li>)}</ol>";
+    let tm = stacks(Astro, src);
+    assert!(tm.iter().any(|(word, scopes)| *word == "row"
+        && scopes.ends_with(&["meta.parameters.tsx", "variable.parameter.tsx"])));
+    assert!(
+        tm.iter().any(
+            |(word, scopes)| *word == "row" && scopes.ends_with(&["variable.other.object.tsx"])
+        )
+    );
+    super::check_prefixes(Astro, src);
 }

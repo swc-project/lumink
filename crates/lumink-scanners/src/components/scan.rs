@@ -2,7 +2,7 @@ use std::ops::Range;
 
 use memchr::{memchr, memchr2};
 
-use super::{Component, Part, Token, directives};
+use super::{Component, Part, Token, directives, script};
 use crate::{
     ascii, code, html,
     markup::{self, Place},
@@ -342,7 +342,19 @@ impl<'s, S: Sink<Part<'s>>> markup::Visitor<'s> for Template<'s, '_, S> {
             return;
         }
         self.sink.token(Part::Body(tag, lang), range.clone());
-        markup::element_body(self.source, tag, lang, range, self.sink, Part::Markup);
+        if S::SCOPES && self.lang == Component::Svelte && tag == "script" {
+            let mut script = script::Script::new(self.source, self.sink);
+            markup::element_body(
+                self.source,
+                tag,
+                lang,
+                range,
+                &mut script,
+                std::convert::identity,
+            );
+        } else {
+            markup::element_body(self.source, tag, lang, range, self.sink, Part::Markup);
+        }
     }
 
     fn inject(&mut self, at: usize, place: Place<'s>) -> Option<usize> {
@@ -369,6 +381,17 @@ impl<'s, S: Sink<Part<'s>>> markup::Visitor<'s> for Template<'s, '_, S> {
             }
         }
         match place {
+            Place::Tag {
+                name: tag @ ("script" | "style"),
+                closing: false,
+            } if S::SCOPES && self.lang == Component::Svelte => {
+                let end = at + tag.len();
+                let language = script::language(&source[end..])?;
+                self.name(at..end);
+                self.sink.close(end);
+                self.sink.open(Part::SectionAttributes(tag, language), end);
+                return Some(end);
+            }
             Place::Tag { .. } => return None,
             // Braces in ordinary Astro quotes are literal.
             Place::Value { quote: Some(_), .. } if self.lang == Component::Astro => return None,
@@ -436,7 +459,7 @@ impl<'s, S: Sink<Part<'s>>> Template<'s, '_, S> {
             line = end;
         }
         self.sink.token(Part::Frontmatter, first..line);
-        markup::ts_expression(self.source, first..line, self.sink, Part::Markup);
+        markup::ts_statements(self.source, first..line, self.sink, Part::Markup);
         if line < bytes.len() {
             self.sink.token(Part::Fence, line..line + 3);
             line += 3;
@@ -492,6 +515,7 @@ fn raw_end(source: &str, mut at: usize, tag: &str) -> usize {
 pub(super) fn expression<'s>(source: &'s str, range: Range<usize>, sink: &mut impl Sink<Part<'s>>) {
     if !range.is_empty() {
         sink.token(Part::Expression, range.clone());
-        markup::ts_expression(source, range, sink, Part::Markup);
+        let mut script = script::Script::new(source, sink);
+        markup::ts_expression(source, range, &mut script, std::convert::identity);
     }
 }

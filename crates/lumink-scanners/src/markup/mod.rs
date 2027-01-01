@@ -17,6 +17,26 @@ pub(crate) use expression::{
 };
 use std::ops::Range;
 
+#[cfg(feature = "components")]
+pub(crate) fn ts_statements<'s, P>(
+    source: &'s str,
+    range: Range<usize>,
+    sink: &mut impl Sink<P>,
+    wrap: impl Fn(Fragment<'s>) -> P,
+) {
+    expression::statements(expression::Syntax::Ts, source, range, sink, wrap);
+}
+
+#[cfg(feature = "percent")]
+pub(crate) fn js_statements<'s, P>(
+    source: &'s str,
+    range: Range<usize>,
+    sink: &mut impl Sink<P>,
+    wrap: impl Fn(Fragment<'s>) -> P,
+) {
+    expression::statements(expression::Syntax::Js, source, range, sink, wrap);
+}
+
 crate::captures! {
     Declaration => "keyword.declaration",
     PropertyBinding => "property-binding",
@@ -154,6 +174,7 @@ enum Role<'s> {
     Html(html::Token<'s>),
     Sheet(stylesheet::CssFragment<'s>),
     Code(expression::Token),
+    ScriptScopes(Scopes),
     Body(Body),
 }
 
@@ -184,7 +205,7 @@ impl<'s> Fragment<'s> {
             Role::Html(h) => h.zed(),
             Role::Sheet(c) => c.zed().map(Into::into),
             Role::Code(t) => t.zed(),
-            Role::Body(_) => None,
+            Role::Body(_) | Role::ScriptScopes(_) => None,
         }
     }
     pub(crate) fn vscode(self) -> Scopes {
@@ -192,6 +213,7 @@ impl<'s> Fragment<'s> {
             Role::Html(h) => h.vscode(),
             Role::Sheet(c) => c.vscode(),
             Role::Code(t) => t.scopes(),
+            Role::ScriptScopes(scopes) => scopes,
             Role::Body(b) => b.scopes(),
         }
     }
@@ -391,6 +413,9 @@ fn emit_body<'s, P>(
     let end = range.end;
     match body {
         Body::Style(lang) => stylesheet(lang, source, range, sink, wrap),
+        Body::Script(
+            syntax @ (expression::Syntax::Js | expression::Syntax::Ts | expression::Syntax::Tsx),
+        ) => expression::statements(syntax, source, range, sink, wrap),
         Body::Script(syntax) => expression::scan(syntax, source, range, sink, wrap),
     }
     sink.close(end);

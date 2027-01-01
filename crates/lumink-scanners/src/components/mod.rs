@@ -3,6 +3,7 @@
 
 mod directives;
 mod scan;
+mod script;
 mod vscode;
 
 use crate::{
@@ -51,6 +52,8 @@ enum Part<'s> {
     Markup(Fragment<'s>),
     Text,
     Body(&'s str, Option<&'s str>),
+    SectionAttributes(&'s str, &'s str),
+    Dollar,
     TagName,
     ComponentType,
     ComponentName,

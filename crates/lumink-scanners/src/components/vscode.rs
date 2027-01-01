@@ -49,6 +49,8 @@ pub(super) fn vscode(lang: Component, part: Part<'_>) -> Scopes {
         Html(token) => html(lang, token),
         Text => &["text.svelte"],
         Body(tag, language) => body(lang, tag, language),
+        SectionAttributes(tag, language) => section(tag, Some(language), true),
+        Dollar => &["punctuation.definition.variable.svelte"],
         TagName | ComponentType | Property => &[],
         ComponentName => pair!(lang, "support.class.component"),
         ComponentDot if lang == Component::Astro => &[],
@@ -169,38 +171,49 @@ fn html(lang: Component, token: Token<'_>) -> Scopes {
 }
 
 fn body(lang: Component, tag: &str, language: Option<&str>) -> Scopes {
+    if lang == Component::Svelte {
+        return section(tag, language, false);
+    }
     if tag.eq_ignore_ascii_case("style") {
-        match (lang, language) {
-            (Component::Svelte, Some("scss")) => &[
-                "meta.style.svelte",
-                "meta.lang.scss.svelte",
-                "meta.embedded.block.svelte",
-            ],
-            (Component::Svelte, Some("less")) => &[
-                "meta.style.svelte",
-                "meta.lang.less.svelte",
-                "meta.embedded.block.svelte",
-            ],
-            (Component::Svelte, _) => &["meta.style.svelte", "meta.embedded.block.svelte"],
-            (Component::Astro, _) => &[
-                "meta.scope.tag.style.astro",
-                "meta.style.astro",
-                "meta.embedded.block.astro",
-            ],
+        &[
+            "meta.scope.tag.style.astro",
+            "meta.style.astro",
+            "meta.embedded.block.astro",
+        ]
+    } else {
+        &[
+            "meta.scope.tag.script.astro",
+            "meta.script.astro",
+            "meta.embedded.block.astro",
+        ]
+    }
+}
+
+fn section(tag: &str, language: Option<&str>, header: bool) -> Scopes {
+    macro_rules! layers {
+        ($tag:literal $(, $lang:literal)?) => {
+            if header {
+                &[$tag, $($lang,)? "meta.tag.start.svelte"]
+            } else {
+                &[$tag, $($lang,)? "meta.embedded.block.svelte"]
+            }
+        };
+    }
+    let language = language.map(|lang| lang.strip_prefix("text/").unwrap_or(lang));
+    if tag.eq_ignore_ascii_case("style") {
+        match language {
+            Some("scss") => layers!("meta.style.svelte", "meta.lang.scss.svelte"),
+            Some("less") => layers!("meta.style.svelte", "meta.lang.less.svelte"),
+            Some("css") => layers!("meta.style.svelte", "meta.lang.css.svelte"),
+            _ => layers!("meta.style.svelte"),
         }
     } else {
-        match (lang, language) {
-            (Component::Svelte, Some("ts")) => &[
-                "meta.script.svelte",
-                "meta.lang.ts.svelte",
-                "meta.embedded.block.svelte",
-            ],
-            (Component::Svelte, _) => &["meta.script.svelte", "meta.embedded.block.svelte"],
-            (Component::Astro, _) => &[
-                "meta.scope.tag.script.astro",
-                "meta.script.astro",
-                "meta.embedded.block.astro",
-            ],
+        match language {
+            Some("ts") => layers!("meta.script.svelte", "meta.lang.ts.svelte"),
+            Some("typescript") => layers!("meta.script.svelte", "meta.lang.typescript.svelte"),
+            Some("js") => layers!("meta.script.svelte", "meta.lang.js.svelte"),
+            Some("javascript") => layers!("meta.script.svelte", "meta.lang.javascript.svelte"),
+            _ => layers!("meta.script.svelte"),
         }
     }
 }

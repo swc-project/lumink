@@ -422,3 +422,105 @@ fn deep_objects_resume_at_the_outer_member() {
         "variable.other.readwrite.ts",
     ]));
 }
+
+#[test]
+fn embedded_typescript_keeps_declarations_and_call_sites_distinct() {
+    let source = r#"<script setup lang="ts">
+interface Reading { value: number; label: string }
+function convert(value: number) { return value + 1 }
+const point: Reading = { value: convert(2), label: fmt`x` }
+const props = defineProps<Reading>()
+const data = load<{ values: string[]; max?: number }>()
+const ok = a < b && c > d
+</script>"#;
+    let zed = captures(Vue, source);
+    for item in [
+        ("value", "property"),
+        ("value", "variable.parameter"),
+        ("fmt", "function"),
+        ("defineProps", "function"),
+        ("<", "operator"),
+    ] {
+        assert!(zed.contains(&item), "{item:?}");
+    }
+    let tokens = stacks(Vue, source);
+    for (name, suffix) in [
+        (
+            "Reading",
+            &["meta.interface.ts", "entity.name.type.interface.ts"][..],
+        ),
+        (
+            "value",
+            &[
+                "meta.field.declaration.ts",
+                "meta.definition.property.ts",
+                "variable.object.property.ts",
+            ],
+        ),
+        (
+            "convert",
+            &[
+                "meta.function.ts",
+                "meta.definition.function.ts",
+                "entity.name.function.ts",
+            ],
+        ),
+        (
+            "convert",
+            &["meta.function-call.ts", "entity.name.function.ts"],
+        ),
+        ("value", &["meta.parameters.ts", "variable.parameter.ts"]),
+        (
+            "Reading",
+            &["meta.type.annotation.ts", "entity.name.type.ts"],
+        ),
+        (
+            "Reading",
+            &["meta.type.parameters.ts", "entity.name.type.ts"],
+        ),
+        (
+            "max",
+            &[
+                "meta.object.type.ts",
+                "meta.field.declaration.ts",
+                "meta.definition.property.ts",
+                "variable.object.property.ts",
+            ],
+        ),
+        (
+            "?",
+            &["meta.field.declaration.ts", "keyword.operator.optional.ts"],
+        ),
+        ("fmt", &["entity.name.function.tagged-template.ts"]),
+        (
+            "value",
+            &["meta.object.member.ts", "meta.object-literal.key.ts"],
+        ),
+        (
+            "ok",
+            &["meta.definition.variable.ts", "variable.other.constant.ts"],
+        ),
+    ] {
+        assert!(
+            tokens
+                .iter()
+                .any(|(word, stack)| *word == name && stack.ends_with(suffix)),
+            "{name} {suffix:?}"
+        );
+    }
+    super::check_prefixes(Vue, source);
+}
+
+#[test]
+fn arrow_bodies_do_not_overlap_the_space_owned_by_the_outer_arrow() {
+    let source = r#"<script lang="ts">const pair = x => y => [x, y]</script>"#;
+    let tm = stacks(Vue, source);
+    for arg in ["x", "y"] {
+        assert!(tm.iter().any(|(word, scopes)| *word == arg
+            && scopes.ends_with(&["meta.arrow.ts", "variable.parameter.ts"])));
+    }
+    assert!(tm.iter().any(|(word, scopes)| *word == "["
+        && scopes.ends_with(&["meta.array.literal.ts", "meta.brace.square.ts"])));
+    super::check_prefixes(Vue, source);
+    super::check_prefixes(Wxml, "<wxs>const fn = x => (y) => [y]</wxs>");
+}

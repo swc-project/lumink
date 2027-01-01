@@ -10,7 +10,14 @@ use crate::{
 use std::ops::Range;
 use swc_next_simd::memchr::AsciiByteSet;
 
+mod declarations;
 mod objects;
+mod signature;
+pub(super) use declarations::statements;
+
+fn scope(names: Scopes) -> Fragment<'static> {
+    Fragment(Role::ScriptScopes(names))
+}
 
 #[derive(Clone, Copy, Eq, PartialEq)]
 pub(super) enum Syntax {
@@ -43,7 +50,7 @@ macro_rules! roles {
             pub(super) fn scopes(self)->Scopes {
                 macro_rules! project {
                     ($suffix:literal) => {{
-                        if matches!(self.1, Lexeme::Call | Lexeme::Method) {
+                        if matches!(self.1, Lexeme::Call | Lexeme::Method | Lexeme::GenericCall) {
                             &[concat!("meta.function-call", $suffix), concat!("entity.name.function", $suffix)]
                         } else {
                             match self.1 {$(Lexeme::$part=> &[concat!($scope, $suffix)],)+}
@@ -72,6 +79,21 @@ roles! {
     Length=>Property,"support.variable.property";
     Call=>Function,"entity.name.function";
     Method=>Method,"entity.name.function";
+    Tagged=>Function,"entity.name.function.tagged-template";
+    GenericCall=>Function,"entity.name.function";
+    TypeArgument=>Type,"entity.name.type";
+    OptionalField=>Operator,"keyword.operator.optional";
+    TypeOpen=>Bracket,"punctuation.definition.typeparameters.begin";
+    TypeClose=>Bracket,"punctuation.definition.typeparameters.end";
+    InterfaceName=>Type,"entity.name.type.interface";
+    Field=>Property,"variable.object.property";
+    FunctionName=>Function,"entity.name.function";
+    FunctionHead=>Keyword,"storage.type.function";
+    AnonymousFunction=>Keyword,"storage.type.function";
+    InterfaceHead=>Keyword,"storage.type.interface";
+    Parameter=>Parameter,"variable.parameter";
+    CallPath=>Method,"meta.function-call";
+    Callee=>Method,"entity.name.function";
     ClassName=>Type,"entity.name.type.class";
     This=>SpecialVariable,"variable.language.this";
     True=>Boolean,"constant.language.boolean.true";
@@ -130,6 +152,7 @@ roles! {
     QuoteEnd=>String,"punctuation.definition.string.end";
     Escape=>Escape,"constant.character.escape";
     Numeric=>Number,"constant.numeric.decimal";
+    DecimalPoint=>Number,"meta.delimiter.decimal.period";
     Hex=>Number,"constant.numeric.hex";
     Regexp=>Regex,"string.regexp";
     Line=>Comment,"comment.line.double-slash";
@@ -358,7 +381,7 @@ impl Slashes {
         {
             (Lexeme::Regexp, end, Position::Value)
         } else {
-            let (kind, len) = punct(&b[at..]);
+            let (kind, len) = operator(&b[at..]);
             (kind, at + len, Position::Operand)
         };
         self.start = end;
@@ -458,10 +481,12 @@ fn matching(
     b.len()
 }
 
+#[inline]
 fn name(word: &str, after: u8, property: bool, typed: bool) -> Lexeme {
     use Lexeme::*;
     if property {
         return match (word, after) {
+            (_, b'`') => Tagged,
             (_, b'(') => Method,
             ("length", _) => Length,
             _ => Member,
@@ -493,6 +518,7 @@ fn name(word: &str, after: u8, property: bool, typed: bool) -> Lexeme {
         "string" | "number" | "boolean" | "never" | "any" | "unknown" | "bigint" if typed => {
             TypeName
         }
+        _ if after == b'`' => Tagged,
         _ if after == b'(' => Call,
         _ if after == b'.' => Object,
         _ if word.as_bytes()[0].is_ascii_uppercase() => ClassName,
@@ -500,7 +526,7 @@ fn name(word: &str, after: u8, property: bool, typed: bool) -> Lexeme {
     }
 }
 
-fn punct(b: &[u8]) -> (Lexeme, usize) {
+fn operator(b: &[u8]) -> (Lexeme, usize) {
     use Lexeme::*;
     match b {
         [b'.', b'.', b'.', ..] => (Spread, 3),
@@ -523,12 +549,6 @@ fn punct(b: &[u8]) -> (Lexeme, usize) {
         [b'*', b'*', ..] => (Arithmetic, 2),
         _ => (
             match b[0] {
-                b'(' | b')' => Round,
-                b'[' | b']' => Square,
-                b'{' | b'}' => Curly,
-                b',' => Comma,
-                b';' => Semi,
-                b':' => Colon,
                 b'.' => Dot,
                 b'?' => Question,
                 b'=' => Assign,
@@ -552,6 +572,28 @@ pub(super) fn scan<'s, P>(
     emit::<false, _, _>(syntax, source, r, sink, &wrap, 0);
 }
 
+// Probe only at the head of a dotted path. Trying again at each member
+// would repeatedly scan the same suffix on long non-call expressions.
+fn call_end(src: &str, mut at: usize) -> Option<usize> {
+    let b = src.as_bytes();
+    loop {
+        at += match &b[at..] {
+            [b'.', ..] => 1,
+            [b'?', b'.', ..] => 2,
+            _ => return None,
+        };
+        at += ascii::skip_spaces(&b[at..]);
+        let end = code::ident_end(src, at, b"$");
+        if end == at {
+            return None;
+        }
+        at = end + ascii::skip_spaces(&b[end..]);
+        if b.get(at) == Some(&b'(') {
+            return Some(end);
+        }
+    }
+}
+
 #[derive(Default)]
 struct Conditionals {
     depth: usize,
@@ -560,6 +602,7 @@ struct Conditionals {
 }
 
 impl Conditionals {
+    #[inline]
     fn punctuation(&mut self, ch: u8, kind: Lexeme) -> Lexeme {
         use Lexeme::*;
         match kind {
@@ -601,6 +644,10 @@ fn emit<'s, const OBJECTS: bool, P, S: Sink<P>>(
     let mut at = r.start;
     let mut position = Position::Operand;
     let mut objects = objects::Objects::default();
+    let mut target_end = 0;
+    // Untyped function heads project to the same Zed captures as calls.
+    let signatures = OBJECTS && (S::SCOPES || matches!(syntax, Syntax::Ts | Syntax::Tsx));
+    let mut signature = signature::Signature::default();
     let mut conditionals = Conditionals::default();
     let mut slashes = Slashes::new(r.start);
     let role = |kind| wrap(Fragment(Role::Code(Token(syntax, kind))));
@@ -611,7 +658,7 @@ fn emit<'s, const OBJECTS: bool, P, S: Sink<P>>(
             at += 1;
             continue;
         }
-        let head = OBJECTS && objects.member(conditionals.depth, b, at, sink, &role);
+        let member = OBJECTS && objects.member(conditionals.depth, b, at, sink, &role);
         let part = match ch {
             b'/' => {
                 let (kind, end) = slashes.scan(src, at);
@@ -629,7 +676,7 @@ fn emit<'s, const OBJECTS: bool, P, S: Sink<P>>(
                     continue;
                 }
                 at = quote_end(src, start, level);
-                if S::SCOPES && head {
+                if S::SCOPES && member {
                     objects::key(b, start, at, sink, &role);
                 }
                 let tail = &b[at..];
@@ -673,7 +720,7 @@ fn emit<'s, const OBJECTS: bool, P, S: Sink<P>>(
                 if b.get(at) == Some(&b'n') {
                     at += 1;
                 }
-                if S::SCOPES && head {
+                if S::SCOPES && member {
                     objects::key(b, start, at, sink, &role);
                 }
                 if b[start..at].starts_with(b"0x") || b[start..at].starts_with(b"0X") {
@@ -688,7 +735,7 @@ fn emit<'s, const OBJECTS: bool, P, S: Sink<P>>(
                     at = ascii::next_char(src, start);
                     continue;
                 }
-                if head && objects::key(b, start, at, sink, &role) {
+                if member && objects::key(b, start, at, sink, &role) {
                     position = Position::Value;
                     continue;
                 }
@@ -697,24 +744,81 @@ fn emit<'s, const OBJECTS: bool, P, S: Sink<P>>(
                 let tail = &b[at..];
                 let skip = ascii::skip_spaces(tail);
                 let after = tail.get(skip).copied().unwrap_or_default();
-                name(
+                let kind = name(
                     word,
                     after,
                     property,
                     matches!(syntax, Syntax::Ts | Syntax::Tsx),
-                )
+                );
+                let kind = if !signatures {
+                    kind
+                } else if matches!(kind, Function | Interface) {
+                    signature.declaration(src, at, kind)
+                } else if after == b'<'
+                    && skip == 0
+                    && syntax == Syntax::Ts
+                    && matches!(kind, Name | ClassName | Member)
+                {
+                    signature.generic(src, at, kind)
+                } else {
+                    signature.name(kind, start, at + skip, after, conditionals.depth)
+                };
+                if S::SCOPES
+                    && syntax != Syntax::Json
+                    && !property
+                    && matches!(after, b'.' | b'?')
+                    && matches!(kind, Object | This | Name | ClassName)
+                    && let Some(end) = call_end(src, at + skip)
+                {
+                    target_end = end;
+                    sink.token(role(CallPath), start..end);
+                }
+                if S::SCOPES && at == target_end && matches!(kind, Method) {
+                    Callee
+                } else {
+                    kind
+                }
             }
             _ => {
-                let (kind, len) = punct(&b[start..]);
+                let (kind, len) = match ch {
+                    b'(' | b')' => (Round, 1),
+                    b'[' | b']' => (Square, 1),
+                    b'{' | b'}' => (Curly, 1),
+                    b',' => (Comma, 1),
+                    b';' => (Semi, 1),
+                    b':' => (Colon, 1),
+                    _ => operator(&b[start..]),
+                };
                 at += len;
-                let kind = conditionals.punctuation(ch, kind);
+                let kind = if signatures
+                    && ch == b'?'
+                    && signature.in_list(conditionals.depth)
+                    && b.get(at + ascii::skip_spaces(&b[at..])) == Some(&b':')
+                {
+                    OptionalField
+                } else {
+                    conditionals.punctuation(ch, kind)
+                };
                 if OBJECTS && ch == b'{' && position == Position::Operand {
                     objects.open(conditionals.depth, start, sink, &role);
                 }
-                kind
+                if signatures {
+                    signature.mark(start, ch, kind, conditionals.depth)
+                } else {
+                    kind
+                }
             }
         };
         sink.token(role(part), start..at);
+        if S::SCOPES
+            && matches!(part, Numeric)
+            && syntax != Syntax::Json
+            && at > start + 1
+            && let Some(index) = memchr::memchr(b'.', &b[start..at])
+        {
+            let dot = start + index;
+            sink.token(role(DecimalPoint), dot..dot + 1);
+        }
         if OBJECTS && matches!(ch, b')' | b']' | b'}') {
             objects.closer(conditionals.depth, b, at, sink);
         }
@@ -732,6 +836,18 @@ fn emit<'s, const OBJECTS: bool, P, S: Sink<P>>(
 }
 
 impl Fragment<'_> {
+    #[cfg(feature = "components")]
+    pub(crate) fn is_reference(self) -> bool {
+        use Lexeme::*;
+        matches!(
+            self.0,
+            Role::Code(Token(
+                Syntax::Ts | Syntax::Js,
+                Name | Object | Call | CallPath
+            ))
+        )
+    }
+
     pub(crate) fn is_substitution_end(self) -> bool {
         matches!(self.0, Role::Code(Token(_, Lexeme::SubstituteEnd)))
     }

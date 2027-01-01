@@ -44,7 +44,7 @@ enum Part<'s> {
     End,
 }
 
-fn scan<'s>(lang: PercentTemplate, source: &'s str, sink: &mut impl Sink<Part<'s>>) {
+fn scan<'s, S: Sink<Part<'s>>>(lang: PercentTemplate, source: &'s str, sink: &mut S) {
     let bytes = source.as_bytes();
     markup::scan(source, sink, Part::Markup, b"<", |at, _, sink| {
         let rest = bytes[at..].strip_prefix(b"<%")?;
@@ -63,17 +63,26 @@ fn scan<'s>(lang: PercentTemplate, source: &'s str, sink: &mut impl Sink<Part<'s
             sink.token(Part::CommentBegin, at..start);
             sink.token(Part::CommentEnd, close..end);
         } else {
-            let layout = if close == end || memchr2(b'\r', b'\n', &bytes[start..close]).is_some() {
+            let layout = if S::SCOPES
+                && (close == end || memchr2(b'\r', b'\n', &bytes[start..close]).is_some())
+            {
                 Layout::Block
             } else {
                 Layout::Line
             };
-            sink.token(Part::Code(layout), at..end);
+            if S::SCOPES {
+                sink.token(Part::Code(layout), at..end);
+            }
             sink.token(Part::Begin(layout), at..start);
-            sink.token(Part::Body(layout), start..close);
+            if S::SCOPES {
+                sink.token(Part::Body(layout), start..close);
+            }
             match lang {
                 Erb => ruby_expr::scan(source, start..close, sink, Part::Ruby),
-                Ejs => markup::expression(source, start..close, sink, Part::Markup),
+                Ejs if matches!(rest.first(), Some(b'=' | b'-')) => {
+                    markup::expression(source, start..close, sink, Part::Markup)
+                }
+                Ejs => markup::js_statements(source, start..close, sink, Part::Markup),
             }
             sink.token(Part::End, close..end);
         }
