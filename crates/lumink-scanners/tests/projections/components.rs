@@ -7,6 +7,89 @@ const SVELTE: &str = "source.svelte";
 const ASTRO: &str = "source.astro";
 
 #[test]
+fn malformed_character_class_does_not_hold_the_template_open() {
+    let svelte = "{x => /[abc}<img>\n{y => /ok/.test(y)}<b>yes</b>";
+    let vue = "<template>{{x => /[abc}}<img>\n{{y => /ok/.test(y)}}<b>yes</b></template>";
+    for tokens in [
+        captures(Svelte, svelte),
+        captures(Astro, svelte),
+        captures(lumink_scanners::vue::Vue, vue),
+    ] {
+        assert!(tokens.contains(&("img", "tag")));
+        assert!(tokens.contains(&("/ok/", "string.regex")));
+        assert!(tokens.contains(&("b", "tag")));
+    }
+    let same_line = "{x => /[abc}<img>".repeat(512);
+    let runs = stacks(Svelte, &same_line);
+    assert_eq!(
+        runs.iter()
+            .filter(|(text, stack)| *text == "img" && stack.ends_with(&["entity.name.tag.svelte"]))
+            .count(),
+        512
+    );
+    super::check_prefixes(Svelte, svelte);
+    super::check_prefixes(lumink_scanners::vue::Vue, vue);
+}
+
+#[test]
+fn unfinished_regex_releases_the_binding_and_the_next_line() {
+    let src = "{xs.some(x => /oops)}<img>\r\n{y => /ok/.test(y)}<b>yes</b>";
+    let zed = captures(Svelte, src);
+    assert!(zed.contains(&("/", "operator")));
+    assert!(zed.contains(&("img", "tag")));
+    assert!(zed.contains(&("/ok/", "string.regex")));
+    assert!(zed.contains(&("b", "tag")));
+    let vs = stacks(Svelte, src);
+    assert!(
+        vs.iter()
+            .any(|(text, stack)| *text == "img" && stack.ends_with(&["entity.name.tag.svelte"]))
+    );
+    assert!(
+        vs.iter()
+            .any(|(text, stack)| *text == "/ok/" && stack.ends_with(&["string.regexp.ts"]))
+    );
+    super::check_prefixes(Svelte, src);
+}
+
+#[test]
+fn arrow_regex_does_not_consume_the_following_html() {
+    fn check(
+        lang: impl lumink_core::Language<Error = lumink_core::InvalidOutput> + Copy,
+        source: &str,
+        tag: &str,
+    ) {
+        let zed = captures(lang, source);
+        assert!(zed.contains(&(r"/\{/", "string.regex")));
+        assert_eq!(
+            zed.iter().filter(|&&token| token == ("b", "tag")).count(),
+            2
+        );
+        assert!(!zed.iter().any(|&(word, _)| word == "OK"));
+        let vs = stacks(lang, source);
+        assert_eq!(
+            vs.iter()
+                .filter(|(word, scopes)| *word == "b" && scopes.last() == Some(&tag))
+                .count(),
+            2
+        );
+        super::check_prefixes(lang, source);
+    }
+    let binding = r"{xs.some(x => /\{/.test(x))}<b>OK</b>";
+    check(Svelte, binding, "entity.name.tag.svelte");
+    check(Astro, binding, "entity.name.tag.astro");
+    check(
+        lumink_scanners::vue::Vue,
+        r"<template>{{ xs.filter(x => /\{/.test(x)).length }}<b>OK</b></template>",
+        "entity.name.tag.html",
+    );
+    check(
+        lumink_scanners::angular_html::AngularHtml,
+        r"{{ items.filter(x => /\{/.test(x)).length }}<b>OK</b>",
+        "entity.name.tag.html",
+    );
+}
+
+#[test]
 fn component_and_property_captures_preserve_their_overlapping_ranges() {
     assert_eq!(
         captures(Svelte, "<User.Card title='ok' {mode} />"),

@@ -8,6 +8,7 @@ use crate::{
     projection::{Scopes, Sink},
 };
 use std::ops::Range;
+use swc_next_simd::memchr::AsciiByteSet;
 
 #[derive(Clone, Copy, Eq, PartialEq)]
 pub(super) enum Syntax {
@@ -193,29 +194,152 @@ fn comment(bytes: &[u8], at: usize) -> Option<usize> {
     }
 }
 
-fn pattern_end(bytes: &[u8], start: usize) -> usize {
-    let mut at = start + 1;
-    let mut class = false;
-    while let Some(&ch) = bytes.get(at) {
-        match ch {
-            b'\n' | b'\r' => break,
-            b'\\' => at += (bytes.len() - at).min(2),
-            b'/' if !class => {
-                at += 1;
-                while bytes.get(at).is_some_and(u8::is_ascii_alphabetic) {
-                    at += 1;
-                }
-                return at;
-            }
-            _ => {
-                if matches!(ch, b'[' | b']') {
-                    class = ch == b'[';
-                }
-                at += 1;
-            }
+// Only inspect the token to the left of an actual slash. Each such lookup
+// stops at the previous slash token, even across long runs of comments.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Position {
+    Operand,
+    Property,
+    Value,
+}
+
+struct Slashes {
+    start: usize,
+    position: Position,
+    retry_at: usize,
+}
+
+impl Slashes {
+    fn new(start: usize) -> Self {
+        Self {
+            start,
+            position: Position::Operand,
+            retry_at: start,
         }
     }
-    at
+
+    fn pattern_end(&mut self, bytes: &[u8], start: usize) -> Option<usize> {
+        if start < self.retry_at {
+            return None;
+        }
+        let mut at = start + 1;
+        let mut class = false;
+        while let Some(&ch) = bytes.get(at) {
+            match ch {
+                b'\n' | b'\r' => break,
+                b'\\' if matches!(bytes.get(at + 1), Some(b'\r' | b'\n')) => break,
+                b'\\' => at += (bytes.len() - at).min(2),
+                b'/' if !class => {
+                    at += 1;
+                    while matches!(
+                        bytes.get(at),
+                        Some(b'd' | b'g' | b'i' | b'm' | b's' | b'u' | b'v' | b'y')
+                    ) {
+                        at += 1;
+                    }
+                    if bytes.get(at).is_some_and(u8::is_ascii_alphabetic) {
+                        break;
+                    }
+                    return Some(at);
+                }
+                _ => {
+                    if matches!(ch, b'[' | b']') {
+                        class = ch == b'[';
+                    }
+                    at += 1;
+                }
+            }
+        }
+        // A broken character class can contain arbitrarily many slashes.
+        // Revisit the scanned range as code without probing it again.
+        self.retry_at = at;
+        None
+    }
+
+    fn before(&self, src: &str, at: usize) -> Position {
+        use Position::*;
+        let run = src[self.start..at].trim_ascii_end();
+        let bytes = run.as_bytes();
+        match bytes.last() {
+            None => self.position,
+            Some(b'.') if bytes.ends_with(b"...") => Operand,
+            Some(b'.') => Property,
+            Some(b'+') if bytes.ends_with(b"++") => Value,
+            Some(b'-') if bytes.ends_with(b"--") => Value,
+            Some(b'<') if self.start + run.len() == at => Value, // JSX closing tag
+            Some(
+                b'(' | b'[' | b'{' | b'=' | b'!' | b':' | b',' | b';' | b'?' | b'&' | b'|' | b'+'
+                | b'-' | b'*' | b'%' | b'^' | b'~' | b'<' | b'>',
+            ) => Operand,
+            Some(b'a'..=b'z') => {
+                let mut from = bytes.len() - 1;
+                while from > 0
+                    && matches!(bytes[from - 1], b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'_' | b'$' | 128..)
+                {
+                    from -= 1;
+                }
+                let left = bytes[..from].trim_ascii_end();
+                if left.ends_with(b".") || left.is_empty() && self.position == Property {
+                    return Value;
+                }
+                let word = &run[from..];
+                if matches!(word, "throw" | "case")
+                    || matches!(
+                        name(word, 0, false, false),
+                        Lexeme::Flow | Lexeme::New | Lexeme::Test
+                    )
+                {
+                    Operand
+                } else {
+                    Value
+                }
+            }
+            _ => Value,
+        }
+    }
+
+    fn scan(&mut self, src: &str, at: usize) -> (Lexeme, usize) {
+        let b = src.as_bytes();
+        let before = self.before(src, at);
+        let (kind, end, next) = if let Some(end) = comment(b, at) {
+            (
+                if b[at + 1] == b'/' {
+                    Lexeme::Line
+                } else {
+                    Lexeme::Block
+                },
+                end,
+                before,
+            )
+        } else if before == Position::Operand
+            && let Some(end) = self.pattern_end(b, at)
+        {
+            (Lexeme::Regexp, end, Position::Value)
+        } else {
+            let (kind, len) = punct(&b[at..]);
+            (kind, at + len, Position::Operand)
+        };
+        self.start = end;
+        self.position = next;
+        (kind, end)
+    }
+}
+
+/// A failed regex probe can read past the end of a broken binding. Reuse
+/// its limit across sibling bindings visited in source order.
+#[derive(Default)]
+pub(crate) struct Bindings {
+    retry_at: usize,
+}
+
+impl Bindings {
+    pub(crate) fn end(&mut self, source: &str, start: usize) -> usize {
+        let mut slashes = Slashes::new(start);
+        slashes.retry_at = self.retry_at;
+        let end = matching(source, start, 0, &mut slashes, true);
+        self.retry_at = slashes.retry_at;
+        end
+    }
 }
 
 /// Delimiter nesting is iterative. Only template literals reenter the scanner.
@@ -224,26 +348,31 @@ pub(crate) fn balanced_end(source: &str, start: usize) -> usize {
     balanced(source, start, 0)
 }
 fn balanced(source: &str, start: usize, level: usize) -> usize {
+    matching(source, start, level, &mut Slashes::new(start), false)
+}
+
+fn matching(
+    source: &str,
+    start: usize,
+    level: usize,
+    slashes: &mut Slashes,
+    binding: bool,
+) -> usize {
     let b = source.as_bytes();
     let mut at = start;
     let mut expected = [0; 64];
     let mut depth = 0usize;
-    let mut operand = true;
-    while at < b.len() {
+    const SPECIAL: AsciiByteSet = AsciiByteSet::new(b"'\"`/()[]{}");
+    while let Some(delta) = SPECIAL.find(&b[at..]) {
+        at += delta;
         let ch = b[at];
         match ch {
             b'\'' | b'"' | b'`' => {
                 at = quote_end(source, at, level);
-                operand = false;
                 continue;
             }
-            b'/' if matches!(b.get(at + 1), Some(b'/' | b'*')) => {
-                at = comment(b, at).unwrap();
-                continue;
-            }
-            b'/' if operand => {
-                at = pattern_end(b, at);
-                operand = false;
+            b'/' => {
+                at = slashes.scan(source, at).1;
                 continue;
             }
             b'(' | b'[' | b'{' => {
@@ -255,28 +384,36 @@ fn balanced(source: &str, start: usize, level: usize) -> usize {
                     };
                 }
                 depth += 1;
-                operand = true;
             }
             b')' | b']' | b'}' => {
                 if depth == 0 {
                     return b.len();
                 }
                 if expected.get(depth - 1).is_some_and(|&right| right != ch) {
-                    at += 1;
-                    continue;
+                    // An unmatched '[' in a rejected regex must not hide
+                    // a closing brace owned by the surrounding template.
+                    if binding
+                        && at < slashes.retry_at
+                        && ch == b'}'
+                        && let Some(parent) =
+                            expected[..depth].iter().rposition(|&right| right == ch)
+                    {
+                        depth = parent + 1;
+                    } else {
+                        at += 1;
+                        continue;
+                    }
                 }
                 depth -= 1;
                 if depth == 0 {
                     return at + 1;
                 }
-                operand = false;
             }
-            ch if ch.is_ascii_whitespace() => {}
-            _ => operand = matches!(ch, b'=' | b'!' | b':' | b',' | b';' | b'?' | b'&' | b'|'),
+            _ => unreachable!(),
         }
         at += 1;
     }
-    at
+    b.len()
 }
 
 fn name(word: &str, after: u8, property: bool, typed: bool) -> Lexeme {
@@ -380,7 +517,7 @@ fn emit<'s, P>(
     let b = src.as_bytes();
     let mut at = r.start;
     let mut property = false;
-    let mut operand = true;
+    let mut slashes = Slashes::new(r.start);
     let role = |kind| wrap(Fragment(Role::Code(Token(syntax, kind))));
     while at < b.len() {
         let start = at;
@@ -390,23 +527,19 @@ fn emit<'s, P>(
                 at += 1;
                 continue;
             }
-            b'/' if matches!(b.get(at + 1), Some(b'/' | b'*')) => {
-                at = comment(b, start).unwrap();
-                sink.token(
-                    role(if b[start + 1] == b'/' { Line } else { Block }),
-                    start..at,
-                );
-                continue;
-            }
-            b'/' if operand && (start == r.start || b[start - 1] != b'<') => {
-                at = pattern_end(b, start);
-                Regexp
+            b'/' => {
+                let (kind, end) = slashes.scan(src, at);
+                at = end;
+                if matches!(kind, Line | Block) {
+                    sink.token(role(kind), start..at);
+                    continue;
+                }
+                kind
             }
             b'\'' | b'"' | b'`' => {
                 if ch == b'`' && level < MAX_TEMPLATES {
                     at = template(syntax, src, start, sink, wrap, level);
                     property = false;
-                    operand = false;
                     continue;
                 }
                 at = quote_end(src, start, level);
@@ -442,7 +575,6 @@ fn emit<'s, P>(
                     sink.token(role(QuoteEnd), end..at);
                 }
                 property = false;
-                operand = false;
                 continue;
             }
             c if c.is_ascii_digit()
@@ -464,13 +596,14 @@ fn emit<'s, P>(
                     at = ascii::next_char(src, start);
                     continue;
                 }
+                let word = &src[start..at];
                 let tail = &b[at..];
                 let after = tail
                     .get(ascii::skip_spaces(tail))
                     .copied()
                     .unwrap_or_default();
                 name(
-                    &src[start..at],
+                    word,
                     after,
                     property,
                     matches!(syntax, Syntax::Ts | Syntax::Tsx),
@@ -484,21 +617,6 @@ fn emit<'s, P>(
         };
         sink.token(role(part), start..at);
         property = matches!(part, Dot | Optional);
-        operand = matches!(
-            part,
-            Flow | New
-                | Test
-                | Arrow
-                | Assign
-                | Equality
-                | Logical
-                | Question
-                | Comma
-                | Colon
-                | Semi
-                | Arithmetic
-                | Bitwise
-        ) || matches!(ch, b'(' | b'[' | b'{');
     }
 }
 
@@ -569,6 +687,15 @@ mod tests {
         for input in [
             r#"{)变量}"#,
             r#"{/}/.test(value)}"#,
+            r#"{items.some(x => /* why */ /\{/.test(x))}"#,
+            r#"{() => { return /[}/]/.test(x) }}"#,
+            r#"{x + /}/.source}"#,
+            r#"{obj.return / 2 + i++ / 2}"#,
+            r#"{obj./* key */return / 2}"#,
+            r#"{a / /[}]/.test(s)}"#,
+            r#"{() => { throw /* comment */ /\{/.source }}"#,
+            r#"{`val ${xs.some(x => /\{/.test(x))}`}"#,
+            r#"{xs.map(x => x / 2)}"#,
             r#"[`x ${`${a}`}`]"#,
             r#"(call(')') /* ) */)"#,
             r#"{list.map(x => <i>{x}</i>)}"#,

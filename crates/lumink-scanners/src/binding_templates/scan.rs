@@ -21,6 +21,7 @@ pub(super) fn scan<'s>(language: BindingTemplate, source: &'s str, sink: &mut im
         wxs: None,
         value_end: source.len(),
         text_end: source.len(),
+        bindings: markup::Bindings::default(),
     };
     let triggers: &[u8] = match language {
         Vue => b"{",
@@ -53,6 +54,7 @@ struct Host<'s, 'out, S> {
     wxs: Option<usize>,
     value_end: usize,
     text_end: usize,
+    bindings: markup::Bindings,
 }
 
 struct Tag<'s> {
@@ -165,7 +167,7 @@ impl<'s, S: Sink<Part<'s>>> Host<'s, '_, S> {
         let start = at + 2;
         // Treat the inner brace as a real JS delimiter. A brace in an
         // object literal, quoted string or comment cannot close this pair.
-        let close = markup::balanced_end(source, at + 1);
+        let close = self.bindings.end(source, at + 1);
         let complete = source.as_bytes().get(close - 1..close + 1) == Some(b"}}");
         let mut end = close - usize::from(complete);
         if text

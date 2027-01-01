@@ -26,6 +26,7 @@ struct Template<'s, 'out, S> {
     unquoted: bool,
     raw_attribute: bool,
     raw_start: Option<usize>,
+    bindings: markup::Bindings,
 }
 
 // Intercept just the tag and attribute names. Keeping HTML in charge of
@@ -89,6 +90,7 @@ impl<'s, 'out, S: Sink<Part<'s>>> Template<'s, 'out, S> {
             unquoted: false,
             raw_attribute: false,
             raw_start: None,
+            bindings: markup::Bindings::default(),
         }
     }
 
@@ -326,7 +328,7 @@ impl<'s, S: Sink<Part<'s>>> markup::Visitor<'s> for Template<'s, '_, S> {
         {
             return Some(end);
         }
-        let end = markup::balanced_end(source, at);
+        let end = self.bindings.end(source, at);
         let close = end - usize::from(source.as_bytes()[end - 1] == b'}');
         self.sink.token(
             if self.level > 0 {

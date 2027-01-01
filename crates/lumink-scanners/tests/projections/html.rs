@@ -10,6 +10,24 @@ const KEY: &str = "entity.other.attribute-name.html";
 const EQUAL: &str = "punctuation.separator.key-value.html";
 
 #[test]
+fn unterminated_regex_class_stops_at_the_line_break() {
+    let source = format!(
+        "<script>const broken = /[{}\\\r\nconst good = /[}}/]/gi;</script>",
+        " + /".repeat(1024)
+    );
+    let escapes: Vec<_> = captures(Html, &source)
+        .into_iter()
+        .filter_map(|(word, kind)| (kind == "string.regex").then_some(word))
+        .collect();
+    assert_eq!(escapes, ["/[}/]/gi"]);
+    assert!(
+        stacks(Html, &source)
+            .iter()
+            .any(|(text, stack)| *text == "/[}/]/gi" && stack.ends_with(&["string.regexp.js"]))
+    );
+}
+
+#[test]
 fn html_captures_keep_the_doctype_and_attribute_values_whole() {
     let source = "<!doctype html>\r\n<p title='A&amp;B'>☀&#x2600;</p>";
     assert_eq!(

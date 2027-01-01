@@ -10,7 +10,9 @@ use crate::{
 };
 // Different template hosts use different entry points into the same scanner.
 #[cfg_attr(not(feature = "all"), allow(unused_imports))]
-pub(crate) use expression::{balanced_end, expression, quoted as quoted_end, ts_expression};
+pub(crate) use expression::{
+    Bindings, balanced_end, expression, quoted as quoted_end, ts_expression,
+};
 use std::ops::Range;
 
 crate::captures! {
