@@ -11,6 +11,37 @@ fn assert_runs(syntax: &VscodeSyntax, expected: &[(ByteRange, &[&str])]) {
 }
 
 #[test]
+fn open_layers_keep_parent_order_across_gaps_and_line_breaks() {
+    let mut builder = VscodeSyntaxBuilder::new();
+    builder.open_layer(0, &["root"]);
+    builder.open_layer(0, &[]);
+    builder.open_layer(0, &["string"]);
+    builder.push_layer((0..1).into(), &["open"]);
+    builder.open_layer(1, &["empty"]);
+    builder.close_layer(1);
+    builder.close_layer(5);
+    builder.close_layer(5);
+    builder.close_layer(5);
+    assert_runs(
+        &builder.finish("'\r\né").unwrap(),
+        &[
+            ((0..1).into(), &["root", "string", "open"]),
+            ((3..5).into(), &["root", "string"]),
+        ],
+    );
+}
+
+#[test]
+fn an_unfinished_layer_is_reported_before_assembly() {
+    let mut builder = VscodeSyntaxBuilder::new();
+    builder.open_layer(0, &["root"]);
+    assert!(matches!(
+        builder.finish("x"),
+        Err(crate::InvalidOutput::VscodeLayer(0))
+    ));
+}
+
+#[test]
 fn adjacent_spans_keep_tuple_lengths_and_layer_order() {
     // Revisit the first slice after changing its length and its address.
     static NAMES: [&str; 65] = {

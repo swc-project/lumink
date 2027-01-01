@@ -1,0 +1,50 @@
+//! Non-reserved keywords from Neo4j's TextMate vocabulary. The scanner
+//! handles clause heads, expression operators and literals separately.
+//! Names such as "user" or "id" remain variables in expression positions.
+
+#[rustfmt::skip]
+pub(super) fn contextual(word: &str) -> bool {
+    matches!(word,
+        "access" | "active" | "add" | "admin" | "administrator" | "after" | "alias" | "aliases"
+        | "allreduce" | "allshortestpaths" | "alter" | "analyzer" | "any" | "are" | "array"
+        | "assign" | "at" | "auth" | "auto" | "before" | "bfloat16" | "bindings" | "bool"
+        | "boolean" | "boosted" | "both" | "break" | "built" | "cascade" | "change" | "cidr"
+        | "collect" | "columns" | "combine" | "command" | "commands" | "composite" | "concurrent"
+        | "condition" | "constant" | "constraint" | "constraints" | "continue" | "copy"
+        | "cosine" | "count" | "credential" | "credentials" | "csv" | "current" | "cypher"
+        | "data" | "database" | "databases" | "datasource" | "date" | "datetime" | "dbms"
+        | "deallocate" | "debug" | "default" | "define" | "defined" | "deny" | "destination"
+        | "destroy" | "different" | "disjoint" | "dot" | "driver" | "dryrun" | "dump"
+        | "duration" | "each" | "edge" | "element" | "elements" | "enable" | "enabled"
+        | "encrypted" | "error" | "euclidean" | "euclidean_squared" | "except" | "executable"
+        | "execute" | "exist" | "existence" | "exists" | "expand" | "explain"
+        | "extended_identifier" | "external" | "fail" | "fieldterminator" | "filter" | "finish"
+        | "float" | "float16" | "float32" | "float64" | "forwarding" | "fulltext" | "function"
+        | "functions" | "grant" | "graph" | "graphs" | "group" | "groups" | "hamming" | "home"
+        | "id" | "if" | "immutable" | "impersonate" | "implies" | "index" | "indexes" | "inf"
+        | "infinity" | "instant" | "int" | "int16" | "int32" | "int64" | "int8" | "integer"
+        | "integer16" | "integer32" | "integer64" | "integer8" | "into" | "join" | "key"
+        | "label" | "labeled" | "labels" | "language" | "leading" | "let" | "list" | "local"
+        | "lookup" | "management" | "mandatory" | "manhattan" | "map" | "mapping" | "metadata"
+        | "name" | "names" | "nan" | "new" | "next" | "nfc" | "nfd" | "nfkc" | "nfkd" | "no"
+        | "node" | "nodes" | "nodetach" | "none" | "normalize" | "normalized" | "nothing"
+        | "nowait" | "of" | "offset" | "oidc" | "only" | "ontologies" | "ontology" | "option"
+        | "options" | "password" | "passwords" | "path" | "paths" | "plaintext" | "point"
+        | "populated" | "primaries" | "primary" | "privilege" | "privileges" | "procedure"
+        | "procedures" | "profile" | "properties" | "property" | "property_exists" | "provider"
+        | "providers" | "range" | "read" | "reallocate" | "reduce" | "references" | "rel"
+        | "relationship" | "relationships" | "rename" | "repeatable" | "replace" | "replica"
+        | "replicas" | "report" | "representation" | "require" | "required" | "restrict"
+        | "retry" | "revoke" | "role" | "roles" | "row" | "rows" | "rule" | "rules" | "same"
+        | "scalar" | "scan" | "score" | "search" | "sec" | "second" | "secondaries" | "secondary"
+        | "seconds" | "secret" | "secrets" | "seek" | "server" | "servers" | "setting"
+        | "settings" | "shard" | "shards" | "shortest" | "shortestpath" | "signed" | "single"
+        | "source" | "start" | "status" | "stop" | "string" | "supported" | "suspended"
+        | "tables" | "tag" | "tags" | "target" | "terminate" | "text" | "time" | "timestamp"
+        | "timezone" | "to" | "topology" | "trailing" | "transaction" | "transactions"
+        | "traverse" | "trim" | "type" | "typed" | "types" | "unique" | "uniqueness" | "url"
+        | "user" | "users" | "uuid" | "value" | "varchar" | "vector" | "vector_distance"
+        | "vector_norm" | "vertex" | "via" | "virtual" | "wait" | "weight" | "without" | "write"
+        | "wrrf" | "zone" | "zoned"
+    )
+}

@@ -4,6 +4,7 @@ const { capture, formatTsv } = require('./capture-vscode.cjs');
 const { sha256, write } = require('./lib/files.cjs');
 
 const scopes = {
+  css: 'source.css',
   dart: 'source.dart',
   go: 'source.go',
   graphql: 'source.graphql',

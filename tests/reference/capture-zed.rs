@@ -274,6 +274,7 @@ fn main() -> Result<()> {
     let name =
         name.ok_or("usage: capture-zed --language NAME --grammars DIR --output DIR SOURCE ...")?;
     let supported = [
+        "css",
         "dart",
         "go",
         "graphql",

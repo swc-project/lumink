@@ -11,7 +11,18 @@ readme = "../../README.md"
 
 [features]
 default = ["all_languages", "builtin_themes"]
-all_languages = ["typescript", "json", "python", "rust", "php", "go", "lua", "graphql", "toml", "markdown", "yaml", "dart"]
+all_languages = [
+    "dep:lumink-scanners", "angular-html", "apex", "astro", "awk", "bash", "bat", "bats",
+    "bigquery", "blade", "c", "cmake", "cpp", "cql", "csharp", "css", "cuda", "cypher", "dart",
+    "django", "dockerfile", "dotenv", "duckdb", "ejs", "erb", "fish", "fsharp", "glsl", "go",
+    "graphql", "groovy", "haml", "handlebars", "hlsl", "html", "ini", "java", "jinja", "json",
+    "just", "kotlin", "ksh", "kusto", "less", "liquid", "lua", "makefile", "markdown", "mustache",
+    "mysql", "nunjucks", "nushell", "objective-c", "objective-cpp", "opencl", "php", "plsql",
+    "postgresql", "powershell", "pug", "python", "razor", "rust", "sass", "scala", "scss", "sed",
+    "sh", "shellsession", "slim", "snowflake", "sparql", "sql", "sqlite", "stylus", "surrealql",
+    "svelte", "svg", "templ", "toml", "tsql", "turtle", "twig", "typescript", "vb", "vue", "wxml",
+    "xhtml", "xml", "xslt", "yaml", "zsh",
+]
 builtin_themes = ["dep:lumink-themes"]
 serde = ["lumink-core/serde"]
 typescript = ["dep:lumink-language-typescript"]
@@ -27,6 +38,86 @@ markdown = ["dep:lumink-language-markdown"]
 yaml = ["dep:lumink-language-yaml"]
 dart = ["dep:lumink-language-dart"]
 
+angular-html = ["lumink-scanners/angular-html"]
+apex = ["lumink-scanners/java"]
+astro = ["lumink-scanners/components"]
+awk = ["lumink-scanners/awk"]
+bash = ["lumink-scanners/shell"]
+bat = ["lumink-scanners/bat"]
+bats = ["lumink-scanners/shell"]
+bigquery = ["lumink-scanners/sql"]
+blade = ["lumink-scanners/blade"]
+c = ["lumink-scanners/cfamily"]
+cmake = ["lumink-scanners/cmake"]
+cpp = ["lumink-scanners/cfamily"]
+cql = ["lumink-scanners/sql"]
+csharp = ["lumink-scanners/csharp"]
+css = ["lumink-scanners/stylesheet"]
+cuda = ["lumink-scanners/cfamily"]
+cypher = ["lumink-scanners/cypher"]
+django = ["lumink-scanners/jinja"]
+dockerfile = ["lumink-scanners/dockerfile"]
+dotenv = ["lumink-scanners/config"]
+duckdb = ["lumink-scanners/sql"]
+ejs = ["lumink-scanners/percent"]
+erb = ["lumink-scanners/percent"]
+fish = ["lumink-scanners/fish"]
+fsharp = ["lumink-scanners/fsharp"]
+glsl = ["lumink-scanners/shader"]
+groovy = ["lumink-scanners/groovy"]
+haml = ["lumink-scanners/haml"]
+handlebars = ["lumink-scanners/handlebars"]
+hlsl = ["lumink-scanners/shader"]
+html = ["lumink-scanners/html"]
+ini = ["lumink-scanners/config"]
+java = ["lumink-scanners/java"]
+jinja = ["lumink-scanners/jinja"]
+just = ["lumink-scanners/just"]
+kotlin = ["lumink-scanners/kotlin"]
+ksh = ["lumink-scanners/shell"]
+kusto = ["lumink-scanners/kusto"]
+less = ["lumink-scanners/stylesheet"]
+liquid = ["lumink-scanners/liquid"]
+makefile = ["lumink-scanners/makefile"]
+mustache = ["lumink-scanners/handlebars"]
+mysql = ["lumink-scanners/sql"]
+nunjucks = ["lumink-scanners/jinja"]
+nushell = ["lumink-scanners/nushell"]
+objective-c = ["lumink-scanners/cfamily"]
+objective-cpp = ["lumink-scanners/cfamily"]
+opencl = ["lumink-scanners/cfamily"]
+plsql = ["lumink-scanners/sql"]
+postgresql = ["lumink-scanners/sql"]
+powershell = ["lumink-scanners/powershell"]
+pug = ["lumink-scanners/pug"]
+razor = ["lumink-scanners/razor"]
+sass = ["lumink-scanners/stylesheet"]
+scala = ["lumink-scanners/scala"]
+scss = ["lumink-scanners/stylesheet"]
+sed = ["lumink-scanners/sed"]
+sh = ["lumink-scanners/shell"]
+shellsession = ["lumink-scanners/shell"]
+slim = ["lumink-scanners/haml"]
+snowflake = ["lumink-scanners/sql"]
+sparql = ["lumink-scanners/sparql"]
+sql = ["lumink-scanners/sql"]
+sqlite = ["lumink-scanners/sql"]
+stylus = ["lumink-scanners/stylesheet"]
+surrealql = ["lumink-scanners/surrealql"]
+svelte = ["lumink-scanners/components"]
+svg = ["lumink-scanners/xml"]
+templ = ["lumink-scanners/templ"]
+tsql = ["lumink-scanners/sql"]
+turtle = ["lumink-scanners/sparql"]
+twig = ["lumink-scanners/jinja"]
+vb = ["lumink-scanners/vb"]
+vue = ["lumink-scanners/vue"]
+wxml = ["lumink-scanners/vue"]
+xhtml = ["lumink-scanners/xml"]
+xml = ["lumink-scanners/xml"]
+xslt = ["lumink-scanners/xml"]
+zsh = ["lumink-scanners/shell"]
+
 [dependencies]
 lumink-core.workspace = true
 lumink-themes = { workspace = true, optional = true }
@@ -38,6 +129,7 @@ lumink-language-php = { workspace = true, optional = true }
 lumink-language-go = { workspace = true, optional = true }
 lumink-language-lua = { workspace = true, optional = true }
 lumink-language-graphql = { workspace = true, optional = true }
+lumink-scanners = { workspace = true, optional = true }
 lumink-language-toml = { workspace = true, optional = true }
 lumink-language-markdown = { workspace = true, optional = true }
 lumink-language-yaml = { workspace = true, optional = true }

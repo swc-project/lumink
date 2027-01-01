@@ -309,6 +309,35 @@ fn child_highlighting_preserves_root_tokens_and_overrides_body_styles() {
 }
 
 #[test]
+fn aliases_share_a_child_and_registration_is_atomic() {
+    static CHILD: LanguageMetadata = tagged_metadata("child");
+    static OTHER: LanguageMetadata = tagged_metadata("other");
+    let theme = label_theme(SyntaxMode::Vscode);
+    let bind =
+        |metadata| Highlighter::with_mode(TaggedText(metadata), &theme, Mode::Combined).unwrap();
+    let mut highlighter = EmbeddedHighlighter::new(bind(&MARKUP));
+    assert!(matches!(
+        highlighter.register_with_aliases(bind(&CHILD), &["kid", "markup"]),
+        Err(EmbeddedError::DuplicateLanguage("markup"))
+    ));
+    highlighter
+        .register_with_aliases(bind(&CHILD), &["kid"])
+        .unwrap();
+    assert!(matches!(
+        highlighter.register_with_aliases(bind(&OTHER), &["kid"]),
+        Err(EmbeddedError::DuplicateLanguage("kid"))
+    ));
+    let document = highlighter
+        .highlight_document("title `kid:一` `child:二` `other:三`")
+        .unwrap();
+    let layers: Vec<_> = document.layers()[1..]
+        .iter()
+        .map(|layer| (layer.tokens().metadata().language, layer.tokens().source()))
+        .collect();
+    assert_eq!(layers, [("child", "一"), ("child", "二")]);
+}
+
+#[test]
 fn child_language_ids_and_byte_ranges_are_independent_of_host_syntax() {
     static ALPHA: LanguageMetadata = tagged_metadata("alpha");
     static BETA: LanguageMetadata = tagged_metadata("beta");

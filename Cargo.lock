@@ -1242,6 +1242,7 @@ dependencies = [
  "lumink-language-toml",
  "lumink-language-typescript",
  "lumink-language-yaml",
+ "lumink-scanners",
  "lumink-themes",
 ]
 
@@ -1438,6 +1439,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "lumink-scanners"
+version = "0.1.0"
+dependencies = [
+ "lumink-core",
+ "memchr",
+ "swc_next_simd 0.10.1",
+ "unicode-ident",
+]
+
+[[package]]
 name = "lumink-scope-macros"
 version = "0.1.0"
 dependencies = [
@@ -1464,6 +1475,7 @@ dependencies = [
  "lumink-language-toml",
  "lumink-language-typescript",
  "lumink-language-yaml",
+ "lumink-scanners",
  "lumink-theme-compiler",
  "lumink-themes",
  "serde",

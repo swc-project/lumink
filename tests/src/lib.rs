@@ -17,7 +17,17 @@ use lumink_language_typescript::{JavaScript, Jsx, Tsx, TypeScript};
 use suite::Case;
 
 macro_rules! languages {
-    ($($name:ident => $run:expr),+ $(,)?) => {
+    (scanners { $($scanner:ident => $ty:path),* $(,)? } $($name:ident => $run:expr),+ $(,)?) => {
+        $(
+            #[test]
+            fn $scanner() {
+                suite::run(stringify!($scanner), |case| case.check_without_export(
+                    $ty,
+                    lumink_core::InvalidOutput::UnsupportedMode(lumink_core::Mode::SemanticOnly),
+                ));
+            }
+        )*
+
         $(
             #[test]
             fn $name() {
@@ -27,12 +37,15 @@ macro_rules! languages {
 
         #[test]
         fn every_language_has_a_suite() {
-            suite::verify_languages(&[$(stringify!($name)),+]);
+            suite::verify_languages(&[$(stringify!($name)),+], &[$(stringify!($scanner)),*]);
         }
     }
 }
 
 languages! {
+    scanners {
+        css => lumink_scanners::css::Css,
+    }
     dart => |case| case.check(lumink_language_dart::Dart),
     go => |case| case.check(lumink_language_go::Go),
     graphql => |case| case.check_without_export(Graphql, GraphqlError::UnsupportedSemantic),

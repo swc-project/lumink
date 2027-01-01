@@ -1,0 +1,85 @@
+[package]
+name = "lumink-scanners"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = ["crates-io"]
+license.workspace = true
+repository.workspace = true
+description = "Syntax highlighting with language-specific scanners for Lumink"
+include = ["src/**", "LICENSE-MIT", "LICENSE-APACHE"]
+
+[features]
+default = ["all"]
+all = [
+    "angular-html", "awk", "bat", "blade", "cfamily", "cmake", "components", "config", "csharp",
+    "cypher", "dockerfile", "fish", "fsharp", "groovy", "haml", "handlebars", "html", "java",
+    "jinja", "just", "kotlin", "kusto", "liquid", "makefile", "nushell", "percent", "powershell",
+    "pug", "razor", "scala", "sed", "shader", "shell", "sparql", "sql", "stylesheet", "surrealql",
+    "templ", "vb", "vue", "xml",
+]
+
+# Shared identifier and literal scanning for code and embedded expressions.
+code = ["dep:unicode-ident"]
+
+# Hosts enable only the scanners they embed.
+angular-html = ["html"]
+awk = []
+bat = []
+blade = ["html"]
+cfamily = ["code"]
+cmake = []
+components = ["html"]
+config = []
+csharp = ["code"]
+cypher = ["code"]
+dockerfile = ["shell"]
+fish = []
+fsharp = ["code"]
+groovy = ["code"]
+haml = ["html"]
+handlebars = ["html"]
+html = ["code", "stylesheet"]
+java = ["code"]
+jinja = ["html"]
+just = ["shell"]
+kotlin = ["code"]
+kusto = ["code"]
+liquid = ["html"]
+makefile = ["shell"]
+nushell = []
+percent = ["html"]
+powershell = []
+pug = ["html"]
+razor = ["csharp", "stylesheet"]
+scala = ["code"]
+sed = []
+shader = ["code"]
+shell = []
+sparql = []
+sql = ["code"]
+stylesheet = []
+surrealql = ["code"]
+templ = ["html"]
+vb = ["code"]
+vue = ["html"]
+xml = ["html"]
+
+[[test]]
+name = "boundaries"
+path = "tests/boundaries.rs"
+required-features = ["all"]
+
+[[test]]
+name = "projections"
+path = "tests/projections/main.rs"
+required-features = ["all"]
+
+[dependencies]
+lumink-core.workspace = true
+memchr = "2"
+swc_next_simd = { workspace = true, features = ["memchr"] }
+unicode-ident = { version = "1", optional = true }
+
+[lints]
+workspace = true
