@@ -35,7 +35,7 @@ pub(super) fn vscode(language: BindingTemplate, part: Part<'_>) -> Scopes {
         TagName("script") => &["entity.name.tag.script.html.vue"],
         TagName("style") => &["entity.name.tag.style.html.vue"],
         TagName(_) => &["entity.name.tag.html.vue"],
-        Component | WxKeyword => &[],
+        Component | WxKeyword | WxDirective | WxSpecial | WxText | Wxs => &[],
         Directive("v-if" | "v-else-if" | "v-else" | "v-for") => {
             &["meta.attribute.directive.control.vue"]
         }

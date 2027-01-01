@@ -14,6 +14,10 @@ mod declarations;
 mod objects;
 mod signature;
 pub(super) use declarations::statements;
+#[cfg(feature = "vue")]
+mod wxs;
+#[cfg(feature = "vue")]
+pub(crate) use wxs::wxs;
 
 fn scope(names: Scopes) -> Fragment<'static> {
     Fragment(Role::ScriptScopes(names))

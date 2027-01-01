@@ -6,7 +6,8 @@ use memchr::{memchr, memmem};
 
 use super::{BindingTemplate, Part, Token, Vue, Wxml, component};
 use crate::{
-    markup::{self, Fragment, Place},
+    html,
+    markup::{self, Place, Visitor},
     projection::Sink,
 };
 
@@ -23,17 +24,7 @@ pub(super) fn scan<'s>(language: BindingTemplate, source: &'s str, sink: &mut im
         text_end: source.len(),
         bindings: markup::Bindings::default(),
     };
-    let triggers: &[u8] = match language {
-        Vue => b"{",
-        Wxml => b"{<&",
-    };
-    markup::scan(
-        source,
-        &mut host,
-        std::convert::identity,
-        triggers,
-        |at, place, host| host.inject(at, place),
-    );
+    html::document(source, &mut host);
     if let Some(start) = host.wxs {
         host.script(start..source.len());
     }
@@ -79,6 +70,7 @@ impl Tag<'_> {
 enum WxAttribute {
     Plain,
     Special,
+    Directive,
     Id,
     Event,
 }
@@ -87,6 +79,8 @@ impl WxAttribute {
     fn classify(name: &str) -> Self {
         if name == "id" {
             Self::Id
+        } else if matches!(name, "module" | "src" | "is" | "slot") {
+            Self::Special
         } else if ["bind", "catch", "capture-bind", "capture-catch", "mut-bind"]
             .iter()
             .any(|prefix| {
@@ -95,26 +89,46 @@ impl WxAttribute {
             })
         {
             Self::Event
-        } else if ["wx:", "data-", "mark:", "model:"]
-            .iter()
-            .any(|prefix| name.starts_with(prefix))
+        } else if matches!(name, "bind" | "catch")
+            || ["wx:", "data-", "mark:", "model:"]
+                .iter()
+                .any(|prefix| name.starts_with(prefix))
         {
-            Self::Special
+            Self::Directive
         } else {
             Self::Plain
         }
     }
 }
 
-impl<'s, S: Sink<Part<'s>>> Host<'s, '_, S> {
+impl<'s, S: Sink<Part<'s>>> Visitor<'s> for Host<'s, '_, S> {
+    fn triggers(&self) -> &[u8] {
+        if self.wxs.is_some() { b"<&" } else { b"{" }
+    }
+
+    fn text(&mut self, range: Range<usize>) {
+        if S::SCOPES || self.language != Wxml || self.wxs.is_some() || range.is_empty() {
+            return;
+        }
+        let text = self.source[range.clone()].trim_ascii_start();
+        let start = range.end - text.len();
+        let end = start + text.trim_ascii_end().len();
+        if start != end {
+            self.sink.token(Part::WxText, start..end);
+        }
+    }
+
+    fn body(&mut self, tag: &'s str, lang: Option<&'s str>, range: Range<usize>) {
+        markup::element_body(self.source, tag, lang, range, self.sink, Part::Html);
+    }
+
     fn inject(&mut self, at: usize, place: Place<'s>) -> Option<usize> {
         if self.verbatim.is_some() {
             return None;
         }
         match place {
             Place::Text => {
-                // The HTML host skips plain text. Intercept the first markup,
-                // entity or brace in a WXS body, not just the closing tag.
+                // The first '<' or '&' in WXS may be a JavaScript operator.
                 if let Some(start) = self.wxs.take() {
                     let tail = &self.source.as_bytes()[at..];
                     let end = memmem::find_iter(tail, b"</wxs")
@@ -125,9 +139,6 @@ impl<'s, S: Sink<Part<'s>>> Host<'s, '_, S> {
                         .map_or(self.source.len(), |i| at + i);
                     self.script(start..end);
                     return (end > at).then_some(end);
-                }
-                if self.source.as_bytes()[at] != b'{' {
-                    return None;
                 }
                 // After encountering a broken interpolation, restrict
                 // lookahead to one text region at a time. Advancing this
@@ -154,9 +165,15 @@ impl<'s, S: Sink<Part<'s>>> Host<'s, '_, S> {
             _ => None,
         }
     }
+}
 
-    fn script(&mut self, range: Range<usize>) {
-        markup::body(self.source, "script", None, range, self.sink, Part::Html);
+impl<'s, S: Sink<Part<'s>>> Host<'s, '_, S> {
+    fn script(&mut self, mut range: Range<usize>) {
+        range.start = range.end - self.source[range.clone()].trim_ascii_start().len();
+        if !range.is_empty() {
+            self.sink.token(Part::Wxs, range.clone());
+            markup::wxs(self.source, range, self.sink, Part::Html);
+        }
     }
 
     fn interpolation(&mut self, at: usize, limit: usize, text: bool) -> Option<usize> {
@@ -259,32 +276,25 @@ fn void(name: &str) -> bool {
     )
 }
 
-impl<'s, S: Sink<Part<'s>>> Sink<Fragment<'s>> for Host<'s, '_, S> {
+impl<'s, S: Sink<Part<'s>>> Sink<Token<'s>> for Host<'s, '_, S> {
     const SCOPES: bool = S::SCOPES;
 
-    fn embedded(&mut self, language: &'static str, range: Range<usize>) {
-        if self.wxs.is_none() {
-            self.sink.embedded(language, range);
-        }
-    }
-
-    fn open(&mut self, fragment: Fragment<'s>, start: usize) {
-        let token = fragment.html();
-        if let Some(Token::Tag(name, closing)) = token {
+    fn open(&mut self, token: Token<'s>, start: usize) {
+        if let Token::Tag(name, closing) = token {
             self.enter_tag(name, closing, start);
         }
-        let mut part = Part::Html(fragment);
+        let mut part = Part::Html(token.into());
         if let Some(tag) = &mut self.tag {
             tag.depth += 1;
             if self.language == Wxml {
                 match token {
-                    Some(Token::Attribute(name)) => {
+                    Token::Attribute(name) => {
                         tag.attribute = WxAttribute::classify(name);
                         if tag.attribute == WxAttribute::Event {
                             part = Part::WxEvent;
                         }
                     }
-                    Some(Token::Quoted(quote)) => {
+                    Token::Quoted(quote) => {
                         // Cache the containing attribute boundary once, even
                         // when a value holds many adjacent interpolations.
                         self.value_end = value_end(self.source, start, quote);
@@ -315,15 +325,16 @@ impl<'s, S: Sink<Part<'s>>> Sink<Fragment<'s>> for Host<'s, '_, S> {
         self.sink.close(end);
     }
 
-    fn token(&mut self, fragment: Fragment<'s>, range: Range<usize>) {
+    fn token(&mut self, token: Token<'s>, range: Range<usize>) {
+        let fragment = token.into();
         let Some(tag) = &mut self.tag else {
             self.sink.token(Part::Html(fragment), range);
             return;
         };
         let event = tag.attribute == WxAttribute::Event;
-        let part = match fragment.html() {
-            Some(Token::TagBegin) if self.language == Vue && tag.vue_edges() => Part::TagEdge(true),
-            Some(Token::TagEnd) => {
+        let part = match token {
+            Token::TagBegin if self.language == Vue && tag.vue_edges() => Part::TagEdge(true),
+            Token::TagEnd => {
                 tag.body = !tag.closing && range.len() == 1;
                 if self.language == Vue && tag.vue_edges() {
                     Part::TagEdge(false)
@@ -331,7 +342,7 @@ impl<'s, S: Sink<Part<'s>>> Sink<Fragment<'s>> for Host<'s, '_, S> {
                     Part::Html(fragment)
                 }
             }
-            Some(Token::TagName) => {
+            Token::TagName => {
                 if self.language == Wxml || tag.vue_edges() {
                     self.sink.token(Part::TagName(tag.name), range.clone());
                 } else {
@@ -351,16 +362,20 @@ impl<'s, S: Sink<Part<'s>>> Sink<Fragment<'s>> for Host<'s, '_, S> {
                 }
                 return;
             }
-            Some(Token::AttributeName) if tag.attribute == WxAttribute::Id => Part::WxId,
-            Some(Token::Value) if tag.attribute == WxAttribute::Id => Part::WxIdText,
-            Some(Token::AttributeName) if tag.attribute != WxAttribute::Plain => {
+            Token::AttributeName if tag.attribute == WxAttribute::Id => Part::WxId,
+            Token::Value if tag.attribute == WxAttribute::Id => Part::WxIdText,
+            Token::AttributeName if tag.attribute != WxAttribute::Plain => {
                 self.sink.token(Part::Html(fragment), range.clone());
-                Part::WxKeyword
+                if tag.attribute == WxAttribute::Special {
+                    Part::WxSpecial
+                } else {
+                    Part::WxDirective
+                }
             }
-            Some(Token::Equals) if event || tag.attribute == WxAttribute::Id => Part::Equals,
-            Some(Token::QuoteBegin) if event => Part::Quote(true),
-            Some(Token::QuoteEnd) if event => Part::Quote(false),
-            Some(Token::Value) if event => Part::WxHandlerText,
+            Token::Equals if event || tag.attribute == WxAttribute::Id => Part::Equals,
+            Token::QuoteBegin if event => Part::Quote(true),
+            Token::QuoteEnd if event => Part::Quote(false),
+            Token::Value if event => Part::WxHandlerText,
             _ => Part::Html(fragment),
         };
         self.sink.token(part, range);

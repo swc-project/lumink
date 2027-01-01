@@ -11,6 +11,8 @@ use crate::{
 // Different template hosts use different entry points into the same scanner.
 #[cfg(feature = "angular-html")]
 pub(crate) use expression::ts_tokens;
+#[cfg(feature = "vue")]
+pub(crate) use expression::wxs;
 #[cfg_attr(not(feature = "all"), allow(unused_imports))]
 pub(crate) use expression::{
     Bindings, balanced_end, expression, quoted as quoted_end, ts_expression,
@@ -132,6 +134,7 @@ crate::captures! {
     Pseudo => "selector.pseudo",
     Member => "variable.other.member",
     Unit => "type.unit",
+    PropertySpecial => "property.special",
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

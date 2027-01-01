@@ -170,24 +170,24 @@ fn vue_splits_dynamic_arguments_modifiers_and_event_shorthand() {
 }
 
 #[test]
-fn wxml_attribute_keywords_and_js_injections_are_distinct() {
+fn wxml_directives_and_js_injections_are_distinct() {
     let source = r#"<view wx:if="{{ok}}" bind:tap="go"/>"#;
     assert_eq!(
         captures(Wxml, source),
         [
             ("<", "punctuation.bracket"),
             ("view", "tag"),
-            ("wx:if", "attribute"),
-            ("wx:if", "keyword"),
+            ("wx:if", "property"),
+            ("wx:if", "emphasis.strong"),
             ("=", "operator"),
             (r#""{{ok}}""#, "string"),
             ("\"", "punctuation.delimiter"),
-            ("{{ok}}", "emphasis.strong"),
+            ("{{ok}}", "punctuation.special"),
             ("ok", "embedded"),
             ("ok", "variable"),
             ("\"", "punctuation.delimiter"),
-            ("bind:tap", "attribute"),
-            ("bind:tap", "keyword"),
+            ("bind:tap", "property"),
+            ("bind:tap", "emphasis.strong"),
             ("=", "operator"),
             (r#""go""#, "string"),
             ("\"", "punctuation.delimiter"),
@@ -270,7 +270,7 @@ fn ordinary_vue_attributes_stay_literal_while_wxml_values_interpolate() {
     );
     let wxml = captures(Wxml, source);
     for word in ["data-name", "capture-catch:tap", "model:value"] {
-        assert!(wxml.contains(&(word, "keyword")));
+        assert!(wxml.contains(&(word, "emphasis.strong")));
     }
     for word in ["user", "index", "name"] {
         assert!(wxml.contains(&(word, "variable")));
@@ -289,9 +289,9 @@ fn braces_in_literals_and_verbatim_sections_do_not_end_bindings() {
         Wxml,
         r#"<view class="x {{invalid" wx:if="{{ready}}">{{text}}</view>"#,
     );
-    assert!(captures.contains(&("{{invalid", "emphasis.strong")));
-    assert!(captures.contains(&("{{ready}}", "emphasis.strong")));
-    assert!(captures.contains(&("{{text}}", "emphasis.strong")));
+    assert!(captures.contains(&("{{invalid", "punctuation.special")));
+    assert!(captures.contains(&("{{ready}}", "punctuation.special")));
+    assert!(captures.contains(&("{{text}}", "punctuation.special")));
 }
 
 #[test]
@@ -300,8 +300,8 @@ fn wxs_bodies_and_vue_sfc_sections_reuse_the_embedded_scanners() {
     let wx = captures(Wxml, script);
     assert!(wx.contains(&("wxs", "keyword")));
     assert!(wx.contains(&(r#"var a = x < y && "{{raw}}";"#, "embedded")));
-    assert!(!wx.contains(&("{{raw}}", "emphasis.strong")));
-    assert!(wx.contains(&("{{name}}", "emphasis.strong")));
+    assert!(!wx.contains(&("{{raw}}", "punctuation.special")));
+    assert!(wx.contains(&("{{name}}", "punctuation.special")));
     let sfc = r#"<template><template #name><b>{{x}}</b></template></template><script lang="ts" setup>const count = 1</script><style scoped>.app { color: red }</style>"#;
     let output = stacks(Vue, sfc);
     for (word, scope) in [
@@ -424,6 +424,81 @@ fn deep_objects_resume_at_the_outer_member() {
 }
 
 #[test]
+fn wxml_literal_text_stops_at_markup_entities_and_bindings() {
+    let source = "<wxs module='x' src='x.wxs'/><view id='a' class='b'>\r\n 你好 {{name}}:{{count}} &amp; 结束 <!-- hidden --></view> tail";
+    let output = captures(Wxml, source);
+    for word in ["module", "src", "class", "id"] {
+        assert!(output.contains(&(word, "property")));
+    }
+    for word in ["module", "src"] {
+        assert!(output.contains(&(word, "property.special")));
+    }
+    assert_eq!(
+        output
+            .iter()
+            .filter_map(|&(s, k)| (k == "text.literal").then_some(s))
+            .collect::<Vec<_>>(),
+        ["你好", ":", "结束", "tail"]
+    );
+}
+
+#[test]
+fn wxs_declarations_nest_without_consuming_template_text_or_object_members() {
+    let source = r#"<wxs module="fmt">
+  function outer(a, b) { function inner(x) { return "}"; } return inner(a); }
+module.exports.format = outer; obj.module.exports = other;
+</wxs><view>结束</view>"#;
+    let root = "text.html.wxml";
+    let fun = "meta.function.js";
+    let block = "meta.block.js";
+    let params = "meta.parameters.js";
+    let module = "support.type.object.module.js";
+    let paths = stacks(Wxml, source);
+    assert!(paths.contains(&(
+        "outer",
+        vec![
+            root,
+            fun,
+            "meta.definition.function.js",
+            "entity.name.function.js"
+        ]
+    )));
+    assert!(paths.contains(&(
+        ",",
+        vec![root, fun, params, "punctuation.separator.parameter.js"]
+    )));
+    assert!(paths.contains(&(
+        "x",
+        vec![root, fun, block, fun, params, "variable.parameter.js"]
+    )));
+    assert!(paths.contains(&("return", vec![root, fun, block, "keyword.control.flow.js"])));
+    assert!(paths.contains(&("module", vec![root, module])));
+    assert!(paths.contains(&("exports", vec![root, module])));
+    assert!(paths.contains(&("exports", vec![root, "variable.other.property.js"])));
+    assert!(paths.contains(&("结束", vec![root])));
+    let zed = captures(Wxml, source);
+    assert!(
+        zed.iter()
+            .any(|&(s, k)| k == "embedded" && s.starts_with("function outer"))
+    );
+    assert_eq!(zed.iter().filter(|(_, k)| *k == "text.literal").count(), 1);
+    super::check_prefixes(Wxml, source);
+}
+
+#[test]
+fn broken_wxs_headers_release_the_next_expression() {
+    for source in [
+        "<wxs>function obj.run()</wxs>",
+        "<wxs>function obj?.run()</wxs>",
+        "<wxs>function f(arg.member())</wxs>",
+        "<wxs>function f(arg?.member())</wxs>",
+        "<wxs>function f(x, /* missing */ </wxs><view/>",
+    ] {
+        super::check_prefixes(Wxml, source);
+    }
+}
+
+#[test]
 fn embedded_typescript_keeps_declarations_and_call_sites_distinct() {
     let source = r#"<script setup lang="ts">
 interface Reading { value: number; label: string }
@@ -509,6 +584,24 @@ const ok = a < b && c > d
         );
     }
     super::check_prefixes(Vue, source);
+}
+
+#[test]
+fn wxs_arrow_declarations_share_javascript_scopes_and_preserve_module_exports() {
+    let src =
+        "<wxs module='loss'>const halve = (size) => size / 2; module.exports = { halve };</wxs>";
+    let tm = stacks(Wxml, src);
+    for (word, last) in [
+        ("halve", "entity.name.function.js"),
+        ("size", "variable.parameter.js"),
+        ("exports", "support.type.object.module.js"),
+    ] {
+        assert!(
+            tm.iter()
+                .any(|(token, scopes)| *token == word && scopes.last() == Some(&last))
+        );
+    }
+    super::check_prefixes(Wxml, src);
 }
 
 #[test]
