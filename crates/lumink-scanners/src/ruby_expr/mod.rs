@@ -112,6 +112,8 @@ pub(crate) fn scan<P>(
 pub(crate) fn balanced_end(source: &str, start: usize) -> usize {
     struct Ignore;
     impl Sink<Fragment> for Ignore {
+        const SCOPES: bool = false;
+
         fn token(&mut self, _: Fragment, _: Range<usize>) {}
         fn open(&mut self, _: Fragment, _: usize) {}
         fn close(&mut self, _: usize) {}

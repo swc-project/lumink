@@ -260,6 +260,8 @@ fn void(name: &str) -> bool {
 }
 
 impl<'s, S: Sink<Part<'s>>> Sink<Fragment<'s>> for Host<'s, '_, S> {
+    const SCOPES: bool = S::SCOPES;
+
     fn embedded(&mut self, language: &'static str, range: Range<usize>) {
         if self.wxs.is_none() {
             self.sink.embedded(language, range);

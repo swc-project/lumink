@@ -276,6 +276,14 @@ impl<K: Copy + 'static> Layer<K> {
         let edges = cache(layers.len(), &table);
         let runs = std::mem::take(&mut table.ranges);
         if runs.is_empty() {
+            // Allow for gaps between siblings, but cap the estimate because
+            // many nested layers can collapse to a single run.
+            let count = layers.len().min(32 * 1024);
+            table
+                .ranges
+                .reserve_exact((count + count / 4).min(source.len()));
+            // Repeated syntax reuses paths even as the run count grows.
+            table.nodes.reserve_exact(count.min(256));
             Layer::assemble(layers, source, edges, &mut table, std::iter::empty())?;
         } else {
             Layer::assemble(layers, source, edges, &mut table, runs.into_iter())?;

@@ -62,7 +62,7 @@ macro_rules! languages {
             $crate::language::check(source, mode)?;
             match syntax {
                 lumink_core::SyntaxMode::Zed => {
-                    let mut sink = Zed::new(regions, |part| {
+                    let mut sink = Zed::new(source, regions, |part| {
                         zed(lang, part).map(|kind| lumink_core::CaptureId(kind as u32))
                     });
                     scan(lang, source, &mut sink);

@@ -227,6 +227,8 @@ impl<'s, S: Sink<Part<'s>>> Host<'s, '_, S> {
 }
 
 impl<'s, S: Sink<Part<'s>>> Sink<Part<'s>> for Host<'s, '_, S> {
+    const SCOPES: bool = S::SCOPES;
+
     fn embedded(&mut self, language: &'static str, range: Range<usize>) {
         self.sink.embedded(language, range);
     }

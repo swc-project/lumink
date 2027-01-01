@@ -217,6 +217,8 @@ struct Host<'s, 'out, S, W, F> {
 impl<'s, P, S: Sink<P>, W: Fn(Fragment<'s>) -> P, F> Sink<html::Token<'s>>
     for Host<'s, '_, S, W, F>
 {
+    const SCOPES: bool = S::SCOPES;
+
     fn token(&mut self, part: html::Token<'s>, range: Range<usize>) {
         self.sink.token((self.wrap)(Fragment::from(part)), range);
     }

@@ -106,6 +106,8 @@ impl<'s, S: Sink<Part<'s>>> Expression<'s, '_, S> {
 }
 
 impl<'s, S: Sink<Part<'s>>> Sink<markup::Fragment<'s>> for Expression<'s, '_, S> {
+    const SCOPES: bool = S::SCOPES;
+
     fn token(&mut self, part: markup::Fragment<'s>, range: Range<usize>) {
         let state = &mut self.state;
         let text = &self.source[range.clone()];

@@ -141,6 +141,8 @@ impl<S, W, F: FnMut(Range<usize>, &mut S)> Script<'_, S, W, F> {
 impl<P, S: Sink<P>, W: Fn(Fragment) -> P, F: FnMut(Range<usize>, &mut S)> Sink<Part>
     for Script<'_, S, W, F>
 {
+    const SCOPES: bool = S::SCOPES;
+
     fn token(&mut self, part: Part, r: Range<usize>) {
         if r.is_empty() {
             return;

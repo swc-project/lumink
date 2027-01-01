@@ -62,6 +62,8 @@ struct State<'s, 'a, S> {
 }
 
 impl<'s, S: Sink<Part<'s>>> Sink<Token<'s>> for State<'s, '_, S> {
+    const SCOPES: bool = S::SCOPES;
+
     fn token(&mut self, token: Token<'s>, range: Range<usize>) {
         self.text_until(range.start);
         self.covered = self.covered.max(range.end);

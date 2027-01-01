@@ -32,6 +32,8 @@ struct Template<'s, 'out, S> {
 // Intercept just the tag and attribute names. Keeping HTML in charge of
 // their surrounding layers preserves quote, entity and assignment boundaries.
 impl<'s, S: Sink<Part<'s>>> Sink<Token<'s>> for Template<'s, '_, S> {
+    const SCOPES: bool = S::SCOPES;
+
     fn open(&mut self, f: Token<'s>, at: usize) {
         match f {
             Token::Tag(name, _) => {

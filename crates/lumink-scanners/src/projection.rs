@@ -12,12 +12,34 @@ pub(crate) type Regions = Vec<lumink_core::EmbeddedRegion<'static>>;
 
 pub(crate) type Scopes = &'static [&'static str];
 
+// Short inputs are dense enough to benefit from reserving the first batch.
+// Cap the estimate for large comments, strings and plain text in templates.
+const INITIAL_TOKENS: usize = 4096;
+
 /// All boundaries are absolute UTF-8 byte offsets. Emit parents first,
 /// siblings in source order and a matching close for each open, even at EOF.
 pub(crate) trait Sink<P> {
+    /// Skip work that only supplies enclosing TextMate scopes on capture paths.
+    const SCOPES: bool;
+
     fn token(&mut self, part: P, range: Range<usize>);
     fn open(&mut self, part: P, start: usize);
     fn close(&mut self, end: usize);
+
+    /// Pair with `close_scope` for parents that never produce a Zed capture.
+    #[inline]
+    fn open_scope(&mut self, part: P, start: usize) {
+        if Self::SCOPES {
+            self.open(part, start);
+        }
+    }
+
+    #[inline]
+    fn close_scope(&mut self, end: usize) {
+        if Self::SCOPES {
+            self.close(end);
+        }
+    }
 
     /// Offer a complete, contiguous child input to an opt-in registry.
     /// Ordinary syntax collection still emits the host fallback.
@@ -44,6 +66,8 @@ struct Region<'a, S, F> {
 }
 
 impl<Q, P, S: Sink<P>, F: Fn(Q) -> P> Sink<Q> for Region<'_, S, F> {
+    const SCOPES: bool = S::SCOPES;
+
     #[inline]
     fn token(&mut self, part: Q, range: Range<usize>) {
         self.sink.token(
@@ -91,11 +115,11 @@ pub(crate) struct Zed<'a, F> {
 }
 
 impl<'a, F> Zed<'a, F> {
-    pub(crate) fn new(regions: Option<&'a mut Regions>, classify: F) -> Self {
+    pub(crate) fn new(source: &str, regions: Option<&'a mut Regions>, classify: F) -> Self {
         Self {
             regions,
             classify,
-            captures: Vec::new(),
+            captures: Vec::with_capacity((source.len().saturating_mul(3) / 10).min(INITIAL_TOKENS)),
             open: Vec::new(),
         }
     }
@@ -110,6 +134,8 @@ impl<'a, F> Zed<'a, F> {
 }
 
 impl<P, F: Fn(P) -> Option<CaptureId>> Sink<P> for Zed<'_, F> {
+    const SCOPES: bool = false;
+
     fn embedded(&mut self, language: &'static str, range: Range<usize>) {
         record(&mut self.regions, language, range);
     }
@@ -166,6 +192,7 @@ impl<'a, F> Vscode<'a, F> {
         classify: F,
     ) -> Self {
         let mut builder = VscodeSyntaxBuilder::new();
+        builder.reserve_layers((source.len() / 3).min(INITIAL_TOKENS));
         builder.push_layer(bytes(0..source.len()), root);
         Self {
             classify,
@@ -183,6 +210,8 @@ impl<'a, F> Vscode<'a, F> {
 }
 
 impl<P, F: Fn(P) -> Scopes> Sink<P> for Vscode<'_, F> {
+    const SCOPES: bool = true;
+
     fn embedded(&mut self, language: &'static str, range: Range<usize>) {
         record(&mut self.regions, language, range);
     }

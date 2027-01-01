@@ -428,7 +428,7 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
         }
         let name = kind_end + ascii::skip_spaces(&self.bytes[kind_end..]);
         self.routine = matches!(kind, "function" | "procedure");
-        self.sink.open(Part::Statement(ddl), self.at);
+        self.sink.open_scope(Part::Statement(ddl), self.at);
         self.sink.token(Part::Command, self.at..command);
         self.words(command);
         self.at = start;
@@ -445,7 +445,7 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
             self.sink.token(Part::Definition, name..end);
             self.name_token(end, false, false);
         }
-        self.sink.close(self.at);
+        self.sink.close_scope(self.at);
         true
     }
 }

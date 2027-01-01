@@ -57,6 +57,8 @@ impl Interpreter {
 // sink avoids buffering a second stream or scanning backticks as commands.
 struct Discard;
 impl Sink<Part> for Discard {
+    const SCOPES: bool = false;
+
     fn open(&mut self, _: Part, _: usize) {}
     fn token(&mut self, _: Part, _: Range<usize>) {}
     fn close(&mut self, _: usize) {}
