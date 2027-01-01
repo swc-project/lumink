@@ -253,3 +253,43 @@ fn text_inside_html_retains_the_host_across_pug_interpolations() {
         ("}}", "punctuation.delimiter")
     ]));
 }
+
+#[test]
+fn class_objects_distinguish_keys_shorthand_and_conditional_values() {
+    let source = "a(class={default: ok ? pick(x,y) : {off: id}, active, ...rest}, title=next)";
+    let tokens = captures(Pug, source);
+    let keys: Vec<_> = tokens
+        .iter()
+        .filter_map(|&(word, role)| (role == "property").then_some(word))
+        .collect();
+    assert_eq!(keys, ["default", "off"]);
+    for variable in ["ok", "x", "y", "id", "active", "rest", "next"] {
+        assert!(tokens.contains(&(variable, "variable")));
+    }
+    let runs = stacks(Pug, source);
+    let path = |word| &runs.iter().find(|(text, _)| *text == word).unwrap().1;
+    let literal = "meta.objectliteral.js";
+    let member = "meta.object.member.js";
+    let key = "meta.object-literal.key.js";
+    assert_eq!(path("default"), &[ROOT, TAG, VALUE, literal, member, key]);
+    assert_eq!(
+        path("off"),
+        &[ROOT, TAG, VALUE, literal, member, literal, member, key]
+    );
+    assert_eq!(path("active"), &[ROOT, TAG, VALUE, literal, member, VAR]);
+    assert_eq!(path("next"), &[ROOT, TAG, VALUE, VAR]);
+    let colons: Vec<_> = runs
+        .iter()
+        .filter(|(text, _)| *text == ":")
+        .map(|(_, path)| *path.last().unwrap())
+        .collect();
+    assert_eq!(
+        colons,
+        [
+            "punctuation.separator.key-value.js",
+            "keyword.operator.ternary.js",
+            "punctuation.separator.key-value.js"
+        ]
+    );
+    super::check_prefixes(Pug, source);
+}

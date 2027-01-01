@@ -10,6 +10,8 @@ use crate::{
 use std::ops::Range;
 use swc_next_simd::memchr::AsciiByteSet;
 
+mod objects;
+
 #[derive(Clone, Copy, Eq, PartialEq)]
 pub(super) enum Syntax {
     Js,
@@ -31,7 +33,7 @@ macro_rules! roles {
         impl Token {
             pub(super) fn zed(self)->Option<Kind> {
                 use Lexeme::*;
-                if matches!(self.1,QuoteBegin|QuoteEnd|TemplateBegin|TemplateEnd|Interpolation){return None;}
+                if matches!(self.1,QuoteBegin|QuoteEnd|TemplateBegin|TemplateEnd|Interpolation|Substitution){return None;}
                 Some(match self.1 {
 
                     StringKey if self.0 == Syntax::Json => Kind::JsonKey,
@@ -51,7 +53,7 @@ macro_rules! roles {
                 match self.0 {
                     Syntax::Ts => project!(".ts"),
                     Syntax::Tsx => project!(".tsx"),
-                    Syntax::Jsx => project!(".jsx"),
+                    Syntax::Jsx => project!(".js.jsx"),
                     Syntax::Js => project!(".js"),
                     Syntax::Json => json(self.1),
                 }
@@ -63,12 +65,17 @@ roles! {
     Name=>Variable,"variable.other.readwrite";
     Object=>Variable,"variable.other.object";
     Member=>Property,"variable.other.property";
+    ObjectLiteral=>Bracket,"meta.objectliteral";
+    ObjectMember=>Property,"meta.object.member";
+    ObjectKey=>Property,"meta.object-literal.key";
+    ComputedKey=>Bracket,"meta.array.literal";
     Length=>Property,"support.variable.property";
     Call=>Function,"entity.name.function";
     Method=>Method,"entity.name.function";
     ClassName=>Type,"entity.name.type.class";
     This=>SpecialVariable,"variable.language.this";
-    TrueFalse=>Boolean,"constant.language.boolean";
+    True=>Boolean,"constant.language.boolean.true";
+    False=>Boolean,"constant.language.boolean.false";
     Null=>BuiltinConstant,"constant.language.null";
     Undefined=>BuiltinConstant,"constant.language.undefined";
     Storage=>Declaration,"storage.type";
@@ -102,6 +109,9 @@ roles! {
     Spread=>Operator,"keyword.operator.spread";
     Assign=>Operator,"keyword.operator.assignment";
     Equality=>Operator,"keyword.operator.comparison";
+    Relational=>Operator,"keyword.operator.relational";
+    Shift=>Operator,"keyword.operator.bitwise.shift";
+    ShiftAssign=>Operator,"keyword.operator.assignment.compound.bitwise";
     Logical=>Operator,"keyword.operator.logical";
     Increment=>Operator,"keyword.operator.increment";
     Arithmetic=>Operator,"keyword.operator.arithmetic";
@@ -113,6 +123,7 @@ roles! {
     TemplateBegin=>String,"punctuation.definition.string.template.begin";
     TemplateEnd=>String,"punctuation.definition.string.template.end";
     Interpolation=>Embedded,"meta.template.expression";
+    Substitution=>Embedded,"meta.embedded.line";
     SubstituteBegin=>Special,"punctuation.definition.template-expression.begin";
     SubstituteEnd=>Special,"punctuation.definition.template-expression.end";
     QuoteBegin=>String,"punctuation.definition.string.begin";
@@ -133,7 +144,7 @@ fn json(part: Lexeme) -> Scopes {
         QuoteBegin => &["punctuation.definition.string.begin.json"],
         QuoteEnd => &["punctuation.definition.string.end.json"],
         Numeric => &["constant.numeric.json"],
-        TrueFalse => &["constant.language.boolean.json"],
+        True | False => &["constant.language.boolean.json"],
         Null => &["constant.language.null.json"],
         Escape => &["constant.character.escape.json"],
         Comma => &["punctuation.separator.dictionary.pair.json"],
@@ -148,7 +159,7 @@ pub(crate) fn expression<'s, P>(
     sink: &mut impl Sink<P>,
     wrap: impl Fn(Fragment<'s>) -> P,
 ) {
-    scan(Syntax::Js, source, range, sink, wrap);
+    emit::<true, _, _>(Syntax::Js, source, range, sink, &wrap, 0);
 }
 
 pub(crate) fn ts_expression<'s, P>(
@@ -157,7 +168,17 @@ pub(crate) fn ts_expression<'s, P>(
     sink: &mut impl Sink<P>,
     wrap: impl Fn(Fragment<'s>) -> P,
 ) {
-    scan(Syntax::Ts, source, range, sink, wrap);
+    emit::<true, _, _>(Syntax::Ts, source, range, sink, &wrap, 0);
+}
+
+// Angular assigns its own scopes to object and array delimiters.
+#[cfg(feature = "angular-html")]
+pub(crate) fn ts_tokens<'s>(
+    source: &'s str,
+    range: Range<usize>,
+    sink: &mut impl Sink<Fragment<'s>>,
+) {
+    scan(Syntax::Ts, source, range, sink, std::convert::identity);
 }
 
 const MAX_TEMPLATES: usize = 24;
@@ -447,7 +468,8 @@ fn name(word: &str, after: u8, property: bool, typed: bool) -> Lexeme {
         };
     }
     match word {
-        "true" | "false" => TrueFalse,
+        "true" => True,
+        "false" => False,
         "null" => Null,
         "undefined" => Undefined,
         "this" | "super" => This,
@@ -472,8 +494,8 @@ fn name(word: &str, after: u8, property: bool, typed: bool) -> Lexeme {
             TypeName
         }
         _ if after == b'(' => Call,
-        _ if word.as_bytes()[0].is_ascii_uppercase() => ClassName,
         _ if after == b'.' => Object,
+        _ if word.as_bytes()[0].is_ascii_uppercase() => ClassName,
         _ => Name,
     }
 }
@@ -485,7 +507,12 @@ fn punct(b: &[u8]) -> (Lexeme, usize) {
         [b'=', b'>', ..] => (Arrow, 2),
         [b'?', b'.', ..] => (Optional, 2),
         [b'=' | b'!', b'=', b'=', ..] => (Equality, 3),
-        [b'=' | b'!' | b'<' | b'>', b'=', ..] => (Equality, 2),
+        [b'=' | b'!', b'=', ..] => (Equality, 2),
+        [b'<' | b'>', b'=', ..] => (Relational, 2),
+        [b'>', b'>', b'>', b'=', ..] => (ShiftAssign, 4),
+        [b'>', b'>', b'>', ..] => (Shift, 3),
+        [b'<', b'<', b'=', ..] | [b'>', b'>', b'=', ..] => (ShiftAssign, 3),
+        [b'<', b'<', ..] | [b'>', b'>', ..] => (Shift, 2),
         [b'&', b'&', ..] | [b'|', b'|', ..] | [b'?', b'?', ..] => (Logical, 2),
         [b'+', b'+', ..] | [b'-', b'-', ..] => (Increment, 2),
         [
@@ -505,7 +532,7 @@ fn punct(b: &[u8]) -> (Lexeme, usize) {
                 b'.' => Dot,
                 b'?' => Question,
                 b'=' => Assign,
-                b'<' | b'>' => Equality,
+                b'<' | b'>' => Relational,
                 b'!' => Logical,
                 b'&' | b'|' | b'^' | b'~' => Bitwise,
                 _ => Arithmetic,
@@ -522,14 +549,49 @@ pub(super) fn scan<'s, P>(
     sink: &mut impl Sink<P>,
     wrap: impl Fn(Fragment<'s>) -> P,
 ) {
-    emit(syntax, source, r, sink, &wrap, 0);
+    emit::<false, _, _>(syntax, source, r, sink, &wrap, 0);
 }
 
-fn emit<'s, P>(
+#[derive(Default)]
+struct Conditionals {
+    depth: usize,
+    question: Option<usize>,
+    outer: Vec<usize>,
+}
+
+impl Conditionals {
+    fn punctuation(&mut self, ch: u8, kind: Lexeme) -> Lexeme {
+        use Lexeme::*;
+        match kind {
+            Round | Square | Curly if matches!(ch, b'(' | b'[' | b'{') => self.depth += 1,
+            Round | Square | Curly | Semi => {
+                while self.question == Some(self.depth) {
+                    self.question = self.outer.pop();
+                }
+                if ch != b';' {
+                    self.depth = self.depth.saturating_sub(1);
+                }
+            }
+            Question => {
+                if let Some(depth) = self.question.replace(self.depth) {
+                    self.outer.push(depth);
+                }
+            }
+            Colon if self.question == Some(self.depth) => {
+                self.question = self.outer.pop();
+                return Question;
+            }
+            _ => {}
+        }
+        kind
+    }
+}
+
+fn emit<'s, const OBJECTS: bool, P, S: Sink<P>>(
     syntax: Syntax,
     source: &'s str,
     r: Range<usize>,
-    sink: &mut impl Sink<P>,
+    sink: &mut S,
     wrap: &impl Fn(Fragment<'s>) -> P,
     level: usize,
 ) {
@@ -537,17 +599,20 @@ fn emit<'s, P>(
     let src = &source[..r.end];
     let b = src.as_bytes();
     let mut at = r.start;
-    let mut property = false;
+    let mut position = Position::Operand;
+    let mut objects = objects::Objects::default();
+    let mut conditionals = Conditionals::default();
     let mut slashes = Slashes::new(r.start);
     let role = |kind| wrap(Fragment(Role::Code(Token(syntax, kind))));
     while at < b.len() {
         let start = at;
         let ch = b[start];
+        if ch.is_ascii_whitespace() {
+            at += 1;
+            continue;
+        }
+        let head = OBJECTS && objects.member(conditionals.depth, b, at, sink, &role);
         let part = match ch {
-            c if c.is_ascii_whitespace() => {
-                at += 1;
-                continue;
-            }
             b'/' => {
                 let (kind, end) = slashes.scan(src, at);
                 at = end;
@@ -559,11 +624,14 @@ fn emit<'s, P>(
             }
             b'\'' | b'"' | b'`' => {
                 if ch == b'`' && level < MAX_TEMPLATES {
-                    at = template(syntax, src, start, sink, wrap, level);
-                    property = false;
+                    at = template::<OBJECTS, _, _>(syntax, src, start, sink, wrap, level);
+                    position = Position::Value;
                     continue;
                 }
                 at = quote_end(src, start, level);
+                if S::SCOPES && head {
+                    objects::key(b, start, at, sink, &role);
+                }
                 let tail = &b[at..];
                 let closed = at > start + 1
                     && b[at - 1] == ch
@@ -595,7 +663,7 @@ fn emit<'s, P>(
                 if closed {
                     sink.token(role(QuoteEnd), end..at);
                 }
-                property = false;
+                position = Position::Value;
                 continue;
             }
             c if c.is_ascii_digit()
@@ -604,6 +672,9 @@ fn emit<'s, P>(
                 at = code::number_end(b, start, false);
                 if b.get(at) == Some(&b'n') {
                     at += 1;
+                }
+                if S::SCOPES && head {
+                    objects::key(b, start, at, sink, &role);
                 }
                 if b[start..at].starts_with(b"0x") || b[start..at].starts_with(b"0X") {
                     Hex
@@ -617,12 +688,15 @@ fn emit<'s, P>(
                     at = ascii::next_char(src, start);
                     continue;
                 }
+                if head && objects::key(b, start, at, sink, &role) {
+                    position = Position::Value;
+                    continue;
+                }
+                let property = position == Position::Property;
                 let word = &src[start..at];
                 let tail = &b[at..];
-                let after = tail
-                    .get(ascii::skip_spaces(tail))
-                    .copied()
-                    .unwrap_or_default();
+                let skip = ascii::skip_spaces(tail);
+                let after = tail.get(skip).copied().unwrap_or_default();
                 name(
                     word,
                     after,
@@ -633,11 +707,27 @@ fn emit<'s, P>(
             _ => {
                 let (kind, len) = punct(&b[start..]);
                 at += len;
+                let kind = conditionals.punctuation(ch, kind);
+                if OBJECTS && ch == b'{' && position == Position::Operand {
+                    objects.open(conditionals.depth, start, sink, &role);
+                }
                 kind
             }
         };
         sink.token(role(part), start..at);
-        property = matches!(part, Dot | Optional);
+        if OBJECTS && matches!(ch, b')' | b']' | b'}') {
+            objects.closer(conditionals.depth, b, at, sink);
+        }
+        position = match part {
+            Dot | Optional => Position::Property,
+            Assign | Colon | Comma | Question | Logical | Spread | Flow | Arithmetic | Bitwise
+            | Equality | Relational | Shift | ShiftAssign | Test => Position::Operand,
+            Round | Square if matches!(ch, b'(' | b'[') => Position::Operand,
+            _ => Position::Value,
+        };
+    }
+    if OBJECTS {
+        objects.finish(r.end, sink);
     }
 }
 
@@ -647,11 +737,11 @@ impl Fragment<'_> {
     }
 }
 
-fn template<'s, P>(
+fn template<'s, const OBJECTS: bool, P, S: Sink<P>>(
     syntax: Syntax,
     src: &'s str,
     start: usize,
-    sink: &mut impl Sink<P>,
+    sink: &mut S,
     wrap: &impl Fn(Fragment<'s>) -> P,
     level: usize,
 ) -> usize {
@@ -686,7 +776,9 @@ fn template<'s, P>(
                 // of each nested expression, including one truncated at EOF.
                 sink.open(role(Interpolation), at);
                 sink.token(role(SubstituteBegin), at..at + 2);
-                emit(syntax, src, at + 2..right, sink, wrap, level + 1);
+                sink.open_scope(role(Substitution), at + 2);
+                emit::<OBJECTS, _, _>(syntax, src, at + 2..right, sink, wrap, level + 1);
+                sink.close_scope(right);
                 if closed {
                     sink.token(role(SubstituteEnd), right..end);
                 }

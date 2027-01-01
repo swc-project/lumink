@@ -87,10 +87,18 @@ pub(super) fn attribute<'s>(
     sink.open(Part::Binding(kind), at);
     sink.token(Part::Key(kind), at..end);
     sink.token(Part::KeyBegin, at..name.start);
-    sink.token(Part::KeyName(&source[name.clone()]), name.clone());
-    for delta in memchr::memchr_iter(b'.', &bytes[name.clone()]) {
-        let dot = name.start + delta;
+    let key = &source[name.clone()];
+    sink.token(Part::KeyName(key), name.clone());
+    let mut parts = key.split('.');
+    let base = parts.next().unwrap();
+    let mut dot = name.start + base.len();
+    for part in parts {
         sink.token(Part::KeyDot, dot..dot + 1);
+        let start = dot + 1;
+        dot = start + part.len();
+        if base != "class" && !(base == "style" && matches!(part, "px" | "%")) {
+            sink.token(Part::Property, start..dot);
+        }
     }
     sink.token(Part::KeyEnd, name.end..end);
     let equals = spaces(bytes, end);

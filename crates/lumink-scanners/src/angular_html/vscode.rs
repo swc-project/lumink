@@ -47,7 +47,7 @@ pub(super) fn vscode(_: AngularHtml, part: Part<'_>) -> Scopes {
             "string.quoted.html",
             "punctuation.definition.string.end.html",
         ],
-        Part::Interpolation => &[],
+        Part::Interpolation | Part::Property | Part::Arguments => &[],
         Part::Expression => &["expression.ng"],
         Part::Pipe => &["keyword.operator.logical.ts"],
         Part::PipeName => &["entity.name.function.pipe.ng"],

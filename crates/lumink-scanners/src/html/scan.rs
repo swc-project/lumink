@@ -49,7 +49,8 @@ impl<'s, 'out, V: Visitor<'s>> Scanner<'s, 'out, V> {
     /// In title and textarea only the matching end tag is markup. Entities
     /// and template expressions remain visible in both modes.
     fn content(&mut self, mut at: usize, until: Option<&str>) -> usize {
-        while let Some(delta) = next_markup(&self.bytes[at..], self.visitor.triggers()) {
+        while let Some(delta) = self.visitor.next_markup(&self.bytes[at..]) {
+            self.visitor.text(at..at + delta);
             at += delta;
             let ch = self.bytes[at];
             if self.visitor.triggers().contains(&ch)
@@ -69,6 +70,7 @@ impl<'s, 'out, V: Visitor<'s>> Scanner<'s, 'out, V> {
                 at = self.markup(at);
             }
         }
+        self.visitor.text(at..self.bytes.len());
         self.bytes.len()
     }
 
@@ -434,7 +436,7 @@ fn lead(b: u8) -> bool {
     !matches!(b, 0x80..=0xbf)
 }
 
-fn next_markup(tail: &[u8], triggers: &[u8]) -> Option<usize> {
+pub(crate) fn next_markup(tail: &[u8], triggers: &[u8]) -> Option<usize> {
     match triggers {
         [] => memchr2(b'<', b'&', tail),
         [a] if lead(*a) => memchr3(b'<', b'&', *a, tail),

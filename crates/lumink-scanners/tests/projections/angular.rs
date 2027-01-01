@@ -331,6 +331,7 @@ fn nested_template_substitutions_preserve_outer_arrays() {
             array,
             "string.template.ts",
             "meta.template.expression.ts",
+            "meta.embedded.line.ts",
             array,
             variable,
         ]
@@ -372,4 +373,50 @@ fn incomplete_interpolations_stop_at_the_attribute_boundary() {
     }
     assert!(items.contains(&("name", "variable")));
     super::check_prefixes(AngularHtml, source);
+}
+
+#[test]
+fn ordinary_attributes_and_dotted_bindings_keep_their_property_names() {
+    let source = r#"<button title='Edit' disabled [attr.aria-label]="label" [style.width.px]="width" (keydown.enter)="edit()">"#;
+    let zed = captures(AngularHtml, source);
+    for name in ["title", "disabled"] {
+        assert!(zed.contains(&(name, "attribute")));
+    }
+    assert_eq!(
+        zed.iter()
+            .filter_map(|&(s, k)| (k == "property").then_some(s))
+            .collect::<Vec<_>>(),
+        ["title", "disabled", "aria-label", "width", "enter"]
+    );
+    assert!(zed.contains(&("Edit", "string")));
+    assert!(!zed.contains(&("'", "string")));
+    assert!(
+        stacks(AngularHtml, source).iter().any(
+            |(s, p)| *s == "'" && p.last() == Some(&"punctuation.definition.string.begin.html")
+        )
+    );
+}
+
+#[test]
+fn argument_captures_exclude_delimiters_and_follow_single_token_roles() {
+    let source = r#"{{ view.save( f(值), 1 ) + (x) + clear() + label('yes') }}"#;
+    let zed = captures(AngularHtml, source);
+    assert_eq!(
+        zed.iter()
+            .filter_map(|&(s, k)| (k == "parameter").then_some(s))
+            .collect::<Vec<_>>(),
+        ["f(值), 1", "值", "'yes'"]
+    );
+    assert!(
+        zed.windows(2)
+            .any(|pair| pair == [("值", "variable"), ("值", "parameter")])
+    );
+    for input in [
+        source,
+        "{{ f( ] }}",
+        "{{ f([a, g(b)], h(",
+        "{{ f(`a${g(x)}`, b) }}",
+    ] {
+        super::check_prefixes(AngularHtml, input);
+    }
 }

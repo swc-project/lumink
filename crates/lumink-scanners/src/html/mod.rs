@@ -8,11 +8,11 @@ use crate::{
     markup::{self, Kind, NAMES},
     projection::{Scopes, Sink},
 };
-pub(crate) use scan::document;
 #[cfg(feature = "components")]
 pub(crate) use scan::markup;
 #[cfg(feature = "handlebars")]
 pub(crate) use scan::name_len;
+pub(crate) use scan::{document, next_markup};
 
 crate::languages! {
     @host

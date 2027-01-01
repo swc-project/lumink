@@ -49,6 +49,7 @@ enum Part<'s> {
     Inline(Fragment<'s>),
     Nested,
     Markup(Fragment<'s>),
+    Text,
     Body(&'s str, Option<&'s str>),
     TagName,
     ComponentType,

@@ -356,3 +356,69 @@ fn wxml_id_and_event_values_keep_separate_scopes() {
     assert_eq!(path("go"), "support.function.wxml");
     assert_eq!(path("block"), "support.function.wxml");
 }
+
+#[test]
+fn binding_objects_keep_literal_and_computed_keys_around_their_children() {
+    let source = r#"<x :data="{ 'a,b': { [pick(i,j)]: value }, 0: n, 名 /*key*/ : ok }"/>"#;
+    let tokens = captures(Vue, source);
+    assert!(tokens.contains(&("名", "property")));
+    assert!(tokens.contains(&("i", "variable")));
+    assert!(tokens.contains(&("'a,b'", "string")));
+    let runs = stacks(Vue, source);
+    let path = |word| &runs.iter().find(|(text, _)| *text == word).unwrap().1;
+    let literal = "meta.objectliteral.ts";
+    let member = "meta.object.member.ts";
+    let key = "meta.object-literal.key.ts";
+    assert!(path("a,b").ends_with(&[literal, member, key, "string.quoted.single.ts"]));
+    assert!(path("i").ends_with(&[
+        literal,
+        member,
+        literal,
+        member,
+        key,
+        "meta.array.literal.ts",
+        "variable.other.readwrite.ts"
+    ]));
+    assert!(path("value").ends_with(&[
+        literal,
+        member,
+        literal,
+        member,
+        "variable.other.readwrite.ts"
+    ]));
+    assert!(path("0").ends_with(&[literal, member, key, "constant.numeric.decimal.ts"]));
+    super::check_prefixes(Vue, source);
+}
+
+#[test]
+fn arrow_bodies_and_ternary_branches_have_distinct_braces() {
+    let source = r#"<x @click="() => { label: run() }" :class="ready ? {on: true} : fallback"/>"#;
+    let tokens = captures(Vue, source);
+    assert!(tokens.contains(&("on", "property")));
+    assert!(!tokens.contains(&("label", "property")));
+    let runs = stacks(Vue, source);
+    for (text, scopes) in runs {
+        if matches!(text, "label" | "run" | "fallback") {
+            assert!(!scopes.contains(&"meta.objectliteral.ts"));
+        }
+    }
+}
+
+#[test]
+fn deep_objects_resume_at_the_outer_member() {
+    let source = format!(
+        r#"<x :data="{{a: {}0{}, after: next}}"/>"#,
+        "{v:".repeat(512),
+        "}".repeat(512),
+    );
+    let tokens = captures(Vue, &source);
+    assert!(tokens.contains(&("after", "property")));
+    let runs = stacks(Vue, &source);
+    let path = &runs.iter().find(|(text, _)| *text == "next").unwrap().1;
+    assert!(path.ends_with(&[
+        "source.ts.embedded.html.vue",
+        "meta.objectliteral.ts",
+        "meta.object.member.ts",
+        "variable.other.readwrite.ts",
+    ]));
+}

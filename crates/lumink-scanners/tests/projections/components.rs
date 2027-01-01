@@ -90,6 +90,28 @@ fn arrow_regex_does_not_consume_the_following_html() {
 }
 
 #[test]
+fn svelte_text_stops_at_bindings_and_tags() {
+    let source =
+        "Lead<p title='text'>Hello &amp; A & B {user}!</p>\r\n{#if ok}\r\n  <b>徽章</b>\r\n{/if}";
+    let runs = stacks(Svelte, source);
+    let text = runs
+        .iter()
+        .filter_map(|(word, stack)| (stack == &[SVELTE, "text.svelte"]).then_some(*word))
+        .collect::<Vec<_>>();
+    assert_eq!(text, ["Hello &amp; A & B ", "!", "  ", "徽章"]);
+    assert!(runs.contains(&("Lead", vec![SVELTE])));
+    assert!(captures(Svelte, source).contains(&("user", "variable")));
+    for (word, scopes) in stacks(
+        Svelte,
+        "<script>let x = 1;</script><style>p{color:red}</style>",
+    ) {
+        assert!(!scopes.contains(&"text.svelte"), "{word}");
+    }
+    assert!(stacks(Astro, "<p>ok</p>").contains(&("ok", vec![ASTRO])));
+    super::check_prefixes(Svelte, source);
+}
+
+#[test]
 fn component_and_property_captures_preserve_their_overlapping_ranges() {
     assert_eq!(
         captures(Svelte, "<User.Card title='ok' {mode} />"),
@@ -560,6 +582,51 @@ fn astro_inline_elements_keep_children_inside_their_own_tags() {
             .any(|(word, scopes)| *word == "fallback" && scopes == &outer)
     );
     assert!(runs.iter().all(|(_, scopes)| scopes.len() < 256));
+}
+
+#[test]
+fn nested_template_substitutions_scope_only_their_contents() {
+    let source =
+        "---\nconst { on = false } = Astro.props;\n---\n<p id={`a${on ? `${true}` : id}`} />";
+    let runs = stacks(Astro, source);
+    assert!(runs.iter().any(|(word, scopes)| {
+        *word == "false" && scopes.ends_with(&["constant.language.boolean.false.ts"])
+    }));
+    let line = "meta.embedded.line.tsx";
+    assert!(runs.iter().any(|(word, scopes)| {
+        *word == "true"
+            && scopes.ends_with(&[line, "constant.language.boolean.true.tsx"])
+            && scopes.iter().filter(|&&scope| scope == line).count() == 2
+    }));
+    assert!(
+        runs.iter()
+            .filter(|(word, _)| *word == "${")
+            .all(|(_, scopes)| {
+                scopes.ends_with(&[
+                    "meta.template.expression.tsx",
+                    "punctuation.definition.template-expression.begin.tsx",
+                ])
+            })
+    );
+    super::check_prefixes(Astro, source);
+}
+
+#[test]
+fn booleans_keep_the_embedded_language_suffix() {
+    for (lang, scope) in [
+        ("js", "constant.language.boolean.true.js"),
+        ("jsx", "constant.language.boolean.true.js.jsx"),
+        ("ts", "constant.language.boolean.true.ts"),
+        ("tsx", "constant.language.boolean.true.tsx"),
+        ("json", "constant.language.boolean.json"),
+    ] {
+        let source = format!("<script lang='{lang}'>true</script>");
+        let runs = stacks(Astro, &source);
+        assert!(
+            runs.iter()
+                .any(|(word, scopes)| *word == "true" && scopes.ends_with(&[scope]))
+        );
+    }
 }
 
 #[test]

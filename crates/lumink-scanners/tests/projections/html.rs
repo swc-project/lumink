@@ -288,6 +288,7 @@ fn script_template_expressions_keep_nested_boundaries() {
             "source.js",
             "string.template.js",
             "meta.template.expression.js",
+            "meta.embedded.line.js",
             "meta.function-call.js",
             "entity.name.function.js"
         ]
@@ -300,8 +301,10 @@ fn script_template_expressions_keep_nested_boundaries() {
             "source.js",
             "string.template.js",
             "meta.template.expression.js",
+            "meta.embedded.line.js",
             "string.template.js",
             "meta.template.expression.js",
+            "meta.embedded.line.js",
             "variable.other.readwrite.js"
         ]
     )));

@@ -9,6 +9,8 @@ use crate::{
     stylesheet::{self, Stylesheet},
 };
 // Different template hosts use different entry points into the same scanner.
+#[cfg(feature = "angular-html")]
+pub(crate) use expression::ts_tokens;
 #[cfg_attr(not(feature = "all"), allow(unused_imports))]
 pub(crate) use expression::{
     Bindings, balanced_end, expression, quoted as quoted_end, ts_expression,
@@ -133,11 +135,15 @@ pub(crate) trait Visitor<'s>: Sink<html::Token<'s>> {
     const HTML_BOUNDARIES: bool = false;
 
     fn triggers(&self) -> &[u8];
+    fn next_markup(&self, tail: &[u8]) -> Option<usize> {
+        html::next_markup(tail, self.triggers())
+    }
     fn value_triggers(&self) -> &[u8] {
         self.triggers()
     }
     fn inject(&mut self, at: usize, place: Place<'s>) -> Option<usize>;
     fn body(&mut self, tag: &'s str, lang: Option<&'s str>, range: Range<usize>);
+    fn text(&mut self, _range: Range<usize>) {}
 }
 
 #[derive(Clone, Copy)]

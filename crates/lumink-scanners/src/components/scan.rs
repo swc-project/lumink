@@ -1,6 +1,6 @@
 use std::ops::Range;
 
-use memchr::memchr;
+use memchr::{memchr, memchr2};
 
 use super::{Component, Part, Token, directives};
 use crate::{
@@ -310,6 +310,29 @@ impl<'s, S: Sink<Part<'s>>> markup::Visitor<'s> for Template<'s, '_, S> {
         match self.lang {
             Component::Svelte => b"{",
             Component::Astro => b"{<-&`",
+        }
+    }
+
+    fn next_markup(&self, tail: &[u8]) -> Option<usize> {
+        // Svelte's text scope includes entities. Attributes still use HTML boundaries.
+        if S::SCOPES && self.lang == Component::Svelte {
+            memchr2(b'<', b'{', tail)
+        } else {
+            html::next_markup(tail, self.triggers())
+        }
+    }
+
+    fn text(&mut self, range: Range<usize>) {
+        if S::SCOPES
+            && self.lang == Component::Svelte
+            && !range.is_empty()
+            && range.start > 0
+            && matches!(self.source.as_bytes()[range.start - 1], b'>' | b'}')
+            && self.source.as_bytes()[range.clone()]
+                .iter()
+                .any(|c| !matches!(c, b'\r' | b'\n'))
+        {
+            self.sink.token(Part::Text, range);
         }
     }
 

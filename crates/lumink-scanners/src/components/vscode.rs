@@ -47,6 +47,7 @@ pub(super) fn vscode(lang: Component, part: Part<'_>) -> Scopes {
         JsxBegin => &["punctuation.section.embedded.begin.tsx"],
         JsxEnd => &["punctuation.section.embedded.end.tsx"],
         Html(token) => html(lang, token),
+        Text => &["text.svelte"],
         Body(tag, language) => body(lang, tag, language),
         TagName | ComponentType | Property => &[],
         ComponentName => pair!(lang, "support.class.component"),
