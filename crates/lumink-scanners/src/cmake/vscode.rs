@@ -22,6 +22,7 @@ impl Command {
                 | Self::Install
                 | Self::FindArgs
                 | Self::External
+                | Self::ExternalProperty
                 | Self::Property
                 | Self::TargetProperties
         )

@@ -9,20 +9,11 @@ const VARIABLE: Scopes = &["support.type.variable.cmake"];
 const PROPERTY: Scopes = &["support.type.property.cmake"];
 const OPERATOR: Scopes = &["keyword.operator.cmake"];
 
-pub(super) fn variable(text: &str) -> Scopes {
-    if let Some(word) = ascii::lowercase(text, &mut [0; 64])
-        && known(word)
-    {
-        return VARIABLE;
-    }
-    &[]
+pub(super) fn variable(word: &str) -> Scopes {
+    if known(word) { VARIABLE } else { &[] }
 }
 
-pub(super) fn argument(cmd: Command, text: &str, first: bool) -> Scopes {
-    let mut buf = [0; 64];
-    let Some(word) = ascii::lowercase(text, &mut buf) else {
-        return cmd.text();
-    };
+pub(super) fn argument(cmd: Command, word: &str, first: bool) -> Scopes {
     if ascii::word_len(word.as_bytes()) != word.len() {
         return cmd.text();
     }
@@ -38,7 +29,10 @@ pub(super) fn argument(cmd: Command, text: &str, first: bool) -> Scopes {
     if known(word) {
         return VARIABLE;
     }
-    if matches!(word, "true" | "false" | "on" | "off" | "yes" | "no") {
+    if matches!(
+        ascii::lowercase(word, &mut [0; 5]),
+        Some("true" | "false" | "on" | "off" | "yes" | "no")
+    ) {
         return &["constant.language.boolean.cmake"];
     }
     if !cmd.scoped() {
@@ -50,37 +44,37 @@ pub(super) fn argument(cmd: Command, text: &str, first: bool) -> Scopes {
     if matches!(cmd, Command::Condition | Command::Foreach | Command::While)
         && matches!(
             word,
-            "and"
-                | "command"
-                | "defined"
-                | "equal"
-                | "exists"
-                | "greater"
-                | "greater_equal"
-                | "in_list"
-                | "is_absolute"
-                | "is_directory"
-                | "is_newer_than"
-                | "is_symlink"
-                | "less"
-                | "less_equal"
-                | "matches"
-                | "not"
-                | "or"
-                | "path_equal"
-                | "policy"
-                | "strequal"
-                | "strgreater"
-                | "strgreater_equal"
-                | "strless"
-                | "strless_equal"
-                | "target"
-                | "test"
-                | "version_equal"
-                | "version_greater"
-                | "version_greater_equal"
-                | "version_less"
-                | "version_less_equal"
+            "AND"
+                | "COMMAND"
+                | "DEFINED"
+                | "EQUAL"
+                | "EXISTS"
+                | "GREATER"
+                | "GREATER_EQUAL"
+                | "IN_LIST"
+                | "IS_ABSOLUTE"
+                | "IS_DIRECTORY"
+                | "IS_NEWER_THAN"
+                | "IS_SYMLINK"
+                | "LESS"
+                | "LESS_EQUAL"
+                | "MATCHES"
+                | "NOT"
+                | "OR"
+                | "PATH_EQUAL"
+                | "POLICY"
+                | "STREQUAL"
+                | "STRGREATER"
+                | "STRGREATER_EQUAL"
+                | "STRLESS"
+                | "STRLESS_EQUAL"
+                | "TARGET"
+                | "TEST"
+                | "VERSION_EQUAL"
+                | "VERSION_GREATER"
+                | "VERSION_GREATER_EQUAL"
+                | "VERSION_LESS"
+                | "VERSION_LESS_EQUAL"
         )
     {
         return OPERATOR;
@@ -90,7 +84,7 @@ pub(super) fn argument(cmd: Command, text: &str, first: bool) -> Scopes {
     }
     if cmd == Command::Project
         && matches!(
-            text,
+            word,
             "ASM"
                 | "ASM_MARMASM"
                 | "ASM_MASM"
@@ -114,296 +108,293 @@ pub(super) fn argument(cmd: Command, text: &str, first: bool) -> Scopes {
     cmd.text()
 }
 
-// CMake exposes several variables both with and without the CMAKE_ prefix.
 #[rustfmt::skip]
 fn known(word: &str) -> bool {
-    let suffix = if let Some(rest) = word.strip_prefix("cmake_") {
-        if matches!(
-            rest,
-            "ar" | "argc" | "argv0" | "binary_dir" | "build_rpath" | "build_rpath_use_origin"
-            | "build_tool" | "c_compiler" | "c_compiler_id" | "c_flags" | "c_flags_debug"
-            | "c_flags_minsizerel" | "c_flags_release" | "c_flags_relwithdebinfo"
-            | "c_standard" | "c_standard_required" | "cache_major_version"
-            | "cache_minor_version" | "cache_patch_version" | "cachefile_dir" | "cfg_intdir"
-            | "cl_64" | "color_diagnostics" | "command" | "compile_warning_as_error"
-            | "compiler_2005" | "crosscompiling" | "ctest_command" | "current_binary_dir"
-            | "current_function" | "current_function_list_dir" | "current_function_list_file"
-            | "current_function_list_line" | "current_list_dir" | "current_list_file"
-            | "current_list_line" | "current_source_dir" | "cxx_compiler" | "cxx_compiler_id"
-            | "cxx_flags" | "cxx_flags_debug" | "cxx_flags_minsizerel" | "cxx_flags_release"
-            | "cxx_flags_relwithdebinfo" | "cxx_standard" | "cxx_standard_required"
-            | "dl_libs" | "edit_command" | "executable_suffix" | "export_compile_commands"
-            | "extra_generator" | "extra_shared_library_suffixes" | "find_root_path"
-            | "find_root_path_mode_include" | "find_root_path_mode_library"
-            | "find_root_path_mode_package" | "find_root_path_mode_program" | "generator"
-            | "generator_platform" | "generator_toolset" | "home_directory" | "host_apple"
-            | "host_system" | "host_system_name" | "host_system_processor"
-            | "host_system_version" | "host_unix" | "host_win32" | "import_library_prefix"
-            | "import_library_suffix" | "interprocedural_optimization"
-            | "library_architecture" | "library_architecture_regex" | "link_library_suffix"
-            | "link_what_you_use" | "major_version" | "make_program" | "minor_version"
-            | "msvc_runtime_library" | "object_path_max" | "optimize_dependencies"
-            | "parent_list_file" | "patch_version" | "ranlib" | "root" | "script_mode_file"
-            | "shared_library_prefix" | "shared_library_suffix" | "shared_linker_flags"
-            | "shared_module_prefix" | "shared_module_suffix" | "sizeof_void_p" | "skip_rpath"
-            | "source_dir" | "staging_prefix" | "standard_libraries" | "static_library_prefix"
-            | "static_library_suffix" | "sysroot" | "system" | "system_name"
-            | "system_processor" | "system_version" | "toolchain_file" | "tweak_version"
-            | "unity_build" | "using_vc_free_tools" | "verbose_makefile"
-            | "verify_interface_header_sets" | "version"
-        ) || rest.starts_with("unity_build_")
-            || [
-                "_compiler_version",
-                "_compiler_frontend_variant",
-                "_simulate_id",
-                "_simulate_version",
-                "_extensions",
-                "_standard_required",
-                "_compile_features",
-            ]
-            .iter()
-            .any(|suffix| rest.ends_with(suffix))
-        {
-            return true;
-        }
-        rest
-    } else {
-        if matches!(
+    if word.ends_with("_BINARY_DIR") || word.ends_with("_SOURCE_DIR") {
+        return true;
+    }
+    let Some(rest) = word.strip_prefix("CMAKE_") else {
+        return matches!(
             word,
-            "android" | "apple" | "borland" | "build_shared_libs" | "cygwin"
-            | "executable_output_path" | "ios" | "library_output_path" | "linux" | "msvc"
-            | "msvc_ide" | "msvc_toolset_version" | "msvc_version" | "msys"
-            | "project_binary_dir" | "project_description" | "project_homepage_url"
-            | "project_source_dir" | "project_version" | "project_version_major"
-            | "project_version_minor" | "project_version_patch" | "project_version_tweak"
-            | "unix" | "win32" | "wince" | "windows_phone" | "windows_store" | "xcode_version"
-        ) {
-            return true;
-        }
-        word
+            "ANDROID" | "APPLE" | "BORLAND" | "BUILD_SHARED_LIBS" | "CYGWIN"
+            | "EXECUTABLE_OUTPUT_PATH" | "IOS" | "LIBRARY_OUTPUT_PATH" | "LINUX" | "MSVC"
+            | "MSVC_IDE" | "MSVC_TOOLSET_VERSION" | "MSVC_VERSION" | "MSYS"
+            | "PROJECT_DESCRIPTION" | "PROJECT_HOMEPAGE_URL" | "PROJECT_NAME"
+            | "PROJECT_VERSION" | "PROJECT_VERSION_MAJOR"
+            | "PROJECT_VERSION_MINOR" | "PROJECT_VERSION_PATCH" | "PROJECT_VERSION_TWEAK"
+            | "UNIX" | "WIN32" | "WINCE" | "WINDOWS_PHONE" | "WINDOWS_STORE" | "XCODE_VERSION"
+        );
     };
     matches!(
-        suffix,
-        "absolute_destination_files" | "archive_output_directory" | "automoc"
-        | "automoc_moc_options" | "automoc_relaxed_mode" | "backwards_compatibility"
-        | "build_type" | "build_with_install_rpath" | "color_makefile"
-        | "compile_pdb_output_directory" | "configuration_types" | "debug_postfix"
-        | "debug_target_properties" | "exe_linker_flags" | "find_library_prefixes"
-        | "find_library_suffixes" | "fortran_format" | "fortran_module_directory" | "gnutoms"
-        | "ignore_path" | "include_current_dir" | "include_current_dir_in_interface"
-        | "include_path" | "install_default_component_name" | "install_name_dir"
-        | "install_prefix" | "install_rpath" | "install_rpath_use_link_path"
-        | "library_output_directory" | "library_path" | "library_path_flag"
-        | "link_def_file_flag" | "link_depends_no_shared" | "link_interface_libraries"
-        | "link_library_file_flag" | "link_library_flag" | "macosx_bundle" | "mfc_flag"
-        | "module_path" | "no_builtin_chrpath" | "not_using_config_flags"
-        | "pdb_output_directory" | "position_independent_code" | "prefix_path"
-        | "program_path" | "project_name" | "runtime_output_directory" | "skip_build_rpath"
-        | "skip_install_all_dependency" | "skip_install_rpath" | "system_ignore_path"
-        | "system_include_path" | "system_library_path" | "system_prefix_path"
-        | "system_program_path" | "try_compile_configuration" | "use_relative_paths"
-        | "user_make_rules_override" | "warn_on_absolute_install_destination"
-        | "win32_executable"
-    ) || suffix.starts_with("disable_find_package_")
-        || suffix.starts_with("policy_default_cmp")
-        || suffix.starts_with("exe_linker_flags_")
-        || word.ends_with("_binary_dir")
-        || word.ends_with("_source_dir")
-        || word.ends_with("_postfix")
+        rest,
+        "ABSOLUTE_DESTINATION_FILES" | "AR" | "ARCHIVE_OUTPUT_DIRECTORY" | "ARGC" | "ARGV0"
+        | "AUTOMOC" | "AUTOMOC_MOC_OPTIONS" | "AUTOMOC_RELAXED_MODE"
+        | "BACKWARDS_COMPATIBILITY" | "BUILD_RPATH" | "BUILD_RPATH_USE_ORIGIN" | "BUILD_TOOL"
+        | "BUILD_TYPE" | "BUILD_WITH_INSTALL_RPATH" | "CACHEFILE_DIR" | "CACHE_MAJOR_VERSION"
+        | "CACHE_MINOR_VERSION" | "CACHE_PATCH_VERSION" | "CFG_INTDIR" | "CL_64"
+        | "COLOR_DIAGNOSTICS" | "COLOR_MAKEFILE" | "COMMAND" | "COMPILER_2005"
+        | "COMPILE_PDB_OUTPUT_DIRECTORY" | "COMPILE_WARNING_AS_ERROR" | "CONFIGURATION_TYPES"
+        | "CROSSCOMPILING" | "CTEST_COMMAND" | "CURRENT_FUNCTION"
+        | "CURRENT_FUNCTION_LIST_DIR" | "CURRENT_FUNCTION_LIST_FILE"
+        | "CURRENT_FUNCTION_LIST_LINE" | "CURRENT_LIST_DIR" | "CURRENT_LIST_FILE"
+        | "CURRENT_LIST_LINE" | "CXX_COMPILER" | "CXX_COMPILER_ID" | "CXX_FLAGS"
+        | "CXX_FLAGS_DEBUG" | "CXX_FLAGS_MINSIZEREL" | "CXX_FLAGS_RELEASE"
+        | "CXX_FLAGS_RELWITHDEBINFO" | "CXX_STANDARD" | "CXX_STANDARD_REQUIRED" | "C_COMPILER"
+        | "C_COMPILER_ID" | "C_FLAGS" | "C_FLAGS_DEBUG" | "C_FLAGS_MINSIZEREL"
+        | "C_FLAGS_RELEASE" | "C_FLAGS_RELWITHDEBINFO" | "C_STANDARD" | "C_STANDARD_REQUIRED"
+        | "DEBUG_POSTFIX" | "DEBUG_TARGET_PROPERTIES" | "DL_LIBS" | "EDIT_COMMAND"
+        | "EXECUTABLE_SUFFIX" | "EXE_LINKER_FLAGS" | "EXPORT_COMPILE_COMMANDS"
+        | "EXTRA_GENERATOR" | "EXTRA_SHARED_LIBRARY_SUFFIXES" | "FIND_LIBRARY_PREFIXES"
+        | "FIND_LIBRARY_SUFFIXES" | "FIND_ROOT_PATH" | "FIND_ROOT_PATH_MODE_INCLUDE"
+        | "FIND_ROOT_PATH_MODE_LIBRARY" | "FIND_ROOT_PATH_MODE_PACKAGE"
+        | "FIND_ROOT_PATH_MODE_PROGRAM" | "Fortran_FORMAT" | "Fortran_MODULE_DIRECTORY"
+        | "GENERATOR" | "GENERATOR_PLATFORM" | "GENERATOR_TOOLSET" | "GNUtoMS"
+        | "HOME_DIRECTORY" | "HOST_APPLE" | "HOST_SYSTEM" | "HOST_SYSTEM_NAME"
+        | "HOST_SYSTEM_PROCESSOR" | "HOST_SYSTEM_VERSION" | "HOST_UNIX" | "HOST_WIN32"
+        | "IGNORE_PATH" | "IMPORT_LIBRARY_PREFIX" | "IMPORT_LIBRARY_SUFFIX"
+        | "INCLUDE_CURRENT_DIR" | "INCLUDE_CURRENT_DIR_IN_INTERFACE" | "INCLUDE_PATH"
+        | "INSTALL_DEFAULT_COMPONENT_NAME" | "INSTALL_NAME_DIR" | "INSTALL_PREFIX"
+        | "INSTALL_RPATH" | "INSTALL_RPATH_USE_LINK_PATH" | "INTERPROCEDURAL_OPTIMIZATION"
+        | "LIBRARY_ARCHITECTURE" | "LIBRARY_ARCHITECTURE_REGEX" | "LIBRARY_OUTPUT_DIRECTORY"
+        | "LIBRARY_PATH" | "LIBRARY_PATH_FLAG" | "LINK_DEF_FILE_FLAG"
+        | "LINK_DEPENDS_NO_SHARED" | "LINK_INTERFACE_LIBRARIES" | "LINK_LIBRARY_FILE_FLAG"
+        | "LINK_LIBRARY_FLAG" | "LINK_LIBRARY_SUFFIX" | "LINK_WHAT_YOU_USE" | "MACOSX_BUNDLE"
+        | "MAJOR_VERSION" | "MAKE_PROGRAM" | "MFC_FLAG" | "MINOR_VERSION" | "MODULE_PATH"
+        | "MSVC_RUNTIME_LIBRARY" | "NOT_USING_CONFIG_FLAGS" | "NO_BUILTIN_CHRPATH"
+        | "OBJECT_PATH_MAX" | "OPTIMIZE_DEPENDENCIES" | "PARENT_LIST_FILE" | "PATCH_VERSION"
+        | "PDB_OUTPUT_DIRECTORY" | "POSITION_INDEPENDENT_CODE" | "PREFIX_PATH"
+        | "PROGRAM_PATH" | "PROJECT_NAME" | "RANLIB" | "ROOT" | "RUNTIME_OUTPUT_DIRECTORY"
+        | "SCRIPT_MODE_FILE" | "SHARED_LIBRARY_PREFIX" | "SHARED_LIBRARY_SUFFIX"
+        | "SHARED_LINKER_FLAGS" | "SHARED_MODULE_PREFIX" | "SHARED_MODULE_SUFFIX"
+        | "SIZEOF_VOID_P" | "SKIP_BUILD_RPATH" | "SKIP_INSTALL_ALL_DEPENDENCY"
+        | "SKIP_INSTALL_RPATH" | "SKIP_RPATH" | "STAGING_PREFIX" | "STANDARD_LIBRARIES"
+        | "STATIC_LIBRARY_PREFIX" | "STATIC_LIBRARY_SUFFIX" | "SYSROOT" | "SYSTEM"
+        | "SYSTEM_IGNORE_PATH" | "SYSTEM_INCLUDE_PATH" | "SYSTEM_LIBRARY_PATH" | "SYSTEM_NAME"
+        | "SYSTEM_PREFIX_PATH" | "SYSTEM_PROCESSOR" | "SYSTEM_PROGRAM_PATH" | "SYSTEM_VERSION"
+        | "TOOLCHAIN_FILE" | "TRY_COMPILE_CONFIGURATION" | "TWEAK_VERSION" | "UNITY_BUILD"
+        | "USER_MAKE_RULES_OVERRIDE" | "USE_RELATIVE_PATHS" | "USING_VC_FREE_TOOLS"
+        | "VERBOSE_MAKEFILE" | "VERIFY_INTERFACE_HEADER_SETS" | "VERSION"
+        | "WARN_ON_ABSOLUTE_INSTALL_DESTINATION" | "WIN32_EXECUTABLE"
+    ) || rest.starts_with("UNITY_BUILD_")
+        || [
+            "_COMPILER_VERSION",
+            "_COMPILER_FRONTEND_VARIANT",
+            "_SIMULATE_ID",
+            "_SIMULATE_VERSION",
+            "_EXTENSIONS",
+            "_STANDARD_REQUIRED",
+            "_COMPILE_FEATURES",
+        ]
+        .iter()
+        .any(|suffix| rest.ends_with(suffix))
+        || rest.starts_with("DISABLE_FIND_PACKAGE_")
+        || rest.starts_with("POLICY_DEFAULT_CMP")
+        || rest.starts_with("EXE_LINKER_FLAGS_")
+        || rest.ends_with("_POSTFIX")
 }
 
 #[rustfmt::skip]
 fn option(cmd: Command, word: &str) -> bool {
     match cmd {
         Command::Condition | Command::While | Command::Foreach => {
-            matches!(word, "in" | "items" | "lists" | "range" | "zip_lists")
+            matches!(word, "IN" | "ITEMS" | "LISTS" | "RANGE" | "ZIP_LISTS")
         }
         Command::Project => matches!(
             word,
-            "compat_version" | "description" | "homepage_url" | "languages" | "spdx_license"
-            | "version"
+            "COMPAT_VERSION" | "DESCRIPTION" | "HOMEPAGE_URL" | "LANGUAGES" | "SPDX_LICENSE"
+            | "VERSION"
         ),
         Command::List => matches!(
             word,
-            "append" | "ascending" | "at" | "case" | "compare" | "descending" | "exclude"
-            | "filter" | "find" | "for" | "genex_strip" | "get" | "include" | "insert"
-            | "join" | "length" | "natural" | "order" | "output_variable" | "pop_back"
-            | "pop_front" | "prepend" | "regex" | "remove_at" | "remove_duplicates"
-            | "remove_item" | "replace" | "reverse" | "sort" | "strip" | "sublist" | "tolower"
-            | "toupper" | "transform"
+            "APPEND" | "ASCENDING" | "AT" | "CASE" | "COMPARE" | "DESCENDING" | "EXCLUDE"
+            | "FILTER" | "FIND" | "FOR" | "GENEX_STRIP" | "GET" | "INCLUDE" | "INSERT"
+            | "JOIN" | "LENGTH" | "NATURAL" | "ORDER" | "OUTPUT_VARIABLE" | "POP_BACK"
+            | "POP_FRONT" | "PREPEND" | "REGEX" | "REMOVE_AT" | "REMOVE_DUPLICATES"
+            | "REMOVE_ITEM" | "REPLACE" | "REVERSE" | "SORT" | "STRIP" | "SUBLIST" | "TOLOWER"
+            | "TOUPPER" | "TRANSFORM"
         ),
         Command::String => matches!(
             word,
-            "alphabet" | "append" | "ascii" | "compare" | "configure" | "error_variable"
-            | "find" | "genex_strip" | "get" | "hex" | "join" | "json" | "length"
-            | "make_c_identifier" | "match" | "matchall" | "md5" | "member" | "namespace"
-            | "notequal" | "prepend" | "random" | "regex" | "remove" | "repeat" | "replace"
-            | "set" | "sha1" | "sha224" | "sha256" | "sha384" | "sha3_224" | "sha3_256"
-            | "sha3_384" | "sha3_512" | "sha512" | "strip" | "substring" | "timestamp"
-            | "tolower" | "toupper" | "type" | "utc" | "uuid"
+            "ALPHABET" | "APPEND" | "ASCII" | "COMPARE" | "CONFIGURE" | "ERROR_VARIABLE"
+            | "FIND" | "GENEX_STRIP" | "GET" | "HEX" | "JOIN" | "JSON" | "LENGTH"
+            | "MAKE_C_IDENTIFIER" | "MATCH" | "MATCHALL" | "MD5" | "MEMBER" | "NAMESPACE"
+            | "NOTEQUAL" | "PREPEND" | "RANDOM" | "REGEX" | "REMOVE" | "REPEAT" | "REPLACE"
+            | "SET" | "SHA1" | "SHA224" | "SHA256" | "SHA384" | "SHA3_224" | "SHA3_256"
+            | "SHA3_384" | "SHA3_512" | "SHA512" | "STRIP" | "SUBSTRING" | "TIMESTAMP"
+            | "TOLOWER" | "TOUPPER" | "TYPE" | "UTC" | "UUID"
         ),
         Command::Message => matches!(
             word,
-            "append" | "author_warning" | "check_fail" | "check_pass" | "check_start"
-            | "configure_log" | "debug" | "deprecation" | "fatal_error" | "notice"
-            | "send_error" | "status" | "trace" | "verbose" | "warning"
+            "APPEND" | "AUTHOR_WARNING" | "CHECK_FAIL" | "CHECK_PASS" | "CHECK_START"
+            | "CONFIGURE_LOG" | "DEBUG" | "DEPRECATION" | "FATAL_ERROR" | "NOTICE"
+            | "SEND_ERROR" | "STATUS" | "TRACE" | "VERBOSE" | "WARNING"
         ),
         Command::Set => matches!(
             word,
-            "bool" | "cache" | "filepath" | "force" | "internal" | "parent_scope" | "path"
-            | "string"
+            "BOOL" | "CACHE" | "FILEPATH" | "FORCE" | "INTERNAL" | "PARENT_SCOPE" | "PATH"
+            | "STRING"
         ),
         Command::Install => matches!(
             word,
-            "archive" | "bundle" | "code" | "component" | "configurations" | "cxx_modules_bmi"
-            | "destination" | "directory" | "exclude_from_all" | "export"
-            | "export_link_interface_libraries" | "file" | "file_set" | "files"
-            | "files_matching" | "framework" | "includes" | "library" | "namelink_component"
-            | "namelink_only" | "namelink_skip" | "namespace" | "objects" | "optional"
-            | "pattern" | "permissions" | "private_header" | "programs" | "public_header"
-            | "regex" | "rename" | "resource" | "runtime" | "runtime_dependencies"
-            | "runtime_dependency_set" | "script" | "targets" | "type"
+            "ARCHIVE" | "BUNDLE" | "CODE" | "COMPONENT" | "CONFIGURATIONS" | "CXX_MODULES_BMI"
+            | "DESTINATION" | "DIRECTORY" | "EXCLUDE_FROM_ALL" | "EXPORT"
+            | "EXPORT_LINK_INTERFACE_LIBRARIES" | "FILE" | "FILE_SET" | "FILES"
+            | "FILES_MATCHING" | "FRAMEWORK" | "INCLUDES" | "LIBRARY" | "NAMELINK_COMPONENT"
+            | "NAMELINK_ONLY" | "NAMELINK_SKIP" | "NAMESPACE" | "OBJECTS" | "OPTIONAL"
+            | "PATTERN" | "PERMISSIONS" | "PRIVATE_HEADER" | "PROGRAMS" | "PUBLIC_HEADER"
+            | "REGEX" | "RENAME" | "RESOURCE" | "RUNTIME" | "RUNTIME_DEPENDENCIES"
+            | "RUNTIME_DEPENDENCY_SET" | "SCRIPT" | "TARGETS" | "TYPE"
         ),
         Command::Target => matches!(
             word,
-            "alias" | "exclude_from_all" | "global" | "imported" | "interface"
-            | "macosx_bundle" | "module" | "object" | "shared" | "static" | "win32"
+            "ALIAS" | "EXCLUDE_FROM_ALL" | "GLOBAL" | "IMPORTED" | "INTERFACE"
+            | "MACOSX_BUNDLE" | "MODULE" | "OBJECT" | "SHARED" | "STATIC" | "WIN32"
         ),
         Command::FindArgs => matches!(
             word,
-            "config_mode" | "default_msg" | "fail_message" | "found_var" | "handle_components"
-            | "handle_version_range" | "name_mismatched" | "reason_failure_message"
-            | "required_vars" | "result_message_variable" | "version_var"
+            "CONFIG_MODE" | "DEFAULT_MSG" | "FAIL_MESSAGE" | "FOUND_VAR" | "HANDLE_COMPONENTS"
+            | "HANDLE_VERSION_RANGE" | "NAME_MISMATCHED" | "REASON_FAILURE_MESSAGE"
+            | "REQUIRED_VARS" | "RESULT_MESSAGE_VARIABLE" | "VERSION_VAR"
         ),
-        Command::External => matches!(
-            word,
-            "always" | "binary_dir" | "build_always" | "build_byproducts" | "build_command"
-            | "build_in_source" | "build_job_server_aware" | "byproducts" | "cmake_args"
-            | "cmake_cache_args" | "cmake_cache_default_args" | "cmake_command"
-            | "cmake_generator" | "cmake_generator_instance" | "cmake_generator_platform"
-            | "cmake_generator_toolset" | "command" | "comment" | "configure_command"
-            | "configure_handled_by_build" | "cvs_module" | "cvs_repository" | "cvs_tag"
-            | "dependees" | "dependers" | "depends" | "download_command" | "download_dir"
-            | "download_extract_timestamp" | "download_name" | "download_no_extract"
-            | "download_no_progress" | "exclude_from_all" | "exclude_from_main"
-            | "find_package_args" | "git_config" | "git_progress" | "git_remote_name"
-            | "git_remote_update_strategy" | "git_repository" | "git_shallow"
-            | "git_submodules" | "git_submodules_recurse" | "git_tag" | "hg_repository"
-            | "hg_tag" | "http_header" | "http_password" | "http_username"
-            | "inactivity_timeout" | "independent" | "independent_step_targets"
-            | "install_byproducts" | "install_command" | "install_dir"
-            | "install_job_server_aware" | "job_server_aware" | "list_separator" | "log"
-            | "log_build" | "log_configure" | "log_dir" | "log_download" | "log_install"
-            | "log_merged_stdouterr" | "log_output_on_failure" | "log_patch" | "log_test"
-            | "log_update" | "netrc" | "netrc_file" | "override_find_package"
-            | "patch_command" | "populated" | "prefix" | "quiet" | "source_dir"
-            | "source_subdir" | "stamp_dir" | "step_targets" | "subbuild_dir" | "svn_password"
-            | "svn_repository" | "svn_revision" | "svn_trust_cert" | "svn_username" | "system"
-            | "test_after_install" | "test_before_install" | "test_command"
-            | "test_exclude_from_main" | "timeout" | "tls_cainfo" | "tls_verify"
-            | "tls_version" | "tmp_dir" | "update_command" | "update_disconnected" | "url"
-            | "url_hash" | "url_md5" | "uses_terminal" | "uses_terminal_build"
-            | "uses_terminal_configure" | "uses_terminal_download" | "uses_terminal_install"
-            | "uses_terminal_patch" | "uses_terminal_test" | "uses_terminal_update"
-            | "working_directory"
-        ),
+        Command::External => external_option(word.as_bytes()),
+        Command::ExternalProperty => {
+            let mut scratch = [0; 32];
+            let Some(bytes) = scratch.get_mut(..word.len()) else {
+                return false;
+            };
+            bytes.copy_from_slice(word.as_bytes());
+            bytes.make_ascii_uppercase();
+            external_option(bytes)
+        }
         Command::Property => matches!(
             word,
-            "append" | "append_string" | "brief_docs" | "cache" | "directory" | "full_docs"
-            | "global" | "inherited" | "install" | "properties" | "property" | "source"
-            | "target" | "test"
+            "APPEND" | "APPEND_STRING" | "BRIEF_DOCS" | "CACHE" | "DIRECTORY" | "FULL_DOCS"
+            | "GLOBAL" | "INHERITED" | "INSTALL" | "PROPERTIES" | "PROPERTY" | "SOURCE"
+            | "TARGET" | "TEST"
         ),
-        Command::TargetProperties => matches!(word, "properties"),
+        Command::TargetProperties => matches!(word, "PROPERTIES"),
         _ => false,
     }
 }
 
 #[rustfmt::skip]
+fn external_option(word: &[u8]) -> bool {
+    matches!(
+        word,
+        b"ALWAYS" | b"BINARY_DIR" | b"BUILD_ALWAYS" | b"BUILD_BYPRODUCTS" | b"BUILD_COMMAND"
+        | b"BUILD_IN_SOURCE" | b"BUILD_JOB_SERVER_AWARE" | b"BYPRODUCTS" | b"CMAKE_ARGS"
+        | b"CMAKE_CACHE_ARGS" | b"CMAKE_CACHE_DEFAULT_ARGS" | b"CMAKE_COMMAND"
+        | b"CMAKE_GENERATOR" | b"CMAKE_GENERATOR_INSTANCE" | b"CMAKE_GENERATOR_PLATFORM"
+        | b"CMAKE_GENERATOR_TOOLSET" | b"COMMAND" | b"COMMENT" | b"CONFIGURE_COMMAND"
+        | b"CONFIGURE_HANDLED_BY_BUILD" | b"CVS_MODULE" | b"CVS_REPOSITORY" | b"CVS_TAG"
+        | b"DEPENDEES" | b"DEPENDERS" | b"DEPENDS" | b"DOWNLOAD_COMMAND" | b"DOWNLOAD_DIR"
+        | b"DOWNLOAD_EXTRACT_TIMESTAMP" | b"DOWNLOAD_NAME" | b"DOWNLOAD_NO_EXTRACT"
+        | b"DOWNLOAD_NO_PROGRESS" | b"EXCLUDE_FROM_ALL" | b"EXCLUDE_FROM_MAIN"
+        | b"FIND_PACKAGE_ARGS" | b"GIT_CONFIG" | b"GIT_PROGRESS" | b"GIT_REMOTE_NAME"
+        | b"GIT_REMOTE_UPDATE_STRATEGY" | b"GIT_REPOSITORY" | b"GIT_SHALLOW"
+        | b"GIT_SUBMODULES" | b"GIT_SUBMODULES_RECURSE" | b"GIT_TAG" | b"HG_REPOSITORY"
+        | b"HG_TAG" | b"HTTP_HEADER" | b"HTTP_PASSWORD" | b"HTTP_USERNAME"
+        | b"INACTIVITY_TIMEOUT" | b"INDEPENDENT" | b"INDEPENDENT_STEP_TARGETS"
+        | b"INSTALL_BYPRODUCTS" | b"INSTALL_COMMAND" | b"INSTALL_DIR"
+        | b"INSTALL_JOB_SERVER_AWARE" | b"JOB_SERVER_AWARE" | b"LIST_SEPARATOR" | b"LOG"
+        | b"LOG_BUILD" | b"LOG_CONFIGURE" | b"LOG_DIR" | b"LOG_DOWNLOAD" | b"LOG_INSTALL"
+        | b"LOG_MERGED_STDOUTERR" | b"LOG_OUTPUT_ON_FAILURE" | b"LOG_PATCH" | b"LOG_TEST"
+        | b"LOG_UPDATE" | b"NETRC" | b"NETRC_FILE" | b"OVERRIDE_FIND_PACKAGE"
+        | b"PATCH_COMMAND" | b"POPULATED" | b"PREFIX" | b"QUIET" | b"SOURCE_DIR"
+        | b"SOURCE_SUBDIR" | b"STAMP_DIR" | b"STEP_TARGETS" | b"SUBBUILD_DIR" | b"SVN_PASSWORD"
+        | b"SVN_REPOSITORY" | b"SVN_REVISION" | b"SVN_TRUST_CERT" | b"SVN_USERNAME" | b"SYSTEM"
+        | b"TEST_AFTER_INSTALL" | b"TEST_BEFORE_INSTALL" | b"TEST_COMMAND"
+        | b"TEST_EXCLUDE_FROM_MAIN" | b"TIMEOUT" | b"TLS_CAINFO" | b"TLS_VERIFY"
+        | b"TLS_VERSION" | b"TMP_DIR" | b"UPDATE_COMMAND" | b"UPDATE_DISCONNECTED" | b"URL"
+        | b"URL_HASH" | b"URL_MD5" | b"USES_TERMINAL" | b"USES_TERMINAL_BUILD"
+        | b"USES_TERMINAL_CONFIGURE" | b"USES_TERMINAL_DOWNLOAD" | b"USES_TERMINAL_INSTALL"
+        | b"USES_TERMINAL_PATCH" | b"USES_TERMINAL_TEST" | b"USES_TERMINAL_UPDATE"
+        | b"WORKING_DIRECTORY"
+    )
+}
+
+#[rustfmt::skip]
 fn property(word: &str, scoped: bool) -> bool {
     match word {
-        "archive_output_directory" | "archive_output_name" | "automoc" | "automoc_moc_options"
-        | "build_with_install_rpath" | "bundle" | "bundle_extension"
-        | "compatible_interface_bool" | "compatible_interface_string" | "compile_definitions"
-        | "compile_flags" | "debug_postfix" | "define_symbol" | "enable_exports"
-        | "exclude_from_all" | "folder" | "framework" | "generated" | "gnutoms" | "has_cxx"
-        | "header_file_only" | "import_prefix" | "import_suffix" | "imported"
-        | "install_name_dir" | "install_rpath" | "install_rpath_use_link_path"
-        | "interface_compile_definitions" | "interface_include_directories"
-        | "interprocedural_optimization" | "labels" | "language" | "library_output_directory"
-        | "link_depends" | "link_flags" | "link_libraries" | "link_search_end_static"
-        | "link_search_start_static" | "linker_language" | "macosx_bundle"
-        | "macosx_bundle_info_plist" | "macosx_framework_info_plist"
-        | "macosx_package_location" | "no_soname" | "object_depends" | "osx_architectures"
-        | "output_name" | "pass_regular_expression" | "pdb_name" | "prefix" | "run_serial"
-        | "runtime_output_directory" | "skip_build_rpath" | "sources" | "soversion"
-        | "static_library_flags" | "suffix" | "symbolic" | "timeout" | "version"
-        | "vs_dotnet_references" | "vs_scc_auxpath" | "vs_scc_localpath"
-        | "vs_scc_projectname" | "vs_scc_provider" | "vs_winrt_extensions"
-        | "vs_winrt_references" | "win32_executable" | "wrap_exclude" => true,
-        "__cmake_delete_cache_change_vars_" | "abstract" | "additional_make_clean_files"
-        | "advanced" | "allow_duplicate_custom_targets" | "cache_variables"
-        | "clean_no_custom" | "compile_definitions_debug" | "debug_configurations"
-        | "definitions" | "depends" | "disabled_features" | "echostring" | "enabled_features"
-        | "enabled_languages" | "external_object" | "find_library_use_lib64_paths"
-        | "find_library_use_openbsd_versioning" | "fortran_format"
-        | "fortran_module_directory" | "generator_file_name" | "global_depends_debug_mode"
-        | "global_depends_no_cycles" | "helpstring" | "implicit_depends_include_transform"
-        | "imported_configurations" | "imported_implib" | "imported_link_dependent_libraries"
-        | "imported_link_interface_languages" | "imported_link_interface_libraries"
-        | "imported_link_interface_multiplicity" | "imported_location" | "imported_no_soname"
-        | "imported_soname" | "in_try_compile" | "include_directories"
-        | "include_regular_expression" | "interface" | "keep_extension"
-        | "library_output_name" | "link_directories" | "link_interface_libraries"
-        | "link_interface_multiplicity" | "listfile_stack" | "location" | "macros"
-        | "modified" | "name" | "object_outputs" | "packages_found" | "packages_not_found"
-        | "parent_directory" | "post_install_script" | "pre_install_script"
-        | "predefined_targets_folder" | "private" | "private_header" | "project_label"
-        | "public" | "public_header" | "report_undefined_properties" | "resource"
-        | "rule_launch_compile" | "rule_launch_custom" | "rule_launch_link" | "rule_messages"
-        | "run_tests" | "runtime_output_name" | "strings"
-        | "target_archives_may_be_shared_libs" | "target_supports_shared_libs"
-        | "test_include_file" | "type" | "use_folders" | "value" | "variables"
-        | "vs_global_keyword" | "vs_global_project_types" | "vs_keyword" => !scoped,
-        "autorcc" | "autouic" | "compatible_interface_number_max"
-        | "compatible_interface_number_min" | "compile_features" | "compile_options" | "cost"
-        | "export_file_name" | "fail_regular_expression" | "fixtures_cleanup"
-        | "fixtures_required" | "fixtures_setup" | "header_sets"
-        | "interface_compile_features" | "interface_compile_options" | "interface_header_sets"
-        | "interface_link_libraries" | "interface_position_independent_code"
-        | "interface_sources" | "interface_system_include_directories" | "link_options"
-        | "link_what_you_use" | "macosx_rpath" | "optimize_dependencies"
-        | "pdb_output_directory" | "position_independent_code" | "precompile_headers"
-        | "processors" | "resource_lock" | "unity_build" | "verify_interface_header_sets"
-        | "will_fail" | "working_directory" => scoped,
+        "ARCHIVE_OUTPUT_DIRECTORY" | "ARCHIVE_OUTPUT_NAME" | "AUTOMOC" | "AUTOMOC_MOC_OPTIONS"
+        | "BUILD_WITH_INSTALL_RPATH" | "BUNDLE" | "BUNDLE_EXTENSION"
+        | "COMPATIBLE_INTERFACE_BOOL" | "COMPATIBLE_INTERFACE_STRING" | "COMPILE_DEFINITIONS"
+        | "COMPILE_FLAGS" | "DEBUG_POSTFIX" | "DEFINE_SYMBOL" | "ENABLE_EXPORTS"
+        | "EXCLUDE_FROM_ALL" | "FOLDER" | "Fortran_FORMAT" | "Fortran_MODULE_DIRECTORY"
+        | "FRAMEWORK" | "GENERATED" | "GNUtoMS" | "HAS_CXX" | "HEADER_FILE_ONLY" | "IMPORTED"
+        | "IMPORT_PREFIX" | "IMPORT_SUFFIX" | "INSTALL_NAME_DIR" | "INSTALL_RPATH"
+        | "INSTALL_RPATH_USE_LINK_PATH" | "INTERFACE_COMPILE_DEFINITIONS"
+        | "INTERFACE_INCLUDE_DIRECTORIES" | "INTERPROCEDURAL_OPTIMIZATION" | "LABELS"
+        | "LANGUAGE" | "LIBRARY_OUTPUT_DIRECTORY" | "LINKER_LANGUAGE" | "LINK_DEPENDS"
+        | "LINK_FLAGS" | "LINK_INTERFACE_LIBRARIES" | "LINK_LIBRARIES"
+        | "LINK_SEARCH_END_STATIC" | "LINK_SEARCH_START_STATIC" | "MACOSX_BUNDLE"
+        | "MACOSX_BUNDLE_INFO_PLIST" | "MACOSX_FRAMEWORK_INFO_PLIST"
+        | "MACOSX_PACKAGE_LOCATION" | "NO_SONAME" | "OBJECT_DEPENDS" | "OSX_ARCHITECTURES"
+        | "OUTPUT_NAME" | "PASS_REGULAR_EXPRESSION" | "PDB_NAME" | "PREFIX"
+        | "RUNTIME_OUTPUT_DIRECTORY" | "RUN_SERIAL" | "SKIP_BUILD_RPATH" | "SOURCES"
+        | "SOVERSION" | "STATIC_LIBRARY_FLAGS" | "SUFFIX" | "SYMBOLIC" | "TIMEOUT" | "VERSION"
+        | "VS_DOTNET_REFERENCES" | "VS_SCC_AUXPATH" | "VS_SCC_LOCALPATH"
+        | "VS_SCC_PROJECTNAME" | "VS_SCC_PROVIDER" | "VS_WINRT_EXTENSIONS"
+        | "VS_WINRT_REFERENCES" | "WIN32_EXECUTABLE" | "WRAP_EXCLUDE" => true,
+        "ABSTRACT" | "ADDITIONAL_MAKE_CLEAN_FILES" | "ADVANCED"
+        | "ALLOW_DUPLICATE_CUSTOM_TARGETS" | "CACHE_VARIABLES" | "CLEAN_NO_CUSTOM"
+        | "DEBUG_CONFIGURATIONS" | "DEFINITIONS" | "DEPENDS" | "DISABLED_FEATURES"
+        | "EchoString" | "ENABLED_FEATURES" | "ENABLED_LANGUAGES" | "EXTERNAL_OBJECT"
+        | "FIND_LIBRARY_USE_LIB64_PATHS" | "FIND_LIBRARY_USE_OPENBSD_VERSIONING"
+        | "GENERATOR_FILE_NAME" | "GLOBAL_DEPENDS_DEBUG_MODE" | "GLOBAL_DEPENDS_NO_CYCLES"
+        | "HELPSTRING" | "IMPLICIT_DEPENDS_INCLUDE_TRANSFORM" | "INCLUDE_DIRECTORIES"
+        | "INCLUDE_REGULAR_EXPRESSION" | "INTERFACE" | "IN_TRY_COMPILE" | "KEEP_EXTENSION"
+        | "LIBRARY_OUTPUT_NAME" | "LINK_DIRECTORIES" | "LINK_INTERFACE_MULTIPLICITY"
+        | "LISTFILE_STACK" | "LOCATION" | "MACROS" | "MODIFIED" | "NAME" | "OBJECT_OUTPUTS"
+        | "PACKAGES_FOUND" | "PACKAGES_NOT_FOUND" | "PARENT_DIRECTORY" | "POST_INSTALL_SCRIPT"
+        | "PREDEFINED_TARGETS_FOLDER" | "PRE_INSTALL_SCRIPT" | "PRIVATE" | "PRIVATE_HEADER"
+        | "PROJECT_LABEL" | "PUBLIC" | "PUBLIC_HEADER" | "REPORT_UNDEFINED_PROPERTIES"
+        | "RESOURCE" | "RULE_LAUNCH_COMPILE" | "RULE_LAUNCH_CUSTOM" | "RULE_LAUNCH_LINK"
+        | "RULE_MESSAGES" | "RUNTIME_OUTPUT_NAME" | "RUN_TESTS" | "STRINGS"
+        | "TARGET_ARCHIVES_MAY_BE_SHARED_LIBS" | "TARGET_SUPPORTS_SHARED_LIBS"
+        | "TEST_INCLUDE_FILE" | "TYPE" | "USE_FOLDERS" | "VALUE" | "VARIABLES" | "VS_KEYWORD"
+        | "__CMAKE_DELETE_CACHE_CHANGE_VARS_" => !scoped,
+        "AUTORCC" | "AUTOUIC" | "COMPATIBLE_INTERFACE_NUMBER_MAX"
+        | "COMPATIBLE_INTERFACE_NUMBER_MIN" | "COMPILE_FEATURES" | "COMPILE_OPTIONS"
+        | "COMPILE_PDB_OUTPUT_DIRECTORY" | "COST" | "EXPORT_FILE_NAME"
+        | "FAIL_REGULAR_EXPRESSION" | "FIXTURES_CLEANUP" | "FIXTURES_REQUIRED"
+        | "FIXTURES_SETUP" | "HEADER_SETS" | "INTERFACE_COMPILE_FEATURES"
+        | "INTERFACE_COMPILE_OPTIONS" | "INTERFACE_HEADER_SETS" | "INTERFACE_LINK_LIBRARIES"
+        | "INTERFACE_POSITION_INDEPENDENT_CODE" | "INTERFACE_SOURCES"
+        | "INTERFACE_SYSTEM_INCLUDE_DIRECTORIES" | "LINK_DEPENDS_NO_SHARED" | "LINK_OPTIONS"
+        | "LINK_WHAT_YOU_USE" | "MACOSX_RPATH" | "OPTIMIZE_DEPENDENCIES"
+        | "PDB_OUTPUT_DIRECTORY" | "POSITION_INDEPENDENT_CODE" | "PRECOMPILE_HEADERS"
+        | "PROCESSORS" | "RESOURCE_LOCK" | "UNITY_BUILD" | "VERIFY_INTERFACE_HEADER_SETS"
+        | "WILL_FAIL" | "WORKING_DIRECTORY" => scoped,
         _ => {
             const PREFIXES: &[&str] = &[
-                "compile_definitions_",
-                "interprocedural_optimization_",
-                "archive_output_directory_",
-                "archive_output_name_",
-                "library_output_directory_",
-                "link_flags_",
-                "map_imported_config_",
-                "osx_architectures_",
-                "output_name_",
-                "pdb_name_",
-                "runtime_output_directory_",
-                "static_library_flags_",
-                "vs_global_",
-                "xcode_attribute_",
+                "COMPILE_DEFINITIONS_",
+                "INTERPROCEDURAL_OPTIMIZATION_",
+                "ARCHIVE_OUTPUT_DIRECTORY_",
+                "ARCHIVE_OUTPUT_NAME_",
+                "LIBRARY_OUTPUT_DIRECTORY_",
+                "LINK_FLAGS_",
+                "MAP_IMPORTED_CONFIG_",
+                "OSX_ARCHITECTURES_",
+                "OUTPUT_NAME_",
+                "PDB_NAME_",
+                "RUNTIME_OUTPUT_DIRECTORY_",
+                "STATIC_LIBRARY_FLAGS_",
+                "VS_GLOBAL_",
+                "XCODE_ATTRIBUTE_",
             ];
             PREFIXES.iter().any(|prefix| word.starts_with(prefix))
-                || word.starts_with("imported_")
-                || word.ends_with("_postfix")
+                || word.starts_with("IMPORTED_")
+                || word.ends_with("_POSTFIX")
                 || if scoped {
-                    word.starts_with("unity_build_")
+                    word.starts_with("UNITY_BUILD_")
                 } else {
-                    word.ends_with("_output_name")
-                        || word.starts_with("location_")
-                        || word.starts_with("library_output_name_")
-                        || word.starts_with("runtime_output_name_")
-                        || word.starts_with("link_interface_libraries_")
-                        || word.starts_with("link_interface_multiplicity_")
+                    word.ends_with("_OUTPUT_NAME")
+                        || word.starts_with("LOCATION_")
+                        || word.starts_with("LIBRARY_OUTPUT_NAME_")
+                        || word.starts_with("RUNTIME_OUTPUT_NAME_")
+                        || word.starts_with("LINK_INTERFACE_LIBRARIES_")
+                        || word.starts_with("LINK_INTERFACE_MULTIPLICITY_")
                 }
         }
     }
@@ -415,36 +406,36 @@ fn fallback(word: &str) -> Scopes {
         return PROPERTY;
     }
     match word {
-        "all" | "append" | "bool" | "build" | "byproducts" | "cache" | "capture_cmake_error"
-        | "cmake_find_package_name" | "cmake_find_root_path_both" | "cmake_flags" | "command"
-        | "command_expand_lists" | "comment" | "compile_output_variable" | "component"
-        | "condition" | "configuration" | "configurations" | "content" | "copy_file"
-        | "copy_file_error" | "copyonly" | "defect_count" | "depfile" | "destination"
-        | "directory" | "doc" | "encoding" | "end" | "escape_quotes" | "exclude"
-        | "exclude_fixture" | "exclude_fixture_cleanup" | "exclude_fixture_setup"
-        | "exclude_label" | "expected_hash" | "expected_md" | "expr" | "filepath" | "files"
-        | "filter" | "find" | "flags" | "get" | "global" | "hints" | "httpheader"
-        | "implicit_depends" | "inactivity_timeout" | "include" | "include_label" | "input"
-        | "input_file" | "insert" | "install" | "internal" | "length" | "length_maximum"
-        | "length_minimum" | "limit_count" | "limit_input" | "limit_output" | "log"
-        | "main_dependency" | "md" | "names" | "netrc" | "netrc_file" | "newline_consume"
-        | "newline_style" | "no_cmake_find_root_path" | "no_hex_conversion" | "number_errors"
-        | "number_warnings" | "only_cmake_find_root_path" | "optional" | "options" | "output"
-        | "output_quiet" | "output_variable" | "package_find_name" | "package_version"
-        | "parallel_level" | "parts" | "path" | "path_suffixes" | "permissions" | "pre_build"
-        | "project_name" | "quiet" | "regex" | "regular_expression" | "remove_at"
-        | "remove_duplicates" | "rename" | "result_variable" | "results_variable"
-        | "retry_count" | "retry_delay" | "return_value" | "reverse" | "run_output_variable"
-        | "schedule_random" | "show_progress" | "sort" | "source" | "start" | "static"
-        | "status" | "stop_time" | "stride" | "string" | "target" | "test" | "test_load"
-        | "tls_cainfo" | "tls_verify" | "tree" | "userpwd" | "uses_terminal" | "variable"
-        | "verbatim" | "working_directory" => &["support.function.commandProperty.cmake"],
-        "absolute" | "and" | "defined" | "equal" | "exists" | "greater" | "greater_equal"
-        | "in_list" | "is_absolute" | "is_directory" | "is_newer_than" | "is_symlink"
-        | "last_ext" | "less" | "less_equal" | "matches" | "name_we" | "name_wle" | "not"
-        | "notfound" | "or" | "paths" | "policy" | "program" | "realpath" | "strequal"
-        | "strgreater" | "strgreater_equal" | "strless" | "strless_equal" | "version_equal"
-        | "version_greater" | "version_greater_equal" | "version_less" => OPERATOR,
+        "ALL" | "APPEND" | "BOOL" | "BUILD" | "BYPRODUCTS" | "CACHE" | "CAPTURE_CMAKE_ERROR"
+        | "CMAKE_FIND_PACKAGE_NAME" | "CMAKE_FIND_ROOT_PATH_BOTH" | "CMAKE_FLAGS" | "COMMAND"
+        | "COMMAND_EXPAND_LISTS" | "COMMENT" | "COMPILE_OUTPUT_VARIABLE" | "COMPONENT"
+        | "CONDITION" | "CONFIGURATION" | "CONFIGURATIONS" | "CONTENT" | "COPY_FILE"
+        | "COPY_FILE_ERROR" | "COPYONLY" | "DEFECT_COUNT" | "DEPFILE" | "DESTINATION"
+        | "DIRECTORY" | "DOC" | "ENCODING" | "END" | "ESCAPE_QUOTES" | "EXCLUDE"
+        | "EXCLUDE_FIXTURE" | "EXCLUDE_FIXTURE_CLEANUP" | "EXCLUDE_FIXTURE_SETUP"
+        | "EXCLUDE_LABEL" | "EXPECTED_HASH" | "EXPECTED_MD" | "EXPR" | "FILEPATH" | "FILES"
+        | "FILTER" | "FIND" | "FLAGS" | "GET" | "GLOBAL" | "HINTS" | "HTTPHEADER"
+        | "IMPLICIT_DEPENDS" | "INACTIVITY_TIMEOUT" | "INCLUDE" | "INCLUDE_LABEL" | "INPUT"
+        | "INPUT_FILE" | "INSERT" | "INSTALL" | "INTERNAL" | "LENGTH" | "LENGTH_MAXIMUM"
+        | "LENGTH_MINIMUM" | "LIMIT_COUNT" | "LIMIT_INPUT" | "LIMIT_OUTPUT" | "LOG"
+        | "MAIN_DEPENDENCY" | "MD" | "NAMES" | "NETRC" | "NETRC_FILE" | "NEWLINE_CONSUME"
+        | "NEWLINE_STYLE" | "NO_CMAKE_FIND_ROOT_PATH" | "NO_HEX_CONVERSION" | "NUMBER_ERRORS"
+        | "NUMBER_WARNINGS" | "ONLY_CMAKE_FIND_ROOT_PATH" | "OPTIONAL" | "OPTIONS" | "OUTPUT"
+        | "OUTPUT_QUIET" | "OUTPUT_VARIABLE" | "PACKAGE_FIND_NAME" | "PACKAGE_VERSION"
+        | "PARALLEL_LEVEL" | "PARTS" | "PATH" | "PATH_SUFFIXES" | "PERMISSIONS" | "PRE_BUILD"
+        | "PROJECT_NAME" | "QUIET" | "REGEX" | "REGULAR_EXPRESSION" | "REMOVE_AT"
+        | "REMOVE_DUPLICATES" | "RENAME" | "RESULT_VARIABLE" | "RESULTS_VARIABLE"
+        | "RETRY_COUNT" | "RETRY_DELAY" | "RETURN_VALUE" | "REVERSE" | "RUN_OUTPUT_VARIABLE"
+        | "SCHEDULE_RANDOM" | "SHOW_PROGRESS" | "SORT" | "SOURCE" | "START" | "STATIC"
+        | "STATUS" | "STOP_TIME" | "STRIDE" | "STRING" | "TARGET" | "TEST" | "TEST_LOAD"
+        | "TLS_CAINFO" | "TLS_VERIFY" | "TREE" | "USERPWD" | "USES_TERMINAL" | "VARIABLE"
+        | "VERBATIM" | "WORKING_DIRECTORY" => &["support.function.commandProperty.cmake"],
+        "ABSOLUTE" | "AND" | "DEFINED" | "EQUAL" | "EXISTS" | "GREATER" | "GREATER_EQUAL"
+        | "IN_LIST" | "IS_ABSOLUTE" | "IS_DIRECTORY" | "IS_NEWER_THAN" | "IS_SYMLINK"
+        | "LAST_EXT" | "LESS" | "LESS_EQUAL" | "MATCHES" | "NAME_WE" | "NAME_WLE" | "NOT"
+        | "NOTFOUND" | "OR" | "PATHS" | "POLICY" | "PROGRAM" | "REALPATH" | "STREQUAL"
+        | "STRGREATER" | "STRGREATER_EQUAL" | "STRLESS" | "STRLESS_EQUAL" | "VERSION_EQUAL"
+        | "VERSION_GREATER" | "VERSION_GREATER_EQUAL" | "VERSION_LESS" => OPERATOR,
         _ => &["string.unquoted.cmake"],
     }
 }

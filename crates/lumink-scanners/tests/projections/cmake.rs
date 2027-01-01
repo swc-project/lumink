@@ -56,6 +56,38 @@ fn command_names_are_case_insensitive_and_arguments_do_not_start_commands() {
 }
 
 #[test]
+fn argument_vocabulary_preserves_spelling_and_property_suffixes() {
+    let property = "support.type.property.cmake";
+    let known = "support.type.variable.cmake";
+    let src = "function(build name NAME Name On)\nendfunction()\n\
+               emit(CMAKE_Fortran_FORMAT Fortran_FORMAT fortran_format)\n\
+               set_target_properties(lib PROPERTIES OUTPUT_NAME_Debug output_name IMPORTED_LOCATION path)";
+    let runs = stacks(CMake, src);
+    for text in ["name", "Name", "fortran_format", "output_name"] {
+        assert!(runs.contains(&(text, vec![ROOT, BARE])), "{text}");
+    }
+    for text in [
+        "NAME",
+        "Fortran_FORMAT",
+        "OUTPUT_NAME_Debug",
+        "IMPORTED_LOCATION",
+    ] {
+        assert!(runs.contains(&(text, vec![ROOT, property])), "{text}");
+    }
+    assert!(runs.contains(&("CMAKE_Fortran_FORMAT", vec![ROOT, known])));
+    assert!(runs.contains(&("On", vec![ROOT, "constant.language.boolean.cmake"])));
+}
+
+#[test]
+fn external_project_property_lookup_alone_folds_option_names() {
+    let src = "ExternalProject_Get_Property(lib source_dir)\nExternalProject_Add(lib source_dir SOURCE_DIR)";
+    let runs = stacks(CMake, src);
+    assert!(runs.contains(&("source_dir", vec![ROOT, OTHER])));
+    assert!(runs.contains(&("lib source_dir ", vec![ROOT])));
+    assert!(runs.contains(&("SOURCE_DIR", vec![ROOT, OTHER])));
+}
+
+#[test]
 fn nested_references_keep_the_outer_name_open() {
     let source = r#"set(X "${pre_${i}}:$ENV{HOME}:$CACHE{x}")"#;
     assert_eq!(

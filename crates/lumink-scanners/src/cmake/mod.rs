@@ -64,6 +64,7 @@ enum Command {
     Install,
     FindArgs,
     External,
+    ExternalProperty,
     Property,
     TargetProperties,
     Builtin,
@@ -103,8 +104,8 @@ impl Command {
             "fetchcontent_declare" | "fetchcontent_makeavailable" | "fetchcontent_populate"
             | "fetchcontent_getproperties" | "fetchcontent_setpopulated"
             | "externalproject_add" | "externalproject_add_step"
-            | "externalproject_add_steptargets" | "externalproject_add_stepdependencies"
-            | "externalproject_get_property" => Self::External,
+            | "externalproject_add_steptargets" | "externalproject_add_stepdependencies" => Self::External,
+            "externalproject_get_property" => Self::ExternalProperty,
             "set_target_properties" => Self::TargetProperties,
             "set_property" | "get_property" | "define_property"
             | "set_source_files_properties" | "get_target_property" | "set_tests_properties"
