@@ -25,10 +25,10 @@ pub(super) fn scan<'s>(_: Makefile, source: &'s str, sink: &mut impl Sink<Part<'
     // conditionals until all matching endef lines have been seen.
     for _ in 0..scanner.definitions.min(MAX_DEPTH) {
         scanner.sink.close(source.len());
-        scanner.sink.close(source.len());
+        scanner.sink.close_scope(source.len());
     }
     for _ in 0..scanner.conditions.min(MAX_DEPTH) {
-        scanner.sink.close(source.len());
+        scanner.sink.close_scope(source.len());
     }
 }
 
@@ -63,14 +63,12 @@ struct Header {
     attached: bool,
 }
 
-fn header(text: &str, mut at: usize) -> Header {
+fn header(text: &str, mut at: usize, head: &str) -> Header {
     const SPECIAL: AsciiByteSet = AsciiByteSet::new(b"$\\#:=;&?!+");
     let b = text.as_bytes();
     // Condition arguments and include paths can contain literal colons
     // and equals signs. A directive-shaped variable name still wins when
     // an assignment operator immediately follows it.
-    let head = first(text, at);
-    let rest = &b[spaces(text, at + head.len())..];
     let directive = matches!(
         head,
         "ifeq"
@@ -84,7 +82,10 @@ fn header(text: &str, mut at: usize) -> Header {
             | "vpath"
             | "load"
             | "-load"
-    ) && !matches!(rest, [b'=' | b':', ..] | [b'?' | b'+' | b'!', b'=', ..]);
+    ) && !matches!(
+        &b[spaces(text, at + head.len())..],
+        [b'=' | b':', ..] | [b'?' | b'+' | b'!', b'=', ..]
+    );
     let mut h = Header {
         colon: None,
         assignment: None,
@@ -156,16 +157,6 @@ fn is_modifier(word: &str) -> bool {
     matches!(word, "override" | "export" | "private" | "unexport")
 }
 
-fn modifiers(text: &str, mut at: usize) -> usize {
-    loop {
-        let word = first(text, at);
-        if !is_modifier(word) {
-            return at;
-        }
-        at = spaces(text, at + word.len());
-    }
-}
-
 fn is_condition(word: &str) -> bool {
     matches!(word, "ifeq" | "ifneq" | "ifdef" | "ifndef")
 }
@@ -187,8 +178,8 @@ impl<'s, 'out, S: Sink<Part<'s>>> Scanner<'s, 'out, S> {
     fn line(&mut self, start: usize, end: usize, next: usize) -> usize {
         let text = &self.source[..end];
         let left = spaces(text, start);
+        let head = first(text, left);
         if self.definitions != 0 {
-            let head = first(text, left);
             if text[start..].starts_with(self.prefix) || !matches!(head, "define" | "endef") {
                 self.expand(start, end, Context::Plain, 0);
                 return next;
@@ -201,7 +192,7 @@ impl<'s, 'out, S: Sink<Part<'s>>> Scanner<'s, 'out, S> {
                 let finish = left + head.len();
                 self.sink.token(Part::Directive(head), left..finish);
                 if self.definitions < MAX_DEPTH {
-                    self.sink.close(finish);
+                    self.sink.close_scope(finish);
                 }
                 let comment = spaces(text, finish);
                 if text[comment..].starts_with('#') {
@@ -210,17 +201,25 @@ impl<'s, 'out, S: Sink<Part<'s>>> Scanner<'s, 'out, S> {
                 return next;
             }
         }
-        let h = header(text, left);
-        let body = &text[..h.body];
-        let after = modifiers(body, left);
-        let word = first(body, after);
-        let name_start = spaces(body, after + word.len());
-        let define = word == "define"
-            && h.colon.is_none()
-            && name_start < h.assignment.as_ref().map_or(h.body, |op| op.start);
-        if define && self.definitions < MAX_DEPTH {
-            self.sink.open(Part::Conditional, start);
+        if left == end {
+            return next;
         }
+        if text.as_bytes()[left] == b'#' {
+            self.sink.token(Part::Indent, start..left);
+            self.comment(left, end);
+            return next;
+        }
+        let h = header(text, left, head);
+        let body = &text[..h.body];
+        let mut after = left;
+        let mut word = &head[..head.len().min(h.body - left)];
+        while h.colon.is_none() && is_modifier(word) {
+            after = spaces(body, after + word.len());
+            word = first(body, after);
+        }
+        let define = (word == "define" && h.colon.is_none())
+            .then(|| spaces(body, after + word.len()))
+            .filter(|&at| at < h.assignment.as_ref().map_or(h.body, |op| op.start));
 
         if let Some(colon) = h.colon {
             let rule_end = if h.attached { h.body } else { end };
@@ -234,7 +233,10 @@ impl<'s, 'out, S: Sink<Part<'s>>> Scanner<'s, 'out, S> {
             } else {
                 self.words(colon.end, h.body, Context::Prerequisites);
             }
-        } else if define {
+        } else if let Some(name_start) = define {
+            if self.definitions < MAX_DEPTH {
+                self.sink.open_scope(Part::Conditional, start);
+            }
             self.emit_modifiers(left, after, false);
             let pos = after + word.len();
             self.sink.token(Part::Directive(word), after..pos);
@@ -244,13 +246,15 @@ impl<'s, 'out, S: Sink<Part<'s>>> Scanner<'s, 'out, S> {
                 self.sink.token(Part::Operator, op);
             }
         } else if let Some(op) = h.assignment {
-            let name = self.emit_modifiers(left, op.start, true);
+            let name = if after == left {
+                left
+            } else {
+                self.emit_modifiers(left, op.start, true)
+            };
             self.assignment(name, op, h.body, true);
         } else {
             self.emit_modifiers(left, after, false);
-            if left == h.body && left < end {
-                self.sink.token(Part::Indent, start..left);
-            } else if left != after {
+            if left != after {
                 if word == "undefine" {
                     self.directive(body, start, after, end, word);
                 } else {
@@ -266,7 +270,7 @@ impl<'s, 'out, S: Sink<Part<'s>>> Scanner<'s, 'out, S> {
         } else if h.body < end {
             self.comment(h.body, end);
         }
-        if define {
+        if define.is_some() {
             if self.definitions < MAX_DEPTH {
                 self.sink.open(Part::Text, next);
             }
@@ -306,7 +310,7 @@ impl<'s, 'out, S: Sink<Part<'s>>> Scanner<'s, 'out, S> {
         let context = match word {
             "ifeq" | "ifneq" | "ifdef" | "ifndef" => {
                 if self.conditions < MAX_DEPTH {
-                    self.sink.open(Part::Conditional, start);
+                    self.sink.open_scope(Part::Conditional, start);
                 }
                 self.conditions += 1;
                 self.sink.token(Part::Directive(word), at..pos);
@@ -337,7 +341,7 @@ impl<'s, 'out, S: Sink<Part<'s>>> Scanner<'s, 'out, S> {
                 if self.conditions > 0 {
                     self.conditions -= 1;
                     if self.conditions < MAX_DEPTH {
-                        self.sink.close(pos);
+                        self.sink.close_scope(pos);
                     }
                 }
                 return;
@@ -355,6 +359,9 @@ impl<'s, 'out, S: Sink<Part<'s>>> Scanner<'s, 'out, S> {
 
     fn comment(&mut self, start: usize, end: usize) {
         self.sink.token(Part::Comment, start..end);
+        if !S::SCOPES {
+            return;
+        }
         self.sink.token(Part::Hash, start..start + 1);
         let b = self.source.as_bytes();
         for offset in memchr::memchr2_iter(b'\r', b'\n', &b[start..end]) {
@@ -368,8 +375,7 @@ impl<'s, 'out, S: Sink<Part<'s>>> Scanner<'s, 'out, S> {
     fn assignment(&mut self, name: usize, op: Range<usize>, end: usize, global: bool) {
         let after = op.end;
         let text = &self.source[..end];
-        let key = text[name..op.start].trim_end();
-        self.variable(name, op.start, true);
+        let key = self.variable(name, op.start, true);
         self.sink.token(Part::Operator, op.clone());
         let value = spaces(text, after);
         if &text[op] == "!=" {
@@ -377,11 +383,12 @@ impl<'s, 'out, S: Sink<Part<'s>>> Scanner<'s, 'out, S> {
             return;
         }
         if global {
-            let literal = text[value..].trim_end();
             match key {
-                ".RECIPEPREFIX" => self.prefix = literal.chars().next().unwrap_or('\t'),
+                ".RECIPEPREFIX" => {
+                    self.prefix = text[value..].trim_end().chars().next().unwrap_or('\t')
+                }
                 "SHELL" => {
-                    self.shell = match literal.rsplit('/').next() {
+                    self.shell = match text[value..].trim_end().rsplit('/').next() {
                         Some("bash") => ShellDialect::Bash,
                         Some("zsh") => ShellDialect::Zsh,
                         _ => ShellDialect::Sh,
@@ -394,15 +401,17 @@ impl<'s, 'out, S: Sink<Part<'s>>> Scanner<'s, 'out, S> {
         self.expand(value, end, Context::Plain, 0);
     }
 
-    fn variable(&mut self, start: usize, end: usize, assignment: bool) {
+    fn variable(&mut self, start: usize, end: usize, assignment: bool) -> &'s str {
         let name = self.source[start..end].trim_end();
         let last = start + name.len();
-        self.sink.token(Part::Variable, start..last);
-        if assignment {
+        if S::SCOPES {
+            self.sink.token(Part::Variable, start..last);
+        } else if assignment {
             self.sink.token(Part::AssignmentName, start..last);
             self.sink.token(Part::Name(name), start..last);
         }
         self.expand(start, last, Context::Plain, 0);
+        name
     }
 
     // Expansions may contain spaces, so a simple split_whitespace would
@@ -426,12 +435,21 @@ impl<'s, 'out, S: Sink<Part<'s>>> Scanner<'s, 'out, S> {
                 continue;
             }
             let start = at;
+            let mut pattern = false;
+            let mut expansion = false;
             while at < end && !b[at].is_ascii_whitespace() {
                 if context == Context::Prerequisites && matches!(b[at], b'|' | b':') {
                     break;
                 }
                 match b[at] {
-                    b'$' => at = reference_end(text, at),
+                    b'$' => {
+                        expansion = true;
+                        at = reference_end(text, at);
+                    }
+                    b'%' | b'*' | b'?' => {
+                        pattern = true;
+                        at += 1;
+                    }
                     b'\\' if matches!(b.get(at + 1), Some(b' ' | b'\t' | b'\\' | b'|' | b':')) => {
                         at += 2
                     }
@@ -445,10 +463,12 @@ impl<'s, 'out, S: Sink<Part<'s>>> Scanner<'s, 'out, S> {
             } else if context == Context::Plain {
                 self.sink.token(Part::Variable, start..at);
             }
-            if !name.contains('$') && name.contains(['%', '*', '?']) {
+            if !S::SCOPES && !expansion && pattern {
                 self.sink.token(Part::Pattern, start..at);
             }
-            self.expand(start, at, context, 0);
+            if expansion || S::SCOPES && (pattern || name.ends_with('\\')) {
+                self.expand(start, at, context, 0);
+            }
         }
     }
 }

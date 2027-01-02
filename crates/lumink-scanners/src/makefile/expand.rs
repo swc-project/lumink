@@ -177,7 +177,10 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
         let b = self.source.as_bytes();
         let name = start + 1;
         if name == end || !matches!(b[name], b'(' | b'{') {
-            self.sink.token(Part::Short, start..end);
+            if S::SCOPES {
+                self.sink.token(Part::Short, start..end);
+                return;
+            }
             if &self.source[start..end] == "$$" {
                 // In a command the shell projection already marks a
                 // dollar introducing an expansion. Keep the Make scope.
@@ -200,14 +203,23 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
 
         let close = if b[name] == b'(' { b')' } else { b'}' };
         let value_end = end - usize::from(b[end - 1] == close);
-        self.sink.token(Part::Reference, start..end);
-        self.sink.token(Part::Marker, start..name + 1);
-        self.sink.token(Part::Dollar, start..name);
-        self.sink.token(Part::Bracket, name..name + 1);
+        if S::SCOPES {
+            self.sink.token(Part::Reference, start..end);
+            self.sink.token(Part::Marker, start..name + 1);
+        } else {
+            self.sink.token(Part::Dollar, start..name);
+            self.sink.token(Part::Bracket, name..name + 1);
+        }
         self.reference_body(name + 1, value_end, depth);
         if value_end < end {
-            self.sink.token(Part::Marker, value_end..end);
-            self.sink.token(Part::Bracket, value_end..end);
+            self.sink.token(
+                if S::SCOPES {
+                    Part::Marker
+                } else {
+                    Part::Bracket
+                },
+                value_end..end,
+            );
         }
     }
 
@@ -236,13 +248,17 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
             }
             return;
         }
-        let part = if builtin(body) {
-            Part::BuiltinVariable
-        } else {
-            Part::Variable
-        };
-        self.sink.token(part, start..end);
-        if matches!(body.as_bytes(), [c] | [c, b'D' | b'F'] if automatic(*c)) {
+        if S::SCOPES {
+            let part = if builtin(body) {
+                Part::BuiltinVariable
+            } else {
+                Part::Variable
+            };
+            self.sink.token(part, start..end);
+            if !body.contains('$') {
+                return;
+            }
+        } else if matches!(body.as_bytes(), [c] | [c, b'D' | b'F'] if automatic(*c)) {
             for i in start..end {
                 self.sink.token(Part::Automatic, i..i + 1);
             }
