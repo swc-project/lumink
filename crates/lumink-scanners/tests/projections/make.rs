@@ -228,6 +228,36 @@ fn quoted_arguments_keep_make_references_and_shell_variables_distinct() {
 }
 
 #[test]
+fn adjacent_edits_keep_their_parent_quote_across_a_stripped_prefix() {
+    let text = ".ONESHELL:\nt:\n\t@echo \"α$(A)$(B)$$v\\\r\n\t$@!\"\n";
+    super::check_prefixes(Makefile, text);
+    let names = captures(Makefile, text);
+    assert!(names.contains(&("\"α$(A)$(B)$$v\\\r\n\t$@!\"", "string")));
+    assert!(names.contains(&("v", "variable")));
+    let runs = stacks(Makefile, text);
+    for name in ["A", "B"] {
+        assert!(runs.contains(&(
+            name,
+            vec![ROOT, RECIPE, SHELL, STMT, CMD, ARG, QUOTED, REF, VAR]
+        )));
+    }
+    assert!(runs.contains(&(
+        "$@",
+        vec![
+            ROOT,
+            RECIPE,
+            SHELL,
+            STMT,
+            CMD,
+            ARG,
+            QUOTED,
+            "variable.language.makefile"
+        ]
+    )));
+    assert!(runs.contains(&("!", vec![ROOT, RECIPE, SHELL, STMT, CMD, ARG, QUOTED])));
+}
+
+#[test]
 fn make_keeps_its_automatic_variables_even_in_single_quotes() {
     let text = "t: ; @echo '$<' $(@D) $^";
     let names = captures(Makefile, text);

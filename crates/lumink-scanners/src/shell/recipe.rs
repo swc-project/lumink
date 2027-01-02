@@ -51,70 +51,43 @@ impl Edit {
             Self::Dollar(at) => *at..*at + 2,
         }
     }
+
+    fn replacement(&self) -> Option<char> {
+        match self {
+            Self::Hole(_) => Some('x'),
+            Self::Dollar(_) => Some('$'),
+            Self::Strip(_) | Self::Remove(_) => None,
+        }
+    }
+
+    fn removed(&self) -> usize {
+        self.range().len() - usize::from(self.replacement().is_some())
+    }
 }
 
-/// A copied byte maps back to itself. A substitution occupies one byte,
-/// so no shell role can begin or end inside the original expression.
-/// Start and end offsets map separately where indentation was stripped.
-struct View {
-    text: String,
-    starts: Vec<u32>,
-    ends: Vec<u32>,
-}
-
-impl View {
-    fn build(source: &str, range: Range<usize>, edits: &[Edit]) -> Self {
-        let mut view = Self {
-            text: String::with_capacity(range.len()),
-            starts: Vec::with_capacity(range.len()),
-            ends: Vec::with_capacity(range.len()),
-        };
-        let mut start = range.start;
-        for edit in edits {
-            let r = edit.range();
-            debug_assert!(start <= r.start && !r.is_empty() && r.end <= range.end);
-            view.copy(source, start..r.start);
-            start = r.end;
-            let ch = match edit {
-                Edit::Hole(_) => 'x',
-                Edit::Dollar(_) => '$',
-                Edit::Strip(_) | Edit::Remove(_) => continue,
-            };
-            view.text.push(ch);
-            view.starts.push(r.start as u32);
-            view.ends.push(r.end as u32);
+/// The shell sees a single byte for each substitution and no bytes for
+/// stripped runs. Keep only the edited text, with offsets derived from the
+/// ordered edits as the shell advances.
+fn edited(source: &str, range: Range<usize>, edits: &[Edit]) -> String {
+    let mut text = String::with_capacity(range.len());
+    let mut start = range.start;
+    for edit in edits {
+        let r = edit.range();
+        debug_assert!(start <= r.start && !r.is_empty() && r.end <= range.end);
+        text.push_str(&source[start..r.start]);
+        start = r.end;
+        if let Some(ch) = edit.replacement() {
+            text.push(ch);
         }
-        view.copy(source, start..range.end);
-        view
     }
-
-    fn copy(&mut self, source: &str, r: Range<usize>) {
-        self.text.push_str(&source[r.clone()]);
-        self.starts.extend(r.start as u32..r.end as u32);
-        self.ends
-            .extend((r.start as u32..r.end as u32).map(|at| at + 1));
-    }
-
-    fn start(&self, pos: usize) -> usize {
-        self.starts
-            .get(pos)
-            .or(self.ends.last())
-            .copied()
-            .unwrap_or(0) as usize
-    }
-
-    fn end(&self, pos: usize) -> usize {
-        if pos == 0 {
-            return self.start(pos);
-        }
-        self.ends[pos - 1] as usize
-    }
+    text.push_str(&source[start..range.end]);
+    text
 }
 
 struct Script<'a, S, W, F> {
-    view: &'a View,
+    offset: usize,
+    len: usize,
     pending: &'a [Edit],
-    cursor: usize,
     sink: &'a mut S,
     wrap: W,
     insert: F,
@@ -122,19 +95,54 @@ struct Script<'a, S, W, F> {
 }
 
 impl<S, W, F: FnMut(Range<usize>, &mut S)> Script<'_, S, W, F> {
-    // Wait for all shell parents at the same start before inserting the host.
-    fn before(&mut self, pos: usize) {
-        self.cursor = pos;
+    fn consume(&mut self, edit: &Edit) {
+        if !matches!(edit, Edit::Strip(_)) {
+            (self.insert)(edit.range(), self.sink);
+        }
+    }
+
+    fn next_edit(&self) -> Option<usize> {
+        self.pending.first().map(|edit| edit.range().start)
+    }
+
+    #[inline]
+    fn advance(&mut self, pos: usize, start: bool) -> usize {
+        let at = self.offset + pos;
+        if self.next_edit().is_none_or(|left| at < left) {
+            return at;
+        }
+        self.advance_edits(at, start && pos < self.len)
+    }
+
+    // A stripped gap belongs before the next start but after the previous
+    // end. Leave a substitution pending until all parents at its start open.
+    fn advance_edits(&mut self, mut at: usize, after_gap: bool) -> usize {
         while let Some((edit, rest)) = self.pending.split_first() {
-            let r = edit.range();
-            if r.start >= pos {
+            let left = edit.range().start;
+            if left > at || left == at && (!after_gap || edit.replacement().is_some()) {
                 break;
             }
-            if !matches!(edit, Edit::Strip(_)) {
-                (self.insert)(r, self.sink);
-            }
+            let delta = edit.removed();
+            self.offset += delta;
+            at += delta;
+            self.consume(edit);
             self.pending = rest;
         }
+        at
+    }
+
+    // A complete token may span nested edits. Its end must not consume
+    // them before the scanner emits the children.
+    fn end(&self, pos: usize) -> usize {
+        let mut at = self.offset + pos;
+        for edit in self.pending {
+            let r = edit.range();
+            if r.start >= at {
+                break;
+            }
+            at += edit.removed();
+        }
+        at
     }
 }
 
@@ -147,29 +155,27 @@ impl<P, S: Sink<P>, W: Fn(Fragment) -> P, F: FnMut(Range<usize>, &mut S)> Sink<P
         if r.is_empty() {
             return;
         }
-        let start = self.view.start(r.start);
-        self.before(start);
-        let end = self.view.end(r.end);
-        // Do not expose classifications inferred just from the placeholder.
-        if matches!(self.pending.first(), Some(Edit::Hole(h)) if h.start == start && h.end == end) {
-            return;
+        let mut span = self.offset + r.start..self.offset + r.end;
+        if self.next_edit().is_some_and(|left| left < span.end) {
+            span.start = self.advance_edits(span.start, true);
+            span.end = self.end(r.end);
+            // Do not expose classifications inferred just from the placeholder.
+            if matches!(self.pending.first(), Some(Edit::Hole(h)) if *h == span) {
+                return;
+            }
         }
         self.sink
-            .token((self.wrap)(Fragment(self.lang, part)), start..end);
+            .token((self.wrap)(Fragment(self.lang, part)), span);
     }
 
     fn open(&mut self, part: Part, pos: usize) {
-        let start = self.view.start(pos);
-        self.before(start);
+        let start = self.advance(pos, true);
         self.sink
             .open((self.wrap)(Fragment(self.lang, part)), start);
     }
 
     fn close(&mut self, pos: usize) {
-        // An empty scope can open just after a removed continuation. Its
-        // mapped end must not precede that start or any nested events.
-        let end = self.view.end(pos).max(self.cursor);
-        self.before(end);
+        let end = self.advance(pos, false);
         self.sink.close(end);
     }
 }
@@ -186,16 +192,18 @@ pub(crate) fn script_with<P, S: Sink<P>>(
     if edits.is_empty() {
         return script(lang, source, range, sink, wrap);
     }
-    let view = View::build(source, range.clone(), edits);
+    let text = edited(source, range.clone(), edits);
     let mut script = Script {
-        view: &view,
+        offset: range.start,
+        len: text.len(),
         pending: edits,
-        cursor: range.start,
         sink,
         wrap,
         insert,
         lang,
     };
-    scan(lang, &view.text, &mut script);
-    script.before(range.end);
+    scan(lang, &text, &mut script);
+    for edit in script.pending {
+        script.consume(edit);
+    }
 }
