@@ -197,6 +197,26 @@ fn doctype_subset_lexes_declarations_without_expansion() {
 }
 
 #[test]
+fn dtd_defaults_can_contain_delimiters_and_entity_references() {
+    let text = r#"<!DOCTYPE r [<!ATTLIST r name CDATA "x>] &amp;" %more;>]><n:r></n:r>"#;
+    super::check_prefixes(Xml, text);
+    let runs = stacks(Xml, text);
+    let doc = "meta.tag.sgml.doctype.xml";
+    let subset = "meta.internalsubset.xml";
+    assert!(runs.contains(&("amp", vec![XML, doc, subset, ENTITY])));
+    assert!(runs.contains(&(
+        "more",
+        vec![XML, doc, subset, "constant.character.parameter-entity.xml"]
+    )));
+    let names = captures(Xml, text);
+    assert!(names.contains(&(r#""x>] &amp;""#, "string")));
+    assert_eq!(
+        names.iter().filter(|&&item| item == ("n:r", "tag")).count(),
+        2
+    );
+}
+
+#[test]
 fn attribute_names_and_enumeration_values_may_look_like_dtd_keywords() {
     let source = r#"<!DOCTYPE a [<!ELEMENT a (ANY,EMPTY)>
 <!ATTLIST a ID CDATA #REQUIRED type (ID|CDATA) "ID" lang CDATA #IMPLIED>]><a/>"#;
@@ -370,6 +390,17 @@ fn xslt_template_scope_stops_at_the_start_tag() {
             .iter()
             .any(|(_, s)| s.contains(&template))
     );
+}
+
+#[test]
+fn long_names_resume_at_xml_punctuation_and_unicode() {
+    let text = "<ns:abcdefghijklmnop0123456789abcdef-文.a_9/>";
+    assert!(captures(Xml, text).contains(&("ns:abcdefghijklmnop0123456789abcdef-文.a_9", "tag")));
+    assert!(stacks(Xml, text).contains(&(
+        "abcdefghijklmnop0123456789abcdef-文.a_9",
+        vec![XML, TAG, "entity.name.tag.localname.xml"],
+    )));
+    super::check_prefixes(Xml, text);
 }
 
 #[test]

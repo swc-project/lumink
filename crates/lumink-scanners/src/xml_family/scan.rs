@@ -7,6 +7,7 @@ mod literals;
 use std::ops::Range;
 
 use memchr::{memchr, memchr2, memchr3, memmem};
+use swc_next_simd::memchr::AsciiByteSet;
 
 use super::{Literal, Name, Part, XmlFamily};
 use crate::{ascii, markup, projection::Sink};
@@ -103,9 +104,13 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
             return None;
         }
         let name = &self.source[start..end];
-        let template = self.lang == XmlFamily::Xslt && !closing && name == "xsl:template";
-        let empty =
-            !closing && !template && self.lang != XmlFamily::Xhtml && self.empty_pair(end, name);
+        let template =
+            S::SCOPES && self.lang == XmlFamily::Xslt && !closing && name == "xsl:template";
+        let empty = S::SCOPES
+            && !closing
+            && !template
+            && self.lang != XmlFamily::Xhtml
+            && self.empty_pair(end, name);
         let (scope, role) = if empty {
             (Part::EmptyPair, Name::EmptyPair)
         } else if template {
@@ -113,7 +118,7 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
         } else {
             (Part::Tag(name, closing), Name::Element)
         };
-        self.sink.open(scope, self.at);
+        self.sink.open_scope(scope, self.at);
         self.emit(Part::TagBegin, start);
         self.qualified(role, end);
         let mut body = None;
@@ -156,7 +161,7 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
                 }
             }
         }
-        self.sink.close(self.at);
+        self.sink.close_scope(self.at);
         body
     }
 
@@ -177,9 +182,13 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
 
     fn qualified(&mut self, role: Name, end: usize) {
         let start = self.at;
-        self.emit(Part::Name(role), end);
-        if self.lang == XmlFamily::Xhtml {
+        if !S::SCOPES || self.lang == XmlFamily::Xhtml {
+            self.emit(Part::Name(role), end);
             return;
+        }
+        self.at = end;
+        if role == Name::EmptyPair {
+            self.sink.token(Part::Name(role), start..end);
         }
         let mut local = start;
         if let Some(colon) = memchr(b':', &self.bytes[start..end]) {
@@ -198,7 +207,7 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
             return None;
         }
         if self.lang == XmlFamily::Xhtml {
-            self.sink.open(Part::Attribute(name), self.at);
+            self.sink.open_scope(Part::Attribute(name), self.at);
         }
         self.qualified(Name::Attribute, end);
         self.at = eq;
@@ -210,7 +219,7 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
             None
         };
         if self.lang == XmlFamily::Xhtml {
-            self.sink.close(self.at);
+            self.sink.close_scope(self.at);
         }
         value
     }
@@ -257,7 +266,7 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
         let content = start + b"<![CDATA[".len();
         let end = memmem::find(&self.bytes[content..], b"]]>")
             .map_or(self.bytes.len(), |offset| content + offset);
-        self.sink.open(Part::Cdata, start);
+        self.sink.open_scope(Part::Cdata, start);
         self.emit(Part::CdataStart, content);
         if content < end {
             self.sink.token(Part::CdataMark, start..content);
@@ -272,7 +281,7 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
                 self.sink.token(Part::CdataMark, end..self.at);
             }
         }
-        self.sink.close(self.at);
+        self.sink.close_scope(self.at);
     }
 
     fn comment(&mut self) {
@@ -303,6 +312,7 @@ fn unicode_start(ch: char) -> bool {
     )
 }
 
+#[inline]
 fn name_end(source: &str, start: usize) -> usize {
     let Some(&first) = source.as_bytes().get(start) else {
         return start;
@@ -316,12 +326,25 @@ fn name_end(source: &str, start: usize) -> usize {
     token_end(source, start)
 }
 
+#[inline]
 fn token_end(source: &str, mut pos: usize) -> usize {
+    const NAME_BYTES: AsciiByteSet = AsciiByteSet::new(b"_.-:")
+        .with_range(b'a', b'z')
+        .with_range(b'A', b'Z')
+        .with_range(b'0', b'9');
     let bytes = source.as_bytes();
+    let mut run = pos;
     loop {
-        pos += ascii::word_len(&bytes[pos..]);
         match bytes.get(pos) {
-            Some(b'.' | b'-' | b':') => pos += 1,
+            Some(&byte) if NAME_BYTES.contains(byte) => {
+                pos += 1;
+                // Short names often include XML punctuation. Only enter
+                // the SIMD word scanner after a full block of name bytes.
+                if pos - run >= 16 {
+                    pos += ascii::word_len(&bytes[pos..]);
+                    run = pos;
+                }
+            }
             Some(byte) if !byte.is_ascii() => {
                 let ch = source[pos..].chars().next().unwrap();
                 if !unicode_start(ch)

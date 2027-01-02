@@ -10,7 +10,7 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
         let target_end = name_end(self.source, start);
         let target = &self.source[start..target_end];
         let generic = !matches!(target, "xml" | "xml-model" | "xml-stylesheet");
-        let html_attrs = self.lang == XmlFamily::Xhtml && !generic;
+        let html_attrs = S::SCOPES && self.lang == XmlFamily::Xhtml && !generic;
         self.sink.open(Part::Instruction(generic), self.at);
         self.emit(Part::InstructionMark, start);
         self.emit(Part::Target, target_end);
@@ -33,7 +33,7 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
             let name = &self.source[start..name_end];
             if html_attrs {
                 self.sink.open(Part::Attribute(name), start);
-            } else if space < start {
+            } else if S::SCOPES && space < start {
                 let lead = usize::from(self.bytes[start - 1] == b' ');
                 self.sink
                     .token(Part::PseudoAttribute, start - lead..name_end);

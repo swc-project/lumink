@@ -1,11 +1,13 @@
 //! Only lexical roles of declarations are needed. An entity reference is
 //! always a token and never an instruction to read or substitute content.
 
+use swc_next_simd::memchr::AsciiByteSet;
+
 use super::{Literal, Part, Scanner, Sink, name_end, token_end};
 
 impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
     pub(super) fn doctype(&mut self) {
-        self.sink.open(Part::Doctype, self.at);
+        self.sink.open_scope(Part::Doctype, self.at);
         self.take(Part::TagBegin, 2);
         self.take(Part::DoctypeKeyword, b"DOCTYPE".len());
         self.spaces();
@@ -19,11 +21,11 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
         if self.byte() == Some(b'>') {
             self.take(Part::TagEnd, 1);
         }
-        self.sink.close(self.at);
+        self.sink.close_scope(self.at);
     }
 
     fn subset(&mut self) {
-        self.sink.open(Part::Subset, self.at);
+        self.sink.open_scope(Part::Subset, self.at);
         self.take(Part::SubsetMark, 1);
         loop {
             self.spaces();
@@ -41,7 +43,7 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
                 _ => self.recover(),
             }
         }
-        self.sink.close(self.at);
+        self.sink.close_scope(self.at);
     }
 
     fn declaration(&mut self) {
@@ -131,7 +133,15 @@ impl<'s, S: Sink<Part<'s>>> Scanner<'s, '_, S> {
         let mut attribute_name = attributes;
         let mut grouped = false;
         loop {
-            self.spaces();
+            if S::SCOPES {
+                // TextMate only scopes references inside content models.
+                // Quoted defaults still determine where delimiters are literal.
+                const SPECIAL: AsciiByteSet = AsciiByteSet::new(b"<>]%'\"");
+                let rest = &self.bytes[self.at..];
+                self.at += SPECIAL.find(rest).unwrap_or(rest.len());
+            } else {
+                self.spaces();
+            }
             match self.byte() {
                 None | Some(b'<' | b'>' | b']') => break,
                 Some(b'(' | b')') => {
