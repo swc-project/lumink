@@ -107,7 +107,7 @@ changes = [
 ]
 
 [[cases]]
-input = "upstream/vscode/markdown-language-features/package.json"
+input = "upstream/vscode/markdown-language-features.json"
 changes = [
   "+172 1533..1563 string",
   "-172 1533..1612 string",

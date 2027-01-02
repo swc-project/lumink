@@ -41,9 +41,9 @@ javascript	large	tests/languages/typescript/inputs/upstream/prettier/handle-comm
 jsx	small	tests/languages/typescript/inputs/upstream/material-ui/DialogTitle.jsx
 jsx	medium	tests/languages/typescript/inputs/upstream/material-ui/Modal.jsx
 jsx	large	tests/languages/typescript/inputs/upstream/material-ui/Autocomplete.jsx
-json	small	tests/languages/json/inputs/upstream/vscode/coffeescript/package.json
+json	small	tests/languages/json/inputs/upstream/vscode/coffeescript.json
 json	medium	tests/languages/json/inputs/upstream/vscode/tasks.json
-json	large	tests/languages/json/inputs/upstream/vscode/markdown-language-features/package.json
+json	large	tests/languages/json/inputs/upstream/vscode/markdown-language-features.json
 jsonc	small	tests/languages/json/inputs/upstream/typescript/dprint.jsonc
 jsonc	medium	tests/languages/json/inputs/upstream/bun/launch.jsonc
 jsonc	large	tests/languages/json/inputs/upstream/vscode/launch.jsonc

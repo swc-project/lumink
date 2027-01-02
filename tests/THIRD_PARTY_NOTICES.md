@@ -29,7 +29,7 @@ Paths below are relative to the upstream project unless noted.
 | Bun | `src/js/node/{dns.promises,_http_common,fs}.ts` · `src/runtime/bake/{bun-bake-react,bun-framework-react}/client.tsx` · `packages/bun-error/index.tsx` · `.vscode/launch.json` (renamed to `.jsonc`) | [MIT](licenses/MIT.txt) · [Node.js and Joyent notices for the Node.js ports](licenses/Node-MIT.txt) |
 | Prettier | `src/common/{get-file-info,ast-path}.js` · `src/language-js/comments/handle-comments.js` | [MIT](licenses/Prettier-MIT.txt) |
 | Material UI | `packages/mui-material/src/` · `DialogTitle`, `Modal`, `Autocomplete` (renamed from `.js` to `.jsx`) | [MIT](licenses/Material-UI-MIT.txt) |
-| VS Code | `extensions/{coffeescript,markdown-language-features}/package.json` · `.vscode/tasks.json` · `.vscode/launch.json` (renamed to `.jsonc`) · `.github/workflows/pr.yml` | [MIT](licenses/VSCode-MIT.txt) |
+| VS Code | `extensions/{coffeescript,markdown-language-features}/package.json` (renamed to `coffeescript.json` and `markdown-language-features.json`) · `.vscode/tasks.json` · `.vscode/launch.json` (renamed to `.jsonc`) · `.github/workflows/pr.yml` | [MIT](licenses/VSCode-MIT.txt) |
 | Biome | `.github/workflows/pull_request_js.yml` | [MIT](licenses/Biome-MIT.txt) |
 | Kubernetes CSI hostpath driver | `csi-hostpath-plugin.yaml` from Kubernetes `test/e2e/testing-manifests/storage-csi/hostpath/hostpath/` | [Apache-2.0](../LICENSE-APACHE) |
 | YAML Test Suite | `P2AD/in.yaml` | [MIT](licenses/YAML-Test-Suite-MIT.txt) |
