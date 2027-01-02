@@ -31,8 +31,9 @@ pub(crate) fn lowercase<'a>(word: &'a str, scratch: &'a mut [u8]) -> Option<&'a 
     if !word.as_bytes().iter().any(u8::is_ascii_uppercase) {
         return Some(word);
     }
-    buf.copy_from_slice(word.as_bytes());
-    buf.make_ascii_lowercase();
+    for (dst, src) in buf.iter_mut().zip(word.bytes()) {
+        *dst = src.to_ascii_lowercase();
+    }
     std::str::from_utf8(buf).ok()
 }
 

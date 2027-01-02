@@ -44,14 +44,23 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
 
         // A qualified path can legally contain a keyword. Preserve the
         // position through a qualifier in INSERT INTO schema.table (...).
+        let package = dot && self.lang == SqlDialect::PlSql && !table;
+        let identifier = matches!(
+            self.next,
+            Next::Member
+                | Next::TypeDefinition
+                | Next::Identifier
+                | Next::Window
+                | Next::RelationAlias
+                | Next::AliasColumn
+        );
+        if !package && self.next != Next::Language && (dot || identifier) {
+            self.name_token(end, dot, call);
+            return;
+        }
         let mut buf = [0; words::MAX_WORD];
         let key = words::fold(word, &mut buf);
-        if dot
-            && self.lang == SqlDialect::PlSql
-            && !table
-            && words::oracle_package(key)
-            && self.package_member(end, after)
-        {
+        if package && words::oracle_package(key) && self.package_member(end, after) {
             return;
         }
         if self.next == Next::Language {
@@ -70,15 +79,6 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
             return;
         }
         if dot
-            || matches!(
-                self.next,
-                Next::Member
-                    | Next::TypeDefinition
-                    | Next::Identifier
-                    | Next::Window
-                    | Next::RelationAlias
-                    | Next::AliasColumn
-            )
             || self.next == Next::Alias && !matches!(key, "select" | "with" | "materialized")
             || table
                 && !(self.lang == SqlDialect::Sqlite && matches!(key, "or" | "into"))
@@ -107,7 +107,7 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
                 _ => self.oracle,
             };
         }
-        if self.directive(key, end) || self.definition(key, end) || self.phrase(key, end) {
+        if self.command_or_phrase(key, end) {
             return;
         }
         let class = match (self.lang, self.next, key) {
@@ -185,30 +185,30 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
     }
 
     fn keyword(&mut self, key: &str, end: usize, kind: Word, table: bool) {
-        let category = match (self.lang, key) {
-            (SqlDialect::BigQuery, "from") if S::SCOPES && self.bigquery_source(end) => return,
-            (
-                SqlDialect::BigQuery,
-                "with" | "is" | "group" | "order" | "by" | "all" | "distinct" | "between" | "in"
-                | "rollup" | "window" | "except" | "replace",
-            ) => Keyword::Dml,
-            (SqlDialect::BigQuery, "offset" | "ordinal" | "safe_offset" | "safe_ordinal")
-                if self.bytes.get(end + ascii::skip_spaces(&self.bytes[end..])) == Some(&b'(') =>
-            {
-                Keyword::ArrayIndex
-            }
-            (SqlDialect::PlSql, "end" | "then") => Keyword::Other,
-            _ => category(key, kind),
+        let part = if S::SCOPES {
+            let category = match (self.lang, key) {
+                (SqlDialect::BigQuery, "from") if self.bigquery_source(end) => return,
+                (
+                    SqlDialect::BigQuery,
+                    "with" | "is" | "group" | "order" | "by" | "all" | "distinct" | "between"
+                    | "in" | "rollup" | "window" | "except" | "replace",
+                ) => Keyword::Dml,
+                (SqlDialect::BigQuery, "offset" | "ordinal" | "safe_offset" | "safe_ordinal")
+                    if self.bytes.get(end + ascii::skip_spaces(&self.bytes[end..]))
+                        == Some(&b'(') =>
+                {
+                    Keyword::ArrayIndex
+                }
+                (SqlDialect::PlSql, "end" | "then") => Keyword::Other,
+                _ => category(key, kind),
+            };
+            Part::Keyword(category)
+        } else if kind == Word::Operator {
+            Part::WordOperator
+        } else {
+            Part::Word
         };
-        self.sink.token(Part::Keyword(category), self.at..end);
-        self.take(
-            if kind == Word::Operator {
-                Part::WordOperator
-            } else {
-                Part::Word
-            },
-            end,
-        );
+        self.take(part, end);
         self.next = match key {
             "function" | "procedure" => {
                 self.routine = true;
@@ -363,9 +363,6 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
 
     fn directive(&mut self, key: &str, end: usize) -> bool {
         use SqlDialect::*;
-        if !matches!(key, "go" | "rem" | "prompt" | "delimiter") {
-            return false;
-        }
         // A client directive must be the first word on the line. Check
         // before looking ahead so repeated names do not rescan the line.
         if self.line_indent().is_none() {
@@ -411,8 +408,8 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
 
     // Match a short fixed phrase one word at a time. The returned end is
     // used by VS Code as a single scope including internal whitespace.
-    fn following(&self, mut at: usize, words: &str) -> Option<usize> {
-        for word in words.split_ascii_whitespace() {
+    fn following(&self, mut at: usize, words: &[&str]) -> Option<usize> {
+        for word in words {
             let spaces = ascii::skip_spaces(&self.bytes[at..]);
             if spaces == 0 {
                 return None;
@@ -435,49 +432,63 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
         (!name_continues).then_some(at)
     }
 
-    fn phrase(&mut self, key: &str, end: usize) -> bool {
+    fn command_or_phrase(&mut self, key: &str, end: usize) -> bool {
         use Keyword::*;
-        let (tail, role, next) = match key {
+        let (tail, role, next): (&[&str], _, _) = match key {
+            "go" | "rem" | "prompt" | "delimiter" => return self.directive(key, end),
+            "procedure" | "function" if self.lang == SqlDialect::PlSql => {
+                return self.local_routine(end);
+            }
+            "create" => return self.definition(Ddl::Create, end),
+            "alter" => return self.definition(Ddl::Alter, end),
+            "drop" => return self.definition(Ddl::Drop, end),
             "group" | "order" | "select" | "is" | "not" if self.lang == SqlDialect::BigQuery => {
                 return false;
             }
-            "group" | "order" => ("by", Dml, Next::Value),
-            "select" if self.following(end, "all").is_some() => ("all", Dml, Next::Value),
-            "select" => ("distinct", Dml, Next::Value),
+            "group" | "order" => (&["by"], Dml, Next::Value),
+            "select" if self.following(end, &["all"]).is_some() => (&["all"], Dml, Next::Value),
+            "select" => (&["distinct"], Dml, Next::Value),
             "insert"
-                if self.lang == SqlDialect::MySql && self.following(end, "ignore").is_some() =>
+                if self.lang == SqlDialect::MySql && self.following(end, &["ignore"]).is_some() =>
             {
-                ("ignore into", Dml, Next::Table)
+                (&["ignore", "into"], Dml, Next::Table)
             }
-            "insert" => ("into", Dml, Next::Table),
-            "union" => ("all", Dml, Next::Other),
-            "left" | "right" | "full" if self.following(end, "outer").is_some() => {
-                ("outer join", Join, Next::Relation)
+            "insert" => (&["into"], Dml, Next::Table),
+            "union" => (&["all"], Dml, Next::Other),
+            "left" | "right" | "full" if self.following(end, &["outer"]).is_some() => {
+                (&["outer", "join"], Join, Next::Relation)
             }
             "inner" | "left" | "right" | "cross" | "full" | "natural" => {
-                ("join", Join, Next::Relation)
+                (&["join"], Join, Next::Relation)
             }
-            "primary" | "foreign" => ("key", Modifier, Next::Other),
-            "not" => ("null", Nullability, Next::Other),
-            "is" => ("not null", Nullability, Next::Other),
-            "start" => ("transaction", Transaction, Next::Other),
+            "primary" | "foreign" => (&["key"], Modifier, Next::Other),
+            "not" => (&["null"], Nullability, Next::Other),
+            "is" => (&["not", "null"], Nullability, Next::Other),
+            "start" => (&["transaction"], Transaction, Next::Other),
             "end" if self.lang == SqlDialect::PlSql => {
                 let Some(suffix) = ["if", "loop", "case"]
                     .into_iter()
-                    .find(|word| self.following(end, word).is_some())
+                    .find(|word| self.following(end, &[word]).is_some())
                 else {
                     return false;
                 };
-                (suffix, Control, Next::Other)
+                (&[suffix], Control, Next::Other)
             }
-            "begin" | "commit" | "rollback" => ("work", Transaction, Next::Other),
+            "begin" | "commit" | "rollback" => (&["work"], Transaction, Next::Other),
             _ => return false,
         };
         let Some(stop) = self.following(end, tail) else {
             return false;
         };
-        self.sink.token(Part::Keyword(role), self.at..stop);
-        self.words(stop);
+        if S::SCOPES {
+            self.take(Part::Keyword(role), stop);
+        } else {
+            self.take(phrase_word(key), end);
+            for &word in tail {
+                self.at += ascii::skip_spaces(&self.bytes[self.at..stop]);
+                self.take(phrase_word(word), self.at + word.len());
+            }
+        }
         self.next = next;
         true
     }
@@ -494,36 +505,20 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
             let end = self.at + ascii::word_len(&self.bytes[self.at..stop]);
             let mut buf = [0; words::MAX_WORD];
             let key = words::fold(&self.source[self.at..end], &mut buf);
-            let part = if key == "null" {
-                Part::NullWord
-            } else if words::classify(self.lang, key) == Some(Word::Operator) {
-                Part::WordOperator
-            } else {
-                Part::Word
-            };
-            self.take(part, end);
+            self.take(phrase_word(key), end);
         }
     }
 
-    fn definition(&mut self, key: &str, end: usize) -> bool {
-        let ddl = match key {
-            "procedure" | "function" if self.lang == SqlDialect::PlSql => {
-                return self.local_routine(end);
-            }
-            "create" => Ddl::Create,
-            "alter" => Ddl::Alter,
-            "drop" => Ddl::Drop,
-            _ => return false,
-        };
+    fn definition(&mut self, ddl: Ddl, end: usize) -> bool {
         let command = if ddl == Ddl::Create {
-            self.following(end, "or replace").unwrap_or(end)
+            self.following(end, &["or", "replace"]).unwrap_or(end)
         } else {
             end
         };
         let start = command + ascii::skip_spaces(&self.bytes[command..]);
         let mut item = start;
         for modifier in ["temporary", "temp", "unique", "materialized", "unlogged"] {
-            if let Some(stop) = self.following(command, modifier) {
+            if let Some(stop) = self.following(command, &[modifier]) {
                 item = stop + ascii::skip_spaces(&self.bytes[stop..]);
                 break;
             }
@@ -576,7 +571,7 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
         };
         if ddl == Ddl::Create
             && name_start(self.source, name)
-            && self.following(kind_end, "if").is_none()
+            && self.following(kind_end, &["if"]).is_none()
         {
             self.at = name;
             let end = code::ident_end(self.source, name, b"$");
@@ -588,7 +583,7 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
     }
 
     fn package_header(&mut self, command: usize, start: usize, kind_end: usize) {
-        let stop = self.following(kind_end, "body").unwrap_or(kind_end);
+        let stop = self.following(kind_end, &["body"]).unwrap_or(kind_end);
         self.sink
             .token(Part::Statement(Ddl::Create), self.at..start);
         self.sink.token(Part::Command, self.at..command);
@@ -650,6 +645,14 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
         self.next = Next::Table;
         self.name_token(stop + quoted, false, false);
         true
+    }
+}
+
+fn phrase_word(key: &str) -> Part {
+    match key {
+        "null" => Part::NullWord,
+        _ if words::is_operator(key) => Part::WordOperator,
+        _ => Part::Word,
     }
 }
 

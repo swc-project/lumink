@@ -37,6 +37,13 @@ pub(super) fn oracle_package(key: &str) -> bool {
         || matches!(key.split_once('_'), Some(("dbms" | "utl" | "owa" | "apex", suffix)) if !suffix.is_empty())
 }
 
+pub(super) fn is_operator(key: &str) -> bool {
+    matches!(
+        key,
+        "and" | "or" | "not" | "in" | "by" | "on" | "do" | "union" | "except" | "intersect"
+    )
+}
+
 /// Classify the key returned by [`fold`] outside of a known call position.
 pub(super) fn classify(dialect: SqlDialect, key: &str) -> Option<Word> {
     use Word::*;
@@ -49,9 +56,7 @@ pub(super) fn classify(dialect: SqlDialect, key: &str) -> Option<Word> {
         "current_timestamp" => Keyword,
         "current_date" | "current_time" | "localtime" | "localtimestamp" | "current_user"
         | "session_user" | "system_user" | "current_role" | "current_schema" => Variable,
-        "and" | "or" | "not" | "in" | "by" | "on" | "do" | "union" | "except" | "intersect" => {
-            Operator
-        }
+        _ if is_operator(key) => Operator,
         "if" | "then" | "else" | "when" | "case" | "end" | "begin" | "return" => Control,
 
         // Prefer whole names to prefixes: INT64 and INT8 are dialect-specific.

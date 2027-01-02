@@ -156,6 +156,30 @@ fn vscode_uses_distinct_scopes_for_ddl_phrases_and_scalar_expressions() {
 }
 
 #[test]
+fn multiword_clauses_preserve_case_spacing_and_qualified_keywords() {
+    let text = "SeLeCt t.Order FrOm t LeFt\tOUTER  join q ON t.id Is  NoT\tNULL OrDeR By t.id";
+    super::check_prefixes(Sql, text);
+    let names = captures(Sql, text);
+    for item in [
+        ("Order", "property"),
+        ("OUTER", "keyword"),
+        ("NoT", "keyword.operator"),
+        ("NULL", "constant.builtin"),
+        ("By", "keyword.operator"),
+    ] {
+        assert!(names.contains(&item), "{item:?}");
+    }
+    let runs = stacks(Sql, text);
+    let dml = "keyword.other.DML.sql";
+    assert!(runs.contains(&("LeFt\tOUTER  join", vec![ROOT, dml])));
+    assert!(runs.contains(&(
+        "Is  NoT\tNULL",
+        vec![ROOT, "keyword.other.DDL.create.II.sql"]
+    )));
+    assert!(runs.contains(&("OrDeR By", vec![ROOT, dml])));
+}
+
+#[test]
 fn builtin_names_keep_their_column_role_outside_calls() {
     let sql = "SELECT read_parquet, count FROM read_parquet('logs.parquet')";
     assert_eq!(selected(DuckDb, sql, "property"), ["read_parquet", "count"]);

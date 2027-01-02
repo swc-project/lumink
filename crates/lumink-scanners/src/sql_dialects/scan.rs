@@ -141,7 +141,7 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
         match tail {
             [b' ' | b'\t', ..] => {
                 let end = at + ascii::skip_spaces(tail);
-                if self.line_start() && self.bytes[end..].starts_with(b"--") {
+                if S::SCOPES && self.line_start() && self.bytes[end..].starts_with(b"--") {
                     self.sink.token(Part::LeadingSpace, at..end);
                 }
                 self.at = end;
@@ -228,7 +228,8 @@ impl<S: Sink<Part>> Scanner<'_, '_, S> {
                 }
                 self.take(Part::Delimiter(tail[0]), at + 1);
             }
-            _ if name_start(self.source, at) => self.name(),
+            [b'a'..=b'z' | b'A'..=b'Z' | b'_', ..] => self.name(),
+            [0x80..=0xff, ..] if name_start(self.source, at) => self.name(),
             _ => self.operator(),
         }
     }
