@@ -106,9 +106,9 @@ roles! {
     Undefined=>BuiltinConstant,"constant.language.undefined";
     Storage=>Declaration,"storage.type";
     Function=>Keyword,"storage.type.function";
+    Interface=>Keyword,"storage.type.interface";
     Class=>Keyword,"storage.type.class";
     Type=>Keyword,"storage.type.type";
-    Interface=>Keyword,"storage.type.interface";
     TypeName=>BuiltinType,"support.type.primitive";
     Async=>Keyword,"storage.modifier.async";
     Flow=>Control,"keyword.control.flow";
@@ -272,6 +272,20 @@ enum Position {
     Value,
 }
 
+impl Position {
+    #[inline]
+    fn after(part: Lexeme, ch: u8) -> Self {
+        use Lexeme::*;
+        match part {
+            Dot | Optional => Position::Property,
+            Assign | Colon | Comma | Question | Logical | Spread | Flow | Arithmetic | Bitwise
+            | Equality | Relational | Shift | ShiftAssign | Test => Position::Operand,
+            Round | Square if matches!(ch, b'(' | b'[') => Position::Operand,
+            _ => Position::Value,
+        }
+    }
+}
+
 struct Slashes {
     start: usize,
     position: Position,
@@ -351,8 +365,8 @@ impl Slashes {
                 if left.ends_with(b".") || left.is_empty() && self.position == Property {
                     return Value;
                 }
-                let word = &run[from..];
-                if matches!(word, "throw" | "case")
+                let word = &bytes[from..];
+                if matches!(word, b"throw" | b"case")
                     || matches!(
                         name(word, 0, false, false),
                         Lexeme::Flow | Lexeme::New | Lexeme::Test
@@ -486,46 +500,48 @@ fn matching(
 }
 
 #[inline]
-fn name(word: &str, after: u8, property: bool, typed: bool) -> Lexeme {
+fn name(word: &[u8], after: u8, property: bool, typed: bool) -> Lexeme {
     use Lexeme::*;
     if property {
         return match (word, after) {
             (_, b'`') => Tagged,
             (_, b'(') => Method,
-            ("length", _) => Length,
+            (b"length", _) => Length,
             _ => Member,
         };
     }
     match word {
-        "true" => True,
-        "false" => False,
-        "null" => Null,
-        "undefined" => Undefined,
-        "this" | "super" => This,
-        "function" => Function,
-        "var" | "let" | "const" => Storage,
-        "class" => Class,
-        "async" => Async,
-        "await" | "return" | "yield" => Flow,
-        "if" | "else" => Conditional,
-        "switch" | "case" | "default" => Switch,
-        "for" | "while" | "do" | "break" | "continue" => Loop,
-        "throw" | "try" | "catch" | "finally" => Exception,
-        "import" => Import,
-        "export" => Export,
-        "from" if matches!(after, b'\'' | b'"') => From,
-        "new" => New,
-        "typeof" | "delete" | "instanceof" | "in" | "of" | "void" => Test,
-        "as" if typed => As,
-        "interface" if typed => Interface,
-        "type" if typed && after.is_ascii_alphabetic() => Type,
-        "string" | "number" | "boolean" | "never" | "any" | "unknown" | "bigint" if typed => {
+        b"true" => True,
+        b"false" => False,
+        b"null" => Null,
+        b"undefined" => Undefined,
+        b"this" | b"super" => This,
+        b"function" => Function,
+        b"var" | b"let" | b"const" => Storage,
+        b"class" => Class,
+        b"async" => Async,
+        b"await" | b"return" | b"yield" => Flow,
+        b"if" | b"else" => Conditional,
+        b"switch" | b"case" | b"default" => Switch,
+        b"for" | b"while" | b"do" | b"break" | b"continue" => Loop,
+        b"throw" | b"try" | b"catch" | b"finally" => Exception,
+        b"import" => Import,
+        b"export" => Export,
+        b"from" if matches!(after, b'\'' | b'"') => From,
+        b"new" => New,
+        b"typeof" | b"delete" | b"instanceof" | b"in" | b"of" | b"void" => Test,
+        b"as" if typed => As,
+        b"interface" if typed => Interface,
+        b"type" if typed && after.is_ascii_alphabetic() => Type,
+        b"string" | b"number" | b"boolean" | b"never" | b"any" | b"unknown" | b"bigint"
+            if typed =>
+        {
             TypeName
         }
         _ if after == b'`' => Tagged,
         _ if after == b'(' => Call,
         _ if after == b'.' => Object,
-        _ if word.as_bytes()[0].is_ascii_uppercase() => ClassName,
+        _ if word[0].is_ascii_uppercase() => ClassName,
         _ => Name,
     }
 }
@@ -649,7 +665,7 @@ fn emit<'s, const OBJECTS: bool, P, S: Sink<P>>(
     let mut position = Position::Operand;
     let mut objects = objects::Objects::default();
     let mut target_end = 0;
-    // Untyped function heads project to the same Zed captures as calls.
+    // Untyped Zed uses the ordinary call and variable roles in function heads.
     let signatures = OBJECTS && (S::SCOPES || matches!(syntax, Syntax::Ts | Syntax::Tsx));
     let mut signature = signature::Signature::default();
     let mut conditionals = Conditionals::default();
@@ -740,11 +756,18 @@ fn emit<'s, const OBJECTS: bool, P, S: Sink<P>>(
                     continue;
                 }
                 if member && objects::key(b, start, at, sink, &role) {
-                    position = Position::Value;
+                    // A comment before the colon still needs its own token.
+                    if b.get(at) == Some(&b':') {
+                        sink.token(role(conditionals.punctuation(b':', Colon)), at..at + 1);
+                        at += 1;
+                        position = Position::Operand;
+                    } else {
+                        position = Position::Value;
+                    }
                     continue;
                 }
                 let property = position == Position::Property;
-                let word = &src[start..at];
+                let word = &b[start..at];
                 let tail = &b[at..];
                 let skip = ascii::skip_spaces(tail);
                 let after = tail.get(skip).copied().unwrap_or_default();
@@ -754,10 +777,25 @@ fn emit<'s, const OBJECTS: bool, P, S: Sink<P>>(
                     property,
                     matches!(syntax, Syntax::Ts | Syntax::Tsx),
                 );
-                let kind = if !signatures {
+                let kind = if OBJECTS && matches!(kind, Function | Interface | Storage) {
+                    if let Some(next) = signature.declaration(
+                        src,
+                        start..at,
+                        Token(syntax, kind),
+                        &mut conditionals,
+                        signatures,
+                        &mut |part, range| sink.token(role(part), range),
+                    ) {
+                        (at, position) = next;
+                        continue;
+                    }
+                    if matches!(kind, Storage) {
+                        signature.name(kind, start, at + skip, after, conditionals.depth)
+                    } else {
+                        kind
+                    }
+                } else if !signatures {
                     kind
-                } else if matches!(kind, Function | Interface) {
-                    signature.declaration(src, at, kind)
                 } else if after == b'<'
                     && skip == 0
                     && syntax == Syntax::Ts
@@ -777,11 +815,15 @@ fn emit<'s, const OBJECTS: bool, P, S: Sink<P>>(
                     target_end = end;
                     sink.token(role(CallPath), start..end);
                 }
-                if S::SCOPES && at == target_end && matches!(kind, Method) {
+                let kind = if S::SCOPES && at == target_end && matches!(kind, Method) {
                     Callee
                 } else {
                     kind
-                }
+                };
+                sink.token(role(kind), start..at);
+                at += skip;
+                position = Position::after(kind, ch);
+                continue;
             }
             _ => {
                 let (kind, len) = match ch {
@@ -826,13 +868,7 @@ fn emit<'s, const OBJECTS: bool, P, S: Sink<P>>(
         if OBJECTS && matches!(ch, b')' | b']' | b'}') {
             objects.closer(conditionals.depth, b, at, sink);
         }
-        position = match part {
-            Dot | Optional => Position::Property,
-            Assign | Colon | Comma | Question | Logical | Spread | Flow | Arithmetic | Bitwise
-            | Equality | Relational | Shift | ShiftAssign | Test => Position::Operand,
-            Round | Square if matches!(ch, b'(' | b'[') => Position::Operand,
-            _ => Position::Value,
-        };
+        position = Position::after(part, ch);
     }
     if OBJECTS {
         objects.finish(r.end, sink);

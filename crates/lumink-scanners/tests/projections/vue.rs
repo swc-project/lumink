@@ -359,9 +359,15 @@ fn wxml_id_and_event_values_keep_separate_scopes() {
 
 #[test]
 fn binding_objects_keep_literal_and_computed_keys_around_their_children() {
-    let source = r#"<x :data="{ 'a,b': { [pick(i,j)]: value }, 0: n, 名 /*key*/ : ok }"/>"#;
+    let source =
+        r#"<x :data="{ 'a,b': { [pick(i,j)]: value }, 0: n, direct: { 名 /*key*/ : ok } }"/>"#;
     let tokens = captures(Vue, source);
     assert!(tokens.contains(&("名", "property")));
+    assert!(
+        tokens
+            .windows(2)
+            .any(|pair| pair == [("direct", "property"), (":", "punctuation.delimiter")])
+    );
     assert!(tokens.contains(&("i", "variable")));
     assert!(tokens.contains(&("'a,b'", "string")));
     let runs = stacks(Vue, source);
@@ -369,6 +375,15 @@ fn binding_objects_keep_literal_and_computed_keys_around_their_children() {
     let literal = "meta.objectliteral.ts";
     let member = "meta.object.member.ts";
     let key = "meta.object-literal.key.ts";
+    assert!(path("direct").ends_with(&[literal, member, key]));
+    assert!(path("/*key*/").ends_with(&[
+        literal,
+        member,
+        literal,
+        member,
+        key,
+        "comment.block.ts"
+    ]));
     assert!(path("a,b").ends_with(&[literal, member, key, "string.quoted.single.ts"]));
     assert!(path("i").ends_with(&[
         literal,
@@ -584,6 +599,121 @@ const ok = a < b && c > d
         );
     }
     super::check_prefixes(Vue, source);
+}
+
+#[test]
+fn nested_calls_and_casts_keep_the_same_bindings_with_or_without_arrow_text() {
+    for prefix in ["", "/* => */ ", "const hint = '=>'; "] {
+        let src = format!(
+            "<script lang='ts'>{prefix}const let名 = wrap((source), other), next = let名 as Reading\r\nready(next)</script>"
+        );
+        let zed = captures(Vue, &src);
+        assert_eq!(
+            zed.iter()
+                .filter(|&&item| item == ("let名", "variable"))
+                .count(),
+            2
+        );
+        let tm = stacks(Vue, &src);
+        let definitions: Vec<_> = tm
+            .iter()
+            .filter(|(_, stack)| stack.contains(&"meta.definition.variable.ts"))
+            .map(|(word, _)| *word)
+            .collect();
+        assert!(definitions.ends_with(&["let名", "next"]));
+        assert!(tm.iter().any(
+            |(word, stack)| *word == "Reading" && stack.last() == Some(&"entity.name.type.ts")
+        ));
+        assert!(
+            tm.iter()
+                .any(|(word, stack)| *word == "ready" && !stack.contains(&"meta.var.expr.ts"))
+        );
+        super::check_prefixes(Vue, &src);
+    }
+}
+
+#[test]
+fn wxs_member_assignments_keep_grouped_and_single_arrow_parameters() {
+    let src = "<wxs>obj.const \t= (x, y) => x + y; obj.next = value\t=> value;</wxs>";
+    let zed = captures(Wxml, src);
+    assert!(zed.contains(&("const", "property")));
+    let tm = stacks(Wxml, src);
+    let names = |scope| {
+        tm.iter()
+            .filter(|(_, stack)| stack.last() == Some(&scope))
+            .map(|(word, _)| *word)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(names("entity.name.function.js"), ["const", "next"]);
+    assert_eq!(names("variable.parameter.js"), ["x", "y", "value"]);
+    super::check_prefixes(Wxml, src);
+}
+
+#[test]
+fn incomplete_bindings_preserve_comparison_and_arrow_operators() {
+    for (op, scope) in [
+        ("==", "keyword.operator.comparison.ts"),
+        ("===", "keyword.operator.comparison.ts"),
+        ("=>", "storage.type.function.arrow.ts"),
+    ] {
+        let src =
+            format!(r#"<script lang="ts">const x {op} y; const ok: boolean = true;</script>"#);
+        assert!(captures(Vue, &src).contains(&(op, "operator")));
+        let tm = stacks(Vue, &src);
+        assert!(
+            tm.iter()
+                .any(|(text, scopes)| *text == op && scopes.last() == Some(&scope))
+        );
+        assert!(tm.iter().any(|(text, scopes)| *text == "ok"
+            && scopes.ends_with(&["meta.definition.variable.ts", "variable.other.constant.ts"])));
+    }
+}
+
+#[test]
+fn typed_parameters_resume_after_a_nested_default_value() {
+    let src = r#"<script lang="ts">function 取(値: Amount, y: number = call(a,b), z?: string) { return 値; }</script>"#;
+    let zed = captures(Vue, src);
+    assert!(zed.contains(&("取", "function")));
+    for word in ["値", "y", "z"] {
+        assert!(zed.contains(&(word, "variable.parameter")));
+    }
+    let tm = stacks(Vue, src);
+    let commas: Vec<_> = tm
+        .iter()
+        .filter(|(text, _)| *text == ",")
+        .map(|(_, scopes)| *scopes.last().unwrap())
+        .collect();
+    assert_eq!(
+        commas,
+        [
+            "punctuation.separator.parameter.ts",
+            "punctuation.separator.comma.ts",
+            "punctuation.separator.parameter.ts",
+        ]
+    );
+    assert!(tm.iter().any(|(text, scopes)| *text == "値"
+        && scopes.ends_with(&["meta.block.ts", "variable.other.readwrite.ts"])));
+    super::check_prefixes(Vue, src);
+}
+
+#[test]
+fn wxs_anonymous_parameters_end_before_the_function_body() {
+    let src =
+        r#"<wxs module="m">var f = function(x, $y, z) { return x; }; module.exports = f;</wxs>"#;
+    let zed = captures(Wxml, src);
+    for word in ["x", "$y", "z"] {
+        assert!(zed.contains(&(word, "variable")));
+    }
+    let tm = stacks(Wxml, src);
+    let params: Vec<_> = tm
+        .iter()
+        .filter(|(_, scopes)| scopes.ends_with(&["meta.parameters.js", "variable.parameter.js"]))
+        .map(|(text, _)| *text)
+        .collect();
+    assert_eq!(params, ["x", "$y", "z"]);
+    assert!(tm.iter().any(|(text, scopes)| *text == "exports"
+        && scopes.ends_with(&["text.html.wxml", "support.type.object.module.js"])));
+    super::check_prefixes(Wxml, src);
 }
 
 #[test]

@@ -203,6 +203,7 @@ impl<'s> Fragment<'s> {
             _ => None,
         }
     }
+    #[inline]
     pub(crate) fn zed(self) -> Option<Kind> {
         match self.0 {
             Role::Html(h) => h.zed(),
@@ -211,6 +212,7 @@ impl<'s> Fragment<'s> {
             Role::Body(_) | Role::ScriptScopes(_) => None,
         }
     }
+    #[inline]
     pub(crate) fn vscode(self) -> Scopes {
         match self.0 {
             Role::Html(h) => h.vscode(),

@@ -23,6 +23,8 @@ pub(in crate::markup) fn statements<'s, P, S: Sink<P>>(
         return emit::<true, _, _>(syntax, src, range, sink, &wrap, 0);
     }
     let mut statements = Statements {
+        // A match in a string or comment only enables the usual arrow lookahead.
+        may_have_arrow: memchr::memmem::find(&src.as_bytes()[range.clone()], b"=>").is_some(),
         syntax,
         src: &src[..range.end],
         sink: sink.region(0, wrap),
@@ -102,6 +104,7 @@ struct Statements<'s, S> {
     parent: Option<Context>,
     outer: Vec<Context>,
     parameters_end: usize,
+    may_have_arrow: bool,
     arrow_block: Option<usize>,
     template: usize,
     previous: Lexeme,
@@ -228,7 +231,7 @@ impl<'s, S: Sink<Fragment<'s>>> Statements<'s, S> {
             }
             self.current.state = State::Value;
         }
-        if assigned_arrow(self.src, range.end) {
+        if self.may_have_arrow && assigned_arrow(self.src, range.end) {
             if self.current.constant {
                 names!(
                     self.syntax,
@@ -377,7 +380,8 @@ impl<'s, S: Sink<Fragment<'s>>> Statements<'s, S> {
         }
         let gap = &bytes[prev_end..at];
         let line = match gap {
-            [] | [b' ' | b'\t'] => false,
+            [] => false,
+            [ch] => matches!(ch, b'\n' | b'\r'),
             _ => memchr::memchr2(b'\r', b'\n', gap).is_some(),
         };
         // The preceding arrow already includes the gap up to its body.
@@ -406,36 +410,33 @@ impl<'s, S: Sink<Fragment<'s>>> Statements<'s, S> {
         if matches!(kind, Line | Block) {
             return None;
         }
-        if matches!(self.current.state, State::Value | State::Outside)
-            && !matches!(
+        // Keep the previous token and line boundary above, even when the
+        // current expression cannot change a binding or introduce a scope.
+        if matches!(self.current.state, State::Outside | State::Value)
+            && matches!(
                 self.current.group,
-                Group::Imports
-                    | Group::Interface
-                    | Group::Fields
-                    | Group::Function
-                    | Group::Parameters
-            )
-            && !matches!(
-                kind,
-                Round
-                    | Square
-                    | Curly
-                    | Comma
-                    | Name
-                    | ClassName
-                    | Member
-                    | Storage
-                    | Import
-                    | InterfaceHead
-                    | FunctionHead
-                    | AnonymousFunction
-                    | TypeOpen
+                Group::Script
+                    | Group::Block
+                    | Group::FunctionBody
+                    | Group::Array
+                    | Group::TypeArguments
             )
         {
-            return None;
+            match kind {
+                Curly | Square | Storage | Import | InterfaceHead | FunctionHead
+                | AnonymousFunction | TypeOpen => {}
+                Comma if self.current.state == State::Value && self.current.depth == 0 => {}
+                Name | ClassName if matches!(previous, As) => {}
+                Round if self.may_have_arrow => {}
+                Name | ClassName | Member
+                    if self.may_have_arrow
+                        && bytes.get(after_spaces(bytes, range.end)) == Some(&b'=') => {}
+                Round => return self.track_delimiter(ch),
+                _ => return None,
+            }
         }
         if self.outer.len() >= MAX_GROUPS - 1 || self.current.patterns >= MAX_GROUPS {
-            return self.overflow(ch);
+            return self.track_delimiter(ch);
         }
         if matches!(kind, TypeOpen) {
             self.enter(Group::TypeArguments, at);
@@ -524,13 +525,14 @@ impl<'s, S: Sink<Fragment<'s>>> Statements<'s, S> {
             self.enter(Group::Array, start);
             return None;
         }
-        if operand
+        if self.may_have_arrow
+            && operand
             && (ch == b'(' || matches!(kind, Name | ClassName))
             && let Some(names) = self.arrow(range, start)
         {
             return Some(names);
         }
-        if matches!(kind, Member) && assigned_arrow(self.src, range.end) {
+        if self.may_have_arrow && matches!(kind, Member) && assigned_arrow(self.src, range.end) {
             return Some(names!(self.syntax, "entity.name.function"));
         }
         if matches!(ch, b'(' | b'[' | b'{') {
@@ -560,7 +562,7 @@ impl<'s, S: Sink<Fragment<'s>>> Statements<'s, S> {
         use Lexeme::*;
         let group = self.current.group;
         if self.current.depth != 0 {
-            return self.overflow(ch);
+            return self.track_delimiter(ch);
         }
         match (group, kind) {
             (Group::Interface, Curly) if ch == b'{' => self.current.group = Group::Fields,
@@ -628,7 +630,7 @@ impl<'s, S: Sink<Fragment<'s>>> Statements<'s, S> {
             (Group::Parameters, Name | ClassName) if matches!(previous, Round | Comma) => {
                 return Some(names!(self.syntax, "variable.parameter"));
             }
-            _ => return self.overflow(ch),
+            _ => return self.track_delimiter(ch),
         }
         None
     }
@@ -647,13 +649,13 @@ impl<'s, S: Sink<Fragment<'s>>> Statements<'s, S> {
             self.sink
                 .open(scope(names!(self.syntax, "meta.var.expr")), range.start);
             self.current.state = State::Binding;
-            self.current.constant = &self.src[range.clone()] == "const";
+            self.current.constant = &self.src.as_bytes()[range.clone()] == b"const";
         }
     }
 
-    // Only count delimiters beyond the scope limit so the outer
-    // declaration resumes at the correct closing bracket.
-    fn overflow(&mut self, ch: u8) -> Option<Scopes> {
+    // Keep grouping balanced even when no new scope can open, including
+    // beyond the scope limit.
+    fn track_delimiter(&mut self, ch: u8) -> Option<Scopes> {
         match ch {
             b'(' | b'[' | b'{' => self.current.depth += 1,
             b')' | b']' | b'}' if self.current.depth > 0 => self.current.depth -= 1,
